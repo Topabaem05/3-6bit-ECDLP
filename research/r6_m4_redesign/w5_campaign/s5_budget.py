@@ -27,7 +27,7 @@ def job(name, pubs):
     return dict(name=name, pubs=pubs)
 
 
-PROBES = [job("P1 probe: K01 x 100", [(100, K1)]), job("P2 probe: K01 x 2000", [(2000, K1)]),
+PROBES = [job("P1 probe: K01 x 100", [(100, K1)]), job("P2 probe: K01 x 8192", [(8192, K1)]),
           job("P3 probe: 4 PUBs x 100 (sub-job split test)", [(100, K1), (100, K2), (100, K1), (100, K2)])]
 JOB_A = job("A: KAT gate 2 x 4096", [(4096, K1), (4096, K2)])
 JOB_A2 = job("A': KAT escalation 2 x 16384", [(16384, K1), (16384, K2)])

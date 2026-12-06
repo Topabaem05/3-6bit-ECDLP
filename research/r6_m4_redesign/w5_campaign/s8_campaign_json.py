@@ -103,7 +103,7 @@ def main():
                    analyst="receives analyst_view.json + tables.json only; runs campaign_tools.analyze; publishes the sha256 commitment"),
         jobs=[
             dict(id="P1", optional=True, pubs=[["K01", 100]], purpose="usage probe: job.metrics()['usage'] for 1 PUB x 100 shots; data to referee only, never decoded/pooled"),
-            dict(id="P2", optional=True, pubs=[["K01", 2000]], purpose="usage probe: slope per shot (P2 - P1)"),
+            dict(id="P2", optional=True, pubs=[["K01", 8192]], purpose="usage probe: slope per shot (P2 - P1 ~ 2.4 s at 0.29 ms/shot; resolvable even if usage is reported in whole seconds)"),
             dict(id="P3", optional=True, pubs=[["K01", 100], ["K02", 100], ["K01", 100], ["K02", 100]],
                  purpose="sub-job split test: ~2 s => one sub-job per job, ~8 s => one per PUB"),
             dict(id="A", pubs=[["K01", 4096], ["K02", 4096]], max_execution_time_s=cap(4096, 2),
