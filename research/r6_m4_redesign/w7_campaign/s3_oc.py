@@ -5,7 +5,8 @@ Protocol simulated exactly as pre-registered (w7lib.gate_decision / job_b_validi
 call): Job A (2 KATs x 8,192, rule S, eta_hat of the certified key) -> STOP / A' (2 x 16,384, fresh) / N_T from the
 W6a eta_hat table (mean of the two KAT eta_hat, cap 40,960) -> Job B (10 targets + 2 KAT replicas x N_T, rule S).
 Per-shot data are i.i.d. (index split == independent multinomials, W6a sample_split).  The order guard is not exercised
-here (i.i.d. rows; its false-alarm rate is measured in s1_bitarray.py).  The key of each file comes from the
+here (i.i.d. rows; its false-alarm rate is measured in s1_bitarray.py).  The bit-order canary of the calibration
+circuits (CALA / CALB, exact dmsim laws of each scenario) IS part of the simulated decisions in Jobs A and B.  The key of each file comes from the
 referee-side simulation truth (s0, noiseless match); the analyst-side functions never see it.
 Also: fixed-N single-job alternatives (N = 5,120 [W6a N_S], 8,192, 16,384, 40,960) per key, which include a forced
 look at x2 / x2.5 at the cap (false-certification stress where the gate would STOP); sensitivity of the protocol to
@@ -57,13 +58,24 @@ def simulate_protocol(args):
     Q = L.laws(sc)
     rng = np.random.default_rng(L.seed_of(f"s3oc|{sc}|{eta_agg}|{cap}|{tag}"))
     t0 = time.time()
+    # bit-order canary of the calibration circuits (exact dmsim CAL laws of this scenario), Job A and Job B
+    rngc = np.random.default_rng(L.seed_of(f"s3can|{sc}|{eta_agg}|{cap}|{tag}"))
+    canA = np.ones(T, bool)
+    canB = np.ones(T, bool)
+    for name in L.CAL_IDS:
+        P = L.dmsim.BranchDM(L.noise_of(sc)).run_ops(L.cal_ops(name)).probs256()
+        q = D.records_to_uv(P, 4, 4, strict=True, tol=1e-9).ravel()
+        q = q / q.sum()
+        cell = L.pattern_cell(L.CAL_PATTERNS[name])
+        canA &= rngc.multinomial(L.N_CAL_A, q, size=T).argmax(1) == cell
+        canB &= rngc.multinomial(L.N_CAL_B, q, size=T).argmax(1) == cell
     # ---------------- Job A
     A = {c: decide_tables(rs, Q[c], L.N_KAT, T, rng) for c in kats}
     verdA = np.array([[L.kat_verdict(int(A[c]["cert_key"][t]), truth[c]) for c in kats] for t in range(T)])
     decisions = []
     a2_idx = []
     for t in range(T):
-        d = L.gate_decision("A", list(verdA[t]), [A[c]["eta"][t] for c in kats], cap)
+        d = L.gate_decision("A", list(verdA[t]), [A[c]["eta"][t] for c in kats], cap, canary=bool(canA[t]))
         decisions.append(d)
         if d["action"] == "RUN_A2":
             a2_idx.append(t)
@@ -92,7 +104,7 @@ def simulate_protocol(args):
         res = {c: decide_tables(rs, Q[c], int(n), m, rng, with_r=(c in targets)) for c in targets + kats}
         n_tables_B += m * (len(targets) + len(kats))
         rep_v = np.array([[L.kat_verdict(int(res[c]["cert_key"][i]), truth[c]) for c in kats] for i in range(m)])
-        val = np.array([L.job_b_validity(list(rep_v[i])) for i in range(m)])
+        val = np.array([L.job_b_validity(list(rep_v[i]), canary=bool(canB[idx[i]])) for i in range(m)])
         invalid[idx] = val == "TARGETS_INVALID"
         warn[idx] = val == "TARGETS_VALID_WITH_WARNING"
         ok = np.ones(m, bool)
@@ -146,6 +158,7 @@ def simulate_protocol(args):
                false_cert_kat_A2=false_kat_A2, n_target_tables_B=int(proceed.sum()) * len(targets),
                n_tables_total=int(2 * T + 2 * len(a2_idx) + n_tables_B),
                targets_invalid=int(invalid.sum()), replica_warning=int(warn.sum()),
+               canary_false_alarms_A=int((~canA).sum()), canary_false_alarms_B=int((~canB[proceed]).sum()),
                ruleR_diag=dict(p_all10=float(rR_all10.mean()), false_cert_targets=rR_false),
                qpu_s={k: dict(mean=float(v.mean()), max=float(v.max()), p95=float(np.quantile(v, 0.95))) for k, v in qpu.items()},
                sec=time.time() - t0)
