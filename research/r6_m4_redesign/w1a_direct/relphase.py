@@ -97,7 +97,7 @@ class Z4Module:
         return (v, comb) if track else v
 
 
-def analyse(gates, max_combos=3_000_000):
+def analyse(gates, max_combos=20_000):
     """Return dict(best_cost, exact_cost, choice=[variant spec per gate], corrections=[(pos, q, k)])."""
     m = len(gates)
     states = [np.arange(32)]
@@ -115,6 +115,24 @@ def analyse(gates, max_combos=3_000_000):
     for i, g in enumerate(gates):
         vs = variants(g)
         opts.append([(c, s, ph[states[i]] % 4) for (c, s, ph) in vs])
+    # drop variants whose (cost, phase vector) coincide - identical contribution, shrinks the search
+    for i in range(m):
+        seen, keep = set(), []
+        for o in opts[i]:
+            key = (o[0], o[2].tobytes())
+            if key not in seen:
+                seen.add(key)
+                keep.append(o)
+        opts[i] = keep
+
+    def _worst(op):
+        sz = [len(o) for o in op]
+        return min(max(int(np.prod(sz[:h])) if h else 1, int(np.prod(sz[h:])) if h < m else 1) for h in range(m + 1))
+    # if the meet-in-the-middle would be too large, thin the variant lists (exact first, then the first variants)
+    for cap in (7, 5, 3, 2):
+        if _worst(opts) <= max_combos:
+            break
+        opts = [o[:cap] for o in opts]
     exact_cost = sum(o[0][0] for o in opts)
     # split for meet in the middle, balancing the product of option counts
     sizes = [len(o) for o in opts]

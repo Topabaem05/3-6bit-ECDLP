@@ -105,9 +105,11 @@ def main():
     print("jobs", len(jobs), flush=True)
     res = {k: [] for k in range(1, 11)}
     with Pool(14) as P:
-        for out in P.imap_unordered(work, jobs, chunksize=8):
+        for i, out in enumerate(P.imap_unordered(work, jobs, chunksize=8)):
             for r in out:
                 res[r["k"]].append(r)
+            if i % 500 == 0:
+                print("done", i, round(time.time() - t0), flush=True)
     summ = {}
     for k in range(1, 11):
         L = sorted(res[k], key=lambda r: (r["rel_cost"], r["exact_cost"]))

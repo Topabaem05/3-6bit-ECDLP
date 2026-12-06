@@ -74,13 +74,13 @@ def best_n(rec):
     return min(ns) if ns else None
 
 
-def do_beam(rec, cols, layout, width, seed, nmax, tlimit, restarts=2, prune_restarts=4):
-    tag = f"beam_w{width}_s{seed}"
+def do_beam(rec, cols, layout, width, seed, nmax, tlimit, restarts=2, prune_restarts=4, quick=0):
+    tag = f"beam_w{width}_s{seed}" + (f"_q{quick}" if quick else "")
     if any(r["method"] == tag for r in rec["runs"]):
         return
     t0 = time.time()
     sols, info = nat.beam(cols, layout, width=width, nmax=nmax, tlimit=tlimit, restarts=restarts, maxsweeps=600,
-                          seed=seed, nthreads=NTH, timeout=tlimit + 600)
+                          seed=seed, nthreads=NTH, timeout=tlimit + 600, quick=quick)
     run = {"method": tag, "time_s": None, "beam_info": info[-2:]}
     if sols:
         s = min(sols, key=lambda s: s["n"])
@@ -132,8 +132,11 @@ def recipe(plan, rec, cols, layout):
         for width, seed in ((16, 1), (16, 2), (32, 3)):
             do_beam(rec, cols, layout, width, seed, nmax=80, tlimit=600)
     elif plan == "a3":
-        for width, seed in ((16, 1), (16, 2)):
-            do_beam(rec, cols, layout, width, seed, nmax=160, tlimit=900)
+        for width, seed in ((16, 1),):
+            do_beam(rec, cols, layout, width, seed, nmax=160, tlimit=900, restarts=1, quick=60)
+    elif plan == "a3more":
+        for width, seed in ((16, 2), (32, 3)):
+            do_beam(rec, cols, layout, width, seed, nmax=160, tlimit=900, restarts=1, quick=60)
     elif plan == "lb":  # exhaustive levels n = 0 .. min(best_n - 1, W1C_LBMAX): lower-bound evidence (or a better block)
         if not any(r["method"] == "exhaust_lb" for r in rec["runs"]):
             ub = best_n(rec)
