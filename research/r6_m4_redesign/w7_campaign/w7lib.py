@@ -416,13 +416,17 @@ def n_subjobs(jobs, per_pub):
     return sum(len(j["pubs"]) if per_pub else 1 for j in jobs)
 
 
-def dynamic_cap(spent_s, a_hat, c_hat, per_pub, safety=BUDGET_SAFETY, limit=E_LIMIT_S):
-    """Budget guard after the probes (pre-registered; depends only on measured usage, never on KAT/target data):
-    the largest grid N_T such that spent + safety * cost(A + A' + B(N_T)) <= 480 s with the measured per-sub-job
-    overhead a_hat and per-shot cost c_hat (upper estimates).  Returns 0 if even A + A' + B(4,096) does not fit."""
+def dynamic_cap(spent_s, a_hat, c_hat, per_pub, stage="A", safety=BUDGET_SAFETY, limit=E_LIMIT_S):
+    """Budget guard (pre-registered; depends only on MEASURED USAGE, never on KAT/target outcomes, so it cannot affect
+    the validity of rule S).  stage "A": before Job A, remaining worst case = A + A' + B(N_T); stage "A2": before A',
+    remaining = A' + B(N_T); stage "B": before B, remaining = B(N_T).  Returns the largest grid N_T such that
+    spent + safety * remaining <= 480 s with the measured per-sub-job overhead a_hat and per-shot cost c_hat (upper
+    estimates; the same c_hat is charged to the short calibration circuits, which is conservative).  Returns 0 if
+    even N_T = 4,096 does not fit (then STOP)."""
     best = 0
     for n in NT_GRID:
-        rest = [j for j in jobs_for_path(n, True, with_probes=False)]
+        jobs = jobs_for_path(n, True, with_probes=False)        # [A, A', B]
+        rest = {"A": jobs, "A2": jobs[1:], "B": jobs[2:]}[stage]
         cost = sum((len(j["pubs"]) if per_pub else 1) * a_hat + sum(s for _, s in j["pubs"]) * c_hat for j in rest)
         if spent_s + safety * cost <= limit:
             best = n
