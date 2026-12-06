@@ -267,3 +267,14 @@ Monte Carlo on the 6 most dangerous proxies x 7 shot counts (1e3..1e7): 84000 tr
 | K-good | (3,3) | 263 (η*0.74) | 376 (η*0.63) | 710 (η*0.46) | 2535 (η*0.26) | 6 |
 | K-good | (2,3) | 5054 (η*0.78) | 7240 (η*0.68) | 1.59e4 (η*0.52) | 6.99e4 (η*0.31) | 5 |
 | K-good | (3,2) | 3840 (η*0.78) | 4696 (η*0.67) | 7689 (η*0.52) | 1.78e4 (η*0.31) | 5 |
+
+### T11 dispersion phi = Var[X]/(2E[X]) (true key vs runner-up, population)
+
+| source | n | phi min | median | q99 | max | wrong limit (phi<0) |
+|---|---|---|---|---|---|---|
+| GD | 330 | 0.56 | 1.01 | 1.31 | 1.34 | 0 |
+| T1 | 330 | 0.81 | 1.00 | 2.05 | 2.1 | 0 |
+| dyn | 1320 | 0.53 | 1.14 | 4.40 | 22.8 | 4 |
+| R1 | 96 | 1.93 | 24.02 | 1200.65 | 1.26e+03 | 0 |
+
+KAT estimate phi_hat at N99 (GD/dyn proxies, (3,3),(3,4),(4,4)): median 1.02..1.35, 10-90 % band within 0.93..1.40

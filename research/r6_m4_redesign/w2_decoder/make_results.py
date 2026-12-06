@@ -34,6 +34,7 @@ def fmt(x):
 
 s0, s1, s1b, s2, s2b = J("s0_selftest.json"), J("s1_configs_ideal.json"), J("s1b_dynamic_proxies.json"), J("s2_null_calibration.json"), J("s2b_rule_R_recheck.json")
 s3R, s3M, s4, s5, s6 = J("s3_n90_visibility_ruleR.json"), J("s3_n90_visibility_ruleM.json"), J("s4_r1_compare.json"), J("s5_swap_kat.json"), J("s6_misspec.json")
+s7 = J("s7_dispersion.json")
 md = []
 
 # ---------------------------------------------------------------- T1 ideal configs
@@ -187,6 +188,13 @@ for st in ("K-median", "K-good"):
         ma, mb = map(int, cfg.split(","))
         md.append(f"| {st} | ({cfg}) | " + " | ".join(f"{fmt(v)} (η*{e:.2f})" for v, e in zip(vals, etas)) + f" | {ma + mb} |")
 
+md.append("\n### T11 dispersion phi = Var[X]/(2E[X]) (true key vs runner-up, population)\n\n| source | n | phi min | median | q99 | max | wrong limit (phi<0) |\n|---|---|---|---|---|---|---|")
+for src in ("GD", "T1", "dyn", "R1"):
+    x = s7["summary"][src]
+    md.append(f"| {src} | {x['n']} | {x['phi_min']:.2f} | {x['phi_median']:.2f} | {x['phi_q99']:.2f} | {x['phi_max']:.3g} | {x['n_negative']} |")
+kp = s7["kat_phi_hat"]
+md.append(f"\nKAT estimate phi_hat at N99 (GD/dyn proxies, (3,3),(3,4),(4,4)): median {min(k['phi_hat_median'] for k in kp):.2f}..{max(k['phi_hat_median'] for k in kp):.2f}, "
+          f"10-90 % band within {min(k['phi_hat_q10'] for k in kp):.2f}..{max(k['phi_hat_q90'] for k in kp):.2f}")
 open(os.path.join(O, "tables.md"), "w").write("\n".join(md) + "\n")
 
 res = dict(
@@ -197,7 +205,8 @@ res = dict(
                  rule_M="gap >= max(TAU, G_MIN N)", library="decoder.py (API.md)", selftest_all_pass=s0["all_pass"]),
     ideal_configs=t1, n90_vs_visibility=dict(GD_rule_R=t2R, GD_rule_M=t2M, T1_rule_R=t3R, n90_lam2=t4),
     null_calibration=t5, misspecification=t6, r1_comparison=dict(summary=sm), swap=dict(S1=sw, S2=s5["S2_record_transposition"]),
-    kat=dict(keys=s5["kat_keys"], rows=s5["KAT"]), n90_vs_cz_dyn_proxy=t10,
+    kat=dict(keys=s5["kat_keys"], rows=s5["KAT"], phi_hat=s7["kat_phi_hat"]), n90_vs_cz_dyn_proxy=t10,
+    dispersion=dict(summary=s7["summary"], dyn_by_eta=s7["dyn_by_eta"]),
     dynamic_proxy_inconsistent=s1b["inconsistent"],
     evidence_labels=dict(executed="Monte Carlo / exact simulation in this directory", proved="analytic identities verified numerically",
                          estimate="CLT/asymptotic", assumption="noise numbers SPEC section 6"),

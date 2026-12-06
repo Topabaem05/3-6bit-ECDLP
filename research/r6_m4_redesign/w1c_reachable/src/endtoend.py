@@ -112,7 +112,7 @@ def check_chain(blocks_ops, m_a, layout, rq):
     for v in mine.values():
         for idx in np.nonzero(np.abs(v) > 1e-9)[0]:
             lab = sum(((idx >> rq[i]) & 1) << i for i in range(4))
-            supp.add(lab)
+            supp.add(int(lab))
     expect = sorted({L.LABEL[L.kG(j)] for j in range(2 ** m_a)})
     return {"branch_max_abs_dev_vs_ideal": dev, "global_phase_rad": float(np.angle(ph)), "total_prob": norm_check,
             "a_marginal_tvd_vs_ideal": tvd, "final_register_support": sorted(supp), "expected_support": expect,
