@@ -79,8 +79,8 @@ def exhaust(cols, layout, nmin=0, nmax=8, maxsol=4, tlimit=600, **kw):
     return run("exhaust", cols, layout, f"{nmin} {nmax} {maxsol} {tlimit}\n", **kw)
 
 
-def beam(cols, layout, width=16, nmax=40, tlimit=600, **kw):
-    return run("beam", cols, layout, f"{width} {nmax} {tlimit}\n", **kw)
+def beam(cols, layout, width=16, nmax=40, tlimit=600, quick=0, **kw):
+    return run("beam", cols, layout, f"{width} {nmax} {tlimit} {quick}\n", **kw)
 
 
 def _skel_block(skel, gates=None):

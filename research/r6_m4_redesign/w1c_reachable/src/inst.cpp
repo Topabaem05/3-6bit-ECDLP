@@ -459,6 +459,9 @@ int main(int argc, char** argv) {
         int width, nmax;
         double tlimit;
         cin >> width >> nmax >> tlimit;
+        int quick = 0;  // optional: sweeps for ranking beam children (0 = use maxsweeps); children with f > 1-1e-5 are
+        cin >> quick;   // then converged with maxsweeps
+        if (!cin) quick = 0;
         struct Cand {
             double f;
             vector<pair<int, int>> sk;
@@ -498,7 +501,16 @@ int main(int argc, char** argv) {
                         warm.push_back({1, 0, 0, 1});
                         warm.push_back({1, 0, 0, 1});
                         // perturb identity slightly to allow escape: new slots random
-                        InstResult r = in.multistart(restarts, maxsweeps, TOL, rng, &warm);
+                        InstResult r;
+                        if (quick > 0) {
+                            r = in.multistart(restarts, quick, TOL, rng, &warm);
+                            if (r.f > 1 - 1e-5 && r.f < 1 - TOL) {
+                                InstResult r2 = in.multistart(1, maxsweeps, TOL, rng, &r.gates);
+                                if (r2.f > r.f) r = r2;
+                            }
+                        } else {
+                            r = in.multistart(restarts, maxsweeps, TOL, rng, &warm);
+                        }
                         lock_guard<mutex> lk(mu);
                         next.push_back({r.f, sk, r.gates});
                     }
