@@ -89,7 +89,7 @@ def work(args):
 
 
 CAPS = {"bfs_s0": 150, "bfs_s1": 100, "conj_exactw": 120, "conj_optw": 120}
-KS = (1, 2, 3, 4, 5)   # k and 11-k are related by inversion (c-pi_{-C} = (c-pi_C)^dagger); s4 uses both directions
+KS = tuple(int(a) for a in sys.argv[1:]) or (1, 2, 3, 4, 5)   # k and 11-k are related by inversion (c-pi_{-C} = (c-pi_C)^dagger); s4 uses both directions
 MMD_KEEP = 6
 
 

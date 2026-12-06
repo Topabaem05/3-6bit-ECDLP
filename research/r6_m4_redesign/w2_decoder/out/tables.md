@@ -278,3 +278,22 @@ Monte Carlo on the 6 most dangerous proxies x 7 shot counts (1e3..1e7): 84000 tr
 | R1 | 96 | 1.93 | 24.02 | 1200.65 | 1.26e+03 | 0 |
 
 KAT estimate phi_hat at N99 (GD/dyn proxies, (3,3),(3,4),(4,4)): median 1.02..1.35, 10-90 % band within 0.93..1.40
+
+### T12 preliminary break-even on the dynamic proxy (rule R, worst of the lowest-KL keys)
+
+| config | setting | CZ/stage | total CZ | eta* min | N90 | duration us |
+|---|---|---|---|---|---|---|
+| (4,4) | K-median | 80 | 640 | 0.058 | 9988 | 71 |
+| (4,4) | K-median | 100 | 800 | 0.034 | 3.29e4 | 86 |
+| (4,4) | K-median | 120 | 960 | 0.021 | 1.13e5 | 102 |
+| (4,4) | K-median | 140 | 1120 | 0.014 | ∞ | 117 |
+| (4,4) | K-good | 120 | 960 | 0.081 | 5154 | 102 |
+| (4,4) | K-good | 160 | 1280 | 0.042 | 1.99e4 | 132 |
+| (4,4) | K-good | 200 | 1600 | 0.023 | 7.92e4 | 162 |
+| (4,4) | K-good | 240 | 1920 | 0.014 | ∞ | 193 |
+| (3,4) | K-median | 80 | 560 | 0.076 | 1.27e4 | 62 |
+| (3,4) | K-median | 100 | 700 | 0.047 | 3.87e4 | 76 |
+| (3,4) | K-median | 120 | 840 | 0.031 | 2.91e5 | 89 |
+| (3,4) | K-good | 120 | 840 | 0.103 | 6732 | 89 |
+| (3,4) | K-good | 160 | 1120 | 0.058 | 2.37e4 | 115 |
+| (3,4) | K-good | 200 | 1400 | 0.034 | 9.37e4 | 142 |
