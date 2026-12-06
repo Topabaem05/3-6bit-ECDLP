@@ -128,7 +128,7 @@ class MyRuleS:
     def pair_log_e(self, full):
         """full (T,256) counts -> (T,10,10) log E_ji (diag nan)."""
         full = np.atleast_2d(np.asarray(full, float))
-        S = np.einsum("tx,jikx->tjik", full, self.L)  # log prod per theta
+        S = (full @ self.L.reshape(-1, 256).T).reshape(full.shape[0], 10, 10, -1)  # log prod per theta
         out = logsumexp(S + self.logw[None, None, None, :], axis=3)
         idx = np.arange(10)
         out[:, idx, idx] = np.nan
