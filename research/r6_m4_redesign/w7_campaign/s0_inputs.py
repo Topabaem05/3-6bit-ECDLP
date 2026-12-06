@@ -10,10 +10,12 @@
    settings): max difference.  Class-(ii) margins of the frozen rule S statistic for every delivered law.
 5. Durations: base = K-median ASAP (dmsim); pessimistic = K-slow with stage barriers and t_ff latency on every
    old-bit conditional (W4 s7 'both').  Also for the calibration circuits.
-6. MCM calibration circuits CAL0 / CAL1 (circuits/CAL0.qasm, CAL1.qasm): qiskit load, noiseless records, exact noisy
-   first-cycle error rates under the SPEC settings, and the shots needed for a 95 % Wilson half-width <= 0.005.
+6. MCM calibration + bit-order canary circuits CALA / CALB (circuits/CALA.qasm, CALB.qasm): qiskit load, noiseless
+   records (= the public pattern), exact noisy first-cycle error rates and modal-record probabilities under the
+   settings (incl. e_ro stress 0.10 / 0.20), the shots needed for a 95 % Wilson half-width <= 0.005, and the fraction
+   of the 8! record-bit permutations that the canary pair detects.
 7. W6a eta_hat -> N table reproduced by w7lib.rule_NT (cap 65,536) at the 18 tabulated eta_hat values.
-Output: out/s0_inputs.json, referee_sim/sim_truth.json, circuits/CAL0.qasm, circuits/CAL1.qasm
+Output: out/s0_inputs.json, referee_sim/sim_truth.json, circuits/CALA.qasm, circuits/CALB.qasm
 Run: /Users/topamini/code/양자연구/.venv/bin/python -I s0_inputs.py
 """
 import json
@@ -124,43 +126,77 @@ for cid in ids:
     dur_check[cid] = max(sim.time) * 1e6
     _, T = W4S7.run_variant(W4S7.with_barriers(ops, L.CONTROL_LOCAL), "K-slow", "both")
     dur_pess[cid] = T * 1e6
-for b in (0, 1):
-    ops = L.cal_ops(b)
+for name in L.CAL_IDS:
+    ops = L.cal_ops(name)
     sim = L.dmsim.BranchDM(L.noise_of("K-median")).run_ops(ops)
-    dur_base[f"CAL{b}"] = max(sim.time) * 1e6
+    dur_base[name] = max(sim.time) * 1e6
     _, T = W4S7.run_variant(W4S7.with_barriers(ops, L.CONTROL_LOCAL), "K-slow", "both")
-    dur_pess[f"CAL{b}"] = T * 1e6
+    dur_pess[name] = T * 1e6
 res["durations_us"] = dict(base=dur_base, pess=dur_pess,
                            max_abs_diff_base_vs_dmsim_recheck=max(abs(dur_base[c] - dur_check[c]) for c in ids),
                            note="base = K-median ASAP (dmsim, W6b laws_meta); pess = K-slow + stage barriers + t_ff on "
                                 "every old-bit conditional (W4 s7 'both' schedule)")
 print("durations base", min(dur_base[c] for c in ids), max(dur_base[c] for c in ids), "pess",
-      min(dur_pess[c] for c in ids), max(dur_pess[c] for c in ids), "CAL", dur_base["CAL0"], dur_base["CAL1"],
-      dur_pess["CAL0"], dur_pess["CAL1"], flush=True)
+      min(dur_pess[c] for c in ids), max(dur_pess[c] for c in ids), "CAL", [(c, dur_base[c], dur_pess[c]) for c in L.CAL_IDS], flush=True)
 
 # ---------------------------------------------------------------- 6. calibration circuits
 import qiskit.qasm3  # noqa: E402
 os.makedirs(os.path.join(HERE, "circuits"), exist_ok=True)
 cal = {}
-for b in (0, 1):
-    txt = L.cal_qasm(b)
-    p = os.path.join(HERE, "circuits", f"CAL{b}.qasm")
+import itertools  # noqa: E402
+for name in L.CAL_IDS:
+    txt = L.cal_qasm(name)
+    p = os.path.join(HERE, "circuits", f"{name}.qasm")
     open(p, "w").write(txt)
     qc = qiskit.qasm3.loads(txt)
     ops_back = L6.load_qasm_ops(p)
-    P0 = L.dmsim.run_statevector_branches(L.cal_ops(b))
-    rb0 = L.record_bits(P0)
+    pat = L.CAL_PATTERNS[name]
+    P0 = L.D.records_to_uv(L.dmsim.run_statevector_branches(L.cal_ops(name)), 4, 4).ravel()
     exact = {}
-    for sc in ("K-median", "K-good", "K-mcm3", "K-mcm5", "K-slow", "K-median-x2"):
-        P = L.dmsim.BranchDM(L.noise_of(sc)).run_ops(L.cal_ops(b)).probs256()
-        rbits = L.record_bits(P)
-        exact[sc] = dict(e_ro_setting=L6.SETTINGS[sc]["e_ro"],
-                         first_cycle_error=float(rbits[0, 1 - b]),
-                         per_cycle_error=[float(rbits[i, 1 - b]) for i in range(8)])
-    cal[f"CAL{b}"] = dict(file=os.path.relpath(p, HERE), sha256=L.sha256_file(p), qiskit_loads=True,
-                          num_qubits=qc.num_qubits, num_clbits=qc.num_clbits, ops_roundtrip_equal=L6.ops_exact_equal(
-                              L.cal_ops(b), ops_back), noiseless_record_bits_equal_b=bool(np.allclose(rb0[:, b], 1.0)),
-                          exact_noisy=exact)
+    for sc in ("K-median", "K-good", "K-mcm3", "K-mcm5", "K-slow", "K-median-x2", "K-median-x2.5"):
+        P256 = L.dmsim.BranchDM(L.noise_of(sc)).run_ops(L.cal_ops(name)).probs256()
+        rbits = L.record_bits(P256)
+        Puv = L.D.records_to_uv(P256, 4, 4).ravel()
+        srt = np.sort(Puv)
+        exact[sc] = dict(e_ro_setting=L6.SETTINGS[sc]["e_ro"], first_cycle_error=float(rbits[0, 1 - pat[0]]),
+                         per_cycle_error=[float(rbits[i, 1 - pat[i]]) for i in range(8)],
+                         p_expected_cell=float(Puv[L.pattern_cell(pat)]), p_next_cell=float(srt[-2]),
+                         modal_is_expected=bool(int(np.argmax(Puv)) == L.pattern_cell(pat)))
+    for ero in (0.10, 0.20):
+        nz = L.noise_of("K-median")
+        nz.e_ro = ero
+        Puv = L.D.records_to_uv(L.dmsim.BranchDM(nz).run_ops(L.cal_ops(name)).probs256(), 4, 4).ravel()
+        srt = np.sort(Puv)
+        exact[f"K-median e_ro={ero}"] = dict(e_ro_setting=ero, p_expected_cell=float(Puv[L.pattern_cell(pat)]),
+                                            p_next_cell=float(srt[-2]),
+                                            modal_is_expected=bool(int(np.argmax(Puv)) == L.pattern_cell(pat)))
+    cal[name] = dict(file=os.path.relpath(p, HERE), sha256=L.sha256_file(p), pattern="".join(map(str, pat)),
+                     expected_cell=L.pattern_cell(pat), qiskit_loads=True, num_clbits=qc.num_clbits,
+                     ops_roundtrip_equal=L6.ops_exact_equal(L.cal_ops(name), ops_back),
+                     noiseless_is_pattern=bool(abs(P0[L.pattern_cell(pat)] - 1.0) < 1e-12), exact_noisy=exact)
+# canary power over all 8! permutations of the 8 record bits (a permutation is missed iff it fixes BOTH patterns)
+pa, pb = L.CAL_PATTERNS["CALA"], L.CAL_PATTERNS["CALB"]
+missed = sum(1 for perm in itertools.permutations(range(8))
+             if all(pa[perm[i]] == pa[i] for i in range(8)) and all(pb[perm[i]] == pb[i] for i in range(8)))
+REV4 = [0, 3, 2, 1]
+
+
+def _apply(perm_fn, pat):
+    return pat
+
+
+structured = {}
+for nm, perm in {"E2 ca<->cb transposition": [4, 5, 6, 7, 0, 1, 2, 3],
+                 "E3 MSB-first in each register": [3, 2, 1, 0, 7, 6, 5, 4],
+                 "E4 joined 8-bit string reversed": [7, 6, 5, 4, 3, 2, 1, 0],
+                 "ca reversed only": [3, 2, 1, 0, 4, 5, 6, 7], "cb reversed only": [0, 1, 2, 3, 7, 6, 5, 4],
+                 "rotate left 1": [1, 2, 3, 4, 5, 6, 7, 0], "rotate right 1": [7, 0, 1, 2, 3, 4, 5, 6]}.items():
+    # observed bit i = true bit perm[i]
+    structured[nm] = dict(CALA_detected=any(pa[perm[i]] != pa[i] for i in range(8)),
+                          CALB_detected=any(pb[perm[i]] != pb[i] for i in range(8)))
+res["canary"] = dict(n_permutations=40320, missed_including_identity=missed, missed_nonidentity=missed - 1,
+                     structured=structured)
+print("canary: missed non-identity permutations", missed - 1, "of 40319; structured", structured, flush=True)
 # shots for a 95 % Wilson half-width <= 0.005 on the first-cycle estimate, as a function of the true error
 need = {}
 for e in (0.01, 0.015, 0.02, 0.03, 0.05, 0.075, 0.10):
@@ -179,7 +215,8 @@ emax = max(float(e) for e, h in hw.items() if h <= 0.005)
 res["calibration"] = dict(circuits=cal, N_CAL_A=L.N_CAL_A, N_CAL_B=L.N_CAL_B, cycles=L.CAL_CYCLES,
                           shots_needed_for_halfwidth_0p005=need, halfwidth_at_N_CAL_A=hw, halfwidth_at_N_CAL_B=hwB,
                           max_tabulated_e_with_halfwidth_le_0p005_at_N_CAL_A=emax)
-print("cal", {k: (v["exact_noisy"]["K-median"]["first_cycle_error"], v["noiseless_record_bits_equal_b"]) for k, v in cal.items()},
+print("cal", {k: (v["exact_noisy"]["K-median"]["first_cycle_error"], v["noiseless_is_pattern"],
+                  {sc: round(e["p_expected_cell"], 3) for sc, e in v["exact_noisy"].items()}) for k, v in cal.items()},
       "need", need, "hw@8192", {k: round(v, 4) for k, v in hw.items()}, flush=True)
 
 # ---------------------------------------------------------------- 7. W6a table reproduction

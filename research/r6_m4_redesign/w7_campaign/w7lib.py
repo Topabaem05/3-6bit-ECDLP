@@ -263,8 +263,12 @@ def eta_aggregate(etas):
     return float(np.mean(etas)) if ETA_AGG == "mean" else float(np.min(etas))
 
 
-def gate_decision(stage, verdicts, eta_hats, cap=N_CAP_STATIC):
-    """Pre-registered Job A / A' decision.  verdicts, eta_hats: the two KATs (eta_hat of the certified key)."""
+def gate_decision(stage, verdicts, eta_hats, cap=N_CAP_STATIC, canary=True):
+    """Pre-registered Job A / A' decision.  verdicts, eta_hats: the two KATs (eta_hat of the certified key).
+    canary: result of the bit-order canary of the calibration circuits in the same job (Job A only; A' has none)."""
+    if not canary:
+        return dict(action="STOP", reason="canary alarm: calibration modal record != expected pattern (record mapping "
+                                          "error): fix the pipeline; no target shots")
     if any(v in ("SWAP_ALARM", "PIPELINE_ERROR") for v in verdicts):
         return dict(action="STOP", reason="KAT alarm " + ",".join(verdicts) + ": fix the pipeline; no target shots")
     if len(verdicts) == 2 and all(v == "PASS" for v in verdicts):
@@ -280,7 +284,9 @@ def gate_decision(stage, verdicts, eta_hats, cap=N_CAP_STATIC):
     return dict(action="STOP", reason="a KAT was not certified at 16,384: visibility below plan")
 
 
-def job_b_validity(replica_verdicts):
+def job_b_validity(replica_verdicts, canary=True):
+    if not canary:
+        return "TARGETS_INVALID"
     if any(v in ("SWAP_ALARM", "PIPELINE_ERROR") for v in replica_verdicts):
         return "TARGETS_INVALID"
     if any(v == "NOT_CERTIFIED" for v in replica_verdicts):
