@@ -158,6 +158,43 @@ def sv_direct():
     return out
 
 
+def aer_crosskey():
+    """False certification on the Aer (non-dmsim) laws: data of key j certifying any key != j (rule R)."""
+    out = {}
+    tot = 0
+    fc = 0
+    for fn in sorted(glob.glob(os.path.join(HERE, "out", "aer", "P_*.npz"))):
+        pol, d = job_info(fn)
+        z = np.load(fn)
+        Paer = V.rec_to_uv(z["p256"], 4, 4, tol=0.5)
+        for N, T in ((2048, 10000), (4096, 10000)):
+            e = D.evaluate(Paer, d, 4, 4, N, trials=T, rng=np.random.default_rng(N + d))
+            out[f"{d}|{N}"] = dict(p_cert=e["p_cert"], n_false=e["n_false_cert"])
+            tot += T
+            fc += e["n_false_cert"]
+    return dict(rows=out, trials=tot, false=fc, wilson95=D.wilson_upper(fc, tot))
+
+
+def kat_logic():
+    """W5 KAT verdicts when the KAT data come from the k^-1 law (what a G<->Q / ca<->cb swap produces), 4,096 shots."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("w5lib_", os.path.join(R6, "w5_campaign", "w5lib.py"))
+    out = {}
+    for kid in ("K01", "K02"):
+        k = sealed["kats"][kid]["k"]
+        kinv = sealed["kats"][kid]["k_inverse"]
+        rng = np.random.default_rng(k)
+        for src, dd in (("own law k", k), ("swapped law k^-1", kinv)):
+            Q = EX[f"H-direct|T5|4,4|{dd}|K-median"]
+            c = rng.multinomial(4096, (Q / Q.sum()).ravel(), size=2000).reshape(2000, 16, 16)
+            r = D.decode_batch(c, 4, 4)
+            cert = r["certified_R"]
+            verdict = np.where(cert & (r["d_hat"] == k), "PASS", np.where(cert & (r["d_hat"] == kinv), "SWAP_ALARM",
+                               np.where(cert, "PIPELINE_ERROR", "NOT_CERTIFIED")))
+            out[f"{kid}(k={k})|{src}"] = {v: int((verdict == v).sum()) for v in np.unique(verdict)}
+    return out
+
+
 def measrelax():
     rows = {}
     for d in range(1, 11):
@@ -182,6 +219,9 @@ if __name__ == "__main__":
     sv = sv_direct()
     print("SV", json.dumps(sv, indent=1) if sv else None, flush=True)
     mr = measrelax()
+    xk = aer_crosskey()
+    kl = kat_logic()
+    print("aer cross-key", xk["trials"], xk["false"], "kat", kl, flush=True)
     hd = [r for r in rows if r["design"].startswith("H-direct")]
     summ = dict(
         n_jobs=len(rows),
@@ -194,11 +234,12 @@ if __name__ == "__main__":
         min_gtest_p=min(r["gtest_p"] for r in rows),
         hdirect_min_p_cert_2048_aer=min(r["p_cert"]["2048"]["p_cert_aer"] for r in hd) if hd else None,
         hdirect_worst_n90_aer=max(r["n90_aer"] for r in hd) if hd else None,
+        aer_crosskey_false=f"{xk['false']}/{xk['trials']}",
         sv_direct_max_abs_diff=max(abs(sv[str(N)]["diff"]) for N in NS) if sv else None,
         G_pass=all(abs(v["diff"]) <= 0.05 for r in rows for v in r["p_cert"].values()) and
         (sv is None or all(abs(sv[str(N)]["diff"]) <= 0.05 for N in NS)),
         seconds=time.time() - t0)
-    json.dump(dict(summary=summ, rows=rows, sv_direct=sv, measrelax_variant=mr),
+    json.dump(dict(summary=summ, rows=rows, sv_direct=sv, measrelax_variant=mr, aer_crosskey=xk, kat_logic=kl),
               open(os.path.join(HERE, "out", "v9_compare.json"), "w"), indent=1, default=float)
     print(json.dumps(summ, indent=1))
     print("measrelax", {d: (round(v["tvd"], 4), round(v["eta_star"], 4), v["p_cert_1369"], v["p_cert_2048"]) for d, v in mr.items()})
