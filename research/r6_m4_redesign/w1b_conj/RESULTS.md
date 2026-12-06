@@ -197,6 +197,8 @@ $PY -I src/s5_blocks.py lmerged T5; $PY -I src/s5_blocks.py lmerged path5
 $PY -I src/s6_aggregate.py                                               # 런당 합계 (out/aggregate.json)
 $PY -I src/s7_sanity_qpe.py                                              # 종단 무잡음 QPE 검증 + 음성 대조 + 지속시간
 $PY -I src/s8_verifier_negative.py                                       # 검증기 음성 대조 (ALL_OK True)
+$PY -I src/s10_recheck_blocks.py                                         # 블록 파일 전부 재검증 (프레임 연결 포함)
+$PY -I src/s3_merged_match.py T5; $PY -I src/s3b_affine_chain.py T5        # 음성 결과: 코어 거듭제곱 일치/아핀 연결 탐색
 $PY -I src/s9_make_results.py                                            # results.json, tables_out.md
 ./out/wbfs4 costs/logical_cx1_ccx6.txt 24 13 6 < out/q_f13.txt           # 부산물: F13^-1 = 31 (정확)
 ```
