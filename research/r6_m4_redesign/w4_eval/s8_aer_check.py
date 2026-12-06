@@ -5,7 +5,7 @@ Model for the comparison (both simulators): K-median gate noise (uniform Pauli 1
 thermal relaxation T1/T2 DURING gates only (Aer applies no idle noise without explicit delays, so dmsim is run with
 idle_relax=False), assignment error e_ro on every measurement with the conditional reset / corrections acting on the
 recorded bit.  Aer: density_matrix method, qasm3.loads of circuits/qasm3/H-direct_T5_m44_d{d}.qasm.
-Compared: TVD of the 256-record distributions (vs multinomial null), eta, decoder P(cert) at N = 2048 (rule R,
+Compared: TVD of the 256-record distributions (vs multinomial null), eta, decoder P(cert) at N = 512..2048 (rule R,
 2,000 trials) on dmsim vs Aer-estimated distributions.
 Output: out/s8_aer_check.json
 Run: /Users/topamini/code/양자연구/.venv/bin/python -I s8_aer_check.py [shots]
@@ -60,11 +60,14 @@ for d in KEYS:
     Qown = W.D.records_to_uv(P_own, 4, 4, strict=True, tol=1e-9)
     Qaer = W.D.records_to_uv(Pe, 4, 4, strict=True, tol=1e-9)
     P = W.D.ideal_joint(d, 4, 4)
-    eo = W.D.evaluate(Qown, d, 4, 4, 2048, trials=2000, rng=np.random.default_rng(1))
-    ea = W.D.evaluate(Qaer, d, 4, 4, 2048, trials=2000, rng=np.random.default_rng(1))
+    pc = {}
+    for N in (512, 768, 1024, 2048):
+        eo = W.D.evaluate(Qown, d, 4, 4, N, trials=2000, rng=np.random.default_rng(N))
+        ea = W.D.evaluate(Qaer, d, 4, 4, N, trials=2000, rng=np.random.default_rng(N))
+        pc[N] = dict(p_cert_dmsim=eo["p_cert"], p_cert_aer=ea["p_cert"], diff=ea["p_cert"] - eo["p_cert"])
     res[f"d{d}"] = dict(tvd_aer_vs_dmsim=W.tvd(Pe, P_own), null_tvd_mean=float(np.mean(null)), null_tvd_q95=float(np.quantile(null, 0.95)),
-                        eta_dmsim=W.fit_eta_uniform(Qown, P), eta_aer=W.fit_eta_uniform(Qaer, P),
-                        p_cert_2048_dmsim=eo["p_cert"], p_cert_2048_aer=ea["p_cert"], aer_seconds=time.time() - t1)
+                        eta_dmsim=W.fit_eta_uniform(Qown, P), eta_aer=W.fit_eta_uniform(Qaer, P), p_cert=pc,
+                        aer_seconds=time.time() - t1)
     print(d, res[f"d{d}"], flush=True)
 res["sec"] = time.time() - t0
 W.dumpj(res, os.path.join(W.HERE, "out", "s8_aer_check.json"))
