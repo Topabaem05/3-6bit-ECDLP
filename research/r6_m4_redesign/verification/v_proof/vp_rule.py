@@ -180,7 +180,8 @@ class MyRuleS:
                 eta[todo] = 0.5 * (l + h)
             q = eta[:, None] * mk + (1 - eta[:, None]) * bg
             ll = np.where(d0 > 0, d0 * np.log(q), 0.0).sum(1)
-            better = ll > best_ll + 1e-12 * np.maximum(1.0, np.abs(best_ll))  # strict -> ties keep smaller key
+            tol = 1e-12 * np.maximum(1.0, np.abs(np.where(np.isfinite(best_ll), best_ll, 0.0)))
+            better = (ll > best_ll + tol) | ~np.isfinite(best_ll)  # strict -> ties keep smaller key
             best_ll = np.where(better, ll, best_ll)
             best_k = np.where(better, k, best_k)
             best_eta = np.where(better, eta, best_eta)
