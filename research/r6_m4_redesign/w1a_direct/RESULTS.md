@@ -14,7 +14,7 @@ IBM에는 아무것도 제출하지 않았습니다. 다른 트랙의 파일은 
 | 항목 | 결과 |
 |---|---|
 | 대상 | 0이 아닌 상수 10개 C=[k]G (k=1..10) 전부, 배치 T5(제어=local 1)와 path5(제어=local 2) |
-| 검증 | 블록 JSON 40개 모두 32×32 유니터리로 정확 검증했습니다(최대 편차 8.6e-15, 전역 위상 1개). 독립 검사기(qiskit `Operator` + 별도 EC 구현)로 재확인했고 음성 대조 2종(CZ 1개 삭제, 잘못된 상수)은 편차 1.0으로 검출됐습니다. 공통 배치 블록으로 전체 동적 회로를 7개 (m_a,m_b) × 10개 키 × 2개 배치에서 조립해 무노이즈로 계산했고, 이상 분포와의 TVD는 최대 **2.9e-15**입니다(블록 2개를 바꾼 음성 대조는 TVD 0.514) **[실행]** |
+| 검증 | 블록 JSON 40개 모두 32×32 유니터리로 정확 검증했습니다(최대 편차 8.6e-15, 전역 위상 1개). 독립 검사기(qiskit `Operator` + 별도 EC 구현)로 재확인했고 음성 대조 2종(CZ 1개 삭제, 잘못된 상수)은 편차 1.0으로 검출됐습니다. 검증기 자체 시험(정상 1건 통과, CZ 삭제·잘못된 상수·추가 상대위상 3종 거부)도 통과했습니다. 공통 배치 블록으로 전체 동적 회로를 7개 (m_a,m_b) × 10개 키 × 2개 배치에서 조립해 무노이즈로 계산했고, 이상 분포와의 TVD는 최대 **2.9e-15**입니다(블록 2개를 바꾼 음성 대조는 TVD 0.514) **[실행]** |
 | T5 스테이지당 CZ | **55–72** (상수별 최선). 패키지 QASM은 259–336, R3 MMD는 222–338 **[실행, 휴리스틱]** |
 | path5 스테이지당 CZ | **67–86** **[실행, 휴리스틱]** |
 | 런당 CZ (T5, 런 전체에 배치 1개) | (2,2): 248–265 · (3,3): 372–390 · (4,4): **509–530**. 패키지 d=7 파일은 2,412입니다(같은 8개 상수에서 우리는 522, **4.6배 감소**) |
@@ -49,7 +49,7 @@ IBM에는 아무것도 제출하지 않았습니다. 다른 트랙의 파일은 
 | 최소 NCT 게이트 수 (짝 완비화 60개 중 최소) | **12** | **11** | **12** | **11** | **11** |
 | 그 최소를 갖는 완비화 수 | 6 | 5 | 13 | 2 | 12 |
 
-- 최적 회로 증인은 5,485개(중복 포함), 최적+1 회로는 26,130개를 내보냈습니다.
+- 최적 회로 증인은 5,474개(분할 위치가 달라 생기는 중복 포함), 최적+1 회로는 26,130개를 내보냈습니다.
 - 가중 최소: 모든 게이트를 제어할 때 비용을 c-X=1, c-CX=6, c-CCX=14로 둔 `bfs4w.cpp`(R=54, E=42, 83 이하 정확 판정)의 결과입니다.
   - k=2,9는 정확히 **79**입니다.
   - 나머지는 **84 이상**이고, 찾은 상한은 k=1,10: 92, k=3,8: 96, k=4,7: 92, k=5,6: 85입니다 [증명, 이 비용 모형에서만].
@@ -71,7 +71,8 @@ IBM에는 아무것도 제출하지 않았습니다. 다른 트랙의 파일은 
 - `relphase.py`는 Howell 정규형(Z/4Z)으로 잉여류 대표원을 정규화하고, 변형 선택을 중간에서 만나기로 탐색해 가장 싼 정확한 선택과 rz 보정을 구성합니다.
 - 결과는 전결합 프록시 최선이 k=1..5에서 **34 / 38 / 44 / 35 / 35**입니다. 정확 게이트 리프팅은 56 / 59 / 76 / 70 / 65였습니다.
 - 모든 결과는 고수준과 저수준 모두에서 32×32로 재검증했습니다.
-- Howell 축약은 무작위 시험 1,000건으로 정규성을 확인했습니다. 처음 구현의 버그는 이 시험으로 발견해 수정했습니다.
+- Howell 축약은 무작위 시험 1,000건으로 정규성을 확인했습니다(`s0_selftest.py`). 처음 구현의 버그는 이 시험으로 발견해 수정했습니다.
+- 음성 대조: 같은 회로에서 rz 보정만 빼면 정확 회로와의 편차가 2.0이 됩니다(`s0_selftest.py`).
 
 ### 2.5 (a) R3 MMD 기준선
 
@@ -215,7 +216,7 @@ a-스테이지 상수는 [2^(m_a−1)]G, …, [1]G이고, b-스테이지 상수�
 ```bash
 PY="/Users/topamini/code/양자연구/.venv/bin/python -I"
 clang++ -O3 -std=c++17 -o out/bfs4_dc bfs4_dc.cpp && clang++ -O3 -std=c++17 -o out/bfs4w bfs4w.cpp && clang++ -O3 -std=c++17 -o out/conj4 conj4.cpp
-# out/targets.txt: "k{k} pi(0) .. pi(10)" for k = 1..10 (pi_used from w1a_lib)
+$PY s1_targets.py           # out/targets.txt: "k{k} pi(0) .. pi(10)", k = 1..10
 out/bfs4_dc 6 6 0 0 14   < out/targets.txt > out/bfs_summary_s6e6.jsonl      # [증명] 최소 게이트 수 (~70 s)
 out/bfs4_dc 6 6 0 400 14 < out/targets.txt > cand/bfs_wit_s0_400.jsonl       # 최적 회로 증인
 out/bfs4_dc 6 6 1 300 14 < out/targets.txt > cand/bfs_wit_s1_300.jsonl       # 최적+1
@@ -229,6 +230,7 @@ W1A_KEEP=200 W1A_POOL_PREFIX=poolwide $PY s2_candidates.py 1 2 3 4 5
 W1A_KEEP=200 W1A_POOL_PREFIX=poolwide $PY s2_candidates.py 6 7 8 9 10
 W1A_LO=80 W1A_HI=200 W1A_POOL_PREFIX=poolwide W1A_OUT=extra_dp3 $PY s3d_dp_more.py
 $PY s4_assemble.py          # blocks/*.json, out/s4_assemble.json
+$PY s0_selftest.py         # 자체 시험: Howell 정규성 1,000건, 상대위상 음성 대조, 검증기 음성 대조 3종
 $PY s5_lower_bound.py       # [증명] CZ 하한
 $PY s6_e2e_check.py         # 종단간 무노이즈 검증 (140회 + 음성 대조)
 $PY s8_independent_check.py # 독립 검증 + 음성 대조
@@ -240,7 +242,7 @@ $PY s7_results.py           # results.json, out/tables.md
 - `blocks/block_k{k}_{T5|path5}.json`: 상수·배치별 최선 블록 20개(SPEC §3 형식, `key_d`=null, `stage`=null). 키와 무관하며 점으로 선택합니다.
 - `blocks/common_T5/block_k{k}.json`, `blocks/common_path5/block_k{k}.json`: 공통 배치 세트. **W4는 런 조립에 이 세트를 쓰는 것을 권장합니다.**
 - `results.json`: 모든 수치(증명값, 클래스 최솟값, 방법별 비교, 블록 표, 런 합계, 검증 결과, 명령).
-- `out/tables.md`, `out/s4_assemble.json`, `out/s5_lower_bound.json`, `out/s6_e2e_check.json`, `out/s8_independent_check.json`
+- `out/tables.md`, `out/s0_selftest.json`, `out/s4_assemble.json`, `out/s5_lower_bound.json`, `out/s6_e2e_check.json`, `out/s8_independent_check.json`
 - 라이브러리와 도구
   - `w1a_lib.py`: 곡선, π_C, 배치, 검증기, 하강
   - `splitlib.py`: 리프팅 분할

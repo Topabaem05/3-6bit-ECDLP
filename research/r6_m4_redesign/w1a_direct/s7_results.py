@@ -61,6 +61,7 @@ def main():
                    "conjugation-class minima (within the stated class only)", "CZ lower bounds from operator Schmidt rank (weak)"],
         "executed_heuristic": ["all lowered CZ counts / CZ depths (not proved minimal)", "run totals"]}
     R["commands"] = [
+        f"{PY} s1_targets.py",
         "clang++ -O3 -std=c++17 -o out/bfs4_dc bfs4_dc.cpp && out/bfs4_dc 6 6 0 0 14 < out/targets.txt > out/bfs_summary_s6e6.jsonl",
         "out/bfs4_dc 6 6 0 400 14 < out/targets.txt > cand/bfs_wit_s0_400.jsonl",
         "out/bfs4_dc 6 6 1 300 14 < out/targets.txt > cand/bfs_wit_s1_300.jsonl",
@@ -72,7 +73,8 @@ def main():
         f"{PY} s3b_dproute.py", f"{PY} s3c_mmdrel.py", f"{PY} s3d_dp_more.py",
         f"W1A_KEEP=200 W1A_POOL_PREFIX=poolwide {PY} s2_candidates.py 1 2 3 4 5 && W1A_KEEP=200 W1A_POOL_PREFIX=poolwide {PY} s2_candidates.py 6 7 8 9 10",
         f"W1A_LO=80 W1A_HI=200 W1A_POOL_PREFIX=poolwide W1A_OUT=extra_dp3 {PY} s3d_dp_more.py",
-        f"{PY} s4_assemble.py", f"{PY} s5_lower_bound.py", f"{PY} s6_e2e_check.py", f"{PY} s8_independent_check.py", f"{PY} s7_results.py"]
+        f"{PY} s4_assemble.py", f"{PY} s0_selftest.py", f"{PY} s5_lower_bound.py", f"{PY} s6_e2e_check.py", f"{PY} s8_independent_check.py", f"{PY} s7_results.py"]
+    R["selftest"] = json.load(open(os.path.join(HERE, "out/s0_selftest.json")))
     R["independent_check"] = json.load(open(os.path.join(HERE, "out/s8_independent_check.json")))
     R["independent_check"].pop("rows", None)
     json.dump(R, open(os.path.join(HERE, "results.json"), "w"), indent=1)
