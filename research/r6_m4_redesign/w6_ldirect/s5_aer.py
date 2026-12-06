@@ -191,7 +191,7 @@ def main():
         return dict(n=len(rr), shots=sorted({x["shots"] for x in rr}), max_tvd=max(x["tvd_vs_dmsim"] for x in rr),
                     max_tvd_over_null_q99=max(x["tvd_vs_dmsim"] / x["null_q99"] for x in rr),
                     min_null_pvalue=min(x["null_pvalue"] for x in rr), min_gtest_p=min(x["gtest_p"] for x in rr),
-                    n_null_p_below_0.01=sum(x["null_pvalue"] < 0.01 for x in rr),
+                    n_null_p_below_001=sum(x["null_pvalue"] < 0.01 for x in rr),
                     max_abs_eta_diff=max(abs(x["eta_diff"]) for x in rr),
                     all_d_hat_correct=all(x["d_hat_correct"] for x in rr),
                     max_seconds=max(x["seconds"] for x in rr))
