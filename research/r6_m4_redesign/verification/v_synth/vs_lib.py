@@ -111,17 +111,12 @@ def unitary(ops, n=N):
     """
     dim = 1 << n
     T = np.eye(dim, dtype=complex).reshape((2,) * n + (dim,))
-    letters = "abcdefghij"[: n + 1]
     for op in ops:
         name = op[0]
         if name in ("rz", "sx", "x"):
             q = int(op[1])
             M = _rz(float(op[2])) if name == "rz" else (_SX if name == "sx" else _X)
-            ax = n - 1 - q
-            src = letters
-            dst = letters[:ax] + "z" + letters[ax + 1:]
-            T = np.einsum("z" + letters[ax] + "," + src + "->" + dst.replace("z", "Z"),
-                          M.reshape(2, 2)[:, :].T.T, T) if False else _apply1(T, M, ax)
+            T = _apply1(T, M, n - 1 - q)
         elif name == "cz":
             a, b = int(op[1]), int(op[2])
             if a == b:

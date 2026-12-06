@@ -251,9 +251,27 @@ def _blk(ops, C, layout, rq, policy, source, frame_in=None, frame_out=None, doma
     return b
 
 
+LIB_W1A_CACHE = os.path.join(HERE, "out", "lib_w1a_cache.json")
+
+
 @lru_cache(maxsize=None)
 def lib_w1a():
-    """(layout, point, assign) -> best W1a L-direct block (full domain).  Reuses W1a's own collect()/inverse logic."""
+    """(layout, point, assign) -> best W1a L-direct block (full domain).  Reuses W1a's own collect()/inverse logic.
+    Cached in out/lib_w1a_cache.json (delete it to rebuild from W1a's candidate files)."""
+    if os.path.exists(LIB_W1A_CACHE):
+        raw = json.load(open(LIB_W1A_CACHE))
+        out = {}
+        for b in raw:
+            b["ops"] = to_ops(b["ops"])
+            out[(b["layout"], pt(b["constant"]["point"]), tuple(b["register_qubits"]))] = b
+        return out
+    out = _build_lib_w1a()
+    os.makedirs(os.path.dirname(LIB_W1A_CACHE), exist_ok=True)
+    dumpj([dict(b, ops=ops_jsonable(b["ops"])) for b in out.values()], LIB_W1A_CACHE)
+    return out
+
+
+def _build_lib_w1a():
     sys.path.insert(0, os.path.join(R6, "w1a_direct"))
     import s4_assemble as S  # noqa: E402  (W1a module; read-only import)
     rows = S.collect()
