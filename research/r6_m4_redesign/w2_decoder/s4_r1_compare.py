@@ -87,7 +87,7 @@ def analyse(key):
 if __name__ == "__main__":
     t0 = time.time()
     keys = sorted(Z.files) + ["UNIFORM"]
-    with Pool(min(14, os.cpu_count() or 4)) as pool:
+    with Pool(int(os.environ.get("W2_WORKERS", 6))) as pool:
         rows = pool.map(analyse, keys, chunksize=1)
     real = [r for r in rows if r["key"] != "UNIFORM"]
     summ = {}

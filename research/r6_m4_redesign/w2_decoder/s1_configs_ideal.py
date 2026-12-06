@@ -1,7 +1,7 @@
 """s1_configs_ideal: identifiability and ideal (noiseless) performance of every (m_a, m_b) config, r = 11, all keys.
 
 Per config: dark keys (exactly uniform joint), aliasing classes (identical joints), KL_min / closest competitor,
-TVD_min, symmetry relations (d <-> -d, transpose <-> d^-1), ideal N90 of the W2 blind decoder (Monte Carlo)
+TVD_min, symmetry relations (d <-> -d, transpose <-> d^-1), ideal N90 of the W2 blind decoder (Monte Carlo; rule R = default robust, rule M = model-based)
 and, for reference, N90 of a decoder that KNOWS the exact noiseless model (R1/R2-style tau rule; not blind-safe).
 Writes out/s1_configs_ideal.json.
 """
@@ -54,12 +54,13 @@ def job(args):
     out = dict(ma=ma, mb=mb, d=d, kl_min=kl, closest=arg, tvd_min=tvd_min, tvd_uniform=tvd_unif,
                n_cert_expected=(D.TAU / kl if kl > 0 else float("inf")))
     if kl > 1e-12:
-        r = D.n90(P, d, ma, mb, trials=TRIALS, rng=np.random.default_rng(seed), rel_tol=0.0)
+        r = D.n90(P, d, ma, mb, trials=TRIALS, rng=np.random.default_rng(seed), rel_tol=0.0, rule="R")
         out["n90_w2"] = r["n90"]
+        out["n90_w2_M"] = D.n90(P, d, ma, mb, trials=TRIALS, rng=np.random.default_rng(seed + 1), rel_tol=0.0, rule="M")["n90"]
         out["n90_known_model"] = known_model_n90(d, ma, mb, TRIALS, seed + 7)
         out["n90_clt"] = D.n90_clt(P, d, ma, mb)["n90_clt"]
     else:
-        out["n90_w2"] = out["n90_known_model"] = out["n90_clt"] = float("inf")
+        out["n90_w2"] = out["n90_w2_M"] = out["n90_known_model"] = out["n90_clt"] = float("inf")
     return out
 
 
@@ -99,7 +100,7 @@ def config_structure(ma, mb):
 if __name__ == "__main__":
     t0 = time.time()
     jobs = [(ma, mb, d) for ma, mb in D.CONFIGS for d in D.KEYS]
-    with Pool(min(14, os.cpu_count() or 4)) as pool:
+    with Pool(int(os.environ.get("W2_WORKERS", 6))) as pool:
         rows = pool.map(job, jobs)
     res = dict(trials=TRIALS, tau=D.TAU, rows=rows, structure={f"{ma},{mb}": config_structure(ma, mb) for ma, mb in D.CONFIGS})
     summ = {}
@@ -108,11 +109,12 @@ if __name__ == "__main__":
         summ[f"{ma},{mb}"] = dict(kl_min_worst=min(r["kl_min"] for r in rr), kl_min_best=max(r["kl_min"] for r in rr),
                                   worst_keys=[r["d"] for r in rr if abs(r["kl_min"] - min(x["kl_min"] for x in rr)) < 1e-9],
                                   n90_w2_max=max(r["n90_w2"] for r in rr), n90_w2_min=min(r["n90_w2"] for r in rr),
+                                  n90_w2_M_max=max(r["n90_w2_M"] for r in rr),
                                   n90_known_max=max(r["n90_known_model"] for r in rr),
                                   n90_w2_d7=[r["n90_w2"] for r in rr if r["d"] == 7][0])
         s = res["structure"][f"{ma},{mb}"]
         print(f"({ma},{mb}) KLmin {summ[f'{ma},{mb}']['kl_min_worst']:.4f}..{summ[f'{ma},{mb}']['kl_min_best']:.4f} worst={summ[f'{ma},{mb}']['worst_keys']} "
-              f"N90 W2 {summ[f'{ma},{mb}']['n90_w2_min']}..{summ[f'{ma},{mb}']['n90_w2_max']} known {summ[f'{ma},{mb}']['n90_known_max']} "
+              f"N90 W2-R {summ[f'{ma},{mb}']['n90_w2_min']}..{summ[f'{ma},{mb}']['n90_w2_max']} M {summ[f'{ma},{mb}']['n90_w2_M_max']} known {summ[f'{ma},{mb}']['n90_known_max']} "
               f"dark={s['dark_keys']} classes={s['n_classes']} neg={s['max_dev_neg_symmetry']:.1e} tr={s['max_dev_transpose_inverse']:.1e}", flush=True)
     res["summary"] = summ
     res["seconds"] = time.time() - t0

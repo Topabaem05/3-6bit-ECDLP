@@ -89,7 +89,7 @@ if __name__ == "__main__":
     t0 = time.time()
     srcs = [("dyn", k) for k in DYN.files] + [("R1", k) for k in R1Z.files] + \
            [("T1", (ma, mb, d, lam)) for ma, mb in D.CONFIGS for d in D.KEYS for lam in T1_LAMS]
-    with Pool(min(14, os.cpu_count() or 4)) as pool:
+    with Pool(int(os.environ.get("W2_WORKERS", 6))) as pool:
         rows = pool.map(cert_job, srcs, chunksize=8)
         summ = {}
         for grp in ("dyn", "T1", "R1"):

@@ -143,7 +143,7 @@ def kat_job(args):
 if __name__ == "__main__":
     t0 = time.time()
     res = {}
-    with Pool(min(14, os.cpu_count() or 4)) as pool:
+    with Pool(int(os.environ.get("W2_WORKERS", 6))) as pool:
         sw = pool.map(swap_noisy_job, [(ma, mb, d, cz, var) for (ma, mb) in [(3, 3), (3, 4), (4, 3), (4, 4), (2, 3)]
                                        for d in (2, 7) for cz in (20,) for var in ("local", "global")])
         res["S1_compile_swap_noisy"] = sw

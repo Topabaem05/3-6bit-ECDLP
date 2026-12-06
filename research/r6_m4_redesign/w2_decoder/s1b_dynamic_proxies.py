@@ -36,7 +36,7 @@ if __name__ == "__main__":
     t0 = time.time()
     jobs = [(ma, mb, d, cz, v, s) for ma, mb in D.CONFIGS for d in D.KEYS for cz in CZS for v in VARIANTS for s in SETTINGS]
     jobs.sort(key=lambda j: -(j[0] + j[1]))
-    with Pool(min(14, os.cpu_count() or 4)) as pool:
+    with Pool(int(os.environ.get("W2_WORKERS", 6))) as pool:
         out = pool.map(job, jobs, chunksize=4)
     np.savez_compressed(os.path.join(HERE, "out", "dyn_proxies.npz"), **{k: q for k, q, _ in out})
     rows = [r for _, _, r in out]

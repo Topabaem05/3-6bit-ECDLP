@@ -125,7 +125,7 @@ if __name__ == "__main__":
                 for N in KEYED_N:
                     jobs.append((ma, mb, kind, d0, N, TRIALS_KEYED))
     jobs.sort(key=lambda j: -(j[0] + j[1]) * j[5])
-    with Pool(min(14, os.cpu_count() or 4)) as pool:
+    with Pool(int(os.environ.get("W2_WORKERS", 6))) as pool:
         rows = pool.map(run_case, jobs, chunksize=1)
     # aggregate: empirical survival vs analytic bounds
     agg = {}

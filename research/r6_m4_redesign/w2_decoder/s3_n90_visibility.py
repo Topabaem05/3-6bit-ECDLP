@@ -85,7 +85,7 @@ if __name__ == "__main__":
     t0 = time.time()
     jobs = [(ma, mb, d, px, lam) for px in ("GD", "T1") for ma, mb in D.CONFIGS for d in D.KEYS for lam in LAMS]
     jobs.sort(key=lambda j: (-(j[0] + j[1]), j[4]))
-    with Pool(min(14, os.cpu_count() or 4)) as pool:
+    with Pool(int(os.environ.get("W2_WORKERS", 6))) as pool:
         rows = pool.map(job, jobs, chunksize=1)
     summ = {}
     for px in ("GD", "T1"):
