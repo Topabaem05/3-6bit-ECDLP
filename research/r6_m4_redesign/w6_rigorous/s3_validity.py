@@ -142,13 +142,13 @@ def job_a2(alpha):
         allrates = []
         for p, (j, i) in enumerate(rs.pairs):
             Y = rs.Y[p]
-            yn = np.unique(np.round(Y[Y < 0], 12))
-            yp = np.unique(np.round(Y[Y > 0], 12))
+            yn = np.unique(np.round(Y[Y < -1e-9], 12))
+            yp = np.unique(np.round(Y[Y > 1e-9], 12))
             y1, y2 = np.meshgrid(yn, yp, indexing="ij")
             y1, y2 = y1.ravel(), y2.ravel()
             p1 = y2 / (y2 - y1)                       # P(y1) for mean 0
             ks = kstar(rs, y1, y2, N, rs.thr1)
-            P = np.where(ks >= 0, binom.cdf(ks, N, p1), 0.0)
+            P = np.nan_to_num(np.where(ks >= 0, binom.cdf(ks, N, p1), 0.0), nan=1.0)   # nan would be flagged
             q = int(np.argmax(P))
             allrates.append(float(P[q]))
             worst_all.append((float(P[q]), N, j + 1, i + 1, float(y1[q]), float(y2[q])))
@@ -198,6 +198,7 @@ def job_a3(args):
         Y = rs.Y[p]
         neg, pos = np.where(Y < 0)[0], np.where(Y > 0)[0]
         # extreme-ish choice half the time: most negative cell
+        neg, pos = neg[Y[neg] < -1e-9], pos[Y[pos] > 1e-9]
         c1 = int(np.argmin(Y)) if rng.random() < 0.5 else int(rng.choice(neg))
         c2, c3 = (int(x) for x in rng.choice(pos, 2, replace=False)) if rng.random() < 0.5 else \
             (int(rng.choice(neg)), int(rng.choice(pos)))
@@ -206,9 +207,7 @@ def job_a3(args):
         for _try in range(100):
             q = rng.dirichlet(np.ones(3))
             # project onto mean zero by adjusting along a direction keeping the sum 1
-            dvec = np.array([y[2] - y[1], y[0] - y[2], y[1] - y[0]])   # orthogonal-ish: sum 0
-            if abs(dvec @ y) < 1e-15:
-                continue
+            dvec = y - y.mean()                                        # sum 0, dvec.y = sum (y - ybar)^2 > 0
             q = q - (q @ y) / (dvec @ y) * dvec
             if np.all(q > 0):
                 break
@@ -222,6 +221,8 @@ def job_a3(args):
         P = float(np.exp(lp[valid & (logE >= rs.thr1)]).sum())
         out.append(dict(pair=[rs.pairs[p][0] + 1, rs.pairs[p][1] + 1], y=y.tolist(), q=q.tolist(), P_reject=P))
     out.sort(key=lambda r: -r["P_reject"])
+    if not out:
+        raise RuntimeError("no three-point law constructed")
     return dict(alpha=alpha, N=N, n_laws=len(out), max_P=out[0]["P_reject"], top5=out[:5])
 
 
