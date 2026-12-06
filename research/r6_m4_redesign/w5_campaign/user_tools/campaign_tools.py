@@ -174,8 +174,8 @@ def referee_kat(decode_out, stage, tables=None):
     v = {}
     for cid, s in sealed["kats"].items():
         if cid in dec:
-            v[cid] = dict(k=s["k"], verdict=V.kat_verdict(dec[cid], s["k"]), eta_hat=dec[cid]["eta_hat"][str(s["k"])]
-                          if isinstance(next(iter(dec[cid]["eta_hat"])), str) else dec[cid]["eta_hat"][s["k"]])
+            eh = dec[cid]["eta_hat"]  # keys are ints in memory, strings after a JSON round trip
+            v[cid] = dict(k=s["k"], verdict=V.kat_verdict(dec[cid], s["k"]), eta_hat=float(eh.get(str(s["k"]), eh.get(s["k"]))))
             if tables is not None:
                 kd = V.D.kat_dispersion(np.asarray(tables[cid]), s["k"], decode_out["ma"], decode_out["mb"])
                 v[cid]["phi_hat"] = kd["phi_hat"]
