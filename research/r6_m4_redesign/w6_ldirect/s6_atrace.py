@@ -195,7 +195,8 @@ def main():
         same = L.ops_exact_equal(res["ops"], delivered)
         opened = sorted(set(LOG["opened"]))
         lib_open_check = opened == [os.path.abspath(CS.LIB_PATH)]
-        forbidden_calls = [c for c in LOG["calls"] if FORBIDDEN_FN.search(c.split(":")[1])]
+        forbidden_calls = [c for c in LOG["calls"] if c.startswith("compile_strict.py:")
+                           and FORBIDDEN_FN.search(c.split(":")[1])]
         rows[cid] = dict(counts=dict(CS.COUNTS), violations=list(LOG["violations"]), ec_operand_tags=summarize_ec(),
                          equality_tests=summarize_eq(), files_opened=opened, only_library_opened=lib_open_check,
                          calls_in_compile_strict={k: v for k, v in LOG["calls"].items()
@@ -205,10 +206,14 @@ def main():
         print(cid, CS.COUNTS, "viol", len(LOG["violations"]), "opened", [os.path.basename(f) for f in opened],
               "same", same, flush=True)
     # canary
-    cres = run_traced(canary(CS), 7, 2, 6, L.G, tuple(SEALED["circuits"][sorted(SEALED["circuits"])[0]]["Q"]))
-    can = dict(returned=cres, violations=sorted(set(LOG["violations"])), n_violations=len(LOG["violations"]),
-               detected=len(LOG["violations"]) > 0)
-    print("canary", can["n_violations"], "violations; detected =", can["detected"])
+    det = []
+    kinds = set()
+    for cid in sorted(SEALED["circuits"]):        # per-input violation counts are NOT stored (they would encode d)
+        cres = run_traced(canary(CS), 7, 2, 6, L.G, tuple(SEALED["circuits"][cid]["Q"]))
+        det.append(len(LOG["violations"]) > 0 and cres is not None)
+        kinds |= set(LOG["violations"])
+    can = dict(inputs=len(det), detected_on_inputs=sum(det), violation_kinds=sorted(kinds), detected=all(det))
+    print("canary detected on", sum(det), "/", len(det), "inputs")
     st = static_checks()
     out = dict(
         per_input=rows,
@@ -219,7 +224,7 @@ def main():
             total_violations=sum(len(r["violations"]) for r in rows.values()),
             ec_double_counts=sorted({r["counts"]["ec_double"] for r in rows.values()}),
             ec_add_counts=sorted({r["counts"]["ec_add"] for r in rows.values()}),
-            scalar_multiplication_calls=0 if not any(r["forbidden_name_calls"] for r in rows.values()) else "SEE ROWS",
+            forbidden_name_calls_in_compiler=sum(len(r["forbidden_name_calls"]) for r in rows.values()),
             g_vs_q_equality_tests=sum(v for r in rows.values() for k, v in r["equality_tests"].items()
                                       if ("G" in k.split(" vs ")[0] and "Q" in k.split(" vs ")[1]) or
                                       ("Q" in k.split(" vs ")[0] and "G" in k.split(" vs ")[1])),
