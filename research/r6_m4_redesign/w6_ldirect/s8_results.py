@@ -43,8 +43,21 @@ def main():
         criterion_G_input=dict(validation=dict(
             timing=val["timing_probe"],
             semantics_e_ro_0_3={k: v for k, v in val["v1_semantics_e_ro_0.3"].items() if k != "exact_law_nonzero"},
-            one_file_per_shot_vs_anc=val["v2_one_file_K-median"]), summary=s5["summary"]),
+            one_file_per_shot_vs_anc={k: ({kk: vv for kk, vv in v.items() if kk not in (
+                "eta_hat_true_aer", "eta_star_true_dmsim", "ruleS_g_margin_aer", "ruleS_g_margin_dmsim")}
+                if isinstance(v, dict) else v) for k, v in val["v2_one_file_K-median"].items() if k != "id"}),
+            summary=s5["summary"]),
         resources=s7["ranges"],
+        findings=[
+            "Aer shot branching + NoiseModel ReadoutError does not apply the assignment error to the bit that drives "
+            "the conditional reset (3-measurement test at e_ro = 0.3: TVD 0.205, max z 299 vs exact). The ancilla "
+            "assignment-error construction ('anc') is exact with and without branching and agrees with V-eval's "
+            "per-shot pipeline on a delivered file (two-sample p = 0.25).",
+            "Rule S g statistic is not background-neutral: E_U[g_j] = 0.1098 for j in {1,10}, 0.0967/0.0984 otherwise. "
+            "All 10 keys are in SPEC 9 class (ii) for K-median, K-layered, K-good, K-slow, K-mcm3, K-mcm5, x1.5; "
+            "for x2 and x2.5 the g-margin is negative for the 8 keys other than 1 and 10 (outside class (ii)).",
+            "compile_strict reproduces W4's L-direct/T5/(4,4) ops and register assignment bit-for-bit for all 12 inputs.",
+        ],
         not_verified=[
             "P(certified) under rule S or rule R on Aer data for this design (other roles: D/F/G decoders)",
             "hardware behaviour: crosstalk, leakage, coherent errors, drift, Stark phases, DD (not modelled)",
