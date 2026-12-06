@@ -65,7 +65,8 @@ def main():
     names = sum([[f"{t[0]}@{t[1]}"] * len(t[2]) for t in tabs], [])
     print("tables", len(full), flush=True)
     a = mine.decide(full, d0, d1)
-    b = w6.decide_batch(full, d0, d1)
+    bl = [w6.decide_batch(t[2], t[3], t[4]) for t in tabs]
+    b = {k: np.concatenate([np.asarray(x[k]) for x in bl]) for k in ("log_EI", "cert_key", "n_pass")}
     c = vp.decide_batch(full, d0, d1)
     Pm_mine = mine.pair_log_e(full)
     Pm_w6 = w6.pair_log_e(full)
