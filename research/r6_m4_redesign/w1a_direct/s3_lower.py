@@ -23,10 +23,10 @@ from w1a_lib import *          # noqa
 from splitlib import *         # noqa
 import relphase as RP          # noqa
 
-SCREEN_SEEDS = (1, 2, 3)
-REFINE_SEEDS = tuple(range(1, 41))
-N_REL = 16
-N_EXACT = 4
+SCREEN_SEEDS = (1, 2)
+REFINE_SEEDS = tuple(range(1, 31))
+N_REL = 10
+N_EXACT = 2
 
 
 def build_qc(spec):
