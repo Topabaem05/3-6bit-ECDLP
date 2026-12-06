@@ -140,8 +140,38 @@ R4는 F13⁻¹(x → x⁻¹ mod 13, 4비트 무보조, X=0·CX=1·CCX=6 비용)�
 
 ## 7. 한계
 
-@@LIMITS@@
+- **최적성의 범위.** "증명"은 모두 1.1절의 게이트 비용 모델 안의 결과입니다. 템플릿 비용(경로 CCX 8, hub CCX 8 등)이 네이티브 최적이라는 증명은 없습니다(경로 CCX 8은 CNOT+위상 회로 안에서만 최소). 제어 큐비트를 타깃으로 하는 게이트, 템플릿 밖 상대위상 상쇄, "CCX + 잔여 SWAP 추적"(Toffoli당 최대 1 CZ 절약 가능)은 모델 밖입니다. qiskit 정리로 path5 코어가 40→38로 줄어든 사례처럼 네이티브 값은 모델 값보다 조금 작을 수 있습니다.
+- **재라벨링 비용은 대부분 상한입니다.** 4비트 재라벨링(σ, τ, R, T)의 비용은 S+E 판정 범위를 넘는 경우가 많았고, 그때는 meet-in-the-middle로 찾은 검증된 회로의 비용(상한)과 판정 범위에서 나온 하한을 함께 적었습니다. R*(T5 30, path5 35)는 해당 모델 안에서 정확값입니다.
+- **설계 선택은 휴리스틱입니다.** L-conj의 (코어, 비트 배치 π) 선택은 일부 상수와 한 개 모델로 순위를 매긴 뒤 정했습니다(T5: 코어 2개 × π 24개 × 상수 3개, path5: 코어 1개 × π 24개 × 상수 2개). L-merged의 코어는 최소 비용 코어 12개 중에서 골랐습니다. 전역 최적이라는 주장은 하지 않습니다.
+- **탐색하지 못한 구조.** "자기 유사" 코어(A_K D A_K⁻¹ = D², 스테이지 간 R이 필요 없음)나 코어 쌍 사이의 무료 연결은 출력된 400개 최적 증인 안에는 없었습니다. 전체 최적해 집합에 없다는 증명은 아닙니다(미결). 있다면 L-merged는 스테이지당 약 33 CZ까지 내려갑니다(T5 (4,4) 약 8×33 + T).
+- **잡음 평가는 하지 않았습니다.** 지속시간은 K-median 타이밍의 ASAP 스케줄 값이고, 누화·누설·드리프트·코히어런트 오류는 다루지 않았습니다. 샷 수와 인증 가능성은 W2/W4가 이 블록으로 평가해야 합니다.
+- **계산 환경.** 같은 기계에서 다른 작업이 함께 돌아 부하가 컸습니다(load average 약 200–330). 그래서 탐색 반경(S, E)을 메모리 3 GB 안팎으로 제한했습니다.
+- **L-merged는 암호해독 시연이 아닙니다.** 전이 블록에서 d를 읽을 수 있습니다. 모든 R6 회로는 11원소 군을 고전적으로 열거해야 만들 수 있고, 그 작업량은 이 크기에서 고전 DLP 풀이와 같습니다.
 
 ## 8. 재현 명령
 
-@@REPRO@@
+모든 명령은 트랙 디렉터리에서 실행합니다. `PY=/Users/topamini/code/양자연구/.venv/bin/python`.
+
+```bash
+clang++ -O3 -std=c++17 -mcpu=native -o out/wbfs4 src/wbfs4.cpp          # 가중치 정확 합성기
+clang++ -O3 -std=c++20 -mcpu=native -o out/coresearch src/coresearch.cpp  # 코어 전수 탐색
+$PY -I src/models.py > out/models_summary.json                           # 비용 모델 파일 costs/*.txt
+$PY -I src/nativelib.py                                                  # 템플릿 100개 정확 검증 (selftest OK 100)
+./out/coresearch costs/core_T5.txt 60 3 14 > out/core_T5.json            # 최소 코어 33 (T5)
+./out/coresearch costs/core_path5.txt 60 3 14 > out/core_path5.json      # 40 (path5)
+./out/coresearch costs/core_logical.txt 40 1 6 > out/core_logical.json   # 25 (전결합 논리 모델)
+$PY -I src/s2_lconj.py T5 select && $PY -I src/s2_lconj.py T5 final     # L-conj 설계 선택과 재라벨링 합성
+W1B_NCORES=1 W1B_KS=1,2 $PY -I src/s2_lconj.py path5 select && $PY -I src/s2_lconj.py path5 final
+$PY -I src/s4_lmerged.py T5 select && $PY -I src/s4_lmerged.py T5 final  # L-merged 코어/δ/전이
+$PY -I src/s4_lmerged.py path5 select && $PY -I src/s4_lmerged.py path5 final
+$PY -I src/s4b_lmerged_fixedframe.py T5                                  # 과제 문구 그대로의 고정 프레임 변형 (비교용)
+$PY -I src/s5_blocks.py lconj T5; $PY -I src/s5_blocks.py lconj path5      # 블록 생성, qiskit 정리, SPEC §2 검증
+$PY -I src/s5_blocks.py lmerged T5; $PY -I src/s5_blocks.py lmerged path5
+$PY -I src/s6_aggregate.py                                               # 런당 합계 (out/aggregate.json)
+$PY -I src/s7_sanity_qpe.py                                              # 종단 무잡음 QPE 검증 + 음성 대조 + 지속시간
+$PY -I src/s8_verifier_negative.py                                       # 검증기 음성 대조 (ALL_OK True)
+$PY -I src/s9_make_results.py                                            # results.json, tables_out.md
+./out/wbfs4 costs/logical_cx1_ccx6.txt 24 13 6 < out/q_f13.txt           # 부산물: F13^-1 = 31 (정확)
+```
+
+주요 산출물: `blocks/` (L-conj 상수별 블록 20개, L-merged 런별 블록 리스트 140개), `results.json`, `tables_out.md`, `out/*.json`(탐색 원자료), 로그 `out/log_*.txt`.
