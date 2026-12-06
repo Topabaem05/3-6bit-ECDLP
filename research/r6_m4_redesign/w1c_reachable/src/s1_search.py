@@ -210,9 +210,9 @@ def recipe(plan, rec, cols, layout):
     elif plan == "a3h":
         do_grow_from_sub(rec, cols, layout)
     elif plan == "a2h":
-        do_beam_from_sub(rec, cols, layout, width=16, seed=1, tlimit=600)
+        do_beam_from_sub(rec, cols, layout, width=16, seed=1, tlimit=float(os.environ.get("W1C_TLIM", "400")))
     elif plan == "a3hb":
-        do_beam_from_sub(rec, cols, layout, width=16, seed=1, tlimit=900)
+        do_beam_from_sub(rec, cols, layout, width=16, seed=1, tlimit=float(os.environ.get("W1C_TLIM", "300")))
     elif plan == "a3more":
         for width, seed in ((16, 2), (32, 3)):
             do_beam(rec, cols, layout, width, seed, nmax=160, tlimit=900, restarts=1, quick=60)
