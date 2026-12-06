@@ -89,11 +89,13 @@ def work(args):
 
 
 CAPS = {"bfs_s0": 150, "bfs_s1": 100, "conj_exactw": 120, "conj_optw": 120}
-KS = tuple(int(a) for a in sys.argv[1:]) or (1, 2, 3, 4, 5)   # k and 11-k are related by inversion (c-pi_{-C} = (c-pi_C)^dagger); s4 uses both directions
+KS = (1, 2, 3, 4, 5)   # default; override on the command line, e.g. `s2_candidates.py 6 7 8 9 10`; k and 11-k are related by inversion (c-pi_{-C} = (c-pi_C)^dagger); s4 uses both directions
 MMD_KEEP = 6
 
 
 def main():
+    global KS
+    KS = tuple(int(a) for a in sys.argv[1:]) or KS
     t0 = time.time()
     pools = {}
     for path, kind, src in [("cand/bfs_wit_s0_400.jsonl", "bfs", "bfs_s0"), ("cand/bfs_wit_s1_300.jsonl", "bfs", "bfs_s1"),

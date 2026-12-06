@@ -25,7 +25,7 @@ import relphase as RP          # noqa
 
 SCREEN_SEEDS = (1, 2)
 REFINE_SEEDS = tuple(range(1, 31))
-N_REL = 10
+N_REL = 40
 N_EXACT = 2
 
 
