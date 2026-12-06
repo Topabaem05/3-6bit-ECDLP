@@ -73,6 +73,7 @@ def main():
     # ---------------- (B) circuits
     files = sorted(glob.glob(f"{W4}/circuits/ops/*.json"))
     nstage, nbadc, worst2 = 0, 0, 0.0
+    uniq = {}
     for f in files:
         c = json.load(open(f))
         name = os.path.basename(f)
@@ -161,6 +162,13 @@ def main():
                     if lb is None or not same_ops(blk_ops, [tuple(o) for o in lb["ops"]]):
                         sp.append("block differs from W4's W1a library entry")
             sp += r["problems"]
+            hkey = hashlib.sha256(json.dumps([blk["ops"], blk["register_qubits"], blk["constant"], blk["frame_in"],
+                                              blk["frame_out"], st["source"], s if st["source"] == "W1c" else -1,
+                                              ma if st["source"] == "W1c" else -1]).encode()).hexdigest()
+            if hkey not in uniq:
+                uniq[hkey] = {"block": blk, "domain": (V.domain_D(ma, s) if st["source"] == "W1c" else None),
+                              "stage_k": s, "completion": [r.get("completion_c0"), r.get("completion_c1")],
+                              "where": f"{name}:{s}"}
             worst2 = max(worst2, r.get("max_abs_dev") or 0)
             nstage += 1
             stage_res.append({"stage": f"{reg[1]}{i}", "source": st["source"], "check": kind, "cz": cz,
@@ -173,7 +181,9 @@ def main():
                                  "m": [ma, mb], "d": d, "cz": cz_total, "sha256_16": sha(f)}
     out["summary"] = {"lib_w1a_cache": out["lib_w1a_cache"], "circuits": len(files), "circuit_failures": nbadc,
                       "stage_blocks_checked": nstage, "max_abs_dev": worst2}
+    out["summary"]["unique_stage_blocks"] = len(uniq)
     json.dump(out, open(os.path.join(OUT, "w4_check.json"), "w"), indent=1, default=str)
+    json.dump(list(uniq.values()), open(os.path.join(OUT, "w4_stage_blocks.json"), "w"))
     print(json.dumps(out["summary"], indent=1))
     bad = [n for n, v in out["circuits"].items() if not v["ok"]]
     print("failed circuits:", bad[:10])
