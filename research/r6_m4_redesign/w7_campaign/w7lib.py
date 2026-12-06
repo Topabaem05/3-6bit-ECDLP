@@ -441,7 +441,8 @@ def probe_fit(u1, u2, u3, integer_seconds=False):
     c_hat = ((u2 + r) - (u1 - r)) / (N_PROBE["P2"] - N_PROBE["P1"])
     a_hat = max(0.0, (u1 + r) - N_PROBE["P1"] * max(c_hat, 0.0))
     nsub = (u3 - 400 * c_hat) / a_hat if a_hat > 0 else float("nan")
-    return dict(a_hat=a_hat, c_hat=c_hat, p3_subjobs_estimate=nsub, per_pub=bool(nsub > 2.0) if math.isfinite(nsub) else True)
+    # conservative: anything that does not look like ONE sub-job is treated as one sub-job per PUB
+    return dict(a_hat=a_hat, c_hat=c_hat, p3_subjobs_estimate=nsub, per_pub=bool(nsub > 1.5) if math.isfinite(nsub) else True)
 
 
 # ===================================================================================== misc
