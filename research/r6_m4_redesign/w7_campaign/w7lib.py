@@ -65,8 +65,8 @@ SCENARIOS = ["K-median", "K-layered", "K-good", "K-slow", "K-mcm3", "K-mcm5",
 N_PROBE = {"P1": 100, "P2": 8192, "P3": 100}
 N_KAT = 8192                # Job A: per KAT (W6a eta_hat table was built for N_KAT = 8,192)
 N_A2 = 16384                # Job A': per KAT, fresh data, once, only if a KAT is NOT_CERTIFIED without alarm
-N_CAL_A = 8192              # Job A: MCM readout calibration, per prepared state (CAL0, CAL1)
-N_CAL_B = 2048              # Job B: drift monitor, per prepared state
+N_CAL_A = 8192              # Job A: MCM readout calibration + bit-order canary, per circuit (CALA, CALB)
+N_CAL_B = 2048              # Job B: drift monitor + canary, per circuit (CALA, CALB)
 CAL_CYCLES = 8              # MCM + conditional-X reset cycles per calibration shot (same pattern as the campaign)
 NT_GRID = [4096, 6144, 8192, 10240, 12288, 16384, 20480, 24576, 32768, 40960, 49152, 65536]   # W6a grid
 NT_FACTOR = 1.15            # W6a: N_T >= 1.15 * N99_fit(eta_hat - 2 sd)
@@ -299,24 +299,40 @@ def load_ops(cid):
     return L6.to_ops(json.load(open(os.path.join(W6B, "ops", f"{cid}.json")))["ops"])
 
 
-def cal_ops(b, cycles=CAL_CYCLES, control=CONTROL_LOCAL):
-    """MCM readout calibration of the control qubit: per cycle (x if b=1) -> mid-circuit measure -> conditional X
-    reset (the campaign's own reset pattern).  Records: cycle i -> ca[i] (i < 4), cb[i-4] (i >= 4)."""
+# Calibration + bit-order canary circuits.  Cycle i prepares bit p_i on the control (x if p_i = 1), measures it
+# mid-circuit into record bit i (ca[i], i < 4; cb[i-4], i >= 4) and resets it with the campaign's conditional X.
+# CALA starts with 0 (clean first-cycle e01), CALB = complement starts with 1 (clean first-cycle e10).  The patterns
+# are asymmetric, so every structured record-mapping error (ca<->cb transposition, MSB-first registers, joined string
+# reversed, one-register reversal, 8-bit rotations) moves the modal record away from the public expected pattern.
+CAL_PATTERNS = {"CALA": (0, 1, 0, 0, 1, 1, 0, 1), "CALB": (1, 0, 1, 1, 0, 0, 1, 0)}
+CAL_IDS = list(CAL_PATTERNS)
+
+
+def pattern_cell(p):
+    u = sum(p[i] << i for i in range(4))
+    v = sum(p[4 + i] << i for i in range(4))
+    return 16 * u + v
+
+
+def cal_ops(name, cycles=CAL_CYCLES, control=CONTROL_LOCAL):
+    p = CAL_PATTERNS[name]
     ops = []
     for i in range(cycles):
         reg, idx = ("ca", i) if i < 4 else ("cb", i - 4)
-        if b:
+        if p[i]:
             ops.append(("x", control))
         ops.append(("measure", control, (reg, idx)))
         ops.append(("if", (reg, idx), [("x", control)]))
     return ops
 
 
-def cal_qasm(b):
+def cal_qasm(name):
     import compile_strict as CS  # noqa: E402  (W6b emitter, read-only)
-    hdr = [f"R6/W7 campaign v3 MCM readout calibration CAL{b}: control qubit only; per cycle "
-           f"{'x; ' if b else ''}measure -> c; if (c) x (reset). {CAL_CYCLES} cycles, records ca[0..3], cb[0..3]."]
-    return CS.emit_qasm3(cal_ops(b), hdr)
+    p = CAL_PATTERNS[name]
+    hdr = [f"R6/W7 campaign v3 MCM readout calibration + bit-order canary {name}: control qubit only.",
+           f"cycle i: x if p_i = 1; measure -> record bit i; if (bit) x (reset).  p = {''.join(map(str, p))} "
+           f"(ca[0..3], cb[0..3]); expected noiseless cell x = 16u+v = {pattern_cell(p)}."]
+    return CS.emit_qasm3(cal_ops(name), hdr)
 
 
 def noise_of(setting, t_if_old=None):
@@ -341,25 +357,42 @@ def wilson(k, n, z=1.959963984540054):
     return S.wilson(k, n, z)
 
 
-def cal_estimates(cells, b):
-    """MCM calibration estimates from per-shot records of CAL<b>: first cycle (clean: |b> prepared from the
-    initialised |0>) and pooled cycles 1..7 (composite: includes the conditional-reset errors of the previous cycle).
-    error = P(record != b)."""
+def cal_estimates(cells, name):
+    """MCM calibration + canary from per-shot records of CALA / CALB.
+    first_cycle: clean estimate (state |p_0> prepared from the initialised |0>): CALA -> e01 = P(1 | 0), CALB -> e10.
+    pooled cycles 1..7, split by prepared value: composite (MCM error + propagated conditional-reset error; samples are
+    correlated within a shot).  canary: the modal record must equal the public expected pattern cell."""
+    p = np.array(CAL_PATTERNS[name])
     x = np.asarray(cells, dtype=np.int64)
     u, v = x >> 4, x & 15
     bits = np.stack([(u >> i) & 1 for i in range(4)] + [(v >> i) & 1 for i in range(4)], axis=1)   # (N, 8)
-    err = bits != b
+    err = bits != p[None, :]
     n = len(x)
     k0 = int(err[:, 0].sum())
     lo, hi = wilson(k0, n)
-    kp = int(err[:, 1:].sum())
-    lo2, hi2 = wilson(kp, n * (CAL_CYCLES - 1))
-    return dict(prepared=b, shots=n, first_cycle=dict(errors=k0, e_hat=k0 / n if n else float("nan"), wilson95=[lo, hi],
-                                                      half_width=(hi - lo) / 2),
-                pooled_cycles_1_7=dict(errors=kp, e_hat=kp / max(1, n * (CAL_CYCLES - 1)), wilson95=[lo2, hi2],
-                                       note="composite: MCM error + propagated conditional-reset error; samples are "
-                                            "correlated within a shot"),
-                per_cycle_error=[float(e) for e in err.mean(0)])
+    pooled = {}
+    for b in (0, 1):
+        cols = [i for i in range(1, CAL_CYCLES) if p[i] == b]
+        kp = int(err[:, cols].sum())
+        m = n * len(cols)
+        lo2, hi2 = wilson(kp, m)
+        pooled[f"prepared_{b}"] = dict(errors=kp, samples=m, e_hat=kp / max(1, m), wilson95=[lo2, hi2])
+    cnt = np.bincount(x, minlength=256)
+    exp_cell = pattern_cell(CAL_PATTERNS[name])
+    modal = int(np.argmax(cnt))
+    return dict(name=name, pattern="".join(map(str, p)), shots=n,
+                first_cycle=dict(prepared=int(p[0]), quantity="e01" if p[0] == 0 else "e10", errors=k0,
+                                 e_hat=k0 / n if n else float("nan"), wilson95=[lo, hi], half_width=(hi - lo) / 2),
+                pooled_cycles_1_7=dict(pooled, note="composite: MCM error + propagated conditional-reset error"),
+                per_cycle_error=[float(e) for e in err.mean(0)],
+                canary=dict(expected_cell=exp_cell, modal_cell=modal, ok=bool(modal == exp_cell),
+                            frac_expected=float(cnt[exp_cell] / max(1, n)),
+                            frac_modal_other=float(np.sort(cnt)[-2] / max(1, n)) if modal == exp_cell else float(cnt[modal] / max(1, n))))
+
+
+def canary_ok(cal):
+    """Pre-registered canary decision for a job: every calibration circuit present must have modal == expected."""
+    return all(v["canary"]["ok"] for v in cal.values()) if cal else True
 
 
 # ===================================================================================== budget model (R5, ASSUMPTION)
@@ -385,13 +418,13 @@ def jobs_for_path(N_T, with_A2, with_C=False, with_probes=True, targets=None, ka
     if with_probes:
         jobs += [dict(name="P1 usage probe", pubs=[(K1, N_PROBE["P1"])]),
                  dict(name="P2 usage probe", pubs=[(K1, N_PROBE["P2"])]),
-                 dict(name="P3 sub-job split probe", pubs=[(K1, 100), (K2, 100), ("CAL0", 100), ("CAL1", 100)])]
+                 dict(name="P3 sub-job split probe", pubs=[(K1, 100), (K2, 100), ("CALA", 100), ("CALB", 100)])]
     jobs.append(dict(name="A KAT gate + MCM calibration",
-                     pubs=[(K1, N_KAT), (K2, N_KAT), ("CAL0", N_CAL_A), ("CAL1", N_CAL_A)]))
+                     pubs=[(K1, N_KAT), (K2, N_KAT), ("CALA", N_CAL_A), ("CALB", N_CAL_A)]))
     if with_A2:
         jobs.append(dict(name="A' KAT escalation (fresh data)", pubs=[(K1, N_A2), (K2, N_A2)]))
     if N_T:
-        bp = [(c, N_T) for c in targets] + [(K1, N_T), (K2, N_T), ("CAL0", N_CAL_B), ("CAL1", N_CAL_B)]
+        bp = [(c, N_T) for c in targets] + [(K1, N_T), (K2, N_T), ("CALA", N_CAL_B), ("CALB", N_CAL_B)]
         jobs.append(dict(name=f"B targets + KAT replicas x {N_T} + calibration", pubs=bp))
         if with_C:
             jobs.append(dict(name=f"C replicate (diagnostic only) x {N_T}", pubs=list(bp)))
