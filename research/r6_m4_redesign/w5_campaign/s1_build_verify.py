@@ -76,7 +76,7 @@ for sname, des in SETS.items():
                f"design: H-direct = R-variant a-stages (W1c, SPEC 8) + L-direct full-domain b-stages (W1a); layout T5; (m_a, m_b) = ({ma},{mb})",
                "the public input Q is withheld from this header for blinding (referee_sealed/ holds it)",
                "records: ca[i] -> record bit i, cb[i] -> record bit 4+i; u = sum ca[i] 2^i, v = sum cb[i] 2^i (LSB-first)",
-               "physical qubits $2,$3,$4,$16,$23 = local 0..4, control = $3 (package T5); remap with user_tools/select_layout.py",
+               "physical qubits $2,$3,$4,$16,$23 = local 0..4, control = $3 (package T5); remap with user_tools/campaign_tools.py (layout, prepare)",
                "simulation-verified only; nothing was submitted to IBM. Submission is the user's own action."]
         text = V.emit_qasm3(ops, V.T5_PHYS, hdr)
         path = os.path.join(sdir, f"{cid}.qasm")
