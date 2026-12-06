@@ -1,0 +1,177 @@
+{
+ "description": "Goal 2 - counting (information-theoretic) lower bounds for GENERIC permutations of 2^n labels.\n\nModel: circuits of multiple-control Toffoli (MCT) gates on w wires (w = n uncontrolled, w = n+1 controlled oracle).\nEvery bound here is about MOST permutations (a generic / random one), NOT about the specific EC translation\npermutation: a fixed, structured permutation could in principle be much cheaper.\n\nBounds\n (A) plain:     #circuits with <= g gates <= (L+1)^g,  L = w 2^(w-1) positive-polarity MCT gates (NOT included)\n                => g >= log2(N!) / log2(L+1),  N = 2^n.\n (B) NOT-layer: any MCT circuit equals X-layer . C1 . X-layer . C2 ... Ck . X-layer (NOT gates commute with each other\n                and are free in CZ), C_i = MCT with >= 1 control (Lc = w (2^(w-1) - 1) choices)\n                => #functions with <= k controlled gates <= 2^w * sum_{i<=k} (2^w Lc)^i\n (C) weighted:  same as (B) but each controlled gate with c controls carries a CZ weight wt(c); counts circuits with\n                total weight <= B (log-domain DP).  Gives the minimum total weight any generic permutation needs IN THE\n                PER-GATE LOWERING MODEL (each MCT lowered independently, no cross-gate cancellation).\n                wt_conn(c) = c  (rigorous: a gate entangling c+1 qubits needs >= c two-qubit gates, even with ancillas)\n                wt_SM(c)   = 1 for c=1, 2(c+1) for c>=2  (Shende-Markov 2008, arXiv:0803.2316, ANCILLA-FREE bound)\nusage:  python -I g2_counting_bound.py   -> out/g2_counting.json\n",
+ "rows": [
+  {
+   "n": 4,
+   "N_labels": 16,
+   "log2_N_factorial": 44.3,
+   "uncontrolled": {
+    "wires": 4,
+    "L_mct_library": 32,
+    "A_min_mct_gates": 9,
+    "B_min_controlled_gates(NOT free)": 5,
+    "C_min_CZ_weight_connectivity": 6,
+    "C_min_CZ_weight_ShendeMarkov_ancillafree": 6
+   },
+   "controlled": {
+    "wires": 5,
+    "L_mct_library": 80,
+    "A_min_mct_gates": 7,
+    "B_min_controlled_gates(NOT free)": 4,
+    "C_min_CZ_weight_connectivity": 5,
+    "C_min_CZ_weight_ShendeMarkov_ancillafree": 5
+   },
+   "package_claim_cz_per_stage": {
+    "milestone": "M4 p=7",
+    "cz_per_stage": 18.1
+   }
+  },
+  {
+   "n": 5,
+   "N_labels": 32,
+   "log2_N_factorial": 117.7,
+   "uncontrolled": {
+    "wires": 5,
+    "L_mct_library": 80,
+    "A_min_mct_gates": 19,
+    "B_min_controlled_gates(NOT free)": 11,
+    "C_min_CZ_weight_connectivity": 13,
+    "C_min_CZ_weight_ShendeMarkov_ancillafree": 13
+   },
+   "controlled": {
+    "wires": 6,
+    "L_mct_library": 192,
+    "A_min_mct_gates": 16,
+    "B_min_controlled_gates(NOT free)": 9,
+    "C_min_CZ_weight_connectivity": 11,
+    "C_min_CZ_weight_ShendeMarkov_ancillafree": 11
+   }
+  },
+  {
+   "n": 6,
+   "N_labels": 64,
+   "log2_N_factorial": 296.0,
+   "uncontrolled": {
+    "wires": 6,
+    "L_mct_library": 192,
+    "A_min_mct_gates": 39,
+    "B_min_controlled_gates(NOT free)": 22,
+    "C_min_CZ_weight_connectivity": 27,
+    "C_min_CZ_weight_ShendeMarkov_ancillafree": 27
+   },
+   "controlled": {
+    "wires": 7,
+    "L_mct_library": 448,
+    "A_min_mct_gates": 34,
+    "B_min_controlled_gates(NOT free)": 19,
+    "C_min_CZ_weight_connectivity": 24,
+    "C_min_CZ_weight_ShendeMarkov_ancillafree": 24
+   },
+   "package_claim_cz_per_stage": {
+    "milestone": "M5 p=61",
+    "cz_per_stage": 102.0
+   }
+  },
+  {
+   "n": 7,
+   "N_labels": 128,
+   "log2_N_factorial": 716.2,
+   "uncontrolled": {
+    "wires": 7,
+    "L_mct_library": 448,
+    "A_min_mct_gates": 82,
+    "B_min_controlled_gates(NOT free)": 45,
+    "C_min_CZ_weight_connectivity": 58,
+    "C_min_CZ_weight_ShendeMarkov_ancillafree": 58
+   },
+   "controlled": {
+    "wires": 8,
+    "L_mct_library": 1024,
+    "A_min_mct_gates": 72,
+    "B_min_controlled_gates(NOT free)": 40,
+    "C_min_CZ_weight_connectivity": 52,
+    "C_min_CZ_weight_ShendeMarkov_ancillafree": 52
+   },
+   "package_claim_cz_per_stage": {
+    "milestone": "M6 p=127",
+    "cz_per_stage": 130.1
+   }
+  },
+  {
+   "n": 8,
+   "N_labels": 256,
+   "log2_N_factorial": 1684.0,
+   "uncontrolled": {
+    "wires": 8,
+    "L_mct_library": 1024,
+    "A_min_mct_gates": 169,
+    "B_min_controlled_gates(NOT free)": 94,
+    "C_min_CZ_weight_connectivity": 122,
+    "C_min_CZ_weight_ShendeMarkov_ancillafree": 122
+   },
+   "controlled": {
+    "wires": 9,
+    "L_mct_library": 2304,
+    "A_min_mct_gates": 151,
+    "B_min_controlled_gates(NOT free)": 84,
+    "C_min_CZ_weight_connectivity": 111,
+    "C_min_CZ_weight_ShendeMarkov_ancillafree": 111
+   },
+   "package_claim_cz_per_stage": {
+    "milestone": "M7 p=251",
+    "cz_per_stage": 120.0
+   }
+  },
+  {
+   "n": 9,
+   "N_labels": 512,
+   "log2_N_factorial": 3875.2,
+   "uncontrolled": {
+    "wires": 9,
+    "L_mct_library": 2304,
+    "A_min_mct_gates": 347,
+    "B_min_controlled_gates(NOT free)": 192,
+    "C_min_CZ_weight_connectivity": 255,
+    "C_min_CZ_weight_ShendeMarkov_ancillafree": 255
+   },
+   "controlled": {
+    "wires": 10,
+    "L_mct_library": 5120,
+    "A_min_mct_gates": 315,
+    "B_min_controlled_gates(NOT free)": 174,
+    "C_min_CZ_weight_connectivity": 235,
+    "C_min_CZ_weight_ShendeMarkov_ancillafree": 235
+   },
+   "package_claim_cz_per_stage": {
+    "milestone": "M8 p=509",
+    "cz_per_stage": 133.0
+   }
+  },
+  {
+   "n": 10,
+   "N_labels": 1024,
+   "log2_N_factorial": 8769.0,
+   "uncontrolled": {
+    "wires": 10,
+    "L_mct_library": 5120,
+    "A_min_mct_gates": 712,
+    "B_min_controlled_gates(NOT free)": 393,
+    "C_min_CZ_weight_connectivity": 532,
+    "C_min_CZ_weight_ShendeMarkov_ancillafree": 532
+   },
+   "controlled": {
+    "wires": 11,
+    "L_mct_library": 11264,
+    "A_min_mct_gates": 652,
+    "B_min_controlled_gates(NOT free)": 359,
+    "C_min_CZ_weight_connectivity": 493,
+    "C_min_CZ_weight_ShendeMarkov_ancillafree": 493
+   },
+   "package_claim_cz_per_stage": {
+    "milestone": "M9 p=1021",
+    "cz_per_stage": 139.3
+   }
+  }
+ ],
+ "caveat": "Bounds hold for a generic (most) permutation(s) of 2^n labels in the MCT / per-gate-lowering model; they do NOT bound the specific EC translation permutation, nor circuits outside the MCT model (e.g. arithmetic with ancillas, cross-gate CZ cancellation)."
+}

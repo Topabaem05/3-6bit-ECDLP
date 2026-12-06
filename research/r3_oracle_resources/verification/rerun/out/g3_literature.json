@@ -1,0 +1,275 @@
+{
+ "description": "Goal 3 - published coordinate-arithmetic (d-independent, genuine EC group law) resource estimates evaluated at\nn = 3..10 and compared with the package's claims.  Only formulas that were read directly in the cited sources are used.\n\nSources (accessed 2026-12-06):\n [RNSL17] Roetteler, Naehrig, Svore, Lauter, \"Quantum resource estimates for computing elliptic curve discrete\n          logarithms\", ASIACRYPT 2017, https://arxiv.org/abs/1706.06752  (abstract + Sec.1 + Table 1)\n          - full Shor ECDLP: <= 9n + 2 ceil(log2 n) + 10 qubits, <= 448 n^3 log2 n + 4090 n^3 Toffoli\n          - one controlled point addition: ~224 n^2 log2 n + 2045 n^2 Toffoli (interpolation), run 2n times\n          - ctrl add const modp: 2n+1 qubits (n dirty), 16 n log2 n - 26.9 n Toffoli (fit)\n [HJNRS20] Haener, Jaques, Naehrig, Roetteler, Soeken, \"Improved quantum circuits for elliptic curve discrete\n          logarithms\", PQCrypto 2020, https://arxiv.org/abs/2001.09580  (Sec.6 text + Table 4, low-width variant)\n          - full Shor ECDLP (low width): ~8n + 10.2 floor(lg n) - 1 qubits, T-count ~436 n^3 - 1.05*2^26\n          - signed windowed point addition (low width): 8n + 3.8 floor(lg n) + 17.1 qubits, T-count 503 n^2 lg n + 1.26*2^20\n [CFS26]  Chevignard, Fouque, Schrottenloher, \"Reducing the Number of Qubits in Quantum Discrete Logarithms on Elliptic\n          Curves\", EUROCRYPT 2026, https://eprint.iacr.org/2026/280 : 3.12 n + o(n) qubits (o(n) unspecified), n=256: 1193 qubits\n [LYWSL26] Luo, Yang, Wang, Su, Li, \"Space-Efficient Quantum Algorithm for Elliptic Curve Discrete Logarithms with Resource\n          Estimation\", https://arxiv.org/abs/2604.02311 : 5n + 4 floor(log2 n) + O(1) qubits (O(1) unspecified); n=256: 1333\n [BZG26]  Babbush, Zalcman, Gidney et al., \"Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities\",\n          https://arxiv.org/abs/2603.28846 : n=256: <1200 logical qubits & <90M Toffoli, or <1450 & <70M Toffoli\n [Lit23]  Litinski, \"How to compute a 256-bit elliptic curve private key with only 50 million Toffoli gates\",\n          https://arxiv.org/abs/2306.08585 : ~50M Toffoli per 256-bit key (no closed form used here)\nConversion (ESTIMATE): exact Toffoli = 6 CZ (CNOT-optimal, Shende-Markov arXiv:0803.2316); \"optimistic\" 4 CZ/Toffoli\n(relative-phase / measurement-assisted AND tricks).  T-count -> Toffoli: /4 (AND-gate accounting, optimistic) or /7 (exact).\nAll fits were made for cryptographic n (>= ~100); at n <= 10 they are NOT validated (HJNRS20's T-count fit is negative).\nusage:  python -I g3_literature_estimates.py  -> out/g3_literature.json\n",
+ "rows": [
+  {
+   "n": 3,
+   "RNSL17": {
+    "qubits": 41,
+    "toffoli_full": 129601.70640872311,
+    "toffoli_per_point_addition": 21600.28440145385,
+    "cz_per_point_addition_x6": 129601.7064087231,
+    "cz_per_point_addition_x4": 86401.1376058154,
+    "cz_full_x6": 777610.2384523386,
+    "cz_full_x4": 518406.82563489245
+   },
+   "HJNRS20": {
+    "qubits_full_lowW": 33.2,
+    "Tcount_full_lowW_fit": -70452535.2,
+    "Tcount_full_fit_valid": false,
+    "qubits_point_addition_lowW": 44.900000000000006,
+    "Tcount_point_addition_lowW_fit": 1328380.8852407646,
+    "toffoli_equiv_point_addition_T/4": 332095.22131019115,
+    "toffoli_equiv_point_addition_T/7": 189768.6978915378,
+    "cz_point_addition_rough(T/4*4)": 1328380.8852407646,
+    "cz_point_addition_rough(T/7*6)": 1138612.1873492268
+   },
+   "CFS26_leading_term_qubits_3.12n": 9.36,
+   "LYWSL26_qubits_without_O1": 19,
+   "affine_point_register_qubits_2n": 6,
+   "compressed_label_qubits_ceil_log2_r": 3
+  },
+  {
+   "n": 4,
+   "RNSL17": {
+    "qubits": 50,
+    "toffoli_full": 319104.0,
+    "toffoli_per_point_addition": 39888.0,
+    "cz_per_point_addition_x6": 239328.0,
+    "cz_per_point_addition_x4": 159552.0,
+    "cz_full_x6": 1914624.0,
+    "cz_full_x4": 1276416.0
+   },
+   "HJNRS20": {
+    "qubits_full_lowW": 51.4,
+    "Tcount_full_lowW_fit": -70436403.2,
+    "Tcount_full_fit_valid": false,
+    "qubits_point_addition_lowW": 56.7,
+    "Tcount_point_addition_lowW_fit": 1337301.76,
+    "toffoli_equiv_point_addition_T/4": 334325.44,
+    "toffoli_equiv_point_addition_T/7": 191043.10857142857,
+    "cz_point_addition_rough(T/4*4)": 1337301.76,
+    "cz_point_addition_rough(T/7*6)": 1146258.6514285714
+   },
+   "CFS26_leading_term_qubits_3.12n": 12.48,
+   "LYWSL26_qubits_without_O1": 28,
+   "affine_point_register_qubits_2n": 8,
+   "compressed_label_qubits_ceil_log2_r": 4
+  },
+  {
+   "n": 5,
+   "RNSL17": {
+    "qubits": 61,
+    "toffoli_full": 641277.9733136923,
+    "toffoli_per_point_addition": 64127.79733136923,
+    "cz_per_point_addition_x6": 384766.7839882154,
+    "cz_per_point_addition_x4": 256511.1893254769,
+    "cz_full_x6": 3847667.8398821536,
+    "cz_full_x4": 2565111.893254769
+   },
+   "HJNRS20": {
+    "qubits_full_lowW": 59.4,
+    "Tcount_full_lowW_fit": -70409807.2,
+    "Tcount_full_fit_valid": false,
+    "qubits_point_addition_lowW": 64.7,
+    "Tcount_point_addition_lowW_fit": 1350404.0057932085,
+    "toffoli_equiv_point_addition_T/4": 337601.0014483021,
+    "toffoli_equiv_point_addition_T/7": 192914.85797045837,
+    "cz_point_addition_rough(T/4*4)": 1350404.0057932085,
+    "cz_point_addition_rough(T/7*6)": 1157489.1478227503
+   },
+   "CFS26_leading_term_qubits_3.12n": 15.600000000000001,
+   "LYWSL26_qubits_without_O1": 33,
+   "affine_point_register_qubits_2n": 10,
+   "compressed_label_qubits_ceil_log2_r": 5
+  },
+  {
+   "n": 6,
+   "RNSL17": {
+    "qubits": 70,
+    "toffoli_full": 1133581.651269785,
+    "toffoli_per_point_addition": 94465.1376058154,
+    "cz_per_point_addition_x6": 566790.8256348923,
+    "cz_per_point_addition_x4": 377860.5504232616,
+    "cz_full_x6": 6801489.907618709,
+    "cz_full_x4": 4534326.60507914
+   },
+   "HJNRS20": {
+    "qubits_full_lowW": 67.4,
+    "Tcount_full_lowW_fit": -70370131.2,
+    "Tcount_full_fit_valid": false,
+    "qubits_point_addition_lowW": 72.7,
+    "Tcount_point_addition_lowW_fit": 1368014.2609630588,
+    "toffoli_equiv_point_addition_T/4": 342003.5652407647,
+    "toffoli_equiv_point_addition_T/7": 195430.6087090084,
+    "cz_point_addition_rough(T/4*4)": 1368014.2609630588,
+    "cz_point_addition_rough(T/7*6)": 1172583.6522540504
+   },
+   "CFS26_leading_term_qubits_3.12n": 18.72,
+   "LYWSL26_qubits_without_O1": 38,
+   "affine_point_register_qubits_2n": 12,
+   "compressed_label_qubits_ceil_log2_r": 6,
+   "package": {
+    "logical_qubits": 14,
+    "cz_per_run": 918,
+    "mcm_per_run": 9,
+    "runs": 1,
+    "cz_per_stage": 102.0
+   },
+   "ratio_RNSL_cz_x6_per_point_addition_to_pkg_cz_per_stage": 5556.772800342082,
+   "ratio_RNSL_full_x4_to_pkg_cz_per_run": 4939.353600304074
+  },
+  {
+   "n": 7,
+   "RNSL17": {
+    "qubits": 79,
+    "toffoli_full": 1834259.3867430596,
+    "toffoli_per_point_addition": 131018.52762450426,
+    "cz_per_point_addition_x6": 786111.1657470255,
+    "cz_per_point_addition_x4": 524074.11049801705,
+    "cz_full_x6": 11005556.320458358,
+    "cz_full_x4": 7337037.546972238
+   },
+   "HJNRS20": {
+    "qubits_full_lowW": 75.4,
+    "Tcount_full_lowW_fit": -70314759.2,
+    "Tcount_full_fit_valid": false,
+    "qubits_point_addition_lowW": 80.7,
+    "Tcount_point_addition_lowW_fit": 1390398.6367639538,
+    "toffoli_equiv_point_addition_T/4": 347599.65919098846,
+    "toffoli_equiv_point_addition_T/7": 198628.37668056483,
+    "cz_point_addition_rough(T/4*4)": 1390398.6367639538,
+    "cz_point_addition_rough(T/7*6)": 1191770.260083389
+   },
+   "CFS26_leading_term_qubits_3.12n": 21.84,
+   "LYWSL26_qubits_without_O1": 43,
+   "affine_point_register_qubits_2n": 14,
+   "compressed_label_qubits_ceil_log2_r": 7,
+   "package": {
+    "logical_qubits": 16,
+    "cz_per_run": 1301,
+    "mcm_per_run": 10,
+    "runs": 2,
+    "cz_per_stage": 130.1
+   },
+   "ratio_RNSL_cz_x6_per_point_addition_to_pkg_cz_per_stage": 6042.360997286899,
+   "ratio_RNSL_full_x4_to_pkg_cz_per_run": 5639.536930801106
+  },
+  {
+   "n": 8,
+   "RNSL17": {
+    "qubits": 88,
+    "toffoli_full": 2782208.0,
+    "toffoli_per_point_addition": 173888.0,
+    "cz_per_point_addition_x6": 1043328.0,
+    "cz_per_point_addition_x4": 695552.0,
+    "cz_full_x6": 16693248.0,
+    "cz_full_x4": 11128832.0
+   },
+   "HJNRS20": {
+    "qubits_full_lowW": 93.6,
+    "Tcount_full_lowW_fit": -70241075.2,
+    "Tcount_full_fit_valid": false,
+    "qubits_point_addition_lowW": 92.5,
+    "Tcount_point_addition_lowW_fit": 1417781.76,
+    "toffoli_equiv_point_addition_T/4": 354445.44,
+    "toffoli_equiv_point_addition_T/7": 202540.25142857144,
+    "cz_point_addition_rough(T/4*4)": 1417781.76,
+    "cz_point_addition_rough(T/7*6)": 1215241.5085714287
+   },
+   "CFS26_leading_term_qubits_3.12n": 24.96,
+   "LYWSL26_qubits_without_O1": 52,
+   "affine_point_register_qubits_2n": 16,
+   "compressed_label_qubits_ceil_log2_r": 8,
+   "package": {
+    "logical_qubits": 18,
+    "cz_per_run": 1320,
+    "mcm_per_run": 11,
+    "runs": 2,
+    "cz_per_stage": 120.0
+   },
+   "ratio_RNSL_cz_x6_per_point_addition_to_pkg_cz_per_stage": 8694.4,
+   "ratio_RNSL_full_x4_to_pkg_cz_per_run": 8430.933333333332
+  },
+  {
+   "n": 9,
+   "RNSL17": {
+    "qubits": 99,
+    "toffoli_full": 4016882.1460710475,
+    "toffoli_per_point_addition": 223160.1192261693,
+    "cz_per_point_addition_x6": 1338960.7153570158,
+    "cz_per_point_addition_x4": 892640.4769046772,
+    "cz_full_x6": 24101292.876426287,
+    "cz_full_x4": 16067528.58428419
+   },
+   "HJNRS20": {
+    "qubits_full_lowW": 101.6,
+    "Tcount_full_lowW_fit": -70146463.2,
+    "Tcount_full_fit_valid": false,
+    "qubits_point_addition_lowW": 100.5,
+    "Tcount_point_addition_lowW_fit": 1450358.014333764,
+    "toffoli_equiv_point_addition_T/4": 362589.503583441,
+    "toffoli_equiv_point_addition_T/7": 207194.00204768058,
+    "cz_point_addition_rough(T/4*4)": 1450358.014333764,
+    "cz_point_addition_rough(T/7*6)": 1243164.0122860835
+   },
+   "CFS26_leading_term_qubits_3.12n": 28.080000000000002,
+   "LYWSL26_qubits_without_O1": 57,
+   "affine_point_register_qubits_2n": 18,
+   "compressed_label_qubits_ceil_log2_r": 9,
+   "package": {
+    "logical_qubits": 20,
+    "cz_per_run": 1596,
+    "mcm_per_run": 12,
+    "runs": 3,
+    "cz_per_stage": 133.0
+   },
+   "ratio_RNSL_cz_x6_per_point_addition_to_pkg_cz_per_stage": 10067.37379967681,
+   "ratio_RNSL_full_x4_to_pkg_cz_per_run": 10067.37379967681
+  },
+  {
+   "n": 10,
+   "RNSL17": {
+    "qubits": 108,
+    "toffoli_full": 5578223.786509538,
+    "toffoli_per_point_addition": 278911.1893254769,
+    "cz_per_point_addition_x6": 1673467.1359528613,
+    "cz_per_point_addition_x4": 1115644.7573019075,
+    "cz_full_x6": 33469342.71905723,
+    "cz_full_x4": 22312895.146038152
+   },
+   "HJNRS20": {
+    "qubits_full_lowW": 109.6,
+    "Tcount_full_lowW_fit": -70028307.2,
+    "Tcount_full_fit_valid": false,
+    "qubits_point_addition_lowW": 108.5,
+    "Tcount_point_addition_lowW_fit": 1488298.7431728344,
+    "toffoli_equiv_point_addition_T/4": 372074.6857932086,
+    "toffoli_equiv_point_addition_T/7": 212614.10616754778,
+    "cz_point_addition_rough(T/4*4)": 1488298.7431728344,
+    "cz_point_addition_rough(T/7*6)": 1275684.6370052868
+   },
+   "CFS26_leading_term_qubits_3.12n": 31.200000000000003,
+   "LYWSL26_qubits_without_O1": 62,
+   "affine_point_register_qubits_2n": 20,
+   "compressed_label_qubits_ceil_log2_r": 10,
+   "package": {
+    "logical_qubits": 22,
+    "cz_per_run": 1811,
+    "mcm_per_run": 13,
+    "runs": 3,
+    "cz_per_stage": 139.3
+   },
+   "ratio_RNSL_cz_x6_per_point_addition_to_pkg_cz_per_stage": 12012.740346431361,
+   "ratio_RNSL_full_x4_to_pkg_cz_per_run": 12320.759329673192
+  }
+ ],
+ "n256_reference_points": {
+  "RNSL17_qubits": 2330,
+  "RNSL17_paper_P256_qubits": 2330,
+  "HJNRS20_lowW_P256_qubits": 2124,
+  "CFS26_qubits": 1193,
+  "LYWSL26_qubits": 1333,
+  "BZG26": "<1200 qubits & <90M Toffoli, or <1450 & <70M Toffoli",
+  "Lit23": "~50M Toffoli per key"
+ }
+}

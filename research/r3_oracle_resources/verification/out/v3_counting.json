@@ -1,0 +1,145 @@
+{
+ "doc": "V3 (independent re-implementation): counting lower bound on the per-gate CZ weight needed by MCT circuits that\nimplement a GENERIC controlled permutation of 2^n labels, and its sensitivity to the number of WIRES w.\n\nThe researcher evaluated bound (C) only with w = n+1 wires.  The package claims 2n+2 logical qubits (M5..M9), and a\nlower bound against a claim must allow the claim's own qubit budget (extra wires = ancillas, clean or dirty).\nEach distinct circuit on w wires induces at most ONE permutation on the data subspace (ancillas in a fixed\ninitial state, restored), so the count is still bounded by the number of circuits.\n\nTwo counting models (both valid upper bounds on #functions; model T is tighter):\n  R (researcher's): each MCT gate (c >= 1 positive controls) is preceded by an arbitrary X-layer (2^w choices), plus\n                    a final X-layer.  #gates with c controls: w*C(w-1,c).\n  T (tight):        push every X gate to the end (X on a control flips its polarity, X on a target commutes with an\n                    X-type target).  Any {X, MCT} circuit = (mixed-polarity MCT gates with c >= 1) . (one X-layer).\n                    #gates with c controls: w*C(w-1,c)*2^c.\nWeight per gate: wt(c) = c (a gate acting on c+1 qubits needs >= c two-qubit gates if lowered on its own).\nSmallest B with  2^w * sum_{b<=B} #seq(b) >= (2^n)!  is the bound.\n\nusage: python -I v3_counting_bound_wires.py -> verification/out/v3_counting.json\n",
+ "rows": [
+  {
+   "n": 4,
+   "log2_(2^n)!": 44.3,
+   "w=n+1": {
+    "wires": 5,
+    "R_researcher_model": 5,
+    "T_tight_model": 8
+   },
+   "w=2n+2": {
+    "wires": 10,
+    "R_researcher_model": 3,
+    "T_tight_model": 5
+   },
+   "package": {
+    "milestone": "M4",
+    "claimed_logical_qubits": 5,
+    "claimed_cz_per_stage": 18.1,
+    "bound_at_claimed_qubits_R": 5,
+    "bound_at_claimed_qubits_T": 8
+   }
+  },
+  {
+   "n": 5,
+   "log2_(2^n)!": 117.7,
+   "w=n+1": {
+    "wires": 6,
+    "R_researcher_model": 11,
+    "T_tight_model": 19
+   },
+   "w=2n+2": {
+    "wires": 12,
+    "R_researcher_model": 6,
+    "T_tight_model": 14
+   }
+  },
+  {
+   "n": 6,
+   "log2_(2^n)!": 296.0,
+   "w=n+1": {
+    "wires": 7,
+    "R_researcher_model": 24,
+    "T_tight_model": 45
+   },
+   "w=2n+2": {
+    "wires": 14,
+    "R_researcher_model": 14,
+    "T_tight_model": 33
+   },
+   "package": {
+    "milestone": "M5",
+    "claimed_logical_qubits": 14,
+    "claimed_cz_per_stage": 102.0,
+    "bound_at_claimed_qubits_R": 14,
+    "bound_at_claimed_qubits_T": 33
+   }
+  },
+  {
+   "n": 7,
+   "log2_(2^n)!": 716.2,
+   "w=n+1": {
+    "wires": 8,
+    "R_researcher_model": 52,
+    "T_tight_model": 103
+   },
+   "w=2n+2": {
+    "wires": 16,
+    "R_researcher_model": 30,
+    "T_tight_model": 79
+   },
+   "package": {
+    "milestone": "M6",
+    "claimed_logical_qubits": 16,
+    "claimed_cz_per_stage": 130.1,
+    "bound_at_claimed_qubits_R": 30,
+    "bound_at_claimed_qubits_T": 79
+   }
+  },
+  {
+   "n": 8,
+   "log2_(2^n)!": 1684.0,
+   "w=n+1": {
+    "wires": 9,
+    "R_researcher_model": 111,
+    "T_tight_model": 232
+   },
+   "w=2n+2": {
+    "wires": 18,
+    "R_researcher_model": 64,
+    "T_tight_model": 180
+   },
+   "package": {
+    "milestone": "M7",
+    "claimed_logical_qubits": 18,
+    "claimed_cz_per_stage": 120.0,
+    "bound_at_claimed_qubits_R": 64,
+    "bound_at_claimed_qubits_T": 180
+   }
+  },
+  {
+   "n": 9,
+   "log2_(2^n)!": 3875.2,
+   "w=n+1": {
+    "wires": 10,
+    "R_researcher_model": 235,
+    "T_tight_model": 512
+   },
+   "w=2n+2": {
+    "wires": 20,
+    "R_researcher_model": 135,
+    "T_tight_model": 402
+   },
+   "package": {
+    "milestone": "M8",
+    "claimed_logical_qubits": 20,
+    "claimed_cz_per_stage": 133.0,
+    "bound_at_claimed_qubits_R": 135,
+    "bound_at_claimed_qubits_T": 402
+   }
+  },
+  {
+   "n": 10,
+   "log2_(2^n)!": 8769.0,
+   "w=n+1": {
+    "wires": 11,
+    "R_researcher_model": 493,
+    "T_tight_model": 1118
+   },
+   "w=2n+2": {
+    "wires": 22,
+    "R_researcher_model": 284,
+    "T_tight_model": 886
+   },
+   "package": {
+    "milestone": "M9",
+    "claimed_logical_qubits": 22,
+    "claimed_cz_per_stage": 139.3,
+    "bound_at_claimed_qubits_R": 284,
+    "bound_at_claimed_qubits_T": 886
+   }
+  }
+ ]
+}

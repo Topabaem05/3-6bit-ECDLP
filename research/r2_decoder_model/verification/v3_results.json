@@ -1,0 +1,157 @@
+{
+ "script": "v3_suite_misc.py",
+ "1_verbatim_diffs": {
+  "qpe_born_probs vs qpe_born_probs": [
+   "-def qpe_born_probs(phi: float, L: int = L_BINS) -> list[float]:",
+   "+def qpe_born_probs(phi: float, L: int = 16) -> list[float]:"
+  ],
+  "circular_subbin_phase vs circular_subbin_phase": [
+   "-def circular_subbin_phase(weights: list[float], L: int = L_BINS) -> float:",
+   "+def circular_subbin_phase(weights, L: int = 16) -> float:"
+  ],
+  "lll_4d vs lll_nd": [
+   "-def lll_4d(basis: list[list[float]], delta: float = 0.99):",
+   "-    n = 4",
+   "+def lll_nd(basis, delta: float = 0.99):",
+   "+    n = len(basis)"
+  ],
+  "schnorr_euchner_cvp_4d vs schnorr_euchner_cvp_nd": [
+   "-def schnorr_euchner_cvp_4d(B, Bs, mu, bn2, target: list[float], radius2: float):",
+   "-    t_hat = [sum(target[c] * Bs[j][c] for c in range(4)) / bn2[j] for j in range(4)]",
+   "-    u = [0, 0, 0, 0]",
+   "+def schnorr_euchner_cvp_nd(B, Bs, mu, bn2, target, radius2: float):",
+   "+    n = len(B)",
+   "+    t_hat = [sum(target[c] * Bs[j][c] for c in range(n)) / bn2[j] for j in range(n)]",
+   "+    u = [0] * n",
+   "-        center = t_hat[k] - sum(mu[i][k] * u[i] for i in range(k + 1, 4))",
+   "+        center = t_hat[k] - sum(mu[i][k] * u[i] for i in range(k + 1, n))",
+   "-                        found.append((nd2, [sum(u[r_i] * B[r_i][c] for r_i in range(4)) for c in range(4)]))",
+   "+                        found.append((nd2, [sum(u[r_i] * B[r_i][c] for r_i in range(n)) for c in range(n)]))",
+   "-    enum_lv(3, 0.0)",
+   "+    enum_lv(n - 1, 0.0)"
+  ],
+  "note": "lll/SE diffs should only be n=4 -> n=len(...) generalisations; qpe/subbin diffs only type hints"
+ },
+ "2_suite_input": {
+  "r=499_min_pairwise_TVD_suite_inputs": 1.9591639674072696e-05,
+  "r=499_1run_exact_input_ML_hits": 498,
+  "r=499_3run_exact_input_ML_hits": 498,
+  "r=499_I_suite_nats_per_shot": 1.9872650043833668,
+  "r=499_TVD_suite_input_dstar_vs_uniform_runs_1_8_64": [
+   0.8520756197432865,
+   0.7411909463057345,
+   0.6886718544613024
+  ],
+  "r=983_min_pairwise_TVD_suite_inputs": 2.5635392580837665e-06,
+  "r=983_1run_exact_input_ML_hits": 982,
+  "r=983_3run_exact_input_ML_hits": 982,
+  "r=983_I_suite_nats_per_shot": 1.9880633649356463,
+  "r=983_TVD_suite_input_dstar_vs_uniform_runs_1_8_64": [
+   0.9190661458592776,
+   0.7054453482688143,
+   0.8334440035880724
+  ]
+ },
+ "3_ceiling_interpretations": {
+  "241": {
+   "(1, 16)_bayes_1shot_per_run": 0.6148438867906288,
+   "(1, 16)_distinct_round_pairs/(r-1)": 0.9958333333333333,
+   "(1, 16)_keys_with_unique_round_pair/(r-1)": 0.9916666666666667,
+   "(1, 16)_distinct_floor_pairs/(r-1)": 1.0,
+   "(1, 16)_keys_unique_floor_pair/(r-1)": 1.0,
+   "(1, 8)_bayes_1shot_per_run": 0.4485354118473822,
+   "(1, 8)_distinct_round_pairs/(r-1)": 0.5875,
+   "(1, 8)_keys_with_unique_round_pair/(r-1)": 0.175,
+   "(1, 8)_distinct_floor_pairs/(r-1)": 0.5333333333333333,
+   "(1, 8)_keys_unique_floor_pair/(r-1)": 0.06666666666666667,
+   "256/(r-1)": 1.0666666666666667,
+   "256/r": 1.062240663900415,
+   "occupancy_random_256(1-(255/256)^r)/(r-1)": 0.6513488444783448
+  },
+  "499": {
+   "(1, 16)_bayes_1shot_per_run": 0.3694713281948703,
+   "(1, 16)_distinct_round_pairs/(r-1)": 0.5120481927710844,
+   "(1, 16)_keys_with_unique_round_pair/(r-1)": 0.024096385542168676,
+   "(1, 16)_distinct_floor_pairs/(r-1)": 0.5140562248995983,
+   "(1, 16)_keys_unique_floor_pair/(r-1)": 0.028112449799196786,
+   "(1, 8)_bayes_1shot_per_run": 0.23036276488024945,
+   "(1, 8)_distinct_round_pairs/(r-1)": 0.2891566265060241,
+   "(1, 8)_keys_with_unique_round_pair/(r-1)": 0.004016064257028112,
+   "(1, 8)_distinct_floor_pairs/(r-1)": 0.2570281124497992,
+   "(1, 8)_keys_unique_floor_pair/(r-1)": 0.0,
+   "256/(r-1)": 0.5140562248995983,
+   "256/r": 0.5130260521042084,
+   "occupancy_random_256(1-(255/256)^r)/(r-1)": 0.44114104217259376
+  },
+  "983": {
+   "(1, 16)_bayes_1shot_per_run": 0.1979263582769111,
+   "(1, 16)_distinct_round_pairs/(r-1)": 0.2606924643584521,
+   "(1, 16)_keys_with_unique_round_pair/(r-1)": 0.0,
+   "(1, 16)_distinct_floor_pairs/(r-1)": 0.2606924643584521,
+   "(1, 16)_keys_unique_floor_pair/(r-1)": 0.0,
+   "(1, 8)_bayes_1shot_per_run": 0.11858433278281215,
+   "(1, 8)_distinct_round_pairs/(r-1)": 0.14663951120162932,
+   "(1, 8)_keys_with_unique_round_pair/(r-1)": 0.0,
+   "(1, 8)_distinct_floor_pairs/(r-1)": 0.13034623217922606,
+   "(1, 8)_keys_unique_floor_pair/(r-1)": 0.0,
+   "256/(r-1)": 0.2606924643584521,
+   "256/r": 0.26042726347914547,
+   "occupancy_random_256(1-(255/256)^r)/(r-1)": 0.25513034963201714
+  }
+ },
+ "3_roadmap_targets": {
+  "499": 0.494,
+  "983": 0.241
+ },
+ "4_M5_curve": {
+  "on_curve": true,
+  "#E": 59,
+  "ord_G": 59,
+  "37G": [
+   25,
+   53
+  ]
+ },
+ "4_tau_cert": {
+  "11": 16.11809565095832,
+  "59": 17.875953568510692,
+  "113": 18.534009429259367,
+  "241": 19.296149481306266,
+  "499": 20.026110634988925,
+  "983": 20.70510186631874
+ },
+ "4_F_table": {
+  "145": {
+   "e2=2e-3": 0.7480463129262163,
+   "e2=3e-3": 0.6468416186085666
+  },
+  "918": {
+   "e2=2e-3": 0.15916108893594247,
+   "e2=3e-3": 0.06340964621351367
+  },
+  "1301": {
+   "e2=2e-3": 0.07393229961861524,
+   "e2=3e-3": 0.020063235157301927
+  },
+  "1320": {
+   "e2=2e-3": 0.07117287336046384,
+   "e2=3e-3": 0.01894998940049832
+  },
+  "1596": {
+   "e2=2e-3": 0.04095848597667086,
+   "e2=3e-3": 0.008269374592905578
+  },
+  "1811": {
+   "e2=2e-3": 0.02663239794152531,
+   "e2=3e-3": 0.004334427093866242
+  },
+  "2412": {
+   "e2=2e-3": 0.00799586743286035,
+   "e2=3e-3": 0.0007123966158147032
+  },
+  "10000": {
+   "e2=2e-3": 2.0202860902384634e-09,
+   "e2=3e-3": 8.945057086892294e-14
+  }
+ }
+}

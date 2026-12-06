@@ -1,0 +1,1854 @@
+{
+  "track": "R5 context / budget / workbench audit",
+  "date": "2026-12-06",
+  "findings": [
+    {
+      "id": "R5-F1",
+      "title": "IBM Open Plan / ibm_kingston external facts",
+      "verdict": "partially_confirmed",
+      "evidence_type": "literature",
+      "claim": "ibm_kingston 156Q Heron r2; 600.00 s Open Plan budget per 28 days",
+      "key_numbers": "Open Plan 10 min/28-day rolling (S1,S2); kingston Heron r2, 156 prog. qubits, Open-Plan access since blog 2026-03-16 (S3); IBM table 2026-12-06: 2Q best 8.575e-4, layered 3.347e-3, readout 1.080e-2, CLOPS 340K, MCPS 3.8 kHz (S4); median CZ ~2.0e-3 (C1 2.07e-3 @2025-07-11, C2 2e-3 Sep-2025); T1 260-270 us, T2 130-143 us; CZ 68 ns (S6,C1)",
+      "sources": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "C1",
+        "C2"
+      ]
+    },
+    {
+      "id": "R5-F2",
+      "title": "Dynamic-circuit features vs package QEM plan",
+      "verdict": "partially_confirmed",
+      "evidence_type": "literature",
+      "claim": "measure_2 520 ns + K=16 twirling + stretch XY4 DD + M3 on a dynamic circuit",
+      "key_numbers": "MidCircuitMeasure/measure_2 exists (runtime>=0.43.0), 940 ns faster, 65% shorter, ff ~600 ns (S10) -> derived 0.5-0.7 us (520 ns plausible, unconfirmed); built-in DD and gate twirling incompatible with dynamic circuits (client-side >=0.50), twirling incompatible with stretch (S8); stretch experimental (S9); shipped QASM uses plain measure + if(..==1) x reset, no measure_2/stretch/twirling",
+      "sources": [
+        "S8",
+        "S9",
+        "S10",
+        "S12"
+      ]
+    },
+    {
+      "id": "R5-F3",
+      "title": "Schedule arithmetic",
+      "verdict": "confirmed",
+      "evidence_type": "executed",
+      "claim": "456 PUBs / 477,184 shots / 600.00 s",
+      "key_numbers": "JSON totals {'pubs': 456, 'shots': 477184, 'qpu_sec': 600.0, 'n_entries': 11, 'n_entries_with_shots': 10}; roadmap & HTML tables identical (0 mismatches); ms/shot 1.03-1.28; best linear fit max residual 5.08 s; JOB-09==JOB-10 seconds despite different circuits",
+      "sources": []
+    },
+    {
+      "id": "R5-F4",
+      "title": "QPU-time model (IBM documented formula)",
+      "verdict": "partially_confirmed",
+      "evidence_type": "estimate",
+      "claim": "600 s suffices for the campaign",
+      "key_numbers": "IBM quick formula (2 s/job + 0.35 ms/exec): 187.0 s; IBM formula, rep_delay 250us, nominal circuit, 1 sub-job/job: 199.0 s; IBM formula, rep_delay 250us, pessimistic circuit, 1 sub-job/job: 223.4 s; IBM formula, rep_delay 250us, pessimistic circuit, 1 sub-job/PUB (2 s each): 1115.4 s; MCPS bound: shots / 3.8 kHz + 2 s/job (IBM table 2026-12-06): 145.6 s",
+      "sources": [
+        "S7",
+        "S4"
+      ]
+    },
+    {
+      "id": "R5-F5",
+      "title": "Shipped M4 circuit vs noise: shots needed",
+      "verdict": "refuted",
+      "evidence_type": "estimate",
+      "claim": "M4 10/10 keys certifiable within the 600-s plan (145 CZ / 88 depth)",
+      "key_numbers": "QASM CZ 2412, CZ-layer depth 2317, hub $3 in 2147 CZ; T_circ 224.704 us (nominal) / 315.272 us; ESP CZ-only(2e-3) 0.0080; shots for mean LLR>=tau(16.12): 55536 (CZ only), 1041260 (CZ+SX+RO) vs 8,192 planned per key",
+      "sources": [
+        "S4",
+        "C1",
+        "C2"
+      ]
+    },
+    {
+      "id": "R5-F6",
+      "title": "Pillar-4 canary values",
+      "verdict": "partially_confirmed",
+      "evidence_type": "executed",
+      "claim": "fault 1B hidden in marginal (TVD 0) but canary TVD 0.9866",
+      "key_numbers": "1B full TVD 1.5e-15, 1B canary 0.98663 (confirmed); 1A canary 0.96827 but HTML hard-codes 0.9866",
+      "sources": []
+    },
+    {
+      "id": "R5-F7",
+      "title": "Workbench HTML: network/security (static)",
+      "verdict": "new_result",
+      "evidence_type": "executed",
+      "claim": "browser workbench",
+      "key_numbers": "7 external tags (4 scripts: Tailwind Play CDN, jsDelivr chart.js/JSZip, unpkg lucide; Google Fonts), SRI none, CSP none; fetch/XHR/WebSocket/beacon/storage/cookie/credential hits 0; innerHTML sinks 9 (internal data)",
+      "sources": []
+    },
+    {
+      "id": "R5-F8",
+      "title": "Workbench HTML: computed vs hard-coded",
+      "verdict": "refuted",
+      "evidence_type": "executed",
+      "claim": "Carbon 4-pillar verification center for M1-M9",
+      "key_numbers": "23 hard-coded/decorative items; embedded table vs roadmap CZ/depth differ for M2,M5-M9; tau 20.05/20.74 vs exact 20.03/20.71; embedded z3 stub verifies? False (spurious cex [x = 5]); corrected: True",
+      "sources": []
+    },
+    {
+      "id": "R5-F9",
+      "title": "Resource-estimate literature vs package circuit sizes",
+      "verdict": "new_result",
+      "evidence_type": "mixed",
+      "claim": "M9: 22 logical qubits, 1,811 CZ per run",
+      "key_numbers": "RNSL bound n=10: 108 qubits, ~278911 Toffoli per point addition; 256-bit: 2330 (RNSL17) -> 1193 (CFS26, 22 runs) / <1200-1450 (Babbush26) / 835 (Luo26) logical qubits",
+      "sources": [
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6",
+        "L7",
+        "L8"
+      ]
+    },
+    {
+      "id": "R5-F10",
+      "title": "Small-key hardware ECC claims and criticisms",
+      "verdict": "new_result",
+      "evidence_type": "literature",
+      "claim": "context",
+      "key_numbers": "5-bit (ibm_torino, top-100), 6-bit (web), Q-Day prize 2026-04-24 ('15-bit' press vs 17-bit repo) reproduced with os.urandom (16-bit 4/5, 17-bit 2/5); SSV 2013; Gutmann-Neuhaus 2025",
+      "sources": [
+        "L9",
+        "L10",
+        "L11",
+        "L12",
+        "L13",
+        "L14",
+        "L15"
+      ]
+    },
+    {
+      "id": "R5-F11",
+      "title": "Ekera multi-run post-processing / semiclassical QFT context",
+      "verdict": "new_result",
+      "evidence_type": "literature",
+      "claim": "3-run s=(1,8,64) + 4D LLL",
+      "key_numbers": "Ekera-Hastad 2017, Ekera DCC 2020, JMC 2021, arXiv:1905.09084 (60-82% single run); Griffiths-Niu 1996; Beauregard 2003",
+      "sources": [
+        "L16",
+        "L17",
+        "L18",
+        "L19",
+        "L20",
+        "L21"
+      ]
+    }
+  ],
+  "data": {
+    "qasm_timing": {
+      "qasm_path": "/Users/topamini/code/양자연구/original/shor_ecdlp_m1_m9_carbon_verified/quantum_circuits_and_decoders/heron_r2_gate_exact_ef7_d7.qasm",
+      "n_lines": 15952,
+      "op_counts_top_level": {
+        "rz": 8816,
+        "sx": 4634,
+        "cz": 2412,
+        "meas": 8,
+        "if": 20
+      },
+      "op_counts_inside_if": {
+        "x": 8,
+        "rz": 12
+      },
+      "cz_total": 2412,
+      "cz_by_pair": {
+        "$2-$3": 557,
+        "$3-$4": 512,
+        "$3-$16": 1078,
+        "$16-$23": 265
+      },
+      "cz_per_qubit": {
+        "$2": 557,
+        "$3": 2147,
+        "$4": 512,
+        "$16": 1343,
+        "$23": 265
+      },
+      "sx_x_per_qubit_top_level": {
+        "$2": 440,
+        "$3": 1938,
+        "$4": 493,
+        "$16": 1413,
+        "$23": 350
+      },
+      "cz_layer_depth_asap": 2317,
+      "unparsed_lines": [],
+      "n_unparsed": 0,
+      "scenarios": {
+        "optimistic": {
+          "durations_ns_assumed": {
+            "sx": 24,
+            "x": 24,
+            "cz": 68,
+            "meas": 520,
+            "ff": 600
+          },
+          "circuit_duration_us": 223.904,
+          "feedforward_wait_us": 4.8,
+          "idle_time_us_per_qubit": {
+            "$2": 175.468,
+            "$3": 27.044,
+            "$4": 177.256,
+            "$16": 98.668,
+            "$23": 197.484
+          }
+        },
+        "nominal": {
+          "durations_ns_assumed": {
+            "sx": 24,
+            "x": 24,
+            "cz": 68,
+            "meas": 620,
+            "ff": 600
+          },
+          "circuit_duration_us": 224.704,
+          "feedforward_wait_us": 4.8,
+          "idle_time_us_per_qubit": {
+            "$2": 176.268,
+            "$3": 27.044,
+            "$4": 178.056,
+            "$16": 99.468,
+            "$23": 198.284
+          }
+        },
+        "pessimistic": {
+          "durations_ns_assumed": {
+            "sx": 36,
+            "x": 36,
+            "cz": 88,
+            "meas": 1660,
+            "ff": 1500
+          },
+          "circuit_duration_us": 315.272,
+          "feedforward_wait_us": 12.0,
+          "idle_time_us_per_qubit": {
+            "$2": 250.416,
+            "$3": 43.0,
+            "$4": 252.468,
+            "$16": 146.22,
+            "$23": 279.352
+          }
+        }
+      },
+      "esp_estimates_assumption_independent_errors": {
+        "cz_err_1.6e-3(low-subgraph,HTML)": {
+          "gate_only": 0.005220826329589146,
+          "gate_and_readout": 0.004786434367821316,
+          "x_idle_dephasing[nominal,T2=130us]": 2.5778505443853305e-05,
+          "x_idle_dephasing[nominal,T2=160us]": 6.865136547189941e-05,
+          "x_idle_dephasing[pessimistic,T2=130us]": 2.7204642906105302e-06,
+          "x_idle_dephasing[pessimistic,T2=160us]": 1.1044593391165765e-05
+        },
+        "cz_err_2.0e-3(median,2025-26 snapshots)": {
+          "gate_only": 0.001985986773102209,
+          "gate_and_readout": 0.0018207453657174278,
+          "x_idle_dephasing[nominal,T2=130us]": 9.806066628127968e-06,
+          "x_idle_dephasing[nominal,T2=160us]": 2.6114774783808458e-05,
+          "x_idle_dephasing[pessimistic,T2=130us]": 1.0348565067619422e-06,
+          "x_idle_dephasing[pessimistic,T2=160us]": 4.201330403356553e-06
+        },
+        "cz_err_3.35e-3(IBM 2Q-layered, 2026-12-06)": {
+          "gate_only": 7.641639745354322e-05,
+          "gate_and_readout": 7.005827199494611e-05,
+          "x_idle_dephasing[nominal,T2=130us]": 3.7731584875585077e-07,
+          "x_idle_dephasing[nominal,T2=160us]": 1.0048390232589792e-06,
+          "x_idle_dephasing[pessimistic,T2=130us]": 3.9818999400776e-08,
+          "x_idle_dephasing[pessimistic,T2=160us]": 1.6165794167654637e-07
+        }
+      },
+      "esp_cz_only_for_claimed_counts": {
+        "M2(roadmap 673)": {
+          "e=2.0e-3": 0.25992873092657615,
+          "e=3.347e-3": 0.10473634956808239
+        },
+        "M4(roadmap 145)": {
+          "e=2.0e-3": 0.7480463129262163,
+          "e=3.347e-3": 0.6150024721385343
+        },
+        "M3 p=13 (196)": {
+          "e=2.0e-3": 0.675438936296966,
+          "e=3.347e-3": 0.5183460073348578
+        },
+        "M5 p=61 (918)": {
+          "e=2.0e-3": 0.15916108893594247,
+          "e=3.347e-3": 0.04606511186928311
+        },
+        "M6 (1301/run)": {
+          "e=2.0e-3": 0.07393229961861524,
+          "e=3.347e-3": 0.012756039055801163
+        },
+        "M7 (1320/run)": {
+          "e=2.0e-3": 0.07117287336046384,
+          "e=3.347e-3": 0.011968822573613433
+        },
+        "M8 (1596/run)": {
+          "e=2.0e-3": 0.04095848597667086,
+          "e=3.347e-3": 0.004744489120435879
+        },
+        "M9 (1811/run)": {
+          "e=2.0e-3": 0.02663239794152531,
+          "e=3.347e-3": 0.0023075164274056815
+        },
+        "M4 actual QASM": {
+          "e=2.0e-3": 0.00799586743286035,
+          "e=3.347e-3": 0.000307663370174849
+        }
+      }
+    },
+    "budget": {
+      "json_totals": {
+        "pubs": 456,
+        "shots": 477184,
+        "qpu_sec": 600.0,
+        "n_entries": 11,
+        "n_entries_with_shots": 10
+      },
+      "roadmap_claimed_totals": {
+        "pubs": 456,
+        "shots": 477184,
+        "qpu_sec": 600.0,
+        "jobs": "10+1"
+      },
+      "totals_match_roadmap": true,
+      "cross_source_mismatches": [],
+      "n_rows_parsed": {
+        "roadmap": 11,
+        "html": 11
+      },
+      "per_job": [
+        {
+          "id": "JOB-01",
+          "stage": "M4 Probe & TESSERACT-MAP-04",
+          "pubs": 24,
+          "shots": 24576,
+          "qpu_sec": 28.4,
+          "shots_per_pub": 1024.0,
+          "ms_per_shot_total": 1.1555989583333333,
+          "ms_per_shot_after_2s_overhead": 1.07421875
+        },
+        {
+          "id": "JOB-02",
+          "stage": "M4 E(F_7) Keys d*=1..5",
+          "pubs": 80,
+          "shots": 40960,
+          "qpu_sec": 45.05,
+          "shots_per_pub": 512.0,
+          "ms_per_shot_total": 1.099853515625,
+          "ms_per_shot_after_2s_overhead": 1.051025390625
+        },
+        {
+          "id": "JOB-03",
+          "stage": "M4 E(F_7) Keys d*=6..10",
+          "pubs": 80,
+          "shots": 40960,
+          "qpu_sec": 45.05,
+          "shots_per_pub": 512.0,
+          "ms_per_shot_total": 1.099853515625,
+          "ms_per_shot_after_2s_overhead": 1.051025390625
+        },
+        {
+          "id": "JOB-04",
+          "stage": "M5 4-Bit E(F_11), E(F_13)",
+          "pubs": 32,
+          "shots": 32768,
+          "qpu_sec": 36.82,
+          "shots_per_pub": 1024.0,
+          "ms_per_shot_total": 1.1236572265625,
+          "ms_per_shot_after_2s_overhead": 1.0626220703125
+        },
+        {
+          "id": "JOB-05",
+          "stage": "M5 5-Bit E(F_17), E(F_31)",
+          "pubs": 32,
+          "shots": 40960,
+          "qpu_sec": 42.15,
+          "shots_per_pub": 1280.0,
+          "ms_per_shot_total": 1.029052734375,
+          "ms_per_shot_after_2s_overhead": 0.980224609375
+        },
+        {
+          "id": "JOB-06",
+          "stage": "M5 6-Bit E(F_61) Delta_m=2",
+          "pubs": 32,
+          "shots": 40960,
+          "qpu_sec": 43.5,
+          "shots_per_pub": 1280.0,
+          "ms_per_shot_total": 1.06201171875,
+          "ms_per_shot_after_2s_overhead": 1.01318359375
+        },
+        {
+          "id": "JOB-07",
+          "stage": "M6 7-Bit Mersenne E(F_127) Batch A",
+          "pubs": 32,
+          "shots": 57344,
+          "qpu_sec": 67.07,
+          "shots_per_pub": 1792.0,
+          "ms_per_shot_total": 1.1696079799107142,
+          "ms_per_shot_after_2s_overhead": 1.134730747767857
+        },
+        {
+          "id": "JOB-08",
+          "stage": "M6 7-Bit Mersenne E(F_127) Batch B",
+          "pubs": 32,
+          "shots": 57344,
+          "qpu_sec": 67.07,
+          "shots_per_pub": 1792.0,
+          "ms_per_shot_total": 1.1696079799107142,
+          "ms_per_shot_after_2s_overhead": 1.134730747767857
+        },
+        {
+          "id": "JOB-09",
+          "stage": "M7 8-Bit E(F_251) 2-Run s=(1,16)",
+          "pubs": 64,
+          "shots": 70656,
+          "qpu_sec": 90.26,
+          "shots_per_pub": 1104.0,
+          "ms_per_shot_total": 1.2774569746376812,
+          "ms_per_shot_after_2s_overhead": 1.2491508152173914
+        },
+        {
+          "id": "JOB-10",
+          "stage": "M8-M9 9-10 Bit E(F_509,1021) 3-Run s=(1,8,64)",
+          "pubs": 48,
+          "shots": 70656,
+          "qpu_sec": 90.26,
+          "shots_per_pub": 1472.0,
+          "ms_per_shot_total": 1.2774569746376812,
+          "ms_per_shot_after_2s_overhead": 1.2491508152173914
+        },
+        {
+          "id": "JOB-11",
+          "stage": "Contingency Calibration Retry Buffer",
+          "pubs": 0,
+          "shots": 0,
+          "qpu_sec": 44.37
+        }
+      ],
+      "linear_fits_to_package_seconds": {
+        "a+b*shots": {
+          "coef": [
+            -10.920070246343325,
+            0.0013932376241940917
+          ],
+          "max_abs_resid_s": 5.079862394149327,
+          "rms_resid_s": 2.789348965453728
+        },
+        "a+b*shots+c*pubs": {
+          "coef": [
+            -10.803294719145448,
+            0.0013943167838433744,
+            -0.003690160065926189
+          ],
+          "max_abs_resid_s": 5.025129280992907,
+          "rms_resid_s": 2.7883929247417996
+        }
+      },
+      "html_own_model_2s_plus_0.35ms_per_shot": {
+        "JOB-01": 10.6,
+        "JOB-02": 16.34,
+        "JOB-03": 16.34,
+        "JOB-04": 13.47,
+        "JOB-05": 16.34,
+        "JOB-06": 16.34,
+        "JOB-07": 22.07,
+        "JOB-08": 22.07,
+        "JOB-09": 26.73,
+        "JOB-10": 26.73
+      },
+      "notes_internal": [
+        "JOB-09 (M7, 64 PUBs, 2-run) and JOB-10 (M8+M9, 48 PUBs, 3-run, deeper circuits) have identical shots (70,656) and identical seconds (90.26 s)",
+        "JOB-05 and JOB-06 have identical PUBs/shots (32 / 40,960) but different seconds (42.15 vs 43.50 s)",
+        "JOB-11 has 0 PUBs and 0 shots: a reserve, not a job; '10+1 Jobs' = 10 jobs + reserve"
+      ],
+      "qpu_time_model": {
+        "IBM quick formula (2 s/job + 0.35 ms/exec)": {
+          "total_s": 187.0,
+          "per_job": [
+            {
+              "id": "JOB-01",
+              "est_s": 10.6,
+              "package_s": 28.4
+            },
+            {
+              "id": "JOB-02",
+              "est_s": 16.34,
+              "package_s": 45.05
+            },
+            {
+              "id": "JOB-03",
+              "est_s": 16.34,
+              "package_s": 45.05
+            },
+            {
+              "id": "JOB-04",
+              "est_s": 13.47,
+              "package_s": 36.82
+            },
+            {
+              "id": "JOB-05",
+              "est_s": 16.34,
+              "package_s": 42.15
+            },
+            {
+              "id": "JOB-06",
+              "est_s": 16.34,
+              "package_s": 43.5
+            },
+            {
+              "id": "JOB-07",
+              "est_s": 22.07,
+              "package_s": 67.07
+            },
+            {
+              "id": "JOB-08",
+              "est_s": 22.07,
+              "package_s": 67.07
+            },
+            {
+              "id": "JOB-09",
+              "est_s": 26.73,
+              "package_s": 90.26
+            },
+            {
+              "id": "JOB-10",
+              "est_s": 26.73,
+              "package_s": 90.26
+            }
+          ],
+          "fits_in_600s": true,
+          "ratio_package_active_to_est": 2.97
+        },
+        "IBM formula, rep_delay 250us, nominal circuit, 1 sub-job/job": {
+          "total_s": 199.0,
+          "per_job": [
+            {
+              "id": "JOB-01",
+              "est_s": 8.39,
+              "package_s": 28.4
+            },
+            {
+              "id": "JOB-02",
+              "est_s": 21.44,
+              "package_s": 45.05
+            },
+            {
+              "id": "JOB-03",
+              "est_s": 21.44,
+              "package_s": 45.05
+            },
+            {
+              "id": "JOB-04",
+              "est_s": 10.79,
+              "package_s": 36.82
+            },
+            {
+              "id": "JOB-05",
+              "est_s": 14.66,
+              "package_s": 42.15
+            },
+            {
+              "id": "JOB-06",
+              "est_s": 15.74,
+              "package_s": 43.5
+            },
+            {
+              "id": "JOB-07",
+              "est_s": 23.29,
+              "package_s": 67.07
+            },
+            {
+              "id": "JOB-08",
+              "est_s": 23.29,
+              "package_s": 67.07
+            },
+            {
+              "id": "JOB-09",
+              "est_s": 28.35,
+              "package_s": 90.26
+            },
+            {
+              "id": "JOB-10",
+              "est_s": 31.58,
+              "package_s": 90.26
+            }
+          ],
+          "fits_in_600s": true,
+          "ratio_package_active_to_est": 2.79
+        },
+        "IBM formula, rep_delay 250us, pessimistic circuit, 1 sub-job/job": {
+          "total_s": 223.4,
+          "per_job": [
+            {
+              "id": "JOB-01",
+              "est_s": 8.88,
+              "package_s": 28.4
+            },
+            {
+              "id": "JOB-02",
+              "est_s": 25.15,
+              "package_s": 45.05
+            },
+            {
+              "id": "JOB-03",
+              "est_s": 25.15,
+              "package_s": 45.05
+            },
+            {
+              "id": "JOB-04",
+              "est_s": 11.03,
+              "package_s": 36.82
+            },
+            {
+              "id": "JOB-05",
+              "est_s": 15.63,
+              "package_s": 42.15
+            },
+            {
+              "id": "JOB-06",
+              "est_s": 17.15,
+              "package_s": 43.5
+            },
+            {
+              "id": "JOB-07",
+              "est_s": 26.09,
+              "package_s": 67.07
+            },
+            {
+              "id": "JOB-08",
+              "est_s": 26.09,
+              "package_s": 67.07
+            },
+            {
+              "id": "JOB-09",
+              "est_s": 31.85,
+              "package_s": 90.26
+            },
+            {
+              "id": "JOB-10",
+              "est_s": 36.39,
+              "package_s": 90.26
+            }
+          ],
+          "fits_in_600s": true,
+          "ratio_package_active_to_est": 2.49
+        },
+        "IBM formula, rep_delay 250us, pessimistic circuit, 1 sub-job/PUB (2 s each)": {
+          "total_s": 1115.4,
+          "per_job": [
+            {
+              "id": "JOB-01",
+              "est_s": 54.88,
+              "package_s": 28.4
+            },
+            {
+              "id": "JOB-02",
+              "est_s": 183.15,
+              "package_s": 45.05
+            },
+            {
+              "id": "JOB-03",
+              "est_s": 183.15,
+              "package_s": 45.05
+            },
+            {
+              "id": "JOB-04",
+              "est_s": 73.03,
+              "package_s": 36.82
+            },
+            {
+              "id": "JOB-05",
+              "est_s": 77.63,
+              "package_s": 42.15
+            },
+            {
+              "id": "JOB-06",
+              "est_s": 79.15,
+              "package_s": 43.5
+            },
+            {
+              "id": "JOB-07",
+              "est_s": 88.09,
+              "package_s": 67.07
+            },
+            {
+              "id": "JOB-08",
+              "est_s": 88.09,
+              "package_s": 67.07
+            },
+            {
+              "id": "JOB-09",
+              "est_s": 157.85,
+              "package_s": 90.26
+            },
+            {
+              "id": "JOB-10",
+              "est_s": 130.39,
+              "package_s": 90.26
+            }
+          ],
+          "fits_in_600s": false,
+          "ratio_package_active_to_est": 0.5
+        },
+        "MCPS bound: shots / 3.8 kHz + 2 s/job (IBM table 2026-12-06)": {
+          "total_s": 145.6,
+          "per_job": [
+            {
+              "id": "JOB-01",
+              "est_s": 8.47,
+              "package_s": 28.4
+            },
+            {
+              "id": "JOB-02",
+              "est_s": 12.78,
+              "package_s": 45.05
+            },
+            {
+              "id": "JOB-03",
+              "est_s": 12.78,
+              "package_s": 45.05
+            },
+            {
+              "id": "JOB-04",
+              "est_s": 10.62,
+              "package_s": 36.82
+            },
+            {
+              "id": "JOB-05",
+              "est_s": 12.78,
+              "package_s": 42.15
+            },
+            {
+              "id": "JOB-06",
+              "est_s": 12.78,
+              "package_s": 43.5
+            },
+            {
+              "id": "JOB-07",
+              "est_s": 17.09,
+              "package_s": 67.07
+            },
+            {
+              "id": "JOB-08",
+              "est_s": 17.09,
+              "package_s": 67.07
+            },
+            {
+              "id": "JOB-09",
+              "est_s": 20.59,
+              "package_s": 90.26
+            },
+            {
+              "id": "JOB-10",
+              "est_s": 20.59,
+              "package_s": 90.26
+            }
+          ],
+          "fits_in_600s": true,
+          "ratio_package_active_to_est": 3.82
+        }
+      },
+      "circuit_length_assumptions_us": {
+        "JOB-01": {
+          "nom": 10.0,
+          "pes": 30.0
+        },
+        "JOB-02": {
+          "nom": 224.7,
+          "pes": 315.3
+        },
+        "JOB-03": {
+          "nom": 224.7,
+          "pes": 315.3
+        },
+        "JOB-04": {
+          "nom": 18.3,
+          "pes": 25.6
+        },
+        "JOB-05": {
+          "nom": 59.1,
+          "pes": 82.9
+        },
+        "JOB-06": {
+          "nom": 85.5,
+          "pes": 120.0
+        },
+        "JOB-07": {
+          "nom": 121.2,
+          "pes": 170.1
+        },
+        "JOB-08": {
+          "nom": 121.2,
+          "pes": 170.1
+        },
+        "JOB-09": {
+          "nom": 123.0,
+          "pes": 172.5
+        },
+        "JOB-10": {
+          "nom": 168.7,
+          "pes": 236.7
+        }
+      },
+      "m4_shots_needed_vs_budget": {
+        "planned_shots_per_key": 8192,
+        "needed_cz_only": 55536,
+        "needed_cz_sx_ro": 1041260,
+        "qpu_s_for_10_keys_cz_only": 265.6,
+        "qpu_s_for_10_keys_cz_sx_ro": 4944.9,
+        "note": "optimistic global-depolarizing model; decoherence over ~225 us circuit not included"
+      }
+    },
+    "signal": {
+      "tau_cert_11": 16.11809565095832,
+      "model": "global depolarizing mixture (assumption)",
+      "chi2_pideal_vs_uniform": 9.417083740234371,
+      "shots_needed": [
+        {
+          "scenario": "ideal eta=1",
+          "eta": 1.0,
+          "kl_vs_uniform_nats_per_shot": 1.691931063179872,
+          "min_kl_vs_wrong_key": 2.480420645576209,
+          "shots_for_mean_LLR_ge_tau": 9.526449393668221,
+          "shots_order_to_separate_keys": 0.9283042765752938
+        },
+        {
+          "scenario": "roadmap M4 145 CZ, e=2e-3 (eta~0.748)",
+          "eta": 0.748,
+          "kl_vs_uniform_nats_per_shot": 1.0134010394166444,
+          "min_kl_vs_wrong_key": 1.422613434679112,
+          "shots_for_mean_LLR_ge_tau": 15.904952752206139,
+          "shots_order_to_separate_keys": 1.6185599241957267
+        },
+        {
+          "scenario": "roadmap M2 673 CZ (eta~0.26)",
+          "eta": 0.26,
+          "kl_vs_uniform_nats_per_shot": 0.1768056870487526,
+          "min_kl_vs_wrong_key": 0.2536323465260631,
+          "shots_for_mean_LLR_ge_tau": 91.1627669901472,
+          "shots_order_to_separate_keys": 9.07843626624112
+        },
+        {
+          "scenario": "actual QASM 2412 CZ only, e=2e-3 (eta~8.0e-3)",
+          "eta": 0.007996,
+          "kl_vs_uniform_nats_per_shot": 0.00029022566614038766,
+          "min_kl_vs_wrong_key": 0.0004706488878232721,
+          "shots_for_mean_LLR_ge_tau": 55536.424001734194,
+          "shots_order_to_separate_keys": 4892.362762490289
+        },
+        {
+          "scenario": "actual QASM CZ+SX+readout, e=2e-3 (eta~1.8e-3)",
+          "eta": 0.001821,
+          "kl_vs_uniform_nats_per_shot": 1.5479415897374e-05,
+          "min_kl_vs_wrong_key": 2.531441453591145e-05,
+          "shots_for_mean_LLR_ge_tau": 1041259.9388645323,
+          "shots_order_to_separate_keys": 90959.44485413874
+        },
+        {
+          "scenario": "actual QASM CZ only, e=3.35e-3 layered (eta~3.1e-4)",
+          "eta": 0.0003077,
+          "kl_vs_uniform_nats_per_shot": 4.451451432105336e-07,
+          "min_kl_vs_wrong_key": 7.295653954769707e-07,
+          "shots_for_mean_LLR_ge_tau": 36208629.694821104,
+          "shots_order_to_separate_keys": 3156105.137756261
+        }
+      ],
+      "planned_shots_per_key_M4": 8192.0,
+      "canary": {
+        "tvd_fault1A_cb_only": 0.9682687392718635,
+        "tvd_fault1B_both": 0.9866300349717909,
+        "html_hardcoded_fault1A_canary": 0.9866,
+        "doc_claim_fault1B_canary": 0.9866,
+        "full_dist_tvd_fault1B_vs_clean": 1.4824567354937424e-15,
+        "full_dist_tvd_fault1A_vs_clean(=d->r-d)": 0.7144325918697052
+      }
+    },
+    "html_audit": {
+      "file": "/Users/topamini/code/양자연구/original/shor_ecdlp_m1_m9_carbon_verified/workbench/ecdlp_quantum_lab.html",
+      "bytes": 159014,
+      "lines": 2980,
+      "sha256": "e8c2f07e73268288e9440bc42b038db1973a602881ab34d8d8b51801b313285b",
+      "external_tags": [
+        {
+          "line": 7,
+          "tag": "script",
+          "url": "https://cdn.tailwindcss.com/3.4.17",
+          "has_integrity": false,
+          "has_crossorigin": false
+        },
+        {
+          "line": 8,
+          "tag": "script",
+          "url": "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js",
+          "has_integrity": false,
+          "has_crossorigin": false
+        },
+        {
+          "line": 9,
+          "tag": "script",
+          "url": "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js",
+          "has_integrity": false,
+          "has_crossorigin": false
+        },
+        {
+          "line": 10,
+          "tag": "script",
+          "url": "https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js",
+          "has_integrity": false,
+          "has_crossorigin": false
+        },
+        {
+          "line": 11,
+          "tag": "link",
+          "url": "https://fonts.googleapis.com",
+          "has_integrity": false,
+          "has_crossorigin": false
+        },
+        {
+          "line": 12,
+          "tag": "link",
+          "url": "https://fonts.gstatic.com",
+          "has_integrity": false,
+          "has_crossorigin": true
+        },
+        {
+          "line": 13,
+          "tag": "link",
+          "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap",
+          "has_integrity": false,
+          "has_crossorigin": false
+        }
+      ],
+      "all_http_urls": [
+        "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js",
+        "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js",
+        "https://cdn.tailwindcss.com/3.4.17",
+        "https://fonts.googleapis.com",
+        "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap",
+        "https://fonts.gstatic.com",
+        "https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"
+      ],
+      "has_csp_meta": false,
+      "inline_script_blocks": 1,
+      "pattern_hits": {
+        "fetch(": {
+          "count": 0,
+          "lines": []
+        },
+        "XMLHttpRequest": {
+          "count": 0,
+          "lines": []
+        },
+        "WebSocket": {
+          "count": 0,
+          "lines": []
+        },
+        "EventSource": {
+          "count": 0,
+          "lines": []
+        },
+        "sendBeacon": {
+          "count": 0,
+          "lines": []
+        },
+        "dynamic import()": {
+          "count": 1,
+          "lines": [
+            2780
+          ]
+        },
+        "Worker(": {
+          "count": 0,
+          "lines": []
+        },
+        "postMessage": {
+          "count": 0,
+          "lines": []
+        },
+        "window.open": {
+          "count": 0,
+          "lines": []
+        },
+        "localStorage": {
+          "count": 0,
+          "lines": []
+        },
+        "sessionStorage": {
+          "count": 0,
+          "lines": []
+        },
+        "indexedDB": {
+          "count": 0,
+          "lines": []
+        },
+        "document.cookie": {
+          "count": 0,
+          "lines": []
+        },
+        "eval(": {
+          "count": 0,
+          "lines": []
+        },
+        "new Function": {
+          "count": 0,
+          "lines": []
+        },
+        "document.write": {
+          "count": 0,
+          "lines": []
+        },
+        "innerHTML=": {
+          "count": 9,
+          "lines": [
+            2376,
+            2385,
+            2397,
+            2470,
+            2687,
+            2692,
+            2695,
+            2707,
+            2870
+          ]
+        },
+        "execCommand": {
+          "count": 1,
+          "lines": [
+            2963
+          ]
+        },
+        "createObjectURL": {
+          "count": 3,
+          "lines": [
+            2861,
+            2940,
+            2952
+          ]
+        },
+        "a.download": {
+          "count": 3,
+          "lines": [
+            2863,
+            2941,
+            2953
+          ]
+        },
+        "token": {
+          "count": 0,
+          "lines": []
+        },
+        "api key": {
+          "count": 0,
+          "lines": []
+        },
+        "bearer/authorization": {
+          "count": 0,
+          "lines": []
+        },
+        "password": {
+          "count": 0,
+          "lines": []
+        },
+        "IBM API host": {
+          "count": 0,
+          "lines": []
+        },
+        "qiskit_ibm_runtime / QiskitRuntimeService": {
+          "count": 0,
+          "lines": []
+        },
+        "word 'secret' (all are EC key variables secretD)": {
+          "count": 57,
+          "lines": [
+            115,
+            116,
+            118,
+            389,
+            625,
+            660,
+            1365,
+            1368,
+            1803,
+            1848,
+            1851,
+            1852
+          ]
+        }
+      },
+      "hardcoded_or_decorative": [
+        {
+          "finding": "Pillar-4 fault-table canary values are literals for 1A/2/3/4C (only clean & 1B computed)",
+          "line": 1542,
+          "snippet": "canary: 0.9866"
+        },
+        {
+          "finding": "  ... fault 2 literal",
+          "line": 1544,
+          "snippet": "canary: 0.8912"
+        },
+        {
+          "finding": "  ... fault 3 literal",
+          "line": 1545,
+          "snippet": "canary: 0.8840"
+        },
+        {
+          "finding": "  ... fault 4C literal",
+          "line": 1546,
+          "snippet": "canary: 0.5120"
+        },
+        {
+          "finding": "M4 'Sim-to-Real' TVD 0.412 -> 0.068 (-83.5%) are literals, no probe data exist",
+          "line": 2434,
+          "snippet": "tvdRaw: 0.412, tvdCal: 0.068"
+        },
+        {
+          "finding": "QASM panel always prints 'QMDD 등가성: PASS' and |e^{iφ}|=1.000000 regardless of p2.pass",
+          "line": 2657,
+          "snippet": "카본 QMDD 등가성: PASS (rootId="
+        },
+        {
+          "finding": "Static KPI text '93.8% 억제' (never updated by JS)",
+          "line": 178,
+          "snippet": "MID 위상붕괴 93.8% 억제"
+        },
+        {
+          "finding": "Static budget badge text",
+          "line": 445,
+          "snippet": "활성 555.63s + 예비 44.37s = 600.00s"
+        },
+        {
+          "finding": "Initial static badge 'ZeroSecretTaint: PASSED (0 bit)'",
+          "line": 118,
+          "snippet": "ZeroSecretTaint: PASSED (0 bit)</div>"
+        },
+        {
+          "finding": "M4 table prints '(일치)' for every row unconditionally",
+          "line": 2699,
+          "snippet": "(일치)</td>"
+        },
+        {
+          "finding": "KPI LLR string always uses '≥' even if LLR < tau",
+          "line": 2619,
+          "snippet": "`LLR ${decResult.llr.toFixed(1)} ≥ τ_cert"
+        },
+        {
+          "finding": "Pillar-3 fault 'fi_f13_fixed' fails only because of the flag itself (no circuit is changed)",
+          "line": 1347,
+          "snippet": "const pass = !injectOddBug &&"
+        },
+        {
+          "finding": "Router returns hard-coded T5 set {3,2,4,16,23} for the default mode",
+          "line": 2141,
+          "snippet": "if (targetSize === 5 && mode === \"vf2_noise\" && seedOffset === 0)"
+        },
+        {
+          "finding": "Heavy-hex 'ibm_kingston' map is synthetic: 8x16 grid + bridges, errors from mulberry32(156176)",
+          "line": 2101,
+          "snippet": "const rng = mulberry32(156176);"
+        },
+        {
+          "finding": "Ridge 'R²' surrogate is fit to synthetic samples generated from its own formula (mulberry32(772026))",
+          "line": 2176,
+          "snippet": "rng = mulberry32(772026)"
+        },
+        {
+          "finding": "Simulator for r>32 builds a full discrete-log table of <G> and reads off d (classical DLP)",
+          "line": 1813,
+          "snippet": "preset._pubLogTable = tbl;"
+        },
+        {
+          "finding": "'ZeroSecretTaint' check compares G-stage permutations only (independent of Q by construction) -> always true",
+          "line": 669,
+          "snippet": "if (c1.gStages[s].perm[i] !== c2.gStages[s].perm[i]) return false;"
+        },
+        {
+          "finding": "'/dev/urandom' null control actually uses mulberry32 PRNG; default nullBest=2.8 when skipped",
+          "line": 2066,
+          "snippet": "const rngNull = mulberry32(99991"
+        },
+        {
+          "finding": "Hand-set noise parameters for 'opt' pipelines (drift 0, readout 0.0028, pMid 0.00922)",
+          "line": 1700,
+          "snippet": "readoutErr = 0.0028; pMid = 0.00922;"
+        },
+        {
+          "finding": "Simulated CZ counts derive from preset.optV2Cz (p=7: 145) not from the generated QASM",
+          "line": 1677,
+          "snippet": "let baseCz = preset.optV2Cz"
+        },
+        {
+          "finding": "Bit-sliced Pillar 1 treats MARG (relative-phase Toffoli) as plain CCX -> phase leakage not checked",
+          "line": 729,
+          "snippet": "else if (kind === \"CCX\" || kind === \"MARG\")"
+        },
+        {
+          "finding": "Gatekeeper uses fixed seeds and one run per milestone; M9 may reuse window._lastLiveM9",
+          "line": 2451,
+          "snippet": "if (window._lastLiveM9)"
+        },
+        {
+          "finding": "Final MAP key = argmax over ALL r-1 candidates (exhaustive); LLL/SE-CVP result is only displayed",
+          "line": 2039,
+          "snippet": "if (sumL > maxLLR) { maxLLR = sumL; mapKey = d; }"
+        }
+      ],
+      "embedded_vs_roadmap_cz_depth": {
+        "embedded_md_in_html": {
+          "M1": "61 논리 CZ / 114",
+          "M2": "145 CZ / 88",
+          "M3": "196 CZ / 128",
+          "M4": "145 CZ / 88",
+          "M5": "1,004 CZ / 696",
+          "M6": "1,623 CZ / 582",
+          "M7": "1,907 CZ / 784",
+          "M8": "1,422 CZ / 611",
+          "M9": "1,541 CZ / 674"
+        },
+        "roadmap_doc": {
+          "M1": null,
+          "M2": "`673` CZ / `615`",
+          "M3": "`196` CZ / `128`",
+          "M4": "`145` CZ / `88`",
+          "M5": "`918` CZ / `637`",
+          "M6": "`1,301` CZ / `467`",
+          "M7": "`1,320` CZ / `543`",
+          "M8": "`1,596` CZ / `685`",
+          "M9": "`1,811` CZ / `792`"
+        }
+      },
+      "embedded_tau": [
+        "19.30",
+        "20.05",
+        "20.74"
+      ],
+      "js_curve_presets_optV2Cz_depth": {
+        "p=7": [
+          145,
+          88
+        ],
+        "p=11": [
+          281,
+          172
+        ],
+        "p=13": [
+          196,
+          128
+        ],
+        "p=17": [
+          634,
+          414
+        ],
+        "p=31": [
+          538,
+          335
+        ],
+        "p=61": [
+          1312,
+          910
+        ],
+        "p=127": [
+          2152,
+          772
+        ],
+        "p=251": [
+          2890,
+          1188
+        ],
+        "p=509": [
+          3680,
+          1580
+        ],
+        "p=1021": [
+          4480,
+          1960
+        ]
+      },
+      "js_heron_spec": {
+        "qubits": "156",
+        "couplers": "176",
+        "czMedianErr": "2.071e-3",
+        "czLowSubgraphErr": "1.60e-3",
+        "eplg100Q": "3.257e-3",
+        "sxMedianErr": "2.687e-4",
+        "readoutMedianErr": "1.080e-2",
+        "openPlanMonthlySec": "600",
+        "jobLoadOverheadSec": "2.0",
+        "shotNominalSec": "0.00035"
+      },
+      "embedded_scripts_vs_package": {
+        "zig_p1": {
+          "package_file": "verification_pillars/pillar1_bitsliced_verifier.zig",
+          "embedded_chars": 749,
+          "package_chars": 1851,
+          "identical": false,
+          "similarity_ratio": 0.516,
+          "embedded_first_line": "// verification_pillars/pillar1_bitsliced_verifier.zig (Zig 0.13 · 802M~27.1B states/sec)"
+        },
+        "qcec_p2": {
+          "package_file": "verification_pillars/pillar2_qcec_qmdd_zx.py",
+          "embedded_chars": 551,
+          "package_chars": 4130,
+          "identical": false,
+          "similarity_ratio": 0.026,
+          "embedded_first_line": "# verification_pillars/pillar2_qcec_qmdd_zx.py (MQT QCEC + PyZX Equivalence Verifier)"
+        },
+        "z3_p3": {
+          "package_file": "verification_pillars/pillar3_z3_sat_subblocks.py",
+          "embedded_chars": 788,
+          "package_chars": 3127,
+          "identical": false,
+          "similarity_ratio": 0.023,
+          "embedded_first_line": "# verification_pillars/pillar3_z3_sat_subblocks.py (Z3 BitVec SMT & CaDiCaL Miter Verifier)"
+        },
+        "aer_p4": {
+          "package_file": "verification_pillars/pillar4_dynamic_qiskit_aer.py",
+          "embedded_chars": 314,
+          "package_chars": 3061,
+          "identical": false,
+          "similarity_ratio": 0.131,
+          "embedded_first_line": "# verification_pillars/pillar4_dynamic_qiskit_aer.py (Exact 256-Branch Dynamic Evaluator)"
+        },
+        "suite_py": {
+          "package_file": "quantum_circuits_and_decoders/shor_ecdlp_research_suite_v4.py",
+          "embedded_chars": 340,
+          "package_chars": 4534,
+          "identical": false,
+          "similarity_ratio": 0.07,
+          "embedded_first_line": "# quantum_circuits_and_decoders/shor_ecdlp_research_suite_v4.py"
+        }
+      }
+    },
+    "z3_stub_check": {
+      "truth_table_x_to_y": {
+        "0": 0,
+        "1": 1,
+        "2": 6,
+        "3": 4,
+        "4": 3,
+        "5": 9,
+        "6": 2,
+        "7": 8,
+        "8": 7,
+        "9": 5,
+        "10": 10
+      },
+      "circuit_is_correct_F11_inverse_by_enumeration": true,
+      "embedded_stub_returns_unsat(=verified)": false,
+      "embedded_stub_counterexample": "[x = 5]",
+      "corrected_8bit_unsigned_returns_unsat": true,
+      "corrected_counterexample": null
+    },
+    "literature_numbers": {
+      "rnsl2017_formula": {
+        "M4": {
+          "n": 3,
+          "rnsl_qubits_bound": 41,
+          "rnsl_toffoli_bound_total": 129602,
+          "rnsl_toffoli_per_point_add_approx": 21600,
+          "claimed_logical_qubits": 5,
+          "claimed_cz_per_run": 145
+        },
+        "M5": {
+          "n": 6,
+          "rnsl_qubits_bound": 70,
+          "rnsl_toffoli_bound_total": 1133582,
+          "rnsl_toffoli_per_point_add_approx": 94465,
+          "claimed_logical_qubits": 14,
+          "claimed_cz_per_run": 918
+        },
+        "M6": {
+          "n": 7,
+          "rnsl_qubits_bound": 79,
+          "rnsl_toffoli_bound_total": 1834259,
+          "rnsl_toffoli_per_point_add_approx": 131019,
+          "claimed_logical_qubits": 16,
+          "claimed_cz_per_run": 1301
+        },
+        "M7": {
+          "n": 8,
+          "rnsl_qubits_bound": 88,
+          "rnsl_toffoli_bound_total": 2782208,
+          "rnsl_toffoli_per_point_add_approx": 173888,
+          "claimed_logical_qubits": 18,
+          "claimed_cz_per_run": 1320
+        },
+        "M8": {
+          "n": 9,
+          "rnsl_qubits_bound": 99,
+          "rnsl_toffoli_bound_total": 4016882,
+          "rnsl_toffoli_per_point_add_approx": 223160,
+          "claimed_logical_qubits": 20,
+          "claimed_cz_per_run": 1596
+        },
+        "M9": {
+          "n": 10,
+          "rnsl_qubits_bound": 108,
+          "rnsl_toffoli_bound_total": 5578224,
+          "rnsl_toffoli_per_point_add_approx": 278911,
+          "claimed_logical_qubits": 22,
+          "claimed_cz_per_run": 1811
+        }
+      },
+      "tau_cert_check": {
+        "M4": {
+          "r": 11,
+          "tau_exact": 16.1181,
+          "roadmap": 16.12,
+          "html_embedded": null,
+          "roadmap_ok": true,
+          "html_embedded_ok": null
+        },
+        "M5": {
+          "r": 59,
+          "tau_exact": 17.876,
+          "roadmap": 17.88,
+          "html_embedded": null,
+          "roadmap_ok": true,
+          "html_embedded_ok": null
+        },
+        "M6": {
+          "r": 113,
+          "tau_exact": 18.534,
+          "roadmap": 18.53,
+          "html_embedded": null,
+          "roadmap_ok": true,
+          "html_embedded_ok": null
+        },
+        "M7": {
+          "r": 241,
+          "tau_exact": 19.2961,
+          "roadmap": 19.3,
+          "html_embedded": 19.3,
+          "roadmap_ok": true,
+          "html_embedded_ok": true
+        },
+        "M8": {
+          "r": 499,
+          "tau_exact": 20.0261,
+          "roadmap": 20.03,
+          "html_embedded": 20.05,
+          "roadmap_ok": true,
+          "html_embedded_ok": false
+        },
+        "M9": {
+          "r": 983,
+          "tau_exact": 20.7051,
+          "roadmap": 20.71,
+          "html_embedded": 20.74,
+          "roadmap_ok": true,
+          "html_embedded_ok": false
+        }
+      },
+      "P256_rnsl_bounds": {
+        "qubits": 2330,
+        "toffoli_bound": 128748355584.0,
+        "note": "RNSL report 2330 qubits and ~1.26e11 Toffoli (simulated count) for P-256; bound formula gives ~1.29e11"
+      }
+    }
+  },
+  "sources": {
+    "accessed": "2026-12-06",
+    "method": "WebSearch + WebFetch (page text summarised by a fetch model; key numbers re-fetched where marked). Live pages change; values are as fetched on the access date.",
+    "ibm_platform": [
+      {
+        "id": "S1",
+        "title": "IBM Quantum docs - Maximum execution time",
+        "url": "https://quantum.cloud.ibm.com/docs/en/guides/max-execution-time",
+        "facts": [
+          "On the Open Plan, up to 10 minutes on a QPU per 28-day rolling window",
+          "max_execution_time is based on QPU usage (quantum time), not wall clock",
+          "service maximum execution time 3 hours",
+          "per-job usage: job.metrics()['usage']['quantum_seconds']"
+        ],
+        "type": "primary"
+      },
+      {
+        "id": "S2",
+        "title": "IBM Quantum docs - Plans overview",
+        "url": "https://quantum.cloud.ibm.com/docs/en/guides/plans-overview",
+        "facts": [
+          "Open Plan: RU equivalent of up to 10 minutes per 28-day rolling window (1 RU = 1 QPU minute for standard workloads)",
+          "Open Plan instances only in us-east",
+          "time-limited opt-in promotion: additional 180 minutes over 12 months"
+        ],
+        "type": "primary"
+      },
+      {
+        "id": "S3",
+        "title": "IBM Quantum blog - Open Plan updates (2026-03-16)",
+        "url": "https://www.ibm.com/quantum/blog/open-plan-updates",
+        "facts": [
+          "ibm_kingston (Heron r2), previously paid-only, now available to all Open Plan users",
+          "Open Plan: up to 10 minutes every 28 days",
+          "promotion: 180 min over 12 months for non-trial users who used 20 min within 12 months"
+        ],
+        "type": "primary"
+      },
+      {
+        "id": "S4",
+        "title": "IBM Quantum Platform - Compute resources table",
+        "url": "https://quantum.cloud.ibm.com/computers?view=table",
+        "facts": [
+          "ibm_kingston | us-east | 156 programmable | 332 physical | Heron r2 | 2Q error (best) 8.575E-4 | 2Q error (layered) 3.347E-3 | readout (median) 1.080E-2 | MCPS 3.8 kHz | CLOPS 340K",
+          "ibm_fez Heron r2: 1.584E-3 / 4.308E-3 / 1.086E-2 / 3.9 kHz / 320K; ibm_marrakesh Heron r2: 9.837E-4 / 4.933E-3 / 1.752E-2 / 3.7 kHz / 300K",
+          "ibm_phoenix Nighthawk r2: 120 programmable, MCPS 109.7 kHz, CLOPS 2.0M"
+        ],
+        "type": "primary (live; fetched twice with identical values; column alignment inferred by the fetch tool from header order)"
+      },
+      {
+        "id": "S5",
+        "title": "IBM Quantum docs - Processor types",
+        "url": "https://quantum.cloud.ibm.com/docs/en/guides/processor-types",
+        "facts": [
+          "Heron r1 Dec 2023 133q; r2 Jul 2024 156q heavy-hex with TLS mitigation; r3 Jul 2025",
+          "Nighthawk r1 Dec 2025 120q; r2 Sep 2026 high-speed reset"
+        ],
+        "type": "primary"
+      },
+      {
+        "id": "S6",
+        "title": "IBM Quantum docs - QPU information",
+        "url": "https://quantum.cloud.ibm.com/docs/en/guides/qpu-information",
+        "facts": [
+          "example backend (ibm_fez): CZ duration 6.8e-08 s (68 ns), readout/measure duration 1.66e-06 s",
+          "EPLG = 4/5(1-LF^(1/99)) on 100-qubit chains; '2Q error (layered)' = EPLG",
+          "CLOPS definition (100x100 layers per time)"
+        ],
+        "type": "primary (example values are for ibm_fez, not ibm_kingston)"
+      },
+      {
+        "id": "S7",
+        "title": "IBM Quantum docs - Estimate job run time",
+        "url": "https://quantum.cloud.ibm.com/docs/en/guides/estimate-job-run-time",
+        "facts": [
+          "usage ~ <per sub-job overhead> + (rep_delay + <circuit length>) * <num executions>",
+          "overhead approximately 2 s per sub-job (loading payload into control electronics)",
+          "quick formula 2 + 0.00035 * <num executions> if no advanced mitigation / custom rep_delay",
+          "num executions = circuits (after broadcasting) x shots",
+          "default rep_delay = backend.default_rep_delay, 250 us on most IBM backends",
+          "dry-run jobs (no QPU time) only on Flex, Premium, On-Prem plans"
+        ],
+        "type": "primary"
+      },
+      {
+        "id": "S8",
+        "title": "IBM Quantum docs - Sampler options",
+        "url": "https://quantum.cloud.ibm.com/docs/en/guides/sampler-options",
+        "facts": [
+          "twirling.enable_gates/enable_measure default False; num_randomizations 'auto'",
+          "dynamical_decoupling sequence_type XX/XpXm/XY4",
+          "execution.init_qubits default True; execution.rep_delay default backend.default_rep_delay",
+          "compatibility (client-side primitives, qiskit-ibm-runtime >= 0.50.0): dynamic circuits incompatible with dynamical decoupling, gate twirling and measurement twirling of mid-circuit measurements",
+          "gate twirling incompatible with stretches",
+          "legacy note (server-side primitives): gate twirling allowed for dynamic circuits only on gates outside conditional blocks; measurement twirling only terminal measurements"
+        ],
+        "type": "primary"
+      },
+      {
+        "id": "S9",
+        "title": "IBM Quantum docs - Deferred timing resolution using stretch",
+        "url": "https://quantum.cloud.ibm.com/docs/en/guides/stretch",
+        "facts": [
+          "stretch for Delay added in Qiskit v2.0.0",
+          "support for stretch in Quantum Compute is currently experimental",
+          "constraints: one stretch per qubit set between barriers, expressions X*stretch+Y, no negative delays",
+          "example: XX dynamical decoupling on idle qubit during a conditional block"
+        ],
+        "type": "primary"
+      },
+      {
+        "id": "S10",
+        "title": "IBM Quantum blog - Utility-scale dynamic circuits (2025-11-19)",
+        "url": "https://www.ibm.com/quantum/blog/utility-scale-dynamic-circuits",
+        "facts": [
+          "MidCircuitMeasure captures measurement results nearly a full microsecond (940 ns) faster",
+          "65% improvement in duration when used for dynamic circuits",
+          "feedforward latency ~600 ns",
+          "MidCircuitMeasure not on all backends: check 'measure_2' in supported_instructions",
+          "1 dt = 4 ns on the example backend",
+          "available to all Qiskit Runtime users including Open Plan"
+        ],
+        "type": "primary"
+      },
+      {
+        "id": "S11",
+        "title": "IBM Quantum docs - Execution modes (via search result summaries only, page not fetched)",
+        "url": "https://quantum.cloud.ibm.com/docs/en/guides/execution-modes",
+        "facts": [
+          "Open Plan users cannot submit session jobs (job and batch modes only)"
+        ],
+        "type": "primary page, but read only through search summary (medium confidence)"
+      },
+      {
+        "id": "S12",
+        "title": "qiskit-ibm-runtime MidCircuitMeasure (search summary of docs/release notes)",
+        "url": "https://quantum.cloud.ibm.com/docs/api/qiskit-ibm-runtime/release-notes",
+        "facts": [
+          "MidCircuitMeasure introduced in qiskit-ibm-runtime v0.43.0; default name 'measure_2'"
+        ],
+        "type": "primary page via search summary (medium confidence)"
+      }
+    ],
+    "calibration_snapshots": [
+      {
+        "id": "C1",
+        "title": "Miller & Soley, arXiv:2508.17513v1, SM Table 1 (IBM Kingston, reported medians as of 2025-07-11)",
+        "url": "https://arxiv.org/html/2508.17513v1",
+        "facts": [
+          "2Q error 2.07e-3",
+          "readout 7.32e-3",
+          "1Q error 2.25e-4",
+          "T1 270 us, T2 143 us",
+          "2Q gate time 0.068 us"
+        ],
+        "type": "secondary (paper quoting IBM calibration)"
+      },
+      {
+        "id": "C2",
+        "title": "Singh, Pellegrini, Merz, arXiv:2512.17800 (ibm_kingston, Sep 01-23 2025)",
+        "url": "https://arxiv.org/html/2512.17800",
+        "facts": [
+          "ibm_kingston = 156-qubit Heron R2",
+          "median 1Q error 3e-4, 2Q error 2e-3, readout 1e-2",
+          "median T1 260 us, T2 130 us"
+        ],
+        "type": "secondary"
+      },
+      {
+        "id": "C3",
+        "title": "qpustatus.pages.dev ibm-kingston (third-party tracker, 'live Mar 2026')",
+        "url": "https://qpustatus.pages.dev/ibm-kingston.html",
+        "facts": [
+          "median CZ 2.015e-3, layered 3.32e-3, readout 8.97e-3, T1/T2 267.71/138.83 us, CLOPS_h 340,000"
+        ],
+        "type": "third-party, unverified"
+      }
+    ],
+    "literature": [
+      {
+        "id": "L1",
+        "cite": "J. Proos, C. Zalka, 'Shor's discrete logarithm quantum algorithm for elliptic curves', Quantum Inf. Comput. 3(4):317-344 (2003); arXiv:quant-ph/0301141",
+        "url": "https://arxiv.org/abs/quant-ph/0301141",
+        "facts": [
+          "160-bit ECC key with ~1000 qubits vs ~2000 qubits for 1024-bit RSA"
+        ],
+        "verified": "abstract page"
+      },
+      {
+        "id": "L2",
+        "cite": "M. Roetteler, M. Naehrig, K. M. Svore, K. Lauter, 'Quantum resource estimates for computing elliptic curve discrete logarithms', ASIACRYPT 2017 (LNCS 10625); arXiv:1706.06752",
+        "url": "https://arxiv.org/abs/1706.06752",
+        "facts": [
+          "<= 9n + 2ceil(log2 n) + 10 qubits",
+          "<= 448 n^3 log2 n + 4090 n^3 Toffoli",
+          "P-256: 2330 qubits (formula); ~1.26e11 Toffoli reported (secondary citation; bound formula gives 1.29e11)"
+        ],
+        "verified": "abstract page (P-256 Toffoli figure via secondary citation)"
+      },
+      {
+        "id": "L3",
+        "cite": "T. Haener, S. Jaques, M. Naehrig, M. Roetteler, M. Soeken, 'Improved quantum circuits for elliptic curve discrete logarithms', PQCrypto 2020 (LNCS 12100); arXiv:2001.09580; IACR ePrint 2020/077",
+        "url": "https://eprint.iacr.org/2020/077",
+        "facts": [
+          "windowed arithmetic; lower-depth, fewer-T affine point addition; qubit/depth/T trade-offs; Q# implementation",
+          "2124 logical qubits for 256-bit curves is the figure later works attribute to it (not confirmed from the abstract)"
+        ],
+        "verified": "abstract only"
+      },
+      {
+        "id": "L4",
+        "cite": "D. Litinski, 'How to compute a 256-bit elliptic curve private key with only 50 million Toffoli gates', arXiv:2306.08585 (2023)",
+        "url": "https://arxiv.org/abs/2306.08585",
+        "facts": [
+          "~50M Toffoli per key (title); up to 5x fewer Toffoli per key",
+          "6000 modules x 1152 physical qubits; one key per 10 min at 10-us code cycle with non-local connections; 2D-local: one key per 38 h"
+        ],
+        "verified": "abstract page"
+      },
+      {
+        "id": "L5",
+        "cite": "C. Chevignard, P.-A. Fouque, A. Schrottenloher, 'Reducing the Number of Qubits in Quantum Discrete Logarithms on Elliptic Curves', EUROCRYPT 2026; IACR ePrint 2026/280",
+        "url": "https://eprint.iacr.org/2026/280",
+        "facts": [
+          "3.12n + o(n) qubits",
+          "n=256: 1193 qubits, 22 independent runs, 2^38.98 Toffoli each",
+          "Luo et al. (L8) cite 1098 qubits for this work (discrepancy, unresolved)"
+        ],
+        "verified": "ePrint abstract page"
+      },
+      {
+        "id": "L6",
+        "cite": "R. Babbush, A. Zalcman, C. Gidney, et al., 'Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities: Resource Estimates and Mitigations', arXiv:2603.28846 (2026)",
+        "url": "https://arxiv.org/abs/2603.28846",
+        "facts": [
+          "secp256k1: <1200 logical qubits & <90M Toffoli, or <1450 & <70M Toffoli",
+          "<0.5M physical qubits, minutes, 1e-3 physical error, planar connectivity",
+          "details withheld; zero-knowledge proof used"
+        ],
+        "verified": "abstract page"
+      },
+      {
+        "id": "L7",
+        "cite": "T. Haener et al. (IonQ), 'Computing 256-bit elliptic curve discrete logarithms in 26 days on a fault-tolerant trapped-ion quantum computer with 20,000 qubits', IACR ePrint 2026/1916",
+        "url": "https://eprint.iacr.org/2026/1916",
+        "facts": [
+          "secp256k1, ~25.7 days, 19,397 physical qubits, 63% success"
+        ],
+        "verified": "ePrint abstract page"
+      },
+      {
+        "id": "L8",
+        "cite": "H. Luo et al., 'Quantum Algorithm for Elliptic Curve Discrete Logarithms with Space-Efficient Point Addition', arXiv:2607.13816 (2026)",
+        "url": "https://arxiv.org/abs/2607.13816",
+        "facts": [
+          "3n + 6floor(log2 n) + O(1) logical qubits; 835 logical qubits for 256-bit prime-field curve"
+        ],
+        "verified": "abstract page (preprint)"
+      },
+      {
+        "id": "L9",
+        "cite": "S. Tippeconnic, 'Breaking a 5-Bit Elliptic Curve Key using a 133-Qubit Quantum Computer', arXiv:2507.10592 (2025)",
+        "url": "https://arxiv.org/abs/2507.10592",
+        "facts": [
+          "ibm_torino, 15 qubits, order-32 subgroup, k=7, 16,384 shots, >67,000 layers",
+          "k=7 found among top-100 invertible (a,b) results after classical post-processing"
+        ],
+        "verified": "abstract page"
+      },
+      {
+        "id": "L10",
+        "cite": "S. Tippeconnic, 6-bit ECC write-up (web), Sept 2025",
+        "url": "https://stevetipp.github.io/Qwork.github.io/experiment76.html",
+        "facts": [
+          "6-bit claim on ibm_torino; press: ~340,000-layer circuit; critics: 64 possibilities"
+        ],
+        "verified": "search summaries only (unverified)"
+      },
+      {
+        "id": "L11",
+        "cite": "Project Eleven Q-Day Prize press release, The Quantum Insider, 2026-04-24",
+        "url": "https://thequantuminsider.com/2026/04/24/project-eleven-q-day-prize-quantum-ecc-attack/",
+        "facts": [
+          "1 BTC awarded to G. Lelli for a '15-bit' key (search space 32,767) with a Shor variant on cloud hardware"
+        ],
+        "verified": "page fetched (promotional source)"
+      },
+      {
+        "id": "L12",
+        "cite": "GNcrypto news, 'IBM Quantum Run Recovers 15-Bit ECC Key; Devs Call It Noise', 2026-04-25",
+        "url": "https://www.gncrypto.news/news/ibm-quantum-15-bit-ecc-key-devs-call-noise/",
+        "facts": [
+          "critics: outputs statistically indistinguishable from noise; Yuval Adam replaced IBM backend with /dev/urandom and got the same key; J. Schnelli reproduced with random bits"
+        ],
+        "verified": "secondary news"
+      },
+      {
+        "id": "L13",
+        "cite": "yuvadm/quantumslop, URANDOM_DEMO.md (commit 25ad2e7)",
+        "url": "https://github.com/yuvadm/quantumslop/blob/25ad2e76ae58baa96f6219742459407db9dd17f5/URANDOM_DEMO.md",
+        "facts": [
+          "os.urandom in place of IBM backend recovers same d for 4-10-bit challenges; 16-bit 4/5, 17-bit 2/5",
+          "pipeline accepts d_cand only if d_cand*G == Q (classical verifier); P(success)=1-(1-1/n)^S",
+          "states the 17-bit result was the awarded one (conflicts with '15-bit' in press)"
+        ],
+        "verified": "page fetched"
+      },
+      {
+        "id": "L14",
+        "cite": "J. A. Smolin, G. Smith, A. Vargo, 'Oversimplifying quantum factoring', Nature 499, 163-165 (2013), doi:10.1038/nature12290; arXiv:1301.7007 ('Pretending to factor large numbers on a quantum computer')",
+        "url": "https://research.ibm.com/publications/oversimplifying-quantum-factoring",
+        "facts": [
+          "compiled Shor with 2 coherent qubits 'factors' arbitrary products; difficulty is the period length, not N"
+        ],
+        "verified": "arXiv abstract + IBM Research page"
+      },
+      {
+        "id": "L15",
+        "cite": "P. Gutmann, S. Neuhaus, 'Replication of Quantum Factorisation Records with an 8-bit Home Computer, an Abacus, and a Dog', IACR ePrint 2025/1237",
+        "url": "https://eprint.iacr.org/2025/1237",
+        "facts": [
+          "argues published quantum factorisation records relied on tricks; proposes criteria"
+        ],
+        "verified": "search summary"
+      },
+      {
+        "id": "L16",
+        "cite": "M. Ekera, J. Hastad, 'Quantum algorithms for computing short discrete logarithms and factoring RSA integers', PQCrypto 2017, LNCS 10346, pp. 347-363; arXiv:1702.00249",
+        "url": "https://arxiv.org/abs/1702.00249",
+        "facts": [
+          "trade-off: fewer quantum resources per run vs more runs; ~n/2-bit exponent for RSA via short DLP"
+        ],
+        "verified": "abstract page"
+      },
+      {
+        "id": "L17",
+        "cite": "M. Ekera, 'On post-processing in the quantum algorithm for computing short discrete logarithms', Des. Codes Cryptogr. 88:2313-2335 (2020), doi:10.1007/s10623-020-00783-2",
+        "url": "https://link.springer.com/article/10.1007/s10623-020-00783-2",
+        "facts": [
+          "lattice-based post-processing removes the 8s-runs / all-subsets requirement; fewer runs"
+        ],
+        "verified": "search summary"
+      },
+      {
+        "id": "L18",
+        "cite": "M. Ekera, 'Quantum algorithms for computing general discrete logarithms and orders with tradeoffs', J. Math. Cryptol. 15(1):359-407 (2021), doi:10.1515/jmc-2020-0006",
+        "url": "https://www.degruyterbrill.com/document/doi/10.1515/jmc-2020-0006/html",
+        "facts": [
+          "up to 2x fewer quantum group operations per run at the cost of multiple runs; order need not be known"
+        ],
+        "verified": "search summary"
+      },
+      {
+        "id": "L19",
+        "cite": "M. Ekera, 'Revisiting Shor's quantum algorithm for computing general discrete logarithms', arXiv:1905.09084",
+        "url": "https://arxiv.org/abs/1905.09084",
+        "facts": [
+          "semiclassical-QFT variant: ~60-82% single-run success (heuristic); >1-1e-4 with slightly more group operations and limited search"
+        ],
+        "verified": "abstract page"
+      },
+      {
+        "id": "L20",
+        "cite": "R. B. Griffiths, C.-S. Niu, 'Semiclassical Fourier transform for quantum computation', Phys. Rev. Lett. 76, 3228-3231 (1996); arXiv:quant-ph/9511007",
+        "url": "https://arxiv.org/abs/quant-ph/9511007",
+        "facts": [
+          "QFT replaced by measurements and classically controlled one-qubit gates"
+        ],
+        "verified": "abstract page"
+      },
+      {
+        "id": "L21",
+        "cite": "S. Beauregard, 'Circuit for Shor's algorithm using 2n+3 qubits', Quantum Inf. Comput. 3(2):175-185 (2003); arXiv:quant-ph/0205095",
+        "url": "https://arxiv.org/abs/quant-ph/0205095",
+        "facts": [
+          "2n+3 qubits (uses a single recycled control qubit; that detail not visible on the abstract page)"
+        ],
+        "verified": "abstract page"
+      },
+      {
+        "id": "L22",
+        "cite": "P. Bagourd et al., 'Practical Challenges in Executing Shor's Algorithm on Existing Quantum Platforms', arXiv:2512.15330",
+        "url": "https://arxiv.org/abs/2512.15330",
+        "facts": [
+          "circuits still modulus-specific; unstable, high error rates on cloud QPUs"
+        ],
+        "verified": "abstract page"
+      }
+    ],
+    "not_found_or_unverified": [
+      "Exact measure_2 duration on ibm_kingston (needs backend.target / supported_instructions with an account)",
+      "Open Plan pending-job / concurrent-job limits (not stated on the fetched pages)",
+      "Sub-job splitting rule (how many sub-jobs a 32-80 PUB dynamic-circuit job becomes)",
+      "Median CZ error of ibm_kingston on the access date (IBM table shows best/layered only)",
+      "Meaning of IBM 'MCPS' column (inferred: max circuits per second; consistent with Nighthawk r2 '>100,000 circuits/s')"
+    ]
+  }
+}
