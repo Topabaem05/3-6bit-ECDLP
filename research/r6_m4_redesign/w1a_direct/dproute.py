@@ -129,21 +129,9 @@ def lower_dp(qc_hl, layout, assign, C, seeds=(1, 2, 3), w_swaps=(3.0, 2.0), veri
     for s in seeds:
         tq = transpile(qc_hl, basis_gates=BASIS, optimization_level=3, seed_transpiler=s, qubits_initially_zero=False)
         lay = tq.layout
-        # all-to-all transpile of a 5-qubit circuit: layout may permute virtual -> physical; map back to virtual indices
-        if lay is not None:
-            init = lay.initial_index_layout()
-            fin = lay.final_index_layout()
-            if list(init) != list(range(5)) or list(fin) != list(range(5)):
-                # relabel: physical j holds virtual init^-1[j] at the start; require no net permutation
-                if list(fin) != list(init):
-                    continue
-                inv = {p: v for v, p in enumerate(init)}
-                ops = [(o[0], inv[o[1]]) + tuple(inv[x] for x in o[2:3] if o[0] == "cz") + ((o[2],) if o[0] == "rz" else ())
-                       for o in ops_from_qiskit(tq)]
-            else:
-                ops = ops_from_qiskit(tq)
-        else:
-            ops = ops_from_qiskit(tq)
+        if lay is not None and (list(lay.initial_index_layout()) != list(range(5)) or list(lay.final_index_layout()) != list(range(5))):
+            continue  # (no coupling map: qiskit normally applies no layout; skip the rare non-trivial case)
+        ops = ops_from_qiskit(tq)
         logicals.append(ops)
     for ops in logicals:
         for w in w_swaps:
