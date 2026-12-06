@@ -84,11 +84,14 @@ def main():
         ver = verify_block(ops, kG(k), layout, c["assign"])
         assert ver["ok"], (k, layout, ver)
         assert cz_count(ops) == c["cz"], (cz_count(ops), c["cz"])
+        note = ("Key-independent block for the public constant point (selected by the point: [2^j]G for a-stages, [2^j]Q for "
+                "b-stages). All stages of one run must use the same register_qubits. CZ count is heuristic (not proved minimal).")
+        if ver["completion_c0"] != [11, 12, 13, 14, 15]:
+            note += (" For c=0 the never-populated labels 11..15 are permuted among themselves (completion_c0), which SPEC section 2 "
+                     "allows; used labels 0..10 are exactly the identity for c=0.")
         blk = write_block_json(path, ops, k, layout, c["assign"], ver, GEN, policy="L-direct", stage=None, key_d=None,
                                extra={"method": c["method"], "derived": c["via"], "candidate": c["cid"], "selection": tag,
-                                      "notes": "Key-independent block for the public constant point (selected by the point: [2^j]G for "
-                                               "a-stages, [2^j]Q for b-stages). All stages of one run must use the same register_qubits. "
-                                               "CZ count is heuristic (not proved minimal)."})
+                                      "notes": note})
         return {"cz": blk["cz"], "cz_depth": blk["cz_depth"], "method": c["method"], "via": c["via"], "max_abs_dev": ver["max_abs_dev"],
                 "register_qubits": c["assign"], "file": os.path.relpath(path, HERE)}
 
