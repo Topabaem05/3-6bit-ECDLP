@@ -24,7 +24,7 @@ def main():
         "library": "X, CX, CCX on 4 bits (28 gates), unit cost; minimum over the 60 even completions of labels 11..15 "
                    "(odd completions are unreachable with this even library); exact meet-in-the-middle, decides <= 12",
         "per_constant": {n: {"min": d["min"], "hist_over_even_completions": d["hist"]} for n, d in bfs.items()},
-        "command": f"{PY.split()[0]} -- see commands (out/bfs4_dc 6 6 0 0 14 < out/targets.txt)"}
+        "command": "out/bfs4_dc 6 6 0 0 14 < out/targets.txt > out/bfs_summary_s6e6.jsonl"}
     # weighted fully-controlled
     w = {d["name"]: d for d in jl("out/bfsw_1_6_14_R54E42.jsonl") if d["type"] == "summary"}
     R["fully_controlled_weighted_min"] = {
@@ -69,8 +69,12 @@ def main():
         "out/conj4 7 26 3 400 14 1 3 1 3 6 < out/targets.txt > cand/conj_opt_Ru7_Rc26.jsonl",
         f"{PY} s2_candidates.py 1 2 3 4 5 && {PY} s2_candidates.py 6 7 8 9 10",
         f"{PY} s3_lower.py screen 1 2 3 4 5 6 7 8 9 10 && {PY} s3_lower.py refine 1 2 3 4 5 6 7 8 9 10",
-        f"{PY} s3b_dproute.py", f"{PY} s3c_mmdrel.py", f"{PY} s4_assemble.py", f"{PY} s5_lower_bound.py",
-        f"{PY} s6_e2e_check.py", f"{PY} s7_results.py"]
+        f"{PY} s3b_dproute.py", f"{PY} s3c_mmdrel.py", f"{PY} s3d_dp_more.py",
+        f"W1A_KEEP=200 W1A_POOL_PREFIX=poolwide {PY} s2_candidates.py 1 2 3 4 5 && W1A_KEEP=200 W1A_POOL_PREFIX=poolwide {PY} s2_candidates.py 6 7 8 9 10",
+        f"W1A_LO=80 W1A_HI=200 W1A_POOL_PREFIX=poolwide W1A_OUT=extra_dp3 {PY} s3d_dp_more.py",
+        f"{PY} s4_assemble.py", f"{PY} s5_lower_bound.py", f"{PY} s6_e2e_check.py", f"{PY} s8_independent_check.py", f"{PY} s7_results.py"]
+    R["independent_check"] = json.load(open(os.path.join(HERE, "out/s8_independent_check.json")))
+    R["independent_check"].pop("rows", None)
     json.dump(R, open(os.path.join(HERE, "results.json"), "w"), indent=1)
 
     # ---------------- markdown tables
