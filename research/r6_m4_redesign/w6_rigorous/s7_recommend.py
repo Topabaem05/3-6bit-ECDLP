@@ -114,7 +114,6 @@ def main():
         table.append(dict(eta_hat=eta_hat, sd=sd, eta_lcb=lcb, N99_fit=math.exp(logA + p * math.log(lcb)),
                           N_T=NT if NT is not None else "STOP"))
     # QPU time (R5 model) for the fixed-N campaign at N_S and for each table value
-    rowsL = [r for r in P5["rows"] if r["design"] == DESIGN]
     z = json.load(open(os.path.join(HERE, "out", "s4_degraded.json")))
     dur = max(r["duration_us"] for r in z["rows"] if r["scenario"] == "K-median") * 1e-6
 
@@ -125,13 +124,10 @@ def main():
     out = dict(design=DESIGN, prereg_sha256=S.file_sha256(S.PREREG_PATH),
                K_median=dict(N90_worst=n90w, N99_worst=n99w, N90_by_key=km["N90_by_key"], N99_by_key=km["N99_by_key"]),
                N_S=N_S, confirm=conf,
-               confirm_summary={sc: dict(N=max(c["N"] for c in conf if c["scenario"] == sc and
-                                                c["N"] == (N_S if sc == "K-median" else c["N"])),
-                                         min_p=min(c["p_cert"] for c in conf if c["scenario"] == sc and c["N"] == N_S),
-                                         all10=float(np.prod([c["p_cert"] for c in conf if c["scenario"] == sc
-                                                              and c["N"] == N_S])),
-                                         false=sum(c["false"] for c in conf if c["scenario"] == sc))
-                                for sc in ("K-median", "K-layered")},
+               confirm_summary=[dict(scenario=sc, N=N, min_p=min(c["p_cert"] for c in conf if (c["scenario"], c["N"]) == (sc, N)),
+                                     all10=float(np.prod([c["p_cert"] for c in conf if (c["scenario"], c["N"]) == (sc, N)])),
+                                     false=sum(c["false"] for c in conf if (c["scenario"], c["N"]) == (sc, N)))
+                                for sc, N in sorted({(c["scenario"], c["N"]) for c in conf})],
                kat=kat, scenario_rows=rows, powerlaw=dict(p=float(p), A=float(math.exp(logA))), table=table,
                circuit_duration_us=dur * 1e6,
                qpu_seconds=dict(fixed_N_S_one_subjob_per_job=qpu(N_S), fixed_N_S_subjob_per_pub=qpu(N_S, subjobs_one=False),
@@ -139,11 +135,10 @@ def main():
                                           for t in table if t["N_T"] != "STOP"}),
                alpha_1e8_note="campaign-wise 1e-6 would need alpha1 = alpha2 = 1e-8 (threshold +2.30 nats)",
                sec=time.time() - t0)
-    # extra: Klayered confirmation at its own N99
     with open(os.path.join(HERE, "out", "s7_recommend.json"), "w") as fh:
         json.dump(out, fh, indent=1, default=float)
     print("N90w", n90w, "N99w", n99w, "N_S", N_S)
-    for c in out["confirm_summary"].items():
+    for c in out["confirm_summary"]:
         print(c)
     for r in rows:
         print(r)
