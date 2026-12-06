@@ -159,15 +159,20 @@ def main():
         buf_d1.clear()
         buf_meta.clear()
 
-    for name, Q, N, T in jobs:
-        f, a0, a1 = V.sample_split(Q, N, T, rng, mine.num, mine.den)
-        for t in range(T):
-            buf_full.append(f[t])
-            buf_d0.append(a0[t])
-            buf_d1.append(a1[t])
-            buf_meta.append((name, N))
-        if len(buf_full) >= 4000:
-            flush()
+    # W6a's decide_batch requires one N per batch -> group by N
+    for Ngrp in sorted({j[2] for j in jobs}):
+        for name, Q, N, T in jobs:
+            if N != Ngrp:
+                continue
+            f, a0, a1 = V.sample_split(Q, N, T, rng, mine.num, mine.den)
+            for t in range(T):
+                buf_full.append(f[t])
+                buf_d0.append(a0[t])
+                buf_d1.append(a1[t])
+                buf_meta.append((name, N))
+            if len(buf_full) >= 4000:
+                flush()
+        flush()
     # degenerate / edge tables
     for N in [1, 2, 3, 8, 9, 100, 5120, 65536]:
         n0, n1 = mine.split_sizes(N)
@@ -191,6 +196,7 @@ def main():
             buf_d0.append(d0)
             buf_d1.append(d1)
             buf_meta.append(("edge_twocell", N))
+        flush()
     # noiseless (ideal) data replicated: strong certification region
     for d in range(1, 11):
         for N in [16, 32, 64, 128, 256, 512]:
@@ -200,6 +206,7 @@ def main():
                 buf_d0.append(a0[t])
                 buf_d1.append(a1[t])
                 buf_meta.append((f"noiseless|{d}", N))
+            flush()
     flush()
     # near-threshold block: for each K-median key law, N near its N50 so statistics straddle 16.118
     z = np.load(W4)
