@@ -294,7 +294,7 @@ def main():
         stage_tables = [s["table"] for s in res["stages"]]
         per_key[k] = dict(
             violations=len(ev["viol"]), violation_examples=ev["viol"][:3], comparisons_by_tags=cmp_kinds,
-            lib_lookups_by_tag={t: sum(1 for e in lib_lookups if e[1] == t) for t in {e[1] for e in lib_lookups}},
+            lib_lookups_by_tag={("+".join(t) or "-"): sum(1 for e in lib_lookups if e[1] == t) for t in {e[1] for e in lib_lookups}},
             counts=ev["counts"], opened_files=files, function_files=fn_files, suspicious_calls=suspicious_calls,
             new_modules=ev["new_modules"], policy=res["policy"], layout=res["layout"], ma=res["ma"], mb=res["mb"],
             instrumented_equals_plain=(ops == ops0), delivered_ops_match=match, delivered_text_match=tmatch,
