@@ -182,7 +182,7 @@ def traced_compile(cs, Q, Gp=L.G):
         if event == "call":
             fn = frame.f_code.co_filename
             if os.path.abspath(fn) != me:
-                calls.add((os.path.basename(fn), frame.f_code.co_name))
+                calls.add((fn if 'compile_strict' not in fn else 'compile_strict.py', frame.f_code.co_name))
         elif event == "c_call":
             calls.add(("<c>", getattr(arg, "__qualname__", getattr(arg, "__name__", str(arg)))))
 
@@ -256,7 +256,9 @@ def static_checks():
     bad_ident = sorted(x for x in names if x in ("d", "k", "key", "dlog", "log_G", "secret", "d_star"))
     suspicious_funcs = sorted(f for f in funcs if any(s in f.lower() for s in ("log", "mul", "scalar", "dlog", "solve")))
     attrs = sorted({n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)})
-    return dict(sha256=L.sha256(CS_PATH), imports=imports, functions=funcs, forbidden_identifiers=bad_ident,
+    k_uses = [i + 1 for i, ln in enumerate(src.splitlines()) if __import__("re").search(r"\bk\b", ln)]
+    k_context = [src.splitlines()[i - 1].strip() for i in k_uses]
+    return dict(identifier_k_lines=k_uses, identifier_k_context=k_context, sha256=L.sha256(CS_PATH), imports=imports, functions=funcs, forbidden_identifiers=bad_ident,
                 suspicious_function_names=suspicious_funcs, attributes=attrs,
                 lib_sha256=L.sha256(W6B + "/lib/lib_ldirect_T5_by_table.json"))
 
