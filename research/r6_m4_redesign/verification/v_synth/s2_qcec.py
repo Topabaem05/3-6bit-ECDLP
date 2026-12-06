@@ -25,6 +25,7 @@ import numpy as np  # noqa: E402
 from mqt.core import load  # noqa: E402
 from mqt import qcec  # noqa: E402
 
+GOOD = {"equivalent", "equivalent_up_to_global_phase"}
 R6 = "/Users/topamini/code/양자연구/research/r6_m4_redesign"
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
@@ -161,16 +162,36 @@ def selftest_perm_circuit():
     return worst
 
 
+CHECKERS = {
+    # NOTE: qcec's simulation checker ignores the ancillary declaration in this setting and races the
+    # definitive checkers (found while debugging: it returned not_equivalent for domain-exact R-blocks
+    # while the construction and alternating checkers proved equivalence).  We therefore run the two
+    # definitive (decision-diagram) checkers separately and require both to agree.
+    "construction": dict(run_construction_checker=True, run_alternating_checker=False,
+                         run_simulation_checker=False, run_zx_checker=False),
+    "alternating": dict(run_construction_checker=False, run_alternating_checker=True,
+                        run_simulation_checker=False, run_zx_checker=False),
+}
+
+
 def verify(qc1, qc2, ancillas=()):
-    a, b = load(qc1), load(qc2)
-    for q in ancillas:
-        a.set_circuit_qubit_ancillary(q)
-        b.set_circuit_qubit_ancillary(q)
-    r = qcec.verify(a, b, run_zx_checker=False, timeout=120.0)
-    return str(r.equivalence).split(".")[-1]
+    res = {}
+    for name, kw in CHECKERS.items():
+        a, b = load(qc1), load(qc2)
+        for q in ancillas:
+            a.set_circuit_qubit_ancillary(q)
+            b.set_circuit_qubit_ancillary(q)
+        r = qcec.verify(a, b, timeout=120.0, **kw)
+        res[name] = str(r.equivalence).split(".")[-1]
+    vals = set(res.values())
+    if vals <= GOOD:
+        return "equivalent_up_to_global_phase" if "equivalent_up_to_global_phase" in vals else "equivalent"
+    if vals == {"not_equivalent"}:
+        return "not_equivalent"
+    return "disagree:" + json.dumps(res)
 
 
-GOOD = {"equivalent", "equivalent_up_to_global_phase"}
+
 
 
 def main():
