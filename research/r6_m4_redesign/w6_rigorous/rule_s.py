@@ -12,6 +12,8 @@ Rule S (statement and proofs: THEOREM.md)
               Families: "posterior" f_j = m_j / sum_k m_k; "tempered" m_j^beta / sum_k m_k^beta;
                         "etamix_post" f_j = w_j / sum_k w_k with w_j = eta0 m_j + (1 - eta0)/ncell;
                         "llr_etamix"  f_j = log w_j.
+              Optional "center": "uniform" -> f_j replaced by its double-centred version (row and column means
+              removed, uniform weights): the bias of the pair margins under product backgrounds becomes second order.
   pair tests  every ordered pair (j, i), j != i:  Y_ji = (f_j - f_i) / b_ji, b_ji = max_x (f_i - f_j) (public;
               "normalize": false -> b_ji = 1, the literal SPEC section 9 form for f in [0, 1]).  Y_ji >= -1 on every cell.
               log E_ji = log sum_k w_k prod_t (1 + theta_k Y_ji(x_t)),  theta_k in [0, 1), sum_k w_k = 1.
@@ -87,24 +89,40 @@ def candidate_laws(spec: dict, ma=4, mb=4):
     raise ValueError(spec["model"])
 
 
+def double_center(F, Ma, Mb):
+    """h(u, v) = f(u, v) - mean_v f(u, .) - mean_u f(., v) + mean f  (uniform weights), for every row of F.
+    For any product law pa x pb:  E[h] = sum_{u,v} (pa(u) - 1/Ma)(pb(v) - 1/Mb) h(u, v)  (second order in the
+    deviation of the marginals from uniform), so the background bias of the pair margins is second order."""
+    A = np.asarray(F, float).reshape(-1, Ma, Mb)
+    H = A - A.mean(2, keepdims=True) - A.mean(1, keepdims=True) + A.mean((1, 2), keepdims=True)
+    return H.reshape(len(A), Ma * Mb)
+
+
 def family_matrix(stat: dict, ma=4, mb=4):
-    """f (10, ncell) for a statistic specification."""
+    """f (10, ncell) for a statistic specification ("center": "uniform" applies double_center)."""
     P = candidate_laws(stat, ma, mb)
     n = P.shape[1]
     fam = stat["family"]
     if fam == "posterior":
-        return P / P.sum(0)
-    if fam == "tempered":
+        F = P / P.sum(0)
+    elif fam == "tempered":
         A = P ** float(stat["beta"])
-        return A / A.sum(0)
-    if fam == "etamix_post":
+        F = A / A.sum(0)
+    elif fam == "etamix_post":
         e = float(stat["eta0"])
         A = e * P + (1.0 - e) / n
-        return A / A.sum(0)
-    if fam == "llr_etamix":
+        F = A / A.sum(0)
+    elif fam == "llr_etamix":
         e = float(stat["eta0"])
-        return np.log(e * P + (1.0 - e) / n)
-    raise ValueError(fam)
+        F = np.log(e * P + (1.0 - e) / n)
+    else:
+        raise ValueError(fam)
+    c = stat.get("center", "none")
+    if c == "uniform":
+        F = double_center(F, 1 << ma, 1 << mb)
+    elif c != "none":
+        raise ValueError(c)
+    return F
 
 
 def theta_grid(spec: dict):
