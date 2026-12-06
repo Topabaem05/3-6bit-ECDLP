@@ -13,9 +13,9 @@ def J(n):
     return json.load(open(p)) if os.path.exists(p) else None
 
 
-v1, v2, v4, v4b, v5, v6, v7, v8, v9 = (J(x) for x in ("v1_noiseless.json", "v2_exact.json", "v4_nulls.json",
-                                                    "v4b_bignull.json", "v5_campaign.json", "v6_blocks.json",
-                                                    "v7_breakeven.json", "v8_dfree.json", "v9_compare.json"))
+v1, v2, v4, v4b, v5, v6, v7, v8, v9, v11, v12 = (J(x) for x in (
+    "v1_noiseless.json", "v2_exact.json", "v4_nulls.json", "v4b_bignull.json", "v5_campaign.json", "v6_blocks.json",
+    "v7_breakeven.json", "v8_dfree.json", "v9_compare.json", "v11_analytic.json", "v12_protocol.json"))
 verdict = {
     "A": dict(verdict="met (conditional)", basis="v8: compile uses only 6 doublings (ec_add), 0 ec_mul, Q compared only in the "
               "point-keyed lookup; compiled ops == delivered files 12/12; analyst entry point runs with the sealed manifest "
@@ -49,6 +49,8 @@ res = dict(role="V-eval", date="2026-12-07", overall=overall, verdict=verdict,
            v7=v7 and dict(rederived=v7["rederived"], brackets=[{k: v for k, v in b.items() if k != "per_key"} for b in v7["brackets"]],
                           package_point=v7["package_point"]),
            v8_summary=v8 and v8["summary"], v9_summary=v9 and v9["summary"],
+           v11=v11 and dict(constants=v11["constants"], worst_n_emp_bernstein=v11["worst_n_emp_bernstein"]),
+           v12_protocol=v12,
            v9_sv_direct=v9 and v9.get("sv_direct"), v9_kat_logic=v9 and v9.get("kat_logic"),
            v5_rows=v5 and [r for r in v5["rows"] if "qpu_per_pub" in r],
            commands=[
@@ -64,6 +66,8 @@ res = dict(role="V-eval", date="2026-12-07", overall=overall, verdict=verdict,
                "/Users/topamini/code/양자연구/.venv/bin/python -I v7_breakeven.py 3",
                "TMPDIR=<scratch> /Users/topamini/code/양자연구/.venv/bin/python -I v8_dfree.py",
                "/Users/topamini/code/양자연구/.venv/bin/python -I v9_compare.py 4",
+               "/Users/topamini/code/양자연구/.venv/bin/python -I v11_analytic.py",
+               "/Users/topamini/code/양자연구/.venv/bin/python -I v12_protocol.py",
                "/Users/topamini/code/양자연구/.venv/bin/python -I v10_results.py"])
 json.dump(res, open(os.path.join(HERE, "results.json"), "w"), indent=1, ensure_ascii=False, default=str)
 print(json.dumps(dict(overall=overall, verdict={k: v["verdict"] for k, v in verdict.items()}), indent=1, ensure_ascii=False))

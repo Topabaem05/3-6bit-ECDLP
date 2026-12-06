@@ -192,5 +192,6 @@ $P -I v7_breakeven.py 3           # 손익분기 구간
 TMPDIR=<scratch> $P -I v8_dfree.py   # 기준 A 동적·정적 확인
 $P -I v9_compare.py 4             # 기준 G 비교
 $P -I v11_analytic.py             # F 분석 상수와 유한표본 규칙 추정
+$P -I v12_protocol.py             # W5 KAT 관문형 프로토콜 운용 특성 재현
 $P -I v10_results.py              # results.json
 ```
