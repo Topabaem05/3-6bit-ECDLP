@@ -154,10 +154,20 @@ def main():
     st = L.stages(m)[k]
     rqs = [list(map(int, a)) for a in sys.argv[5:]] or orbit_reps(layout)
     for rq in rqs:
-        rec = load(m, k, layout, rq)
-        cols = nat.problem_columns(st, layout, rq)
-        print(f"m_a={m} {st['stage']} {layout} rq={rq}", flush=True)
-        recipe(plan, rec, cols, layout)
+        lock = path_of(m, k, layout, rq) + ".lock"
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            print(f"m_a={m} {st['stage']} {layout} rq={rq}: locked by another process, skipped", flush=True)
+            continue
+        try:
+            rec = load(m, k, layout, rq)
+            cols = nat.problem_columns(st, layout, rq)
+            print(f"m_a={m} {st['stage']} {layout} rq={rq}", flush=True)
+            recipe(plan, rec, cols, layout)
+        finally:
+            os.close(fd)
+            os.remove(lock)
 
 
 if __name__ == "__main__":

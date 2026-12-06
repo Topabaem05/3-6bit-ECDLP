@@ -56,15 +56,23 @@ def specs_for(k):
     out = []
     for i, r in enumerate(pool[:N_REL]):
         out.append((f"rel{i}", "BC_rel" if r["src"] != "mmd" else "A_mmd_rel", dict(r, use_rel=True)))
-    ex = sorted([r for r in pool if r["src"] != "mmd"], key=lambda r: r["exact_cost"])
+    # B_exact: best exact-gate controlled lifting over the raw BFS / conj witness files (no relative phase)
+    import s2_candidates as S2
+    ex = []
+    for path, kind in (("cand/bfs_wit_s0_400.jsonl", "bfs"), ("cand/conj_Ru12_Rc50.jsonl", "conj")):
+        d = S2.load_jsonl(os.path.join(HERE, path), kind)
+        for gj in d.get(k, {}):
+            g = json.loads(gj)
+            for (c, m) in best_split(g, COST_U, COST_C, topn=2):
+                ex.append((c, gj, m))
+    ex.sort()
     seen = set()
     j = 0
-    for r in ex:
-        key = (json.dumps(r["gates"]), r["mask"])
-        if key in seen:
+    for (c, gj, m) in ex:
+        if (gj, m) in seen:
             continue
-        seen.add(key)
-        out.append((f"exact{j}", "B_exact", dict(r, use_rel=False)))
+        seen.add((gj, m))
+        out.append((f"exact{j}", "B_exact", {"gates": json.loads(gj), "mask": m, "use_rel": False, "src": "exact_split", "exact_cost": c}))
         j += 1
         if j >= N_EXACT:
             break
@@ -88,7 +96,7 @@ def specs_for(k):
 
 def main():
     stage = sys.argv[1]
-    ks = [int(a) for a in sys.argv[2:]] or list(range(1, 11))
+    ks = [int(a) for a in sys.argv[2:]] or [1, 2, 3, 4, 5]
     t0 = time.time()
     if stage == "screen":
         jobs = []
