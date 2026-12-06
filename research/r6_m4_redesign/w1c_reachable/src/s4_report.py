@@ -34,8 +34,8 @@ def main():
     P("")
     # ---------------------------------------------------------------- per-stage summary
     P("### 단계별 요약 (배치 24개에 대한 최소/중앙값/최대 CZ, 괄호 안은 그 배치의 CZ 깊이)\n")
-    P("| m_a | 단계 | 레이아웃 | min CZ (깊이) | 중앙값 | max | 전수 하한이 확인된 배치 수 / 24 | 풀도메인 패키지 (T5) |")
-    P("|:--|:--|:--|--:|--:|--:|--:|--:|")
+    P("| m_a | 단계 | 레이아웃 | 해가 있는 배치 수 / 24 | min CZ (깊이) [배치] | 중앙값 | max | 전수 탐색으로 최소가 확인된 배치 수 | 풀도메인 패키지 (T5) |")
+    P("|:--|:--|:--|--:|--:|--:|--:|--:|--:|")
     summ = []
     for m in (2, 3, 4):
         for st in L.stages(m):
@@ -47,7 +47,7 @@ def main():
                 best = min(rs, key=lambda r: (r["cz"], r["cz_depth"]))
                 nmin = sum(1 for r in rs if r["lower_bound_cz"] == r["cz"])
                 pk = PKG_T5.get(st["c_mult"]) if layout == "T5" else None
-                P(f"| {m} | {st['stage']} | {layout} | {best['cz']} ({best['cz_depth']}) | {statistics.median(cz):g} | {max(cz)} | {nmin} | {pk if pk else '–'} |")
+                P(f"| {m} | {st['stage']} | {layout} | {len(rs)} | {best['cz']} ({best['cz_depth']}) {best['register_qubits']} | {statistics.median(cz):g} | {max(cz)} | {nmin} | {pk if pk else '–'} |")
                 summ.append({"m_a": m, "stage": st["stage"], "layout": layout, "min_cz": best["cz"],
                              "min_cz_depth": best["cz_depth"], "best_assignment": best["register_qubits"],
                              "median_cz": statistics.median(cz), "max_cz": max(cz), "n_assignments": len(rs),
@@ -102,6 +102,20 @@ def main():
             tot_summary.append({"m_a": m, "layout": layout, "min_total_cz": b["total_cz"],
                                 "min_total_assignment": b["register_qubits"], "median_total_cz": med, "max_total_cz": mx,
                                 "package_full_domain_total_T5": pk})
+    # m_a = 4 without a3 (a3 must come from a full-domain W1a/W1b block where no R-variant a3 exists)
+    sub = []
+    for layout in ("T5", "path5"):
+        for rq in L.assignments(layout):
+            rs = [idx.get((4, k, layout, tuple(rq))) for k in range(3)]
+            if all(rs):
+                sub.append({"layout": layout, "register_qubits": rq, "a0_a2_cz": sum(r["cz"] for r in rs),
+                            "a3_available": (4, 3, layout, tuple(rq)) in idx,
+                            "a3_cz": idx[(4, 3, layout, tuple(rq))]["cz"] if (4, 3, layout, tuple(rq)) in idx else None})
+    for layout in ("T5", "path5"):
+        ss = [x for x in sub if x["layout"] == layout]
+        if ss:
+            b = min(ss, key=lambda x: x["a0_a2_cz"])
+            P(f"| 4 (a0–a2만; a3는 풀도메인 대체) | {layout} | {b['a0_a2_cz']} ({b['register_qubits']}) | {statistics.median([x['a0_a2_cz'] for x in ss]):g} | {max(x['a0_a2_cz'] for x in ss)} | {PKG_T5[8] + PKG_T5[4] + PKG_T5[2] if layout == 'T5' else '–'} (a0–a2) | – |")
     P("")
     md = "\n".join(lines)
     open(os.path.join(OUTD, "tables.md"), "w").write(md)
@@ -114,6 +128,7 @@ def main():
         "per_stage_summary": summ,
         "totals_summary": tot_summary,
         "totals_per_assignment": totals,
+        "m4_a0_a2_subtotals": sub,
         "blocks": rows,
         "endtoend": {k: v for k, v in e2e.items() if k != "chains"},
         "endtoend_chains": e2e["chains"],
