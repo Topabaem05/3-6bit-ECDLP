@@ -71,7 +71,7 @@ same counts; `eta in [0,1]` profiled separately for each candidate; `Lam_d = max
 * `D.n90(Q_true_uv, d_star, ma, mb, target=0.9, trials=1000, rng=None, n_max=1e9, rel_tol=0.04, rule="R")` ->
   `{"n90": int or inf, "history": [(N, p_cert, p_false), ...]}`. Monte-Carlo log-bisection; `target=0.99` gives N99.
 * `D.n90_clt(Q_true_uv, d_star, ma, mb, rule="R")` -> fast CLT+union estimate (`n90_clt`, `mu_min`, `eta_star`);
-  typically within -10..+35 % of Monte Carlo; inf when the expected per-shot margin is <= G_MIN or the limit
+  ratio to Monte Carlo 0.73..3.6 (median 1.37) in s3; inf when the expected per-shot margin is <= G_MIN or the limit
   decision is wrong. Use it for scans, Monte Carlo (`D.n90`) for reported numbers.
 * `D.projection(Q_uv, ma, mb)` -> infinite-shot behaviour: `eta_star{d}`, `lam_per_shot{d}`, `limit_decision`,
   `margin_per_shot`, `runner_up`. **Use this on every noisy distribution you produce**: if
