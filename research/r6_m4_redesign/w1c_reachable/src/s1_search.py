@@ -118,6 +118,47 @@ def do_exhaust(rec, cols, layout, nmax, tlimit, restarts=4, tag="exhaust"):
           flush=True)
 
 
+def best_sol(rec):
+    best = None
+    for r in rec["runs"]:
+        for sj in ([r["sol"]] if r.get("sol") else []) + r.get("all_sols", []):
+            if best is None or sj["n"] < best["n"]:
+                best = sj
+    return best
+
+
+def do_grow_from_sub(rec, cols, layout, width=2, quick=40, sample=48, tlimit=900, seed=1):
+    """Hierarchical warm start: stage k of m_a has domain D_k^(m_a) containing the domain of stage k-1 of m_a-1 (same
+    constant), so the best block found for (m_a-1, k-1) is exact on a subset of the columns.  Grow from it."""
+    m, k = rec["m_a"], rec["k"]
+    tag = f"grow_from_m{m - 1}a{k - 1}_w{width}_q{quick}_s{sample}_seed{seed}"
+    if any(r["method"] == tag for r in rec["runs"]):
+        return
+    sub = load(m - 1, k - 1, layout, rec["register_qubits"])
+    sj = best_sol(sub)
+    if sj is None:
+        print("  no sub-solution for", tag, flush=True)
+        return
+    s0 = sol_from_json(sj)
+    t0 = time.time()
+    sols, info = nat.grow(cols, layout, s0["skel"], s0["gates"], width=width, nmax=200, tlimit=tlimit, quick=quick,
+                          sample=sample, restarts=4, maxsweeps=800, seed=seed, nthreads=NTH, timeout=tlimit + 900)
+    run = {"method": tag, "start_n": s0["n"], "grow_info": info[-2:]}
+    if sols:
+        s = min(sols, key=lambda s: s["n"])
+        run["grow_n"] = s["n"]
+        ps, pinfo = nat.prune(cols, layout, s["skel"], s["gates"], tlimit=tlimit, restarts=3, maxsweeps=1000,
+                              seed=seed, nthreads=NTH, timeout=tlimit + 900)
+        if ps:
+            s = ps[0]
+        run["sol"] = sol_to_json(s)
+    run["time_s"] = round(time.time() - t0, 1)
+    rec["runs"].append(run)
+    save(rec)
+    print(f"  {tag}: start_n={s0['n']} grow_n={run.get('grow_n')} pruned_n={run.get('sol', {}).get('n')} "
+          f"t={run['time_s']}", flush=True)
+
+
 def recipe(plan, rec, cols, layout):
     if plan == "a0":
         if not any(r["method"] == "exhaust" for r in rec["runs"]):
@@ -134,6 +175,10 @@ def recipe(plan, rec, cols, layout):
     elif plan == "a3":
         for width, seed in ((16, 1),):
             do_beam(rec, cols, layout, width, seed, nmax=160, tlimit=900, restarts=1, quick=60)
+    elif plan == "a3h":
+        do_grow_from_sub(rec, cols, layout)
+    elif plan == "a2h":
+        do_grow_from_sub(rec, cols, layout, sample=0, tlimit=600)
     elif plan == "a3more":
         for width, seed in ((16, 2), (32, 3)):
             do_beam(rec, cols, layout, width, seed, nmax=160, tlimit=900, restarts=1, quick=60)

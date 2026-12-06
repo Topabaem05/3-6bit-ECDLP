@@ -87,22 +87,33 @@ def main():
         st = L.stages(m)[k]
         cols = nat.problem_columns(st, layout, rq)
         cands = candidates(rec)
+        # superset stages: (m+j, k+j) has the same constant and a domain containing D_k^(m) -> its blocks are valid here
+        for j in (1, 2):
+            sup = os.path.join(OUTD, "sols", f"{m + j}_{k + j}_{layout}_{''.join(map(str, rq))}.json")
+            if m + j <= 4 and os.path.exists(sup):
+                cands += [(f"superset m{m + j}a{k + j}:{meth}", sj) for meth, sj in candidates(json.load(open(sup)))]
         if not cands:
             print("no solution", p)
             continue
-        nmin = min(c[1]["n"] for c in cands)
         best = None
-        for meth, sj in cands:
-            if sj["n"] != nmin:
-                continue
-            sol = S.sol_from_json(sj)
-            ops, ver = nat.realise(sol, cols, st, layout, rq)
-            if not ver["ok"]:
-                print("VERIFY FAIL", p, meth, ver)
-                continue
-            key = (L.cz_count(ops), L.cz_depth(ops), len(ops))
-            if best is None or key < best[0]:
-                best = (key, ops, ver, meth)
+        for nmin in sorted({c[1]["n"] for c in cands}):
+            for meth, sj in cands:
+                if sj["n"] != nmin:
+                    continue
+                sol = S.sol_from_json(sj)
+                cols_m = cols
+                if meth.startswith("superset"):
+                    mm, kk = int(meth[len("superset m")]), int(meth.split("a")[1].split(":")[0])
+                    cols_m = nat.problem_columns(L.stages(mm)[kk], layout, rq)
+                ops, ver = nat.realise(sol, cols_m, st, layout, rq)
+                if not ver["ok"]:
+                    print("VERIFY FAIL", p, meth, ver.get("max_abs_dev"))
+                    continue
+                key = (L.cz_count(ops), L.cz_depth(ops), len(ops))
+                if best is None or key < best[0]:
+                    best = (key, ops, ver, meth)
+            if best is not None:
+                break
         if best is None:
             print("no verified solution", p)
             continue
