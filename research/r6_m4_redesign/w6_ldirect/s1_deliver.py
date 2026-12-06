@@ -45,7 +45,7 @@ def make_ids():
 def header(cid, role):
     return [
         f"R6/W6b circuit {cid} (role: {role}) -- E(F_7): y^2 = x^3 + 2x + 6, r = 11, G = (1,3)",
-        "design: L-direct (W1a full-domain blocks, looked up by EC translation table); layout T5; (m_a, m_b) = (4,4)",
+        "design: L-direct (W1a full-domain blocks, selected by their EC translation permutation); layout T5; (m_a, m_b) = (4,4)",
         "the public input point is withheld from this header for blinding (referee_sealed/ holds it)",
         "records: ca[i] -> record bit i, cb[i] -> record bit 4+i; u = sum ca[i] 2^i, v = sum cb[i] 2^i (LSB-first)",
         "physical qubits $2,$3,$4,$16,$23 = local 0..4, control = $3 (package T5 default; remap before any use)",
@@ -137,8 +137,9 @@ def main():
     by_key = {}
     for c, (role, k) in ids.items():
         by_key.setdefault(k, []).append(c)
-    kat_equal = {c: (sealed["circuits"][c]["qasm_sha256"] ==
-                     [sealed["circuits"][t]["qasm_sha256"] for t in by_key[ids[c][1]] if ids[t][0] == "target"][0])
+    def ops_of(c):
+        return L.to_ops(json.load(open(os.path.join(HERE, "ops", f"{c}.json")))["ops"])
+    kat_equal = {c: L.ops_exact_equal(ops_of(c), ops_of([t for t in by_key[ids[c][1]] if ids[t][0] == "target"][0]))
                  for c in kats}
     # analyst-view / manifest leak scan
     av = open(os.path.join(HERE, "analyst_view.json")).read()
@@ -148,7 +149,7 @@ def main():
                    all_assignment_identical_to_w4=all(r["identical_to_w4_assignment"] for r in rows),
                    all_roundtrip=all(r["roundtrip_ops_json"] and r["roundtrip_qasm3_loads"] for r in rows),
                    any_leak=any(r["leak_hits"] for r in rows) or bool(av_leaks), analyst_manifest_leaks=av_leaks,
-                   kat_qasm_equal_to_target_of_same_key=kat_equal, id_source=id_source,
+                   kat_ops_equal_to_target_of_same_key=kat_equal, id_source=id_source,
                    library_sha256=CS.LIB_SHA256, compiler_sha256=sealed["compiler_sha256"])
     L.dumpj(summary, os.path.join(HERE, "out", "s1_deliver.json"))
     print({k: v for k, v in summary.items() if k != "rows"})

@@ -1,7 +1,7 @@
 OPENQASM 3.0;
 include "stdgates.inc";
 // R6/W6b circuit L08 (role: target) -- E(F_7): y^2 = x^3 + 2x + 6, r = 11, G = (1,3)
-// design: L-direct (W1a full-domain blocks, looked up by EC translation table); layout T5; (m_a, m_b) = (4,4)
+// design: L-direct (W1a full-domain blocks, selected by their EC translation permutation); layout T5; (m_a, m_b) = (4,4)
 // the public input point is withheld from this header for blinding (referee_sealed/ holds it)
 // records: ca[i] -> record bit i, cb[i] -> record bit 4+i; u = sum ca[i] 2^i, v = sum cb[i] 2^i (LSB-first)
 // physical qubits $2,$3,$4,$16,$23 = local 0..4, control = $3 (package T5 default; remap before any use)
