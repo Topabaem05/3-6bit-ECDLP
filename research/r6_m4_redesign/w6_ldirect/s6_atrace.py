@@ -144,7 +144,8 @@ def static_checks():
     names = sorted({n.id for n in ast.walk(tree) if isinstance(n, ast.Name)})
     code_lines = [ln for ln in src.splitlines() if not ln.strip().startswith("#")]
     # strip the module docstring for the grep of executable code
-    body_src = ast.get_source_segment(src, tree.body[1]) if False else src[src.index('"""', 3) + 3:]
+    doc_end = tree.body[0].end_lineno          # module docstring excluded from the grep of executable code
+    body_src = "\n".join(src.splitlines()[doc_end:])
     pats = {
         "ec_mul / scalar multiplication": r"ec_mul|\bmul\(|scalar_mult|\*\s*G\b|k\s*\*\s*P",
         "discrete log / d": r"\blog_G\b|\bdlog\b|discrete_log|\bkey_d\b|\bd\s*=|\bd\b\s*\)",
@@ -154,7 +155,8 @@ def static_checks():
     }
     hits = {}
     for name, p in pats.items():
-        hits[name] = [f"{i + 1}: {ln.strip()}" for i, ln in enumerate(body_src.splitlines()) if re.search(p, ln)]
+        hits[name] = [f"{i + 1 + doc_end}: {ln.strip()}" for i, ln in enumerate(body_src.splitlines())
+                      if re.search(p, ln)]
     stdlib = {"hashlib", "json", "math", "os", "sys"}
     return dict(imports=imports, imports_stdlib_only=set(imports) <= stdlib, functions_defined=fdefs,
                 names_called=called, identifier_d_present=("d" in names), identifier_k_present=("k" in names),
