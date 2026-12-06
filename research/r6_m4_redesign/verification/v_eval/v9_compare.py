@@ -216,7 +216,7 @@ def measrelax():
 if __name__ == "__main__":
     W = int(sys.argv[1]) if len(sys.argv) > 1 else 4
     t0 = time.time()
-    fs = sorted(f for f in glob.glob(os.path.join(HERE, "out", "aer", "*.npz")) if not os.path.basename(f).startswith("SV_"))
+    fs = sorted(f for f in glob.glob(os.path.join(HERE, "out", "aer", "*.npz")) if not os.path.basename(f).startswith("SV"))
     with Pool(W) as pool:
         rows = pool.map(compare, fs)
     for r in rows:
