@@ -6,8 +6,9 @@ Decoders compared on IDENTICAL multinomial samples (8,192 shots, 2,000 trials pe
   R1-ideal : eta = 1 candidate models (R1 'dec_ideal'), tau = 16.118   -> the one that mis-certified in R1
   R1-eta   : eta fitted on the TRUE key's distribution (oracle, non-blind; R1 'dec_eta'), tau = 16.118
   R1-eta x4: same but eta overestimated 4x (what a mis-calibrated plug-in does; cf. R2)
-  W2       : blind profile GLRT, threshold max(16.118, 0.001 N)
-  W2-nofloor: W2 without the misspecification floor
+  W2_R     : blind profile GLRT, gap >= max(16.118, 0.001 N) AND robust z_min >= 5.2 (default rule)
+  W2_M     : blind profile GLRT, gap >= max(16.118, 0.001 N) (model-based rule)
+  W2_M_nofloor: W2_M without the misspecification floor
 plus uniform data, larger shot counts (1e5, 1e6, 1e7; 500 trials) and the semi-analytic certificate.
 Writes out/s4_r1_compare.json.
 """
@@ -62,23 +63,27 @@ def analyse(key):
     dh, g = fixed_eta_decoder(c, min(1.0, 4 * eta_or))
     out["R1_eta_x4"] = stats(dh, g >= D.TAU)
     res = D.decode_batch(c, 4, 4)
-    out["W2"] = stats(res["d_hat"], res["certified"])
-    out["W2_nofloor"] = stats(res["d_hat"], res["gap"] >= D.TAU)
+    out["W2_R"] = stats(res["d_hat"], res["certified_R"])
+    out["W2_M"] = stats(res["d_hat"], res["certified_M"])
+    out["W2_M_nofloor"] = stats(res["d_hat"], res["gap"] >= D.TAU)
     out["W2_eta_hat_median"] = float(np.median(res["eta"][np.arange(TRIALS), res["d_hat"] - 1]))
     if key != "UNIFORM":
         pr = D.projection(Q, 4, 4)
         out["projection"] = dict(eta_star=pr["eta_star"][7], limit_decision=pr["limit_decision"],
                                  margin_per_shot=pr["margin_per_shot"], runner_up=pr["runner_up"])
-        out["certificate_floor"] = D.misspec_certificate(Q, 7, 4, 4)
-        out["certificate_nofloor"] = D.misspec_certificate(Q, 7, 4, 4, g_min=0.0)
-        out["n90_clt_nofloor"] = D.n90_clt(Q, 7, 4, 4, g_min=0.0)["n90_clt"]
+        out["certificate_R"] = D.misspec_certificate(Q, 7, 4, 4, rule="R")
+        out["certificate_M"] = D.misspec_certificate(Q, 7, 4, 4, rule="M")
+        out["certificate_M_nofloor"] = D.misspec_certificate(Q, 7, 4, 4, g_min=0.0, rule="M")
+        out["n90_clt_M_nofloor"] = D.n90_clt(Q, 7, 4, 4, g_min=0.0, rule="M")["n90_clt"]
+        out["n90_clt_R"] = D.n90_clt(Q, 7, 4, 4, rule="R")["n90_clt"]
     big = {}
     for N in BIG:
         cb = D.sample_counts(Q, N, BIG_TRIALS, rng)
         rb = D.decode_batch(cb, 4, 4)
         dh, g = fixed_eta_decoder(cb, 1.0)
         dh4, g4 = fixed_eta_decoder(cb, min(1.0, 4 * eta_or))
-        big[str(N)] = dict(W2=stats(rb["d_hat"], rb["certified"]), W2_nofloor=stats(rb["d_hat"], rb["gap"] >= D.TAU),
+        big[str(N)] = dict(W2_R=stats(rb["d_hat"], rb["certified_R"]), W2_M=stats(rb["d_hat"], rb["certified_M"]),
+                           W2_M_nofloor=stats(rb["d_hat"], rb["gap"] >= D.TAU),
                            R1_ideal=stats(dh, g >= D.TAU), R1_eta_x4=stats(dh4, g4 >= D.TAU))
     out["big"] = big
     return out
@@ -91,7 +96,7 @@ if __name__ == "__main__":
         rows = pool.map(analyse, keys, chunksize=1)
     real = [r for r in rows if r["key"] != "UNIFORM"]
     summ = {}
-    for dec in ("R1_ideal", "R1_eta_oracle", "R1_eta_x4", "W2", "W2_nofloor"):
+    for dec in ("R1_ideal", "R1_eta_oracle", "R1_eta_x4", "W2_R", "W2_M", "W2_M_nofloor"):
         fc = [r[dec]["p_false_cert"] for r in real]
         pc = [r[dec]["p_cert"] for r in real]
         pm = [r[dec]["p_ml"] for r in real]
@@ -103,13 +108,14 @@ if __name__ == "__main__":
         bigs[str(N)] = {dec: dict(total_false_cert=sum(r["big"][str(N)][dec]["n_false_cert"] for r in real),
                                   max_false_rate=max(r["big"][str(N)][dec]["p_false_cert"] for r in real),
                                   max_p_cert=max(r["big"][str(N)][dec]["p_cert"] for r in real))
-                        for dec in ("W2", "W2_nofloor", "R1_ideal", "R1_eta_x4")}
+                        for dec in ("W2_R", "W2_M", "W2_M_nofloor", "R1_ideal", "R1_eta_x4")}
     summ["big_N"] = bigs
     summ["limit_decision_wrong"] = sum(r["projection"]["limit_decision"] != 7 for r in real)
     summ["max_margin_per_shot"] = max(r["projection"]["margin_per_shot"] for r in real)
-    summ["certificate_floor_max"] = max(r["certificate_floor"]["p_false_cert_max"] for r in real)
-    summ["certificate_nofloor_max"] = max(r["certificate_nofloor"]["p_false_cert_max"] for r in real)
-    summ["n90_clt_nofloor_min"] = min(r["n90_clt_nofloor"] for r in real)
+    for c in ("certificate_R", "certificate_M", "certificate_M_nofloor"):
+        summ[c + "_max"] = max(r[c]["p_false_cert_max"] for r in real)
+    summ["n90_clt_M_nofloor_min"] = min(r["n90_clt_M_nofloor"] for r in real)
+    summ["n90_clt_R_min"] = min(r["n90_clt_R"] for r in real)
     print(json.dumps(summ, indent=1, default=float))
     json.dump(dict(source=NPZ, shots=SHOTS, trials=TRIALS, big_trials=BIG_TRIALS, rows=rows, summary=summ,
                    seconds=time.time() - t0), open(os.path.join(HERE, "out", "s4_r1_compare.json"), "w"), indent=1, default=float)

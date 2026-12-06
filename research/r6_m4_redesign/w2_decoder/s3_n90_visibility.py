@@ -9,7 +9,8 @@ Reported per point: KL-projection eta*, limit decision and per-shot margin (cons
 1000 trials/point, log-bisection to 4 %), CLT+union estimate, and for GD the N90 of an ORACLE decoder that knows
 lam exactly (reference for what perfect eta calibration could buy; not used), and N90 without the
 misspecification floor G_MIN (g_min = 0) where the floor can bind.
-Writes out/s3_n90_visibility.json.
+Rule: env W2_RULE = R (default, robust) or M (model-based; also computes the no-floor and oracle references).
+Writes out/s3_n90_visibility_rule{R,M}.json.
 """
 import json
 import math
@@ -26,6 +27,7 @@ import decoder as D  # noqa: E402
 
 LAMS = [1.0, 0.7, 0.5, 0.3, 0.2, 0.1, 0.05, 0.03, 0.02, 0.01]
 TRIALS = int(os.environ.get("W2_TRIALS", 1000))
+RULE = os.environ.get("W2_RULE", "R")     # certification level: R (robust, default) or M (model-based)
 NMAX = 3e7
 
 
@@ -60,23 +62,23 @@ def job(args):
     pr = D.projection(Q, ma, mb)
     out = dict(ma=ma, mb=mb, d=d, proxy=proxy, lam=lam, eta_star=pr["eta_star"][d], limit_decision=pr["limit_decision"],
                margin_per_shot=pr["margin_per_shot"], runner_up=pr["runner_up"])
-    clt = D.n90_clt(Q, d, ma, mb)
+    clt = D.n90_clt(Q, d, ma, mb, rule=RULE)
     out["n90_clt"] = clt["n90_clt"]
     if pr["limit_decision"] != d or not np.isfinite(clt["n90_clt"]):
         out["n90"] = float("inf")
     else:
-        r = D.n90(Q, d, ma, mb, trials=TRIALS, rng=rng, n_max=NMAX, n_start=max(4, int(0.8 * clt["n90_clt"])))
+        r = D.n90(Q, d, ma, mb, trials=TRIALS, rng=rng, n_max=NMAX, n_start=max(4, int(0.8 * clt["n90_clt"])), rule=RULE)
         out["n90"] = r["n90"]
         out["false_cert_seen"] = int(sum(round(h[2] * TRIALS) for h in r["history"]))
         out["mc_points"] = len(r["history"])
     # reference without the misspecification floor (only where the floor can matter)
-    clt0 = D.n90_clt(Q, d, ma, mb, g_min=0.0)["n90_clt"]
-    if pr["limit_decision"] == d and np.isfinite(clt0) and (not np.isfinite(out["n90"]) or out["n90"] > 1.0e4):
-        r0 = D.n90(Q, d, ma, mb, trials=TRIALS, rng=rng, n_max=NMAX, n_start=max(4, int(0.8 * clt0)), g_min=0.0)
+    clt0 = D.n90_clt(Q, d, ma, mb, g_min=0.0, rule=RULE)["n90_clt"]
+    if RULE == "M" and pr["limit_decision"] == d and np.isfinite(clt0) and (not np.isfinite(out["n90"]) or out["n90"] > 1.0e4):
+        r0 = D.n90(Q, d, ma, mb, trials=TRIALS, rng=rng, n_max=NMAX, n_start=max(4, int(0.8 * clt0)), g_min=0.0, rule=RULE)
         out["n90_nofloor"] = r0["n90"]
     else:
         out["n90_nofloor"] = out["n90"]
-    if proxy == "GD" and np.isfinite(out["n90"]) and d in (1, 3, 4, 7, 2):
+    if RULE == "M" and proxy == "GD" and np.isfinite(out["n90"]) and d in (1, 3, 4, 7, 2):
         out["n90_oracle_known_lam"] = oracle_n90(Q, lam, d, ma, mb, TRIALS, rng)
     return out
 
@@ -105,8 +107,8 @@ if __name__ == "__main__":
     scal = {}
     for ma, mb in D.CONFIGS:
         scal[f"{ma},{mb}"] = {str(lam): summ[f"GD|{ma},{mb}|{lam}"]["n90_nofloor_max"] * lam ** 2 for lam in LAMS}
-    res = dict(lams=LAMS, trials=TRIALS, tau=D.TAU, g_min=D.G_MIN, rows=rows, summary=summ, n90_times_lam2_GD_worst=scal,
+    res = dict(rule=RULE, z_v=D.Z_V, lams=LAMS, trials=TRIALS, tau=D.TAU, g_min=D.G_MIN, rows=rows, summary=summ, n90_times_lam2_GD_worst=scal,
                seconds=time.time() - t0)
     os.makedirs(os.path.join(HERE, "out"), exist_ok=True)
-    json.dump(res, open(os.path.join(HERE, "out", "s3_n90_visibility.json"), "w"), indent=1, default=float)
+    json.dump(res, open(os.path.join(HERE, "out", f"s3_n90_visibility_rule{RULE}.json"), "w"), indent=1, default=float)
     print(f"done {res['seconds']:.0f}s")

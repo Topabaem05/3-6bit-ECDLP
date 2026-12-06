@@ -125,6 +125,9 @@ def recipe(plan, rec, cols, layout):
     elif plan == "a1":
         for seed in (1, 2):
             do_beam(rec, cols, layout, 16, seed, nmax=40, tlimit=300)
+    elif plan == "a1more":
+        for width, seed in ((32, 3), (32, 4), (64, 5), (64, 6), (128, 7)):
+            do_beam(rec, cols, layout, width, seed, nmax=40, tlimit=300)
     elif plan == "a2":
         for width, seed in ((16, 1), (16, 2), (32, 3)):
             do_beam(rec, cols, layout, width, seed, nmax=80, tlimit=600)
