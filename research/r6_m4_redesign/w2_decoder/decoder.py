@@ -597,3 +597,48 @@ def misspec_certificate(Q_true_uv, d_true, ma: int, mb: int, tau: float = TAU, g
             best, argN = p, int(N)
     return dict(max_drift_wrong=float(ws.max()), worst_wrong=int(np.delete(np.arange(1, r), i)[np.argmax(ws)]),
                 p_false_cert_max=best, at_shots=argN, eta_star=float(eta[i]))
+
+
+def dispersion(Q_uv, d_true, ma: int, mb: int, r: int = R) -> dict:
+    """Variance-to-drift ratio of the per-shot log-likelihood ratio between the true key and its runner-up
+    at the population KL projections: phi = Var_Q[X] / (2 E_Q[X]), X = log Pstar_true - log Pstar_runnerup.
+    phi ~ 1 when the eta-family is correct and the two models are close (the LR link E[exp(-X)] = 1);
+    phi >> 1 flags structured misspecification (rule M unsafe, rule R needed).  phi < 0: wrong limit decision.
+    The same quantity can be estimated on KAT data (known key) from counts: see kat_dispersion()."""
+    Q = np.asarray(Q_uv, float).ravel()
+    Q = Q / Q.sum()
+    Qm = Q.reshape(1 << ma, 1 << mb)
+    B = np.outer(Qm.sum(1), Qm.sum(0)).ravel()
+    P = models(ma, mb, r)
+    eta, _ = _profile_dist(Q, P, B)
+    logM = np.log(eta[:, None] * P + (1 - eta[:, None]) * B[None])
+    i = d_true - 1
+    best = None
+    for j in range(r - 1):
+        if j == i:
+            continue
+        x = logM[i] - logM[j]
+        mu = float(Q @ x)
+        if best is None or mu < best[0]:
+            best = (mu, float(Q @ (x - mu) ** 2), j + 1)
+    mu, var, e = best
+    return dict(runner_up=e, margin=mu, var=var, phi=(var / (2 * mu) if mu != 0 else float("inf")))
+
+
+def kat_dispersion(counts_uv, k: int, ma: int, mb: int, r: int = R) -> dict:
+    """Empirical dispersion on KNOWN-ANSWER data (key k): profiled models on the KAT counts, runner-up = the
+    competitor with the smallest Lam gap to k; phi_hat = sd^2 / (2 mean) of the per-shot log ratio."""
+    c = np.asarray(counts_uv)
+    n = c.reshape(-1).astype(float)
+    B = background_product(c[None])
+    eta, L, logm = _profile_eta(n[None], B, models(ma, mb, r), return_logm=True)
+    lam = L[0]
+    i = k - 1
+    others = [j for j in range(r - 1) if j != i]
+    j = min(others, key=lambda t: lam[i] - lam[t])
+    N = n.sum()
+    x = logm[0, i] - logm[0, j]
+    m1 = float((n * x).sum() / N)
+    var = float((n * x * x).sum() / N - m1 * m1)
+    return dict(runner_up=j + 1, gap=float(lam[i] - lam[j]), mean=m1, var=var,
+                phi_hat=(var / (2 * m1) if m1 > 0 else float("inf")), eta_hat=float(eta[0, i]), shots=int(N))
