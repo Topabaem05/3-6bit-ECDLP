@@ -77,6 +77,19 @@ def main():
             if n:
                 out[f"{pol}_{lay}"] = {"runs_checked": n, "max_tvd_vs_ideal": worst}
                 print(pol, lay, n, "runs, max TVD vs ideal", worst, flush=True)
+    # negative control: circuit of key d compared against the ideal of key d+1 (must NOT match)
+    neg = []
+    for lay in ("T5",):
+        ctrl = MD.LAYOUTS[lay]["control"]
+        for (ma, mb) in [(4, 4), (2, 2)]:
+            for d in (3, 7):
+                p = os.path.join(AG.BLK, f"lmerged_{lay}_m{ma}{mb}_d{d}.json")
+                if os.path.exists(p):
+                    P = dmsim.record_to_uv(dmsim.run_statevector_branches(assemble(json.load(open(p)), ma, mb, ctrl)))
+                    neg.append({"layout": lay, "m": [ma, mb], "circuit_key": d, "compared_key": d % 10 + 1,
+                                "tvd": 0.5 * float(np.abs(P - ideal(d % 10 + 1, ma, mb)).sum())})
+    out["negative_control_wrong_key"] = neg
+    print("negative control (should be large):", [round(x["tvd"], 3) for x in neg])
     json.dump(out, open(os.path.join(W.OUT, "sanity_qpe.json"), "w"), indent=1)
 
 

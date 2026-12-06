@@ -83,14 +83,22 @@ def beam(cols, layout, width=16, nmax=40, tlimit=600, **kw):
     return run("beam", cols, layout, f"{width} {nmax} {tlimit}\n", **kw)
 
 
-def prune(cols, layout, skel, tlimit=600, **kw):
-    ex = f"{tlimit} {len(skel)}\n" + "\n".join(f"{a} {b}" for a, b in skel) + "\n"
-    return run("prune", cols, layout, ex, **kw)
+def _skel_block(skel, gates=None):
+    ex = f"{len(skel)}\n" + "".join(f"{a} {b}\n" for a, b in skel)
+    if gates is None:
+        ex += "0\n"
+    else:
+        ex += "1\n" + "\n".join(" ".join(repr(float(v)) for z in (g[0, 0], g[0, 1], g[1, 0], g[1, 1]) for v in (z.real, z.imag))
+                                for g in gates) + "\n"
+    return ex
 
 
-def inst(cols, layout, skel, **kw):
-    ex = f"0 {len(skel)}\n" + "\n".join(f"{a} {b}" for a, b in skel) + "\n"
-    return run("inst", cols, layout, ex, **kw)
+def prune(cols, layout, skel, gates=None, tlimit=600, **kw):
+    return run("prune", cols, layout, f"{tlimit} " + _skel_block(skel, gates), **kw)
+
+
+def inst(cols, layout, skel, gates=None, **kw):
+    return run("inst", cols, layout, "0 " + _skel_block(skel, gates), **kw)
 
 
 # ----------------------------------------------------------------------------- polishing and native conversion

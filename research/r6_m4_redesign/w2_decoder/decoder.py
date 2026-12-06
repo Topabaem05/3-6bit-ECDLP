@@ -23,7 +23,13 @@ Decision and certification ("profile GLRT")
   profile statistic); G_MIN = 1e-3 nats/shot is a misspecification floor: evidence that accumulates more
   slowly than G_MIN per shot is never certified, because structured (non-eta-family) noise biases the
   per-shot log-likelihood ranking by up to ~3e-4 nats/shot in the proxies and in R1's gate-level data.
-  Calibration argument and empirical checks: RESULTS.md section 3, s2_null_calibration.py, s4_misspec.py.
+  Robust level "R" (DEFAULT) additionally requires, for every competitor e, the Vuong (1989) statistic
+      z_e = sqrt(N) mean(X_e) / sd(X_e) >= Z_V = 5.2,   X_e(x) = log m_hat(x) - log m_e(x) per shot
+  (profiled models, empirical mean/sd).  For ANY i.i.d. data law in which competitor e fits at least as well as
+  the winner, P(z_e >= 5.2) -> Phi_bar(5.2) = 1e-7 (CLT), so false certification <= 9e-7 without trusting the
+  eta-family.  Level "M" (model-based) = gap rule only; it is calibrated for nulls inside / near the eta-family
+  but NOT for structured dynamic-circuit noise (s2: up to 3e-4 false certification at 1e4 shots).
+  Calibration argument and empirical checks: RESULTS.md section 3, s2_null_calibration.py, s6_misspec.py.
 
 Record convention (dmsim / R1): classical record bit i = ca[i] (i < 4), bit 4+i = cb[i];
   u = sum_i ca[i] 2^i (i < m_a), v = sum_i cb[i] 2^i (i < m_b)  (LSB first; ca[0] is measured first and
@@ -39,6 +45,8 @@ import numpy as np
 R = 11
 TAU = math.log(1e6) + math.log(R - 1)          # 16.1181 nats
 G_MIN = 1e-3     # nats/shot: misspecification floor; certification threshold = max(TAU, G_MIN * N)
+Z_V = 5.2        # robust (Vuong-type) z requirement: 9 * Phi_bar(5.2) = 9.0e-7 <= 1e-6 for ANY i.i.d. data law
+RULE = "R"       # default certification level: "R" (robust) or "M" (model-based)
 CONFIGS = [(2, 2), (2, 3), (3, 2), (3, 3), (3, 4), (4, 3), (4, 4)]
 KEYS = list(range(1, R))
 
@@ -216,11 +224,12 @@ def threshold(N, tau: float = TAU, g_min: float = G_MIN):
 
 
 def decode_batch(counts_uv, ma: int, mb: int, r: int = R, tau: float = TAU, candidates=None, g_min: float = G_MIN,
-                 z_v: float = None):
+                 z_v: float = Z_V, rule: str = RULE):
     """Blind profile-GLRT decoding of many count tables at once.
 
     counts_uv: integer array (T, Ma, Mb) (or (Ma, Mb) for a single table).
-    Returns dict of arrays: d_hat, gap, lam (T, D) signal LLRs, eta (T, D), certified, lam_max, N.
+    Returns dict of arrays: d_hat, gap, lam (T, D) signal LLRs, eta (T, D), z_min (robust statistic),
+    certified_M, certified_R, certified (= the requested rule), lam_max, N.
     """
     c = np.asarray(counts_uv)
     if c.ndim == 2:
@@ -254,19 +263,23 @@ def decode_batch(counts_uv, ma: int, mb: int, r: int = R, tau: float = TAU, cand
     z = np.sqrt(N)[:, None] * m1 / sd
     z[np.arange(T), order[:, 0]] = np.inf
     z_min = z.min(1)
-    cert = gap >= threshold(N, tau, g_min)
-    if z_v is not None and z_v > 0:
-        cert &= z_min >= z_v
-    return dict(d_hat=d_hat, gap=gap, lam=lam, eta=eta, certified=cert, lam_max=top[:, 0],
-                N=N, candidates=ds, z_min=z_min)
+    cert_M = gap >= threshold(N, tau, g_min)
+    cert_R = cert_M & (z_min >= z_v)
+    if rule not in ("R", "M"):
+        raise ValueError("rule must be 'R' or 'M'")
+    return dict(d_hat=d_hat, gap=gap, lam=lam, eta=eta, certified=(cert_R if rule == "R" else cert_M),
+                certified_M=cert_M, certified_R=cert_R, lam_max=top[:, 0], N=N, candidates=ds, z_min=z_min)
 
 
-def decode(counts_uv, ma: int, mb: int, r: int = R, tau: float = TAU, gof: bool = True, g_min: float = G_MIN) -> dict:
+def decode(counts_uv, ma: int, mb: int, r: int = R, tau: float = TAU, gof: bool = True, g_min: float = G_MIN,
+           z_v: float = Z_V, rule: str = RULE) -> dict:
     """Blind decoding of ONE count table (Ma, Mb).  Returns a JSON-friendly dict."""
     c = np.asarray(counts_uv)
-    res = decode_batch(c[None], ma, mb, r, tau, g_min=g_min)
+    res = decode_batch(c[None], ma, mb, r, tau, g_min=g_min, z_v=z_v, rule=rule)
     d_hat = int(res["d_hat"][0])
-    out = dict(d_hat=d_hat, gap=float(res["gap"][0]), certified=bool(res["certified"][0]), tau=tau, g_min=g_min,
+    out = dict(d_hat=d_hat, gap=float(res["gap"][0]), certified=bool(res["certified"][0]), rule=rule,
+               certified_M=bool(res["certified_M"][0]), certified_R=bool(res["certified_R"][0]),
+               z_min=float(res["z_min"][0]), z_v=z_v, tau=tau, g_min=g_min,
                threshold=float(threshold(res["N"][0], tau, g_min)),
                shots=int(res["N"][0]), lam={int(d): float(x) for d, x in zip(res["candidates"], res["lam"][0])},
                eta_hat={int(d): float(x) for d, x in zip(res["candidates"], res["eta"][0])})
@@ -301,30 +314,38 @@ def sample_counts(Q_uv, shots: int, trials: int, rng) -> np.ndarray:
 
 
 def evaluate(Q_true_uv, d_star, ma: int, mb: int, shots: int, trials: int = 2000, tau: float = TAU,
-             rng=None, batch: int = 2500, r: int = R, g_min: float = G_MIN) -> dict:
+             rng=None, batch: int = 2500, r: int = R, g_min: float = G_MIN, z_v: float = Z_V, rule: str = RULE) -> dict:
     """Monte-Carlo performance of the blind decoder on data sampled from Q_true_uv.
 
     d_star: the key that generated Q_true_uv (None for key-less nulls -> every certification is false).
-    Returns P(ML correct), P(certified correct), P(false certified) (+ Wilson 95% upper bounds)."""
+    Returns P(ML correct), P(certified correct), P(false certified) for the requested rule (+ both levels
+    as p_cert_R / p_false_cert_R / p_cert_M / p_false_cert_M) and Wilson 95% upper bounds."""
     rng = np.random.default_rng() if rng is None else rng
-    ok = cert = fcert = 0
+    ok = 0
+    cnt = {"R": [0, 0], "M": [0, 0]}
     hist = {}
     done = 0
     gaps = []
     while done < trials:
         t = min(batch, trials - done)
-        res = decode_batch(sample_counts(Q_true_uv, shots, t, rng), ma, mb, r, tau, g_min=g_min)
+        res = decode_batch(sample_counts(Q_true_uv, shots, t, rng), ma, mb, r, tau, g_min=g_min, z_v=z_v)
         right = (res["d_hat"] == d_star) if d_star is not None else np.zeros(t, bool)
         ok += int(right.sum())
-        cert += int((right & res["certified"]).sum())
-        fcert += int((~right & res["certified"]).sum())
+        for lv in ("R", "M"):
+            c = res["certified_" + lv]
+            cnt[lv][0] += int((right & c).sum())
+            cnt[lv][1] += int((~right & c).sum())
         for d in np.unique(res["d_hat"]):
             hist[int(d)] = hist.get(int(d), 0) + int((res["d_hat"] == d).sum())
         gaps.append(res["gap"])
         done += t
     g = np.concatenate(gaps)
-    return dict(shots=int(shots), trials=int(trials), tau=tau, g_min=g_min, p_ml=ok / trials, p_cert=cert / trials,
-                p_false_cert=fcert / trials, n_false_cert=fcert, p_false_cert_upper95=wilson_upper(fcert, trials),
+    cert, fcert = cnt[rule]
+    return dict(shots=int(shots), trials=int(trials), rule=rule, tau=tau, g_min=g_min, z_v=z_v, p_ml=ok / trials,
+                p_cert=cert / trials, p_false_cert=fcert / trials, n_false_cert=fcert,
+                p_false_cert_upper95=wilson_upper(fcert, trials),
+                p_cert_R=cnt["R"][0] / trials, p_false_cert_R=cnt["R"][1] / trials, n_false_cert_R=cnt["R"][1],
+                p_cert_M=cnt["M"][0] / trials, p_false_cert_M=cnt["M"][1] / trials, n_false_cert_M=cnt["M"][1],
                 winner_hist=hist, gap_median=float(np.median(g)))
 
 
@@ -339,7 +360,8 @@ def wilson_upper(k: int, n: int, z: float = 1.959964) -> float:
 
 
 def n90(Q_true_uv, d_star, ma: int, mb: int, target: float = 0.9, trials: int = 1000, tau: float = TAU,
-        rng=None, n_max: float = 1e9, rel_tol: float = 0.04, n_start=None, r: int = R, g_min: float = G_MIN) -> dict:
+        rng=None, n_max: float = 1e9, rel_tol: float = 0.04, n_start=None, r: int = R, g_min: float = G_MIN,
+        z_v: float = Z_V, rule: str = RULE) -> dict:
     """Smallest shot count N with P(certified correct) >= target (Monte-Carlo, log-bisection).
 
     Returns dict(n90, p_at, history).  n90 = inf if not reached by n_max."""
@@ -347,12 +369,12 @@ def n90(Q_true_uv, d_star, ma: int, mb: int, target: float = 0.9, trials: int = 
     hist = []
 
     def P(N):
-        e = evaluate(Q_true_uv, d_star, ma, mb, int(N), trials, tau, rng, r=r, g_min=g_min)
+        e = evaluate(Q_true_uv, d_star, ma, mb, int(N), trials, tau, rng, r=r, g_min=g_min, z_v=z_v, rule=rule)
         hist.append((int(N), e["p_cert"], e["p_false_cert"]))
         return e["p_cert"]
 
     if n_start is None:
-        a = n90_clt(Q_true_uv, d_star, ma, mb, target, tau, r=r, g_min=g_min)["n90_clt"]
+        a = n90_clt(Q_true_uv, d_star, ma, mb, target, tau, r=r, g_min=g_min, z_v=z_v, rule=rule)["n90_clt"]
         n_start = 8 if not np.isfinite(a) else max(4, int(a))
     N = max(2, int(n_start))
     p = P(N)
@@ -414,7 +436,7 @@ def projection(Q_uv, ma: int, mb: int, r: int = R) -> dict:
 
 
 def n90_clt(Q_true_uv, d_star, ma: int, mb: int, target: float = 0.9, tau: float = TAU, r: int = R,
-            g_min: float = G_MIN) -> dict:
+            g_min: float = G_MIN, z_v: float = Z_V, rule: str = RULE) -> dict:
     """CLT + union-bound estimate of N90 (fast; used for scans, checked against Monte Carlo).
 
     Per-shot LLR X_d = log Pstar_{d*}(x) - log Pstar_d(x) with Pstar = population KL projections.
@@ -443,8 +465,11 @@ def n90_clt(Q_true_uv, d_star, ma: int, mb: int, target: float = 0.9, tau: float
     if (mus <= 0).any():
         return dict(n90_clt=float("inf"), mu_min=float(mus.min()), eta_star=float(eta[i]))
 
+    zz = z_v if rule == "R" else 0.0
+
     def fail(N):
-        return float(norm.sf((N * mus - max(tau, g_min * N)) / (np.sqrt(N) * sds)).sum())
+        thr = np.maximum(max(tau, g_min * N), zz * sds * np.sqrt(N))
+        return float(norm.sf((N * mus - thr) / (np.sqrt(N) * sds)).sum())
 
     if mus.min() <= g_min:
         return dict(n90_clt=float("inf"), mu_min=float(mus.min()), eta_star=float(eta[i]))
@@ -529,11 +554,12 @@ def chernoff_boundary_tail(t, K: int = R - 1):
 
 
 def misspec_certificate(Q_true_uv, d_true, ma: int, mb: int, tau: float = TAU, g_min: float = G_MIN,
-                        r: int = R, n_grid=None) -> dict:
+                        r: int = R, n_grid=None, z_v: float = Z_V, rule: str = RULE) -> dict:
     """Semi-analytic false-certification estimate for data from a (possibly misspecified) distribution Q_true_uv
     generated by key d_true.  Uses population KL projections Pstar_e (eta*_e, B = product of Q's marginals):
     per-shot drift w_e = E_Q[log Pstar_e - log Pstar_true] and sd s_e; then
-    P(false cert at N) <~ sum_{e != d_true} Phi_bar((thr(N) - N w_e) / (sqrt(N) s_e)), maximised over N.
+    P(false cert at N) <~ sum_{e != d_true} Phi_bar((thr_e(N) - N w_e) / (sqrt(N) s_e)), maximised over N,
+    thr_e(N) = max(TAU, G_MIN N) for rule M and additionally >= Z_V s_e sqrt(N) for rule R.
     (CLT on fixed projections: ignores the O(1) profile/plug-in fluctuations -- checked by Monte Carlo.)"""
     from scipy.stats import norm
     Q = np.asarray(Q_true_uv, float).ravel()
@@ -558,8 +584,10 @@ def misspec_certificate(Q_true_uv, d_true, ma: int, mb: int, tau: float = TAU, g
         n_grid = np.unique(np.round(np.logspace(0, 9, 400)).astype(np.int64))
     best = 0.0
     argN = None
+    zz = z_v if rule == "R" else 0.0
     for N in n_grid:
-        p = float(norm.sf((threshold(N, tau, g_min) - N * ws) / (np.sqrt(N) * ss)).sum())
+        thr = np.maximum(threshold(N, tau, g_min), zz * ss * np.sqrt(N))
+        p = float(norm.sf((thr - N * ws) / (np.sqrt(N) * ss)).sum())
         if p > best:
             best, argN = p, int(N)
     return dict(max_drift_wrong=float(ws.max()), worst_wrong=int(np.delete(np.arange(1, r), i)[np.argmax(ws)]),

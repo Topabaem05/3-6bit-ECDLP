@@ -509,16 +509,51 @@ int main(int argc, char** argv) {
         cin >> tlimit >> n;
         vector<pair<int, int>> sk(n);
         for (auto& e : sk) cin >> e.first >> e.second;
+        int haswarm = 0;
+        cin >> haswarm;
+        vector<M2> warm;
+        if (haswarm) {
+            warm.resize(NQ + 2 * n);
+            for (auto& m : warm) {
+                double v[8];
+                for (int j = 0; j < 8; j++) cin >> v[j];
+                m = {cd(v[0], v[1]), cd(v[2], v[3]), cd(v[4], v[5]), cd(v[6], v[7])};
+            }
+        }
         mt19937_64 rng(seed);
+        auto mul = [](const M2& x, const M2& y) {  // x*y
+            return M2{x.a * y.a + x.b * y.c, x.a * y.b + x.b * y.d, x.c * y.a + x.d * y.c, x.c * y.b + x.d * y.d};
+        };
+        auto delete_warm = [&](const vector<pair<int, int>>& skl, vector<M2> g, int i) {
+            int a = skl[i].first, b = skl[i].second;
+            M2 ga = g[NQ + 2 * i], gb = g[NQ + 2 * i + 1];
+            for (int qq = 0; qq < 2; qq++) {
+                int q = qq ? b : a;
+                const M2& gq = qq ? gb : ga;
+                int slot = q;
+                for (int j = i - 1; j >= 0; j--) {
+                    if (skl[j].first == q) {
+                        slot = NQ + 2 * j;
+                        break;
+                    }
+                    if (skl[j].second == q) {
+                        slot = NQ + 2 * j + 1;
+                        break;
+                    }
+                }
+                g[slot] = mul(gq, g[slot]);
+            }
+            g.erase(g.begin() + NQ + 2 * i, g.begin() + NQ + 2 * i + 2);
+            return g;
+        };
         if (mode == "inst") {
             Inst in(P, sk);
-            InstResult r = in.multistart(restarts, maxsweeps, TOL, rng);
+            InstResult r = in.multistart(restarts, maxsweeps, TOL, rng, haswarm ? &warm : nullptr);
             printf("%s n=%d f=%.17g skel=%s gates=%s\n", r.f > 1 - TOL ? "SOL" : "FAIL", n, r.f, skel_str(sk).c_str(),
                    gates_str(r.gates).c_str());
         } else {
-            // greedy deletion: try deleting single CZs, then pairs (adjacent on same edge), parallel over candidates
             Inst in0(P, sk);
-            InstResult r0 = in0.multistart(restarts, maxsweeps, TOL, rng);
+            InstResult r0 = in0.multistart(restarts, maxsweeps, TOL, rng, haswarm ? &warm : nullptr);
             if (r0.f < 1 - TOL) {
                 printf("FAIL start skeleton f=%.17g\n", r0.f);
                 return 0;
@@ -528,26 +563,23 @@ int main(int argc, char** argv) {
             bool improved = true;
             while (improved && elapsed() < tlimit) {
                 improved = false;
-                // single deletions
-                vector<vector<pair<int, int>>> cands;
-                for (size_t i = 0; i < cur.size(); i++) {
-                    auto c = cur;
-                    c.erase(c.begin() + i);
-                    cands.push_back(c);
-                }
+                int m = cur.size();
                 atomic<int> idx(0);
                 atomic<int> found(-1);
-                vector<InstResult> res(cands.size());
+                vector<InstResult> res(m);
                 vector<thread> th;
                 for (int t = 0; t < nthreads; t++) {
                     th.emplace_back([&, t]() {
-                        mt19937_64 rng2(seed * 13 + t * 7 + cur.size());
+                        mt19937_64 rng2(seed * 13 + t * 7 + m);
                         while (true) {
                             int i = idx++;
-                            if (i >= (int)cands.size()) break;
+                            if (i >= m) break;
                             if (found >= 0) break;
-                            Inst in(P, cands[i]);
-                            InstResult r = in.multistart(restarts, maxsweeps, TOL, rng2);
+                            auto c = cur;
+                            c.erase(c.begin() + i);
+                            vector<M2> w = delete_warm(cur, curr.gates, i);
+                            Inst in(P, c);
+                            InstResult r = in.multistart(restarts, maxsweeps, TOL, rng2, &w);
                             res[i] = r;
                             if (r.f > 1 - TOL) {
                                 int exp = -1;
@@ -558,7 +590,7 @@ int main(int argc, char** argv) {
                 }
                 for (auto& x : th) x.join();
                 if (found >= 0) {
-                    cur = cands[found];
+                    cur.erase(cur.begin() + found);
                     curr = res[found];
                     improved = true;
                     printf("INFO pruned to n=%zu elapsed=%.1f\n", cur.size(), elapsed());
