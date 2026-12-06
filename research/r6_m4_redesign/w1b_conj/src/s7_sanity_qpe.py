@@ -33,6 +33,26 @@ def assemble(blocks, ma, mb, ctrl):
     return ops
 
 
+def duration(ops, t1q=32e-9, t2q=68e-9, t_meas=0.6e-6, t_ff=0.6e-6):
+    """ASAP schedule time (same rules as dmsim.BranchDM: rz virtual, conditional after a fresh bit waits t_ff)."""
+    t = [0.0] * 5; bit_t = {}
+    for o in ops:
+        if o[0] == "cz":
+            s0 = max(t[o[1]], t[o[2]]) + t2q; t[o[1]] = t[o[2]] = s0
+        elif o[0] in ("sx", "x"):
+            t[o[1]] += t1q
+        elif o[0] == "rz":
+            pass
+        elif o[0] == "measure":
+            t[o[1]] += t_meas; bit_t[o[2]] = t[o[1]]
+        elif o[0] == "if":
+            q = o[2][0][1]; bt = bit_t[o[1]]
+            fresh = abs(bt - t[q]) < 1e-15
+            t0 = max(t[q], bt + t_ff) if fresh else t[q]
+            t[q] = t0 + sum(t1q for b in o[2] if b[0] != "rz")
+    return max(t)
+
+
 def fejer(M, x):
     f = x - round(x)
     if abs(f) < 1e-15:
@@ -53,6 +73,7 @@ def ideal(d, ma, mb):
 def main():
     inst = {d: W.ec_mul(d, W.G) for d in range(1, 11)}
     out = {}
+    durs = {}
     for lay in ("T5", "path5"):
         ctrl = MD.LAYOUTS[lay]["control"]
         lib = AG.lconj_library(lay)
@@ -74,6 +95,8 @@ def main():
                     P = dmsim.record_to_uv(probs)
                     tvd = 0.5 * float(np.abs(P - ideal(d, ma, mb)).sum())
                     worst = max(worst, tvd); n += 1
+                    durs.setdefault(f"{pol}_{lay}", {})[f"{ma}{mb}_d{d}"] = {"K_median_timing_us": duration(ops) * 1e6,
+                                                                            "K_slow_timing_us": duration(ops, t_meas=1.6e-6, t_ff=2.0e-6) * 1e6}
             if n:
                 out[f"{pol}_{lay}"] = {"runs_checked": n, "max_tvd_vs_ideal": worst}
                 print(pol, lay, n, "runs, max TVD vs ideal", worst, flush=True)
@@ -89,6 +112,7 @@ def main():
                     neg.append({"layout": lay, "m": [ma, mb], "circuit_key": d, "compared_key": d % 10 + 1,
                                 "tvd": 0.5 * float(np.abs(P - ideal(d % 10 + 1, ma, mb)).sum())})
     out["negative_control_wrong_key"] = neg
+    out["durations"] = durs
     print("negative control (should be large):", [round(x["tvd"], 3) for x in neg])
     json.dump(out, open(os.path.join(W.OUT, "sanity_qpe.json"), "w"), indent=1)
 
