@@ -173,8 +173,36 @@ def ops_jsonable(ops):
     return out
 
 
+_SX = 0.5 * np.array([[1 + 1j, 1 - 1j], [1 - 1j, 1 + 1j]], dtype=complex)
+_X = np.array([[0, 1], [1, 0]], dtype=complex)
+
+
+def unitary_indep(ops, n=5):
+    """Block unitary built WITHOUT r1lib (independent code path; little-endian: basis bit q = qubit q)."""
+    U = np.eye(1 << n, dtype=complex).reshape([2] * n + [1 << n])
+    for o in ops:
+        if o[0] == "cz":
+            a, b = n - 1 - o[1], n - 1 - o[2]
+            idx = [slice(None)] * (n + 1)
+            idx[a] = 1
+            idx[b] = 1
+            U[tuple(idx)] *= -1
+            continue
+        if o[0] == "rz":
+            M = np.diag([np.exp(-0.5j * o[2]), np.exp(0.5j * o[2])])
+        elif o[0] == "sx":
+            M = _SX
+        elif o[0] == "x":
+            M = _X
+        else:
+            raise ValueError(o)
+        ax = n - 1 - o[1]
+        U = np.moveaxis(np.tensordot(M, U, axes=([1], [ax])), 0, ax)
+    return U.reshape(1 << n, 1 << n)
+
+
 def unitary(ops):
-    return L.unitary_of(ops)
+    return unitary_indep(ops)
 
 
 # ------------------------------------------------------------------ exact block verification (independent of producers)
@@ -235,8 +263,9 @@ def verify_block(blk, tol=1e-9):
                 if not ok_u:
                     dev_u = max(dev_u, 1.0)
                 dev = max(dev, dev_u)
+    dU = float(np.abs(U - L.unitary_of(ops)).max())  # cross-check of the two unitary builders (W4 numpy vs R1 r1lib)
     return dict(ok=dev < tol, max_abs_dev=dev, n_constrained_cols=len(cols), cz=cz_count(ops), cz_depth=cz_depth(ops),
-                domain=dom)
+                domain=dom, unitary_builder_diff=dU)
 
 
 # ------------------------------------------------------------------ block libraries

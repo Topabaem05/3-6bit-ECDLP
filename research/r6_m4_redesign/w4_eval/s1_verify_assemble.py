@@ -24,13 +24,15 @@ os.makedirs(CIRC, exist_ok=True)
 blk_res = {}
 worst = {}
 for name, lib in (("W1a", W.lib_w1a()), ("W1b", W.lib_w1b()), ("W1c", W.lib_w1c())):
-    devs, fails = [], []
+    devs, fails, dus = [], [], []
     for key, b in lib.items():
         v = W.verify_block(b)
         devs.append(v["max_abs_dev"])
+        dus.append(v["unitary_builder_diff"])
         if not v["ok"]:
             fails.append(str(key))
-    blk_res[name] = dict(n=len(lib), max_abs_dev=float(max(devs)), n_fail=len(fails), fails=fails[:20])
+    blk_res[name] = dict(n=len(lib), max_abs_dev=float(max(devs)), n_fail=len(fails), fails=fails[:20],
+                         max_unitary_builder_diff=float(max(dus)))
 # L-merged lists
 devs, fails, n = [], [], 0
 for lay in W.LAYOUTS:
