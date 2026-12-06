@@ -122,3 +122,21 @@ so results are optimistic; say so.
 - **Certification rigor:** the likelihood-ratio + Markov/Ville bound is rigorous only in split/predictive form — fit nuisances (η, background)
   on separate data (e.g. KAT runs or an earlier half of the shots) and evaluate the LR on the remaining data (Wasserman, Ramdas & Balakrishnan
   2020, doi 10.1073/pnas.1922664117). Profiling both sides on the same data breaks the bound; Wilks/χ² is not valid at η → 0.
+
+## 9. Rule S — finite-sample rigorous certification (added 2026-12-07 after the first MILESTONE verdict; §1–§8 unchanged)
+
+Purpose: give MILESTONE F an analytic false-certification bound that needs no asymptotics. Rule R stays as a diagnostic.
+
+- Statistic (pre-registered, d-symmetric, public): g_j(u,v) = P(u,v|j) / Σ_k P(u,v|k) with the ideal laws of W2 (`D.ideal_joint`).
+  A different d-symmetric bounded family may be pre-registered if it is fixed from simulation only, before any data.
+- Pair tests, for every ordered pair j ≠ i: H0_{j,i}: E_Q[g_j − g_i] ≤ 0. With Y_t = g_j(x_t) − g_i(x_t) ∈ [−1, 1], the e-value is a
+  pre-registered mixture over λ ∈ Λ ⊂ [0, 1) of Π_t (1 + λ Y_t). Under H0 every component is a nonnegative supermartingale, so by Ville's
+  inequality P(sup_n E_n ≥ 1/α1) ≤ α1. This holds for any stopping rule and also for non-identical shots whose conditional means satisfy H0.
+- Independence test: split the shots by a rule fixed before the data (for example even and odd shot index) into D0 and D1. Numerator: any
+  strictly positive law Q̂ fitted on D0 only. Denominator: the product of the D1 empirical marginals, which is the exact maximum-likelihood
+  product law on D1. E_I = Π_{x∈D1} Q̂(x) / (p̂_a(u) p̂_b(v)). For any product law, E[E_I] ≤ 1, so P(E_I ≥ 1/α2) ≤ α2 (universal inference).
+- Certify j iff all 9 pair tests (j, i) reject at α1, the independence test rejects at α2, and no other key also passes.
+- Guarantee (finite sample): (i) for every product law, P(any certification) ≤ α2; (ii) for every law Q whose true key d is a weak
+  g-maximizer (E_Q[g_d] ≥ E_Q[g_j] for all j), P(certify some j ≠ d) ≤ 9 α1. Defaults α1 = α2 = 1e-7, so both bounds are ≤ 1e-6.
+  Laws outside both classes (noise that makes another key the g-maximizer) are not covered by any test; report the margin
+  min_j E_Q[g_d − g_j] for every simulated law to show membership in class (ii).
