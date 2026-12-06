@@ -468,17 +468,38 @@ int main(int argc, char** argv) {
             vector<M2> g;
         };
         vector<Cand> beam;
+        // optional initial skeleton + warm gates (hierarchical start)
+        int n0 = 0;
+        vector<pair<int, int>> sk0;
+        vector<M2> g0;
+        if (cin >> n0) {
+            sk0.resize(n0);
+            for (auto& e : sk0) cin >> e.first >> e.second;
+            int hw = 0;
+            cin >> hw;
+            if (hw) {
+                g0.resize(NQ + 2 * n0);
+                for (auto& m : g0) {
+                    double v[8];
+                    for (int j = 0; j < 8; j++) cin >> v[j];
+                    m = {cd(v[0], v[1]), cd(v[2], v[3]), cd(v[4], v[5]), cd(v[6], v[7])};
+                }
+            }
+        } else {
+            n0 = 0;
+        }
         {
             mt19937_64 rng(seed);
-            Inst in(P, {});
-            InstResult r = in.multistart(restarts, maxsweeps, TOL, rng);
-            beam.push_back({r.f, {}, r.gates});
+            Inst in(P, sk0);
+            InstResult r = in.multistart(restarts, maxsweeps, TOL, rng, g0.empty() ? nullptr : &g0);
+            beam.push_back({r.f, sk0, r.gates});
             if (r.f > 1 - TOL) {
-                printf("SOL n=0 f=%.17g skel= gates=%s\n", r.f, gates_str(r.gates).c_str());
+                printf("SOL n=%d f=%.17g skel=%s gates=%s\n", n0, r.f, skel_str(sk0).c_str(), gates_str(r.gates).c_str());
                 return 0;
             }
+            printf("INFO start n=%d f=%.12f\n", n0, r.f);
         }
-        for (int n = 1; n <= nmax; n++) {
+        for (int n = n0 + 1; n <= nmax; n++) {
             vector<Cand> next;
             mutex mu;
             vector<pair<int, int>> jobs;  // (beam idx, edge idx)
