@@ -1,6 +1,24 @@
 {
+ "amendment": {
+  "A3_worst_key_P_indep_N16384_p01_002_p10_010": {
+   "I11": 0.9395,
+   "I5": 0.0,
+   "I7": 0.0,
+   "I9": 0.999
+  },
+  "admissible": [
+   "I9",
+   "I11"
+  ],
+  "before_any_data": true,
+  "chosen": "I9 split2/8 vis {unif,prodD0}",
+  "date": "2026-12-07",
+  "reason": "s2d_amend.py -- amendment of the frozen rule BEFORE any target data exist (simulation-only evidence).\n\nReason (out/s5c_stress.json): the round-2 tie-break picked the independence variant I7 (no split, uniform-background\nmixture).  Its numerator has uniform marginals, so under unmodelled readout bias (asymmetric flips p01 = 0.01 /\np10 = 0.06 on all record bits) the worst-key P(certified) of L-direct K-median at N = 16,384 drops to 0.52, and to 0 at\np01 = 0.02 / p10 = 0.10.  Validity is unaffected (only power).\nAmendment rule (declared here): add admissibility (A3) \"worst-key P(independence rejects) >= 0.9 at N = 16,384 under\n(p01, p10) = (0.02, 0.10)\" and re-apply the ORIGINAL round-2 tie-break to the tied candidates that satisfy A3.\nVariants checked (s5c): I5 0.000, I7 0.000, I9 0.999, I11 0.940 -> admissible {I9, I11}; original tie-break (smallest\nindependence-only worst N90 under the mild stress) -> I9 (3,957 vs 4,095).\nThe pair part (statistic, theta grid, alpha) is unchanged.  v1 is kept as prereg_rule_s_v1.json.",
+  "s5c_stress_sha256": "bc92bf3fbc3844d90073cba5df76254584b8f2ecc2881734f84d472b2e95d7a5",
+  "v1_file_sha256": "ac59953ffabf218ff1484dec56bc779b41cbf0f77a138a28d8f0c8be6fe727d6"
+ },
  "frozen_date": "2026-12-07",
- "name": "rule S (R6/W6a), frozen 2026-12-07",
+ "name": "rule S (R6/W6a), frozen 2026-12-07, amendment 1 (independence numerator)",
  "note": "Fixed from SIMULATION ONLY (exact dmsim laws of W4/W5); no target data existed. Selection: round 1 (s2_prereg.py) and round 2 (s2b_prereg_round2.py, admissibility A1/A2 + objective J + declared tie-break). Any change of any field is a different rule and needs a new registration.",
  "provenance": {
   "rule_s_py_sha256": "208a8f43c2a808ff8d11b500fc5ec7b4ec0d9ebb50a26efff2cc6c026b045dfe",
@@ -46,22 +64,27 @@
     {
      "Va": "design",
      "Vb": "design",
-     "backgrounds": [
-      "uniform"
-     ],
-     "eps": 0.0,
-     "eta_grid": {
-      "K": 12,
-      "hi": 1.0,
-      "lo": 0.03
-     },
-     "kind": "mixture",
-     "model": "vis"
+     "background": "uniform",
+     "eps": 0.01,
+     "kind": "fitted_single",
+     "model": "vis",
+     "smooth_pseudocounts": 16,
+     "smooth_reference": "ideal_marginals"
+    },
+    {
+     "Va": "design",
+     "Vb": "design",
+     "background": "product_d0",
+     "eps": 0.01,
+     "kind": "fitted_single",
+     "model": "vis",
+     "smooth_pseudocounts": 16,
+     "smooth_reference": "ideal_marginals"
     }
    ],
    "split": {
     "den": 8,
-    "num": 0
+    "num": 2
    }
   },
   "statistic": {
@@ -79,7 +102,7 @@
    "lo": 0.05
   }
  },
- "rule_canonical_sha256": "310e9f6abc4b7c84321e4180e1a323c58f9aca77aadfb2f5d4ca928f349da8a5",
+ "rule_canonical_sha256": "3af22ac6eb62b297f0bcae0a109b9548218d1b06987c0ac4d533e11852bca82e",
  "selection": {
   "round1_best": {
    "J": 5869.227071150854,
@@ -129,5 +152,6 @@
    "pair_family": "c_vis_llr_0.5",
    "theta_grid": "G12"
   }
- }
+ },
+ "version": 2
 }
