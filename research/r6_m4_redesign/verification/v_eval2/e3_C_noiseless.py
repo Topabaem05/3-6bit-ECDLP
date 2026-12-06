@@ -54,7 +54,8 @@ def main():
         hdr = "\n".join(ln for ln in txt.splitlines() if ln.startswith("//"))
         Q = L.MULT[d]
         leaks = []
-        if re.search(r"\(\s*%d\s*,\s*%d\s*\)" % Q, hdr):
+        hdr_noG = hdr.replace("G = (1,3)", "G = <public G>")      # the public base point is in every header
+        if re.search(r"\(\s*%d\s*,\s*%d\s*\)" % Q, hdr_noG):
             leaks.append("Q coordinates")
         if re.search(r"\b(d|k|key)\s*=\s*\d", hdr):
             leaks.append("key value")
