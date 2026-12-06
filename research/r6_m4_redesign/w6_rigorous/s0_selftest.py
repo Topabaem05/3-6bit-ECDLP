@@ -84,11 +84,11 @@ def main():
     ok_keys, swap_keys = [], []
     for d in range(1, 11):
         P = D.ideal_joint(d, 4, 4)
-        c = rng.multinomial(256, P.ravel()).astype(float)
-        r = rsL.decide(c, np.zeros_like(c), c)
+        cells = rng.choice(256, size=256, p=P.ravel())
+        r = rsL.decide_cells(cells)
         ok_keys.append(r["cert_key"] == d)
-        cs = c.reshape(16, 16).T.ravel()
-        r2 = rsL.decide(cs, np.zeros_like(cs), cs)
+        swapped = (cells % 16) * 16 + cells // 16          # u <-> v
+        r2 = rsL.decide_cells(swapped)
         swap_keys.append((r2["cert_key"], D.inverse_mod(d)))
     res["9_noiseless_certify_true_key_N256"] = ok_keys
     res["9_swapped_data_certified_as"] = swap_keys
