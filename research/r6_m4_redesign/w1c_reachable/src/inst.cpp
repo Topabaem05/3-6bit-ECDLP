@@ -191,73 +191,71 @@ struct Inst {
         for (int i = 0; i < P.N; i++) t += A[P.ys[i] * P.N + i];
         return abs(t) / P.N;
     }
-    // run sweeps from initial gates g
-    InstResult run(vector<M2> g, int maxsweeps, double tol, mt19937_64& rng, double stuck_after = 60,
-                   double stuck_thr = 0.5) {
+    // preallocated buffers (one Inst per thread)
+    vector<cd> Aenv, Benv, A, B;
+    void alloc() {
+        size_t sz = (size_t)DIM * P.N;
+        Aenv.assign(sz * nslots, 0);
+        Benv.assign(sz * nslots, 0);
+        A.assign(sz, 0);
+        B.assign(sz, 0);
+    }
+    // run sweeps from initial gates g.  f is read off after each backward sweep: tr = sum_i conj(B[x_i, i]).
+    InstResult run(vector<M2> g, int maxsweeps, double tol, mt19937_64& rng, int stuck_after = 50) {
         int N = P.N;
-        vector<vector<cd>> Aenv(nslots), Benv(nslots);
-        // initial backward pass
-        auto backward_env = [&]() {
-            vector<cd> B = Y;
-            for (int k = (int)el.size() - 1; k >= 0; k--) {
-                const Elem& e = el[k];
-                if (e.type == 1)
-                    apply_cz(B, N, e.q, e.r);
-                else {
-                    Benv[e.slot] = B;
-                    apply_g(B, N, e.q, dag(g[e.slot]));
-                }
+        size_t sz = (size_t)DIM * N;
+        if (Aenv.size() != sz * nslots) alloc();
+        // initial backward pass (environments only)
+        B = Y;
+        for (int k = (int)el.size() - 1; k >= 0; k--) {
+            const Elem& e = el[k];
+            if (e.type == 1)
+                apply_cz(B, N, e.q, e.r);
+            else {
+                std::copy(B.begin(), B.end(), Benv.begin() + sz * e.slot);
+                apply_g(B, N, e.q, dag(g[e.slot]));
             }
-        };
-        backward_env();
-        double f = 0, fprev_mark = 0;
-        int sw;
-        int mark = 0;
+        }
+        vector<cd> tmpA(sz), tmpB(sz);
+        double f = 0, fmark = 0;
+        int sw, mark = 0;
         for (sw = 0; sw < maxsweeps; sw++) {
-            // forward sweep: update using Benv, store Aenv
-            vector<cd> A = X;
+            A = X;
             for (size_t k = 0; k < el.size(); k++) {
                 const Elem& e = el[k];
                 if (e.type == 1)
                     apply_cz(A, N, e.q, e.r);
                 else {
                     cd K[2][2];
-                    env(A, Benv[e.slot], N, e.q, K);
+                    std::copy(Benv.begin() + sz * e.slot, Benv.begin() + sz * (e.slot + 1), tmpB.begin());
+                    env(A, tmpB, N, e.q, K);
                     g[e.slot] = best_unitary(K, rng);
-                    Aenv[e.slot] = A;
+                    std::copy(A.begin(), A.end(), Aenv.begin() + sz * e.slot);
                     apply_g(A, N, e.q, g[e.slot]);
                 }
             }
-            // backward sweep: update using Aenv, store Benv
-            vector<cd> B = Y;
+            B = Y;
             for (int k = (int)el.size() - 1; k >= 0; k--) {
                 const Elem& e = el[k];
                 if (e.type == 1)
                     apply_cz(B, N, e.q, e.r);
                 else {
                     cd K[2][2];
-                    env(Aenv[e.slot], B, N, e.q, K);
+                    std::copy(Aenv.begin() + sz * e.slot, Aenv.begin() + sz * (e.slot + 1), tmpA.begin());
+                    env(tmpA, B, N, e.q, K);
                     g[e.slot] = best_unitary(K, rng);
-                    Benv[e.slot] = B;
+                    std::copy(B.begin(), B.end(), Benv.begin() + sz * e.slot);
                     apply_g(B, N, e.q, dag(g[e.slot]));
                 }
             }
-            // f from the first slot environment: tr = tr(g0 K) at slot 0 -- recompute cheaply via forward state
-            {
-                vector<cd> A2 = X;
-                for (auto& e : el) {
-                    if (e.type == 1)
-                        apply_cz(A2, N, e.q, e.r);
-                    else
-                        apply_g(A2, N, e.q, g[e.slot]);
-                }
-                f = fval(A2);
-            }
+            cd t = 0;
+            for (int i = 0; i < N; i++) t += conj(B[P.xs[i] * N + i]);
+            f = abs(t) / N;
             if (f > 1 - tol) break;
             if (sw - mark >= stuck_after) {
-                if (f - fprev_mark < 1e-6 || f < stuck_thr) break;
+                if (f - fmark < 0.01 * (1 - f)) break;  // < 1% of the remaining gap closed in `stuck_after` sweeps
                 mark = sw;
-                fprev_mark = f;
+                fmark = f;
             }
         }
         return {f, g, sw};
