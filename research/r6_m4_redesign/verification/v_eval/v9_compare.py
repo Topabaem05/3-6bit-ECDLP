@@ -177,8 +177,6 @@ def aer_crosskey():
 
 def kat_logic():
     """W5 KAT verdicts when the KAT data come from the k^-1 law (what a G<->Q / ca<->cb swap produces), 4,096 shots."""
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("w5lib_", os.path.join(R6, "w5_campaign", "w5lib.py"))
     out = {}
     for kid in ("K01", "K02"):
         k = sealed["kats"][kid]["k"]
