@@ -103,8 +103,8 @@ def readout_semantics_test():
              ("rz", 1, 0.0), ("measure", 1, ("ca", 2))]
     sim = dmsim.BranchDM(dmsim.Noise(e_ro=0.3, T1=None, T2=None)).run_ops(ops_d)
     p_exact = sim.probs256()
-    ops_v = [(o[0], o[1], 0 if o[2] == ("ca", 0) else (1 if o[2] == ("ca", 1) else 2)) if o[0] == "measure" else
-             (("if", 0 if o[1] == ("ca", 0) else 1, o[2]) if o[0] == "if" else o) for o in ops_d]
+    ops_v = [("rz", 1, math.pi / 2), ("sx", 1), ("rz", 1, math.pi / 2), ("meas", 1, 0), ("if", 0, [("x", 1)]),
+             ("meas", 1, 1), ("if", 1, [("x", 1)]), ("rz", 1, 0.0), ("meas", 1, 2)]   # vlib op format
     qa, _ = VL.aer_circuit(ops_v, prm)
     N = 400_000
     out = {}
