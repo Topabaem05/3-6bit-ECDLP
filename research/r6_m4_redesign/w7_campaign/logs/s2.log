@@ -1,0 +1,88 @@
+cap rows:
+  {'cap': 4096, 'shots': 127476, 'base_one': 50.69, 'base_per_pub': 90.69, 'pess_one': 105.59, 'pess_per_pub': 205.59, 'all_le_480': True}
+  {'cap': 6144, 'shots': 152052, 'base_one': 58.36, 'base_per_pub': 98.36, 'pess_one': 120.47, 'pess_per_pub': 220.47, 'all_le_480': True}
+  {'cap': 8192, 'shots': 176628, 'base_one': 66.02, 'base_per_pub': 106.02, 'pess_one': 135.34, 'pess_per_pub': 235.34, 'all_le_480': True}
+  {'cap': 10240, 'shots': 201204, 'base_one': 73.68, 'base_per_pub': 113.68, 'pess_one': 150.22, 'pess_per_pub': 250.22, 'all_le_480': True}
+  {'cap': 12288, 'shots': 225780, 'base_one': 81.35, 'base_per_pub': 121.35, 'pess_one': 165.09, 'pess_per_pub': 265.09, 'all_le_480': True}
+  {'cap': 16384, 'shots': 274932, 'base_one': 96.67, 'base_per_pub': 136.67, 'pess_one': 194.84, 'pess_per_pub': 294.84, 'all_le_480': True}
+  {'cap': 20480, 'shots': 324084, 'base_one': 112.0, 'base_per_pub': 152.0, 'pess_one': 224.59, 'pess_per_pub': 324.59, 'all_le_480': True}
+  {'cap': 24576, 'shots': 373236, 'base_one': 127.33, 'base_per_pub': 167.33, 'pess_one': 254.34, 'pess_per_pub': 354.34, 'all_le_480': True}
+  {'cap': 32768, 'shots': 471540, 'base_one': 157.98, 'base_per_pub': 197.98, 'pess_one': 313.84, 'pess_per_pub': 413.84, 'all_le_480': True}
+  {'cap': 40960, 'shots': 569844, 'base_one': 188.64, 'base_per_pub': 228.64, 'pess_one': 373.34, 'pess_per_pub': 473.34, 'all_le_480': True}
+  {'cap': 49152, 'shots': 668148, 'base_one': 219.29, 'base_per_pub': 259.29, 'pess_one': 432.83, 'pess_per_pub': 532.83, 'all_le_480': False}
+  {'cap': 65536, 'shots': 864756, 'base_one': 280.6, 'base_per_pub': 320.6, 'pess_one': 551.83, 'pess_per_pub': 651.83, 'all_le_480': False}
+largest cap with all four variants <= 480 s: 40960 (w7lib N_CAP_STATIC = 40960 )
+
+paths (s): base_one / base_per_pub / pess_one / pess_per_pub
+  A -> B(N_T=4096)                               shots   94708    38.5   76.5   80.8  175.8  OK
+  A -> B(N_T=4096) -> C (diagnostic)             shots  147956    56.9  120.9  117.7  277.7  OK
+  A -> B(N_T=6144)                               shots  119284    46.1   84.1   95.6  190.6  OK
+  A -> B(N_T=6144) -> C (diagnostic)             shots  197108    72.2  136.2  147.4  307.4  OK
+  A -> B(N_T=8192)                               shots  143860    53.8   91.8  110.5  205.5  OK
+  A -> B(N_T=8192) -> C (diagnostic)             shots  246260    87.5  151.5  177.2  337.2  OK
+  A -> B(N_T=10240)                              shots  168436    61.5   99.5  125.4  220.4  OK
+  A -> B(N_T=12288)                              shots  193012    69.1  107.1  140.3  235.3  OK
+  A -> B(N_T=16384)                              shots  242164    84.4  122.4  170.0  265.0  OK
+  A -> A' -> B(N_T=16384)                        shots  274932    96.7  136.7  194.8  294.8  OK
+  A -> B(N_T=20480)                              shots  291316    99.8  137.8  199.7  294.7  OK
+  A -> A' -> B(N_T=20480)                        shots  324084   112.0  152.0  224.6  324.6  OK
+  A -> B(N_T=24576)                              shots  340468   115.1  153.1  229.5  324.5  OK
+  A -> A' -> B(N_T=24576)                        shots  373236   127.3  167.3  254.3  354.3  OK
+  A -> B(N_T=32768)                              shots  438772   145.8  183.8  289.0  384.0  OK
+  A -> A' -> B(N_T=32768)                        shots  471540   158.0  198.0  313.8  413.8  OK
+  A -> B(N_T=40960)                              shots  537076   176.4  214.4  348.5  443.5  OK
+  A -> A' -> B(N_T=40960)                        shots  569844   188.6  228.6  373.3  473.3  OK
+  STOP after A (alarm or beyond cap)             shots   41460    20.1   32.1   43.8   73.8  OK
+  STOP after A'                                  shots   74228    32.3   46.3   68.7  103.7  OK
+  [not allowed] A -> A' -> B(cap) -> C(cap)      shots 1065460   345.0  411.0  678.0  843.0  EXCEEDS
+  [not allowed] A -> A' -> B(65,536)             shots  864756   280.6  320.6  551.8  651.8  EXCEEDS
+{'basis': 'one sub-job per job, base R5 model, <= 480 s (80 % of 600 s); per-PUB and pessimistic variants also reported', 'worst_allowed_path': "A -> A' -> B(N_T=40960)", 'worst_base_one': 188.6388632960004, 'worst_base_per_pub': 228.6388632960004, 'worst_pess_one': 373.33515528000055, 'worst_pess_per_pub': 473.33515528000055, 'all_allowed_paths_all_variants_le_480': True}
+
+per-shot cost at which the path reaches 480 s:
+  worst allowed (A, A', B at cap) {'shots': 569844, 'per_shot_ms_one_subjob_2s': 0.821, 'per_shot_ms_per_pub_2s': 0.751, 'per_shot_ms_one_subjob_5s': 0.79, 'per_shot_ms_per_pub_5s': 0.614}
+  nominal K-median-like (A, B 8,192) {'shots': 143860, 'per_shot_ms_one_subjob_2s': 3.267, 'per_shot_ms_per_pub_2s': 3.003, 'per_shot_ms_one_subjob_5s': 3.163, 'per_shot_ms_per_pub_5s': 2.502}
+  A, B 4,096 (smallest run) {'shots': 94708, 'per_shot_ms_one_subjob_2s': 4.963, 'per_shot_ms_per_pub_2s': 4.561, 'per_shot_ms_one_subjob_5s': 4.804, 'per_shot_ms_per_pub_5s': 3.801}
+  A, A', B 32,768 {'shots': 471540, 'per_shot_ms_one_subjob_2s': 0.992, 'per_shot_ms_per_pub_2s': 0.908, 'per_shot_ms_one_subjob_5s': 0.954, 'per_shot_ms_per_pub_5s': 0.742}
+
+dynamic guard (c ms, a s, per_pub) -> cap:
+  c=0.3125 a=2.0 per_pub=False spent=   8.7 cap=65536
+  c=0.3125 a=2.0 per_pub=True  spent=  14.7 cap=65536
+  c=0.3125 a=5.0 per_pub=False spent=  17.7 cap=65536
+  c=0.3125 a=5.0 per_pub=True  spent=  32.7 cap=65536
+  c=0.4000 a=2.0 per_pub=False spent=   9.5 cap=65536
+  c=0.4000 a=2.0 per_pub=True  spent=  15.5 cap=65536
+  c=0.4000 a=5.0 per_pub=False spent=  18.5 cap=65536
+  c=0.4000 a=5.0 per_pub=True  spent=  33.5 cap=49152
+  c=0.5000 a=2.0 per_pub=False spent=  10.3 cap=49152
+  c=0.5000 a=2.0 per_pub=True  spent=  16.3 cap=49152
+  c=0.5000 a=5.0 per_pub=False spent=  19.3 cap=49152
+  c=0.5000 a=5.0 per_pub=True  spent=  34.3 cap=40960
+  c=0.7500 a=2.0 per_pub=False spent=  12.5 cap=32768
+  c=0.7500 a=2.0 per_pub=True  spent=  18.5 cap=32768
+  c=0.7500 a=5.0 per_pub=False spent=  21.5 cap=32768
+  c=0.7500 a=5.0 per_pub=True  spent=  36.5 cap=24576
+  c=1.0000 a=2.0 per_pub=False spent=  14.7 cap=24576
+  c=1.0000 a=2.0 per_pub=True  spent=  20.7 cap=20480
+  c=1.0000 a=5.0 per_pub=False spent=  23.7 cap=24576
+  c=1.0000 a=5.0 per_pub=True  spent=  38.7 cap=16384
+  c=1.2500 a=2.0 per_pub=False spent=  16.9 cap=20480
+  c=1.2500 a=2.0 per_pub=True  spent=  22.9 cap=16384
+  c=1.2500 a=5.0 per_pub=False spent=  25.9 cap=16384
+  c=1.2500 a=5.0 per_pub=True  spent=  40.9 cap=12288
+  c=1.5000 a=2.0 per_pub=False spent=  19.0 cap=12288
+  c=1.5000 a=2.0 per_pub=True  spent=  25.0 cap=12288
+  c=1.5000 a=5.0 per_pub=False spent=  28.0 cap=12288
+  c=1.5000 a=5.0 per_pub=True  spent=  43.0 cap=8192
+  c=2.0000 a=2.0 per_pub=False spent=  23.4 cap=10240
+  c=2.0000 a=2.0 per_pub=True  spent=  29.4 cap=8192
+  c=2.0000 a=5.0 per_pub=False spent=  32.4 cap=8192
+  c=2.0000 a=5.0 per_pub=True  spent=  47.4 cap=4096
+  c=2.5000 a=2.0 per_pub=False spent=  27.7 cap=6144
+  c=2.5000 a=2.0 per_pub=True  spent=  33.7 cap=4096
+  c=2.5000 a=5.0 per_pub=False spent=  36.7 cap=6144
+  c=2.5000 a=5.0 per_pub=True  spent=  51.7 cap=0
+  c=3.0000 a=2.0 per_pub=False spent=  32.1 cap=4096
+  c=3.0000 a=2.0 per_pub=True  spent=  38.1 cap=0
+  c=3.0000 a=5.0 per_pub=False spent=  41.1 cap=4096
+  c=3.0000 a=5.0 per_pub=True  spent=  56.1 cap=0
+max_execution_time {'P1 usage probe': 8.0, 'P2 usage probe': 15.0, 'P3 sub-job split probe': 30.0, 'A KAT gate + MCM calibration': 58.0, "A' KAT escalation (fresh data)": 45.0} {'4096': 153.0, '6144': 175.0, '8192': 197.0, '10240': 220.0, '12288': 242.0, '16384': 287.0, '20480': 331.0, '24576': 376.0, '32768': 465.0, '40960': 554.0}

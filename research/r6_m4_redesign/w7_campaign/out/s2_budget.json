@@ -1,0 +1,1210 @@
+{
+ "model": "usage = n_subjobs x overhead + sum shots x (rep_delay + circuit duration) (R5/IBM estimate; ASSUMPTION)",
+ "variants": {
+  "base": {
+   "rep_delay_us": 250,
+   "overhead_s": 2,
+   "durations": "K-median ASAP (61.2-62.5 us; CAL 9.9-10.1 us)"
+  },
+  "pess": {
+   "rep_delay_us": 500,
+   "overhead_s": 5,
+   "durations": "K-slow + barriers + t_ff on old-bit conditionals (104.4-106.0 us; CAL 29.1-29.3 us)"
+  }
+ },
+ "durations_us": {
+  "base": {
+   "L01": 61.85600000000069,
+   "L02": 61.484000000000684,
+   "L03": 61.7800000000007,
+   "L04": 62.52000000000071,
+   "L05": 62.45600000000071,
+   "L06": 61.38800000000068,
+   "L07": 61.7800000000007,
+   "L08": 61.952000000000695,
+   "L09": 61.368000000000706,
+   "L10": 61.208000000000695,
+   "LK1": 61.7800000000007,
+   "LK2": 62.45600000000071,
+   "CAL0": 9.856,
+   "CAL1": 10.111999999999997
+  },
+  "pess": {
+   "L01": 105.42400000000087,
+   "L02": 105.05200000000087,
+   "L03": 105.1800000000009,
+   "L04": 106.02000000000092,
+   "L05": 105.82000000000089,
+   "L06": 104.78800000000086,
+   "L07": 105.34800000000091,
+   "L08": 105.25200000000088,
+   "L09": 104.66800000000084,
+   "L10": 104.40800000000085,
+   "LK1": 105.1800000000009,
+   "LK2": 105.82000000000089,
+   "CAL0": 29.056000000000004,
+   "CAL1": 29.311999999999998
+  }
+ },
+ "cap_selection": {
+  "rows": [
+   {
+    "cap": 4096,
+    "shots": 127476,
+    "base_one": 50.69,
+    "base_per_pub": 90.69,
+    "pess_one": 105.59,
+    "pess_per_pub": 205.59,
+    "all_le_480": true
+   },
+   {
+    "cap": 6144,
+    "shots": 152052,
+    "base_one": 58.36,
+    "base_per_pub": 98.36,
+    "pess_one": 120.47,
+    "pess_per_pub": 220.47,
+    "all_le_480": true
+   },
+   {
+    "cap": 8192,
+    "shots": 176628,
+    "base_one": 66.02,
+    "base_per_pub": 106.02,
+    "pess_one": 135.34,
+    "pess_per_pub": 235.34,
+    "all_le_480": true
+   },
+   {
+    "cap": 10240,
+    "shots": 201204,
+    "base_one": 73.68,
+    "base_per_pub": 113.68,
+    "pess_one": 150.22,
+    "pess_per_pub": 250.22,
+    "all_le_480": true
+   },
+   {
+    "cap": 12288,
+    "shots": 225780,
+    "base_one": 81.35,
+    "base_per_pub": 121.35,
+    "pess_one": 165.09,
+    "pess_per_pub": 265.09,
+    "all_le_480": true
+   },
+   {
+    "cap": 16384,
+    "shots": 274932,
+    "base_one": 96.67,
+    "base_per_pub": 136.67,
+    "pess_one": 194.84,
+    "pess_per_pub": 294.84,
+    "all_le_480": true
+   },
+   {
+    "cap": 20480,
+    "shots": 324084,
+    "base_one": 112.0,
+    "base_per_pub": 152.0,
+    "pess_one": 224.59,
+    "pess_per_pub": 324.59,
+    "all_le_480": true
+   },
+   {
+    "cap": 24576,
+    "shots": 373236,
+    "base_one": 127.33,
+    "base_per_pub": 167.33,
+    "pess_one": 254.34,
+    "pess_per_pub": 354.34,
+    "all_le_480": true
+   },
+   {
+    "cap": 32768,
+    "shots": 471540,
+    "base_one": 157.98,
+    "base_per_pub": 197.98,
+    "pess_one": 313.84,
+    "pess_per_pub": 413.84,
+    "all_le_480": true
+   },
+   {
+    "cap": 40960,
+    "shots": 569844,
+    "base_one": 188.64,
+    "base_per_pub": 228.64,
+    "pess_one": 373.34,
+    "pess_per_pub": 473.34,
+    "all_le_480": true
+   },
+   {
+    "cap": 49152,
+    "shots": 668148,
+    "base_one": 219.29,
+    "base_per_pub": 259.29,
+    "pess_one": 432.83,
+    "pess_per_pub": 532.83,
+    "all_le_480": false
+   },
+   {
+    "cap": 65536,
+    "shots": 864756,
+    "base_one": 280.6,
+    "base_per_pub": 320.6,
+    "pess_one": 551.83,
+    "pess_per_pub": 651.83,
+    "all_le_480": false
+   }
+  ],
+  "largest_cap_all_variants_le_480": 40960,
+  "chosen": 40960,
+  "consistent": true
+ },
+ "paths": [
+  {
+   "path": "A -> B(N_T=4096)",
+   "jobs": 5,
+   "subjobs_one": 5,
+   "subjobs_per_pub": 24,
+   "shots": 94708,
+   "base_one": 38.465260480000055,
+   "base_per_pub": 76.46526048000005,
+   "pess_one": 80.75237384000008,
+   "pess_per_pub": 175.75237384000008,
+   "allowed": true,
+   "all_le_480": true
+  },
+  {
+   "path": "A -> B(N_T=4096) -> C (diagnostic)",
+   "jobs": 6,
+   "subjobs_one": 6,
+   "subjobs_per_pub": 38,
+   "shots": 147956,
+   "base_one": 56.857501632000094,
+   "base_per_pub": 120.8575016320001,
+   "pess_one": 117.66899566400012,
+   "pess_per_pub": 277.66899566400014,
+   "allowed": true,
+   "all_le_480": true
+  },
+  {
+   "path": "A -> B(N_T=6144)",
+   "jobs": 5,
+   "subjobs_one": 5,
+   "subjobs_per_pub": 24,
+   "shots": 119284,
+   "base_one": 46.12893382400007,
+   "base_per_pub": 84.12893382400007,
+   "pess_one": 95.6269159200001,
+   "pess_per_pub": 190.6269159200001,
+   "allowed": true,
+   "all_le_480": true
+  },
+  {
+   "path": "A -> B(N_T=6144) -> C (diagnostic)",
+   "jobs": 6,
+   "subjobs_one": 6,
+   "subjobs_per_pub": 38,
+   "shots": 197108,
+   "base_one": 72.18484832000013,
+   "base_per_pub": 136.18484832000013,
+   "pess_one": 147.4180798240002,
+   "pess_per_pub": 307.4180798240002,
+   "allowed": true,
+   "all_le_480": true
+  },
+  {
+   "path": "A -> B(N_T=8192)",
+   "jobs": 5,
+   "subjobs_one": 5,
+   "subjobs_per_pub": 24,
+   "shots": 143860,
+   "base_one": 53.79260716800009,
+   "base_per_pub": 91.79260716800009,
+   "pess_one": 110.50145800000011,
+   "pess_per_pub": 205.50145800000013,
+   "allowed": true,
+   "all_le_480": true
+  },
+  {
+   "path": "A -> B(N_T=8192) -> C (diagnostic)",
+   "jobs": 6,
+   "subjobs_one": 6,
+   "subjobs_per_pub": 38,
+   "shots": 246260,
+   "base_one": 87.51219500800016,
+   "base_per_pub": 151.51219500800016,
+   "pess_one": 177.16716398400018,
+   "pess_per_pub": 337.16716398400024,
+   "allowed": true,
+   "all_le_480": true
+  },
+  {
+   "path": "A -> B(N_T=10240)",
+   "jobs": 5,
+   "subjobs_one": 5,
+   "subjobs_per_pub": 24,
+   "shots": 168436,
+   "base_one": 61.456280512000106,
+   "base_per_pub": 99.45628051200009,
+   "pess_one": 125.37600008000014,
+   "pess_per_pub": 220.37600008000015,
+   "allowed": true,
+   "all_le_480": true
+  },
+  {
+   "path": "A -> B(N_T=12288)",
+   "jobs": 5,
+   "subjobs_one": 5,
+   "subjobs_per_pub": 24,
+   "shots": 193012,
+   "base_one": 69.11995385600012,
+   "base_per_pub": 107.11995385600012,
+   "pess_one": 140.25054216000018,
+   "pess_per_pub": 235.25054216000018,
+   "allowed": true,
+   "all_le_480": true
+  },
+  {
+   "path": "A -> B(N_T=16384)",
+   "jobs": 5,
+   "subjobs_one": 5,
+   "subjobs_per_pub": 24,
+   "shots": 242164,
+   "base_one": 84.44730054400016,
+   "base_per_pub": 122.44730054400016,
+   "pess_one": 169.9996263200002,
+   "pess_per_pub": 264.9996263200002,
+   "allowed": true,
+   "all_le_480": true
+  },
+  {
+   "path": "A -> A' -> B(N_T=16384)",
+   "jobs": 6,
+   "subjobs_one": 6,
+   "subjobs_per_pub": 26,
+   "shots": 274932,
+   "base_one": 96.67478316800018,
+   "base_per_pub": 136.67478316800018,
+   "pess_one": 194.84065032000024,
+   "pess_per_pub": 294.84065032000024,
+   "allowed": true,
+   "all_le_480": true
+  },
+  {
+   "path": "A -> B(N_T=20480)",
+   "jobs": 5,
+   "subjobs_one": 5,
+   "subjobs_per_pub": 24,
+   "shots": 291316,
+   "base_one": 99.77464723200019,
+   "base_per_pub": 137.77464723200018,
+   "pess_one": 199.74871048000028,
+   "pess_per_pub": 294.7487104800003,
+   "allowed": true,
+   "all_le_480": true
+  },
+  {
+   "path": "A -> A' -> B(N_T=20480)",
+   "jobs": 6,
+   "subjobs_one": 6,
+   "subjobs_per_pub": 26,
+   "shots": 324084,
+   "base_one": 112.00212985600021,
+   "base_per_pub": 152.0021298560002,
+   "pess_one": 224.5897344800003,
+   "pess_per_pub": 324.5897344800003,
+   "allowed": true,
+   "all_le_480": true
+  },
+  {
+   "path": "A -> B(N_T=24576)",
+   "jobs": 5,
+   "subjobs_one": 5,
+   "subjobs_per_pub": 24,
+   "shots": 340468,
+   "base_one": 115.10199392000024,
+   "base_per_pub": 153.10199392000024,
+   "pess_one": 229.49779464000034,
+   "pess_per_pub": 324.49779464000034,
+   "allowed": true,
+   "all_le_480": true
+  },
+  {
+   "path": "A -> A' -> B(N_T=24576)",
+   "jobs": 6,
+   "subjobs_one": 6,
+   "subjobs_per_pub": 26,
+   "shots": 373236,
+   "base_one": 127.32947654400027,
+   "base_per_pub": 167.32947654400027,
+   "pess_one": 254.33881864000034,
+   "pess_per_pub": 354.33881864000034,
+   "allowed": true,
+   "all_le_480": true
+  },
+  {
+   "path": "A -> B(N_T=32768)",
+   "jobs": 5,
+   "subjobs_one": 5,
+   "subjobs_per_pub": 24,
+   "shots": 438772,
+   "base_one": 145.7566872960003,
+   "base_per_pub": 183.7566872960003,
+   "pess_one": 288.9959629600004,
+   "pess_per_pub": 383.9959629600004,
+   "allowed": true,
+   "all_le_480": true
+  },
+  {
+   "path": "A -> A' -> B(N_T=32768)",
+   "jobs": 6,
+   "subjobs_one": 6,
+   "subjobs_per_pub": 26,
+   "shots": 471540,
+   "base_one": 157.98416992000034,
+   "base_per_pub": 197.98416992000034,
+   "pess_one": 313.83698696000044,
+   "pess_per_pub": 413.83698696000044,
+   "allowed": true,
+   "all_le_480": true
+  },
+  {
+   "path": "A -> B(N_T=40960)",
+   "jobs": 5,
+   "subjobs_one": 5,
+   "subjobs_per_pub": 24,
+   "shots": 537076,
+   "base_one": 176.41138067200038,
+   "base_per_pub": 214.41138067200038,
+   "pess_one": 348.4941312800005,
+   "pess_per_pub": 443.4941312800005,
+   "allowed": true,
+   "all_le_480": true
+  },
+  {
+   "path": "A -> A' -> B(N_T=40960)",
+   "jobs": 6,
+   "subjobs_one": 6,
+   "subjobs_per_pub": 26,
+   "shots": 569844,
+   "base_one": 188.6388632960004,
+   "base_per_pub": 228.6388632960004,
+   "pess_one": 373.33515528000055,
+   "pess_per_pub": 473.33515528000055,
+   "allowed": true,
+   "all_le_480": true
+  },
+  {
+   "path": "STOP after A (alarm or beyond cap)",
+   "jobs": 4,
+   "subjobs_one": 4,
+   "subjobs_per_pub": 10,
+   "shots": 41460,
+   "base_one": 20.07301932800002,
+   "base_per_pub": 32.073019328000015,
+   "pess_one": 43.83575201600003,
+   "pess_per_pub": 73.83575201600003,
+   "allowed": true,
+   "all_le_480": true
+  },
+  {
+   "path": "STOP after A'",
+   "jobs": 5,
+   "subjobs_one": 5,
+   "subjobs_per_pub": 12,
+   "shots": 74228,
+   "base_one": 32.30050195200004,
+   "base_per_pub": 46.30050195200004,
+   "pess_one": 68.67677601600006,
+   "pess_per_pub": 103.67677601600006,
+   "allowed": true,
+   "all_le_480": true
+  },
+  {
+   "path": "[not allowed] A -> A' -> B(cap) -> C(cap)",
+   "jobs": 7,
+   "subjobs_one": 7,
+   "subjobs_per_pub": 40,
+   "shots": 1065460,
+   "base_one": 344.97722464000077,
+   "base_per_pub": 410.97722464000077,
+   "pess_one": 677.993534544001,
+   "pess_per_pub": 842.993534544001,
+   "allowed": false,
+   "all_le_480": false
+  },
+  {
+   "path": "[not allowed] A -> A' -> B(65,536)",
+   "jobs": 6,
+   "subjobs_one": 6,
+   "subjobs_per_pub": 26,
+   "shots": 864756,
+   "base_one": 280.6029434240006,
+   "base_per_pub": 320.60294342400067,
+   "pess_one": 551.8296602400007,
+   "pess_per_pub": 651.8296602400007,
+   "allowed": false,
+   "all_le_480": false
+  }
+ ],
+ "worst_allowed": {
+  "path": "A -> A' -> B(N_T=40960)",
+  "jobs": 6,
+  "subjobs_one": 6,
+  "subjobs_per_pub": 26,
+  "shots": 569844,
+  "base_one": 188.6388632960004,
+  "base_per_pub": 228.6388632960004,
+  "pess_one": 373.33515528000055,
+  "pess_per_pub": 473.33515528000055,
+  "allowed": true,
+  "all_le_480": true
+ },
+ "criterion_E": {
+  "basis": "one sub-job per job, base R5 model, <= 480 s (80 % of 600 s); per-PUB and pessimistic variants also reported",
+  "worst_allowed_path": "A -> A' -> B(N_T=40960)",
+  "worst_base_one": 188.6388632960004,
+  "worst_base_per_pub": 228.6388632960004,
+  "worst_pess_one": 373.33515528000055,
+  "worst_pess_per_pub": 473.33515528000055,
+  "all_allowed_paths_all_variants_le_480": true
+ },
+ "per_shot_cost_threshold": {
+  "rows": {
+   "worst allowed (A, A', B at cap)": {
+    "shots": 569844,
+    "per_shot_ms_one_subjob_2s": 0.8212774022364016,
+    "per_shot_ms_per_pub_2s": 0.7510827524726065,
+    "per_shot_ms_one_subjob_5s": 0.7896898098426938,
+    "per_shot_ms_per_pub_5s": 0.6142031854332063
+   },
+   "nominal K-median-like (A, B 8,192)": {
+    "shots": 143860,
+    "per_shot_ms_one_subjob_2s": 3.267065202279994,
+    "per_shot_ms_per_pub_2s": 3.0029195050743778,
+    "per_shot_ms_one_subjob_5s": 3.162797163909356,
+    "per_shot_ms_per_pub_5s": 2.502432920895315
+   },
+   "A, B 4,096 (smallest run)": {
+    "shots": 94708,
+    "per_shot_ms_one_subjob_2s": 4.962621953794822,
+    "per_shot_ms_per_pub_2s": 4.561388689445454,
+    "per_shot_ms_one_subjob_5s": 4.804240402077966,
+    "per_shot_ms_per_pub_5s": 3.8011572412045447
+   },
+   "A, A', B 32,768": {
+    "shots": 471540,
+    "per_shot_ms_one_subjob_2s": 0.9924926835475252,
+    "per_shot_ms_per_pub_2s": 0.9076642490562837,
+    "per_shot_ms_one_subjob_5s": 0.9543198880264665,
+    "per_shot_ms_per_pub_5s": 0.7422488017983627
+   }
+  },
+  "assumed_base_ms": 0.3125,
+  "assumed_pess_ms": 0.606,
+  "r5_note": "R5 recorded that the package's own per-job seconds correspond to 1.03-1.28 ms per shot (unsourced); the probes P1-P3 and the dynamic guard handle this"
+ },
+ "ibm_quick_formula": {
+  "A -> B(N_T=4096)": 43.1478,
+  "A -> B(N_T=4096) -> C (diagnostic)": 63.7846,
+  "A -> B(N_T=6144)": 51.7494,
+  "A -> B(N_T=6144) -> C (diagnostic)": 80.9878,
+  "A -> B(N_T=8192)": 60.351,
+  "A -> B(N_T=8192) -> C (diagnostic)": 98.191,
+  "A -> B(N_T=10240)": 68.95259999999999,
+  "A -> B(N_T=12288)": 77.5542,
+  "A -> B(N_T=16384)": 94.7574,
+  "A -> A' -> B(N_T=16384)": 108.2262,
+  "A -> B(N_T=20480)": 111.9606,
+  "A -> A' -> B(N_T=20480)": 125.4294,
+  "A -> B(N_T=24576)": 129.16379999999998,
+  "A -> A' -> B(N_T=24576)": 142.6326,
+  "A -> B(N_T=32768)": 163.5702,
+  "A -> A' -> B(N_T=32768)": 177.039,
+  "A -> B(N_T=40960)": 197.9766,
+  "A -> A' -> B(N_T=40960)": 211.4454,
+  "STOP after A (alarm or beyond cap)": 22.511,
+  "STOP after A'": 35.9798,
+  "[not allowed] A -> A' -> B(cap) -> C(cap)": 386.911,
+  "[not allowed] A -> A' -> B(65,536)": 314.6646
+ },
+ "dynamic_guard_table": [
+  {
+   "c_ms": 0.3125,
+   "a_s": 2.0,
+   "per_pub": false,
+   "spent_after_probes": 8.71625,
+   "dynamic_cap": 65536,
+   "effective_cap": 40960
+  },
+  {
+   "c_ms": 0.3125,
+   "a_s": 2.0,
+   "per_pub": true,
+   "spent_after_probes": 14.71625,
+   "dynamic_cap": 65536,
+   "effective_cap": 40960
+  },
+  {
+   "c_ms": 0.3125,
+   "a_s": 5.0,
+   "per_pub": false,
+   "spent_after_probes": 17.716250000000002,
+   "dynamic_cap": 65536,
+   "effective_cap": 40960
+  },
+  {
+   "c_ms": 0.3125,
+   "a_s": 5.0,
+   "per_pub": true,
+   "spent_after_probes": 32.71625,
+   "dynamic_cap": 65536,
+   "effective_cap": 40960
+  },
+  {
+   "c_ms": 0.4,
+   "a_s": 2.0,
+   "per_pub": false,
+   "spent_after_probes": 9.4768,
+   "dynamic_cap": 65536,
+   "effective_cap": 40960
+  },
+  {
+   "c_ms": 0.4,
+   "a_s": 2.0,
+   "per_pub": true,
+   "spent_after_probes": 15.4768,
+   "dynamic_cap": 65536,
+   "effective_cap": 40960
+  },
+  {
+   "c_ms": 0.4,
+   "a_s": 5.0,
+   "per_pub": false,
+   "spent_after_probes": 18.4768,
+   "dynamic_cap": 65536,
+   "effective_cap": 40960
+  },
+  {
+   "c_ms": 0.4,
+   "a_s": 5.0,
+   "per_pub": true,
+   "spent_after_probes": 33.4768,
+   "dynamic_cap": 49152,
+   "effective_cap": 40960
+  },
+  {
+   "c_ms": 0.5,
+   "a_s": 2.0,
+   "per_pub": false,
+   "spent_after_probes": 10.346,
+   "dynamic_cap": 49152,
+   "effective_cap": 40960
+  },
+  {
+   "c_ms": 0.5,
+   "a_s": 2.0,
+   "per_pub": true,
+   "spent_after_probes": 16.346,
+   "dynamic_cap": 49152,
+   "effective_cap": 40960
+  },
+  {
+   "c_ms": 0.5,
+   "a_s": 5.0,
+   "per_pub": false,
+   "spent_after_probes": 19.346,
+   "dynamic_cap": 49152,
+   "effective_cap": 40960
+  },
+  {
+   "c_ms": 0.5,
+   "a_s": 5.0,
+   "per_pub": true,
+   "spent_after_probes": 34.346000000000004,
+   "dynamic_cap": 40960,
+   "effective_cap": 40960
+  },
+  {
+   "c_ms": 0.75,
+   "a_s": 2.0,
+   "per_pub": false,
+   "spent_after_probes": 12.519000000000002,
+   "dynamic_cap": 32768,
+   "effective_cap": 32768
+  },
+  {
+   "c_ms": 0.75,
+   "a_s": 2.0,
+   "per_pub": true,
+   "spent_after_probes": 18.519000000000002,
+   "dynamic_cap": 32768,
+   "effective_cap": 32768
+  },
+  {
+   "c_ms": 0.75,
+   "a_s": 5.0,
+   "per_pub": false,
+   "spent_after_probes": 21.519000000000002,
+   "dynamic_cap": 32768,
+   "effective_cap": 32768
+  },
+  {
+   "c_ms": 0.75,
+   "a_s": 5.0,
+   "per_pub": true,
+   "spent_after_probes": 36.519000000000005,
+   "dynamic_cap": 24576,
+   "effective_cap": 24576
+  },
+  {
+   "c_ms": 1.0,
+   "a_s": 2.0,
+   "per_pub": false,
+   "spent_after_probes": 14.692,
+   "dynamic_cap": 24576,
+   "effective_cap": 24576
+  },
+  {
+   "c_ms": 1.0,
+   "a_s": 2.0,
+   "per_pub": true,
+   "spent_after_probes": 20.692,
+   "dynamic_cap": 20480,
+   "effective_cap": 20480
+  },
+  {
+   "c_ms": 1.0,
+   "a_s": 5.0,
+   "per_pub": false,
+   "spent_after_probes": 23.692,
+   "dynamic_cap": 24576,
+   "effective_cap": 24576
+  },
+  {
+   "c_ms": 1.0,
+   "a_s": 5.0,
+   "per_pub": true,
+   "spent_after_probes": 38.692,
+   "dynamic_cap": 16384,
+   "effective_cap": 16384
+  },
+  {
+   "c_ms": 1.25,
+   "a_s": 2.0,
+   "per_pub": false,
+   "spent_after_probes": 16.865000000000002,
+   "dynamic_cap": 20480,
+   "effective_cap": 20480
+  },
+  {
+   "c_ms": 1.25,
+   "a_s": 2.0,
+   "per_pub": true,
+   "spent_after_probes": 22.865000000000002,
+   "dynamic_cap": 16384,
+   "effective_cap": 16384
+  },
+  {
+   "c_ms": 1.25,
+   "a_s": 5.0,
+   "per_pub": false,
+   "spent_after_probes": 25.865000000000002,
+   "dynamic_cap": 16384,
+   "effective_cap": 16384
+  },
+  {
+   "c_ms": 1.25,
+   "a_s": 5.0,
+   "per_pub": true,
+   "spent_after_probes": 40.865,
+   "dynamic_cap": 12288,
+   "effective_cap": 12288
+  },
+  {
+   "c_ms": 1.5,
+   "a_s": 2.0,
+   "per_pub": false,
+   "spent_after_probes": 19.038,
+   "dynamic_cap": 12288,
+   "effective_cap": 12288
+  },
+  {
+   "c_ms": 1.5,
+   "a_s": 2.0,
+   "per_pub": true,
+   "spent_after_probes": 25.037999999999997,
+   "dynamic_cap": 12288,
+   "effective_cap": 12288
+  },
+  {
+   "c_ms": 1.5,
+   "a_s": 5.0,
+   "per_pub": false,
+   "spent_after_probes": 28.038000000000004,
+   "dynamic_cap": 12288,
+   "effective_cap": 12288
+  },
+  {
+   "c_ms": 1.5,
+   "a_s": 5.0,
+   "per_pub": true,
+   "spent_after_probes": 43.038000000000004,
+   "dynamic_cap": 8192,
+   "effective_cap": 8192
+  },
+  {
+   "c_ms": 2.0,
+   "a_s": 2.0,
+   "per_pub": false,
+   "spent_after_probes": 23.384,
+   "dynamic_cap": 10240,
+   "effective_cap": 10240
+  },
+  {
+   "c_ms": 2.0,
+   "a_s": 2.0,
+   "per_pub": true,
+   "spent_after_probes": 29.384,
+   "dynamic_cap": 8192,
+   "effective_cap": 8192
+  },
+  {
+   "c_ms": 2.0,
+   "a_s": 5.0,
+   "per_pub": false,
+   "spent_after_probes": 32.384,
+   "dynamic_cap": 8192,
+   "effective_cap": 8192
+  },
+  {
+   "c_ms": 2.0,
+   "a_s": 5.0,
+   "per_pub": true,
+   "spent_after_probes": 47.384,
+   "dynamic_cap": 4096,
+   "effective_cap": 4096
+  },
+  {
+   "c_ms": 2.5,
+   "a_s": 2.0,
+   "per_pub": false,
+   "spent_after_probes": 27.73,
+   "dynamic_cap": 6144,
+   "effective_cap": 6144
+  },
+  {
+   "c_ms": 2.5,
+   "a_s": 2.0,
+   "per_pub": true,
+   "spent_after_probes": 33.730000000000004,
+   "dynamic_cap": 4096,
+   "effective_cap": 4096
+  },
+  {
+   "c_ms": 2.5,
+   "a_s": 5.0,
+   "per_pub": false,
+   "spent_after_probes": 36.730000000000004,
+   "dynamic_cap": 6144,
+   "effective_cap": 6144
+  },
+  {
+   "c_ms": 2.5,
+   "a_s": 5.0,
+   "per_pub": true,
+   "spent_after_probes": 51.730000000000004,
+   "dynamic_cap": 0,
+   "effective_cap": 0
+  },
+  {
+   "c_ms": 3.0,
+   "a_s": 2.0,
+   "per_pub": false,
+   "spent_after_probes": 32.076,
+   "dynamic_cap": 4096,
+   "effective_cap": 4096
+  },
+  {
+   "c_ms": 3.0,
+   "a_s": 2.0,
+   "per_pub": true,
+   "spent_after_probes": 38.076,
+   "dynamic_cap": 0,
+   "effective_cap": 0
+  },
+  {
+   "c_ms": 3.0,
+   "a_s": 5.0,
+   "per_pub": false,
+   "spent_after_probes": 41.076,
+   "dynamic_cap": 4096,
+   "effective_cap": 4096
+  },
+  {
+   "c_ms": 3.0,
+   "a_s": 5.0,
+   "per_pub": true,
+   "spent_after_probes": 56.07599999999999,
+   "dynamic_cap": 0,
+   "effective_cap": 0
+  }
+ ],
+ "jobs_worst_allowed": [
+  {
+   "name": "P1 usage probe",
+   "pubs": [
+    {
+     "circuit": "LK1",
+     "shots": 100
+    }
+   ],
+   "shots": 100,
+   "cost_s": {
+    "base_one": 2.031178,
+    "base_per_pub": 2.031178,
+    "pess_one": 5.060518,
+    "pess_per_pub": 5.060518
+   }
+  },
+  {
+   "name": "P2 usage probe",
+   "pubs": [
+    {
+     "circuit": "LK1",
+     "shots": 8192
+    }
+   ],
+   "shots": 8192,
+   "cost_s": {
+    "base_one": 4.554101760000005,
+    "base_per_pub": 4.554101760000005,
+    "pess_one": 9.957634560000008,
+    "pess_per_pub": 9.957634560000008
+   }
+  },
+  {
+   "name": "P3 sub-job split probe",
+   "pubs": [
+    {
+     "circuit": "LK1",
+     "shots": 100
+    },
+    {
+     "circuit": "LK2",
+     "shots": 100
+    },
+    {
+     "circuit": "CAL0",
+     "shots": 100
+    },
+    {
+     "circuit": "CAL1",
+     "shots": 100
+    }
+   ],
+   "shots": 400,
+   "cost_s": {
+    "base_one": 2.1144204,
+    "base_per_pub": 8.1144204,
+    "pess_one": 5.2269368,
+    "pess_per_pub": 20.2269368
+   }
+  },
+  {
+   "name": "A KAT gate + MCM calibration",
+   "pubs": [
+    {
+     "circuit": "LK1",
+     "shots": 8192
+    },
+    {
+     "circuit": "LK2",
+     "shots": 8192
+    },
+    {
+     "circuit": "CAL0",
+     "shots": 8192
+    },
+    {
+     "circuit": "CAL1",
+     "shots": 8192
+    }
+   ],
+   "shots": 32768,
+   "cost_s": {
+    "base_one": 11.373319168000013,
+    "base_per_pub": 17.373319168000013,
+    "pess_one": 23.590662656000017,
+    "pess_per_pub": 38.59066265600002
+   }
+  },
+  {
+   "name": "A' KAT escalation (fresh data)",
+   "pubs": [
+    {
+     "circuit": "LK1",
+     "shots": 16384
+    },
+    {
+     "circuit": "LK2",
+     "shots": 16384
+    }
+   ],
+   "shots": 32768,
+   "cost_s": {
+    "base_one": 12.227482624000023,
+    "base_per_pub": 14.227482624000023,
+    "pess_one": 24.841024000000033,
+    "pess_per_pub": 29.841024000000033
+   }
+  },
+  {
+   "name": "B targets + KAT replicas x 40960 + calibration",
+   "pubs": [
+    {
+     "circuit": "L01",
+     "shots": 40960
+    },
+    {
+     "circuit": "L02",
+     "shots": 40960
+    },
+    {
+     "circuit": "L03",
+     "shots": 40960
+    },
+    {
+     "circuit": "L04",
+     "shots": 40960
+    },
+    {
+     "circuit": "L05",
+     "shots": 40960
+    },
+    {
+     "circuit": "L06",
+     "shots": 40960
+    },
+    {
+     "circuit": "L07",
+     "shots": 40960
+    },
+    {
+     "circuit": "L08",
+     "shots": 40960
+    },
+    {
+     "circuit": "L09",
+     "shots": 40960
+    },
+    {
+     "circuit": "L10",
+     "shots": 40960
+    },
+    {
+     "circuit": "LK1",
+     "shots": 40960
+    },
+    {
+     "circuit": "LK2",
+     "shots": 40960
+    },
+    {
+     "circuit": "CAL0",
+     "shots": 2048
+    },
+    {
+     "circuit": "CAL1",
+     "shots": 2048
+    }
+   ],
+   "shots": 495616,
+   "cost_s": {
+    "base_one": 156.33836134400036,
+    "base_per_pub": 182.33836134400036,
+    "pess_one": 304.6583792640005,
+    "pess_per_pub": 369.6583792640005
+   }
+  }
+ ],
+ "jobs_nominal_8192": [
+  {
+   "name": "P1 usage probe",
+   "pubs": [
+    {
+     "circuit": "LK1",
+     "shots": 100
+    }
+   ],
+   "shots": 100,
+   "cost_s": {
+    "base_one": 2.031178,
+    "base_per_pub": 2.031178,
+    "pess_one": 5.060518,
+    "pess_per_pub": 5.060518
+   }
+  },
+  {
+   "name": "P2 usage probe",
+   "pubs": [
+    {
+     "circuit": "LK1",
+     "shots": 8192
+    }
+   ],
+   "shots": 8192,
+   "cost_s": {
+    "base_one": 4.554101760000005,
+    "base_per_pub": 4.554101760000005,
+    "pess_one": 9.957634560000008,
+    "pess_per_pub": 9.957634560000008
+   }
+  },
+  {
+   "name": "P3 sub-job split probe",
+   "pubs": [
+    {
+     "circuit": "LK1",
+     "shots": 100
+    },
+    {
+     "circuit": "LK2",
+     "shots": 100
+    },
+    {
+     "circuit": "CAL0",
+     "shots": 100
+    },
+    {
+     "circuit": "CAL1",
+     "shots": 100
+    }
+   ],
+   "shots": 400,
+   "cost_s": {
+    "base_one": 2.1144204,
+    "base_per_pub": 8.1144204,
+    "pess_one": 5.2269368,
+    "pess_per_pub": 20.2269368
+   }
+  },
+  {
+   "name": "A KAT gate + MCM calibration",
+   "pubs": [
+    {
+     "circuit": "LK1",
+     "shots": 8192
+    },
+    {
+     "circuit": "LK2",
+     "shots": 8192
+    },
+    {
+     "circuit": "CAL0",
+     "shots": 8192
+    },
+    {
+     "circuit": "CAL1",
+     "shots": 8192
+    }
+   ],
+   "shots": 32768,
+   "cost_s": {
+    "base_one": 11.373319168000013,
+    "base_per_pub": 17.373319168000013,
+    "pess_one": 23.590662656000017,
+    "pess_per_pub": 38.59066265600002
+   }
+  },
+  {
+   "name": "B targets + KAT replicas x 8192 + calibration",
+   "pubs": [
+    {
+     "circuit": "L01",
+     "shots": 8192
+    },
+    {
+     "circuit": "L02",
+     "shots": 8192
+    },
+    {
+     "circuit": "L03",
+     "shots": 8192
+    },
+    {
+     "circuit": "L04",
+     "shots": 8192
+    },
+    {
+     "circuit": "L05",
+     "shots": 8192
+    },
+    {
+     "circuit": "L06",
+     "shots": 8192
+    },
+    {
+     "circuit": "L07",
+     "shots": 8192
+    },
+    {
+     "circuit": "L08",
+     "shots": 8192
+    },
+    {
+     "circuit": "L09",
+     "shots": 8192
+    },
+    {
+     "circuit": "L10",
+     "shots": 8192
+    },
+    {
+     "circuit": "LK1",
+     "shots": 8192
+    },
+    {
+     "circuit": "LK2",
+     "shots": 8192
+    },
+    {
+     "circuit": "CAL0",
+     "shots": 2048
+    },
+    {
+     "circuit": "CAL1",
+     "shots": 2048
+    }
+   ],
+   "shots": 102400,
+   "cost_s": {
+    "base_one": 33.719587840000074,
+    "base_per_pub": 59.719587840000074,
+    "pess_one": 66.66570598400008,
+    "pess_per_pub": 131.66570598400008
+   }
+  }
+ ],
+ "max_execution_time_s": {
+  "P1 usage probe": 8.0,
+  "P2 usage probe": 15.0,
+  "P3 sub-job split probe": 30.0,
+  "A KAT gate + MCM calibration": 58.0,
+  "A' KAT escalation (fresh data)": 45.0
+ },
+ "max_execution_time_s_job_B_by_N_T": {
+  "4096": 153.0,
+  "6144": 175.0,
+  "8192": 197.0,
+  "10240": 220.0,
+  "12288": 242.0,
+  "16384": 287.0,
+  "20480": 331.0,
+  "24576": 376.0,
+  "32768": 465.0,
+  "40960": 554.0
+ }
+}

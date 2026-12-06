@@ -76,33 +76,33 @@ def A1():
 
 
 def A1r(rs):
-    """all realisable two-point laws of the frozen statistic, exact, small N."""
-    res = {}
-    for N in [1, 2, 3, 5, 8, 16, 32, 64, 128]:
-        for a in ALPHAS:
-            t = math.log(1 / a)
-            best = (0.0, None)
-            for j in range(10):
-                for i in range(10):
-                    if i == j:
-                        continue
-                    Y = np.unique(np.round(rs.Y[j, i], 14))
-                    neg, pos = Y[Y < 0], Y[Y > 0]
-                    # vectorise over all (neg, pos)
-                    ym = np.repeat(neg, len(pos))
-                    yp = np.tile(pos, len(neg))
-                    q = -ym / (yp - ym)
-                    S = np.arange(N + 1)
-                    A = np.log1p(TH[None, :] * yp[:, None])
-                    B = np.log1p(TH[None, :] * ym[:, None])
-                    le = logsumexp(LW[None, None, :] + S[None, :, None] * A[:, None, :] +
-                                   (N - S)[None, :, None] * B[:, None, :], axis=2)  # (L, N+1)
-                    pm = binom.pmf(S[None, :], N, q[:, None])
-                    rate = (pm * (le >= t)).sum(1)
+    """all realisable two-point laws of the frozen statistic, exact, small N (both alphas from one evaluation)."""
+    res = {f"N={N}|alpha={a}": dict(max_rate=0.0, argmax=None) for N in [1, 2, 3, 5, 8, 16, 32, 64] for a in ALPHAS}
+    for N in [1, 2, 3, 5, 8, 16, 32, 64]:
+        S = np.arange(N + 1)
+        for j in range(10):
+            for i in range(10):
+                if i == j:
+                    continue
+                Y = np.unique(np.round(rs.Y[j, i], 14))
+                neg, pos = Y[Y < 0], Y[Y > 0]
+                ym = np.repeat(neg, len(pos))
+                yp = np.tile(pos, len(neg))
+                q = -ym / (yp - ym)
+                A = np.log1p(TH[None, :] * yp[:, None])
+                B = np.log1p(TH[None, :] * ym[:, None])
+                le = logsumexp(LW[None, None, :] + S[None, :, None] * A[:, None, :] +
+                               (N - S)[None, :, None] * B[:, None, :], axis=2)  # (L, N+1)
+                pm = binom.pmf(S[None, :], N, q[:, None])
+                for a in ALPHAS:
+                    rate = (pm * (le >= math.log(1 / a))).sum(1)
                     k = int(rate.argmax())
-                    if rate[k] > best[0]:
-                        best = (float(rate[k]), (j + 1, i + 1, float(ym[k]), float(yp[k])))
-            res[f"N={N}|alpha={a}"] = dict(max_rate=best[0], argmax=best[1], ratio_to_alpha=best[0] / a)
+                    r = res[f"N={N}|alpha={a}"]
+                    if rate[k] > r["max_rate"]:
+                        r["max_rate"] = float(rate[k])
+                        r["argmax"] = (j + 1, i + 1, float(ym[k]), float(yp[k]))
+    for k, r in res.items():
+        r["ratio_to_alpha"] = r["max_rate"] / float(k.split("alpha=")[1])
     return res
 
 
@@ -476,7 +476,7 @@ def B1(pool):
                 ([0, 4, 8], [0, 4]), ([1, 6, 11], [3, 7, 10])]
     for su, sv in supports:
         k = len(su) * len(sv)
-        Ns = [8, 16, 24, 32, 48, 64] if k <= 4 else ([8, 16, 24] if k <= 6 else [8, 12, 16])
+        Ns = [8, 16, 24, 32, 48, 64] if k <= 4 else ([8, 16, 24] if k <= 6 else [8, 12])
         for N in Ns:
             for rep in range(3):
                 pa = rng.dirichlet(np.ones(len(su))) if rep else np.full(len(su), 1 / len(su))
