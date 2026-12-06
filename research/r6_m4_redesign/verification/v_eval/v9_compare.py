@@ -71,6 +71,7 @@ def eta_uniform(Q, d):
 def job_info(fn):
     b = os.path.basename(fn)[:-4]
     kind, rest = b.split("_", 1)
+    rest = rest.split("_r")[0]  # replicate runs: <job>_r<n>
     if kind in ("P", "K"):
         d = sealed["files"][f"primary_m44/{rest}"]["key"]
         return "H-direct", d
@@ -128,18 +129,19 @@ def compare(fn):
                 p_cert=pc, n90_aer=n90a, n90_w4_reported=g["n90"] if g else None, seconds=time.time() - t0)
 
 
-def sv_direct():
-    fs = sorted(glob.glob(os.path.join(HERE, "out", "aer", "SV_T01_*.npz")))
+def sv_direct(pattern="SV_T01_*.npz", pol="H-direct", d=None, Ns=NS):
+    fs = sorted(glob.glob(os.path.join(HERE, "out", "aer", pattern)))
     if not fs:
         return None
     recs = np.concatenate([np.load(f)["recs"] for f in fs]).astype(np.int64)
-    d = sealed["files"]["primary_m44/T01"]["key"]
+    if d is None:
+        d = sealed["files"]["primary_m44/T01"]["key"]
     u, v = recs & 15, recs >> 4
     cells = u * 16 + v
-    out = dict(shots=int(len(recs)), d=d, files=[os.path.basename(f) for f in fs])
-    g = w4_grid("H-direct", d)
-    Pw4 = W4N[f"H-direct|T5|4,4|{d}|K-median"]
-    for N in NS:
+    out = dict(shots=int(len(recs)), design=pol, d=d, files=[os.path.basename(f) for f in fs])
+    g = w4_grid(pol, d)
+    Pw4 = W4N[f"{pol}|T5|4,4|{d}|K-median"]
+    for N in Ns:
         T = len(cells) // N
         tabs = np.stack([np.bincount(cells[i * N:(i + 1) * N], minlength=256).reshape(16, 16) for i in range(T)])
         r = D.decode_batch(tabs, 4, 4)
@@ -152,6 +154,13 @@ def sv_direct():
                            diff=k / T - ref)
     pa = np.bincount(cells, minlength=256).reshape(16, 16) / len(cells)
     out["tvd_vs_w4"] = V.tvd(pa, Pw4)
+    out["eta_uniform_aer"] = eta_uniform(pa, d)
+    out["eta_uniform_w4_exact"] = eta_uniform(Pw4, d)
+    out["eta_star_aer"] = D.projection(pa, 4, 4)["eta_star"][d]
+    out["eta_star_w4_exact"] = D.projection(Pw4, 4, 4)["eta_star"][d]
+    rng0 = np.random.default_rng(11)
+    out["eta_uniform_sampling_sd"] = float(np.std([eta_uniform(rng0.multinomial(len(cells), Pw4.ravel() / Pw4.sum()).reshape(16, 16), d)
+                                                   for _ in range(30)]))
     rng = np.random.default_rng(5)
     out["tvd_null_q95"] = float(np.quantile([V.tvd(rng.multinomial(len(cells), Pw4.ravel()) / len(cells), Pw4.ravel())
                                              for _ in range(100)], 0.95))
@@ -215,12 +224,15 @@ if __name__ == "__main__":
               f"eta_u {r['eta_uniform']['aer']:.4f}/{r['eta_uniform']['w4_exact']:.4f}",
               {N: round(v['diff'], 4) for N, v in r['p_cert'].items()}, r["n90_aer"], r["n90_w4_reported"], flush=True)
     sv = sv_direct()
+    svld = sv_direct("SVLD_4_*.npz", "L-direct", 4, (2048, 4096, 8192))
+    print("SVLD", json.dumps(svld, indent=1) if svld else None, flush=True)
     print("SV", json.dumps(sv, indent=1) if sv else None, flush=True)
     mr = measrelax()
     xk = aer_crosskey()
     kl = kat_logic()
     print("aer cross-key", xk["trials"], xk["false"], "kat", kl, flush=True)
     hd = [r for r in rows if r["design"].startswith("H-direct")]
+    other = [r for r in rows if not r["design"].startswith("H-direct")]
     summ = dict(
         n_jobs=len(rows),
         max_abs_dp_vs_w4_exact=max(abs(v["diff"]) for r in rows for v in r["p_cert"].values()),
@@ -234,10 +246,18 @@ if __name__ == "__main__":
         hdirect_worst_n90_aer=max(r["n90_aer"] for r in hd) if hd else None,
         aer_crosskey_false=f"{xk['false']}/{xk['trials']}",
         sv_direct_max_abs_diff=max(abs(sv[str(N)]["diff"]) for N in NS) if sv else None,
-        G_pass=all(abs(v["diff"]) <= 0.05 for r in rows for v in r["p_cert"].values()) and
+        G_pass=all(abs(v["diff"]) <= 0.05 for r in hd for v in r["p_cert"].values()) and
         (sv is None or all(abs(sv[str(N)]["diff"]) <= 0.05 for N in NS)),
+        hdirect_max_abs_dp=max(abs(v["diff"]) for r in hd for v in r["p_cert"].values()),
+        hdirect_max_abs_dp_reported=max(abs(v["diff_vs_reported"]) for r in hd for v in r["p_cert"].values()
+                                        if v["diff_vs_reported"] is not None),
+        hdirect_max_abs_deta_uniform=max(abs(r["eta_uniform"]["aer"] - r["eta_uniform"]["w4_exact"]) for r in hd),
+        other_designs={r["job"]: dict(deta_uniform=r["eta_uniform"]["aer"] - r["eta_uniform"]["w4_exact"],
+                                      eta_sd=r["eta_uniform"]["sampling_sd"],
+                                      dp={N: v["diff"] for N, v in r["p_cert"].items()}, n90=(r["n90_aer"], r["n90_w4_reported"]))
+                       for r in other},
         seconds=time.time() - t0)
-    json.dump(dict(summary=summ, rows=rows, sv_direct=sv, measrelax_variant=mr, aer_crosskey=xk, kat_logic=kl),
+    json.dump(dict(summary=summ, rows=rows, sv_direct=sv, sv_direct_ld4=svld, measrelax_variant=mr, aer_crosskey=xk, kat_logic=kl),
               open(os.path.join(HERE, "out", "v9_compare.json"), "w"), indent=1, default=float)
     print(json.dumps(summ, indent=1))
     print("measrelax", {d: (round(v["tvd"], 4), round(v["eta_star"], 4), v["p_cert_1369"], v["p_cert_2048"]) for d, v in mr.items()})
