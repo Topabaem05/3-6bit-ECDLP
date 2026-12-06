@@ -251,7 +251,7 @@ path5 고정 프레임 변형: 완전 코어 +1/+2/+4/+8 = 56/113/130/142 CZ, T 
 - **어디에 CZ가 드는가.** 코어(스테이지당 33/40)는 모델 안에서 더 줄일 수 없습니다. L-conj는 코어에 재라벨링 두 번(합계 약 60–100 CZ)을 더하고, L-merged는 재라벨링 한 번(R* 30/35, 키에 따라 T 9–52)을 더합니다. 즉 "자기완결"의 대가는 스테이지당 재라벨링 한 번 이상입니다.
 - **패키지와의 비교.** (4,4) T5 기준으로 L-conj 896–914 (평균 905), L-merged 447–486 (평균 476) CZ입니다. 패키지 회로 2,412 CZ보다 각각 약 2.7배, 5.1배 적습니다.
 - **145 CZ 주장.** 이 모델에서 8 스테이지의 코어만 264 CZ입니다. 145 CZ에 도달하려면 코어가 스테이지당 약 18 CZ 이하여야 하는데, 모델 최소(33)와 전결합 논리 모델 최소(25)보다도 작습니다. 모델 밖 기법(제어 큐비트 타깃 게이트, 상대위상, 잔여 SWAP 추적)이 차이를 메울 수 있는지는 증명하지 못했습니다. [추정] 메우기 어렵습니다.
-- **손익분기 탐색에 대한 함의.** R1 결과에 따르면 145 CZ 가상 회로는 실현 가능하고 2,412 CZ 패키지는 불가능합니다. 이 트랙의 가장 싼 정직한(L-conj) 회로와 구조 노출 하한(L-merged)은 그 사이에 있습니다. (2,2) 같은 짧은 구성은 L-merged T5에서 약 200–240 CZ, 지속시간 약 26–30 µs(K-median 타이밍)입니다. 실제 인증 가능 여부는 W2/W4가 이 블록으로 잡음 평가를 해서 정해야 합니다.
+- **손익분기 탐색에 대한 함의.** R1 결과에 따르면 145 CZ 가상 회로는 실현 가능하고 2,412 CZ 패키지는 불가능합니다. 이 트랙의 가장 싼 정직한(L-conj) 회로와 구조 노출 하한(L-merged)은 그 사이에 있습니다. 가장 짧은 구성 (2,2)는 L-conj T5에서 442–463 CZ(약 49–51 µs), L-merged T5에서 199–238 CZ(약 26–30 µs, K-median 타이밍)입니다. 패키지 회로의 약 225–334 µs보다 4–10배 짧습니다. 실제 인증 가능 여부는 W2/W4가 이 블록으로 잡음 평가를 해서 정해야 합니다.
 - **W1a(L-direct)와의 비교**는 이 트랙에서 하지 않았습니다(병렬 진행). L-direct는 재라벨링 없이 c-π_C를 직접 합성하므로, 이 트랙의 코어 하한 33(T5)은 L-direct 블록의 하한이기도 합니다(같은 모델 기준, 11-사이클을 거는 제어 블록이면 모두 해당).
 
 ## 6. 부산물: R4 미결 문제 해결 — F13⁻¹의 최소 CZ 비용 = 31 [증명-모델]
@@ -287,7 +287,7 @@ $PY -I src/s2_lconj.py T5 select && $PY -I src/s2_lconj.py T5 final     # L-conj
 W1B_NCORES=1 W1B_KS=1,2 $PY -I src/s2_lconj.py path5 select && $PY -I src/s2_lconj.py path5 final
 $PY -I src/s4_lmerged.py T5 select && $PY -I src/s4_lmerged.py T5 final  # L-merged 코어/δ/전이
 $PY -I src/s4_lmerged.py path5 select && $PY -I src/s4_lmerged.py path5 final
-$PY -I src/s4b_lmerged_fixedframe.py T5                                  # 과제 문구 그대로의 고정 프레임 변형 (비교용)
+$PY -I src/s4b_lmerged_fixedframe.py T5; $PY -I src/s4b_lmerged_fixedframe.py path5   # 과제 문구 그대로의 고정 프레임 변형 (비교용)
 $PY -I src/s5_blocks.py lconj T5; $PY -I src/s5_blocks.py lconj path5      # 블록 생성, qiskit 정리, SPEC §2 검증
 $PY -I src/s5_blocks.py lmerged T5; $PY -I src/s5_blocks.py lmerged path5
 $PY -I src/s6_aggregate.py                                               # 런당 합계 (out/aggregate.json)

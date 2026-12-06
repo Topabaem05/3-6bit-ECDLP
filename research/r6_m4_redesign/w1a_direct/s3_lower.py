@@ -46,8 +46,13 @@ def job(args):
     r = lower_hl(qc, layout, assign, seeds=seeds, C=kG(k))
     if r is None:
         return {"k": k, "layout": layout, "cid": cid, "method": method, "assign": assign, "fail": True}
-    return {"k": k, "layout": layout, "cid": cid, "method": method, "assign": assign, "cz": r["key"][0], "depth": r["key"][1],
-            "seed": r["seed"], "restore_swaps": r["restore_swaps"], "ops": r["ops"], "dev": r["ver"]["max_abs_dev"],
+    ops, cz0 = r["ops"], r["key"][0]
+    if len(seeds) > len(SCREEN_SEEDS):  # refine stage: extra routing-free polish passes
+        ops = polish(ops, layout, kG(k), assign)
+    v = verify_block(ops, kG(k), layout, assign)
+    assert v["ok"]
+    return {"k": k, "layout": layout, "cid": cid, "method": method, "assign": assign, "cz": cz_count(ops), "depth": cz_depth(ops),
+            "cz_before_polish": cz0, "seed": r["seed"], "restore_swaps": r["restore_swaps"], "ops": ops, "dev": v["max_abs_dev"],
             "sec": time.time() - t0}
 
 

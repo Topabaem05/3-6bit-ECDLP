@@ -359,3 +359,27 @@ def lower_hl(qc, layout, assign, seeds=(1,), opt=3, C=None, verify=True):
             rec["ver"] = v
         best = rec
     return best
+
+
+def polish(ops, layout, C, assign, seeds=(1, 2, 3), rounds=3):
+    """Routing-free re-optimisation passes (opt level 3 on the already-mapped circuit); keeps a result only if it
+    verifies exactly and does not increase (CZ, CZ depth)."""
+    from qiskit import transpile
+    cm = coupling_map(layout)
+    best = (cz_count(ops), cz_depth(ops), ops)
+    for _ in range(rounds):
+        improved = False
+        for s in seeds:
+            tq = transpile(ops_to_qiskit(best[2]), basis_gates=BASIS, coupling_map=cm, optimization_level=3, seed_transpiler=s,
+                           initial_layout=list(range(5)), routing_method="none", qubits_initially_zero=False)
+            f = tq.layout.final_index_layout() if tq.layout is not None else list(range(5))
+            if list(f) != list(range(5)):
+                continue
+            o2 = ops_from_qiskit(tq)
+            key = (cz_count(o2), cz_depth(o2))
+            if key < best[:2] and verify_block(o2, C, layout, assign)["ok"]:
+                best = (key[0], key[1], o2)
+                improved = True
+        if not improved:
+            break
+    return best[2]
