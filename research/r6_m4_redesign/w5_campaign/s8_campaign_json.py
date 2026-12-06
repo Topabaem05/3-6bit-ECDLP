@@ -87,9 +87,9 @@ def main():
     worst_allowed_one = max(r["pess_one"] for r in allowed)
     worst_allowed_pub = max(r["pess_per_pub"] for r in allowed)
 
-    def cap(N):  # max_execution_time suggestion: 1.5 x pessimistic per-PUB estimate of that job, >= 30 s
-        pubs = [(N, 90e-6)] * 12
-        return int(max(30, math.ceil(1.5 * V.qpu_seconds(pubs, 12, rep_delay=500e-6, overhead=5.0))))
+    def cap(N, n_pubs):  # max_execution_time suggestion: 1.5 x (sub-job per PUB, 90 us circuit, rep 250 us, 2 s), >= 20 s
+        pubs = [(N, 90e-6)] * n_pubs
+        return int(max(20, math.ceil(1.5 * V.qpu_seconds(pubs, n_pubs, rep_delay=250e-6, overhead=2.0))))
 
     # ---------------- protocol
     gd = s4["gd_table_worst_key_N99"]
@@ -106,14 +106,15 @@ def main():
             dict(id="P2", optional=True, pubs=[["K01", 2000]], purpose="usage probe: slope per shot (P2 - P1)"),
             dict(id="P3", optional=True, pubs=[["K01", 100], ["K02", 100], ["K01", 100], ["K02", 100]],
                  purpose="sub-job split test: ~2 s => one sub-job per job, ~8 s => one per PUB"),
-            dict(id="A", pubs=[["K01", 4096], ["K02", 4096]], max_execution_time_s=cap(4096) // 6 + 10,
+            dict(id="A", pubs=[["K01", 4096], ["K02", 4096]], max_execution_time_s=cap(4096, 2),
                  decision="referee_kat(stage='A'): any k^-1 certified -> SWAP_ALARM -> STOP; other wrong key -> PIPELINE_ERROR -> STOP; "
                           "both PASS -> N_T = RULE(min eta_hat); else -> A'"),
             dict(id="A'", conditional="only if a KAT of A is not certified and no alarm", pubs=[["K01", 16384], ["K02", 16384]],
-                 max_execution_time_s=cap(16384) // 6 + 10,
+                 max_execution_time_s=cap(16384, 2),
                  decision="fresh data (not pooled with A); both PASS -> N_T = max(16,384, RULE(eta_hat)); alarm -> STOP; else STOP (visibility below plan)"),
             dict(id="B", pubs_in_order=[[cid, "N_T"] for cid in pub_order],
-                 max_execution_time_s_by_N_T={str(N): cap(N) for N in (4096, 8192, 16384, 32768)},
+                 max_execution_time_s_by_N_T={str(N): cap(N, 12) for N in (4096, 8192, 16384, 32768)},
+                 max_execution_time_note="recompute after the P1-P3 usage probes; a job stopped by the cap is charged up to the cap",
                  decision="analyst decodes all 12 tables once (rule R) and commits; referee unseals; targets valid iff no in-job KAT "
                           "certifies a wrong key (a not-certified replica is reported as a visibility warning); claims = certified targets only"),
             dict(id="C", optional=True, conditional="only if N_T <= 8,192 and the 28-day budget left after B >= cost(C) + 20 %",

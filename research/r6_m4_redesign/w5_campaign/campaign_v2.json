@@ -364,7 +364,7 @@
       4096
      ]
     ],
-    "max_execution_time_s": 32,
+    "max_execution_time_s": 20,
     "decision": "referee_kat(stage='A'): any k^-1 certified -> SWAP_ALARM -> STOP; other wrong key -> PIPELINE_ERROR -> STOP; both PASS -> N_T = RULE(min eta_hat); else -> A'"
    },
    {
@@ -380,7 +380,7 @@
       16384
      ]
     ],
-    "max_execution_time_s": 54,
+    "max_execution_time_s": 23,
     "decision": "fresh data (not pooled with A); both PASS -> N_T = max(16,384, RULE(eta_hat)); alarm -> STOP; else STOP (visibility below plan)"
    },
    {
@@ -436,11 +436,12 @@
      ]
     ],
     "max_execution_time_s_by_N_T": {
-     "4096": 134,
-     "8192": 177,
-     "16384": 264,
-     "32768": 438
+     "4096": 62,
+     "8192": 87,
+     "16384": 137,
+     "32768": 237
     },
+    "max_execution_time_note": "recompute after the P1-P3 usage probes; a job stopped by the cap is charged up to the cap",
     "decision": "analyst decodes all 12 tables once (rule R) and commits; referee unseals; targets valid iff no in-job KAT certifies a wrong key (a not-certified replica is reported as a visibility warning); claims = certified targets only"
    },
    {
