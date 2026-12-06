@@ -131,6 +131,15 @@ def main():
                 if key not in best or (r["cz"], r["depth"]) < (best[key]["cz"], best[key]["depth"]):
                     best[key] = r
             out["best"] = {f"{a}|{b}": v for (a, b), v in best.items()}
+            # best per (layout, register assignment) over all candidates: a run needs ONE assignment for all stages
+            ba = {}
+            for r in results:
+                if r["k"] != k or r.get("fail"):
+                    continue
+                key = (r["layout"], tuple(r["assign"]))
+                if key not in ba or (r["cz"], r["depth"]) < (ba[key]["cz"], ba[key]["depth"]):
+                    ba[key] = r
+            out["best_assign"] = [dict(v) for v in ba.values()]
             json.dump(out, open(os.path.join(HERE, f"cand/screen_k{k}.json"), "w"))
             for layout in ("T5", "path5"):
                 bl = sorted([v for (a, b), v in best.items() if a == layout], key=lambda v: (v["cz"], v["depth"]))

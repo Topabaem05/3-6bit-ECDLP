@@ -32,8 +32,8 @@ def job(args):
     out = []
     for layout in ("T5", "path5"):
         cm = coupling_map(layout)
-        best = None
         for a in assignments(layout):
+            best = None
             start = list(a) + [LAYOUTS[layout]["control"]]
             for ops in logicals:
                 qc_phys, dpc = DP.route(ops, layout, start, w_swap=3.0)
@@ -49,9 +49,9 @@ def job(args):
                 v = verify_block(o2, C, layout, a)
                 if v["ok"]:
                     best = (key, o2, list(a), dpc, v["max_abs_dev"])
-        if best:
-            out.append({"k": k, "layout": layout, "cid": cid, "method": method + "+dp", "assign": best[2], "cz": best[0][0],
-                        "depth": best[0][1], "dp_cost": best[3], "dev": best[4], "ops": best[1]})
+            if best:
+                out.append({"k": k, "layout": layout, "cid": cid, "method": method + "+dp", "assign": best[2], "cz": best[0][0],
+                            "depth": best[0][1], "dp_cost": best[3], "dev": best[4], "ops": best[1]})
     return out
 
 
@@ -74,7 +74,14 @@ def main():
             if i % 50 == 0:
                 print(i, round(time.time() - t0), flush=True)
     for k in ks:
-        json.dump(res[k], open(os.path.join(HERE, f"cand/extra_dp_k{k}.json"), "w"))
+        # keep the best per (layout, assignment) and the best per (layout, candidate)
+        keep = {}
+        for r in res[k]:
+            for key in (("A", r["layout"], tuple(r["assign"])), ("C", r["layout"], r["cid"])):
+                if key not in keep or (r["cz"], r["depth"]) < (keep[key]["cz"], keep[key]["depth"]):
+                    keep[key] = r
+        uniq = {id(v): v for v in keep.values()}
+        json.dump(list(uniq.values()), open(os.path.join(HERE, f"cand/extra_dp_k{k}.json"), "w"))
         for layout in ("T5", "path5"):
             L = sorted([r for r in res[k] if r["layout"] == layout], key=lambda r: (r["cz"], r["depth"]))
             print(k, layout, [(r["cid"], r["cz"], r["depth"]) for r in L[:4]], flush=True)
