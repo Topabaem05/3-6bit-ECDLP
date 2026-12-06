@@ -80,7 +80,7 @@ json.dump(dict(model="usage = n_subjobs x overhead + sum shots x (rep_delay + du
                durations_us={d: round(v * 1e6, 3) for d, v in sorted(DUR.items())}, kat_keys=KAT, rows=rows),
           open(os.path.join(HERE, "out", "v5_campaign.json"), "w"), indent=1)
 for r in rows:
-    if "per_pub" in r and r.get("qpu_per_pub") is not None:
+    if r.get("qpu_per_pub") is not None:
         print(f"{r['plan'][:50]:50s} | {r['assumption'][:12]:12s} | shots {r['shots']:7d} | one {r['qpu_one_subjob']:7.1f} "
               f"| perPUB {r['qpu_per_pub']:7.1f} | ms/shot@480 {r['per_shot_ms_to_hit_480_one']:.3f}")
     else:
