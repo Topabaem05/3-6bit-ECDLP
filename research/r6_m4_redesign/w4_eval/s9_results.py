@@ -20,6 +20,12 @@ PY = "/Users/topamini/code/양자연구/.venv/bin/python -I"
 REL = "research/r6_m4_redesign/w4_eval"
 
 
+def lab(k):
+    """'H-direct|T5|4|4[|setting]' -> 'H-direct / T5 / (4,4)'."""
+    p = k.split("|")
+    return f"{p[0]} / {p[1]} / ({p[2]},{p[3]})"
+
+
 def fmt(x):
     if x is None:
         return "–"
@@ -84,7 +90,7 @@ res = dict(
                                  for k, v in noiseless.items()}),
     qasm3=s4["summary"],
     design_eval=design_tab,
-    ranking_K_median_worst_key_N90=[dict(design=k.rsplit("|", 1)[0], n90_worst=v) for v, k in rank],
+    ranking_K_median_worst_key_N90=[dict(design=lab(k), n90_worst=v) for v, k in rank],
     recommended=dict(design="H-direct|T5|4,4", policy_text=W.POLICY_TEXT["H-direct"],
                      per_setting={st: design_tab[f"{bkey}|{st}"] for st in W.SETTING_ORDER}),
     breakeven=dict(design=s5["design"], k_package=s5["k_package"],
@@ -193,14 +199,14 @@ A("|--:|:--|:--|:--|--:|--:|--:|:--|:--|--:|--:|--:|")
 for i, (v, k) in enumerate(rank, 1):
     t = design_tab[k]
     pc = "/".join(f"{t['min_p_cert'][N]:.3f}" for N in (1024, 2048, 4096, 8192))
-    A(f"| {i} | {k.rsplit('|', 1)[0]} | {t['cz'][0]}–{t['cz'][1]} | {t['duration_us'][0]:.0f}–{t['duration_us'][1]:.0f} | {t['eta_min']:.3f} | {fmt(t['n90_worst'])} | {fmt(t['n90_median'])} | {pc} | {'예' if t['limit_ok'] else '아니오'} | {t['margin_min']:.4f} | {t['phi_max']:.2f} | {t['misspec_max']:.1e} |")
+    A(f"| {i} | {lab(k)} | {t['cz'][0]}–{t['cz'][1]} | {t['duration_us'][0]:.0f}–{t['duration_us'][1]:.0f} | {t['eta_min']:.3f} | {fmt(t['n90_worst'])} | {fmt(t['n90_median'])} | {pc} | {'예' if t['limit_ok'] else '아니오'} | {t['margin_min']:.4f} | {t['phi_max']:.2f} | {t['misspec_max']:.1e} |")
 A("")
 A("(2,3)/(3,2)는 근접 별칭 때문에 최악 키 N90이 2만–무한대이고, (2,2)는 별칭 {2,9}, {5,6} 때문에 식별 불가라 디코딩하지 않았다(W2). L-merged 행은 구조 노출형이라 추천 대상이 아니다.")
 A("")
 A("(2,3)/(3,2) 결과(K-median, 최악 키 N90):")
 for k, v in sorted(design_tab.items()):
     if k.endswith("K-median") and (k.split("|")[2:4] in (["2", "3"], ["3", "2"])):
-        A(f"- {k.rsplit('|', 1)[0]}: {fmt(v['n90_worst'])} (중앙 {fmt(v['n90_median'])})")
+        A(f"- {lab(k)}: {fmt(v['n90_worst'])} (중앙 {fmt(v['n90_median'])})")
 A("")
 A("### 상위 설계의 설정별 최악 N90")
 A("")
@@ -208,7 +214,7 @@ tops = [k.rsplit("|", 1)[0] for _, k in rank[:8]]
 A("| 설계 | " + " | ".join(W.SETTING_ORDER) + " |")
 A("|:--|" + "--:|" * len(W.SETTING_ORDER))
 for dsg in tops:
-    A(f"| {dsg} | " + " | ".join(fmt(design_tab[f'{dsg}|{st}']['n90_worst']) for st in W.SETTING_ORDER) + " |")
+    A(f"| {lab(dsg)} | " + " | ".join(fmt(design_tab[f'{dsg}|{st}']['n90_worst']) for st in W.SETTING_ORDER) + " |")
 A("")
 A("### 추천 설계 H-direct / T5 / (4,4)의 키별 값")
 A("")
@@ -255,7 +261,7 @@ for st in ("K-median", "K-good"):
 A("")
 pk = be["K-median"]["package_2412_on_curve"]
 pg = be["K-good"]["package_2412_on_curve"]
-A(f"- 패키지(2,412 CZ)를 같은 곡선에 놓으면(k = {s5['k_package']}, 총 {pk['cz_min']}–{pk['cz_max']} CZ, 길이 ≤ {pk['duration_us_max']:.0f} µs): K-median N90 = ∞(η {pk['eta_min']:.4f}–; 샷당 여유 ≈ 1e-5 < G_MIN = 1e-3이라 규칙 R로는 어떤 샷 수로도 인증 불가), K-good 최악 {fmt(pg['n90_worst'])}, 중앙 {fmt(pg['n90_median'])}. R1이 실제 패키지 파일에서 얻은 η ≤ 0.0144(96개 설정)와 같은 결론이다.")
+A(f"- 패키지(2,412 CZ)를 같은 곡선에 놓으면(k = {s5['k_package']}, 총 {pk['cz_min']}–{pk['cz_max']} CZ, 길이 ≤ {pk['duration_us_max']:.0f} µs): K-median N90 = ∞(η 최소 {pk['eta_min']:.4f}; 샷당 여유 ≈ 1e-5 < G_MIN = 1e-3이라 규칙 R로는 어떤 샷 수로도 인증 불가), K-good 최악 {fmt(pg['n90_worst'])}, 중앙 {fmt(pg['n90_median'])}. R1이 실제 패키지 파일에서 얻은 η ≤ 0.0144(96개 설정)와 같은 결론이다.")
 A(f"- 주장값 145 CZ는 이 계열의 기본 CZ(330)보다 작아 정확 회로가 없다. e2·t2q 모사로 K-median 최악 {be['K-median']['emulated_below_base'][0]['n90_worst']:,}샷, K-good {be['K-good']['emulated_below_base'][0]['n90_worst']:,}샷이다. 참고로 H-direct T5 (2,2) d=7 회로가 정확히 145 CZ이지만 (2,2)는 식별 불가 구성이다.")
 A("- W2의 예비 추정(K-median 단계당 100–120 CZ)과 비교하면, 실제 회로 기준 N90 = 8,192 손익분기는 단계당 평균 약 "
   f"{be['K-median']['crossings_worst_key']['N90_worst=8192']['cz']/8:.0f} CZ(총 ≈ {be['K-median']['crossings_worst_key']['N90_worst=8192']['cz']:.0f})다. 추천 설계(단계당 평균 41 CZ)는 이 경계보다 약 2.2배 아래에 있다.")
@@ -282,7 +288,7 @@ A("")
 un = s6["uniform_null"]
 A("- 균일 귀무(구성·N마다 20,000회): " + ", ".join(f"{k} {v['n_false_cert']}/{v['trials']:,}" for k, v in un.items()) + ".")
 fa = res["false_cert_all_s3"]
-A(f"- s3 전체(설계 60개 × 설정 6개 × 키 10개 × N 4개 × 2,000회 = {fa['trials']:,}회, 데이터는 모두 '참 키 회로'의 잡음 분포): 규칙 R 거짓 인증 **{fa['rule_R']}**, 규칙 M {fa['rule_M']}. 규칙 M의 거짓 인증은 저가시도 구성((2,3)/(3,2) 등)에서 나왔고, 규칙 R이 필요하다는 W2 결론과 일치한다.")
+A(f"- s3 전체(설계 60개 × 설정 6개 × 키 10개 × N 4개 × 2,000회 = {fa['trials']:,}회, 데이터는 모두 '참 키 회로'의 잡음 분포): 규칙 R 거짓 인증 **{fa['rule_R']}**, 규칙 M {fa['rule_M']}. 규칙 M의 거짓 인증은 주로 저가시도 설계(L-conj, H-conj)와 근접 별칭 구성((2,3)/(3,2))에서 나왔고, H-direct (3,3)–(4,4)와 L-direct (4,4)에서는 0건이다. 규칙 R이 필요하다는 W2 결론과 일치한다.")
 bad_lim = [r for r in s2["rows"] if (r["ma"], r["mb"]) != (2, 2) and r.get("limit_decision") != r["d"]]
 A(f"- 모든 실제 잡음 분포에서 W2 `projection`의 극한 판정(무한 샷에서 디코더가 고르는 키)이 참 키인지 확인했다: (2,2) 제외 3,600개 중 {len(bad_lim)}개만 아니었다"
   + (" (" + ", ".join(f"{r['policy']}/{r['layout']}/({r['ma']},{r['mb']}) d={r['d']} {r['setting']} → {r['limit_decision']}" for r in bad_lim[:8]) + ")" if bad_lim else "")
