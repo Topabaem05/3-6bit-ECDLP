@@ -9,6 +9,7 @@ Setting: K-median (SPEC section 6, assumptions).
 Jobs (argv): P:T01..P:T10 (W5 primary_m44 final files), K:K01/K:K02 (W5 KAT files),
              LM:<d> (L-merged T5 (4,4), v0 export), LD:<d> (W4 L-direct_T5_m44_d<d>.qasm),
              SV:<Tid>:<chunk> (statevector-trajectory method, 700,000 shots, for direct chunked P(cert)).
+             SVLD:<d>:<chunk> (statevector-trajectory method on the W4 L-direct file, 700,000 shots).
              A suffix '#n' (e.g. LD:4#2) re-runs the same circuit with a different seed.
 Output: out/aer/<job>.npz (p256 counts, shots, seconds, method, seed, file sha256)
 Run: /Users/topamini/code/양자연구/.venv/bin/python -I v3_aer.py [--shots S] JOB [JOB ...]
@@ -44,6 +45,9 @@ def path_of(job):
         return os.path.join(HERE, "circuits", f"L-merged_T5_m44_d{rest}.qasm"), "density_matrix"
     if kind == "LD":
         return os.path.join(R6, "w4_eval/circuits/qasm3", f"L-direct_T5_m44_d{rest}.qasm"), "density_matrix"
+    if kind == "SVLD":
+        dd, _ = rest.split(":")
+        return os.path.join(R6, "w4_eval/circuits/qasm3", f"L-direct_T5_m44_d{dd}.qasm"), "statevector"
     if kind == "SV":
         tid, _ = rest.split(":")
         return os.path.join(R6, "w5_campaign/qasm/primary_m44", tid + ".qasm"), "statevector"
