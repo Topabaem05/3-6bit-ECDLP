@@ -159,6 +159,38 @@ def do_grow_from_sub(rec, cols, layout, width=2, quick=40, sample=48, tlimit=900
           f"t={run['time_s']}", flush=True)
 
 
+def do_beam_from_sub(rec, cols, layout, width=16, seed=1, nmax=200, tlimit=900, restarts=2, quick=0):
+    """Hierarchical beam: start the LEAP-like growth from the best block of (m_a-1, k-1) (exact on a subset of the
+    columns, same constant), then prune."""
+    m, k = rec["m_a"], rec["k"]
+    tag = f"beam_from_m{m - 1}a{k - 1}_w{width}_s{seed}" + (f"_q{quick}" if quick else "")
+    if any(r["method"] == tag for r in rec["runs"]):
+        return
+    sj = best_sol(load(m - 1, k - 1, layout, rec["register_qubits"]))
+    if sj is None:
+        print("  no sub-solution for", tag, flush=True)
+        return
+    s0 = sol_from_json(sj)
+    t0 = time.time()
+    sols, info = nat.beam(cols, layout, width=width, nmax=nmax, tlimit=tlimit, quick=quick, skel=s0["skel"],
+                          gates=s0["gates"], restarts=restarts, maxsweeps=600, seed=seed, nthreads=NTH,
+                          timeout=tlimit + 900)
+    run = {"method": tag, "start_n": s0["n"], "beam_info": info[-2:]}
+    if sols:
+        s = min(sols, key=lambda s: s["n"])
+        run["beam_n"] = s["n"]
+        ps, pinfo = nat.prune(cols, layout, s["skel"], s["gates"], tlimit=tlimit, restarts=3, maxsweeps=1000,
+                              seed=seed, nthreads=NTH, timeout=tlimit + 900)
+        if ps:
+            s = ps[0]
+        run["sol"] = sol_to_json(s)
+    run["time_s"] = round(time.time() - t0, 1)
+    rec["runs"].append(run)
+    save(rec)
+    print(f"  {tag}: start_n={s0['n']} beam_n={run.get('beam_n')} pruned_n={run.get('sol', {}).get('n')} "
+          f"t={run['time_s']}", flush=True)
+
+
 def recipe(plan, rec, cols, layout):
     if plan == "a0":
         if not any(r["method"] == "exhaust" for r in rec["runs"]):
@@ -178,7 +210,9 @@ def recipe(plan, rec, cols, layout):
     elif plan == "a3h":
         do_grow_from_sub(rec, cols, layout)
     elif plan == "a2h":
-        do_grow_from_sub(rec, cols, layout, sample=0, tlimit=600)
+        do_beam_from_sub(rec, cols, layout, width=16, seed=1, tlimit=600)
+    elif plan == "a3hb":
+        do_beam_from_sub(rec, cols, layout, width=16, seed=1, tlimit=900)
     elif plan == "a3more":
         for width, seed in ((16, 2), (32, 3)):
             do_beam(rec, cols, layout, width, seed, nmax=160, tlimit=900, restarts=1, quick=60)
