@@ -17,6 +17,7 @@ os.makedirs(BLK, exist_ok=True)
 CTRL = MD.LAYOUTS[LAY]["control"]
 HOME = MD.REGMODELS[MD.COREMODELS[LAY]["regmodel"]]["REG"]
 IDF = list(range(16))
+_CLEAN = {}
 
 
 def finish(ops, regq, fin, fout, C):
@@ -25,10 +26,13 @@ def finish(ops, regq, fin, fout, C):
     assert v["ok"], ("raw block failed verification", v)
     assert LW.check_edges(ops, LAY)
     best, bv, how = ops, v, "templates"
-    try:
-        o2 = LW.qiskit_cleanup(ops, LAY, seeds=range(3))
-    except Exception as e:  # noqa
-        o2 = None
+    key = tuple(ops)
+    if key not in _CLEAN:
+        try:
+            _CLEAN[key] = LW.qiskit_cleanup(ops, LAY, seeds=range(3))
+        except Exception as e:  # noqa
+            _CLEAN[key] = None
+    o2 = _CLEAN[key]
     if o2 is not None and LW.check_edges(o2, LAY):
         v2 = LW.verify_block(o2, CTRL, regq, fin, fout, C)
         if v2["ok"] and (LW.cz_count(o2), LW.cz_depth(o2)) < (LW.cz_count(ops), LW.cz_depth(ops)):
