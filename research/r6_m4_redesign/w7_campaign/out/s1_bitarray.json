@@ -1,0 +1,150 @@
+{
+ "a_b_c_aer_samplerv2": {
+  "rows": [
+   {
+    "test": "b1_repeat_measure",
+    "num_shots_ca": 8192,
+    "num_shots_cb": 8192,
+    "array_shape": [
+     8192,
+     1
+    ],
+    "rows_equal_get_bitstrings": true,
+    "get_counts_equal_bincount": true,
+    "per_shot_ca_equals_cb": true,
+    "distinct_values": 16,
+    "order_guard": {
+     "N": 8192,
+     "x": {
+      "A": 517,
+      "E": 511.89404296875,
+      "threshold": 774.9913559800649,
+      "flag": false
+     },
+     "u": {
+      "A": 517,
+      "E": 511.89404296875,
+      "threshold": 774.9913559800649,
+      "flag": false
+     },
+     "v": {
+      "A": 517,
+      "E": 511.89404296875,
+      "threshold": 774.9913559800649,
+      "flag": false
+     },
+     "flag": false
+    }
+   },
+   {
+    "test": "b2_feed_forward_if_else",
+    "num_shots_ca": 8192,
+    "num_shots_cb": 8192,
+    "array_shape": [
+     8192,
+     1
+    ],
+    "rows_equal_get_bitstrings": true,
+    "get_counts_equal_bincount": true,
+    "per_shot_ca_equals_cb": true,
+    "distinct_values": 16,
+    "order_guard": {
+     "N": 8192,
+     "x": {
+      "A": 497,
+      "E": 511.599853515625,
+      "threshold": 774.6451985808587,
+      "flag": false
+     },
+     "u": {
+      "A": 497,
+      "E": 511.599853515625,
+      "threshold": 774.6451985808587,
+      "flag": false
+     },
+     "v": {
+      "A": 497,
+      "E": 511.599853515625,
+      "threshold": 774.6451985808587,
+      "flag": false
+     },
+     "flag": false
+    }
+   }
+  ],
+  "from_counts_rebuilt_rows_order_guard": {
+   "N": 8192,
+   "x": {
+    "A": 8176,
+    "E": 511.89404296875,
+    "threshold": 774.9913559800649,
+    "flag": true
+   },
+   "u": {
+    "A": 8176,
+    "E": 511.89404296875,
+    "threshold": 774.9913559800649,
+    "flag": true
+   },
+   "v": {
+    "A": 8176,
+    "E": 511.89404296875,
+    "threshold": 774.9913559800649,
+    "flag": true
+   },
+   "flag": true
+  },
+  "all_ok": true
+ },
+ "d_order_guard": {
+  "false_alarm": [
+   {
+    "scenario": "K-median",
+    "N": 8192,
+    "sequences": 312,
+    "flags": 0,
+    "max_z": 3.1624793820250834
+   },
+   {
+    "scenario": "K-median",
+    "N": 40960,
+    "sequences": 72,
+    "flags": 0,
+    "max_z": 2.9715283340616843
+   },
+   {
+    "scenario": "K-layered",
+    "N": 8192,
+    "sequences": 312,
+    "flags": 0,
+    "max_z": 2.9640512790877245
+   },
+   {
+    "scenario": "K-layered",
+    "N": 40960,
+    "sequences": 72,
+    "flags": 0,
+    "max_z": 2.4495076928813235
+   }
+  ],
+  "calibration_like_flags_of_200": 0,
+  "detection_of_100": {
+   "grouped_full": 100,
+   "grouped_u": 100,
+   "grouped_v": 100,
+   "block_drift_not_grouped": 0
+  },
+  "rule": "flag iff A > E + 8 sqrt(E + 1) + 0.01 N for x, u or v; a flag only blocks certification"
+ },
+ "e_decide_cells_consistency": {
+  "same_decisions": true,
+  "max_abs_diff": 0.0,
+  "split": {
+   "num": 2,
+   "den": 8
+  }
+ },
+ "how_the_tool_gets_per_shot_data": "export_shots(pub_results, ids): for each SamplerV2 PubResult (same order as the submitted PUBs) read pub_result.data.ca and pub_result.data.cb BY NAME (BitArray, one row per shot), convert every row to the integer sum_i reg[i] 2^i (w7lib.bitarray_ints), join ca and cb ROW BY ROW into cells x = 16 u + v, and store the per-shot cells in row order (base64 bytes + sha256) together with the counts.  get_counts()/get_int_counts() are never used for the analysis (they discard the order).  The analyst's tool splits by row index t: t mod 8 < 2 -> D0.",
+ "unverified": "IBM Runtime SamplerV2 row order == acquisition order is not verified (offline, runtime package not installed). Rule S needs only an outcome-independent row order; grouped orders are flagged.",
+ "sec": 1.8216419219970703
+}
