@@ -283,7 +283,10 @@ un = s6["uniform_null"]
 A("- 균일 귀무(구성·N마다 20,000회): " + ", ".join(f"{k} {v['n_false_cert']}/{v['trials']:,}" for k, v in un.items()) + ".")
 fa = res["false_cert_all_s3"]
 A(f"- s3 전체(설계 60개 × 설정 6개 × 키 10개 × N 4개 × 2,000회 = {fa['trials']:,}회, 데이터는 모두 '참 키 회로'의 잡음 분포): 규칙 R 거짓 인증 **{fa['rule_R']}**, 규칙 M {fa['rule_M']}. 규칙 M의 거짓 인증은 저가시도 구성((2,3)/(3,2) 등)에서 나왔고, 규칙 R이 필요하다는 W2 결론과 일치한다.")
-A("- 모든 실제 잡음 분포(4,200개)에서 W2 `projection`의 극한 판정이 참 키였는지: (2,2) 제외 3,600개 중 L-conj T5 (3,2)의 한 키만 아니었다(아래 표의 '극한 판정 정답' 열). 추천 설계는 모든 설정·키에서 참 키이고 샷당 여유 ≥ "
+bad_lim = [r for r in s2["rows"] if (r["ma"], r["mb"]) != (2, 2) and r.get("limit_decision") != r["d"]]
+A(f"- 모든 실제 잡음 분포에서 W2 `projection`의 극한 판정(무한 샷에서 디코더가 고르는 키)이 참 키인지 확인했다: (2,2) 제외 3,600개 중 {len(bad_lim)}개만 아니었다"
+  + (" (" + ", ".join(f"{r['policy']}/{r['layout']}/({r['ma']},{r['mb']}) d={r['d']} {r['setting']} → {r['limit_decision']}" for r in bad_lim[:8]) + ")" if bad_lim else "")
+  + ". 추천 설계는 모든 설정·키에서 참 키이고 샷당 여유 ≥ "
   f"{min(design_tab[f'{bkey}|{st}']['margin_min'] for st in W.SETTING_ORDER):.4f}(≫ 2·G_MIN), φ ≤ {max(design_tab[f'{bkey}|{st}']['phi_max'] for st in W.SETTING_ORDER):.2f}(η-족 적합), misspec 상한 ≤ {max(design_tab[f'{bkey}|{st}']['misspec_max'] for st in W.SETTING_ORDER):.1e}.")
 A("- 분석적 상한: 규칙 R의 1e-6 보장은 W2의 점근(CLT) 논증이다. SPEC §8이 요구하는 분할(예측) 형식 LR은 W2도 W4도 구현하지 않았다. 따라서 F의 '분석적 상한' 부분은 검증 대기다.")
 A("")
@@ -305,7 +308,7 @@ if s8:
     A("|--:|--:|:--|--:|--:|:--|:--|:--|:--|")
     for d in (7, 3):
         v = s8.get(f"d{d}")
-        if not v:
+        if not v or "p_cert" not in v:
             continue
         pc = v["p_cert"]
         g = lambda N: f"{pc[str(N)]['p_cert_dmsim']:.3f}/{pc[str(N)]['p_cert_aer']:.3f}" if str(N) in pc else f"{pc[N]['p_cert_dmsim']:.3f}/{pc[N]['p_cert_aer']:.3f}"  # noqa: E731
