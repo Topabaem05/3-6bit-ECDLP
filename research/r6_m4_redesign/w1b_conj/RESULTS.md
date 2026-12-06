@@ -2,7 +2,7 @@
 
 작성일: 2026-12-07 · 디렉터리: `/Users/topamini/code/양자연구/research/r6_m4_redesign/w1b_conj`
 IBM에는 아무것도 제출하지 않았습니다. 하드웨어 관련 수치는 모두 SPEC §6의 가정입니다.
-llm-wiki CLI는 설정된 경로(`/Users/topamini/Developer/llm-wiki-drive/.venv/bin/llm-wiki`)에 없어서 위키 없이 진행했습니다. Hindsight 회상으로 qiskit `qubits_initially_zero` 함정 기록만 확인했습니다.
+llm-wiki CLI는 설정된 경로(`/Users/topamini/Developer/llm-wiki-drive/.venv/bin/llm-wiki`)에 없어서 위키 없이 진행했습니다. Hindsight 회상으로 qiskit `qubits_initially_zero` 함정 기록만 확인했습니다. 작업 끝에 재사용 기록(직선 CCX 비용 함정)을 Hindsight에 저장하려 했지만 MCP 서버가 연결되지 않아 저장하지 못했습니다.
 
 근거 표기
 - **[증명-모델]** 명시한 게이트 비용 모델 안에서 전수 탐색으로 증명한 최솟값입니다. 네이티브 최적성은 주장하지 않습니다.
