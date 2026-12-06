@@ -69,8 +69,8 @@ if PHASE == "select":
     model, S, E = CFG["select_model"]
     cores = json.load(open(os.path.join(W.OUT, f"core_{LAY}.json")))
     mins = [i for i, g in enumerate(cores["goals"]) if g["cost"] == cores["min_cost"]]
-    core_ids = mins[:2]
-    ks = [1, 2, 3]
+    core_ids = mins[:int(os.environ.get("W1B_NCORES", "2"))]
+    ks = [int(x) for x in os.environ.get("W1B_KS", "1,2,3").split(",")]
     qs = []; meta = {}
     for ci in core_ids:
         core = load_core(ci)
