@@ -234,7 +234,14 @@ def run(setting, shots):
         ops_v, _, _ = VL.load_qasm(path)
         qc, nm, dur = build(ops_v, prm, "anc")
         seed = seed_of(f"{cid}|{setting}|{shots}")
-        p, dt, flag = run_aer(qc, nm, shots, seed, True)
+        if shots <= 2_000_000:
+            p, dt, flag = run_aer(qc, nm, shots, seed, True)
+        else:
+            # one 1e7-shot call was killed by the OS (exit 137, memory); sum independent 1e6-shot runs instead
+            p, dt, flag = np.zeros(256), 0.0, True
+            for c in range(shots // 1_000_000):
+                pc, dtc, fc = run_aer(qc, nm, 1_000_000, seed_of(f"{cid}|{setting}|{shots}|chunk{c}"), True)
+                p, dt, flag = p + pc, dt + dtc, flag and fc
         assert flag, "shot branching was not enabled"
         np.savez(out, p256=p, shots=shots, seconds=dt, seed=seed, setting=setting, mode="anc+branching",
                  qasm_sha256=L.sha256_file(path), schedule_duration_s=dur)
