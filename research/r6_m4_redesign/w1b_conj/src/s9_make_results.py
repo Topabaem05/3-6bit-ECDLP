@@ -47,6 +47,13 @@ if f13:
     r = f13["results"][0]
     res["f13inv_side_result"] = {"model": "X=0, CX=1, CCX=6 (R4 CZ-cost model), all-to-all", "cost": r["cost"], "exact": r["exact"],
                                  "decides_up_to": f13["decides_up_to"], "circuit": r.get("circuit")}
+res["recheck_blocks"] = J("recheck_blocks.json")
+res["negative_structure_searches"] = {
+    "core_power_match": "no inner core among the 400 printed optimal/near-optimal witnesses has D_h = D_g^k (k=2,4,8) up to X-mask and layout symmetry (out/merged_match_*.json)",
+    "self_similar_core": "no witness with A D A^-1 = D^k on the cycle support (scratch check; T5 7/400 and path5 16/400 witnesses even preserve the support)",
+    "affine_chain": {lay: len(J(f"affine_chain_{lay}.json") or []) for lay in ("T5", "path5")},
+    "status": "inconclusive about the full optimal-solution set (only printed witnesses searched)"}
+res["hindsight_and_wiki"] = "llm-wiki CLI not found at configured path; Hindsight MCP not connected at write time -> no memory written"
 json.dump(res, open(os.path.join(W.ROOT, "results.json"), "w"), indent=1)
 
 # markdown tables
