@@ -178,13 +178,6 @@ for name in L.CAL_IDS:
 pa, pb = L.CAL_PATTERNS["CALA"], L.CAL_PATTERNS["CALB"]
 missed = sum(1 for perm in itertools.permutations(range(8))
              if all(pa[perm[i]] == pa[i] for i in range(8)) and all(pb[perm[i]] == pb[i] for i in range(8)))
-REV4 = [0, 3, 2, 1]
-
-
-def _apply(perm_fn, pat):
-    return pat
-
-
 structured = {}
 for nm, perm in {"E2 ca<->cb transposition": [4, 5, 6, 7, 0, 1, 2, 3],
                  "E3 MSB-first in each register": [3, 2, 1, 0, 7, 6, 5, 4],

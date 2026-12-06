@@ -5,7 +5,7 @@ session (Korean checklist: ../RESULTS.md section 9 and ../campaign_v3.json "user
 `backend` accept any qiskit BackendV2 (the user's ibm_kingston object, or the synthetic fixture used by the tests).
 
 Design: L-direct / T5 / (4,4) -- the 12 files delivered by W6b (../../w6_ldirect/qasm: targets L01..L10, KATs LK1, LK2)
-plus the two MCM readout-calibration circuits ../circuits/CAL0.qasm, CAL1.qasm.
+plus the two MCM readout-calibration + bit-order canary circuits ../circuits/CALA.qasm, CALB.qasm.
 Certification: rule S (W6a, frozen prereg_rule_s.json v2, sha256 d1dcf0c4...); rule R is reported as a diagnostic.
 
 Roles (blinding is procedural: at r = 11 anyone holding a circuit can recover d by enumeration):
@@ -34,7 +34,7 @@ sys.path.insert(0, W7)
 import numpy as np  # noqa: E402
 import w7lib as L  # noqa: E402
 
-CAL_IDS = ["CAL0", "CAL1"]
+CAL_IDS = list(L.CAL_IDS)
 CAMPAIGN_JSON = os.path.join(W7, "campaign_v3.json")
 
 
@@ -47,7 +47,7 @@ def _v5():
 
 # ----------------------------------------------------------------------------------------------- circuits
 def circuit_texts():
-    """{id: OpenQASM 3 text} of the 12 delivered L-direct files + CAL0 / CAL1 (physical qubits $2,$3,$4,$16,$23)."""
+    """{id: OpenQASM 3 text} of the 12 delivered L-direct files + CALA / CALB (physical qubits $2,$3,$4,$16,$23)."""
     t, k = L.delivered_ids()
     out = {cid: open(os.path.join(L.W6B, "qasm", f"{cid}.qasm")).read() for cid in t + k}
     for c in CAL_IDS:
@@ -150,9 +150,9 @@ def job_pubs(job, N_T=None):
     if job == "P2":
         return [(K1, L.N_PROBE["P2"])]
     if job == "P3":
-        return [(K1, 100), (K2, 100), ("CAL0", 100), ("CAL1", 100)]
+        return [(K1, 100), (K2, 100), ("CALA", 100), ("CALB", 100)]
     if job == "A":
-        return [(K1, L.N_KAT), (K2, L.N_KAT), ("CAL0", L.N_CAL_A), ("CAL1", L.N_CAL_A)]
+        return [(K1, L.N_KAT), (K2, L.N_KAT), ("CALA", L.N_CAL_A), ("CALB", L.N_CAL_A)]
     if job == "A2":
         return [(K1, L.N_A2), (K2, L.N_A2)]
     if job in ("B", "C"):
@@ -206,7 +206,7 @@ def permutation_null(cells, n_perm=200, seed=0):
 
 def analyze(shots_path, out_path, n_perm=200):
     """Blind analysis of one job's per-shot data: rule S (frozen) + order guard on every circuit table, MCM
-    calibration estimates on CAL0 / CAL1, rule R diagnostic, permutation null.  Publishes a sha256 commitment that
+    calibration estimates + bit-order canary on CALA / CALB, rule R diagnostic, permutation null.  Publishes a sha256 commitment that
     must be made public BEFORE the referee opens any sealed manifest.  Never reads a sealed file."""
     inp = json.load(open(shots_path))
     if (inp.get("ma"), inp.get("mb")) != (L.MA, L.MB):
@@ -216,7 +216,7 @@ def analyze(shots_path, out_path, n_perm=200):
         rec = inp["shots"][cid]
         cells = L.cells_from_b64(rec["cells_b64"], rec["cells_sha256"])
         if cid in CAL_IDS:
-            cal[cid] = L.cal_estimates(cells, int(cid[-1]))
+            cal[cid] = L.cal_estimates(cells, cid)
             continue
         r = L.analyze_cells(cells)
         r.pop("pair_log_e", None)
@@ -224,7 +224,8 @@ def analyze(shots_path, out_path, n_perm=200):
         nulls[cid] = permutation_null(cells, n_perm, seed=i) if n_perm else None
     core = {cid: {k: dec[cid][k] for k in ("N", "d_hat", "certified", "cert_key", "eta_hat_dhat", "log_EI",
                                           "pair_margin", "indep_margin")} for cid in dec}
-    commit = L.sha256_bytes(json.dumps(dict(decisions=core, calibration={c: v["first_cycle"] for c, v in cal.items()}),
+    commit = L.sha256_bytes(json.dumps(dict(decisions=core, calibration={c: dict(first_cycle=v["first_cycle"],
+                                                                               canary=v["canary"]) for c, v in cal.items()}),
                                        sort_keys=True, default=float).encode())
     out = dict(job=inp.get("job", ""), ma=L.MA, mb=L.MB, rule="S (frozen prereg_rule_s.json v2)",
                prereg_sha256=L.sha256_file(L.PREREG_PATH), rule_s_py_sha256=L.sha256_file(L.RULE_S_PY),
@@ -279,13 +280,14 @@ def referee_kat(decode_out, stage, sealed_path=L.W6B_SEALED_DEFAULT, cap=L.N_CAP
         etas.append(float(dec[cid]["eta_hat_dhat"]))
         rows[cid] = dict(k=k, verdict=verdict, d_hat=dec[cid]["d_hat"], certified=dec[cid]["certified"],
                          eta_hat=float(dec[cid]["eta_hat_dhat"]), order_guard_flag=dec[cid]["order_guard"]["flag"])
+    canary = L.canary_ok(decode_out.get("calibration", {}))
     if stage in ("A", "A2"):
-        decision = L.gate_decision(stage, v, etas, cap)
+        decision = L.gate_decision(stage, v, etas, cap, canary=canary)
     else:
-        decision = dict(action=L.job_b_validity(v))
+        decision = dict(action=L.job_b_validity(v, canary=canary))
         if stage == "C":
             decision["note"] = "Job C is DIAGNOSTIC ONLY (pre-registered): it never certifies or rescues a target"
-    return dict(stage=stage, kats=rows, decision=decision, cap=cap)
+    return dict(stage=stage, kats=rows, canary_ok=canary, decision=decision, cap=cap)
 
 
 def referee_targets(decode_out, sealed_path=L.W6B_SEALED_DEFAULT, stage="B"):
@@ -307,14 +309,17 @@ def referee_targets(decode_out, sealed_path=L.W6B_SEALED_DEFAULT, stage="B"):
 
 
 def referee_calibration(decode_out, warn_e=0.05):
-    """MCM readout calibration summary (diagnostic; never changes N_T): first-cycle e01 (CAL0) and e10 (CAL1) with 95 %
-    Wilson intervals; warning if an upper bound exceeds 5 % (above the K-mcm5 sensitivity setting)."""
+    """MCM readout calibration summary (diagnostic; never changes N_T): first-cycle e01 (CALA, prepared 0) and e10
+    (CALB, prepared 1) with 95 % Wilson intervals, composite in-circuit rates, and the bit-order canary (modal record
+    == public pattern; a canary failure is a pre-registered STOP / TARGETS_INVALID).  Warning if an upper bound > 5 %."""
     cal = decode_out.get("calibration", {})
     out = {}
     for c, v in cal.items():
         fc = v["first_cycle"]
-        out[c] = dict(e_hat=fc["e_hat"], wilson95=fc["wilson95"], half_width=fc["half_width"],
-                      composite_cycles_1_7=v["pooled_cycles_1_7"]["e_hat"], warning=fc["wilson95"][1] > warn_e)
+        out[c] = dict(quantity=fc["quantity"], e_hat=fc["e_hat"], wilson95=fc["wilson95"], half_width=fc["half_width"],
+                      composite_cycles_1_7={k: w["e_hat"] for k, w in v["pooled_cycles_1_7"].items() if k != "note"},
+                      canary_ok=v["canary"]["ok"], frac_expected=v["canary"]["frac_expected"],
+                      warning=fc["wilson95"][1] > warn_e)
     return out
 
 
