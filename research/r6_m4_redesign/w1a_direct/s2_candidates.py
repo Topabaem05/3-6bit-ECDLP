@@ -94,8 +94,10 @@ MMD_KEEP = 6
 
 
 def main():
-    global KS
+    global KS, KEEP
     KS = tuple(int(a) for a in sys.argv[1:]) or KS
+    KEEP = int(os.environ.get("W1A_KEEP", KEEP))
+    prefix = os.environ.get("W1A_POOL_PREFIX", "pool")
     t0 = time.time()
     pools = {}
     for path, kind, src in [("cand/bfs_wit_s0_400.jsonl", "bfs", "bfs_s0"), ("cand/bfs_wit_s1_300.jsonl", "bfs", "bfs_s1"),
@@ -137,10 +139,10 @@ def main():
             bysrc[r["src"]] = min(bysrc.get(r["src"], 10 ** 9), r["rel_cost"])
         summ[k] = {"n_evaluated": len(L), "best_rel": keep[0]["rel_cost"], "best_exact_split": min(r["exact_cost"] for r in L),
                    "best_rel_by_source": bysrc}
-        json.dump(keep[:KEEP], open(os.path.join(HERE, f"cand/pool_k{k}.json"), "w"))
+        json.dump(keep[:KEEP], open(os.path.join(HERE, f"cand/{prefix}_k{k}.json"), "w"))
         print(k, summ[k], flush=True)
     json.dump({"summary": summ, "sec": time.time() - t0, "topmask": TOPMASK, "keep": KEEP, "caps": CAPS, "ks": KS, "mmd_keep": MMD_KEEP},
-              open(os.path.join(HERE, "out/s2_candidates_summary.json"), "w"), indent=1)
+              open(os.path.join(HERE, f"out/s2_candidates_summary_{prefix}_{KS[0]}-{KS[-1]}.json"), "w"), indent=1)
 
 
 if __name__ == "__main__":
