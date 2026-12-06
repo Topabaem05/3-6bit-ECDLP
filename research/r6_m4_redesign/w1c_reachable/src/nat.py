@@ -171,7 +171,11 @@ def polish(skel, gates, cols, iters=50):
         R = (A - np.exp(1j * p[-1]) * Y).ravel()
         return np.concatenate([R.real, R.imag])
     r0 = np.max(np.abs(resid(p0)))
-    sol = least_squares(resid, p0, method="lm", xtol=1e-15, ftol=1e-15, gtol=1e-15, max_nfev=iters * (len(p0) + 1))
+    # MINPACK lm segfaults on the largest (a3) problems in this scipy build -> trf there
+    if len(p0) <= 150:
+        sol = least_squares(resid, p0, method="lm", xtol=1e-15, ftol=1e-15, gtol=1e-15, max_nfev=iters * (len(p0) + 1))
+    else:
+        sol = least_squares(resid, p0, method="trf", xtol=1e-15, ftol=1e-15, gtol=1e-15, max_nfev=200)
     p = sol.x
     r1 = np.max(np.abs(resid(p)))
     mats = [u3(*p[3 * i:3 * i + 3]) for i in range(len(gates))]
