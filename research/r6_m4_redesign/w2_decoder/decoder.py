@@ -256,9 +256,14 @@ def decode_batch(counts_uv, ma: int, mb: int, r: int = R, tau: float = TAU, cand
     # misspecification-robust (Vuong-type) z statistic of the winner against every competitor:
     # per-shot log-ratio X = log m_hat(x) - log m_e(x) with the profiled models; z_e = sqrt(N) mean(X) / sd(X)
     sel = logm[np.arange(T), order[:, 0]]                                   # (T, X)
-    diff = sel[:, None, :] - logm                                            # (T, D, X)
-    m1 = (n[:, None, :] * diff).sum(-1) / N[:, None]
-    m2 = (n[:, None, :] * diff * diff).sum(-1) / N[:, None]
+    ns = n * sel
+    s1 = ns.sum(-1)                                                          # sum n X_win
+    s2 = (ns * sel).sum(-1)                                                  # sum n X_win^2
+    c1 = np.matmul(logm, n[:, :, None])[..., 0]                              # sum n log m_e
+    c2 = np.matmul(logm * logm, n[:, :, None])[..., 0]                       # sum n log m_e^2
+    cx = np.matmul(logm, ns[:, :, None])[..., 0]                             # sum n log m_win log m_e
+    m1 = (s1[:, None] - c1) / N[:, None]
+    m2 = (s2[:, None] - 2 * cx + c2) / N[:, None]
     sd = np.sqrt(np.maximum(m2 - m1 * m1, 1e-300))
     z = np.sqrt(N)[:, None] * m1 / sd
     z[np.arange(T), order[:, 0]] = np.inf
