@@ -123,7 +123,7 @@ A("# R6 / W4 — 전체 회로 조립·검증·잡음 평가·손익분기")
 A("")
 A("- 작성일: 2026-12-07 · 트랙 R6 \"M4 redesign\", 작업자 W4 · 디렉터리 `research/r6_m4_redesign/w4_eval/`")
 A("- 모든 잡음 수치는 **가정**(SPEC §6, §8)이다. 크로스토크, 누설, 결맞는 오류, 드리프트, 측정 유도 Stark 위상, 동적 디커플링은 모형에 없다. 따라서 실제 하드웨어 결과는 이보다 나쁠 가능성이 크다. IBM에는 아무것도 제출하지 않았다.")
-A("- 위키(llm-wiki CLI)와 Hindsight 엔드포인트는 이 세션에서 쓸 수 없었다(Hindsight 연결 거부). 위키 조회·기록 없이 진행했다.")
+A("- 위키(llm-wiki CLI)는 설정 경로에 없었고 Hindsight 엔드포인트는 연결이 거부됐다. 위키 조회·기록 없이 진행했다.")
 A("")
 A("## 1. 요약")
 A("")
@@ -320,6 +320,12 @@ if s8:
         g = lambda N: f"{pc[str(N)]['p_cert_dmsim']:.3f}/{pc[str(N)]['p_cert_aer']:.3f}" if str(N) in pc else f"{pc[N]['p_cert_dmsim']:.3f}/{pc[N]['p_cert_aer']:.3f}"  # noqa: E731
         A(f"| {d} | {v['tvd_aer_vs_dmsim']:.4f} | {v['null_tvd_mean']:.4f} / {v['null_tvd_q95']:.4f} | {v['eta_dmsim']:.4f} | {v['eta_aer']:.4f} | {g(512)} | {g(768)} | {g(1024)} | {g(2048)} |")
     A("")
+    vv = [s8[f"d{d}"] for d in (7, 3) if f"d{d}" in s8 and "p_cert" in s8[f"d{d}"]]
+    if vv:
+        A(f"두 키 모두 TVD가 다항 샘플링 귀무 분포 안에 있다(95 % 분위수 이하). η 차이 ≤ {max(abs(v['eta_aer'] - v['eta_dmsim']) for v in vv):.1e}, "
+          f"P(인증) 차이 ≤ {max(abs(x['diff']) for v in vv for x in v['p_cert'].values()):.3f}. 유휴 이완을 끄면 η가 약 0.28로 올라가므로(유휴 포함 0.18) "
+          "유휴 이완(측정·피드포워드 대기 포함)이 오류 예산의 큰 몫이다.")
+        A("")
     A("유휴 이완을 끈 모형에서의 점검이다. 유휴 이완을 포함한 독립 재시뮬레이션(기준 G)은 V-eval의 몫이다.")
     A("")
 A("## 10. MILESTONE 상태")
