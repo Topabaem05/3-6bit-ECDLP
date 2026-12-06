@@ -1,5 +1,5 @@
 """s4_degraded.py -- exact dmsim laws of L-direct / T5 / (4,4) under W5's degradation scenarios K-median-x1.5, -x2,
--x2.5 (every error channel x f, T1/T2 / f; definition copied from w5_campaign/w5lib.py::scenario_override, an
+-x2.5 (plus -x3, -x4 for the record; every error channel x f, T1/T2 / f; definition copied from w5_campaign/w5lib.py::scenario_override, an
 ASSUMPTION standing in for unmodelled error).  Circuits are rebuilt with W4's assembler (w4lib.build, public Q only);
 the K-median law is recomputed as a check against W4's out/s2_noise.npz.
 Output: out/s4_ldirect_laws.npz (keys 'L-direct|T5|4,4|d|scenario'), out/s4_degraded.json
@@ -18,7 +18,7 @@ sys.path.insert(0, "/Users/topamini/code/양자연구/research/r6_m4_redesign/w4
 import w4lib as W  # noqa: E402
 
 W4NPZ = os.path.join(W.HERE, "out", "s2_noise.npz")
-SCEN = {"K-median": 1.0, "K-median-x1.5": 1.5, "K-median-x2": 2.0, "K-median-x2.5": 2.5}
+SCEN = {"K-median": 1.0, "K-median-x1.5": 1.5, "K-median-x2": 2.0, "K-median-x2.5": 2.5, "K-median-x3": 3.0, "K-median-x4": 4.0}
 
 
 def override(f):
