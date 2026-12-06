@@ -1,0 +1,1574 @@
+{
+ "title": "R6 campaign v2 (W5): E(F_7) Shor-ECDLP dynamic circuits, 10 keys, blind certified recovery within the Open Plan budget",
+ "date": "2026-12-07",
+ "status": "SIMULATION-ONLY PLAN. Nothing was submitted to IBM. Submission is the user's own action.",
+ "noise_caveat": "All performance numbers use the SPEC 6/8 noise assumptions (no crosstalk, leakage, coherent errors, drift, Stark shifts, DD); real hardware is likely worse. The KAT gate exists to measure that before the target shots are spent.",
+ "design": {
+  "primary": {
+   "policy": "H-direct",
+   "layout": "T5",
+   "ma": 4,
+   "mb": 4,
+   "name": "H-direct / T5 / (4,4)",
+   "cz_range": [
+    323,
+    337
+   ],
+   "a_stages": "W1c R-variant (SPEC 8)",
+   "b_stages": "W1a L-direct full domain",
+   "register_qubits": [
+    0,
+    2,
+    3,
+    4
+   ],
+   "control_local": 1,
+   "duration_us_K_median": [
+    41.88800000000019,
+    42.71600000000023
+   ],
+   "reason": "best worst-key N90 of all 40 W4 designs under K-median (1,364) and K-layered (2,786); every block verified by V-synth (two paths incl. qcec), none refuted"
+  },
+  "backup": {
+   "policy": "H-direct",
+   "layout": "T5",
+   "ma": 4,
+   "mb": 3,
+   "name": "H-direct / T5 / (4,3)",
+   "cz_range": [
+    258,
+    272
+   ],
+   "reason": "fewer CZ (258-272), similar N90; slightly better than primary only at strong degradation (x2: N99 30,228 vs 32,012). Use only if pre-registered instead of the primary"
+  },
+  "not_used": [
+   "L-merged (structure-exposing; d readable)",
+   "path5 (worse; placeholders $0..$4)",
+   "(2,2) aliasing, (2,3)/(3,2) near-aliasing"
+  ]
+ },
+ "circuits": {
+  "dir": "qasm/",
+  "sets": {
+   "primary_m44": {
+    "design": {
+     "policy": "H-direct",
+     "layout": "T5",
+     "ma": 4,
+     "mb": 4
+    },
+    "physical_qubits_local0to4": [
+     2,
+     3,
+     4,
+     16,
+     23
+    ],
+    "control_physical": 3,
+    "circuits": [
+     {
+      "id": "T01",
+      "role": "target",
+      "file": "qasm/primary_m44/T01.qasm",
+      "sha256": "60abccb7786eac626164b8c9fcb164f4c7230ff85bdf61bce580e835fffa5057",
+      "cz": 330,
+      "cz_depth": 286
+     },
+     {
+      "id": "T02",
+      "role": "target",
+      "file": "qasm/primary_m44/T02.qasm",
+      "sha256": "efaab2d9d81234205fa6171d1402a23a0e998b7628ea8c6843cb142e85a00fea",
+      "cz": 330,
+      "cz_depth": 285
+     },
+     {
+      "id": "T03",
+      "role": "target",
+      "file": "qasm/primary_m44/T03.qasm",
+      "sha256": "75f8b29c913f4ef85bf9505995fb5101a45d1a64ebdebfee6c9195d9b87ed1f9",
+      "cz": 323,
+      "cz_depth": 282
+     },
+     {
+      "id": "T04",
+      "role": "target",
+      "file": "qasm/primary_m44/T04.qasm",
+      "sha256": "5d46792a51ada8b01a5b5e0c4b66d463ac62d93a5ceca6000d6cb95c1b2fe117",
+      "cz": 332,
+      "cz_depth": 285
+     },
+     {
+      "id": "T05",
+      "role": "target",
+      "file": "qasm/primary_m44/T05.qasm",
+      "sha256": "47ab3e1f51d0f7db73008f4b81644a4fbcf98c94f19e2f3b13384abc00ba87ef",
+      "cz": 332,
+      "cz_depth": 286
+     },
+     {
+      "id": "T06",
+      "role": "target",
+      "file": "qasm/primary_m44/T06.qasm",
+      "sha256": "4a8001a75eb572c4e1233e3922785f2a294e7617e10f682a4333f0709ddbffcd",
+      "cz": 337,
+      "cz_depth": 290
+     },
+     {
+      "id": "T07",
+      "role": "target",
+      "file": "qasm/primary_m44/T07.qasm",
+      "sha256": "8856ebc2d1b024a9683437fb3aaeb747abe39a09121d9cdc3a8a55e6aeef3aee",
+      "cz": 323,
+      "cz_depth": 284
+     },
+     {
+      "id": "T08",
+      "role": "target",
+      "file": "qasm/primary_m44/T08.qasm",
+      "sha256": "fc569e70c2550ff3438dd671b94adcf844f596fe58ec7bd3e3da4f51f9b87ac4",
+      "cz": 332,
+      "cz_depth": 286
+     },
+     {
+      "id": "T09",
+      "role": "target",
+      "file": "qasm/primary_m44/T09.qasm",
+      "sha256": "3df1f1d12d61538f9a8ac42097974ff0eb0414452259c1155e1048d3e6dd0c8f",
+      "cz": 332,
+      "cz_depth": 288
+     },
+     {
+      "id": "T10",
+      "role": "target",
+      "file": "qasm/primary_m44/T10.qasm",
+      "sha256": "65febcd6e731dc6e5b7cbb835750586f5b0e3baaca80db5aa5c38d750423980f",
+      "cz": 337,
+      "cz_depth": 290
+     },
+     {
+      "id": "K01",
+      "role": "KAT",
+      "file": "qasm/primary_m44/K01.qasm",
+      "sha256": "73e0df47f665a262357b8da5dc7055741b93175f6d3d73c99d890521cfcb2c51",
+      "cz": 332,
+      "cz_depth": 285
+     },
+     {
+      "id": "K02",
+      "role": "KAT",
+      "file": "qasm/primary_m44/K02.qasm",
+      "sha256": "bcddf8ab40f16e48e208bbb0f5a96c015d90e818c2eba4ba619db8a5252148a1",
+      "cz": 332,
+      "cz_depth": 286
+     }
+    ]
+   },
+   "backup_m43": {
+    "design": {
+     "policy": "H-direct",
+     "layout": "T5",
+     "ma": 4,
+     "mb": 3
+    },
+    "physical_qubits_local0to4": [
+     2,
+     3,
+     4,
+     16,
+     23
+    ],
+    "control_physical": 3,
+    "circuits": [
+     {
+      "id": "T01",
+      "role": "target",
+      "file": "qasm/backup_m43/T01.qasm",
+      "sha256": "393396308856f78ab2af7c90de21a53a67ee9ccd3952fe674ba86f8bdad4a4d3",
+      "cz": 265,
+      "cz_depth": 227
+     },
+     {
+      "id": "T02",
+      "role": "target",
+      "file": "qasm/backup_m43/T02.qasm",
+      "sha256": "5044235bd4046e3ef534fe62dd7330d69e04cc35336fc60344ccbb9e97d6af5d",
+      "cz": 265,
+      "cz_depth": 228
+     },
+     {
+      "id": "T03",
+      "role": "target",
+      "file": "qasm/backup_m43/T03.qasm",
+      "sha256": "ef0121f6afbb5faab25c8e675e647b232c732841597825c32371fab9932385ac",
+      "cz": 258,
+      "cz_depth": 225
+     },
+     {
+      "id": "T04",
+      "role": "target",
+      "file": "qasm/backup_m43/T04.qasm",
+      "sha256": "c2e5439546c75b3ba430acbe32be187205af7afa5c247f81a4be4ac005fac6ba",
+      "cz": 272,
+      "cz_depth": 231
+     },
+     {
+      "id": "T05",
+      "role": "target",
+      "file": "qasm/backup_m43/T05.qasm",
+      "sha256": "1af68c3632a23764999de30fda2eb3e47dd7eda9b5d9760178ce05703ddea339",
+      "cz": 272,
+      "cz_depth": 231
+     },
+     {
+      "id": "T06",
+      "role": "target",
+      "file": "qasm/backup_m43/T06.qasm",
+      "sha256": "fb36fabc70451a4e6747082c40ec4ce7349ef0dda8ce50d4a326723b9576f322",
+      "cz": 262,
+      "cz_depth": 228
+     },
+     {
+      "id": "T07",
+      "role": "target",
+      "file": "qasm/backup_m43/T07.qasm",
+      "sha256": "dbaf4e183f5ea56d274f189f29fc1ec9ddce94106efd92c4e21ec867ad2e1724",
+      "cz": 258,
+      "cz_depth": 227
+     },
+     {
+      "id": "T08",
+      "role": "target",
+      "file": "qasm/backup_m43/T08.qasm",
+      "sha256": "d0cf7198b0ddf245e7f2f369c510ccae7c7426837db9d41b5317d5b1f39db99e",
+      "cz": 265,
+      "cz_depth": 228
+     },
+     {
+      "id": "T09",
+      "role": "target",
+      "file": "qasm/backup_m43/T09.qasm",
+      "sha256": "9f119628a612823431cd0f039b16d4de57140112572b171218b4f17d2ab7ec03",
+      "cz": 265,
+      "cz_depth": 229
+     },
+     {
+      "id": "T10",
+      "role": "target",
+      "file": "qasm/backup_m43/T10.qasm",
+      "sha256": "594c26ae6acff8be176c0afdb9da3b8861f3180d58b129fa314b7acf97f199c1",
+      "cz": 262,
+      "cz_depth": 229
+     },
+     {
+      "id": "K01",
+      "role": "KAT",
+      "file": "qasm/backup_m43/K01.qasm",
+      "sha256": "698f9ab6eef2534d1bd08be8fc3871f1790a10b4433bb3879272cbb84b0523cd",
+      "cz": 272,
+      "cz_depth": 231
+     },
+     {
+      "id": "K02",
+      "role": "KAT",
+      "file": "qasm/backup_m43/K02.qasm",
+      "sha256": "a0c80383cc15a516122e6fffe07df2f1211ef277e2e852583b9a8340194f651b",
+      "cz": 265,
+      "cz_depth": 228
+     }
+    ]
+   }
+  },
+  "sealed_manifest": "referee_sealed/sealed_manifest.json (referee only)",
+  "analyst_view": "analyst_view.json",
+  "physical_qubits_default": [
+   2,
+   3,
+   4,
+   16,
+   23
+  ],
+  "control_physical_default": 3,
+  "record_convention": "ca[i] -> record bit i, cb[i] -> record bit 4+i; u = sum ca[i] 2^i, v = sum cb[i] 2^i"
+ },
+ "protocol": {
+  "decoder": {
+   "module": "research/r6_m4_redesign/w2_decoder/decoder.py",
+   "sha256": "55ac402a61a0b7f0be34cde0ab0d1beeab1404d94a107c193f313069505dad96",
+   "rule": "R",
+   "tau": 16.11809565095832,
+   "g_min": 0.001,
+   "z_v": 5.2,
+   "looks_per_table": 1,
+   "note": "decode each table once at its pre-registered N; never pool KAT and target counts; never plug eta_hat_KAT into the target decode"
+  },
+  "roles": {
+   "referee": "holds referee_sealed/ (ID -> Q, d, k), runs layout/prepare/submission/export, unseals after the analyst's commitment",
+   "analyst": "receives analyst_view.json + tables.json only; runs campaign_tools.analyze; publishes the sha256 commitment"
+  },
+  "jobs": [
+   {
+    "id": "P1",
+    "optional": true,
+    "pubs": [
+     [
+      "K01",
+      100
+     ]
+    ],
+    "purpose": "usage probe: job.metrics()['usage'] for 1 PUB x 100 shots; data to referee only, never decoded/pooled"
+   },
+   {
+    "id": "P2",
+    "optional": true,
+    "pubs": [
+     [
+      "K01",
+      2000
+     ]
+    ],
+    "purpose": "usage probe: slope per shot (P2 - P1)"
+   },
+   {
+    "id": "P3",
+    "optional": true,
+    "pubs": [
+     [
+      "K01",
+      100
+     ],
+     [
+      "K02",
+      100
+     ],
+     [
+      "K01",
+      100
+     ],
+     [
+      "K02",
+      100
+     ]
+    ],
+    "purpose": "sub-job split test: ~2 s => one sub-job per job, ~8 s => one per PUB"
+   },
+   {
+    "id": "A",
+    "pubs": [
+     [
+      "K01",
+      4096
+     ],
+     [
+      "K02",
+      4096
+     ]
+    ],
+    "max_execution_time_s": 32,
+    "decision": "referee_kat(stage='A'): any k^-1 certified -> SWAP_ALARM -> STOP; other wrong key -> PIPELINE_ERROR -> STOP; both PASS -> N_T = RULE(min eta_hat); else -> A'"
+   },
+   {
+    "id": "A'",
+    "conditional": "only if a KAT of A is not certified and no alarm",
+    "pubs": [
+     [
+      "K01",
+      16384
+     ],
+     [
+      "K02",
+      16384
+     ]
+    ],
+    "max_execution_time_s": 54,
+    "decision": "fresh data (not pooled with A); both PASS -> N_T = max(16,384, RULE(eta_hat)); alarm -> STOP; else STOP (visibility below plan)"
+   },
+   {
+    "id": "B",
+    "pubs_in_order": [
+     [
+      "T02",
+      "N_T"
+     ],
+     [
+      "T06",
+      "N_T"
+     ],
+     [
+      "T08",
+      "N_T"
+     ],
+     [
+      "T01",
+      "N_T"
+     ],
+     [
+      "K01",
+      "N_T"
+     ],
+     [
+      "T09",
+      "N_T"
+     ],
+     [
+      "T10",
+      "N_T"
+     ],
+     [
+      "K02",
+      "N_T"
+     ],
+     [
+      "T07",
+      "N_T"
+     ],
+     [
+      "T05",
+      "N_T"
+     ],
+     [
+      "T04",
+      "N_T"
+     ],
+     [
+      "T03",
+      "N_T"
+     ]
+    ],
+    "max_execution_time_s_by_N_T": {
+     "4096": 134,
+     "8192": 177,
+     "16384": 264,
+     "32768": 438
+    },
+    "decision": "analyst decodes all 12 tables once (rule R) and commits; referee unseals; targets valid iff no in-job KAT certifies a wrong key (a not-certified replica is reported as a visibility warning); claims = certified targets only"
+   },
+   {
+    "id": "C",
+    "optional": true,
+    "conditional": "only if N_T <= 8,192 and the 28-day budget left after B >= cost(C) + 20 %",
+    "pubs": "same as B, on another calibration day",
+    "purpose": "reproducibility; analysed separately, never pooled with B"
+   }
+  ],
+  "rule": {
+   "N_A": 4096,
+   "N_A2": 16384,
+   "NT_levels": [
+    4096,
+    8192,
+    16384,
+    32768
+   ],
+   "C": 1.5,
+   "cap": 32768,
+   "definition": "N_T = smallest level >= C * N99_GD(eta_hat_min); N99_GD = worst-key N99 (rule R, MC) of eta P_d + (1-eta) U; eta_hat_min = min over the two KATs of the profiled eta of the certified key; STOP if no level suffices",
+   "gd_table_worst_key_N99": [
+    [
+     0.5,
+     268
+    ],
+    [
+     0.4,
+     385
+    ],
+    [
+     0.3,
+     613
+    ],
+    [
+     0.25,
+     827
+    ],
+    [
+     0.2,
+     1151
+    ],
+    [
+     0.17,
+     1587
+    ],
+    [
+     0.15,
+     1888
+    ],
+    [
+     0.13,
+     2312
+    ],
+    [
+     0.11,
+     3119
+    ],
+    [
+     0.1,
+     3652
+    ],
+    [
+     0.09,
+     4236
+    ],
+    [
+     0.08,
+     5157
+    ],
+    [
+     0.07,
+     6644
+    ],
+    [
+     0.06,
+     8660
+    ],
+    [
+     0.05,
+     11530
+    ],
+    [
+     0.045,
+     14279
+    ],
+    [
+     0.04,
+     17581
+    ],
+    [
+     0.035,
+     22306
+    ],
+    [
+     0.03,
+     29448
+    ]
+   ],
+   "eta_to_NT": {
+    "0.5": 4096,
+    "0.4": 4096,
+    "0.3": 4096,
+    "0.25": 4096,
+    "0.2": 4096,
+    "0.17": 4096,
+    "0.15": 4096,
+    "0.13": 4096,
+    "0.11": 8192,
+    "0.1": 8192,
+    "0.09": 8192,
+    "0.08": 8192,
+    "0.07": 16384,
+    "0.06": 16384,
+    "0.05": 32768,
+    "0.045": 32768,
+    "0.04": 32768,
+    "0.035": null,
+    "0.03": null
+   }
+  },
+  "kat": {
+   "keys_sealed": true,
+   "kat_keys_note": "k in {3, 2} (W2: k != k^-1, different inverse pairs {3,4}, {2,6}); which ID carries which k is sealed",
+   "verdicts": [
+    "PASS",
+    "SWAP_ALARM (k^-1)",
+    "PIPELINE_ERROR (other key)",
+    "NOT_CERTIFIED"
+   ],
+   "phi_hat_warning_above": 1.6,
+   "note": "the KAT circuits coincide with two target circuits (all 10 keys are targets); the analyst never sees circuits, so no comparison is possible on his side"
+  },
+  "nulls_after_data": {
+   "permutation_null": "campaign_tools.permutation_null: 1,000 v-permutations per table, must give 0 certifications",
+   "urandom": "feed os.urandom records of the same N to the same decoder (offline), must give 0 certifications"
+  },
+  "transpile": {
+   "initial_layout": "identity on the loaded physical indices",
+   "qubits_initially_zero": false,
+   "optimization_level": 1,
+   "checks": "campaign_tools.prepare: CZ count unchanged, CZ only on the 4 chosen edges, 5 qubits only, exact noiseless record distribution identical (<= 1e-12) to the verified file; keep the ISA QASM3 + sha256"
+  },
+  "sampler_options": {
+   "shots": "per PUB as above",
+   "twirling": "off (incompatible with dynamic circuits)",
+   "dynamical_decoupling": "off (IBM DD not applicable to dynamic circuits)",
+   "init_qubits": true,
+   "rep_delay": "backend default (250 us expected); record the value used"
+  }
+ },
+ "shot_allocation": {
+  "per_key_K_median": {
+   "N90": {
+    "1": 1299,
+    "2": 1288,
+    "3": 1246,
+    "4": 1329,
+    "5": 1209,
+    "6": 1223,
+    "7": 1364,
+    "8": 1213,
+    "9": 1349,
+    "10": 1332
+   },
+   "N99": {
+    "1": 1537,
+    "2": 1570,
+    "3": 1518,
+    "4": 1669,
+    "5": 1430,
+    "6": 1490,
+    "7": 1663,
+    "8": 1434,
+    "9": 1548,
+    "10": 1575
+   }
+  },
+  "per_key_K_layered": {
+   "N90": {
+    "1": 2619,
+    "2": 2735,
+    "3": 2441,
+    "4": 2767,
+    "5": 2387,
+    "6": 2415,
+    "7": 2786,
+    "8": 2364,
+    "9": 2736,
+    "10": 2707
+   },
+   "N99": {
+    "1": 3286,
+    "2": 3243,
+    "3": 2975,
+    "4": 3383,
+    "5": 2741,
+    "6": 2856,
+    "7": 3408,
+    "8": 2797,
+    "9": 3437,
+    "10": 3300
+   }
+  },
+  "kat_N99": {
+   "K_median": {
+    "3": 1518,
+    "2": 1570
+   },
+   "K_layered": {
+    "3": 2975,
+    "2": 3243
+   }
+  },
+  "fixed_N_alternatives": [
+   {
+    "name": "K-median worst-key N90",
+    "N_per_circuit": 1364,
+    "K-median_min_p_cert": 0.9146,
+    "K-median_p_all10": 0.6166267553855338,
+    "K-layered_min_p_cert": 0.0104,
+    "K-layered_p_all10": 4.845637371508699e-17,
+    "shots_total": 16368,
+    "qpu_one_subjob": 6.784671936000002,
+    "qpu_per_pub": 28.784671936000002
+   },
+   {
+    "name": "K-median worst-key N99",
+    "N_per_circuit": 1669,
+    "K-median_min_p_cert": 0.994,
+    "K-median_p_all10": 0.9749670725346747,
+    "K-layered_min_p_cert": 0.0953,
+    "K-layered_p_all10": 9.148706204972787e-09,
+    "shots_total": 20028,
+    "qpu_one_subjob": 7.854558256000004,
+    "qpu_per_pub": 29.854558256000004
+   },
+   {
+    "name": "K-layered worst-key N90",
+    "N_per_circuit": 2786,
+    "K-median_min_p_cert": 1.0,
+    "K-median_p_all10": 1.0,
+    "K-layered_min_p_cert": 0.9091,
+    "K-layered_p_all10": 0.6109810422789906,
+    "shots_total": 33432,
+    "qpu_one_subjob": 11.772797664000008,
+    "qpu_per_pub": 33.77279766400001
+   },
+   {
+    "name": "K-layered worst-key N99",
+    "N_per_circuit": 3437,
+    "K-median_min_p_cert": 1.0,
+    "K-median_p_all10": 1.0,
+    "K-layered_min_p_cert": 0.9922,
+    "K-layered_p_all10": 0.9717322480976595,
+    "shots_total": 41244,
+    "qpu_one_subjob": 14.056391088000009,
+    "qpu_per_pub": 36.05639108800001
+   },
+   {
+    "name": "pre-registered nominal 4,096 (KAT-rule minimum level)",
+    "N_per_circuit": 4096,
+    "K-median_min_p_cert": 1.0,
+    "K-median_p_all10": 1.0,
+    "K-layered_min_p_cert": 0.9996,
+    "K-layered_p_all10": 0.9986007298320146,
+    "shots_total": 49152,
+    "qpu_one_subjob": 16.36804710400001,
+    "qpu_per_pub": 38.36804710400001
+   }
+  ],
+  "scenario_table": {
+   "K-good": {
+    "eta_star_min": 0.3069586338305044,
+    "N99_worst": 598,
+    "margin_min": 0.19863625007989683,
+    "p_all10": {
+     "4096": 1.0,
+     "8192": 1.0,
+     "16384": 1.0,
+     "32768": 1.0
+    }
+   },
+   "K-median": {
+    "eta_star_min": 0.163856988972617,
+    "N99_worst": 1669,
+    "margin_min": 0.07086953512926009,
+    "p_all10": {
+     "4096": 1.0,
+     "8192": 1.0,
+     "16384": 1.0,
+     "32768": 1.0
+    }
+   },
+   "K-layered": {
+    "eta_star_min": 0.1058973463448261,
+    "N99_worst": 3437,
+    "margin_min": 0.03407107597525538,
+    "p_all10": {
+     "4096": 0.9986007298320146,
+     "8192": 1.0,
+     "16384": 1.0,
+     "32768": 1.0
+    }
+   },
+   "K-slow": {
+    "eta_star_min": 0.1279112815895526,
+    "N99_worst": 2526,
+    "margin_min": 0.04567100343834252,
+    "p_all10": {
+     "4096": 1.0,
+     "8192": 1.0,
+     "16384": 1.0,
+     "32768": 1.0
+    }
+   },
+   "K-mcm5": {
+    "eta_star_min": 0.12190610954957143,
+    "N99_worst": 2796,
+    "margin_min": 0.04229850724261475,
+    "p_all10": {
+     "4096": 1.0,
+     "8192": 1.0,
+     "16384": 1.0,
+     "32768": 1.0
+    }
+   },
+   "K-median-x1.5": {
+    "eta_star_min": 0.07163839138131728,
+    "N99_worst": 6936,
+    "margin_min": 0.016777432031281236,
+    "p_all10": {
+     "4096": 0.003042278527372855,
+     "8192": 0.9975017496250002,
+     "16384": 1.0,
+     "32768": 1.0
+    }
+   },
+   "K-median-x2": {
+    "eta_star_min": 0.03308198701009276,
+    "N99_worst": 32012,
+    "margin_min": 0.0038875602443733115,
+    "p_all10": {
+     "4096": 0.0,
+     "8192": 1.6829999999999997e-27,
+     "16384": 0.0015897731455306885,
+     "32768": 0.9776929680650569
+    }
+   },
+   "K-median-x2.5": {
+    "eta_star_min": 0.01607243177296038,
+    "N99_worst": Infinity,
+    "margin_min": 0.0009148548919775124,
+    "p_all10": {
+     "4096": 0.0,
+     "8192": 0.0,
+     "16384": 0.0,
+     "32768": 0.0
+    }
+   },
+   "K-median-x3": {
+    "eta_star_min": 0.008171448592136728,
+    "N99_worst": Infinity,
+    "margin_min": 0.0002215761734758459,
+    "p_all10": {
+     "4096": 0.0,
+     "8192": 0.0,
+     "16384": 0.0,
+     "32768": 0.0
+    }
+   }
+  },
+  "kat_rule_oc": [
+   {
+    "scenario": "K-good",
+    "p_proceed": 1.0,
+    "NT": {
+     "4096": 2000
+    },
+    "p_campaign_success": 1.0,
+    "p_all10_given_proceed": 1.0,
+    "qpu_one_mean": 20.76283084800001,
+    "qpu_one_max": 20.76283084800001,
+    "qpu_per_pub_mean": 44.762830848000014,
+    "qpu_per_pub_max": 44.76283084800001
+   },
+   {
+    "scenario": "K-median",
+    "p_proceed": 1.0,
+    "NT": {
+     "4096": 2000
+    },
+    "p_campaign_success": 1.0,
+    "p_all10_given_proceed": 1.0,
+    "qpu_one_mean": 20.76283084800001,
+    "qpu_one_max": 20.76283084800001,
+    "qpu_per_pub_mean": 44.762830848000014,
+    "qpu_per_pub_max": 44.76283084800001
+   },
+   {
+    "scenario": "K-layered",
+    "p_proceed": 1.0,
+    "NT": {
+     "8192": 1867,
+     "4096": 132,
+     "16384": 1
+    },
+    "p_campaign_success": 0.9999076481689153,
+    "p_all10_given_proceed": 0.9999076481689153,
+    "qpu_one_mean": 34.20274445772801,
+    "qpu_one_max": 75.44610713600004,
+    "qpu_per_pub_mean": 58.203744457728,
+    "qpu_per_pub_max": 101.44610713600004
+   },
+   {
+    "scenario": "K-slow",
+    "p_proceed": 1.0,
+    "NT": {
+     "4096": 1877,
+     "8192": 123
+    },
+    "p_campaign_success": 1.0,
+    "p_all10_given_proceed": 1.0,
+    "qpu_one_mean": 22.805509226496024,
+    "qpu_one_max": 37.175601152000056,
+    "qpu_per_pub_mean": 46.80550922649604,
+    "qpu_per_pub_max": 61.175601152000056
+   },
+   {
+    "scenario": "K-mcm5",
+    "p_proceed": 1.0,
+    "NT": {
+     "8192": 561,
+     "4096": 1439
+    },
+    "p_campaign_success": 1.0,
+    "p_all10_given_proceed": 1.0,
+    "qpu_one_mean": 24.793068060672013,
+    "qpu_one_max": 35.13087795200002,
+    "qpu_per_pub_mean": 48.79306806067201,
+    "qpu_per_pub_max": 59.13087795200002
+   },
+   {
+    "scenario": "K-median-x1.5",
+    "p_proceed": 1.0,
+    "NT": {
+     "8192": 334,
+     "16384": 1666
+    },
+    "p_campaign_success": 0.9995827921873695,
+    "p_all10_given_proceed": 0.9995827921873695,
+    "qpu_one_mean": 66.89553967104003,
+    "qpu_one_max": 75.44610713600004,
+    "qpu_per_pub_mean": 92.24753967104004,
+    "qpu_per_pub_max": 101.44610713600004
+   },
+   {
+    "scenario": "K-median-x2",
+    "p_proceed": 0.2255,
+    "NT": {
+     "32768": 451
+    },
+    "p_campaign_success": 0.22046976429867257,
+    "p_all10_given_proceed": 0.9776929680650669,
+    "qpu_one_mean": 42.34487569561604,
+    "qpu_one_max": 132.91829555200007,
+    "qpu_per_pub_mean": 51.30587569561603,
+    "qpu_per_pub_max": 158.91829555200007
+   },
+   {
+    "scenario": "K-median-x2.5",
+    "p_proceed": 0.0,
+    "NT": {},
+    "p_campaign_success": 0.0,
+    "p_all10_given_proceed": null,
+    "qpu_one_mean": 15.973918720000004,
+    "qpu_one_max": 15.973918720000007,
+    "qpu_per_pub_mean": 19.973918720000007,
+    "qpu_per_pub_max": 19.973918720000007
+   },
+   {
+    "scenario": "K-median-x3",
+    "p_proceed": 0.0,
+    "NT": {},
+    "p_campaign_success": 0.0,
+    "p_all10_given_proceed": null,
+    "qpu_one_mean": 15.973918720000004,
+    "qpu_one_max": 15.973918720000007,
+    "qpu_per_pub_mean": 19.973918720000007,
+    "qpu_per_pub_max": 19.973918720000007
+   }
+  ]
+ },
+ "budget": {
+  "model": "usage = n_subjobs x overhead + sum shots x (rep_delay + circuit duration) (R5/IBM estimate; ASSUMPTION)",
+  "table": [
+   {
+    "path": "nominal (K-median-like: N_T = 4,096)",
+    "base_one": 27.493828848000014,
+    "base_per_pub": 57.493828848000014,
+    "pess_one": 60.307960000000016,
+    "pess_per_pub": 135.30796,
+    "shots": 59844,
+    "jobs": 5
+   },
+   {
+    "path": "K-layered-like (N_T = 8,192)",
+    "base_one": 41.86187595200002,
+    "base_per_pub": 71.86187595200002,
+    "pess_one": 89.30764000000002,
+    "pess_per_pub": 164.30764000000002,
+    "shots": 108996,
+    "jobs": 5
+   },
+   {
+    "path": "escalated (A' + N_T = 16,384)",
+    "base_one": 82.17710513600005,
+    "base_per_pub": 114.17710513600005,
+    "pess_one": 171.64012000000002,
+    "pess_per_pub": 251.64012000000005,
+    "shots": 240068,
+    "jobs": 6
+   },
+   {
+    "path": "worst allowed (A' + N_T = 32,768)",
+    "base_one": 139.64929355200007,
+    "base_per_pub": 171.64929355200007,
+    "pess_one": 287.6388400000001,
+    "pess_per_pub": 367.6388400000001,
+    "shots": 436676,
+    "jobs": 6
+   },
+   {
+    "path": "STOP after A' (device beyond break-even)",
+    "base_one": 22.704916720000007,
+    "base_per_pub": 32.70491672000001,
+    "pess_one": 50.641400000000004,
+    "pess_per_pub": 75.6414,
+    "shots": 43460,
+    "jobs": 5
+   },
+   {
+    "path": "nominal + optional replicate C (N_T = 4,096)",
+    "base_one": 43.86187595200002,
+    "base_per_pub": 95.86187595200002,
+    "pess_one": 94.30764000000002,
+    "pess_per_pub": 224.30764000000002,
+    "shots": 108996,
+    "jobs": 6
+   },
+   {
+    "path": "K-layered-like + replicate C (N_T = 8,192)",
+    "base_one": 72.59797016000005,
+    "base_per_pub": 124.59797016000005,
+    "pess_one": 152.30700000000004,
+    "pess_per_pub": 282.307,
+    "shots": 207300,
+    "jobs": 6
+   },
+   {
+    "path": "[not allowed] worst + replicate C (32,768)",
+    "base_one": 256.5936703840001,
+    "base_per_pub": 310.5936703840001,
+    "pess_one": 524.6362800000002,
+    "pess_per_pub": 659.6362800000002,
+    "shots": 829892,
+    "jobs": 7
+   },
+   {
+    "path": "no probes, fixed single job 12 x 4,096 (W4-style)",
+    "base_one": 16.36804710400001,
+    "base_per_pub": 38.36804710400001,
+    "pess_one": 33.99968000000001,
+    "pess_per_pub": 88.99968000000001,
+    "shots": 49152,
+    "jobs": 1
+   }
+  ],
+  "worst_allowed_one_subjob_pessimistic": 287.6388400000001,
+  "worst_allowed_per_pub_pessimistic": 367.6388400000001,
+  "E_limit_s": 480,
+  "budget_s": 600,
+  "max_N_per_target_within_480s": {
+   "base: dur nominal, rep 250 us, 2 s/sub-job|one_subjob": 129794,
+   "base: dur nominal, rep 250 us, 2 s/sub-job|per_pub": 120671,
+   "dur pessimistic 90 us|one_subjob": 111084,
+   "dur pessimistic 90 us|per_pub": 103241,
+   "rep_delay 500 us|one_subjob": 68291,
+   "rep_delay 500 us|per_pub": 63374,
+   "overhead 5 s/sub-job|one_subjob": 124662,
+   "overhead 5 s/sub-job|per_pub": 101856,
+   "all pessimistic (90 us, 500 us, 5 s)|one_subjob": 59937,
+   "all pessimistic (90 us, 500 us, 5 s)|per_pub": 48638
+  },
+  "what_must_give": "nothing at the planned sizes. If KAT A' fails at 16,384 shots the device is beyond the design's break-even (about 2x the K-median error in every channel); more budget does not help past ~2.4x because the per-shot margin falls below G_MIN = 1e-3 (rule R cannot certify at any N). Then: better qubits (re-run layout), fewer CZ (backup (4,3) or a new design), or fewer keys do not rescue it either; STOP and report."
+ },
+ "null_controls": {
+  "urandom": [
+   {
+    "N": 4096,
+    "trials": 100000,
+    "n_cert_R": 0,
+    "n_cert_M": 0,
+    "wilson95_R": 3.841311318901181e-05
+   },
+   {
+    "N": 16384,
+    "trials": 20000,
+    "n_cert_R": 0,
+    "n_cert_M": 0,
+    "wilson95_R": 0.0001920360591335556
+   }
+  ],
+  "product": {
+   "K-median|N=4096": {
+    "trials": 100000,
+    "n_cert_R": 0,
+    "n_cert_M": 0,
+    "wilson95_R": 3.841311318901181e-05
+   },
+   "K-layered|N=4096": {
+    "trials": 100000,
+    "n_cert_R": 0,
+    "n_cert_M": 0,
+    "wilson95_R": 3.841311318901181e-05
+   },
+   "K-median|N=16384": {
+    "trials": 20000,
+    "n_cert_R": 0,
+    "n_cert_M": 0,
+    "wilson95_R": 0.0001920360591335556
+   }
+  },
+  "permutation": {
+   "trials": 10000,
+   "n_cert_R": 0,
+   "n_cert_M": 0,
+   "original_tables_certified": 20,
+   "original_tables": 20,
+   "wilson95_R": 0.00038399837673212995
+  },
+  "cross_key": {
+   "n_false": 0,
+   "trials": 2620000,
+   "note": "s2: data of key j certifying any key != j, all scenarios and N"
+  }
+ },
+ "pipeline_error_detection": [
+  {
+   "k": 3,
+   "scenario": "K-median",
+   "error": "E0_correct",
+   "verdicts": {
+    "PASS": 2000,
+    "SWAP_ALARM": 0,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 0
+   },
+   "p_alarm": 0.0
+  },
+  {
+   "k": 3,
+   "scenario": "K-median",
+   "error": "E2_transpose_ca_cb",
+   "verdicts": {
+    "PASS": 0,
+    "SWAP_ALARM": 2000,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 0
+   },
+   "p_alarm": 1.0
+  },
+  {
+   "k": 3,
+   "scenario": "K-median",
+   "error": "E3_msb_first_each_register",
+   "verdicts": {
+    "PASS": 0,
+    "SWAP_ALARM": 0,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 2000
+   },
+   "p_alarm": 1.0
+  },
+  {
+   "k": 3,
+   "scenario": "K-median",
+   "error": "E4_joined_string_reversed",
+   "verdicts": {
+    "PASS": 0,
+    "SWAP_ALARM": 0,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 2000
+   },
+   "p_alarm": 1.0
+  },
+  {
+   "k": 3,
+   "scenario": "K-median",
+   "error": "E5_product_of_marginals",
+   "verdicts": {
+    "PASS": 0,
+    "SWAP_ALARM": 0,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 2000
+   },
+   "p_alarm": 1.0
+  },
+  {
+   "k": 3,
+   "scenario": "K-median",
+   "error": "E6_b_phase_sign_error",
+   "verdicts": {
+    "PASS": 0,
+    "SWAP_ALARM": 0,
+    "PIPELINE_ERROR": 2000,
+    "NOT_CERTIFIED": 0
+   },
+   "p_alarm": 1.0
+  },
+  {
+   "k": 3,
+   "scenario": "K-layered",
+   "error": "E0_correct",
+   "verdicts": {
+    "PASS": 2000,
+    "SWAP_ALARM": 0,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 0
+   },
+   "p_alarm": 0.0
+  },
+  {
+   "k": 3,
+   "scenario": "K-layered",
+   "error": "E2_transpose_ca_cb",
+   "verdicts": {
+    "PASS": 0,
+    "SWAP_ALARM": 2000,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 0
+   },
+   "p_alarm": 1.0
+  },
+  {
+   "k": 3,
+   "scenario": "K-layered",
+   "error": "E3_msb_first_each_register",
+   "verdicts": {
+    "PASS": 0,
+    "SWAP_ALARM": 0,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 2000
+   },
+   "p_alarm": 1.0
+  },
+  {
+   "k": 3,
+   "scenario": "K-layered",
+   "error": "E4_joined_string_reversed",
+   "verdicts": {
+    "PASS": 0,
+    "SWAP_ALARM": 0,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 2000
+   },
+   "p_alarm": 1.0
+  },
+  {
+   "k": 3,
+   "scenario": "K-layered",
+   "error": "E5_product_of_marginals",
+   "verdicts": {
+    "PASS": 0,
+    "SWAP_ALARM": 0,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 2000
+   },
+   "p_alarm": 1.0
+  },
+  {
+   "k": 3,
+   "scenario": "K-layered",
+   "error": "E6_b_phase_sign_error",
+   "verdicts": {
+    "PASS": 0,
+    "SWAP_ALARM": 0,
+    "PIPELINE_ERROR": 2000,
+    "NOT_CERTIFIED": 0
+   },
+   "p_alarm": 1.0
+  },
+  {
+   "k": 2,
+   "scenario": "K-median",
+   "error": "E0_correct",
+   "verdicts": {
+    "PASS": 2000,
+    "SWAP_ALARM": 0,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 0
+   },
+   "p_alarm": 0.0
+  },
+  {
+   "k": 2,
+   "scenario": "K-median",
+   "error": "E2_transpose_ca_cb",
+   "verdicts": {
+    "PASS": 0,
+    "SWAP_ALARM": 2000,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 0
+   },
+   "p_alarm": 1.0
+  },
+  {
+   "k": 2,
+   "scenario": "K-median",
+   "error": "E3_msb_first_each_register",
+   "verdicts": {
+    "PASS": 0,
+    "SWAP_ALARM": 113,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 1887
+   },
+   "p_alarm": 1.0
+  },
+  {
+   "k": 2,
+   "scenario": "K-median",
+   "error": "E4_joined_string_reversed",
+   "verdicts": {
+    "PASS": 108,
+    "SWAP_ALARM": 0,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 1892
+   },
+   "p_alarm": 0.946
+  },
+  {
+   "k": 2,
+   "scenario": "K-median",
+   "error": "E5_product_of_marginals",
+   "verdicts": {
+    "PASS": 0,
+    "SWAP_ALARM": 0,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 2000
+   },
+   "p_alarm": 1.0
+  },
+  {
+   "k": 2,
+   "scenario": "K-median",
+   "error": "E6_b_phase_sign_error",
+   "verdicts": {
+    "PASS": 0,
+    "SWAP_ALARM": 0,
+    "PIPELINE_ERROR": 2000,
+    "NOT_CERTIFIED": 0
+   },
+   "p_alarm": 1.0
+  },
+  {
+   "k": 2,
+   "scenario": "K-layered",
+   "error": "E0_correct",
+   "verdicts": {
+    "PASS": 2000,
+    "SWAP_ALARM": 0,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 0
+   },
+   "p_alarm": 0.0
+  },
+  {
+   "k": 2,
+   "scenario": "K-layered",
+   "error": "E2_transpose_ca_cb",
+   "verdicts": {
+    "PASS": 0,
+    "SWAP_ALARM": 2000,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 0
+   },
+   "p_alarm": 1.0
+  },
+  {
+   "k": 2,
+   "scenario": "K-layered",
+   "error": "E3_msb_first_each_register",
+   "verdicts": {
+    "PASS": 0,
+    "SWAP_ALARM": 0,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 2000
+   },
+   "p_alarm": 1.0
+  },
+  {
+   "k": 2,
+   "scenario": "K-layered",
+   "error": "E4_joined_string_reversed",
+   "verdicts": {
+    "PASS": 0,
+    "SWAP_ALARM": 0,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 2000
+   },
+   "p_alarm": 1.0
+  },
+  {
+   "k": 2,
+   "scenario": "K-layered",
+   "error": "E5_product_of_marginals",
+   "verdicts": {
+    "PASS": 0,
+    "SWAP_ALARM": 0,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 2000
+   },
+   "p_alarm": 1.0
+  },
+  {
+   "k": 2,
+   "scenario": "K-layered",
+   "error": "E6_b_phase_sign_error",
+   "verdicts": {
+    "PASS": 0,
+    "SWAP_ALARM": 0,
+    "PIPELINE_ERROR": 1999,
+    "NOT_CERTIFIED": 1
+   },
+   "p_alarm": 1.0
+  },
+  {
+   "k": 3,
+   "scenario": "K-median",
+   "error": "E1_compile_GQ_swap",
+   "verdicts": {
+    "PASS": 0,
+    "SWAP_ALARM": 1847,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 153
+   },
+   "p_alarm": 1.0
+  },
+  {
+   "k": 3,
+   "scenario": "K-layered",
+   "error": "E1_compile_GQ_swap",
+   "verdicts": {
+    "PASS": 0,
+    "SWAP_ALARM": 2,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 1998
+   },
+   "p_alarm": 1.0
+  },
+  {
+   "k": 2,
+   "scenario": "K-median",
+   "error": "E1_compile_GQ_swap",
+   "verdicts": {
+    "PASS": 0,
+    "SWAP_ALARM": 1909,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 91
+   },
+   "p_alarm": 1.0
+  },
+  {
+   "k": 2,
+   "scenario": "K-layered",
+   "error": "E1_compile_GQ_swap",
+   "verdicts": {
+    "PASS": 0,
+    "SWAP_ALARM": 0,
+    "PIPELINE_ERROR": 0,
+    "NOT_CERTIFIED": 2000
+   },
+   "p_alarm": 1.0
+  }
+ ],
+ "dry_runs": {
+  "transpile": {
+   "n": 48,
+   "n_ok": 48,
+   "max_tvd": 1.8840791015002634e-15
+  },
+  "aer_noiseless": {
+   "all_targets_certified_correct": true,
+   "kat_verdicts": {
+    "K01": "PASS",
+    "K02": "PASS"
+   }
+  },
+  "user_tools": {
+   "K-layered": [
+    [
+     "A",
+     {
+      "action": "RUN_B",
+      "N_T": 8192,
+      "eta_hat_min": 0.09960473046223049
+     }
+    ],
+    [
+     "B",
+     {
+      "kat": {
+       "action": "TARGETS_VALID",
+       "reason": "both in-job KAT replicas PASS"
+      },
+      "n_certified_correct": 10,
+      "n_false": 0,
+      "perm_null_total": 0
+     }
+    ]
+   ],
+   "K-median-x1.5": [
+    [
+     "A",
+     {
+      "action": "RUN_A2",
+      "N": 16384,
+      "reason": "KAT not certified at 4,096: one escalation with fresh data"
+     }
+    ],
+    [
+     "A2",
+     {
+      "action": "RUN_B",
+      "N_T": 16384,
+      "eta_hat_min": 0.07463374416137253
+     }
+    ],
+    [
+     "B",
+     {
+      "kat": {
+       "action": "TARGETS_VALID",
+       "reason": "both in-job KAT replicas PASS"
+      },
+      "n_certified_correct": 10,
+      "n_false": 0,
+      "perm_null_total": 0
+     }
+    ]
+   ],
+   "K-median-x2.5": [
+    [
+     "A",
+     {
+      "action": "RUN_A2",
+      "N": 16384,
+      "reason": "KAT not certified at 4,096: one escalation with fresh data"
+     }
+    ],
+    [
+     "A2",
+     {
+      "action": "STOP",
+      "reason": "KAT not certified at 16,384: visibility below plan"
+     }
+    ]
+   ],
+   "K-median + injected ca/cb transposition": [
+    [
+     "A",
+     {
+      "action": "STOP",
+      "reason": "KAT alarm: SWAP_ALARM,SWAP_ALARM -- fix the pipeline, do not run targets"
+     },
+     {
+      "K01": "SWAP_ALARM",
+      "K02": "SWAP_ALARM"
+     }
+    ]
+   ]
+  }
+ },
+ "user_checklist": [
+  "Submission is YOUR action in YOUR IBM Quantum session. This package submitted nothing and holds no credentials.",
+  "backend = service.backend('ibm_kingston'): confirm backend.num_qubits == 156, processor Heron r2, status operational, and that your Open Plan instance (us-east) can use it today.",
+  "Dynamic circuits: 'if_else' in backend.target.operation_names (or backend.configuration().supported_features) -- required (20 conditionals per circuit).",
+  "measure_2 (MidCircuitMeasure): check 'measure_2' in backend.target.operation_names; read target['measure_2'][(q,)].duration and .error for the control qubit, and target['measure'][(q,)] for comparison. If absent, plain measure is used: the K-slow scenario (t_meas 1.6 us, t_ff 2.0 us) applies (N99 worst 2,526 vs 1,669; the KAT rule absorbs it).",
+  "Durations: target['cz'][edge].duration (~68 ns expected), target['sx'][(q,)].duration, measure duration; recompute the circuit length (~42 us nominal, <= 90 us pessimistic) with the ISA circuits.",
+  "rep_delay: backend.default_rep_delay and backend.configuration().rep_delay_range; the budget assumes 250 us (500 us sensitivity still fits 480 s). Record the value used per job.",
+  "Layout: run campaign_tools.layout(backend) in your session; pick a T5 embedding (hub = control, degree 3) from today's calibration; reject any qubit/edge flagged faulty or with CZ error > ~5e-3 or readout error > ~3e-2 on the control. The package qubits $2,$3,$4,$16,$23 are only a default.",
+  "Prepare: campaign_tools.prepare(backend, phys) must report n_ok == 12 (CZ count unchanged, CZ only on the 4 chosen edges, exact noiseless match <= 1e-12). Keep the ISA QASM3 files and their sha256 in your log.",
+  "Sampler options: no twirling, no dynamical decoupling, no other error mitigation; init_qubits=True; set max_execution_time per job as in campaign_v2.json (caps the charge if the usage model is wrong).",
+  "Tiny usage probe first (jobs P1-P3, ~7-13 QPU s): read job.metrics()['usage'] (quantum_seconds) and job.usage(); fit usage = a + b*shots and check whether a 4-PUB job costs ~2 s or ~8 s of overhead. Re-run s5_budget.py logic with the measured a, b before Job A.",
+  "Check your remaining Open Plan time (28-day rolling window) in the IBM Quantum dashboard before each job; the worst allowed path needs <= 288 s (one sub-job/job) / <= 368 s (sub-job per PUB) even with pessimistic assumptions.",
+  "Open Plan: no session mode (job or batch only); check pending-job limits for your instance.",
+  "Results: export with campaign_tools.export_tables(result, ids, 4, 4, path) (joins data.ca and data.cb PER SHOT by name). Never combine separately counted ca/cb histograms (that destroys the joint and nothing will certify).",
+  "Blinding: give the analyst only analyst_view.json and the tables file; the analyst publishes the decode commitment (sha256) before you unseal referee_sealed/.",
+  "Calibration snapshot: save backend.properties()/target error and T1/T2 values of the 5 chosen qubits at submission time with the job IDs."
+ ],
+ "milestone": {
+  "A": {
+   "status": "met (V-synth reproduced, conditions)",
+   "w5": "final files compiled from public Q only (W4 compile_stage_blocks, point-keyed blocks); IDs blinded, headers carry no Q/d/CZ; d appears only in the referee manifest and in verification"
+  },
+  "B": {
+   "status": "met (V-synth: own unitary builder + mqt.qcec; 0 failures, nothing refuted)"
+  },
+  "C": {
+   "status": "met for the final files",
+   "w5": "24/24 files; max TVD 2.8e-15 on two independent paths; qiskit load; ISA after transpile also exact (s6)"
+  },
+  "D": {
+   "status": "met in the assumed model",
+   "w5": "K-median, N_T = 4,096: min P(cert) 1.0 (1e4 trials/key); N = 2,048: 0.9998"
+  },
+  "E": {
+   "status": "met (arithmetic; verifier recomputation pending)",
+   "w5": "nominal path 27.5 s; worst allowed path 288 s (one sub-job, all pessimistic) <= 480 s; per-PUB 368 s"
+  },
+  "F": {
+   "status": "empirical part met; analytic 1e-6 bound still W2's asymptotic (CLT) argument -> partially met",
+   "w5": "urandom 0/1e5, product 0/2e5, cross-key 0/2.62e6, permutation 0/1e4 (rule R)"
+  },
+  "G": {
+   "status": "pending (V-eval)"
+  },
+  "claimed": false
+ }
+}
