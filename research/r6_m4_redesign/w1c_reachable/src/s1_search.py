@@ -125,18 +125,20 @@ def recipe(plan, rec, cols, layout):
     elif plan == "a1":
         for seed in (1, 2):
             do_beam(rec, cols, layout, 16, seed, nmax=40, tlimit=300)
-        ub = best_n(rec)
-        if not any(r["method"] == "exhaust" for r in rec["runs"]):
-            do_exhaust(rec, cols, layout, nmax=ub - 1 if ub else 10, tlimit=900)
     elif plan == "a2":
         for width, seed in ((16, 1), (16, 2), (32, 3)):
             do_beam(rec, cols, layout, width, seed, nmax=80, tlimit=600)
     elif plan == "a3":
         for width, seed in ((16, 1), (16, 2)):
             do_beam(rec, cols, layout, width, seed, nmax=160, tlimit=900)
-    elif plan == "lb":  # exhaustive levels for lower-bound evidence only
+    elif plan == "lb":  # exhaustive levels n = 0 .. min(best_n - 1, W1C_LBMAX): lower-bound evidence (or a better block)
         if not any(r["method"] == "exhaust_lb" for r in rec["runs"]):
-            do_exhaust(rec, cols, layout, nmax=int(os.environ.get("W1C_LBMAX", "8")), tlimit=900, tag="exhaust_lb")
+            ub = best_n(rec)
+            nmax = int(os.environ.get("W1C_LBMAX", "9"))
+            if ub is not None:
+                nmax = min(nmax, ub - 1)
+            do_exhaust(rec, cols, layout, nmax=nmax, tlimit=float(os.environ.get("W1C_LBTIME", "900")),
+                       tag="exhaust_lb")
     else:
         raise ValueError(plan)
 
