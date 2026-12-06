@@ -111,7 +111,15 @@ static inline void env(const vector<cd>& A, const vector<cd>& B, int N, int q, c
 // best unitary g maximising |tr(g K)| : K = W S V^dag -> g = V W^dag   (V, W always exactly unitary)
 static M2 best_unitary(cd K[2][2], mt19937_64& rng) {
     (void)rng;
-    cd k00 = K[0][0], k01 = K[0][1], k10 = K[1][0], k11 = K[1][1];
+    // scale invariance: normalise K by its largest entry (avoids denormal precision loss)
+    double kmax = max(max(abs(K[0][0]), abs(K[0][1])), max(abs(K[1][0]), abs(K[1][1])));
+    if (!(kmax > 1e-280)) return {1, 0, 0, 1};
+    cd k00 = K[0][0] / kmax, k01 = K[0][1] / kmax, k10 = K[1][0] / kmax, k11 = K[1][1] / kmax;
+    auto flush = [](cd z) { return (abs(z) < 1e-150) ? cd(0, 0) : z; };
+    k00 = flush(k00);
+    k01 = flush(k01);
+    k10 = flush(k10);
+    k11 = flush(k11);
     double p = norm(k00) + norm(k10);
     double r = norm(k01) + norm(k11);
     cd q = conj(k00) * k01 + conj(k10) * k11;  // H = K^dag K = [[p, q], [conj q, r]]
@@ -127,20 +135,24 @@ static M2 best_unitary(cd K[2][2], mt19937_64& rng) {
         v1[0] = q;
         v1[1] = l1 - p;
     }
-    double nn = sqrt(norm(v1[0]) + norm(v1[1]));
-    if (nn < 1e-300) {
-        v1[0] = 1;
-        v1[1] = 0;
-    } else {
-        v1[0] /= nn;
-        v1[1] /= nn;
-    }
+    auto unitvec = [](cd* v) {
+        double m = max(abs(v[0]), abs(v[1]));
+        if (!(m > 1e-280)) {
+            v[0] = 1;
+            v[1] = 0;
+            return false;
+        }
+        v[0] /= m;
+        v[1] /= m;
+        double nn = sqrt(norm(v[0]) + norm(v[1]));
+        v[0] /= nn;
+        v[1] /= nn;
+        return true;
+    };
+    unitvec(v1);
     cd v2[2] = {-conj(v1[1]), conj(v1[0])};
     cd w1[2] = {k00 * v1[0] + k01 * v1[1], k10 * v1[0] + k11 * v1[1]};
-    nn = sqrt(norm(w1[0]) + norm(w1[1]));
-    if (nn < 1e-300) return {1, 0, 0, 1};
-    w1[0] /= nn;
-    w1[1] /= nn;
+    if (!unitvec(w1)) return {1, 0, 0, 1};
     // w2 = e^{i a} w1perp with the phase making <w2|K v2> real >= 0
     cd w1p[2] = {-conj(w1[1]), conj(w1[0])};
     cd kv2[2] = {k00 * v2[0] + k01 * v2[1], k10 * v2[0] + k11 * v2[1]};
@@ -152,6 +164,21 @@ static M2 best_unitary(cd K[2][2], mt19937_64& rng) {
     g.b = v1[0] * conj(w1[1]) + v2[0] * conj(w2[1]);
     g.c = v1[1] * conj(w1[0]) + v2[1] * conj(w2[0]);
     g.d = v1[1] * conj(w1[1]) + v2[1] * conj(w2[1]);
+    // final re-unitarisation (Gram-Schmidt on rows) -> unitary to machine precision
+    {
+        cd r0[2] = {g.a, g.b};
+        unitvec(r0);
+        cd r1[2] = {g.c, g.d};
+        cd ov2 = conj(r0[0]) * r1[0] + conj(r0[1]) * r1[1];
+        r1[0] -= ov2 * r0[0];
+        r1[1] -= ov2 * r0[1];
+        if (!(max(abs(r1[0]), abs(r1[1])) > 1e-6)) {
+            r1[0] = -conj(r0[1]);
+            r1[1] = conj(r0[0]);
+        }
+        unitvec(r1);
+        g = {r0[0], r0[1], r1[0], r1[1]};
+    }
     return g;
 }
 
@@ -251,6 +278,10 @@ struct Inst {
             cd t = 0;
             for (int i = 0; i < N; i++) t += conj(B[P.xs[i] * N + i]);
             f = abs(t) / N;
+            if (f > 1 + 1e-9) {  // impossible for unitary gates: numerical breakdown -> treat as failure
+                f = 0;
+                break;
+            }
             if (f > 1 - tol) break;
             if (sw - mark >= stuck_after) {
                 if (f - fmark < 0.01 * (1 - f)) break;  // < 1% of the remaining gap closed in `stuck_after` sweeps
