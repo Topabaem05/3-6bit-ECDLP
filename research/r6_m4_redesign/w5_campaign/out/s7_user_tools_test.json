@@ -1,0 +1,170 @@
+{
+ "a_layout_prepare": {
+  "n_embeddings": 276,
+  "chosen": [
+   116,
+   101,
+   100,
+   102,
+   103
+  ],
+  "prepare_summary": {
+   "n": 12,
+   "n_ok": 12,
+   "phys": [
+    116,
+    101,
+    100,
+    102,
+    103
+   ],
+   "set": "primary_m44",
+   "measure_2_in_target": false,
+   "if_else_in_target": true
+  },
+  "max_dP": 4.0245584642661925e-16
+ },
+ "b_aer_noiseless": {
+  "jobA": {
+   "commitment": "ac5730faf2840e6ab2a6a9fc530d13594006e53d0aa68588c7c537a1ad500d1d",
+   "perm_null": {
+    "K01": 0,
+    "K02": 0
+   },
+   "referee": {
+    "stage": "A",
+    "kats": {
+     "K01": {
+      "k": 2,
+      "verdict": "PASS",
+      "eta_hat": 0.9910655357169472,
+      "phi_hat": 0.6571767054084459,
+      "phi_warning": false
+     },
+     "K02": {
+      "k": 3,
+      "verdict": "PASS",
+      "eta_hat": 0.9977841790354334,
+      "phi_hat": 0.6381153262888045,
+      "phi_warning": false
+     }
+    },
+    "decision": {
+     "action": "RUN_B",
+     "N_T": 4096,
+     "eta_hat_min": 0.9910655357169472
+    }
+   }
+  },
+  "N_T": 4096,
+  "jobB": {
+   "commitment": "8a86d937d09b2596c6bfc1f271d4b7bc287b560252df7c4f644d14e01428c249",
+   "perm_null": {
+    "K01": 0,
+    "K02": 0,
+    "T01": 0,
+    "T02": 0,
+    "T03": 0,
+    "T04": 0,
+    "T05": 0,
+    "T06": 0,
+    "T07": 0,
+    "T08": 0,
+    "T09": 0,
+    "T10": 0
+   },
+   "kat": {
+    "action": "TARGETS_VALID",
+    "reason": "both in-job KAT replicas PASS"
+   },
+   "n_certified_correct": 10,
+   "n_false": 0
+  }
+ },
+ "c_noisy_table_runs": {
+  "K-layered": [
+   [
+    "A",
+    {
+     "action": "RUN_B",
+     "N_T": 8192,
+     "eta_hat_min": 0.09960473046223049
+    }
+   ],
+   [
+    "B",
+    {
+     "kat": {
+      "action": "TARGETS_VALID",
+      "reason": "both in-job KAT replicas PASS"
+     },
+     "n_certified_correct": 10,
+     "n_false": 0,
+     "perm_null_total": 0
+    }
+   ]
+  ],
+  "K-median-x1.5": [
+   [
+    "A",
+    {
+     "action": "RUN_A2",
+     "N": 16384,
+     "reason": "KAT not certified at 4,096: one escalation with fresh data"
+    }
+   ],
+   [
+    "A2",
+    {
+     "action": "RUN_B",
+     "N_T": 16384,
+     "eta_hat_min": 0.07463374416137253
+    }
+   ],
+   [
+    "B",
+    {
+     "kat": {
+      "action": "TARGETS_VALID",
+      "reason": "both in-job KAT replicas PASS"
+     },
+     "n_certified_correct": 10,
+     "n_false": 0,
+     "perm_null_total": 0
+    }
+   ]
+  ],
+  "K-median-x2.5": [
+   [
+    "A",
+    {
+     "action": "RUN_A2",
+     "N": 16384,
+     "reason": "KAT not certified at 4,096: one escalation with fresh data"
+    }
+   ],
+   [
+    "A2",
+    {
+     "action": "STOP",
+     "reason": "KAT not certified at 16,384: visibility below plan"
+    }
+   ]
+  ],
+  "K-median + injected ca/cb transposition": [
+   [
+    "A",
+    {
+     "action": "STOP",
+     "reason": "KAT alarm: SWAP_ALARM,SWAP_ALARM -- fix the pipeline, do not run targets"
+    },
+    {
+     "K01": "SWAP_ALARM",
+     "K02": "SWAP_ALARM"
+    }
+   ]
+  ]
+ },
+ "tmpdir": "/private/tmp/claude-501/s/460337186513/scratchpad/w5_s7_dziybwr1",
+ "sec": 23.431714057922363
+}
