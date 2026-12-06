@@ -120,9 +120,10 @@ def same(a, b):
 
 
 cross = {}
-for (setname, fid), ops in ops_by.items():
-    if setname != "primary_m44":
+for kk, ops in ops_by.items():
+    if len(kk) != 2 or kk[0] != "primary_m44":
         continue
+    setname, fid = kk
     d = key_of_w5(setname, fid)
     cross[fid] = dict(d=d, equals_w4_Hdirect=same(ops, ops_by[("w4", "H-direct", "T5", 4, 4, d)]))
 for kid in ("K01", "K02"):
