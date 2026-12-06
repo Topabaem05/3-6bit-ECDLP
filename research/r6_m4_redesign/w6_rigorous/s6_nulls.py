@@ -49,6 +49,7 @@ def job(args):
         if e is None:
             false += int(r["certified"].sum())
             wrong = Lm.max(1)
+            n_wrong_pass += int(r["passes"].any(1).sum())
         else:
             false += int(((r["cert_key"] > 0) & (r["cert_key"] != e)).sum())
             wrong = np.delete(Lm, e - 1, axis=1).max(1)
