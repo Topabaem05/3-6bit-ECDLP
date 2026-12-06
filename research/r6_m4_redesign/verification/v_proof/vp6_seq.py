@@ -52,8 +52,13 @@ def main():
             hit = np.all(A >= t1, axis=1)
             fc_own = int(np.argmax(hit) + 1) if hit.any() else math.inf
             fc_w = rs.first_crossing(cells, j)
+            # W6a semantics (docstring): every one of the 9 tests has crossed at least once (not necessarily together)
+            ever = A >= t1
+            fc_ever = int(np.max(np.argmax(ever, axis=0) + 1)) if ever.any(0).all() else math.inf
             res["n_crossed"] += int(hit.any())
             res["first_crossing_disagree"] += int(fc_own != fc_w)
+            res["first_crossing_disagree_ever_semantics"] = res.get("first_crossing_disagree_ever_semantics", 0) + int(fc_ever != fc_w)
+            res["n_ever_before_simultaneous"] = res.get("n_ever_before_simultaneous", 0) + int(fc_ever < fc_own)
             res["n_seq"] += 1
         f0, a0, b0 = mine.counts_from_cells(cells)
         f1, a1, b1 = rs.counts_from_cells(cells)

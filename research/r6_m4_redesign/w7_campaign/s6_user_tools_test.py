@@ -1,12 +1,14 @@
 """s6_user_tools_test.py -- end-to-end test of user_tools/campaign_tools.py (campaign v3).  Nothing is submitted.
 
  (a) synthetic Heron-r2-like backend (TEST FIXTURE): layout() ranking, prepare() for the best embedding: all 14 ISA
-     circuits (12 delivered L-direct files + CAL0 / CAL1) verified exactly.
- (b) Aer SamplerV2 (noiseless) with per-PUB shots: Job A (2 KATs x 8,192 + CAL0/CAL1 x 8,192) -> export_shots ->
+     circuits (12 delivered L-direct files + CALA / CALB) verified exactly.
+ (b) Aer SamplerV2 (noiseless) with per-PUB shots: Job A (2 KATs x 8,192 + CALA/CALB x 8,192) -> export_shots ->
      analyze (blind, commitment) -> referee_kat -> N_T -> Job B (12 x N_T + CAL x 2,048) -> referee.
  (c) per-shot dry runs with NOISY data sampled from the exact dmsim laws of the delivered files (and the exact CAL laws):
-     K-median, K-layered, K-median-x1.5, K-median-x2.5; injected record transposition in Job A (-> SWAP_ALARM); rows
-     grouped by outcome in Job A (-> order guard -> NOT_CERTIFIED -> A').
+     K-median, K-layered, K-median-x1.5, K-median-x2.5; injected record-mapping errors applied to EVERY PUB of the
+     job (ca<->cb transposition; joined 8-bit string reversed, which rule S's KAT pair alone can miss at high
+     visibility) -> canary / KAT alarm; K-good + joined-string reversal; rows grouped by outcome in the KAT tables
+     (-> order guard -> NOT_CERTIFIED -> A').
  (d) budget guard from hypothetical probe usages (cheap / R5-like expensive / very expensive).
  (e) the analyst function analyze() opens no sealed / referee file (builtins.open instrumented).
 The referee functions read a TEST sealed manifest built from the referee-side simulation truth (referee_sim/); the
@@ -100,11 +102,14 @@ rng = np.random.default_rng(2026)
 CALLAW = {}
 
 
-def cal_law(sc, b):
-    if (sc, b) not in CALLAW:
-        P = L.dmsim.BranchDM(L.noise_of(sc)).run_ops(L.cal_ops(b)).probs256()
-        CALLAW[(sc, b)] = L.D.records_to_uv(P, 4, 4, strict=True, tol=1e-9).ravel()
-    return CALLAW[(sc, b)]
+def cal_law(sc, name):
+    if (sc, name) not in CALLAW:
+        P = L.dmsim.BranchDM(L.noise_of(sc)).run_ops(L.cal_ops(name)).probs256()
+        CALLAW[(sc, name)] = L.D.records_to_uv(P, 4, 4, strict=True, tol=1e-9).ravel()
+    return CALLAW[(sc, name)]
+
+
+REV4 = np.array([int(f"{i:04b}"[::-1], 2) for i in range(16)])
 
 
 def write_shots(job, sc, N_T=None, inject=None):
@@ -112,12 +117,14 @@ def write_shots(job, sc, N_T=None, inject=None):
     out = dict(job=job, ma=4, mb=4, shots={})
     for cid, n in CT.job_pubs(job, N_T):
         if cid in CT.CAL_IDS:
-            q = cal_law(sc, int(cid[-1]))
+            q = cal_law(sc, cid)
         else:
             q = laws[cid]
         cells = rng.choice(256, size=int(n), p=q / q.sum())
-        if inject == "transpose" and cid in kats:
+        if inject == "transpose":                      # record mapping error: affects every PUB of the job
             cells = 16 * (cells & 15) + (cells >> 4)
+        if inject == "joined_reversed":                # u' = rev4(v), v' = rev4(u)
+            cells = 16 * REV4[cells & 15] + REV4[cells >> 4]
         if inject == "grouped" and cid in kats:
             cells = np.sort(cells)
         b64, sha = L.cells_to_b64(cells)
@@ -132,7 +139,8 @@ def flow(sc, inject=None):
     dA = analyze_spy(write_shots("A", sc, inject=inject), os.path.join(tmp, f"{sc}_A_dec.json"))
     rA = CT.referee_kat(dA, "A", TEST_SEALED)
     path.append(("A", rA["decision"], {c: v["verdict"] for c, v in rA["kats"].items()},
-                 {c: v["order_guard_flag"] for c, v in rA["kats"].items()}, CT.referee_calibration(dA)))
+                 {c: v["order_guard_flag"] for c, v in rA["kats"].items()}, CT.referee_calibration(dA),
+                 dict(canary_ok=rA["canary_ok"])))
     dec = rA["decision"]
     if dec["action"] == "RUN_A2":
         dA2 = analyze_spy(write_shots("A2", sc, inject=inject), os.path.join(tmp, f"{sc}_A2_dec.json"))
@@ -154,9 +162,11 @@ runs = {}
 for sc in ("K-median", "K-layered", "K-median-x1.5", "K-median-x2.5"):
     runs[sc] = flow(sc)
     print(sc, [(p[0], p[1]) for p in runs[sc]], flush=True)
-runs["K-median + injected ca/cb transposition (Job A, A')"] = flow("K-median", inject="transpose")
-runs["K-median + rows grouped by outcome (Job A, A')"] = flow("K-median", inject="grouped")
-for k in list(runs)[-2:]:
+runs["K-median + injected ca/cb transposition (all PUBs of A, A')"] = flow("K-median", inject="transpose")
+runs["K-median + joined 8-bit string reversed (all PUBs of A, A')"] = flow("K-median", inject="joined_reversed")
+runs["K-good + joined 8-bit string reversed (all PUBs of A, A')"] = flow("K-good", inject="joined_reversed")
+runs["K-median + rows grouped by outcome (KAT tables of A, A')"] = flow("K-median", inject="grouped")
+for k in list(runs)[-4:]:
     print(k, [(p[0], p[1], p[2]) for p in runs[k]], flush=True)
 res["c_noisy_per_shot_runs"] = runs
 
