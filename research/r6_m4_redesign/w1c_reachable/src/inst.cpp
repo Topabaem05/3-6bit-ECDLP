@@ -546,6 +546,115 @@ int main(int argc, char** argv) {
                 break;
             }
         }
+    } else if (mode == "grow") {
+        // ADAPT-like growth: insert a single CZ or an identity pair CZ.I.CZ at ANY position (pair insertion leaves the
+        // circuit unchanged, so f never decreases), re-optimise (warm start), keep the best `width`.
+        int width, nmax, quick, sample;
+        double tlimit;
+        cin >> width >> nmax >> tlimit >> quick >> sample;
+        int n0;
+        cin >> n0;
+        vector<pair<int, int>> sk0(n0);
+        for (auto& e : sk0) cin >> e.first >> e.second;
+        int haswarm = 0;
+        cin >> haswarm;
+        vector<M2> g0;
+        if (haswarm) {
+            g0.resize(NQ + 2 * n0);
+            for (auto& m : g0) {
+                double v[8];
+                for (int j = 0; j < 8; j++) cin >> v[j];
+                m = {cd(v[0], v[1]), cd(v[2], v[3]), cd(v[4], v[5]), cd(v[6], v[7])};
+            }
+        }
+        struct Cand {
+            double f;
+            vector<pair<int, int>> sk;
+            vector<M2> g;
+        };
+        mt19937_64 rng0(seed);
+        vector<Cand> beam;
+        {
+            Inst in(P, sk0);
+            InstResult r = in.multistart(haswarm ? 1 : restarts, maxsweeps, TOL, rng0, haswarm ? &g0 : nullptr);
+            beam.push_back({r.f, sk0, r.gates});
+        }
+        const M2 I2 = {1, 0, 0, 1};
+        int step = 0;
+        while (beam[0].f < 1 - TOL && (int)beam[0].sk.size() < nmax && elapsed() < tlimit) {
+            step++;
+            struct Job {
+                int b, p, e, pair;
+            };
+            vector<Job> jobs;
+            for (int b = 0; b < (int)beam.size(); b++) {
+                vector<Job> js;
+                int n = beam[b].sk.size();
+                for (int p = 0; p <= n; p++)
+                    for (int e = 0; e < (int)P.edges.size(); e++)
+                        for (int pr = 0; pr < 2; pr++) js.push_back({b, p, e, pr});
+                if (sample > 0 && (int)js.size() > sample) {
+                    shuffle(js.begin(), js.end(), rng0);
+                    js.resize(sample);
+                }
+                jobs.insert(jobs.end(), js.begin(), js.end());
+            }
+            vector<Cand> next(jobs.size());
+            atomic<int> idx(0);
+            vector<thread> th;
+            for (int t = 0; t < nthreads; t++) {
+                th.emplace_back([&, t]() {
+                    mt19937_64 rng(seed * 131 + t * 1009 + step * 7);
+                    while (true) {
+                        int i = idx++;
+                        if (i >= (int)jobs.size()) break;
+                        const Job& J = jobs[i];
+                        const Cand& B = beam[J.b];
+                        vector<pair<int, int>> sk = B.sk;
+                        vector<M2> g = B.g;
+                        int k = J.pair ? 2 : 1;
+                        sk.insert(sk.begin() + J.p, k, P.edges[J.e]);
+                        g.insert(g.begin() + NQ + 2 * J.p, 2 * k, I2);
+                        Inst in(P, sk);
+                        InstResult r = in.multistart(1, quick, TOL, rng, &g);
+                        next[i] = {r.f, sk, r.gates};
+                    }
+                });
+            }
+            for (auto& x : th) x.join();
+            // rank: f, then fewer CZ
+            sort(next.begin(), next.end(), [](const Cand& a, const Cand& b) {
+                if (fabs(a.f - b.f) > 1e-12) return a.f > b.f;
+                return a.sk.size() < b.sk.size();
+            });
+            set<string> seen;
+            vector<Cand> nb;
+            for (auto& c : next) {
+                string key = skel_str(c.sk);
+                if (seen.count(key)) continue;
+                seen.insert(key);
+                nb.push_back(c);
+                if ((int)nb.size() >= width) break;
+            }
+            // full convergence for the leader
+            {
+                Inst in(P, nb[0].sk);
+                InstResult r = in.multistart(1, maxsweeps, TOL, rng0, &nb[0].g);
+                if (r.f >= nb[0].f) {
+                    nb[0].f = r.f;
+                    nb[0].g = r.gates;
+                }
+            }
+            beam = nb;
+            printf("INFO step=%d n=%zu best_f=%.12f elapsed=%.1f\n", step, beam[0].sk.size(), beam[0].f, elapsed());
+            fflush(stdout);
+        }
+        for (auto& c : beam)
+            if (c.f > 1 - TOL) {
+                printf("SOL n=%zu f=%.17g skel=%s gates=%s\n", c.sk.size(), c.f, skel_str(c.sk).c_str(),
+                       gates_str(c.g).c_str());
+            }
+        if (beam[0].f < 1 - TOL) printf("INFO nosol best_f=%.12f n=%zu\n", beam[0].f, beam[0].sk.size());
     } else if (mode == "inst" || mode == "prune") {
         int n;
         double tlimit;

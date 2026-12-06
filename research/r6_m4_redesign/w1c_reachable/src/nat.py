@@ -93,6 +93,10 @@ def _skel_block(skel, gates=None):
     return ex
 
 
+def grow(cols, layout, skel=(), gates=None, width=2, nmax=200, tlimit=900, quick=40, sample=0, **kw):
+    return run("grow", cols, layout, f"{width} {nmax} {tlimit} {quick} {sample}\n" + _skel_block(list(skel), gates), **kw)
+
+
 def prune(cols, layout, skel, gates=None, tlimit=600, **kw):
     return run("prune", cols, layout, f"{tlimit} " + _skel_block(skel, gates), **kw)
 
