@@ -154,6 +154,7 @@ class MyRuleS:
         best_ll = np.full(T, -np.inf)
         best_k = np.zeros(T, int)
         best_eta = np.zeros(T)
+        all_ll = np.zeros((T, 10))
         for k in range(10):
             mk = self.m[k][None, :]
             diff = mk - bg
@@ -180,16 +181,20 @@ class MyRuleS:
                 eta[todo] = 0.5 * (l + h)
             q = eta[:, None] * mk + (1 - eta[:, None]) * bg
             ll = np.where(d0 > 0, d0 * np.log(q), 0.0).sum(1)
+            all_ll[:, k] = ll
             tol = 1e-12 * np.maximum(1.0, np.abs(np.where(np.isfinite(best_ll), best_ll, 0.0)))
             better = (ll > best_ll + tol) | ~np.isfinite(best_ll)  # strict -> ties keep smaller key
             best_ll = np.where(better, ll, best_ll)
             best_k = np.where(better, k, best_k)
             best_eta = np.where(better, eta, best_eta)
+        srt = np.sort(all_ll, 1)
+        self._last_gaps.append(srt[:, -1] - srt[:, -2])  # gap best - second best key (0 = exact tie)
         return best_k, best_eta
 
     def qhats(self, d0):
         d0 = np.atleast_2d(np.asarray(d0, float))
         out = []
+        self._last_gaps = []
         for comp in self.comps:
             assert comp["kind"] == "fitted_single" and comp["model"] == "vis"
             bg = self._bg(comp, d0)

@@ -103,6 +103,14 @@ def main():
         dp = np.abs(np.where(off, PA - PB, 0.0)).max(axis=(1, 2))
         scale = np.maximum(1.0, np.abs(np.where(off, PB, 0.0)).max(axis=(1, 2)))
         dei = np.abs(LIA - LIB)
+        gaps = np.min(np.array(mine._last_gaps), axis=0)  # smallest key-gap over the two components
+        tie = gaps < 1e-9
+        agg["n_fit_tie"] = agg.get("n_fit_tie", 0) + int(tie.sum())
+        agg["max_dEI_nontie"] = max(agg.get("max_dEI_nontie", 0.0), float(np.where(tie, 0.0, dei).max()))
+        agg["n_dEI_gt_1e-6"] = agg.get("n_dEI_gt_1e-6", 0) + int((dei > 1e-6).sum())
+        agg["n_dEI_gt_1e-6_nontie"] = agg.get("n_dEI_gt_1e-6_nontie", 0) + int(((dei > 1e-6) & ~tie).sum())
+        agg["max_LI_when_dEI_gt_1e-6"] = max(agg.get("max_LI_when_dEI_gt_1e-6", -1e300),
+                                              float(np.where(dei > 1e-6, np.maximum(LIA, LIB), -1e300).max()))
         agg["T"] += len(full)
         agg["max_dpair"] = max(agg["max_dpair"], float(dp.max()))
         agg["max_dpair_rel"] = max(agg["max_dpair_rel"], float((dp / scale).max()))
@@ -211,8 +219,9 @@ def main():
     agg["n_laws"] = len(bank)
     with open(os.path.join(HERE, "out", "vp1_compare.json"), "w") as fh:
         json.dump(agg, fh, indent=1)
-    print(json.dumps({k: agg[k] for k in ["T", "max_dpair", "max_dpair_rel", "max_dEI", "dis", "near", "dis_dhat",
-                                         "dis_dhat_nontie", "frozen_dis_direct", "sec"]}, indent=1))
+    print(json.dumps({k: agg[k] for k in ["T", "max_dpair", "max_dpair_rel", "max_dEI", "max_dEI_nontie", "n_fit_tie",
+                                         "n_dEI_gt_1e-6", "n_dEI_gt_1e-6_nontie", "max_LI_when_dEI_gt_1e-6", "dis",
+                                         "near", "dis_dhat", "dis_dhat_nontie", "frozen_dis_direct", "sec"]}, indent=1))
     print("worst dEI:", agg["worst_dEI"][:5])
 
 
