@@ -15,7 +15,7 @@ import models as MD  # noqa: E402
 
 LAY = sys.argv[1]; PHASE = sys.argv[2]
 CFG = {
-    "T5": {"models": {"T5_hub": (44, 18), "T5_leaf0": (30, 14), "T5_leaf4": (28, 12)}, "select_model": ("T5_leaf4", 28, 10)},
+    "T5": {"models": {"T5_hub": (44, 18), "T5_leaf0": (30, 12), "T5_leaf4": (28, 12)}, "select_model": ("T5_leaf4", 28, 10)},
     "path5": {"models": {"P5_center": (54, 18), "P5_end4": (30, 14)}, "select_model": ("P5_end4", 30, 10)},
 }[LAY]
 HOME = MD.REGMODELS[MD.COREMODELS[LAY]["regmodel"]]["REG"]
