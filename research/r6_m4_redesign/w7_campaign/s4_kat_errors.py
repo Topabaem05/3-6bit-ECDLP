@@ -13,7 +13,9 @@ of the delivered KAT file (K-median, K-layered, K-good) passed through an inject
   E5+E7 product law AND grouped rows (the case where a data-dependent split could matter for the independence test)
 Verdicts (rule S at N_A = 8,192): PASS / SWAP_ALARM (k^-1) / PIPELINE_ERROR / NOT_CERTIFIED, 2,000 trials each.
 Gate outcome: the pre-registered A (and A' at 16,384 with the error persisting) decision on the PAIR of KATs:
-  STOP (alarm), STOP (not certified), RUN_B (= the error is missed).
+  STOP (alarm), STOP (not certified), RUN_B (= the error is missed), computed twice: KAT pair only, and KAT pair +
+  the bit-order canary of the Job A calibration circuits CALA / CALB (exact CAL laws, 8,192 shots each, the same
+  record-mapping error applied to them: E2, E3, E4, E5; E0, E1, E6, E7 leave the CAL records unchanged).
 Target-side consequence: for every target key d (K-median law of the delivered file), the population f-maximizer of
 rule S under each error (the key rule S would converge to if the error were not caught), and whether the KAT pair
 would catch it (k = 3 and k = 2 not both mapped to themselves).
@@ -137,6 +139,26 @@ def main():
     with Pool(nw) as pool:
         rows = pool.map(verdict_job, jobs, chunksize=1)
     R = {(r["k"], r["scenario"], r["error"], r["tag"]): r for r in rows}
+    # canary of Job A (CALA / CALB, N_CAL_A shots each) under each error
+    canary = {}
+    rngc = np.random.default_rng(L.seed_of("s4_canary"))
+    for sc in SCEN:
+        claw = {}
+        for name in L.CAL_IDS:
+            P = L.dmsim.BranchDM(L.noise_of(sc)).run_ops(L.cal_ops(name)).probs256()
+            claw[name] = D.records_to_uv(P, 4, 4, strict=True, tol=1e-9)
+        for kind in ERRORS:
+            T = TRIALS if "E7" not in kind else 400
+            ok = np.ones(T, bool)
+            for name in L.CAL_IDS:
+                Pc = claw[name]
+                if kind in ("E2_transpose_ca_cb", "E3_msb_first_each_register", "E4_joined_string_reversed",
+                            "E5_product_of_marginals", "E5+E7_product_and_grouped_rows"):
+                    Pc = transform(Pc, "E5_product_of_marginals" if kind.startswith("E5") else kind)
+                q = np.asarray(Pc, float).ravel()
+                C = rngc.multinomial(L.N_CAL_A, q / q.sum(), size=T)
+                ok &= C.argmax(1) == L.pattern_cell(L.CAL_PATTERNS[name])
+            canary[(sc, kind)] = ok
     # gate outcome on the KAT pair (trial i of k=3 paired with trial i of k=2; A' uses its own fresh trials)
     gate = []
     for sc in SCEN:
@@ -144,59 +166,77 @@ def main():
             a3, a2 = R[(3, sc, kind, "A")], R[(2, sc, kind, "A")]
             b3, b2 = R[(3, sc, kind, "A2")], R[(2, sc, kind, "A2")]
             T = a3["trials"]
-            out = {"STOP_alarm_A": 0, "STOP_alarm_A2": 0, "STOP_not_certified_A2": 0, "STOP_beyond_table": 0, "RUN_B": 0}
-            for i in range(T):
-                v = [L.kat_verdict(a3["cert_key"][i], 3), L.kat_verdict(a2["cert_key"][i], 2)]
-                d = L.gate_decision("A", v, [0.09, 0.09])          # eta only matters for N_T; use a nominal value
-                if d["action"] == "RUN_A2":
-                    v2 = [L.kat_verdict(b3["cert_key"][i], 3), L.kat_verdict(b2["cert_key"][i], 2)]
-                    d2 = L.gate_decision("A2", v2, [0.09, 0.09])
-                    if d2["action"] == "RUN_B":
+            res_g = {}
+            for use_canary in (False, True):
+                out = {"STOP_canary_A": 0, "STOP_alarm_A": 0, "STOP_alarm_A2": 0, "STOP_not_certified_A2": 0,
+                       "STOP_beyond_table": 0, "RUN_B": 0}
+                for i in range(T):
+                    can = bool(canary[(sc, kind)][i]) if use_canary else True
+                    v = [L.kat_verdict(a3["cert_key"][i], 3), L.kat_verdict(a2["cert_key"][i], 2)]
+                    d = L.gate_decision("A", v, [0.09, 0.09], canary=can)     # eta only matters for N_T: nominal value
+                    if not can:
+                        out["STOP_canary_A"] += 1
+                        continue
+                    if d["action"] == "RUN_A2":
+                        v2 = [L.kat_verdict(b3["cert_key"][i], 3), L.kat_verdict(b2["cert_key"][i], 2)]
+                        d2 = L.gate_decision("A2", v2, [0.09, 0.09])
+                        if d2["action"] == "RUN_B":
+                            out["RUN_B"] += 1
+                        elif "alarm" in d2.get("reason", ""):
+                            out["STOP_alarm_A2"] += 1
+                        elif "not certified" in d2.get("reason", ""):
+                            out["STOP_not_certified_A2"] += 1
+                        else:
+                            out["STOP_beyond_table"] += 1
+                    elif d["action"] == "RUN_B":
                         out["RUN_B"] += 1
-                    elif "alarm" in d2.get("reason", ""):
-                        out["STOP_alarm_A2"] += 1
-                    elif "not certified" in d2.get("reason", ""):
-                        out["STOP_not_certified_A2"] += 1
+                    elif "alarm" in d.get("reason", ""):
+                        out["STOP_alarm_A"] += 1
                     else:
                         out["STOP_beyond_table"] += 1
-                elif d["action"] == "RUN_B":
-                    out["RUN_B"] += 1
-                elif "alarm" in d.get("reason", ""):
-                    out["STOP_alarm_A"] += 1
-                else:
-                    out["STOP_beyond_table"] += 1
-            gate.append(dict(scenario=sc, error=kind, trials=T, outcomes=out,
-                             missed=(out["RUN_B"] if kind not in ("E0_correct",) else 0),
-                             p_run_B=out["RUN_B"] / T))
-    # target-side consequences (K-median): limit key of rule S under each error, per target key
+                res_g["with_canary" if use_canary else "kat_only"] = out
+            miss = (lambda o: 0 if kind == "E0_correct" else o["RUN_B"])
+            gate.append(dict(scenario=sc, error=kind, trials=T, outcomes_kat_only=res_g["kat_only"],
+                             outcomes_with_canary=res_g["with_canary"], missed_kat_only=miss(res_g["kat_only"]),
+                             missed_with_canary=miss(res_g["with_canary"]),
+                             canary_alarm_rate=float(1 - canary[(sc, kind)].mean()),
+                             p_run_B_with_canary=res_g["with_canary"]["RUN_B"] / T))
+    # target-side consequences: limit key of rule S under each error, per target key and scenario
     rs = L.rule_s()
     cons = []
-    lawK = L.laws("K-median")
-    tgt_swapped = {}
-    for kind in ERRORS:
-        if "E7" in kind:
-            continue
-        lim = {}
-        for c in targets:
-            d = truth[c]
-            if kind == "E1_compile_GQ_swap":
-                lim[d] = D.inverse_mod(d)          # by construction (noiseless law of the swapped circuit = law of d^-1)
-                continue
-            Q = law_for(d, "K-median", kind, lawK[c], {}).ravel()
-            Q = Q / Q.sum()
-            Ef = rs.f @ Q
-            lim[d] = int(np.argmax(Ef) + 1)
-        wrong = sorted(d for d, m in lim.items() if m != d)
-        kat_caught = not (lim.get(3) == 3 and lim.get(2) == 2) or kind in ("E5_product_of_marginals",)
-        cons.append(dict(error=kind, limit_key_by_target_key={str(d): m for d, m in sorted(lim.items())},
-                         keys_converging_to_wrong_key=wrong, kat_pair_maps_both_to_themselves=(lim.get(3) == 3 and lim.get(2) == 2),
-                         undetected_and_harmful=bool(wrong) and (lim.get(3) == 3 and lim.get(2) == 2)
-                         and kind != "E5_product_of_marginals"))
+    for sc_c in SCEN:
+      lawK = L.laws(sc_c)
+      for kind in ERRORS:
+          if "E7" in kind:
+              continue
+          lim = {}
+          for c in targets:
+              d = truth[c]
+              if kind == "E1_compile_GQ_swap":
+                  lim[d] = D.inverse_mod(d)          # by construction (noiseless law of the swapped circuit = law of d^-1)
+                  continue
+              Q = law_for(d, sc_c, kind, lawK[c], {}).ravel()
+              Q = Q / Q.sum()
+              Ef = rs.f @ Q
+              lim[d] = int(np.argmax(Ef) + 1)
+          wrong = sorted(d for d, m in lim.items() if m != d)
+          both_fixed = lim.get(3) == 3 and lim.get(2) == 2
+          record_error = kind in ("E2_transpose_ca_cb", "E3_msb_first_each_register", "E4_joined_string_reversed")
+          cons.append(dict(scenario=sc_c, error=kind, limit_key_by_target_key={str(d): m for d, m in sorted(lim.items())},
+                           keys_converging_to_wrong_key=wrong, kat_pair_maps_both_to_themselves=both_fixed,
+                           caught_by=("independence test (product law: no key certified)" if kind == "E5_product_of_marginals"
+                                      else "nothing needed" if not wrong else
+                                      ("KAT pair" + (" + canary" if record_error else "")) if not both_fixed else
+                                      ("canary only" if record_error else "NOT CAUGHT")),
+                           undetected_by_kat_pair_and_harmful=bool(wrong) and both_fixed and kind != "E5_product_of_marginals",
+                           undetected_and_harmful=bool(wrong) and both_fixed and not record_error
+                           and kind != "E5_product_of_marginals"))
     for r in rows:
         r.pop("cert_key", None)
     out = dict(N_A=L.N_KAT, N_A2=L.N_A2, trials=TRIALS, swapped_circuits=swap_info, verdict_rows=rows, gate_rows=gate,
                target_consequences=cons, sec=time.time() - t0,
-               missed_errors_total=sum(g["missed"] for g in gate),
+               missed_errors_total_kat_only=sum(g["missed_kat_only"] for g in gate),
+               missed_errors_total_with_canary=sum(g["missed_with_canary"] for g in gate),
                note="E5 (product law): rule S's independence test blocks certification for every key (class (i)); the "
                     "f-maximizer listed for E5 has no effect.")
     L.dumpj(out, os.path.join(L.OUT, "s4_kat_errors.json"))
@@ -206,10 +246,11 @@ def main():
                   + (f" guard_flag {r.get('guard_flag_rate')} indep_noguard {r.get('indep_reject_rate_without_guard')} "
                      f"maxLI {r.get('max_log_EI', 0):.1f} noguard {r.get('without_guard_verdicts')}" if "E7" in r["error"] else ""))
     for g in gate:
-        print("gate", g["scenario"], g["error"], g["outcomes"])
+        print("gate", g["scenario"], g["error"], "KAT-only", g["outcomes_kat_only"], "| +canary", g["outcomes_with_canary"])
     for c in cons:
-        print("target", c["error"], c["limit_key_by_target_key"], "harmful-undetected", c["undetected_and_harmful"])
-    print("missed total", out["missed_errors_total"], "sec", round(out["sec"], 1))
+        print("target", c["scenario"], c["error"], c["limit_key_by_target_key"], "caught_by", c["caught_by"])
+    print("missed total KAT-only", out["missed_errors_total_kat_only"], "with canary", out["missed_errors_total_with_canary"],
+          "sec", round(out["sec"], 1))
 
 
 if __name__ == "__main__":
