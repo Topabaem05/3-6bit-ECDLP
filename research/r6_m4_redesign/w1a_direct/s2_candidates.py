@@ -88,6 +88,11 @@ def work(args):
     return out
 
 
+CAPS = {"bfs_s0": 150, "bfs_s1": 100, "conj_exactw": 120, "conj_optw": 120}
+KS = (1, 2, 3, 4, 5)   # k and 11-k are related by inversion (c-pi_{-C} = (c-pi_C)^dagger); s4 uses both directions
+MMD_KEEP = 6
+
+
 def main():
     t0 = time.time()
     pools = {}
@@ -95,15 +100,20 @@ def main():
                             ("cand/conj_Ru12_Rc50.jsonl", "conj", "conj_exactw"), ("cand/conj_opt_Ru7_Rc26.jsonl", "conj", "conj_optw")]:
         d = load_jsonl(os.path.join(HERE, path), kind)
         for k, v in d.items():
-            for gj, known in v.items():
+            if k not in KS:
+                continue
+            items = list(v.items())
+            if kind == "bfs":   # prefilter by the relative-phase-optimistic split cost
+                items.sort(key=lambda it: best_split(json.loads(it[0]), COST_U_OPT, COST_C_OPT, topn=1)[0][0])
+            for gj, known in items[:CAPS[src]]:
                 pools.setdefault(k, {}).setdefault(gj, (known, src))
-        print(path, {k: len(v) for k, v in sorted(d.items())}, flush=True)
-    for k in range(1, 11):
-        for gj in mmd_pool(k):
+        print(path, {k: min(len(v), CAPS[src]) for k, v in sorted(d.items()) if k in KS}, flush=True)
+    for k in KS:
+        for gj in mmd_pool(k, keep=MMD_KEEP):
             pools.setdefault(k, {}).setdefault(gj, (None, "mmd"))
     jobs = [(k, gj, kn, src) for k in sorted(pools) for gj, (kn, src) in pools[k].items()]
     print("jobs", len(jobs), flush=True)
-    res = {k: [] for k in range(1, 11)}
+    res = {k: [] for k in KS}
     with Pool(14) as P:
         for i, out in enumerate(P.imap_unordered(work, jobs, chunksize=8)):
             for r in out:
@@ -111,7 +121,7 @@ def main():
             if i % 500 == 0:
                 print("done", i, round(time.time() - t0), flush=True)
     summ = {}
-    for k in range(1, 11):
+    for k in KS:
         L = sorted(res[k], key=lambda r: (r["rel_cost"], r["exact_cost"]))
         seen, keep = set(), []
         for r in L:
@@ -127,7 +137,7 @@ def main():
                    "best_rel_by_source": bysrc}
         json.dump(keep[:KEEP], open(os.path.join(HERE, f"cand/pool_k{k}.json"), "w"))
         print(k, summ[k], flush=True)
-    json.dump({"summary": summ, "sec": time.time() - t0, "topmask": TOPMASK, "keep": KEEP},
+    json.dump({"summary": summ, "sec": time.time() - t0, "topmask": TOPMASK, "keep": KEEP, "caps": CAPS, "ks": KS, "mmd_keep": MMD_KEEP},
               open(os.path.join(HERE, "out/s2_candidates_summary.json"), "w"), indent=1)
 
 
