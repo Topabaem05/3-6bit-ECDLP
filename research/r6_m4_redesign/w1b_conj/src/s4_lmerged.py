@@ -149,7 +149,7 @@ if __name__ == "__main__" and PHASE == "select":
     big = d["decides_up_to"] + 31
     sc = []
     for ci in mins:
-        vals = [(res[f"c{ci}_d{dl}"]["cost"] or big, dl) for dl in range(11)]
+        vals = [(big if res[f"c{ci}_d{dl}"]["cost"] is None else res[f"c{ci}_d{dl}"]["cost"], dl) for dl in range(11)]
         sc.append((min(vals), ci))
     sc.sort()
     print("best (R cost, delta), core:", sc[:6])
@@ -185,24 +185,42 @@ if __name__ == "__main__" and PHASE == "final":
                 st = compile_run(core, mask, delta, W.G, Q, ma, mb, rb)
                 first_b = [s for s in st if s["reg"] == "b"][0]
                 tq.append((f"T_{ma}{mb}_d{d}_rb{rb}", first_b["relabel_in"]))
-    # dedupe identical tables
+    # stage 1 (choice of r_b, tables only): fast model, no circuits
     uniq = {}
     for n, t in tq:
         uniq.setdefault(tuple(t), []).append(n)
     tq_u = [(f"u{i}", list(t)) for i, t in enumerate(uniq)]
-    print("transition tables", len(tq), "unique", len(tq_u))
-    tbest_u = best_over_models(tq_u)
-    tbest = {}
+    print("transition tables", len(tq), "unique", len(tq_u), flush=True)
+    smodel, sS, sE = CFG["select_model"]
+    dsel, rsel = run_queries(smodel, sS, sE, tq_u, nocirc=True)
+    big = dsel["decides_up_to"] + 31
+    fast = {}
     for i, (t, names) in enumerate(uniq.items()):
         for n in names:
-            tbest[n] = tbest_u[f"u{i}"]
+            fast[n] = big if rsel[f"u{i}"]["cost"] is None else rsel[f"u{i}"]["cost"]
+    chosen = {}
+    for (ma, mb) in CONFIGS:
+        for d in inst:
+            rb = min(range(11), key=lambda r: (fast[f"T_{ma}{mb}_d{d}_rb{r}"], r))
+            chosen[(ma, mb, d)] = rb
+    # stage 2: chosen transitions in all register models with circuits
+    tq2 = {}
+    for (ma, mb, d), rb in chosen.items():
+        n = f"T_{ma}{mb}_d{d}_rb{rb}"
+        tq2[tuple(dict(tq)[n])] = tq2.get(tuple(dict(tq)[n]), []) + [n]
+    tq2_u = [(f"v{i}", list(t)) for i, t in enumerate(tq2)]
+    print("stage-2 unique transitions", len(tq2_u), flush=True)
+    tb2 = best_over_models(tq2_u)
+    tbest = {}
+    for i, (t, names) in enumerate(tq2.items()):
+        for n in names:
+            tbest[n] = tb2[f"v{i}"]
     # also the R relabel inside registers must use the chosen delta (same table for every boundary): check identity
     out = {"layout": LAY, "core_index": ci, "core_cost_model": core["cost"], "delta": delta, "mask": mask,
            "encoding_E": E, "A_core": core["A"], "R": {k: v for k, v in Rbest.items()}, "runs": {}}
     for (ma, mb) in CONFIGS:
         for d, Q in inst.items():
-            opts = [(tbest[f"T_{ma}{mb}_d{d}_rb{rb}"]["cost_eff"], rb) for rb in range(11) if tbest[f"T_{ma}{mb}_d{d}_rb{rb}"]]
-            tc, rb = min(opts)
+            rb = chosen[(ma, mb, d)]
             out["runs"][f"{ma}{mb}_d{d}"] = {"m_a": ma, "m_b": mb, "key_d": d, "rb": rb, "T": tbest[f"T_{ma}{mb}_d{d}_rb{rb}"]}
     json.dump(out, open(os.path.join(W.OUT, f"lmerged_{LAY}_final.json"), "w"), indent=1)
     print("saved")

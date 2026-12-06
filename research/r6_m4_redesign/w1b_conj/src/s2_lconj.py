@@ -92,7 +92,7 @@ if PHASE == "select":
                 best = 10 ** 9
                 for rho in range(11):
                     n = f"c{ci}_p{''.join(map(str, pi))}_k{k}_r{rho}"
-                    a = res[n + "_s"]["cost"] or big; b = res[n + "_t"]["cost"] or big
+                    a = big if res[n + "_s"]["cost"] is None else res[n + "_s"]["cost"]; b = big if res[n + "_t"]["cost"] is None else res[n + "_t"]["cost"]
                     best = min(best, a + b)
                 tot += best
             score[(ci, pi)] = tot
