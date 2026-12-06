@@ -33,14 +33,18 @@ verdict = {
               f"{v4['summary']['p_cert_correct']['H-direct|T5|4,4|K-median']['4096']['min']}"),
     "E": dict(verdict="met (R5 model arithmetic)", basis="v5: W4 plan 8.9 s / 30.9 s; W5 nominal 29.3 / 59.3 s; W5 worst "
               "allowed 141.5 / 173.5 s (pessimistic 291.3 / 371.3 s); all <= 480 s"),
-    "F": dict(verdict="not met", basis="empirical part met (0 false certifications, see v4/v4b) but no rigorous analytic "
+    "F": dict(verdict="not met", basis="empirical part met (rule R, own exact laws of the delivered files: uniform 0/3.56e6, "
+              "product of marginals 0/3.3e6, other key's noisy circuit 0/6.4e6, Aer laws 0/2e5) but no rigorous analytic "
               "upper bound <= 1e-6 exists: W2's 9e-7 is an asymptotic (CLT/Vuong, boundary chi-square) argument and the "
               "SPEC 8 split/predictive form is not implemented"),
     "G": dict(verdict="met" if v9 and v9["summary"]["G_pass"] else "pending",
-              basis=(f"v3/v9: qiskit-aer density_matrix + if_else on the delivered QASM3 (explicit Aer noise, own schedule): "
-                     f"max |dP_cert| vs W4 exact {v9['summary']['max_abs_dp_vs_w4_exact']:.3f}, vs W4 reported "
-                     f"{v9['summary']['max_abs_dp_vs_w4_reported']:.3f}; max |d eta_uniform| "
-                     f"{v9['summary']['max_abs_deta_uniform']:.4f}") if v9 else "Aer runs not finished"),
+              basis=(f"v3/v9: qiskit-aer density_matrix + if_else on the 10 delivered QASM3 files (explicit Aer noise "
+                     f"channels at V-eval's ASAP schedule, Aer ReadoutError), 120,000 shots each: max |dP_cert| vs W4 exact "
+                     f"{v9['summary']['hdirect_max_abs_dp']:.3f} (N = 1,024..4,096; 0.0002 at N >= 2,048), vs W4 reported "
+                     f"{v9['summary']['hdirect_max_abs_dp_reported']:.3f}; max |d eta_uniform| "
+                     f"{v9['summary']['hdirect_max_abs_deta_uniform']:.4f}; worst-key N90 {v9['summary']['hdirect_worst_n90_aer']} "
+                     f"(W4 1,369); statevector-trajectory data cut into disjoint tables (key 4, 1.4e6 shots): "
+                     f"max |dP| {v9['summary']['sv_direct_max_abs_diff']:.3f}") if v9 else "Aer runs not finished"),
 }
 overall = "MILESTONE NOT REACHED"
 res = dict(role="V-eval", date="2026-12-07", overall=overall, verdict=verdict,
