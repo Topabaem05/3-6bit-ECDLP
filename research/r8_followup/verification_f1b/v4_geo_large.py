@@ -45,9 +45,8 @@ def kernel_table(n, d, M, Uu, Vv, chunk=128):
         uu = Uu[s:s + chunk]
         C = np.zeros((len(uu), M), dtype=np.complex128)
         ph = np.exp(2j * np.pi * np.outer(uu, dj) / M) * w[None, :]       # (chunk, nvec)
-        np.add.at(C, (slice(None), dk % M), ph) if False else None
-        for col, idx in ((dk % M), None),:
-            C[:, col] += ph
+        for grp in (dk >= 0, dk < 0):         # within each group dk % M is distinct (dk in (-M, M))
+            C[:, dk[grp] % M] += ph[:, grp]
         row = np.fft.ifft(C, axis=1) * M      # sum_dk c(dk) e^{+2 pi i dk v / M}
         K[s:s + chunk] = row.real[:, Vv].astype(np.float32)
     return K, len(w)
