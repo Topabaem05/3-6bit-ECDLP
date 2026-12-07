@@ -51,6 +51,8 @@ def main():
                                                          "s5_pipeline_errors.json", "s6_aer_check.json",
                                                          "s7_ldirect.json", "s8_isa_audit.json", "s2b_chain_check.json"))
     s0, s0b, s0c = g("s0_prefreeze.json"), g("s0b_stage_errors.json"), g("s0c_second_attempt.json")
+    ce = g("s2c_chain_errors.json")
+    revs = L.loadj(os.path.join(HERE, "campaign_v4_revisions.json"))
     res = dict(
         track="R6 / X4 (w11_campaign_v4): campaign v4 assembled, frozen and simulated end to end",
         simulation_only=True, ibm_submissions=0, credentials_used=False,
@@ -79,7 +81,12 @@ def main():
                             mismatches=ch["mismatches"], closure_audit=dict(
                                 bad=ch["closure_audit"]["opened_outside_isolated_dir_stdlib_numpy"],
                                 forbidden_imports=ch["closure_audit"]["forbidden_imports"],
-                                files=ch["closure_audit"]["files_opened_in_isolated_dir"])) if ch else None,
+                                files=ch["closure_audit"]["files_opened_in_isolated_dir"]),
+                            error_paths=dict(identical=ce["identical"],
+                                             cases=[dict(kind=x["case"]["kind"], trials=x["trials"],
+                                                         outcomes=x["referee_outcomes"], mismatches=x["mismatches"])
+                                                    for x in ce["cases"]]) if ce else None) if ch else None,
+        revisions=revs,
         budget=dict(worst_sum_caps_s=bud["worst_sum_caps_s"], h4_hard_caps_ok=bud["h4_hard_caps_ok"],
                     h4_expected_within_caps=bud["h4_expected_within_caps"], x3_tool_agrees=bud["x3_tool_agrees_with_own"],
                     paths=bud["paths"], jobs=bud["jobs"], min_job_cut_break_even_ms=bud["min_job_cut_break_even_ms"],
@@ -122,13 +129,14 @@ def main():
         "$P -I s0c_second_attempt.py 6 2000   # second-attempt screen (~1 min)",
         "$P -I s1_freeze.py                   # build + freeze campaign_v4.json (refuses to overwrite)",
         "$P -I s2_oc.py 9 10000 2000          # operating characteristic (~2 min)",
-        "TMPDIR=<scratch> $P -I s2b_chain_check.py 200   # identity with the pinned tool chain (~3 min)",
+        "TMPDIR=<scratch> $P -I s2b_chain_check.py 200   # identity with the pinned tool chain (~3-11 min)",
+        "TMPDIR=<scratch> $P -I s2c_chain_errors.py 40   # identity on error paths (~4 min)",
         "$P -I s3_budget.py                   # hard budget table",
         "$P -I s4_nulls.py 9 1.0              # nulls at N = 8,192 (~5 min)",
         "$P -I s5_pipeline_errors.py 9 2000   # pipeline errors (~10 min)",
         "$P -I s6_aer_check.py 8 2000 2000    # Aer vs dmsim P(cert) (~5 min)",
         "$P -I s7_ldirect.py 8 2000           # L-direct fallback, report only (~6 min)",
-        "$P -I s8_isa_audit.py 6              # audit on transpiled ISA circuits (~2 min)",
+        "$P -I s8_isa_audit.py 4              # audit on transpiled ISA circuits (~1.5 min)",
         "$P -I s9_results.py                  # results.json + leak scan",
     ]
     rp = os.path.join(HERE, "results.json")
