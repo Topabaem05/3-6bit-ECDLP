@@ -435,34 +435,45 @@ def product_marg(q):
     return (Q.sum(2)[:, :, None] * Q.sum(1)[:, None, :]).reshape(-1, 256)
 
 
-def profile_eta(w, B, P, iters=200):
-    """maximise sum_x w_x log(B_x + eta (P_x - B_x)) over eta in [0, 1] by bisection on the (decreasing) score.
+def profile_eta(w, B, P, iters=100, tol=1e-14):
+    """maximise f(eta) = sum_x w_x log(B_x + eta (P_x - B_x)) over eta in [0, 1] (f concave).
+    Own solver: bracketed Newton on the score f'(eta) (decreasing), bisection when the Newton step leaves the bracket.
     w, B: (T, 256); P: (D, 256) -> eta (T, D), L (T, D)."""
     w = np.asarray(w, float)[:, None, :]
     Bs = np.asarray(B, float)[:, None, :]
     Dl = P[None, :, :] - Bs
     msk = w > 0
+    T, D = w.shape[0], P.shape[0]
 
-    def score(e):
+    def score(e, second=False):
         den = Bs + e[..., None] * Dl
         with np.errstate(divide="ignore", invalid="ignore"):
             r = np.where(msk, Dl / den, 0.0)
-        return (w * r).sum(-1)
+        s1 = (w * r).sum(-1)
+        if second:
+            return s1, -(w * r * r).sum(-1)
+        return s1
 
-    T, D = w.shape[0], P.shape[0]
+    s0 = score(np.zeros((T, D)))
+    s1 = score(np.ones((T, D)))
     lo = np.zeros((T, D))
     hi = np.ones((T, D))
-    s0 = score(lo)
-    s1 = score(hi)
+    eta = np.full((T, D), 0.5)
+    act = (s0 > 0) & (s1 < 0)
     for _ in range(iters):
-        mid = 0.5 * (lo + hi)
-        s = score(mid)
-        pos = s > 0
-        lo = np.where(pos, mid, lo)
-        hi = np.where(pos, hi, mid)
-        if np.max(hi - lo) < 1e-15:
+        if not act.any():
             break
-    eta = 0.5 * (lo + hi)
+        f1, f2 = score(eta, second=True)
+        pos = f1 > 0
+        lo = np.where(act & pos, eta, lo)
+        hi = np.where(act & ~pos, eta, hi)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            en = eta - f1 / f2
+        bad = ~np.isfinite(en) | (en <= lo) | (en >= hi)
+        en = np.where(bad, 0.5 * (lo + hi), en)
+        step = np.abs(en - eta)
+        eta = np.where(act, en, eta)
+        act = act & (step > tol) & ((hi - lo) > tol)
     eta = np.where(s0 <= 0, 0.0, eta)
     eta = np.where(s1 >= 0, 1.0, eta)
     with np.errstate(divide="ignore"):
@@ -633,6 +644,10 @@ class MyRuleS3:
             den = np.where(a > 0, a * np.log(a / n1[:, None]), 0).sum(1) + np.where(b > 0, b * np.log(b / n1[:, None]), 0).sum(1)
         return num - den
 
+    def decide_chunked(self, full, d0, d1, chunk=2000):
+        outs = [self.decide(full[i:i + chunk], d0[i:i + chunk], d1[i:i + chunk]) for i in range(0, len(full), chunk)]
+        return {k: np.concatenate([o[k] for o in outs]) for k in outs[0]}
+
     def decide(self, full, d0, d1):
         Lm = self.pair_minlog(full)
         LI = self.log_EI(d0, d1)
@@ -652,7 +667,7 @@ def paired_tables(law_a, law_b, N, T, rng, rule, chunk=None):
     ca_ = np.cumsum(np.asarray(law_a, float) / np.sum(law_a))
     cb_ = np.cumsum(np.asarray(law_b, float) / np.sum(law_b))
     ca_[-1] = cb_[-1] = 1.0
-    chunk = chunk or max(1, int(2_000_000 // N))
+    chunk = chunk or min(2000, max(1, int(2_000_000 // N)))
     outA, outB = [], []
     done = 0
     while done < T:
@@ -670,7 +685,7 @@ def paired_tables(law_a, law_b, N, T, rng, rule, chunk=None):
 def law_tables(law, N, T, rng, rule, chunk=None):
     c = np.cumsum(np.asarray(law, float) / np.sum(law))
     c[-1] = 1.0
-    chunk = chunk or max(1, int(2_000_000 // N))
+    chunk = chunk or min(2000, max(1, int(2_000_000 // N)))
     out = []
     done = 0
     while done < T:

@@ -76,8 +76,16 @@ for r in runs2:
     success = r["reported_d"] is not None
     U, Eu = r["unique"], r["unique_expected_uniform"]
     coll_obs, coll_exp = S - U, S - Eu
-    # P(collisions >= observed | uniform), Poisson approximation for the number of repeated draws
-    p_coll = float(stats.poisson.sf(coll_obs - 1, coll_exp)) if coll_exp > 0 else None
+    # P(unique <= observed | uniform): Poisson approximation for the number of repeats when S/K <= 0.01,
+    # otherwise normal approximation with the occupancy variance (s1 'unique_sd_uniform_approx')
+    K = 2 ** r["measured_bits"]
+    sd = [x for x in s1["runs"] if x["job_id"] == r["job_id"]][0]["unique_sd_uniform_approx"]
+    if S / K <= 0.01:
+        p_coll = float(stats.poisson.sf(coll_obs - 1, coll_exp)) if coll_exp > 0 else None
+        z = None
+    else:
+        z = (U - Eu) / sd
+        p_coll = float(stats.norm.cdf(z))
     single.append(dict(file=r["file"], job_id=r["job_id"], challenge=r["challenge"], strategy=r["strategy"], shots=S,
                        n=r["n"], d=r["d"], success=success,
                        P_success_null_uniform=p_u, null_uniform_is_lower_bound=p_u_is_lower_bound,
@@ -86,7 +94,7 @@ for r in runs2:
                        expected_verified_hits_uniform=u["expected_direct_hits"],
                        P_mode_procedure_uniform=u.get("P_mode_procedure_returns_d"),
                        unique_observed=U, unique_expected_uniform=Eu, repeats_observed=coll_obs, repeats_expected_uniform=coll_exp,
-                       p_value_repeats_ge_obs_uniform_poisson=p_coll, q_fit_from_unique=r["q_fit_from_unique"]))
+                       p_value_unique_le_obs_uniform=p_coll, z_unique_vs_uniform=z, q_fit_from_unique=r["q_fit_from_unique"]))
 
 prod_e = float(np.prod([x["e_value_success_vs_uniform"] for x in single]))
 p16 = [x for x in single if x["challenge"] == 16][0]["P_success_null_uniform"]
@@ -113,5 +121,5 @@ print("effect:", effect_c)
 for x in single:
     print(f'{x["file"]:18s} S={x["shots"]:>5} n={x["n"]:>6} succ={x["success"]} P0_unif={x["P_success_null_uniform"]:.4f}'
           f'{"(lb)" if x["null_uniform_is_lower_bound"] else ""} P_noiseless={x["P_success_noiseless_circuit"]:.4f} '
-          f'e={x["e_value_success_vs_uniform"]:.3f} uniq={x["unique_observed"]}/{x["unique_expected_uniform"]:.1f} p_rep={x["p_value_repeats_ge_obs_uniform_poisson"]}')
+          f'e={x["e_value_success_vs_uniform"]:.3f} uniq={x["unique_observed"]}/{x["unique_expected_uniform"]:.1f} p_uniq={x["p_value_unique_le_obs_uniform"]} z={x["z_unique_vs_uniform"]}')
 print("product e:", prod_e, " P(16&17 | uniform) =", p16 * p17)

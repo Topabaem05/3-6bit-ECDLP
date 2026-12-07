@@ -294,11 +294,15 @@ def limit_maximiser(P):
 
 def main():
     group, scn, T, seed = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
-    rng = np.random.default_rng([seed, int.from_bytes(group.encode()[:8].ljust(8, b"_"), "little") % (2 ** 31), list(H.SETTINGS).index(scn)])
+    rng_sel = sys.argv[5] if len(sys.argv) > 5 else None          # "i0:i1" subset of the error list (chunking)
+    i0, i1 = (int(a) for a in rng_sel.split(":")) if rng_sel else (0, 10 ** 9)
+    tag = f"_{i0}-{i1}" if rng_sel else ""
+    rng = np.random.default_rng([seed, int.from_bytes(group.encode()[:8].ljust(8, b"_"), "little") % (2 ** 31),
+                                 list(H.SETTINGS).index(scn), i0])
     t0 = time.time()
     res = dict(group=group, scenario=scn, campaign_sha256=CAMP_SHA, trials_per_error=T, seed=seed, rows=[])
     if group == "main":
-        for name, spec in MAIN:
+        for name, spec in MAIN[i0:i1]:
             L = laws_for(scn, spec)
             r = run(L, T, rng, rec=spec.get("rec"), rec_jobs=spec.get("rec_jobs", "AB"))
             r["error"] = name
@@ -336,7 +340,7 @@ def main():
         res["sigma_with_false_cert"] = len(per_sigma_fc)
         res["sigma_with_false_cert_list"] = per_sigma_fc[:40]
     elif group == "stage_sys":
-        labs = [l for l in EL_LABELS if l.startswith("stage|")]
+        labs = [l for l in EL_LABELS if l.startswith("stage|")][i0:i1]
         for lab in labs:
             for audit in (False, True):
                 L = laws_for(scn, dict(circuit=lab, audit=audit))
@@ -358,7 +362,7 @@ def main():
         # one target compiled with one wrong stage constant; KATs untouched.  Data-only: simulate that target's table
         # (T tables) -> P(falsely certified); the other data of the campaign are unaffected (independent), so
         # P(campaign false cert) = P(RUN_B and VALID | normal) x P(target falsely certified).  With audit: deterministic.
-        labs = [l for l in EL_LABELS if l.startswith("stage|")]
+        labs = [l for l in EL_LABELS if l.startswith("stage|")][i0:i1]
         rows_out = []
         n_alarm = n_benign = 0
         fc_tables = 0
@@ -388,7 +392,8 @@ def main():
     else:
         raise SystemExit("unknown group")
     res["seconds"] = time.time() - t0
-    with open(os.path.join(H.HERE, "out", f"t6_{group}_{scn}.json"), "w") as fh:
+    res["subset"] = [i0, i1]
+    with open(os.path.join(H.HERE, "out", f"t6_{group}_{scn}{tag}.json"), "w") as fh:
         json.dump(res, fh, indent=1)
     print("done", group, scn, round(res["seconds"], 1))
 

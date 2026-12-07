@@ -177,8 +177,9 @@ def main():
         nt = n // N
         X = cells[: nt * N].reshape(nt, N)
         full, d0, d1 = rule.counts_from_cells_batch(X)
-        d = rule.decide(full, d0, d1)
-        pb = prod.decide_batch(full, d0, d1)
+        d = rule.decide_chunked(full, d0, d1)
+        pb = {k: np.concatenate([prod.decide_batch(full[i:i + 2000], d0[i:i + 2000], d1[i:i + 2000])[k]
+                                 for i in range(0, nt, 2000)]) for k in ("cert_key",)}
         rec = dict(tables=int(nt), producer_rule_decision_mismatch=int(np.sum(pb["cert_key"] != d["cert_key"])))
         Pd = paired[N]["P_cert_dmsim"]
         if role in ("target", "kat"):
@@ -222,7 +223,7 @@ def main():
 
     out["seconds_total"] = round(time.time() - t_start, 1)
     out["campaign_sha256_at_end"] = H.sha256_file(os.path.join(H.W11, "campaign_v4.json"))
-    rd = os.path.join(HERE, "out", "runs")
+    rd = os.environ.get("H7_RUNDIR", os.path.join(HERE, "out", "runs"))
     os.makedirs(rd, exist_ok=True)
     tok = secrets.token_hex(6)
     json.dump(out, open(os.path.join(rd, f"run_{tok}.json"), "w"), indent=1, default=float)
