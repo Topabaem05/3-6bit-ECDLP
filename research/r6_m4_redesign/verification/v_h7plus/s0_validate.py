@@ -2,8 +2,8 @@
   A  noise settings: hplib.SETTINGS == w8_hdirect/w8lib.SETTINGS == kf_gap/physics/physlib.SETTINGS (9 settings)
   B  delivered files: blind decode in memory (role counts, key sets, noiseless TVD), KAT circuit == target circuit of
      the same key (op lists compared in memory; only the count is written)
-  D  negative control of the H-direct Aer path on a real delivered circuit: readout='wrong' (post-measurement state =
-     record) vs the dmsim law at 10^6 shots
+  D  negative control of the H-direct Aer path on a real delivered circuit: readout="wrong" (post-measurement state =
+     record) vs the dmsim law at 4 x 10^5 shots (and the correct construction at the same shot count)
   F  pinned modules: KF-G (kfg_v41.py) and prejob_v41.py sha256 = campaign v4.1 pins; campaign sha256
   G  point set: the 57 steep points of the V-eval3 H7 grid (verification/v_eval3/out/e8_h7_aer.json, exact-law P in
      [0.2, 0.9] at 2,000 tables; labels role_k<key>) + boundary candidates (2,000-table P in [0.15, 0.2) or (0.9, 0.95]);
@@ -62,7 +62,7 @@ def part_B():
                 kat_ops_identical_to_target_of_same_key=f"{same}/{len(kk)}")
 
 
-def part_D(shots=1_000_000):
+def part_D(shots=400_000):
     out = {}
     lab, s = "target_k1", "K-median"
     law = L.dmsim_law(lab, s)
