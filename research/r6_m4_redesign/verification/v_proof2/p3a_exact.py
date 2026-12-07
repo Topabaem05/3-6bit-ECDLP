@@ -30,7 +30,7 @@ import vp2lib as V
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ALPHAS = [0.1, 0.01]
-NSMALL = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 24, 32, 64]
+NSMALL = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 24, 32, 64, 128, 256]
 NGRID = [1, 2, 3, 4, 5, 6, 8, 12, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192]
 
 
@@ -109,8 +109,9 @@ def x1_realizable(rule, Ns):
 
 def x1_grid(rule, Ns, G=60):
     ymax = float(rule.Y.max())
-    yp = np.linspace(ymax / G, ymax, G)
-    ym = -np.linspace(1.0 / G, 1.0, G)
+    # union of a linear and a log-spaced grid in each coordinate (realizable increments go down to ~1e-4)
+    yp = np.unique(np.concatenate([np.linspace(ymax / G, ymax, G), np.geomspace(1e-4, ymax, G)]))
+    ym = -np.unique(np.concatenate([np.linspace(1.0 / G, 1.0, G), np.geomspace(1e-4, 1.0, G)]))
     P, M = np.meshgrid(yp, ym, indexing="ij")
     thr = [-math.log(a) for a in ALPHAS]
     res = {}
@@ -121,7 +122,8 @@ def x1_grid(rule, Ns, G=60):
                                             float(M.ravel()[int(np.argmax(pr[:, t]))])],
                                     violations=int(np.sum(pr[:, t] > a + 1e-12)))
                        for t, a in enumerate(ALPHAS)}
-    return dict(grid=[G, G], y_plus_range=[float(yp[0]), ymax], y_minus_range=[-1.0, float(ym[0])], by_N=res)
+    return dict(grid=[int(yp.size), int(ym.size)], y_plus_range=[float(yp.min()), ymax],
+                y_minus_range=[-1.0, float(ym.max())], by_N=res)
 
 
 # ------------------------------------------------------------------------------------------------ X2 full decision, two-point laws
