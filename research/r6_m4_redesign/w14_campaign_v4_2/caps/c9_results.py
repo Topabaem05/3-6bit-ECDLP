@@ -68,7 +68,7 @@ def main():
                 continue
             files[rel] = C.sha(p)
     out = dict(
-        part="caps", milestone="M4H", decision="H-D7 item (2)", date=datetime.datetime.now().astimezone().isoformat(
+        part="caps", milestone="M4H", milestone_decision="H-D7 item (2)", date=datetime.datetime.now().astimezone().isoformat(
             timespec="seconds"),
         scope="simulation and arithmetic only; nothing submitted to IBM; no credentials; no sealed file read",
         registration=dict(file=C.REG, sha256=sha),
