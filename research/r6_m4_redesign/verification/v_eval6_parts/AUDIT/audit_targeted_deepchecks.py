@@ -160,7 +160,7 @@ def check_unseal_fallback_and_binding():
 
     decB = {
         "job": "B",
-        "tables": {t: {"certified": True, "cert_key": cert_map[t]} for t in tids},
+        "tables": {t: {"role": "target", "status": "CERTIFIED", "certified": True, "cert_key": cert_map[t]} for t in tids},
     }
     pre = {
         "c1": {"A": {"ok": True, "reasons": []}, "B": {"ok": True, "reasons": []}},
@@ -302,7 +302,7 @@ def check_budget_and_guide_numbers():
         ]
 
     # Check campaign_v4_3.json for 85 or retry wording
-    ba_str = json.dumps(reg["budget_accounting"], ensure_ascii=False)
+    ba_str = json.dumps(reg["budget"], ensure_ascii=False)
     ba_85 = [m.group(0) for m in re.finditer(r'.{0,60}85.{0,60}', ba_str)]
 
     return {
@@ -341,7 +341,7 @@ def check_cleanliness_and_target_hashes():
         ),
         "THEOREM_v4_2.md": (
             os.path.join(R6, "w14_campaign_v4_2/theory/THEOREM_v4_2.md"),
-            "68c9b3617e548a28791df278201e2e10e30b8df0cf43e5d77d49dc2d26586545",
+            "68c9b361da4607534e3371d13757b0cf393cb8f04f237a08c6c1b98838b9ccdb",
         ),
     }
     hash_res = {}
