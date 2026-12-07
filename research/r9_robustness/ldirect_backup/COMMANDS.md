@@ -13,7 +13,7 @@ $P -I -B s2_laws.py           # dmsim 정확 법칙(두 설계 × 9 설정, KF �
 $P -I -B s5_budget.py         # R5 비용, cap 규칙(v4.1, v4.2 변형 S), N 격자, 사전 job P2 (~1 s)
 zsh run_oc.sh main            # OC: L·H × {K-median, K-layered, x1.5, x2, K-good} × 10,000회 (N = 8,192)
 zsh run_oc.sh other           # OC: L × {K-slow, K-mcm3, K-mcm5, x2.5} × 4,000회, H × 같은 4개 × 2,000회
-zsh run_oc.sh nscan           # OC: L, N = 16,384 / 24,576 / 32,768 / 40,960 (2,000회 또는 1,000회)
+zsh run_oc.sh nscan           # OC: L, N = 16,384 / 24,576 / 32,768 / 36,864 / 40,960 (2,000회 또는 1,000회)
 $P -I -B s3b_identity.py      # 이 트랙의 판정 경로 = 고정 w11sim 심판 함수 + v4.1 합성, 표 단위 경로와 같음
 $P -I -B s4_summary.py        # 조각 합치기, H3 기준, 비교, 기대 QPU 사용량
 $P -I -B s9_results.py        # results.json, 누설 검사(납품 ID 0건), 봉인 파일 열기 감사

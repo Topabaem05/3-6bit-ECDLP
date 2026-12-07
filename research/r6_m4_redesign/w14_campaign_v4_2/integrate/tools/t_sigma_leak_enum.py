@@ -40,10 +40,16 @@ NOTE_V2 = ("OPERATOR manifest of a re-blinded instance (reblind_v4x v2; per-ID c
 G = {}
 
 
-def public_hexes(inst_dir, inst):
-    files = [inst["derived_registration"], inst["public"]["analyst_view"], inst["public"]["allowlist"],
-             inst["public"]["commitments"]]
-    t = "".join(open(os.path.join(inst_dir, f), encoding="utf-8").read() for f in files)
+def public_hexes(inst_dir, inst, extra_dirs=()):
+    """64-hex values of the instance's public files plus every file of the given extra public directories (e.g. a
+    run workspace's publish/ directory: RUN_FILES.sha256, probe / pre-job reports, gate file, commitments, shot hashes,
+    submission record, dupblock, outcome)."""
+    files = [os.path.join(inst_dir, f) for f in (inst["derived_registration"], inst["public"]["analyst_view"],
+                                                 inst["public"]["allowlist"], inst["public"]["commitments"])]
+    for d in extra_dirs:
+        for dp, _dn, fs in os.walk(d):
+            files += [os.path.join(dp, f) for f in sorted(fs)]
+    t = "".join(open(f, encoding="utf-8", errors="ignore").read() for f in files)
     return set(RB.HEX64.findall(t)), len(files)
 
 
@@ -184,11 +190,12 @@ def main(argv=None):
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--json", default=None)
     ap.add_argument("--check-sealed", action="store_true")
+    ap.add_argument("--extra-public", action="append", default=[], help="extra public directory (e.g. $WS/publish)")
     a = ap.parse_args(argv)
     t0 = time.time()
     inst_dir = os.path.abspath(a.instance)
     st = build_templates(inst_dir)
-    pub, n_files = public_hexes(inst_dir, st["inst"])
+    pub, n_files = public_hexes(inst_dir, st["inst"], a.extra_public)
     per_id_hits = sum(1 for v in st["circ_hash"].values() if v in pub)
     state = dict(roles=st["roles"], keys=st["keys"], circ_hash=st["circ_hash"], templates=st["templates"], pub=pub)
     G.update(state)

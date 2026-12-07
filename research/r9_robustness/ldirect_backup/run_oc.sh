@@ -18,7 +18,7 @@ case "$1" in
   other)
     run L 8192 $OTHER 4000 && run H 8192 $OTHER 2000 ;;
   nscan)
-    for N in 16384 24576 32768 40960; do
+    for N in 16384 24576 32768 36864 40960; do
       run L $N K-median,K-layered,K-median-x1.5 2000 || exit 1
       run L $N K-median-x2,K-good 1000 || exit 1
     done ;;

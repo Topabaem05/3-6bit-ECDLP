@@ -25,7 +25,7 @@ from scipy.stats import binom  # noqa: E402
 
 import ldlib as LD  # noqa: E402
 
-NS = [8192, 16384, 24576, 32768, 40960]
+NS = [8192, 16384, 24576, 32768, 36864, 40960]
 
 
 def costs(cs, design, models):

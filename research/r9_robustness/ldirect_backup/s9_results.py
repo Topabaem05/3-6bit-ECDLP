@@ -134,7 +134,7 @@ def main():
                   for s, v in s2["designs"][d]["settings"].items()} for d in (L, H)},
         oc_N8192={d: {s: cell(k, 8192, s) for s in LD.SETTINGS if cell(k, 8192, s)} for k, d in (("L", L), ("H", H))},
         oc_ldirect_N_scan={str(N): {s: cell("L", N, s) for s in LD.SETTINGS if cell("L", N, s)}
-                           for N in (16384, 24576, 32768, 40960)},
+                           for N in (16384, 24576, 32768, 36864, 40960)},
         comparison_N8192=s4["comparison_N8192"], hdirect_vs_frozen_p3_oc=s4["hdirect_vs_frozen_p3_oc"],
         ldirect_N_needed_scan=s4["ldirect_N_needed_scan"],
         budget={N: dict(caps_v41_rule=v["caps_v41_rule"], cap_sum_A_B=v["cap_sum_A_B"], c_star_v41_ms=v["c_star_v41_rule_ms"],
