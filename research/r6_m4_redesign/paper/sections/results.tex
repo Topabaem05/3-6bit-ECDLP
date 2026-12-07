@@ -1,0 +1,324 @@
+% sections/results.tex
+\section{Results: milestone M4R}\label{sec:results}
+
+All results in this section are simulation-only under the assumed noise model of
+Section~\ref{sec:methods}. They say nothing yet about hardware.
+
+\subsection{Why the original circuit cannot be certified}\label{sec:results:package}
+
+The original \czPackage-CZ circuit for key \numPackageKey{} is correct in the noiseless limit,
+but in all \numROneSettings{} assumed noise settings, including better-than-median devices, the
+signal fraction fitted to its exact law was at most \etaPackageMax{} (the largest of the
+\numROneSettings{} values). To separate circuit size from circuit structure we padded the
+\Hdirect{} circuits with logically trivial CZ pairs (Fig.~\ref{fig:resources}b). At about the
+package size this surrogate has $\eta_{\mathrm{unif}}=\etaSurrogateMinKmedian$ at \Kmedian; its
+per-shot \ruleR{} margin falls below the rule's floor $G_{\min}=\ruleRGmin$ nats, so \ruleR{}
+never certifies, whatever $N$. Even at \Kgood{} the surrogate needs $\NNinety=\nNinetySurrogateKgood$
+shots per key. Along this padded family the worst-key \ruleR{} $\NNinety$ reaches
+\breakevenTargetLow{} at about \breakevenKmedianLow{} CZ and \breakevenTargetHigh{} at about
+\breakevenKmedianHigh{} CZ at \Kmedian{} (\breakevenKgoodLow{} and \breakevenKgoodHigh{} CZ at
+\Kgood). Circuits of different structure can behave differently at equal CZ count, and this
+break-even was not recomputed under \ruleS. The conclusion we draw is modest: in this model the
+failure of the original circuit is explained by its size.
+
+\subsection{Milestone criteria and verdicts}\label{sec:results:verdict}
+
+Milestone M4R (Table~\ref{tab:criteria}) asks for seven criteria, all of which must hold. The
+first verdict, by a verifier session on the \Hdirect{} design under \ruleR, was \emph{not
+reached}: criteria C, D, E and G held (Aer agreement within \vevalOneDEtaHdirect{} in $\eta$ and
+\vevalOneDPHdirect{} in $\Pcert$), F failed because the \ruleR{} bound is asymptotic, and A and B
+were only conditional because the R-variant blocks do not meet the ``all basis states''
+wording. The orchestrating agent then changed the judged design to \Ldirect{} and the
+certification rule to \ruleS{} (decisions 1--4 of Appendix~\ref{app:decisions}), and the second
+iteration produced the evidence below. A separate verifier session (V-eval2), which rebuilt the
+circuit loader, ideal laws, schedule, \ruleS{} and the Aer circuits with its own code, judged
+all seven criteria met (Table~\ref{tab:criteria}).
+
+\begin{table}[t]
+\centering
+\caption{Milestone M4R criteria (abridged) and the values that decided the second verdict for
+\Ldirect{}~\TFive{}~\cfg{} with \ruleS, as judged by the verifier session V-eval2. \simcaveat}
+\label{tab:criteria}
+\small
+\begin{tabular}{p{0.04\linewidth}p{0.38\linewidth}p{0.5\linewidth}}
+\toprule
+& Criterion & Deciding values \\
+\midrule
+A & Key-free compilation, policy \Ldirect{} or \Lconj{}; no use of $d$, $\log_GQ$ or $Q$
+  comparisons & \vevalTwoGQComparisons{} $G$--$Q$ comparisons and no mixed $G$/$Q$ arithmetic in
+  \numKeys{} instrumented compilations; \vevalTwoViolDetected/\vevalTwoViolPlanted{} planted
+  violations detected (read narrowly, decision 2) \\
+B & Every stage block exact on all \numBlockBasis{} basis states; two code paths, one of them
+  \texttt{mqt.qcec} & \vevalTwoBlocks/\vevalTwoBlocks{} blocks pass the verifier's own path
+  (maximum deviation \vevalTwoBlocksMaxDev) and \vevalTwoBlocksPathTwo/\vevalTwoBlocks{} pass
+  \texttt{mqt.qcec}; \vevalTwoMutationsRejected/\vevalTwoMutations{} mutated blocks rejected \\
+C & Noiseless record law within total variation distance \critCtvd{} of~\eqref{eq:ideal} for
+  all keys, also after OpenQASM~3 re-parsing & maximum distance \tvdMaxNoiselessVevalTwo{} over
+  \numDelivered{} files and three simulation paths \\
+D & At \Kmedian, every key certified with $\Pcert\ge\critDpcert$ within the budget of E;
+  $\ge\critDtrials$ trials per key & smallest $\Pcert$ over keys \vevalMinPSixK{} at
+  $N=\nDeval$ (\vevalTrialsPerKey{} trials per key); registered campaign certifies all keys with
+  probability \vevalProtocolPAll{} (decision 3) \\
+E & Modelled QPU time of targets, KATs and calibration $\le$ \critEpct\% of \critEtotalS~s &
+  worst allowed path \qpuWorstBase~s including \calShotsWorst{} calibration shots
+  (\qpuWorstBasePerPub~s per PUB; pessimistic \qpuWorstPess{} and \qpuWorstPessPerPub~s) \\
+F & Analytic per-key false-certification bound $\le\critFbound$; three nulls with
+  $\ge\critFtrials$ trials each and no false certification & bound \boundPerKey{} for classes
+  (i), (ii) (Theorem~\ref{thm:rules}); uniform \vevalNullUniformFalse/\vevalNullUniformTrials,
+  product of marginals \vevalNullProductFalse/\vevalNullProductTrials, other-key data
+  \vevalNullOtherkeyFalse/\vevalNullOtherkeyTrials \\
+G & Re-simulation by a non-dmsim path; $|\Delta\Pcert|\le\critGtol$ & Aer: $|\Delta\Pcert|\le
+  \aerMaxdPSixK$ at the campaign $N$, at most \aerMaxdPSteepDirect{} where $\Pcert$ is between
+  0.2 and 0.9; $|\Delta\eta|\le\aerMaxdEtaOwn$ (decisions 5, 7) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The verdict depends on seven interpretation decisions taken by the orchestrating agent under
+a standing instruction to proceed without asking for approval; the user has not yet confirmed
+them (Appendix~\ref{app:decisions}). Three of them matter. Decision~3 judges D and F with
+\ruleS{} although the criteria name the first-iteration decoder; D would also hold under \ruleR{}
+(smallest $\Pcert$ \ruleRLdirectMinPFourK{} at \nGridFourZeroNineSix{} and
+\ruleRLdirectMinPEightK{} at \nGridEightOneNineTwo{} shots per key, and the campaign certifies
+all keys with probability \ruleRDiagPAllKmedian{} under \ruleR{} as a diagnostic), but the
+analytic bound of F exists only for \ruleS. Decision~2 reads criterion A narrowly as ``no
+comparison between $G$-derived and $Q$-derived points and no mixed arithmetic'': label lookups
+of $Q$-derived points against the list of curve points remain, and a literal reading of ``no
+$Q$ comparison'' would flag them. Decision~7 reads ``the recommended design'' in G as the judged
+design \Ldirect, whereas this paper recommends \Hdirect{} for hardware; \Hdirect{} met G under
+\ruleR{} in the first iteration, but its Aer comparison under \ruleS{} has not been done.
+
+\subsection{Power of rule S}\label{sec:results:power}
+
+Table~\ref{tab:power} and Fig.~\ref{fig:power} give the worst-key shot counts. At \Kmedian{}
+\Ldirect{} needs $\NNinety=\nNinetyLdirectKmedian$ shots per key, against
+\nNinetyRuleRLdirectKmedian{} under \ruleR; \ruleS{} is both rigorous and, on these laws,
+cheaper. The comparison is in-sample, since \ruleS{} was tuned on the same laws, and the two
+bisections used slightly different tolerances. \Hdirect{} needs about a third as many shots
+(\nNinetyHdirectKmedian) and degrades far more gracefully: at \Kx{\facTwo} \Ldirect{} needs
+\nNinetyLdirectKmedianXTwo{} shots per key and \Hdirect{} \nNinetyHdirectKmedianXTwo. Its
+class-(ii) margin is also larger (\marginFrozenHdirectXOne{} against \marginFrozenLdirectXOne{}
+at \Kmedian; normalised by the range of the statistic, \marginFrozenHdirectNormXOne{} against
+\marginFrozenLdirectNormXOne). In \nullTrialsWSixA{} null trials at the default levels the
+producer observed no false certification.
+
+\begin{table}[t]
+\centering
+\caption{Worst-key shots per key for $\Pcert\ge\critDpcert$ ($\NNinety$) and
+$\ge\pNNinetyNine$ ($\NNinetyNine$) under \ruleS{} (\powerTrialsPerPoint{} trials per point).
+In-sample: the statistic and visibilities were fitted to these simulated laws. \simcaveat}
+\label{tab:power}
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{\Ldirect} & \multicolumn{2}{c}{\Hdirect} \\
+Setting & $\NNinety$ & $\NNinetyNine$ & $\NNinety$ & $\NNinetyNine$ \\
+\midrule
+\Kmedian & \nNinetyLdirectKmedian & \nNinetyNineLdirectKmedian & \nNinetyHdirectKmedian & \nNinetyNineHdirectKmedian \\
+\Klayered & \nNinetyLdirectKlayered & \nNinetyNineLdirectKlayered & \nNinetyHdirectKlayered & \nNinetyNineHdirectKlayered \\
+\Kgood & \nNinetyLdirectKgood & \nNinetyNineLdirectKgood & \nNinetyHdirectKgood & \nNinetyNineHdirectKgood \\
+\Kslow & \nNinetyLdirectKslow & \nNinetyNineLdirectKslow & \nNinetyHdirectKslow & \nNinetyNineHdirectKslow \\
+\Kmcm{3} & \nNinetyLdirectKmcmThree & \nNinetyNineLdirectKmcmThree & \nNinetyHdirectKmcmThree & \nNinetyNineHdirectKmcmThree \\
+\Kmcm{5} & \nNinetyLdirectKmcmFive & \nNinetyNineLdirectKmcmFive & \nNinetyHdirectKmcmFive & \nNinetyNineHdirectKmcmFive \\
+\Kx{\facOnePtFive} & \nNinetyLdirectKmedianXOnePtFive & \nNinetyNineLdirectKmedianXOnePtFive & \nNinetyHdirectKmedianXOnePtFive & \nNinetyNineHdirectKmedianXOnePtFive \\
+\Kx{\facTwo} & \nNinetyLdirectKmedianXTwo & \nNinetyNineLdirectKmedianXTwo & \nNinetyHdirectKmedianXTwo & \nNinetyNineHdirectKmedianXTwo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_power.pdf}
+\caption{Power of \ruleS{} (frozen pre-registration v2, $\alpha_1=\alphaOne$, $\alpha_2=\alphaTwo$):
+probability that the true key is certified versus shots per key under (a) \Kmedian{} and (b)
+\Klayered{} noise. Thin lines join each key's Monte Carlo estimates (\powerTrialsPerPoint{}
+trials per point); bold lines are the pointwise minimum over keys. Diamonds mark the worst-key
+$\NNinety$ (\Ldirect{} \nNinetyLdirectKmedian{} and \nNinetyLdirectKlayered; \Hdirect{}
+\nNinetyHdirectKmedian{} and \nNinetyHdirectKlayered). Dashed line: criterion D
+($\Pcert\ge\critDpcert$); dotted line: the \Hdirect{} fixed $\NT=\numHDirectFixedNT$ registered for
+campaign v4; triangles: $\NT$ values chosen by the \Ldirect{} campaign-v3 rule in
+\campaignTrials{} simulated campaigns; stars: the verifier's independent worst-key estimates for
+\Ldirect{} at \Kmedian. In-sample power. \simcaveat}
+\label{fig:power}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig4_margins.pdf}
+\caption{Class-(ii) margin of \ruleS{} under uniform degradation \Kx{f} (exact laws). (a, b)
+Normalised margin (margin divided by the range of the statistic) of the frozen double-centred
+statistic and of the statistic $g$ first proposed in the specification, for \Ldirect{} and
+\Hdirect. For \Ldirect, $g$ turns negative at \xf{\facTwo} (\negKeysSpecGLdirectXTwo{} keys), whereas
+the frozen statistic stays positive up to \xf{\facThree}. (c) Raw margin of the frozen statistic,
+the value quoted in the text. A negative margin means the law leaves class (ii) and the bound no
+longer applies. Hardware laws are not shown to lie in class (i) or (ii). \simcaveat}
+\label{fig:margins}
+\end{figure}
+
+\subsection{Campaign v3: procedure, operating characteristic and budget}\label{sec:results:campaign}
+
+\paragraph{Procedure.}
+The registered adaptive campaign for \Ldirect{} has an optional usage-probe stage and three
+jobs. Job A runs the \numKats{} KATs (keys \katKeyA{} and \katKeyB) and two calibration
+circuits CALA and CALB with \nKat{} shots each. Job A$'$ re-runs the KATs with \nKatEscalation{}
+fresh shots only if a KAT was not certified and no alarm was raised. Job B runs the
+\numKeys{} targets and \numKats{} KAT replicas with $\NT$ shots each, plus calibration circuits
+with \nCalB{} shots each. A diagnostic replicate (Job C) never certifies anything. A KAT verdict is
+PASS if \ruleS{} certifies $k$, SWAP\_ALARM if it certifies $k^{-1}$, PIPELINE\_ERROR if it
+certifies another key, and NOT\_CERTIFIED otherwise. Job A stops the campaign on a canary
+failure or an alarm, proceeds to $\NT$ if both KATs pass, and goes to A$'$ otherwise; A$'$ stops
+on an alarm or unless both KATs pass. The canaries check that the modal record of CALA (pattern
+\calAPattern, cell \calACell) and CALB (\calBPattern, cell \calBCell) is the expected cell; they
+catch bit-order errors that the KATs cannot see: reversing the joined \numStages-bit record maps
+both KAT keys to themselves, so at \Kgood{} the KATs alone missed this error in
+\katMissedOnly{} of \katTrialsPerError{} simulated campaigns, and with the canaries in
+\katMissedCanary. $\NT$ is the smallest of \ntGridLen{} grid values from \ntGridMin{} to
+\ntGridMax{} that is at least
+$\ntFactor\cdot\ntPowA\cdot(\hat\eta-\ntSdMult\,\mathrm{sd})^{\ntPowP}$, with $\hat\eta$ the mean
+KAT signal fraction and sd interpolated from simulated scenarios; thus $\NT\le\nGridEightOneNineTwo$
+if and only if $\hat\eta\ge\ntEtaThrEightK$, and the static cap $\NT\le\nTCap$ (the largest grid
+value for which every allowed path fits \critElimitS~s in all four budget variants) corresponds to
+$\hat\eta\ge\ntEtaThrCap$. $\NT$ is fixed from KAT data only, which Theorem~\ref{thm:rules}(i)
+allows. Job B is invalid if a replica KAT certifies a wrong key or a canary fails. An order guard
+blocks (never causes) certification if adjacent equal rows exceed their expectation $\mu$ by more
+than $\orderGuardK\sqrt{\mu+1}+\orderGuardFrac\,N$ in $x$, $u$ or $v$.
+
+\paragraph{Operating characteristic.}
+Table~\ref{tab:oc} and Fig.~\ref{fig:campaign}a summarise \campaignTrials{} simulated campaigns per
+scenario. At \Kmedian{} all \numKeys{} targets are certified with probability \pAllTenKmedian{}
+(Wilson lower bound \pAllTenKmedianWilsonLo), with $\NT=\nGridSixOneFourFour$,
+\nGridEightOneNineTwo{} and \nGridOneZeroTwoFourZero{} chosen in \shareNTSixOneFourFourKmedian,
+\shareNTEightOneNineTwoKmedian{} and \shareNTOneZeroTwoFourZeroKmedian{} of campaigns and a mean
+modelled cost of \qpuMeanKmedianBase~s. At \Klayered{} \stopTotalKlayered{} campaigns stop
+(\stopCapKlayered{} because the required $\NT$ exceeds the cap, \stopKatKlayered{} because a KAT
+was not certified in A$'$). From \Kx{\facOnePtFive} on, the procedure always stops after about
+\qpuStopSpendXOnePtFive~s without certifying anything: at \xf{\facOnePtFive} a KAT is not
+certified in A$'$ in \stopKatShareXOnePtFive{} of campaigns, the shot table runs out in
+\stopTableShareXOnePtFive{} and the cap binds in \stopCapShareXOnePtFive. This is mostly the
+conservatism of the registered procedure: with a fixed $N=\nGridFourZeroNineSixZero$ (targets
+only, no KAT gate) \Ldirect{} certifies all keys at \xf{\facOnePtFive} with probability
+\pAllTenFixedLdirectKmedianXOnePtFiveNFourZeroNineSixZero. No false certification occurred in
+\ocTables{} simulated campaign tables or in \keylessNullTrialsWSeven{} key-free null tables
+(\ocFalseCert{} in total).
+
+\begin{table}[t]
+\centering
+\caption{Probability that all \numKeys{} targets are certified. ``v3'' is the registered
+adaptive \Ldirect{} campaign including the KAT gate, shot rule and cap (\campaignTrials{}
+campaigns per scenario). ``Fixed'' columns simulate the targets only, without a KAT gate, at a
+fixed $N$ per key. The \Hdirect{} column is the fixed $\NT$ registered for campaign v4; its
+end-to-end value with the gate is milestone H3 (Section~\ref{sec:hardware}). \simcaveat}
+\label{tab:oc}
+\begin{tabular}{lccc}
+\toprule
+Scenario & \Ldirect{} v3 & \Ldirect{} fixed $N=\nGridOneSixThreeEightFour$ & \Hdirect{} fixed $N=\numHDirectFixedNT$ \\
+\midrule
+\Kmedian & \pAllTenKmedian & \pAllTenFixedLdirectKmedianNOneSixThreeEightFour & \pAllTenFixedHdirectKmedian \\
+\Klayered & \pAllTenKlayered & \pAllTenFixedLdirectKlayeredNOneSixThreeEightFour & \pAllTenFixedHdirectKlayered \\
+\Kgood & \pAllTenKgood & \pAllTenFixedLdirectKgoodNOneSixThreeEightFour & \pAllTenFixedHdirectKgood \\
+\Kslow & \pAllTenKslow & \pAllTenFixedLdirectKslowNOneSixThreeEightFour & \pAllTenFixedHdirectKslow \\
+\Kmcm{3} & \pAllTenKmcmThree & \pAllTenFixedLdirectKmcmThreeNOneSixThreeEightFour & \pAllTenFixedHdirectKmcmThree \\
+\Kmcm{5} & \pAllTenKmcmFive & \pAllTenFixedLdirectKmcmFiveNOneSixThreeEightFour & \pAllTenFixedHdirectKmcmFive \\
+\Kx{\facOnePtFive} & \pAllTenKmedianXOnePtFive & \pAllTenFixedLdirectKmedianXOnePtFiveNOneSixThreeEightFour & \pAllTenFixedHdirectKmedianXOnePtFive \\
+\Kx{\facTwo} & \pAllTenKmedianXTwo & \pAllTenFixedLdirectKmedianXTwoNOneSixThreeEightFour & \pAllTenFixedHdirectKmedianXTwo \\
+\Kx{\facTwoPtFive} & \pAllTenKmedianXTwoPtFive & \pAllTenFixedLdirectKmedianXTwoPtFiveNOneSixThreeEightFour & \pAllTenFixedHdirectKmedianXTwoPtFive \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Budget.}
+Every allowed path fits the \critElimitS~s limit in all four variants of the QPU time model
+(Fig.~\ref{fig:campaign}b). The worst allowed path, A $\to$ A$'$ $\to$ B at the cap, costs
+\qpuWorstBase~s for \shotsWorstPath{} shots (\qpuWorstBasePerPub~s with one sub-job per PUB,
+\qpuWorstPess{} and \qpuWorstPessPerPub~s in the pessimistic variants). The margin is a property
+of the model: if the true cost per shot exceeds \perShotThrOneTwoS~ms (one sub-job per job) or
+\perShotThrPubTwoS~ms (per PUB) at \qpuOverheadBase~s overhead, or \perShotThrOneFiveS{} and
+\perShotThrPubFiveS~ms at \qpuOverheadPess~s, the worst path exceeds the limit. Moreover, the
+per-job \texttt{max\_execution\_time} caps registered in v3, which are what actually stops
+spending, were set to one and a half times the pessimistic per-PUB prediction: \maxExecPOne,
+\maxExecPTwo, \maxExecPThree, \maxExecA{} and \maxExecAprime~s for the probes, A and A$'$
+(\maxExecPreBSum~s in total) and \maxExecJobBMin~s to \maxExecJobBFortyK~s for Job B, depending on
+$\NT$. Their sum over an allowed path ranges up to \capSumAtTwentyK~s at
+$\NT=\nGridTwoZeroFourEightZero$ and \capSumAtCap~s at the cap, above both \critElimitS{} and
+\critEtotalS~s. Campaign v4 makes these caps the binding budget (milestone criterion H4).
+
+\paragraph{Fixed-$N$ alternatives.}
+A fixed $N$ removes A$'$, the shot table, the budget guard and the gap between Jobs A and B. For
+\Ldirect{} at $N=\nGridOneSixThreeEightFour$ the target-only success probabilities are
+\pAllTenFixedLdirectKmedianNOneSixThreeEightFour{} (\Kmedian) and
+\pAllTenFixedLdirectKlayeredNOneSixThreeEightFour{} (\Klayered), at a path cost of
+\costFixedLdirectSixteenKBase~s (\costFixedLdirectSixteenKPessPub~s pessimistic per PUB);
+$N=\nGridFourZeroNineSixZero$ also covers \xf{\facOnePtFive} but costs
+\costFixedLdirectFortyKBase~s (\costFixedLdirectFortyKPessPub~s). \Hdirect{} at
+$N=\numHDirectFixedNT$ certifies all keys in every scenario up to \Kx{\facOnePtFive} and fails
+safely (no certification) at \xf{\facTwo} and beyond; a W7 cost plan for it needs
+\shotsHdirectFixed{} shots and \qpuHdirectFixedBase~s (\qpuHdirectFixedPessPerPub~s pessimistic
+per PUB, with \durHdirectMax~$\mu$s and \durHdirectPess~$\mu$s circuits). These \Hdirect{} rows
+simulate the targets only; the end-to-end behaviour with the KAT gate is what milestone M4H
+tests.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig5_campaign.pdf}
+\caption{Campaign operating characteristic and budget (simulated on exact laws). (a) Probability
+that all \numKeys{} targets are certified per scenario for the registered \Ldirect{} adaptive
+campaign v3 (\campaignTrials{} campaigns per scenario), for \Ldirect{} with fixed $N$, and for
+\Hdirect{} with the fixed $\NT=\numHDirectFixedNT$ registered for campaign v4; fixed-$N$ rows
+simulate the targets only. The adaptive campaign stops without certifying (no false
+certification) from \xf{\facOnePtFive} on, mainly because the KAT escalation does not certify.
+(b) Modelled QPU seconds of each campaign path versus total shots under four variants of the
+usage model; dashed line: the \critElimitS~s limit of criterion E. All allowed paths stay below
+the limit (worst \qpuWorstBase~s base, \qpuWorstPessPerPub~s pessimistic per PUB). Registered
+per-job caps are not drawn and can exceed the limit (text). Assumed noise and QPU-time models;
+nothing was run on hardware.}
+\label{fig:campaign}
+\end{figure}
+
+\subsection{Independent verification}\label{sec:results:verify}
+
+``Independent'' here means: a different agent session, started without the producer's context,
+with its own code, launched by the same orchestrating agent and using the same model. It is not
+independence of model, organisation or person (Section~\ref{sec:limits}).
+
+\paragraph{Proof review (V-proof).} See Section~\ref{sec:cert:prereg}: the proof was checked line
+by line and the rule re-implemented, with \vproofDecisionDisagree{} frozen-decision disagreements
+on \vproofTables{} tables, and the bound was probed at loose levels without violation.
+
+\paragraph{Final verifier (V-eval2).} Besides the criteria of Table~\ref{tab:criteria}, V-eval2
+computed exact noisy laws with a density-matrix code other than dmsim and re-simulated all
+\numDelivered{} delivered files with its own Aer circuits ($2\times10^6$ shots per file).
+At the campaign shot counts the certification probabilities from Aer tables and from exact laws
+differ by at most \aerMaxdPSixK{} (paired tables; \aerMaxdPEightK{} at \nGridEightOneNineTwo), and
+in the steep region by at most \aerMaxdPSteepDirect{} (\aerMaxdPSteepPaired{} paired), inside
+the tolerance \critGtol; signal fractions agree within \aerMaxdEtaOwn{} (\aerMaxdEtaAllW{} over
+all compared files and settings; Fig.~\ref{fig:agreement}). Null tests at the default levels
+found no false certification (Fig.~\ref{fig:nulls}); at $\alpha=\alphaOne$ these runs are
+consistency checks of the implementation, not tests of the bound.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig6_agreement.pdf}
+\caption{Independent re-simulation (criterion G). (a) Absolute difference in \ruleS{}
+certification probability between tables drawn from Aer data and from the exact law, versus
+shots per key; lines are the maximum over the delivered files and faint markers the individual
+files (sorted, unlabelled). At the campaign $N$ the difference is at most \aerMaxdPSixK; in the
+steep region it reaches \aerMaxdPSteepDirect, inside the tolerance \critGtol. (b) Difference
+between the signal fraction estimated from Aer samples and $\eta^\ast$ of the exact law for all
+compared files and settings. The verifier re-implemented the circuit loader, schedule,
+readout-error construction and \ruleS; both simulators share the noise-model definition.
+\simcaveat}
+\label{fig:agreement}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig7_nulls.pdf}
+\caption{Null tests of \ruleS{} at $\alpha_1=\alpha_2=\alphaOne$. For each null family (uniform,
+product of the marginals of target laws, and noisy data of a circuit for another key) and shot
+count: the largest independence $\log E_I$ (circles) and the largest wrong-key minimum pair
+$\log E$ (squares) over all trials, against the threshold \logThreshold{} nats. Product-law
+nulls never pass the independence test, and other-key data (whose $u,v$ are dependent) never make
+a wrong key win all \numPairTests{} pair tests. Verifier: \vevalNullTrialsTotal{} trials;
+producer: \nullTrialsWSixA{} trials; no false certification. The analytic bound (\boundPerKey)
+cannot be checked by Monte Carlo at this level. \simcaveat}
+\label{fig:nulls}
+\end{figure}
