@@ -2,19 +2,26 @@
   "figures": {
     "fig1_concept": {
       "script": "r6_m4_redesign/paper/figures/scripts/fig1_concept.py",
-      "script_sha256": "e2ce2543d91f76010c9b83cdf984f0e8c94b769650bf36ee7cc02a0e881c5365",
+      "script_sha256": "4e086cc2998a89a28b1decb24ef12dc6cc1303128cc8519f946ac987802d7604",
       "figlib_sha256": "8c9f475834f69a5cd017a73519c42e3843b1576cd76f38dc78540651fd5fb901",
       "outputs": [
         {
           "path": "r6_m4_redesign/paper/figures/fig1_concept.png",
-          "sha256": "5cfbe25ce8fb62d290e2ed5dad5d00e28ed9587f66796d12860ef9ff6cfd1f17"
+          "sha256": "76f7748d99931f35853a18caf6c9fdfcc5b8a9224cd4d37cfe40216389d9604f"
         },
         {
           "path": "r6_m4_redesign/paper/figures/fig1_concept.pdf",
-          "sha256": "7b68cb025385e44152ba40487ff9509f817f5f311ad58dc57c79e1fbe25bfb29"
+          "sha256": "0c19199fbb482ff5727e3c6a2f37f27ac669a61a48318fd68fbbcac7d7ec6c23"
         }
       ],
       "evidence": [
+        {
+          "path": "r6_m4_redesign/SPEC.md",
+          "sha256": "6cb738938ca22f0a95318a6bf05ecaee841410acf4c042a63e29098eb77397f0",
+          "keys": [
+            "regex:#E = r = (\\d+)#g1"
+          ]
+        },
         {
           "path": "r6_m4_redesign/w4_eval/out/s5_breakeven.json",
           "sha256": "52a1faf32587e871ce221ea79d4b4ce8d7d7c147bbd0c4956313a25244bc7ce5",
@@ -44,7 +51,7 @@
           ]
         }
       ],
-      "caption_draft": "Concept. (a) Semiclassical phase-estimation dynamic circuit for E(F_7), r = 11, with one recycled control qubit and a 4-qubit point register (T5 layout). Register a uses 4 stages adding [8]G, [4]G, [2]G, G; register b uses 4 stages adding [8]Q, [4]Q, [2]Q, Q with Q = [d]G. Each stage applies H, the controlled point addition, feed-forward phase corrections conditioned on earlier bits of the same register, H, a mid-circuit measurement and a conditional reset of the control. (b) Blind certification pipeline: a known-answer (KAT) gate with canary calibration circuits, a shot number fixed from KAT data only, blind target circuits, rule S applied mechanically by an analyst, and a referee holding the sealed file-to-key map. Rule S uses alpha1 = alpha2 = 1e-07; the per-key false-certification bound 9e-07 holds only for data laws in classes (i) or (ii). Building the oracle requires enumerating the group, so the circuits are hardware benchmarks, not cryptanalysis.",
+      "caption_draft": "Concept. (a) Semiclassical phase-estimation dynamic circuit for E(F_7), r = 11, with one recycled control qubit and a 4-qubit point register (T5 layout). Register a uses 4 stages adding [8]G, [4]G, [2]G, G; register b uses 4 stages adding [8]Q, [4]Q, [2]Q, Q with Q = [d]G. Each stage applies H, the controlled point addition, feed-forward phase corrections conditioned on earlier bits of the same register, H, a mid-circuit measurement and a conditional reset of the control. (b) Certification pipeline (blind by design): a known-answer (KAT) gate with canary calibration circuits, a shot number fixed from KAT data only, target circuits under new random file IDs, rule S applied mechanically by an analyst, and a referee holding the sealed file-to-key map. Blinding holds only if the analyst receives allow-listed files alone; in campaign v3 a KAT that is not certified first triggers the escalation job A' and stops the campaign only if it is still not certified. Rule S uses alpha1 = alpha2 = 1e-07; the per-key false-certification bound 9e-07 holds only for data laws in classes (i) or (ii). Building the oracle requires enumerating the group, so the circuits are hardware benchmarks, not cryptanalysis.",
       "notes": [
         "Schematic: gate positions are illustrative, not to scale; stages a2-a3 and b2-b3 are elided (···).",
         "KAT keys are shown sorted; no file-ID linkage."

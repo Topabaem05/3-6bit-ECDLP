@@ -153,34 +153,34 @@ class MyRuleS3:
         c0 (T,256); B (T,256) or (256,); P (10,256).  Bracketed Newton, run to convergence."""
         T = c0.shape[0]
         B = np.broadcast_to(B, (T, NC))
-        D = P[None, :, :] - B[:, None, :]                                    # (T,10,256)
-        C = c0[:, None, :]
-
-        def sc(e):
-            q = D / (B[:, None, :] + e[..., None] * D)
-            return (C * q).sum(2), (C * q * q).sum(2)
-
-        z = np.zeros((T, 10))
-        o = np.ones((T, 10))
-        g0, _ = sc(z)
-        g1, _ = sc(o)
-        lo, hi = z.copy(), o.copy()
-        e = np.full((T, 10), 0.5)
-        active = (g0 > 0) & (g1 < 0)
+        c0 = np.asarray(c0, float)
+        # score at the bracket ends: g(eta) = sum_x c0 (P - B) / (B + eta (P - B))
+        g0 = (c0[:, None, :] * (P[None, :, :] / B[:, None, :] - 1.0)).sum(2)          # eta = 0
+        g1 = (c0[:, None, :] * (1.0 - B[:, None, :] / P[None, :, :])).sum(2)          # eta = 1
+        e = np.where(g0 <= 0, 0.0, np.where(g1 >= 0, 1.0, 0.5)).ravel()
+        lo = np.zeros(T * 10)
+        hi = np.ones(T * 10)
+        idx = np.flatnonzero(((g0 > 0) & (g1 < 0)).ravel())                       # interior maxima only
         for _ in range(it_max):
-            g, h = sc(e)
-            lo = np.where(g > 0, e, lo)
-            hi = np.where(g < 0, e, hi)
-            step = np.where(h > 0, g / np.where(h > 0, h, 1.0), 0.0)
-            new = e + step
-            out = (new <= lo) | (new >= hi) | (h <= 0)
-            new = np.where(out, 0.5 * (lo + hi), new)
-            done = np.abs(new - e) < 1e-15
-            e = new
-            if np.all(done | ~active):
+            if idx.size == 0:
                 break
-        e = np.where(g0 <= 0, 0.0, np.where(g1 >= 0, 1.0, e))
-        ll = (C * np.log(B[:, None, :] + e[..., None] * D)).sum(2)
+            ti, ki = idx // 10, idx % 10
+            Bx = B[ti]
+            Dx = P[ki] - Bx
+            q = Dx / (Bx + e[idx, None] * Dx)
+            w = c0[ti] * q
+            g = w.sum(1)
+            h = (w * q).sum(1)
+            lo[idx] = np.where(g > 0, e[idx], lo[idx])
+            hi[idx] = np.where(g < 0, e[idx], hi[idx])
+            new = e[idx] + np.where(h > 0, g / np.where(h > 0, h, 1.0), 0.0)
+            bad = (new <= lo[idx]) | (new >= hi[idx]) | (h <= 0)
+            new = np.where(bad, 0.5 * (lo[idx] + hi[idx]), new)
+            conv = (np.abs(new - e[idx]) <= 1e-13) | (g == 0)
+            e[idx] = new
+            idx = idx[~conv]
+        e = e.reshape(T, 10)
+        ll = (c0[:, None, :] * np.log(B[:, None, :] + e[..., None] * (P[None, :, :] - B[:, None, :]))).sum(2)
         return e, ll
 
     def log_EI(self, c0, c1, want_fit=False):

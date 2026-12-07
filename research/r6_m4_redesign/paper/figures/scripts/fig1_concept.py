@@ -174,7 +174,7 @@ def main():
         (30.0, "Fix N per key",
          "from KAT data only,\nbefore any target data\n(v3: rule; v4: fixed N)", "white", "black"),
         (50.0, f"Job B: {n_targets} targets",
-         "new random file IDs;\nblind only if the analyst is\nisolated; KAT replicas + canaries",
+         "new random file IDs;\nKAT replicas + canaries;\nblind only with an isolated analyst",
          P["blue_light"], "black"),
         (70.0, "Analyst: rule S",
          f"{n_targets - 1} pair e-processes per key\n+ independence e-value\n"
@@ -227,7 +227,7 @@ def main():
         "applied mechanically by an analyst, and a referee holding the sealed file-to-key map. Blinding holds "
         "only if the analyst receives allow-listed files alone; in campaign v3 a KAT that is not certified "
         "first triggers the escalation job A' and stops the campaign only if it is still not certified."
-        f"  Rule S uses alpha1 = alpha2 = {a1:g}; the per-key "
+        f" Rule S uses alpha1 = alpha2 = {a1:g}; the per-key "
         f"false-certification bound {bound:g} holds only for data laws in classes (i) or (ii). Building the "
         "oracle requires enumerating the group, so the circuits are hardware benchmarks, not cryptanalysis."
     )

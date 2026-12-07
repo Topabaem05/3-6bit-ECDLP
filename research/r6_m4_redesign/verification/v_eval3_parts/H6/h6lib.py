@@ -230,13 +230,22 @@ def analyse_log(log, allowed_in_dir, forbidden_sha, forbidden_names, rule_tamper
     viol = []
     analyst_files_opened = set()
     writes = []
-    for _, _, path, mode, flags in opens:
+    openers = {}
+    cache_probes = []
+    for _, _, path, mode, flags, imm, org in opens:
         c = classify_path(path, roots, cwd)
         cls_open[c] = cls_open.get(c, 0) + 1
         is_write = (mode is not None and any(ch in str(mode) for ch in "wax+")) or \
                    (isinstance(flags, int) and (flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT)))
         if c == "analyst_dir":
-            rel = os.path.relpath(os.path.realpath(path if os.path.isabs(path) else os.path.join(cwd, path)), cwd)
+            full = os.path.realpath(path if os.path.isabs(path) else os.path.join(cwd, path))
+            rel = os.path.relpath(full, cwd)
+            who = _short(imm, roots, cwd)
+            openers.setdefault(rel + (" [w]" if is_write else ""), set()).add(who)
+            if not is_write and not os.path.exists(full) and rel.startswith("__pycache__/") and \
+                    str(imm).startswith("<frozen importlib"):
+                cache_probes.append(rel)               # import-system probe of an absent bytecode cache (-B)
+                continue
             analyst_files_opened.add((rel, "w" if is_write else "r"))
             if is_write and not (rel.startswith("out/decode_") and rel.endswith(".json")):
                 viol.append(f"write in analyst dir outside out/decode_*.json: {rel}")
@@ -253,23 +262,35 @@ def analyse_log(log, allowed_in_dir, forbidden_sha, forbidden_names, rule_tamper
             listings.append((e[1], c))
             if c in ("REPO_NON_RUNTIME", "OTHER", "site_packages_other", "venv_other"):
                 viol.append(f"directory listing outside allowed roots [{c}]: {e[2]}")
-    bad_events = [e[:3] for e in ev if e[1].startswith(("subprocess.", "os.system", "os.exec", "os.posix_spawn",
-                                                       "os.spawn", "os.fork", "socket.", "urllib.", "http.",
-                                                       "ftplib.", "smtplib.", "webbrowser.", "pty.", "sqlite3.",
-                                                       "os.remove", "os.unlink", "os.rename", "os.rmdir",
-                                                       "shutil.", "os.symlink", "os.link", "os.chmod", "os.chdir",
-                                                       "sys.settrace", "sys.addaudithook", "os.putenv"))]
+    bad_events = [e for e in ev if e[1].startswith(("subprocess.", "os.system", "os.exec", "os.posix_spawn",
+                                                    "os.spawn", "os.fork", "socket.", "urllib.", "http.",
+                                                    "ftplib.", "smtplib.", "webbrowser.", "pty.", "sqlite3.",
+                                                    "os.remove", "os.unlink", "os.rename", "os.rmdir",
+                                                    "shutil.", "os.symlink", "os.link", "os.chmod", "os.chdir",
+                                                    "sys.settrace", "sys.addaudithook", "os.putenv", "os.unsetenv",
+                                                    "ctypes.dlopen"))]
+    env_events = []
     for b in bad_events:
-        viol.append(f"forbidden event in closure: {b[1]} {b[2]}")
+        who = _short(b[5], roots, cwd)
+        if b[1] in ("os.putenv", "os.unsetenv") and who.startswith("numpy:"):
+            env_events.append(f"{b[1]} {b[2]} by {who}")   # numpy's own OpenBLAS setting at import (benign)
+            continue
+        if b[1] == "ctypes.dlopen" and (who.startswith("numpy:") or who.startswith("stdlib:")) and \
+                (b[2] in (None, "None") or classify_path(str(b[2]), roots, cwd) in ("numpy", "stdlib", "python_base_other")):
+            env_events.append(f"{b[1]} {b[2]} by {who}")
+            continue
+        viol.append(f"forbidden event in closure: {b[1]} {b[2]} by {who}")
     mkdirs = [e[2] for e in ev if e[1] == "os.mkdir"]
     for m in mkdirs:
         if classify_path(m, roots, cwd) != "analyst_dir":
             viol.append(f"mkdir outside analyst dir: {m}")
     # exec / compile code objects
     exe = sorted({(e[1], classify_path(e[2], roots, cwd) if e[2] and not e[2].startswith("<") else e[2],
-                   os.path.basename(e[2]) if e[2] and not e[2].startswith("<") else None)
+                   os.path.basename(e[2]) if e[2] and not e[2].startswith("<") else None, _short(e[6], roots, cwd))
                   for e in ev if e[1] in ("exec", "compile")}, key=str)
-    for kind, c, base in exe:
+    for kind, c, base, who in exe:
+        if isinstance(c, str) and c.startswith("<") and not who.startswith(("stdlib:", "numpy:", "analyst_dir:")):
+            viol.append(f"{kind} of string code by {who}")
         if c == "analyst_dir" and base not in ("analyst.py", "rule_s_v3.py"):
             viol.append(f"{kind} of unexpected file in analyst dir: {base}")
         elif c not in ("analyst_dir", "stdlib", "numpy") and not (isinstance(c, str) and c.startswith("<")):
@@ -310,12 +331,15 @@ def analyse_log(log, allowed_in_dir, forbidden_sha, forbidden_names, rule_tamper
         viol.append(f"opened file equals forbidden file: {h}")
     # executed Python functions in analyst / rule code
     funcs = {}
+    venv_hook = []
     for ph, fn, name, cnt in log["calls"]:
         if ph not in CLOSURE_PHASES:
             continue
         c = classify_path(fn, roots, cwd) if fn and not fn.startswith("<") else fn
         if c == "analyst_dir":
             funcs.setdefault(os.path.basename(fn), {})[name] = funcs.get(os.path.basename(fn), {}).get(name, 0) + cnt
+        elif str(fn).endswith("site-packages/_virtualenv.py"):
+            venv_hook.append(f"_virtualenv.py:{name} x{cnt}")   # R1 runtime: uv/virtualenv meta-path hook from .pth
         elif c not in ("stdlib", "numpy") and not (isinstance(c, str) and c.startswith("<")) and \
                 not str(fn).endswith("driver.py"):
             viol.append(f"Python function executed outside allowed roots: {fn}:{name}")
@@ -334,7 +358,19 @@ def analyse_log(log, allowed_in_dir, forbidden_sha, forbidden_names, rule_tamper
                 module_classes={k: len(v) for k, v in mod_cls.items()},
                 analyst_dir_modules=sorted(mod_cls.get("analyst_dir", [])), top_level_new_modules=top_new,
                 executed_functions=funcs, pre_loaded_non_stdlib=pre_non_std, rule_tamper_marker_exists=marker,
-                violations=viol)
+                analyst_dir_openers={k: sorted(v) for k, v in sorted(openers.items())},
+                import_cache_probes_absent=sorted(set(cache_probes)), benign_runtime_events=sorted(set(env_events)),
+                runtime_venv_hook_calls=venv_hook, violations=viol)
+
+
+def _short(loc, roots, cwd):
+    """'file:function' -> 'class:basename:function' (class from classify_path)."""
+    if not loc or loc == "None":
+        return "none"
+    fn, _, func = str(loc).rpartition(":")
+    if fn.startswith("<"):
+        return f"{fn}:{func}"
+    return f"{classify_path(fn, roots, cwd)}:{os.path.basename(fn)}:{func}"
 
 
 _STD = None
