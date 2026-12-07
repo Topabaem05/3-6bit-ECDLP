@@ -48,6 +48,7 @@ KEYWORD = re.compile(r"(?i)(\bkey\b|\bkeys\b|\bd\s*[=:]|\bk\s*[=:]|d_hat|cert_ke
 INT_TOK = re.compile(r"(?<![\w.])(-?\d+)(?![\w.])")
 NUM_TOK = re.compile(r"(?<![\w.])-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?(?![\w.])")
 BRACKET = re.compile(r"[\[\(]([^\[\]\(\)]{0,600})[\]\)]")
+HEX64 = re.compile(r"(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])")
 POINT = re.compile(r"\(\s*(\d)\s*,\s*(\d)\s*\)")
 
 
@@ -383,6 +384,17 @@ def text_checks(truth, text, findings, seqs, fname):
             add("T1_key_phrase", "LEAK", f"{len(ph)} key-phrase lines with a single number = f(key) under {f}")
         elif len(ph) == 1:
             add("T1_key_phrase", "REVIEW", f"1 key-phrase line with a single number = f(key) under {f}")
+    # per-ID circuit / ops file sha256 anywhere in the text (with or without the ID on the line)
+    hexes = set(HEX64.findall(text))
+    if hexes:
+        allsha = {}
+        for i, ss in truth.file_sha.items():
+            for h in ss:
+                allsha[h] = i
+        found = [allsha[h] for h in hexes if h in allsha]
+        if found:
+            add("C1_circuit_file_sha_in_text", "CIRCUIT_LINK",
+                f"{len(set(found))} per-ID circuit/ops file sha256 values appear in the file")
     # points next to IDs
     for ln in lines:
         ids = set(truth.id_re.findall(ln))

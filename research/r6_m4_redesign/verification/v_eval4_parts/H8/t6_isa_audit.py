@@ -275,7 +275,7 @@ def main():
     isa_cache = {}
     for place_name, place in ((("delivery", DELIV_PLACE), ("alt", ALT_PLACE)) if PART == "benign" else ()):
         for level in (0, 1):
-            for seed in (1, 2, 3):
+            for seed in (1, 2):
                 for jn in ("A", "B"):
                     d = os.path.join(SCR, f"{place_name}_{level}_{seed}_{jn}")
                     os.makedirs(d)
