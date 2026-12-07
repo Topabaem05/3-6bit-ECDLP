@@ -1,0 +1,157 @@
+% sections/certification.tex
+\section{Certification rule S}\label{sec:cert}
+
+The first iteration used \ruleR, a profile-likelihood rule whose false-certification bound rests
+on an asymptotic (Vuong-type) approximation. Its null calibration was clean
+(\ruleRNullFalse{} false certifications in \ruleRNullTrials{} trials), but an asymptotic bound
+does not meet a criterion that asks for an analytic finite-sample bound of \critFbound{} per key,
+which cannot be checked by Monte Carlo either. \ruleS{} replaces it. The normative definition is
+the frozen pre-registration file (sha256 \texttt{\shaPreregShort}), its implementation, and the
+full statement and proof in the repository (\path{w6_rigorous/THEOREM.md}); this section is a
+summary.
+
+\subsection{Definitions}
+
+Shots $x_1,x_2,\dots$ are cells of $\mathcal{X}=\{0,\dots,M_a-1\}\times\{0,\dots,M_b-1\}$ in
+acquisition (row) order, $\mathcal{F}_t=\sigma(x_1,\dots,x_t,\mathcal{F}_0)$, and $\mathcal{F}_0$
+holds everything fixed independently of the target data (the pre-registration, KAT data).
+
+\begin{definition}[\ruleS]\label{def:rules}
+\begin{enumerate}
+\item \emph{Statistic.} Functions $f_j\colon\mathcal{X}\to\mathbb{R}$, $j=1,\dots,r-1$, fixed
+  before the data, given by one formula for all $j$ and not involving $d$ or $Q$.
+\item \emph{Pair e-processes.} For each ordered pair $j\neq i$ let
+  $b_{ji}=\max_x\,(f_i(x)-f_j(x))>0$ and $Y_{ji}=(f_j-f_i)/b_{ji}\ge-1$. With a fixed grid
+  $\theta_1,\dots,\theta_K\in[0,1)$ and weights $w_k\ge0$, $\sum_k w_k=1$,
+  \[E^{ji}_n=\sum_{k=1}^{K}w_k\prod_{t\le n}\bigl(1+\theta_k\,Y_{ji}(x_t)\bigr).\]
+\item \emph{Independence e-value.} A split fixed before the data,
+  $S_0=\{t: t\bmod \mathrm{den}<\mathrm{num}\}$, divides the $N$ shots into $D_0$ and $D_1$. With
+  laws $\hat Q_c>0$ that depend only on $D_0$ and $\mathcal{F}_0$, fixed weights $w'_c$, and the
+  empirical marginals $\hat p_a,\hat p_b$ of $D_1$,
+  \[E_I=\sum_c w'_c\,\frac{\prod_{t\in D_1}\hat Q_c(x_t)}{\prod_{t\in D_1}\hat p_a(u_t)\,\hat p_b(v_t)}.\]
+\item \emph{Decision.} Let $A_j=\{E^{ji}_N\ge1/\alpha_1\ \forall i\neq j\}$. Certify $j$ if and
+  only if $A_j$ holds, no other $A_k$ holds, and $E_I\ge1/\alpha_2$.
+\end{enumerate}
+\end{definition}
+
+\paragraph{Frozen parameters (pre-registration v2).}
+The statistic is $f_j=\mathcal{C}\bigl[\log\bigl(\statEtaZero\,m^{\mathrm{vis}}_j+(1-\statEtaZero)/\numCells\bigr)\bigr]$,
+where $\mathcal{C}$ is uniform double centring (Lemma~\ref{lem:centre}) and $m^{\mathrm{vis}}_j$ is
+a stage-wise visibility model of the key-$j$ law,
+\[A_V(u\mid\phi)=\prod_{s=0}^{m-1}\tfrac12\bigl(1+V_s\cos(2\pi\,2^{m-1-s}(\phi-u/M))\bigr),\qquad
+m^{\mathrm{vis}}_j(u,v)=\frac1r\sum_{k=0}^{r-1}A_{V_a}(u\mid k/r)\,A_{V_b}(v\mid kj/r),\]
+which reduces to~\eqref{eq:ideal} for $V\equiv1$. The visibilities were fitted to simulated
+\Kmedian{} laws of each design and are the same for every candidate key
+(Table~\ref{tab:frozen}). The grid has $K=\thetaGridK$ geometric points from \thetaGridLo{} to
+\thetaGridHi{} with equal weights. The split is $\mathrm{num}/\mathrm{den}=\splitNum/\splitDen$ of
+the PubResult row index. The independence numerator mixes, with equal weights, two components
+fitted on $D_0$ by profile maximum likelihood over (key, $\hat\eta\in[0,1]$): one with a uniform
+background and one with the product of the $D_0$ marginals (smoothed with \indepPseudo{}
+pseudo-counts towards the ideal marginals); each is floored as
+$\hat Q_c=\indepOneMinusEps\,[\hat\eta\,m^{\mathrm{vis}}+(1-\hat\eta)\,\mathrm{background}]+\indepEps/\numCells$.
+Finally $\alpha_1=\alphaOne$ and $\alpha_2=\alphaTwo$, i.e.\ thresholds of \logThreshold{} nats.
+
+\subsection{Guarantee}
+
+\begin{theorem}[Finite-sample false-certification bound]\label{thm:rules}
+Fix a target circuit with true key $d$.
+\begin{enumerate}
+\item[(i)] If the target shots are i.i.d.\ from a product law $p_a\otimes p_b$, and $N$ and the
+  split are fixed independently of the target data, then
+  $\Prob(\text{\ruleS{} certifies any key})\le\alpha_2=\boundClassI$.
+\item[(ii)] If $d$ is a (conditional) weak $f$-maximiser, i.e.\
+  $\E[f_j(x_t)-f_d(x_t)\mid\mathcal{F}_{t-1}]\le0$ for all $t$ and all $j\neq d$, then for every
+  $N$, including data-dependent stopping times,
+  $\Prob(\text{\ruleS{} certifies some } j\neq d)\le(r-2)\,\alpha_1=\boundClassII$.
+\item[(iii)] Hence, for laws in class (i) or (ii), the per-key false-certification probability
+  is at most $\max(\alpha_2,(r-2)\alpha_1)=\boundPerKey\le\critFbound$, and the probability of
+  any false certification among \numKeys{} targets is at most \boundCampaign{} by a union bound.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+(ii) Certifying $j\neq d$ requires $A_j$, which contains the single fixed test
+$\{E^{jd}_N\ge1/\alpha_1\}$. Since $Y_{jd}\ge-1$ and $\theta_k\in[0,1)$, each product
+$\prod_t(1+\theta_kY_{jd}(x_t))$ is positive, and the hypothesis gives
+$\E[Y_{jd}(x_t)\mid\mathcal{F}_{t-1}]\le0$, so it is a nonnegative supermartingale with initial
+value one; so is the convex mixture $E^{jd}_n$. Ville's maximal inequality gives
+$\Prob(\sup_n E^{jd}_n\ge1/\alpha_1)\le\alpha_1$~\citep{Shafer2011,Ramdas2023}. A union bound
+over the $r-2$ wrong keys finishes the proof. How the winner is chosen, ties, the uniqueness
+condition and the independence test do not enter: they only make certification harder.
+(i) For any product law, Gibbs' inequality shows that the product of the $D_1$ empirical
+marginals maximises the product likelihood on $D_1$, so the denominator of $E_I$ is at least
+$\prod_{t\in D_1}p(x_t)$ and
+$E_I\le\sum_c w'_c\prod_{t\in D_1}\hat Q_c(x_t)/p(x_t)$. Because the shots are i.i.d.\ and the
+split is fixed in advance, $D_1$ is independent of $D_0$ and $\mathcal{F}_0$, on which
+$\hat Q_c$ depends, so the conditional expectation of each product is
+$\prod_{t\in D_1}\sum_{x}\hat Q_c(x)\le1$. Markov's inequality then bounds
+$\Prob(E_I\ge1/\alpha_2)$ by $\alpha_2$, and certification requires that event. This is the
+universal-inference argument of~\citep{Wasserman2020}. (iii) is the maximum of the two bounds
+and a union over targets. The complete proof, written without asymptotic approximations, is in
+\path{w6_rigorous/THEOREM.md}.
+\end{proof}
+
+\begin{remark}[What the theorem does not cover]\label{rem:uncovered}
+(a) Laws under which another key is the $f$-maximiser: coherent phase errors, compilation with a
+wrong constant, or pipeline errors that relabel records. No statistical rule can exclude these
+without an exact noise model; KATs, canaries and reported margins are the only defences.
+(b) Key-free $u$--$v$ dependence (readout crosstalk, drift, leakage) when the key that produced
+the data is not a weak maximiser. (c) Non-identically distributed product laws: part (i) needs
+i.i.d.\ shots and an outcome-independent row order; a sequence of different product laws can be
+certified. (d) Increasing $N$ after looking at target data: $E_I$ is not a supermartingale in
+$N$, so $N$ must be fixed before the target data (fixing it from KAT data is allowed). (e)
+Post-hoc changes of the rule, and software or record-joining errors.
+\end{remark}
+
+\begin{lemma}[Double centring]\label{lem:centre}
+Let $h(u,v)=f(u,v)-\bar f(u,\cdot)-\bar f(\cdot,v)+\bar f(\cdot,\cdot)$ with uniform row,
+column and grand means. For every product law,
+$\E_{p_a\otimes p_b}[h]=\sum_{u,v}(p_a(u)-1/M_a)(p_b(v)-1/M_b)\,h(u,v)$.
+\end{lemma}
+The proof is one line: all row and column means of $h$ vanish. Writing the law as
+$Q=B_Q+\Delta_Q$, with $B_Q$ the product of its marginals, the margin
+$\E_Q[f_d-f_j]=\sum_x\Delta_Q(x)(f_d-f_j)(x)+\E_{B_Q}[f_d-f_j]$ contains a background term that
+can have either sign whatever the key. For a double-centred statistic this term is of second
+order in the deviation of the marginals from uniform. A numerical check of the lemma on random
+product laws agreed to \centringLemmaErr.
+
+\subsection{Choosing the statistic: a negative result and pre-registration}\label{sec:cert:prereg}
+
+Class (ii) depends on the statistic. The statistic first proposed in our specification, the ideal
+posterior $g_j=P(x\mid j)/\sum_kP(x\mid k)$, fails it: for \Ldirect{} at \Kx{\facTwo}, where all
+error rates are doubled and $T_1,T_2$ halved, its margin
+$\min_{j\neq d}\E_Q[g_d-g_j]$ is negative for \negKeysSpecGLdirectXTwo{} keys (minimum
+\marginSpecGLdirectXTwo), and for \Hdirect{} from \Kx{\gNegFactorHdirect}. Because $u$ and $v$ are
+still dependent there, the independence test can pass, and for large $N$ \ruleS{} would certify
+a wrong key with probability approaching one. The cause is the background term above. The frozen
+double-centred statistic keeps every key's margin positive for \Ldirect{} up to \Kx{\facThree}
+(\marginFrozenLdirectXOne{} at \Kmedian, \marginFrozenLdirectXTwo{} at \xf{\facTwo},
+\marginFrozenLdirectXThree{} at \xf{\facThree}) and for \Hdirect{} up to the largest factor
+examined, \xf{\frozenPosMaxFactorHdirect} (Fig.~\ref{fig:margins}). At \Kx{\facFour}
+\negKeysFrozenLdirectXFour{} \Ldirect{} keys have negative margins (minimum
+\marginFrozenLdirectXFour) and the theorem no longer applies; there the per-shot mutual
+information is only \miMinLdirectXFour--\miMaxLdirectXFour{} nats.
+
+The statistic family, visibilities, $\theta$ grid and independence test were selected in two
+recorded pre-registration rounds over \preregCandTotal{} candidates
+(\preregCandRoundOne{} and \preregCandRoundTwo). One amendment was made before any target data
+existed: the round-two choice of independence numerator (no split, uniform background) lost all
+power under unmodelled asymmetric readout bias (worst-key independence power \amendPowerVOne{} at
+flip probabilities \amendPzeroOne/\amendPoneZero{} and $N=\amendN$), against
+\amendPowerVTwo{} for the split two-component numerator that was then frozen as v2; the v1 file is
+kept. ``Before the data'' means before hardware target data: the statistic and visibilities were
+fitted to the very simulated laws on which criterion D is judged, so all power figures in
+Section~\ref{sec:results} are in-sample. The bound is unaffected because it holds for any
+statistic fixed in advance.
+
+\paragraph{Checks of the proof and implementation.}
+At loose levels the bound can be tested exactly. On adversarial two- and three-point laws the
+largest rejection rates at $\alpha=0.1$ were \validityWSixAFixed{} (fixed $N$) and
+\validityWSixAAnytime{} (anytime) in the producer's search, and \validityFixedMaxAlphaPtOne{} and
+\validityAnytimeMaxAlphaPtOne{} in the wider search of the verifier session V-proof, all below
+$\alpha$. V-proof checked the proof line by line, concluded that the bound holds for the stated
+classes, and re-implemented the rule independently; on \vproofTables{} tables the frozen decisions
+disagreed \vproofDecisionDisagree{} times. It also found that the pre-registration does not fix
+how exact ties in the $D_0$ key fit are broken; the implementation's arg-max is the de facto
+rule. This changes $\log E_I$ only on tiny tables and changed no decision; prereg v3 (milestone
+M4H) fixes it.
