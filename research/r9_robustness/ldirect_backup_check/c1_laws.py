@@ -201,14 +201,14 @@ def main():
         meta[design] = dict(cz_by_key=cz, noiseless_tvd_max=max(nl.values()), duration_us_K_median=dur)
         print(design, "cz", cz, "noiseless tvd max", max(nl.values()), round(time.time() - t0, 1), flush=True)
     # ---- key-free controls and calibration circuits (own dmsim laws)
-    ops_kfh = W8.load_qasm_ops(os.path.join(R6, "w8_hdirect", "qasm", "W8Z6UM.qasm"))
+    ops_kfh = W8.load_qasm_ops(os.path.join(R6, "w8_hdirect", "qasm", "W8Z6UM.qasm"))[0]
     kfl_raw = json.load(open(os.path.join(PROD, "out", "kf_ldirect_ops.json")))["kf_l"]
     ops_kfl = W8.to_ops(kfl_raw)
     cal_paths = {"CALA": os.path.join(R6, "w7_campaign", "circuits", "CALA.qasm"),
                  "CALB": os.path.join(R6, "w7_campaign", "circuits", "CALB.qasm"),
                  "CALC": os.path.join(R6, "w11_campaign_v4", "circuits", "CALC.qasm"),
                  "CALD": os.path.join(R6, "w11_campaign_v4", "circuits", "CALD.qasm")}
-    ops_cal = {c: W8.load_qasm_ops(p) for c, p in cal_paths.items()}
+    ops_cal = {c: W8.load_qasm_ops(p)[0] for c, p in cal_paths.items()}
     kfinfo = {}
     for name, ops in (("KFH", ops_kfh), ("KFL", ops_kfl)):
         P0, _ = law(ops)
