@@ -15,7 +15,13 @@
 3. **B3 — 관문 A가 항상 STOP.** 같은 흐름에서 관문 A가 `EXPORT_FIDELITY_NOT_CHECKED`로 멈춘다. 등록 규칙은 심판의 다시 가져오기(`s4g_referee.py refetch`)를 요구하지만 패키지 스크립트와 안내서에 그 단계가 없다. 하드웨어였다면 프로브·PRE·A의 QPU 시간을 쓴 뒤 결론 없음으로 끝난다.
 4. **B4 — 종료 기록과 반환 묶음을 만들 수 없음.** 종료 기록 `s4g_referee.py final`이 `TypeError: unseal() missing 1 required positional argument: 'published'`로 죽고, `s6_package.py`는 그 때문에 거부한다. 안내서의 필수 예행연습(§1.2 (a))은 `"ok": false`도 아닌 처리되지 않은 예외(rc 1)로 끝나고 `rehearsal.json`을 쓰지 않는다.
 
-보조 확인(범위 밖, "다른 곳 보기"로 표시): 등록이 고정한 `integrate/chain/guide`의 예행연습은 §5 참조.
+보조 확인(범위 밖, "다른 곳 보기"로 표시, §5): 등록이 고정한 `integrate/chain/guide`의 같은 예행연습은 happy success, branches 32/35(B10·B15·B25 실패, `"ok": false`)였다. freeze 요약의 ISSUE와 같다. 그 v2 재블라인드 인스턴스는 같은 누설 시험에서 σ 복구 불가였다.
+
+권고(하드웨어 전):
+1. 사용자에게 줄 안내서를 하나로 정한다. `package/guide/`(그리고 `package/secrets/`의 v1 재블라인드 도구)를 쓰지 못하게 표시하거나 치우고, 고정 사본 `integrate/chain/guide/`만 가리킨다. 작업 지시와 MILESTONE 문서의 경로도 함께 고친다.
+2. 체인 R의 모든 진입점(재블라인드, derive_check, 사전 점검)이 **자기 파일**을 등록 pins와 대조하고 다르면 거부하게 한다. 이번에는 낡은 사본이 모든 검사를 통과했다.
+3. 고정 안내서로 B10·B15·B25를 해결한 뒤, 이 초보 운영자 예행을 고정 안내서로 다시 한다(경로 A 수동 단계 포함).
+4. 안내서의 모든 `$PY -I` 명령에 `-B`를 넣는다(M4).
 
 ## 1. 한 일
 
@@ -129,11 +135,28 @@
 
 ## 5. 보조 확인 — 등록이 고정한 안내서의 예행연습 (범위 밖)
 
-PENDING
+B1–B4가 "사본 문제"인지 가리려고 `integrate/chain/guide/OPERATOR_GUIDE_KO.md` §1.2 (a)의 두 명령을 같은 방식(연구 venv, `-I -B`, 저장소 밖)으로 한 번 돌렸다. 이 결과는 초보 운영자 절차의 일부가 아니다.
+
+| 항목 | 결과 |
+|:--|:--|
+| 재블라인드 (v2, `integrate/chain/secrets/reblind_v4x.py`) | rc 0, 도구 자체 누설 검사 `n_unkeyed_sigma_dependent 0` |
+| 누설 회귀 시험 (같은 `t_sigma_leak_enum.py`) | 7,257,600개 열거, 일치 0, `sigma_recoverable false`(18.4 s) |
+| happy | 58단계 모두 정상, refetch → 관문 RUN_B/SUBMIT, 결과 success(정답 10, 거짓 0, p = 1/10!) |
+| branches | **32/35**, 실패 B10 `P1_usage_never_reported`, B15 `prejob_usage_never_DNS`, B25 `UA_unreported_counted_cap_plus_tol` |
+| 전체 | `"ok": false`, rc 1, 349.7 s |
+
+- freeze 요약의 ISSUE(32/35, B10·B15·B25)와 같다. 즉 freeze 요약이 말한 안내서는 `integrate/chain/guide`이고, 작업 지시가 준 `package/guide`가 아니다.
+- 세 실패의 출력은 모두 "사용량을 아직 기다림"이다: B10 `PROBE P1: waiting for the usage report (read 3/30) … no decision yet`(exit 4, 기대 1), B25 `job A's usage is not final yet`(exit 1, 기대 0). 등록 `usage.max_reads`는 30이다. 분기 시험이 3번 읽은 뒤 결정을 기대하는 것으로 보인다(관찰만, 코드는 읽지 않음; 판정 경로 결함인지 시험 기대값 결함인지는 미확인).
+- 이 보조 실행은 고정 안내서의 경로 A 수동 단계, 비예행연습 분기, M3·M4·m1 같은 안내서 문구 문제를 시험하지 않았다. 고정 안내서도 §2 `derive_check`와 §1.4 이후 명령을 `-B` 없이 적는다(같은 .pyc 문제 가능; 이 파트에서 실행으로 확인하지 않음).
 
 ## 6. 보호 트리, 정리, 등록 해시
 
-PENDING
+- 등록 sha256: 시작 `6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3`(2026-12-07T16:20:53Z), 끝 `6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3`(16:38:23Z). 같다.
+- 저장소 파일 목록(`research/r6_m4_redesign` 전체 sha256, 시작 6,678개 / 끝 6,997개): 끝 목록과 시작 목록의 차이는 `verification/v_h7plus/`(다른 세션이 동시에 씀, 차이 줄 325개)와 이 디렉터리(`verification/v_eval5_parts/REHEARSE/`)뿐이다. w8–w14, kf_gap, 이전 검증 디렉터리의 파일 내용은 시작과 같다.
+- 단, 중간에 내가 저장소에 .pyc 3개를 썼고(M4) 지웠다. 그래서 `w14_campaign_v4_2/package/secrets/`, `package/guide/ref/`의 디렉터리 mtime은 바뀌었다. 지운 파일의 sha256은 `evidence.json`의 `pyc_written_then_removed`에 있다.
+- 삭제한 것(모두 세션 임시 영역): 하드웨어 경로 재블라인드 인스턴스(`r6_instance_20261208`, 봉인 3파일), 그 모의 오프라인 백업, 예행연습 `$RH`(인스턴스 포함), 보조 확인 디렉터리(v2 인스턴스 포함), 누설 시험 출력(복구된 대응을 담은 봉인 디렉터리), 수동 작업 공간 `$WS`, 스텁 사본과 임시 venv, 모의 공개 사본. 남긴 것: 명령 로그, 파일 목록, 출력 요약(`evidence.json`, ID–키 쌍 없음).
+- ID → 키 대응은 봉인 디렉터리 밖에 쓰지 않았다. 봉인 대응표는 예행연습·심판·누설 시험 코드만 읽었다. 내가 직접 읽은 심판 쪽 파일은 `referee_gate_A.json` 하나이고, 키·대응 필드를 걸러 요약했다.
+- 안전 분류기가 거부한 도구 호출: 0. `THEOREM_v4_1.md`는 쓰지 않았다. IBM 제출, 자격 증명, 계정 호출, 네트워크 내려받기, git: 없음.
 
 ## 7. 한계
 
