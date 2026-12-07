@@ -1,0 +1,360 @@
+{
+ "script": "tests/t_probe_unit.py",
+ "all_ok": true,
+ "tmp_cleaned": true,
+ "tests": {
+  "test1_hwlib_score_layout": {
+   "ok": true,
+   "x15_base_v42_inside": false,
+   "x15_patched_v43_inside": true,
+   "exact_floor_176_6_90_6_inside": true,
+   "below_floor_176_59_90_59_inside": false,
+   "spec_9_layout": {
+    "K-median": {
+     "ok": true,
+     "inside_simulated_region": true
+    },
+    "K-layered": {
+     "ok": true,
+     "inside_simulated_region": true
+    },
+    "K-median-x1.5": {
+     "ok": true,
+     "inside_simulated_region": true
+    },
+    "K-good": {
+     "ok": true,
+     "inside_simulated_region": true
+    },
+    "K-slow": {
+     "ok": true,
+     "inside_simulated_region": true
+    },
+    "K-mcm3": {
+     "ok": true,
+     "inside_simulated_region": true
+    },
+    "K-mcm5": {
+     "ok": false,
+     "inside_simulated_region": true
+    },
+    "K-median-x2": {
+     "ok": true,
+     "inside_simulated_region": false
+    },
+    "K-median-x2.5": {
+     "ok": false,
+     "inside_simulated_region": false
+    }
+   }
+  },
+  "test2_probe_constants": {
+   "ok": true,
+   "n_negative_controls_refused": 12,
+   "negative_controls": {
+    "v42_missing_F8_thresholds": true,
+    "dns_nan": true,
+    "dns_inf": true,
+    "dns_neg": true,
+    "dns_bool": true,
+    "dns_float": true,
+    "dns_str": true,
+    "dns_none": true,
+    "inverted_adv_gt_dns": true,
+    "missing_key_fresh_1": true,
+    "zero_expected_shots": true,
+    "both_patterns_start_0": true
+   }
+  },
+  "test3_analyse_boundaries_and_laws": {
+   "ok": true,
+   "boundary_checks": {
+    "first_1": {
+     "ta": 28,
+     "td": 41,
+     "all_4_edges_ok": true
+    },
+    "first_0": {
+     "ta": 48,
+     "td": 73,
+     "all_4_edges_ok": true
+    },
+    "pooled_0": {
+     "ta": 381,
+     "td": 583,
+     "all_4_edges_ok": true
+    },
+    "pooled_1": {
+     "ta": 442,
+     "td": 659,
+     "all_4_edges_ok": true
+    },
+    "fresh_0": {
+     "ta": 202,
+     "td": 303,
+     "all_4_edges_ok": true
+    },
+    "fresh_1": {
+     "ta": 250,
+     "td": 357,
+     "all_4_edges_ok": true
+    }
+   },
+   "law_cases": {
+    "K-good": {
+     "verdict": "PASS",
+     "other_placement_advised": false,
+     "exceeded_dns": [],
+     "exceeded_adv": [],
+     "counts": {
+      "first_1": 4,
+      "first_0": 10,
+      "pooled_0": 109,
+      "pooled_1": 115,
+      "fresh_0": 52,
+      "fresh_1": 65
+     }
+    },
+    "K-median": {
+     "verdict": "PASS",
+     "other_placement_advised": false,
+     "exceeded_dns": [],
+     "exceeded_adv": [],
+     "counts": {
+      "first_1": 4,
+      "first_0": 9,
+      "pooled_0": 191,
+      "pooled_1": 141,
+      "fresh_0": 107,
+      "fresh_1": 75
+     }
+    },
+    "K-layered": {
+     "verdict": "PASS",
+     "other_placement_advised": false,
+     "exceeded_dns": [],
+     "exceeded_adv": [],
+     "counts": {
+      "first_1": 11,
+      "first_0": 17,
+      "pooled_0": 158,
+      "pooled_1": 178,
+      "fresh_0": 72,
+      "fresh_1": 96
+     }
+    },
+    "K-slow": {
+     "verdict": "PASS",
+     "other_placement_advised": false,
+     "exceeded_dns": [],
+     "exceeded_adv": [],
+     "counts": {
+      "first_1": 9,
+      "first_0": 6,
+      "pooled_0": 175,
+      "pooled_1": 173,
+      "fresh_0": 91,
+      "fresh_1": 106
+     }
+    },
+    "K-median-x1.5": {
+     "verdict": "PASS",
+     "other_placement_advised": false,
+     "exceeded_dns": [],
+     "exceeded_adv": [],
+     "counts": {
+      "first_1": 18,
+      "first_0": 29,
+      "pooled_0": 245,
+      "pooled_1": 283,
+      "fresh_0": 115,
+      "fresh_1": 152
+     }
+    },
+    "K-mcm3": {
+     "verdict": "PASS",
+     "other_placement_advised": false,
+     "exceeded_dns": [],
+     "exceeded_adv": [],
+     "counts": {
+      "first_1": 15,
+      "first_0": 22,
+      "pooled_0": 348,
+      "pooled_1": 335,
+      "fresh_0": 178,
+      "fresh_1": 170
+     }
+    },
+    "K-mcm5": {
+     "verdict": "PASS",
+     "other_placement_advised": true,
+     "exceeded_dns": [],
+     "exceeded_adv": [
+      "first_0",
+      "pooled_0",
+      "pooled_1",
+      "fresh_0"
+     ],
+     "counts": {
+      "first_1": 26,
+      "first_0": 53,
+      "pooled_0": 471,
+      "pooled_1": 472,
+      "fresh_0": 233,
+      "fresh_1": 237
+     }
+    },
+    "e_ro=0.08": {
+     "verdict": "DO_NOT_START",
+     "other_placement_advised": true,
+     "exceeded_dns": [
+      "first_1",
+      "pooled_0",
+      "pooled_1",
+      "fresh_0",
+      "fresh_1"
+     ],
+     "exceeded_adv": [
+      "first_1",
+      "first_0",
+      "pooled_0",
+      "pooled_1",
+      "fresh_0",
+      "fresh_1"
+     ],
+     "counts": {
+      "first_1": 46,
+      "first_0": 73,
+      "pooled_0": 801,
+      "pooled_1": 872,
+      "fresh_0": 409,
+      "fresh_1": 423
+     }
+    },
+    "asym_e10=0.08": {
+     "verdict": "DO_NOT_START",
+     "other_placement_advised": true,
+     "exceeded_dns": [
+      "first_1",
+      "pooled_1",
+      "fresh_1"
+     ],
+     "exceeded_adv": [
+      "first_1",
+      "pooled_1",
+      "fresh_1"
+     ],
+     "counts": {
+      "first_1": 43,
+      "first_0": 15,
+      "pooled_0": 224,
+      "pooled_1": 793,
+      "fresh_0": 66,
+      "fresh_1": 429
+     }
+    },
+    "asym_e01=0.08": {
+     "verdict": "DO_NOT_START",
+     "other_placement_advised": true,
+     "exceeded_dns": [
+      "pooled_0",
+      "fresh_0"
+     ],
+     "exceeded_adv": [
+      "first_0",
+      "pooled_0",
+      "fresh_0"
+     ],
+     "counts": {
+      "first_1": 9,
+      "first_0": 73,
+      "pooled_0": 630,
+      "pooled_1": 267,
+      "fresh_0": 358,
+      "fresh_1": 103
+     }
+    },
+    "mcm_only=0.08": {
+     "verdict": "DO_NOT_START",
+     "other_placement_advised": true,
+     "exceeded_dns": [
+      "pooled_0",
+      "pooled_1",
+      "fresh_0",
+      "fresh_1"
+     ],
+     "exceeded_adv": [
+      "pooled_0",
+      "pooled_1",
+      "fresh_0",
+      "fresh_1"
+     ],
+     "counts": {
+      "first_1": 7,
+      "first_0": 15,
+      "pooled_0": 724,
+      "pooled_1": 734,
+      "fresh_0": 386,
+      "fresh_1": 399
+     }
+    },
+    "reset_fail=0.12": {
+     "verdict": "DO_NOT_START",
+     "other_placement_advised": true,
+     "exceeded_dns": [
+      "fresh_1"
+     ],
+     "exceeded_adv": [
+      "pooled_1",
+      "fresh_0",
+      "fresh_1"
+     ],
+     "counts": {
+      "first_1": 6,
+      "first_0": 19,
+      "pooled_0": 326,
+      "pooled_1": 601,
+      "fresh_0": 233,
+      "fresh_1": 514
+     }
+    },
+    "init_err=0.12": {
+     "verdict": "DO_NOT_START",
+     "other_placement_advised": true,
+     "exceeded_dns": [
+      "first_1",
+      "first_0"
+     ],
+     "exceeded_adv": [
+      "first_1",
+      "first_0"
+     ],
+     "counts": {
+      "first_1": 61,
+      "first_0": 119,
+      "pooled_0": 145,
+      "pooled_1": 189,
+      "fresh_0": 70,
+      "fresh_1": 101
+     }
+    }
+   },
+   "short_shots_refused": true,
+   "missing_patc_refused": true
+  },
+  "test4_offline_aer_P1": {
+   "ok": true,
+   "verdict": "PASS",
+   "constants_source": "registration operator_chain.probe_rules",
+   "f8_counts": {
+    "first_1": 0,
+    "first_0": 0,
+    "pooled_0": 0,
+    "pooled_1": 0,
+    "fresh_0": 0,
+    "fresh_1": 0
+   },
+   "f8_other_placement_advised": false
+  }
+ }
+}

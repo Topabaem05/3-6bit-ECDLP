@@ -72,19 +72,11 @@ def make_snapshot(e2, e1, e_ro, t1_us, t2_us):
     return dict(qubits=qubits, edges=edges)
 
 
-class _BitArr:
-    def __init__(self, vals):
-        arr = np.asarray(vals, dtype=np.uint8).reshape(-1, 1)
-        self.array = arr
-        self.num_bits = 4
-        self.num_shots = int(arr.shape[0])
-        self.shape = ()
-
-
 class _DataBin:
     def __init__(self, ca, cb):
-        self.ca = _BitArr(ca)
-        self.cb = _BitArr(cb)
+        from qiskit.primitives.containers import BitArray
+        self.ca = BitArray(np.asarray(ca, dtype=np.uint8).reshape(-1, 1), num_bits=4)
+        self.cb = BitArray(np.asarray(cb, dtype=np.uint8).reshape(-1, 1), num_bits=4)
 
 
 class _PubRes:
