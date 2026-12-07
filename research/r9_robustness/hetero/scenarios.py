@@ -54,6 +54,10 @@ RANDOM = {
     "H10_heron_driftAB": dict(type="random", sigma=dict(T1=0.3, T2=0.4, e1=0.5, e2=0.5, ro=0.6), asym=(1.0, 4.0),
                               p_bad_qubit=0.05, p_bad_edge=0.05, sigma_day=0.2,
                               drift_AB=dict(sigma=0.15, p_switch=0.05)),
+    "H11_heron_day0.4": dict(type="random", sigma=dict(T1=0.3, T2=0.4, e1=0.5, e2=0.5, ro=0.6), asym=(1.0, 4.0),
+                             p_bad_qubit=0.05, p_bad_edge=0.05, sigma_day=0.4),
+    "H12_pessimistic": dict(type="random", sigma=SIG(0.6), asym=(1.0, 4.0), p_bad_qubit=0.15, p_bad_edge=0.15,
+                            sigma_day=0.3),
 }
 
 ALL = dict(FIXED, **RANDOM)
