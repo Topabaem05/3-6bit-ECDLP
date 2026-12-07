@@ -1,0 +1,309 @@
+{
+ "role": "FIXER sigma (w15 campaign v4.3, decision H-D8 item 3)",
+ "date": "2026-12-08",
+ "status": "DONE (simulation and stub only)",
+ "decision": "MILESTONE_H.md H-D8 item 3 (V-eval5 H2-f; THEOREM_v4_2 section B4 requirements 3, 6, 12)",
+ "registration": {
+  "file": "w14_campaign_v4_2/campaign_v4_2.json",
+  "sha256": "6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3"
+ },
+ "theory_supplement": {
+  "file": "w14_campaign_v4_2/theory/THEOREM_v4_2.md",
+  "sha256": "68c9b361da4607534e3371d13757b0cf393cb8f04f237a08c6c1b98838b9ccdb",
+  "modified": false
+ },
+ "provenance": {
+  "file": "out/p0_provenance.json",
+  "n_files": 42,
+  "n_equal_to_source": 42,
+  "n_pinned": 33,
+  "n_equal_to_pin": 33
+ },
+ "testchain": {
+  "build_file": "testchain/BUILD.json",
+  "test_registration": "w15_campaign_v4_3/fix_sigma/testchain/campaign_v4_3_sigmatest.json",
+  "test_registration_sha256": "2d1851e68555aa89ab0d959b9883de56eff7a1fbc4457c3f7f8f364a0c4954ec",
+  "overlay_from_tree": [
+   "guide/CHECKLIST_KO.md",
+   "guide/OPERATOR_GUIDE_KO.md",
+   "guide/ref/hwlib.py",
+   "guide/ref/rehearsal_v42.py",
+   "guide/ref/s0_preflight.py",
+   "guide/ref/s4c_audit.py",
+   "guide/ref/s4d_submit.py",
+   "guide/ref/s4g_referee.py",
+   "guide/ref/s6_package.py"
+  ]
+ },
+ "patch": {
+  "file": "patch.diff",
+  "sha256": "dd99950cdaba4335217eef539666153f3d9d0fb68dacd90906d65744dbb99e5a",
+  "n_files": 10,
+  "n_pinned_chain_files": 9,
+  "n_unpinned_tools": 1,
+  "applies_cleanly_to_base_byte_verified": true
+ },
+ "changed_files": [
+  "w14_campaign_v4_2/integrate/chain/guide/CHECKLIST_KO.md",
+  "w14_campaign_v4_2/integrate/chain/guide/OPERATOR_GUIDE_KO.md",
+  "w14_campaign_v4_2/integrate/chain/guide/ref/hwlib.py",
+  "w14_campaign_v4_2/integrate/chain/guide/ref/rehearsal_v42.py",
+  "w14_campaign_v4_2/integrate/chain/guide/ref/s0_preflight.py",
+  "w14_campaign_v4_2/integrate/chain/guide/ref/s4c_audit.py",
+  "w14_campaign_v4_2/integrate/chain/guide/ref/s4d_submit.py",
+  "w14_campaign_v4_2/integrate/chain/guide/ref/s4g_referee.py",
+  "w14_campaign_v4_2/integrate/chain/guide/ref/s6_package.py",
+  "w14_campaign_v4_2/integrate/tools/t_sigma_leak_enum.py"
+ ],
+ "fixes": {
+  "S1": "Public-only run-file inventory (INVENTORY_FORMAT r6-hw-run-files/3): hwlib.inventory / preflight.json / RUN_FILES.sha256 / events.jsonl store operator manifest strictly as salted commitment of current bytes (manifest_commitment_now); zero plain manifest sha256 and zero digest over one",
+  "S2": "Audit receipt split: s4c_audit removes isa_manifest_sha256 from public audit_receipt_{A,B}.json and writes it to private operator/isa/audit_binding_{A,B}.json (verified by s4d_submit) and referee_sealed/audit_{A,B}.json; keeps sigma-invariant job_isa_digest (ISA texts/QPY verified ID-free); PRE keeps public calib_plan sha256",
+  "S3": "SIGMA seal closed unless verdict due (hwlib.verdict_due: targets job has exported & analysed data): load_sigma_checked refuses otherwise; s4g_referee final runs unseal with empty sigma on close-outs (fail-closed guard against reaching targets, no opened_map.json, outcome.json sigma_seal=closed); s6_package never opens SIGMA (uses temporary 0700 PSI + label-invariant scan map)",
+  "S4": "Explicit instance reuse / burn rule enforced in code and guide: $INST/USE_LEDGER.jsonl (mode 0600, no ID, no key); BURN_KINDS = [sigma_seal_opened, targets_job_submission_intent, user_recorded_release]; s0_preflight refuses new workspace on burned instance (ledger + --prior-attempt-ws defense in depth); hwlib.submit_job refuses targets-job submission on foreign-burned instance; s6_package --record-burn CLI",
+  "S5": "Return package publishable/private split & sigma-hygiene scan: top-level return/SHA256SUMS covers publishable files only (return/public/ + leakscan_public.json); operator_side/ and referee_sealed/ each get own internal SHA256SUMS; s6_package runs hwlib.hygiene_scan against hwlib.sigma_dependent_digests (full 64-hex and >=12-hex prefix), writes return/sigma_hygiene.json, exits 1 on any finding or unexpected SIGMA open"
+ },
+ "tests": {
+  "r1_rehearsal_all": {
+   "log": "logs/r1_rehearsal_all.log",
+   "summary_file": "out/r1_rehearsal_summary.json",
+   "happy_outcome": "success",
+   "happy_steps_ok": true,
+   "n_branches": 36,
+   "n_branches_ok": 33,
+   "failed_branches_preexisting_v42_max_reads": [
+    "B10_P1_usage_never_reported",
+    "B15_prejob_usage_never_DNS",
+    "B25_UA_unreported_counted_cap_plus_tol"
+   ],
+   "b34_burned_instance_refused": true,
+   "b39_instance_reuse_ok": true,
+   "n_package_all": 34,
+   "n_package_all_ok": 34,
+   "n_packaged": 33,
+   "n_tampered_refused": 1,
+   "n_verdict_due": 6,
+   "n_sigma_opened": 6,
+   "n_sigma_closed_packaged": 27,
+   "seconds": 288.5,
+   "note": "package_all ran with referee_sigma/* chmod 000; 3 branch failures (B10, B15, B25) are the pre-existing v4.2 rehearsal max_reads=30 bug (V-eval5 P3, owned by fix_package / H-D8 (4)); all 32 previously passing v4.2 branches + new B39 pass, and 34/34 package_all checks pass"
+  },
+  "t4_units": {
+   "file": "out/t4_units.json",
+   "log": "logs/t4_units.log",
+   "all_ok": true,
+   "checks": {
+    "U1_hygiene_scan_negative_controls": true,
+    "U2_sigma_refused_without_verdict_due": true,
+    "U3_targets_submission_refused_on_foreign_burn": true,
+    "U4_receipts_without_isa_manifest_hash": true,
+    "U5_isa_files_id_free": true,
+    "U6_preflight_public_form": true,
+    "U7_instance_ledger": true,
+    "U8_outcome_sigma_seal": true
+   },
+   "u1_n_forbidden_values": 60,
+   "u1_n_injected_cases": 20,
+   "u5_n_isa_files_checked": 1054,
+   "u5_ids_found": 0,
+   "u6_n_preflights_checked": 34,
+   "u7_ledger_mode": "0o600",
+   "u7_ids_in_ledger": false,
+   "u8_n_outcomes_checked": 33
+  },
+  "t2_v42_positive_control": {
+   "file": "out/t2_v42_control.json",
+   "log": "logs/t2_v42_control.log",
+   "v42_happy_outcome": "success",
+   "v42_stopped_sigma_opened": true,
+   "v42_stopped_files_with_plain_manifest_sha256": [
+    "return/public/preflight.json"
+   ],
+   "v42_reuse_of_burned_instance_preflight_exit": 0,
+   "pinned_v42_files_unchanged": true,
+   "sec": 161.1
+  },
+  "t3_enum_fixed": {
+   "file": "out/t3_enum_fixed.json",
+   "log": "logs/t3_enum_fixed.log",
+   "label": "fixed",
+   "n_instances": 3,
+   "n_workspaces_packaged": 33,
+   "workspaces_without_return_package": {
+    "b04": "no return package"
+   },
+   "n_publishable_sets": 36,
+   "n_publishable_files_scanned": 1588,
+   "n_template_runs": 46,
+   "assignments_per_full_template": 7257600,
+   "all_every_assignment_enumerated": true,
+   "all_validation_ok": true,
+   "total_enumerated_matches": 0,
+   "total_per_id_hits": 0,
+   "sigma_recoverable_anywhere": false,
+   "sec": 171.9,
+   "instances": {
+    "instance_0": {
+     "exit": 0,
+     "n_workspaces": 30,
+     "workspaces": [
+      "b03",
+      "b06",
+      "b07",
+      "b08",
+      "b09",
+      "b10",
+      "b11",
+      "b12",
+      "b13",
+      "b14",
+      "b15",
+      "b16",
+      "b17",
+      "b18",
+      "b19",
+      "b20",
+      "b21",
+      "b23",
+      "b24",
+      "b25",
+      "b26",
+      "b27",
+      "b27b",
+      "b28",
+      "b29",
+      "b30",
+      "b31",
+      "b32",
+      "b37",
+      "happy"
+     ],
+     "n_sets": 31,
+     "n_files": 1542,
+     "n_public_hex_tokens": 806,
+     "n_templates": 15,
+     "n_run_files_digest_templates": 1,
+     "every_assignment_enumerated": true,
+     "validation_ok": true,
+     "n_recovered": 0,
+     "per_id_hits": 0,
+     "sigma_recoverable": false,
+     "recovered_equals_sealed": null,
+     "sec": 61.2
+    },
+    "instance_1": {
+     "exit": 0,
+     "n_workspaces": 1,
+     "workspaces": [
+      "b34"
+     ],
+     "n_sets": 2,
+     "n_files": 20,
+     "n_public_hex_tokens": 186,
+     "n_templates": 15,
+     "n_run_files_digest_templates": 1,
+     "every_assignment_enumerated": true,
+     "validation_ok": true,
+     "n_recovered": 0,
+     "per_id_hits": 0,
+     "sigma_recoverable": false,
+     "recovered_equals_sealed": null,
+     "sec": 52.6
+    },
+    "instance_2": {
+     "exit": 0,
+     "n_workspaces": 2,
+     "workspaces": [
+      "b39_a1",
+      "b39_a2"
+     ],
+     "n_sets": 3,
+     "n_files": 26,
+     "n_public_hex_tokens": 168,
+     "n_templates": 16,
+     "n_run_files_digest_templates": 2,
+     "every_assignment_enumerated": true,
+     "validation_ok": true,
+     "n_recovered": 0,
+     "per_id_hits": 0,
+     "sigma_recoverable": false,
+     "recovered_equals_sealed": null,
+     "sec": 58.0
+    }
+   }
+  },
+  "t3_enum_v42_control": {
+   "file": "out/t3_enum_v42.json",
+   "log": "logs/t3_enum_v42.log",
+   "label": "v42_control",
+   "n_instances": 1,
+   "n_workspaces_packaged": 2,
+   "workspaces_without_return_package": {
+    "reuse_attempt": "no return package"
+   },
+   "n_publishable_sets": 3,
+   "n_publishable_files_scanned": 106,
+   "n_template_runs": 15,
+   "assignments_per_full_template": 7257600,
+   "all_every_assignment_enumerated": true,
+   "all_validation_ok": true,
+   "total_enumerated_matches": 3,
+   "total_per_id_hits": 52,
+   "sigma_recoverable_anywhere": true,
+   "sec": 59.0,
+   "instances": {
+    "instance_0": {
+     "exit": 0,
+     "n_workspaces": 2,
+     "workspaces": [
+      "happy",
+      "stopped_T1"
+     ],
+     "n_sets": 3,
+     "n_files": 106,
+     "n_public_hex_tokens": 693,
+     "n_templates": 15,
+     "n_run_files_digest_templates": 1,
+     "every_assignment_enumerated": true,
+     "validation_ok": true,
+     "n_recovered": 3,
+     "per_id_hits": 52,
+     "sigma_recoverable": true,
+     "recovered_equals_sealed": true,
+     "sec": 59.0
+    }
+   }
+  }
+ },
+ "registration_changes": {
+  "file": "out/registration_changes.json",
+  "n_pin_and_document_field_changes": 11,
+  "n_policy_and_text_field_changes": 10
+ },
+ "theorem_b4_edits": {
+  "file": "out/theorem_b4_edits.json",
+  "target_file": "w14_campaign_v4_2/theory/THEOREM_v4_2.md",
+  "target_sha256": "68c9b361da4607534e3371d13757b0cf393cb8f04f237a08c6c1b98838b9ccdb",
+  "applied_by_fixer": false,
+  "n_edits": 8,
+  "all_old_text_occur_exactly_once": true,
+  "edit_ids": [
+   "B4-1",
+   "B4-2",
+   "B4-3",
+   "B4-4",
+   "B4-5",
+   "B4-6",
+   "B4-7",
+   "B4-8"
+  ]
+ },
+ "hygiene_checks": {
+  "simulation_only": true,
+  "ibm_calls": 0,
+  "credentials_read": false,
+  "git_used": false,
+  "w8_to_w14_modified": false,
+  "tmp_sealed_dirs_deleted": true,
+  "pyc_count_in_fix_sigma": 0
+ }
+}
