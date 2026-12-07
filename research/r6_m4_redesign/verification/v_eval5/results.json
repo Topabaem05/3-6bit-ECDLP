@@ -1,0 +1,137 @@
+{
+ "status": "final",
+ "verdict": "NOT REACHED",
+ "package_ready": false,
+ "registration_sha256": "6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3",
+ "milestone": "M4H (v4.2)",
+ "judge": "V-eval5 (Claude, separate session of the same model; no human review)",
+ "date": "2026-12-08 KST",
+ "registration": {
+  "path": "w14_campaign_v4_2/campaign_v4_2.json",
+  "sha256_on_disk_start": "6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3",
+  "sha256_on_disk_end": "6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3",
+  "all_parts_same_sha256_start_and_end": true,
+  "pins_rehashed": "72/72 at start and end of j_checks",
+  "sha256_end_time_utc": "2026-12-07T17:36:29Z"
+ },
+ "criteria": {
+  "H1": {
+   "verdict": "MET",
+   "basis": "H1-a/b/c MET (H1H2); judge j2 confirms delivery blocks, PUB lists, w8 manifest pin and 13/13 circuit hashes equal v4.1"
+  },
+  "H2": {
+   "verdict": "NOT MET",
+   "basis": "a,b,c1,d,e MET; c2 NOT MET (forged hwlib .pyc executed while s0_preflight --recheck printed RECHECK OK); f NOT MET (unsalted operator-manifest sha256 in operator/preflight.json published in return/public of a stopped attempt; sigma recovered 1/7,257,600; guide line 216 allows instance reuse; s6_package opens SIGMA on close-out)"
+  },
+  "H3": {
+   "verdict": "NOT MET",
+   "basis": "full registered procedure: K-median 0.9986 [0.9977,0.9992], K-layered 0.9990 [0.9982,0.9995], K-median x1.5 0.3591 [0.3498,0.3686] < 0.90 (6,408 P1 probe F8 DO_NOT_START); false certifications 0 in 84,000 campaigns; judge j3 simplified model P(DO_NOT_START | e_ro=0.0225) = 0.429"
+  },
+  "H4": {
+   "verdict": "MET (under HONOUR: IBM honours max_execution_time within 5 s; not guaranteed by IBM docs, API M04)",
+   "basis": "pre-job counted inside 480 s (PRE cap 35 s); worst cap sum 458 s over 16 allowed paths; worst counted usage 480.0 s; pessimistic per-PUB cost 273.1 s; B break-even 1.648 ms/shot at cap 274 s"
+  },
+  "H5": {
+   "verdict": "MET (under C_tau and INT; INT not code-enforced until the H2-c2 bytecode bypass is closed)",
+   "basis": "per-key 9.0e-7, campaign 9.0e-6; blocking lemmas 0 violations (933,120 + 54,601); 4 nulls x 135,000 tables, 0 false; exact p-value (139 classes, 3 methods)"
+  },
+  "H6": {
+   "verdict": "MET (registered C3 rule scope)",
+   "basis": "14/14 clean runs, 0 audit violations; 19/19 bytecode and 16/16 tamper cases refused; out-of-scope probe NOT MET: C3 bypass from chain guide/ref/__pycache__ (same mechanism as H2-c2)"
+  },
+  "H7": {
+   "verdict": "MET (carried over, not re-run)",
+   "basis": "delivered circuits unchanged (H1-a, judge j2); re-blind changes only the ID line (H1-b); V-eval3 rev 1 H7 values apply via V-eval4. v_h7plus (producer report on v4.1) not used as basis; v_h7plus_check unfinished"
+  },
+  "H8": {
+   "verdict": "MET (scope as in V-eval4; target-only family reported separately and NOT MET, known design limitation outside C_tau)",
+   "basis": "chain R end to end 2/2 success, 0 unexpected exits in 119 steps; hardened audit 85 harmful faults missed 0; C1 10/10, C2 8/8, C5 24/24, ambiguous submission 13/13, close-out 5/5, export fidelity 7/7, C3 6/6; MC 77,500 campaigns false 0; target-only: mirror 876/1,000, C2 1,397/2,000 false, J with false 0/953"
+  }
+ },
+ "hd7_items": {
+  "1_align_chain_and_guide": "PARTIAL (pinned chain works in stub; stale package/guide, failing mandatory rehearsal, bytecode bypass, stopped-attempt sigma leak, duplicate-job handling differs from registration text)",
+  "2_prejob_inside_480": "MET",
+  "3_duplicate_key_block_and_randomisation_statistic": "MET",
+  "4_reblind_tool_v4x": "PARTIAL (pinned v2 tool sound; leaking v1 copy in package/secrets; H2-f leak path)",
+  "5_ibm_api_facts": "producer done (w14 api: 24 facts, 14 mismatches, M01-M03 handled by runtime pin 0.51.0); not independently verified; mixed-shots acceptance and cap exactness unverified"
+ },
+ "package_blockers": [
+  "P1 two guides: unpinned package/guide (stale) at the obvious location; its preflight/derive_check do not detect the mismatch; gate A always STOP EXPORT_FIDELITY_NOT_CHECKED; close-out final TypeError; no return package; mandatory rehearsal uncaught exception (REHEARSE B1, B3, B4)",
+  "P2 package/secrets v1 re-blind makes sigma recoverable from public files (1/7,257,600, 2/2 instances); derive_check --referee opens SIGMA before hardware (REHEARSE B2)",
+  "P3 pinned guide mandatory rehearsal section 1.2 (a) gives ok:false 32/35 (B10, B15, B25 assume 3 usage reads; registration max_reads 30) (freeze section 7, REHEARSE S1)",
+  "P4 bytecode bypass in chain R / analyst path; 86 '$PY -I' invocations in the pinned guide, 3 with -B; stray unpinned .pyc now in w14 (integrate/chain/protocol42/__pycache__/budget_v42.cpython-311.pyc, caps/__pycache__/budget_rules_v42.cpython-311.pyc) (H2-c2, H6, REHEARSE M4)",
+  "P5 stopped-attempt return package leaks sigma; s6_package opens SIGMA on close-out (H2-f)",
+  "P6 probe rule F8 statistic/threshold mismatch -> H3 x1.5 0.3591; 96 % 'choose another placement' advisories under K-median (H3H5)"
+ ],
+ "operator_guesses_counted_as_package_defects": [
+  "G1 REG path and frozen sha256 not in the guide (taken from task text)",
+  "G2 operator venv needs PyPI download; real runtime 0.51.0 untested",
+  "G3 no documented stub walk-through (copied stub, wrote control.json after reading stub source, temp venv + .pth)",
+  "G4 undocumented s0_preflight --rehearsal flag; confusing 'STUB 0.51.0 != registered pin 0.51.0'",
+  "G5 publication order contradiction; operator chose instance-public read-back location",
+  "G6 gate A STOP cause needed reading referee_v42.py and the registration",
+  "G7 no -B in guide commands; operator tried -X pycache_prefix (failed), removed 3 .pyc written into package/",
+  "G8 probe fetch prints the operator report sha256, not the published file's"
+ ],
+ "remaining_conditions": [
+  "fix P1-P6 and revise the registration before data (v4.2 amendment 1 or v4.3), publish revision record and sha256",
+  "re-verify H2 (c2, f, leak scan), H3 (full procedure incl. probes), naive-operator rehearsal with the pinned guide (0 guesses), mandatory rehearsal ok:true",
+  "H1/H7 carry over again only if delivered circuits stay unchanged",
+  "H4 hard cap holds only under HONOUR (IBM docs: cancellation not exact, API M04); P2 probe is the only measurement",
+  "target-only key-independent noise (mirror map, C2) is not seen by any gate; report this limitation",
+  "Fable 5.2 Max re-review of revised THEOREM_v4_2 and Fable final evaluation of this verdict not yet done"
+ ],
+ "user_items": [
+  "decide whether to proceed with the fixes and registration revision",
+  "confirm decisions H-D1..H-D7 (so far only permission to proceed without review)",
+  "THEOREM_v4_1.md handling (awaiting user decision after two classifier refusals)",
+  "keep or revisit F-C (frame consistency) not adopted",
+  "separate analyst or not; public record location",
+  "before hardware: install runtime 0.51.0 (PyPI), save credentials, run re-blind outside the repository, submit (user only)",
+  "check whether the 3 .pyc files briefly written into package/ were pushed by autosync"
+ ],
+ "judge_checks": {
+  "script": "verification/v_eval5/j_checks.py",
+  "output": "verification/v_eval5/out/j_checks.json",
+  "j1": "registration sha256 and 72/72 pins",
+  "j2": "H7 carry-over condition holds",
+  "j3": "F8 mechanism reproduced (simplified model)",
+  "j4": "worst cap sum 458 s, PRE counted"
+ },
+ "inputs": {
+  "H1H2": {
+   "results_json": "verification/v_eval5_parts/H1H2/results.json",
+   "results_json_sha256": "9cad27cabe4f25b6edfda1c2ff9e34709fb765919e1f4c61b86304e343c40d63"
+  },
+  "H3H5": {
+   "results_json": "verification/v_eval5_parts/H3H5/results.json",
+   "results_json_sha256": "2c30bb3b818f2634f7dc9697c62f933ab6006a2774843f2ed23004e90359e5a9"
+  },
+  "H4": {
+   "results_json": "verification/v_eval5_parts/H4/results.json",
+   "results_json_sha256": "cce25efe9fe9290f74ccf6ae024d59143447fe98a10dbbdcef02001f05f8f071"
+  },
+  "H6": {
+   "results_json": "verification/v_eval5_parts/H6/results.json",
+   "results_json_sha256": "9a63b5412c1930f9da84997ede8f9c32b58eb864f76cfc18da7c4287051405e0"
+  },
+  "H8": {
+   "results_json": "verification/v_eval5_parts/H8/results.json",
+   "results_json_sha256": "6becb01b9ef5a8b41596b5fcd1f1c3b319917d0b15b87885c3fbcae3d7e957e6"
+  },
+  "REHEARSE": {
+   "results_json": "verification/v_eval5_parts/REHEARSE/results.json",
+   "results_json_sha256": "9633cfcb451605beab7f6c26fe563367420ea1ecffa97293e0c708edd61d2073"
+  }
+ },
+ "safety_classifier_refusals": 0,
+ "theorem_v4_1_written": false,
+ "ibm_submissions": 0,
+ "credentials_used": false,
+ "git_used": false,
+ "sealed_files_opened": 0,
+ "id_key_mapping_written": false,
+ "wiki_hindsight": "unavailable (not used)",
+ "same_model_no_human_review": true,
+ "final_line": "MILESTONE M4H (v4.2) NOT REACHED: H3 not met (probe rule F8: K-median x1.5 = 0.3591 < 0.90 under the full registered procedure); H2 not met (hwlib bytecode bypass of load-time hash check in chain R; sigma recoverable 1/7,257,600 from a stopped attempt's return package); hardware package not ready (unpinned package/guide copy leaks sigma, gate A always STOP, close-out crashes; pinned guide mandatory rehearsal ok:false; 8 operator guesses)"
+}
