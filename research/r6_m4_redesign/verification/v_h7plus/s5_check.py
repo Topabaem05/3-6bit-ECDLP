@@ -4,7 +4,7 @@ each evaluated against the dmsim law with its OWN independent uniforms U_r (T ta
 Then Var_r(P_T(E_r; U_r) - P_T(L; U_r)) should equal SD_delta^2 + E[paired table variance] (law of total variance),
 and mean_r should equal the finite-M bias (+ noise).  Also reports the CRN-conditional spread of the first s2 run
 (out/s2/point_v1_crn_pseudo) for comparison.
-Usage: python -I s5_check.py R T
+Usage: python -I s5_check.py R T [tag] [setting:label:N,...]  (tag -> out/s5_check<tag>.json, new seeds)
 """
 import json
 import math
@@ -22,19 +22,23 @@ POINTS = [("K-median", "kat_k2", 768), ("K-layered", "target_k8", 1024)]
 
 def main():
     R, T = int(sys.argv[1]), int(sys.argv[2])
+    tag = sys.argv[3] if len(sys.argv) > 3 else ""
+    pts = POINTS
+    if len(sys.argv) > 4:
+        pts = [(a.split(":")[0], a.split(":")[1], int(a.split(":")[2])) for a in sys.argv[4].split(",")]
     t0 = time.time()
     out = []
     from scipy.stats import chi2
-    for s, lab, N in POINTS:
+    for s, lab, N in pts:
         key = L.by_label()[lab]["key"]
         law = L.dmsim_law(lab, s)
         import glob
         M = int(sum(np.load(f).sum() for f in glob.glob(os.path.join(L.OUT, "aer", s, lab, "c[0-9]*.npy"))))
-        rng = np.random.default_rng(L.seed_of(f"s5|{s}|{lab}|{N}"))
+        rng = np.random.default_rng(L.seed_of(f"s5{tag}|{s}|{lab}|{N}"))
         d, pv, sds, b2s, PLs = [], [], [], [], []
         for r in range(R):
             E = rng.multinomial(M, law) / M
-            dec = L.crn_decisions([law, E], N, T, L.seed_of(f"s5crn|{s}|{lab}|{N}|{r}"), key=key, infl=True)
+            dec = L.crn_decisions([law, E], N, T, L.seed_of(f"s5crn{tag}|{s}|{lab}|{N}|{r}"), key=key, infl=True)
             okL, okE = dec[0]["ok"], dec[1]["ok"]
             PL = float(okL.mean())
             d.append(float(okE.mean()) - PL)
@@ -61,7 +65,7 @@ def main():
                 out[-1]["crn_conditional_pseudo_sd_first_run"] = j["pseudo_sd"]
                 out[-1]["crn_conditional_pseudo_R_first_run"] = j["pseudo_R"]
         print(json.dumps(out[-1], indent=0), flush=True)
-    L.dumpj(dict(points=out, seconds=time.time() - t0), os.path.join(L.OUT, "s5_check.json"))
+    L.dumpj(dict(points=out, seconds=time.time() - t0), os.path.join(L.OUT, f"s5_check{tag}.json"))
 
 
 if __name__ == "__main__":
