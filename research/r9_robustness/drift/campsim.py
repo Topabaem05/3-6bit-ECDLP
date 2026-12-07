@@ -294,12 +294,13 @@ def markov_summary(mk_all, alpha1=1e-7):
         if not lst:
             continue
         L = np.concatenate(lst, axis=0)                     # (M, 10) log E[E^{jd} | trial]
+        L[:, d - 1] = 0.0                                   # placeholder for j = d (excluded below)
         mx = L.max(0)
         mean_e = np.exp(mx) * np.exp(L - mx).mean(0)         # mean over trials of E[E^{jd} | trial]
         mean_e[d - 1] = 0.0
         b = alpha1 * float(mean_e.sum())
         out[d] = dict(log_mean_E_by_j=[float(np.log(x)) if x > 0 else None for x in mean_e],
-                      max_log_E_trial=float(np.nanmax(np.where(np.isfinite(L), L, np.nan))),
+                      max_log_E_trial=float(np.delete(L, d - 1, axis=1).max()),
                       markov_bound_per_key=b, trials=int(L.shape[0]))
         worst = max(worst, b)
     return dict(by_key=out, worst_markov_bound_per_key=worst, reference_9_alpha1=9 * alpha1,
