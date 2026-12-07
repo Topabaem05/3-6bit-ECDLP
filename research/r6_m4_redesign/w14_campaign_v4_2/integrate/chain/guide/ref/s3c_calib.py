@@ -9,7 +9,7 @@ Usage:
   $PY -I s3c_calib.py --ws $WS fetch                    # status first; export shots_PRE.json ONCE; read usage
   $PY -I s3c_calib.py --ws $WS usage                    # re-read the usage only (bounded, settings.usage)
   $PY -I s3c_calib.py --ws $WS evaluate [--remaining-after-s R]   # verdict from the export + usage (repeatable)
-  $PY -I s3c_calib.py --ws $WS reconcile [--dashboard-shows-none] [--cancel-duplicates]
+  $PY -I s3c_calib.py --ws $WS reconcile [--job PRE] [--dashboard-shows-none] [--cancel-duplicates]
   $PY -I s3c_calib.py --ws $WS offline --public-run-files HEX     # rehearsal: fake backend + qiskit-aer
 
 Verdict = the REGISTERED prejob_v41.evaluate (pinned module) on the pinned export, with U_PRE = the complete
@@ -256,6 +256,8 @@ def main(argv=None):
     ap.add_argument("--public-run-files", default=None)
     ap.add_argument("--dashboard-shows-none", action="store_true")
     ap.add_argument("--cancel-duplicates", action="store_true")
+    ap.add_argument("--job", default="PRE", choices=["PRE"],
+                    help="accepted for the guide's uniform `reconcile --job <J>` form (integrate fix F7); only PRE")
     a = ap.parse_args(argv)
     ws = os.path.abspath(os.path.expanduser(a.ws))
     cfg = H.load_config(ws)

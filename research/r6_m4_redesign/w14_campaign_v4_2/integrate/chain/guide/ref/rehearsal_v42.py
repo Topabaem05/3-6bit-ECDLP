@@ -176,11 +176,20 @@ class Rehearsal:
     def stopped(self, ws):
         return [e for e in H.events(ws) if e["step"] == "attempt_stop"]
 
-    def pubfiles(self, ws, jobs):
+    def pubfiles(self, ws, jobs, refetch=True):
+        """Downloaded public copies of the commitments and shot hashes of `jobs`.  refetch=True also runs the referee's
+        EXPORT-FIDELITY step (s4g_referee.py refetch, w14 PART integrate fix F13) for every job that has no re-fetch
+        record yet, with the same downloaded shot-file hash (guide: refetch right before gate / final)."""
         out = []
         for j in jobs:
             for f in (f"commitments_{j}.txt", f"shots_{j}.sha256"):
                 out += ["--public-file", self.readback(None, ws, f)]
+            if refetch and not os.path.exists(os.path.join(ws, "publish", f"refetch_{j}.json")) and \
+                    os.path.exists(os.path.join(ws, "operator", f"job_{j}.json")):
+                stub = os.path.join(self.base, "stubs", os.path.basename(ws))
+                self.call(stub if os.path.isdir(stub) else None, "s4g_referee.py", "--ws", ws, "refetch", "--job", j,
+                          "--public-file", os.path.join(ws, "readback", f"shots_{j}.sha256"), expect=None,
+                          tag=f"refetch {j} (export fidelity, F13)")
         return out
 
     # ------------------------------------------------------------------------------------------ happy path
@@ -657,7 +666,8 @@ class Rehearsal:
             dup = H.load_json(os.path.join(ws, "publish", "dupblock_B.json"))
             # the duplicated key value is NOT recorded here: with the known copy direction it would link an ID to a key
             return dict(ok=o["duplicate"]["n_blocked"] == 2 and o["n_false_reported"] == 0 and
-                        o["outcome"] == "partial" and o["randomisation"] is not None,
+                        o["outcome"] == "partial (DUPLICATE_KEY)" and o["outcome_base"] == "partial" and
+                        o["randomisation"] is not None,
                         outcome=o["outcome"], n_correct=o["n_certified_correct"],
                         duplicate={k: o["duplicate"][k] for k in ("flag", "n_blocked", "n_false_removed",
                                                                   "n_correct_removed")},
