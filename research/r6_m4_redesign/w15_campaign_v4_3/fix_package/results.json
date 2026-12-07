@@ -1,0 +1,396 @@
+{
+ "format": "w15-fixer-package-results/1",
+ "role": "FIXER package (w15 campaign v4.3, decision H-D8 item 4)",
+ "date_utc": "2026-12-07",
+ "date_kst": "2026-12-08",
+ "status": "COMPLETE",
+ "ok": true,
+ "base_registration": {
+  "file": "w14_campaign_v4_2/campaign_v4_2.json",
+  "sha256": "6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3",
+  "matches_expected": true,
+  "n_copied": 38,
+  "n_pinned_verified": 33
+ },
+ "baseline_v42_reproduction": {
+  "log": "logs/baseline_v42_B10_B15_B25.log",
+  "reblind_log": "logs/baseline_v42_reblind.log",
+  "ok": false,
+  "happy": "success",
+  "failed_branches": [
+   "B10_P1_usage_never_reported",
+   "B15_prejob_usage_never_DNS",
+   "B25_UA_unreported_counted_cap_plus_tol"
+  ],
+  "root_cause": "v4.2 rehearsal_v42.py assumed 3 usage reads while frozen registration operator_chain.settings.usage.max_reads = 30"
+ },
+ "user_package": {
+  "target_root_v43": "w15_campaign_v4_3/USER_PACKAGE",
+  "trial_root": "w15_campaign_v4_3/fix_package/trial/USER_PACKAGE",
+  "trial_registration": {
+   "file": "w15_campaign_v4_3/fix_package/trial/campaign_v4_3_TRIAL.json",
+   "sha256": "d1e4cc482711abbfc97966fb1fa68caaf943b636fbaad40d9aa5664eb74215f9"
+  },
+  "n_pinned_files": 35,
+  "layout_dirs": [
+   "guide",
+   "protocol42",
+   "secrets",
+   "rule",
+   "tools"
+  ],
+  "excluded_stale_or_unpinned": [
+   "w14_campaign_v4_2/integrate/chain/draft/* (unpinned reference fragments)",
+   "w14_campaign_v4_2/package/** (stale unpinned copy: v1 re-blind tool, guide without refetch)",
+   "__pycache__ / *.pyc"
+  ],
+  "assembler": {
+   "file": "w15_campaign_v4_3/fix_package/assemble_user_package.py",
+   "sha256": "7c30ca2bfc08152e1b6b3664cabab2eeccb54eac4d7ad8c2ee871f184a896ca4"
+  }
+ },
+ "changed_files": [
+  {
+   "rel_path": "guide/CHECKLIST_KO.md",
+   "base_v42_path": "w14_campaign_v4_2/integrate/chain/guide/CHECKLIST_KO.md",
+   "target_v43_path": "w15_campaign_v4_3/USER_PACKAGE/guide/CHECKLIST_KO.md",
+   "old_sha256": "34a60c1696c2195903888cdee5b921c2820b716cc2bee95bc698f8bacf6f4367",
+   "new_sha256": "5db6864c2dc4313c53dad855a249a8ee6b75cdc6e06a7a6d1c3c86342dee7553",
+   "reason": "Aligned 1-page checklist with USER_PACKAGE/, r6env.sh / r6py, check_user_package.py --show, user-only tags, readback-instance ($RB0), refetch A/B before gate/final, G8 PUBLISH NOW check, fresh instance per attempt, empty pycache check"
+  },
+  {
+   "rel_path": "guide/OPERATOR_GUIDE_KO.md",
+   "base_v42_path": "w14_campaign_v4_2/integrate/chain/guide/OPERATOR_GUIDE_KO.md",
+   "target_v43_path": "w15_campaign_v4_3/USER_PACKAGE/guide/OPERATOR_GUIDE_KO.md",
+   "old_sha256": "d00d1021857a37036e3afa6e6b7f440f776a71a295e475eb53625ef1b0ba9fe7",
+   "new_sha256": "42a02c433f1420e7dae50ce94197ecf86a1421a489e19120ac5c159b0cb05ac5",
+   "reason": "ONE user package (USER_PACKAGE/), deprecates stale v4.2 package/ & integrate/chain/ (Appendix D), fixes G1-G8, adds refetch (export fidelity) + GATE STOP reason table (6.3-6.4), r6env.sh / r6py (0.5), check_user_package.py --show (0.6), user-only summary (0.7), old section-number map (0.8), manual stubenv (1.2 d), fresh instance per attempt (2, 9)"
+  },
+  {
+   "rel_path": "guide/ref/rehearsal_v42.py",
+   "base_v42_path": "w14_campaign_v4_2/integrate/chain/guide/ref/rehearsal_v42.py",
+   "target_v43_path": "w15_campaign_v4_3/USER_PACKAGE/guide/ref/rehearsal_v42.py",
+   "old_sha256": "6957278dfddd125b53b4c7739710738b5f1bd5a0a79077c0ea7777d43334f565",
+   "new_sha256": "bad2e12b25b20c6de9d719867186bf3851f7bc2992b0521104c4f02edb5d0e90",
+   "reason": "Fixes B10/B15/B25 to re-read usage up to registered operator_chain.settings.usage.max_reads (30); runs every child with -I -B -X pycache_prefix=<empty>; checks gate decision SUBMIT (m5); always writes output JSON even on exception (B4); adds --phase stubenv (G3) and branches B39/B40/B41 (38 branches total)"
+  },
+  {
+   "rel_path": "guide/ref/s0_preflight.py",
+   "base_v42_path": "w14_campaign_v4_2/integrate/chain/guide/ref/s0_preflight.py",
+   "target_v43_path": "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s0_preflight.py",
+   "old_sha256": "28eee00be0ebe692e2092d45a296ea3c8b19bad1649947fe8194455bb7fdcb34",
+   "new_sha256": "07224a4f9c6baa13593e657709dbffd44c7317ad895dbbb9a8fda6517d29d7e5",
+   "reason": "Fixes G4/G2: distinguishes rehearsal STUB vs missing qiskit-ibm-runtime vs wrong version in non-rehearsal refusal messages with guide 1.1 / 1.2 (d) pointers; updates docstring for --rehearsal --instance"
+  },
+  {
+   "rel_path": "guide/ref/s3_probe.py",
+   "base_v42_path": "w14_campaign_v4_2/integrate/chain/guide/ref/s3_probe.py",
+   "target_v43_path": "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s3_probe.py",
+   "old_sha256": "17dc357d4e7f08592e2f8765f1c2a31f079ab7e02c795ab4ef2be44087c70553",
+   "new_sha256": "3a0a1cf119ce72626fa378903a7982be0f10e3bf173cdff3a78ae516628361a0",
+   "reason": "Fixes G8 (m2): fetch/usage and skip now print PUBLISH NOW: publish/probe_<J>.json (sha256 <publish_sha>) distinct from operator/probe/<J>_report.json sha256"
+  },
+  {
+   "rel_path": "guide/ref/s4g_referee.py",
+   "base_v42_path": "w14_campaign_v4_2/integrate/chain/guide/ref/s4g_referee.py",
+   "target_v43_path": "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s4g_referee.py",
+   "old_sha256": "ae19d58fc1c0eb9a91264b1d2d8fcb1eb44677afe37376f02448b7b0c6c79018",
+   "new_sha256": "65d51b55e4f646e9276bdf9d65d57b3ec59f0de0d79c7b045a352cf1cb1afa14",
+   "reason": "Fixes G6 (B3): require_refetch refuses gate/final BEFORE writing anything (attempt continues) when refetch_<job>.json is missing, printing the exact r6py refetch command; gate STOP points to guide section 6.4 table"
+  },
+  {
+   "rel_path": "guide/ref/s5_publish.py",
+   "base_v42_path": "w14_campaign_v4_2/integrate/chain/guide/ref/s5_publish.py",
+   "target_v43_path": "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s5_publish.py",
+   "old_sha256": "07ba1114993c2e24b101b53ad3a13687909b321b7443732c38181a0dae93ca59",
+   "new_sha256": "74b48559acd01064ca378a852d58895945989949f4f797668c477e336d96ab98",
+   "reason": "Fixes G5 (m1), m3, G7: adds readback-instance subcommand (before s0_preflight, outside $INST & repo, verifies derived_sha256); list displays instance public 4 files + refetch_{A,B}.json + r6py command; readback marks shots_PRE.sha256 as record only"
+  }
+ ],
+ "added_files": [
+  {
+   "rel_path": "tools/check_user_package.py",
+   "target_v43_path": "w15_campaign_v4_3/USER_PACKAGE/tools/check_user_package.py",
+   "sha256": "7f45fb6e1ca20b8ee90c26ce61c0b6132474a3441c0e5f69ce04522830a3e0eb",
+   "pinned_in_user_package": true,
+   "reason": "Step 0.6 pre-check (R1-R5): verifies registration sha256, that THIS directory is operator_chain.package and all registered paths lie inside it, every regular file matches its pin, no __pycache__/.pyc/symlinks, isolated -I -B -X pycache_prefix execution; --show prints authoritative registered numbers (P1/P4/G1/G7)"
+  },
+  {
+   "rel_path": "tools/r6env.sh",
+   "target_v43_path": "w15_campaign_v4_3/USER_PACKAGE/tools/r6env.sh",
+   "sha256": "6a5792217c1266df61ddaae59383a857763a7607076019cffa0d31ee33f00b6f",
+   "pinned_in_user_package": true,
+   "reason": "Step 0.5 bash/zsh environment helper: sets PKG, G, REG, REG_SHA_FILE, PY, INST, RB0, WS, RH, BK, R6_PYCACHE and shell function r6py = \"$PY\" -I -B -X pycache_prefix=$R6_PYCACHE (fixes zsh unquoted flag splitting, G1/G5/G7)"
+  },
+  {
+   "rel_path": "assemble_user_package.py",
+   "location": "w15_campaign_v4_3/fix_package/assemble_user_package.py",
+   "sha256": "7c30ca2bfc08152e1b6b3664cabab2eeccb54eac4d7ad8c2ee871f184a896ca4",
+   "pinned_in_user_package": false,
+   "reason": "Deterministic builder that assembles the ONE USER_PACKAGE/ from pinned w14 integrate/{chain,rule} + ordered overlays, excluding draft/, __pycache__/*.pyc, and stale w14 package/, and computes re-pointed registration fields/pins"
+  }
+ ],
+ "patch_diff": {
+  "file": "w15_campaign_v4_3/fix_package/patch.diff",
+  "sha256": "c0e4f4ef0f451f379b6b8dfc31c9324bcfbaac92eac23545c86c62fdf31a5a41",
+  "base": "w14_campaign_v4_2/integrate/chain/ (copy_v42/chain/)",
+  "n_modified": 7,
+  "n_added_in_patch": 2
+ },
+ "g1_g8_coverage": {
+  "G1_reg_path_and_sha256": {
+   "fixed_in": [
+    "tools/r6env.sh",
+    "tools/check_user_package.py",
+    "guide/OPERATOR_GUIDE_KO.md (§0.5, §0.6)",
+    "guide/CHECKLIST_KO.md (§0)"
+   ],
+   "verified_by": [
+    "t1",
+    "t2 (C1, C2, N1, N2)"
+   ]
+  },
+  "G2_operating_venv_user_only": {
+   "fixed_in": [
+    "guide/OPERATOR_GUIDE_KO.md (§0.7 #2, §1.1)",
+    "guide/CHECKLIST_KO.md (§1)",
+    "guide/ref/s0_preflight.py"
+   ],
+   "verified_by": [
+    "t4 (G4_missing_runtime_clear_refusal)"
+   ]
+  },
+  "G3_manual_stub_walkthrough": {
+   "fixed_in": [
+    "guide/ref/rehearsal_v42.py (--phase stubenv)",
+    "guide/OPERATOR_GUIDE_KO.md (§1.2 d)"
+   ],
+   "verified_by": [
+    "t4 (G3_stubenv_prints_r6stub, G3_r6stub_preflight_rehearsal_OK)"
+   ]
+  },
+  "G4_preflight_rehearsal_flag_and_clear_stub_refusal": {
+   "fixed_in": [
+    "guide/ref/s0_preflight.py",
+    "guide/OPERATOR_GUIDE_KO.md (§1.2 d, §1.4)"
+   ],
+   "verified_by": [
+    "t4 (G4_stub_without_rehearsal_clear_refusal, G4_missing_runtime_clear_refusal)"
+   ]
+  },
+  "G5_instance_publication_order_and_readback": {
+   "fixed_in": [
+    "guide/ref/s5_publish.py (readback-instance, list, m3 shots_PRE fix)",
+    "tools/r6env.sh (RB0)",
+    "guide/OPERATOR_GUIDE_KO.md (§0.4)",
+    "guide/CHECKLIST_KO.md (§2, §3)"
+   ],
+   "verified_by": [
+    "t3 (9/9)",
+    "t4 (G5_s5_publish_list_instance_refetch_r6py, m3_shots_PRE_readback_record_only)"
+   ]
+  },
+  "G6_refetch_export_fidelity_and_gate_stop_table": {
+   "fixed_in": [
+    "guide/ref/s4g_referee.py (require_refetch before gate/final, guide 6.4 pointer)",
+    "guide/OPERATOR_GUIDE_KO.md (§6.3, §6.4, §7.3)",
+    "guide/CHECKLIST_KO.md (§7, §8, 실패했을 때)"
+   ],
+   "verified_by": [
+    "t1 (happy refetch A/B, B39, B40, B41)"
+   ]
+  },
+  "G7_bytecode_prevention_r6py": {
+   "fixed_in": [
+    "tools/r6env.sh (r6py shell function for bash/zsh)",
+    "tools/check_user_package.py (R4, R5)",
+    "guide/ref/rehearsal_v42.py (pycmd)",
+    "guide/ref/s5_publish.py (r6py hint)",
+    "guide/OPERATOR_GUIDE_KO.md (all commands r6py)",
+    "guide/CHECKLIST_KO.md"
+   ],
+   "verified_by": [
+    "t1 (files in empty pycache prefix: 0)",
+    "t2 (N5, N7)",
+    "t4 (G7_pycache_prefixes_empty)"
+   ]
+  },
+  "G8_probe_publish_sha256": {
+   "fixed_in": [
+    "guide/ref/s3_probe.py (PUBLISH NOW: publish/probe_<J>.json sha256)",
+    "guide/OPERATOR_GUIDE_KO.md (§4.2)",
+    "guide/CHECKLIST_KO.md (§5)"
+   ],
+   "verified_by": [
+    "t4 (G8_probe_P1_fetch_PUBLISH_NOW_sha, G8_probe_P2_skip_PUBLISH_NOW_sha)"
+   ]
+  }
+ },
+ "tests": {
+  "t1_mandatory_rehearsal": {
+   "script": "tests/t1_mandatory_rehearsal.sh",
+   "log": "logs/t1_mandatory_rehearsal.log",
+   "out": "out/t1_rehearsal.json",
+   "ok": true,
+   "rc": 0,
+   "seconds": 391.2,
+   "usage_max_reads": 30,
+   "happy": {
+    "steps_ok": true,
+    "n_steps": 58,
+    "outcome": "success",
+    "n_certified_correct": 10,
+    "n_false_reported": 0,
+    "p": "1/3628800"
+   },
+   "total_steps": 312,
+   "n_branches": 38,
+   "n_branches_ok": 38,
+   "failed": [],
+   "errors": [],
+   "key_branches": {
+    "B10_P1_usage_never_reported": {
+     "ok": true,
+     "checks_ok": true,
+     "steps_ok": true,
+     "seconds": 21.2,
+     "usage_reads": 30,
+     "max_reads": 30,
+     "stop": "probe P1: DO_NOT_START ['F9_usage'] P1_USAGE_NOT_REPORTED"
+    },
+    "B15_prejob_usage_never_DNS": {
+     "ok": true,
+     "checks_ok": true,
+     "steps_ok": true,
+     "seconds": 22.2,
+     "reasons": [
+      "P5_USAGE_NOT_REPORTED"
+     ],
+     "evaluators_agree": true,
+     "usage_reads": 30
+    },
+    "B25_UA_unreported_counted_cap_plus_tol": {
+     "ok": true,
+     "checks_ok": true,
+     "steps_ok": true,
+     "seconds": 7.6,
+     "cap_B": 278,
+     "counted_A": 116.0,
+     "usage_reads": 30
+    },
+    "B39_gate_before_refetch_refused_attempt_continues": {
+     "ok": true,
+     "checks_ok": true,
+     "steps_ok": true,
+     "seconds": 1.8,
+     "refused_wrote_nothing": true,
+     "then": "SUBMIT"
+    },
+    "B40_final_before_refetch_refused_then_success": {
+     "ok": true,
+     "checks_ok": true,
+     "steps_ok": true,
+     "seconds": 1.8,
+     "refused_wrote_nothing": true,
+     "then": "success"
+    },
+    "B41_gate_stop_closeout_with_A_data_and_package": {
+     "ok": true,
+     "checks_ok": true,
+     "steps_ok": true,
+     "seconds": 7.3,
+     "gate_next": "STOP",
+     "outcome": "no-conclusion",
+     "reason": "job B has no analysed data"
+    }
+   },
+   "empty_pycache_files": 0
+  },
+  "t2_package_check": {
+   "script": "tests/t2_package_check.py",
+   "log": "logs/t2_package_check.log",
+   "out": "out/t2_package_check.json",
+   "ok": true,
+   "n_cases": 10,
+   "n_ok": 10,
+   "throwaway_package_deleted": true
+  },
+  "t3_readback_instance": {
+   "script": "tests/t3_readback_instance.py",
+   "log": "logs/t3_readback_instance.log",
+   "out": "out/t3_readback_instance.json",
+   "ok": true,
+   "n_cases": 9,
+   "n_ok": 9,
+   "derived_sha256_matches_instance": true,
+   "inside_repo_probe_removed": true
+  },
+  "t4_stubenv_and_ux": {
+   "script": "tests/t4_stubenv_and_ux.py",
+   "log": "logs/t4_stubenv_and_ux.log",
+   "out": "out/t4_stubenv_and_ux.json",
+   "ok": true,
+   "n_cases": 9,
+   "n_ok": 9
+  }
+ },
+ "registration_changes_file": "out/registration_changes.json",
+ "theorem_v4_2_suggestions": [
+  {
+   "line": 65,
+   "section": "Introduction / 이름 대응",
+   "current_ref": "w14_campaign_v4_2/rule/RULE_V42_NOTE.md",
+   "suggestion": "Update canonical path reference to w15_campaign_v4_3/USER_PACKAGE/rule/RULE_V42_NOTE.md (keeping w14_campaign_v4_2/rule/ as historical v4.2 draft provenance)."
+  },
+  {
+   "line": 765,
+   "section": "§A6 item 13 (등록 밖 재분석과 재실행)",
+   "current_ref": "package/guide/OPERATOR_GUIDE_KO.md §9",
+   "suggestion": "Replace stale unpinned path `package/guide/OPERATOR_GUIDE_KO.md` with `w15_campaign_v4_3/USER_PACKAGE/guide/OPERATOR_GUIDE_KO.md` §9 (and note v4.3 §2/§9 mandates a fresh re-blinded instance per attempt, H-D8 (3))."
+  },
+  {
+   "line": 767,
+   "section": "§A6 item 15 (결정 경로 무결성 (INT))",
+   "current_ref": "package/draft/campaign_v4_2_chain_fragment.json; states no code implements (INT-E)",
+   "suggestion": "Update path away from stale `package/draft/` and record that v4.3 enforces (INT-E) via `USER_PACKAGE/guide/ref/s4g_referee.py refetch` (required before `gate`/`final`) and `USER_PACKAGE/protocol42/referee_v42.py` `export_check`, while retaining the one-person-mode caveat (removes operator local file from trust path, not account holder)."
+  },
+  {
+   "line": 805,
+   "section": "PART B header",
+   "current_ref": "w14_campaign_v4_2/rule/ (RULE_V42_NOTE.md 4857ba1e..., rule_v42_extras.py 62f4793d...)",
+   "suggestion": "Update to pinned v4.3 package paths `w15_campaign_v4_3/USER_PACKAGE/rule/RULE_V42_NOTE.md` and `rule_v42_extras.py` with their v4.3 sha256 pins (already required by H-D8 (5) / V-eval5 H3H5)."
+  },
+  {
+   "lines": [
+    1329,
+    1330,
+    1345,
+    1359,
+    1363,
+    1651
+   ],
+   "section": "§B4 (reblind_v4x.py, requirements 6, 11, 12) & §E row 47",
+   "current_ref": "v1 reblind_v4x.py (5a939ec4...) & REBLIND_V4X_RULE.json (380ca6be...) leaking operator_manifest_sha256; single sealed map",
+   "suggestion": "Distinguish historical v1 draft (`w14_campaign_v4_2/package/secrets/`, now deprecated/refused) from the pinned v4.3 package `w15_campaign_v4_3/USER_PACKAGE/secrets/` (v2 `REBLIND_V4X_RULE.json` 38ca4205..., `reblind_v4x.py` e3b11324..., `derive_check.py` 5d0950dc...), which uses salted `operator_manifest_commitment_sha256`, passes built-in leak scan + 10!*2! enumeration with 0 matches, and separates PSI / SIGMA seals (requirement 12(i)); coordinate return-package sigma hygiene updates with fix_sigma and H-D8 (5)."
+  }
+ ],
+ "remaining_user_only_actions": [
+  "U-1..U-5 decisions (backend, optional probes, public publication place, separate analyst, H-D1..H-D8 confirmation)",
+  "Install operating venv with qiskit-ibm-runtime==0.51.0 from PyPI (guide §1.1)",
+  "Run reblind_v4x.py prepare outside the repository and back up sealed PSI/SIGMA files offline (guide §2)",
+  "Publish & read back instance public 4 files and per-step publish artefacts via gh gist or public repo (guide §0.4)",
+  "Save IBM credentials via getpass into ~/.qiskit/qiskit-ibm.json only (guide §1.3)",
+  "Execute all QPU submit commands (--confirm <J>) and IBM dashboard checks (reconcile --dashboard-shows-none, --remaining-s) (guide §4-§7, §5.3)",
+  "Delete/clean IBM account & rotate dedicated API key after campaign (guide §10.2)",
+  "Decide whether to remove or archive legacy w14_campaign_v4_2/package/ (agents do not modify w8-w14)"
+ ],
+ "compliance": {
+  "simulation_only": true,
+  "ibm_calls": 0,
+  "credentials_read": false,
+  "git_used": false,
+  "modified_outside_fix_package": false,
+  "temp_dirs_deleted": true,
+  "pycache_or_pyc_in_fix_package": 0
+ }
+}
