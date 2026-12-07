@@ -1,0 +1,46 @@
+{
+ "format": "r6-w14-part-results/1",
+ "part": "api",
+ "date": "2026-12-07",
+ "verdict": "chain R IBM API assumptions do not match the official API in three run-blocking places (M01 per-PUB shots removed in qiskit-ibm-runtime 0.52.0; M02 usage.quantum_seconds removed from REST metrics 2026-03-15; M03 remaining-usage key selection can read RU as seconds)",
+ "counts": {
+  "facts": 24,
+  "mismatches": 14,
+  "by_severity": {
+   "Blocker": 3,
+   "Major": 4,
+   "Minor": 4,
+   "Info": 3
+  }
+ },
+ "blockers": [
+  "M01",
+  "M02",
+  "M03"
+ ],
+ "latest_qiskit_ibm_runtime": "0.52.1",
+ "qiskit_requirement": "qiskit>=2.3.0,<3",
+ "decisions_needed": [
+  "M01: pin qiskit-ibm-runtime 0.51.0 (server acceptance unverified) or revise the registration (split jobs by shot count, or uniform shots)",
+  "M11: which usage field the registration uses and the rule if only RU is reported"
+ ],
+ "unverified": [
+  "server acceptance in 2026-12 of mixed per-PUB shots from a 0.51 client",
+  "IBM-API-Version sent by the SDK and the exact metrics response it receives",
+  "actual service.usage() keys of an Open Plan instance",
+  "time until usage.status becomes 'complete'",
+  "server-side minimum, rounding and overrun size of max_execution_time and its interaction with dynamic circuits",
+  "whether BitArray rows are in acquisition order",
+  "whether the client-side Sampler echoes circuit metadata unchanged in pub metadata['circuit_metadata']",
+  "if_else in the ibm_kingston target; whether the IBM translation plugin inserts new instructions",
+  "explicit statement that batch mode is allowed on the Open Plan",
+  "co-installation of samplomatic and qiskit-mitigation with qiskit 2.6.3"
+ ],
+ "refused_tool_calls": [],
+ "files": {
+  "API_FACTS.md": "124e2e96be95a0b62fa61f0df50e04803f0d7b648ec5d422a33568c66afe3e46",
+  "api_facts.json": "7fe3468aee3a2ad5227ce571689b141bb9e7b179e645bbb7b13c89e90a76d4e2",
+  "COMMANDS.md": "e28306373a4eccae9d230a07a3dacac6ab9b39c590b11f01628c81d4d9c65c89",
+  "RESULTS.md": "2d0231c58b404a0e3c39a3c0cd113e18ca90e0c98b90c5d632409d75d2297e73"
+ }
+}
