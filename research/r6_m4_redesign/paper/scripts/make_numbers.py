@@ -957,5 +957,101 @@ def main():
         print("WARNING: M4H macros not found in v_eval3 results:", ", ".join(m4h["unresolved"]))
 
 
+# ===========================================================================
+# v0.2 block -- owner: sections/abstract.tex, sections/introduction.tex,
+# sections/conclusion.tex, main.tex (title).  Added 2026-12-07.
+# Prior-art noise pass rates (r7_literature/prior_art/noise_baselines.json), the
+# R5-recorded per-shot cost and Open Plan budget (audit M3, m15), the L-direct
+# full-domain register-a cost (audit M4), the source of the package's CZ claim
+# (audit m8) and the prior-art search date.  Chained onto build_paper() so that
+# main() picks it up without editing main(); must stay above the __main__ guard.
+# ===========================================================================
+
+def build_intro_v02(nb: Numbers):
+    g = "intro-v0.2"
+    have = {it["name"]: it["value"] for it in nb.items}
+    NB = "r7_literature/prior_art/noise_baselines.json"
+    NBPY = "r7_literature/prior_art/noise_baselines.py"
+    PAC = "r7_literature/PRIOR_ART_CHECK.md"
+    R5 = "r5_context/RESULTS.md"
+    R5S = "r5_context/sources.json"
+    REP = "r6_m4_redesign/REPORT_M4_재설계.md"
+    W1A = "r6_m4_redesign/w1a_direct/results.json"
+    W1C = "r6_m4_redesign/w1c_reachable/results.json"
+
+    # -- null pass rates of prior success criteria (our re-computation, literature track) --
+    nbk = list(nb.node(NB).keys())
+    tk = _first(nbk, lambda k: k.startswith("tippeconnic_top") and k.endswith("_pass_rate_uniform_noise"))
+    nb.num(g, "icTippPassUniform", NB, (tk,), f_pct(1),
+           "P(true key among the top-K invertible outcomes | uniform outcomes), Tippeconnic arXiv:2507.10592 criterion")
+    nb.derived(g, "icTippTopK", int(re.match(r"tippeconnic_top(\d+)_", tk).group(1)), f_int,
+               f"parsed from key name {NB} :: {tk}")
+    nb.regex(g, "icTippShots", NBPY, r"multinomial\((\d+),", f_int, 1, int)
+    nb.num(g, "icNullTrialsPrior", NB, ("trials",), f_int, "Monte Carlo trials of the top-K re-computation")
+    rows = sorted((int(re.match(r"lelli_(\d+)bit_row$", k).group(1)), k) for k in nbk
+                  if re.match(r"lelli_(\d+)bit_row$", k))
+    if len(rows) != 2:
+        raise ValueError(f"expected two Lelli rows in {NB}, found {rows}")
+    (blo, klo), (bhi, khi) = rows
+    nb.derived(g, "icLelliBitsLo", blo, f_int, f"parsed from key name {NB} :: {klo}")
+    nb.derived(g, "icLelliBitsHi", bhi, f_int, f"parsed from key name {NB} :: {khi}")
+    nb.num(g, "icLelliPassLo", NB, (klo, "P_true_d_among_random_candidates"), f_pct(0),
+           "1-(1-1/n)^S: uniform candidates include the true key (any-candidate-passes-[d]G=Q criterion)")
+    nb.num(g, "icLelliPassHi", NB, (khi, "P_true_d_among_random_candidates"), f_pct(0),
+           "1-(1-1/n)^S, as above")
+    s_lo = nb.num(g, "icLelliShots", NB, (klo, "shots"), f_int)
+    if nb.get(NB, (khi, "shots")) != s_lo:
+        raise ValueError("Lelli rows differ in shots; the text quotes one shot count")
+
+    # -- budget caveat (audit M3): R5-recorded per-shot cost, pessimistic per-PUB margin --
+    nb.regex(g, "icShotCostRFiveLo", R5, r"shot당 시간은 ([0-9.]+)–([0-9.]+) ms", f_fix(2), 1, float)
+    nb.regex(g, "icShotCostRFiveHi", R5, r"shot당 시간은 ([0-9.]+)–([0-9.]+) ms", f_fix(2), 2, float)
+    nb.derived(g, "icPessPubMargin", have["critElimitS"] - have["qpuWorstPessPerPub"], f_fix(1),
+               "critElimitS - qpuWorstPessPerPub (pessimistic per-PUB margin of the worst allowed v3 path)")
+
+    # -- Open Plan budget as recorded by R5 from IBM documentation (audit m15) --
+    pat = r"up to (\d+) minutes on a QPU per (\d+)-day rolling window"
+    mins = nb.regex(g, "icOpenPlanMinutes", R5S, pat, f_int, 1, int)
+    days = nb.regex(g, "icOpenPlanDays", R5S, pat, f_int, 2, int)
+    nb.num(g, "icOpenPlanAccessed", R5S, ("accessed",), lambda v: tex_escape(str(v)), "access date of R5 web sources")
+    if mins * 60 != have["critEtotalS"] or days != have["budgetDays"]:
+        raise ValueError("R5-recorded Open Plan budget differs from the milestone/SPEC values")
+
+    # -- audit m8: the package's CZ claim, from a sentence that states it as a claim --
+    claim = nb.regex(g, "icCzPackageClaimed", REP, r"패키지가 주장한 (\d+) CZ", f_int, 1, int)
+    if claim != have["czPackageClaimed"]:
+        raise ValueError("REPORT and SPEC disagree on the package's claimed CZ count")
+
+    # -- audit M4: full-domain L-direct register-a cost (best T5 block per first-register constant) --
+    st = list(nb.get(W1C, ("stages",)))
+    ma = have["numMa"]
+    idx = [i for i, s in enumerate(st) if s["m_a"] == ma]
+    tot, parts = 0, []
+    for i in idx:
+        c = nb.get(W1C, ("stages", i, "constant"))
+        mm = re.fullmatch(r"\[(\d+)\]G", c)
+        if not mm:
+            raise ValueError(f"unexpected stage constant {c!r}")
+        k = f"k{int(mm.group(1))}|T5"
+        tot += nb.get(W1A, ("per_constant_best", k, "cz"))
+        parts.append(k)
+    if len(parts) != ma:
+        raise ValueError("register-a stage count mismatch")
+    nb.derived(g, "icARegLdirectFullTFive", tot, f_int,
+               f"sum of {W1A} :: per_constant_best > {{{', '.join(parts)}}} > cz, constants from "
+               f"{W1C} :: stages (m_a = numMa)")
+
+    # -- date of the prior-art search (time-sensitive scope statement) --
+    nb.regex(g, "icPriorArtDate", PAC, r"작성일: (\d{4}-\d{2}-\d{2})", lambda v: tex_escape(str(v)), 1, str)
+
+
+_build_paper_before_intro_v02 = build_paper
+
+
+def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (see block comment above)
+    _build_paper_before_intro_v02(nb)
+    build_intro_v02(nb)
+
+
 if __name__ == "__main__":
     main()
