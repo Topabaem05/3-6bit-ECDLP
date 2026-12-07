@@ -19,6 +19,11 @@ P5_USAGE_NOT_REPORTED), reported usage / pessimistic prediction > budget_v42.f9_
 refused for its cap -> do not start, P1b / P2 refused -> skipped (0 s); F12 P2 not cut or usage > cap + p2 tolerance ->
 do not start (rule U2); budget rules U1, U2, H, W before and after every probe (protocol42/budget_v42.py).
 """
+# v4.3 (H-D8 item 2): run only verified bytes
+if __name__ == "__main__" and "__r6_verified__" not in globals():
+    import os as _os, sys as _sys
+    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
+        _os.path.abspath(__file__)), "verified_run.py"), _os.path.abspath(__file__)] + _sys.argv[1:])
 import argparse
 import os
 import pickle
@@ -405,8 +410,9 @@ def main(argv=None):
         H.ledger_add(ws, a.job, None, R["jobs"][a.job]["cap_s"], H.now_utc())
         H.ledger_set_usage(ws, a.job, 0.0, "skipped")
         H.event(ws, "probe_skipped", job=a.job)
-        H.dump_json(dict(job=a.job, verdict="SKIPPED", time_utc=H.now_utc()), os.path.join(P["publish"], f"probe_{a.job}.json"))
-        H.say(f"probe {a.job} skipped (0 s; recorded and published)")
+        psha = H.dump_json(dict(job=a.job, verdict="SKIPPED", time_utc=H.now_utc()),
+                           os.path.join(P["publish"], f"probe_{a.job}.json"))
+        H.say(f"probe {a.job} skipped (0 s; recorded).  PUBLISH NOW: publish/probe_{a.job}.json (sha256 {psha})")
         return 0
     if a.cmd == "reconcile":
         H.runtime_check(cfg, campaign, submitting=False)
@@ -503,8 +509,9 @@ def main(argv=None):
             aft = "P1_USAGE_NOT_REPORTED"
         rep["budget_after"] = aft
         sha = H.dump_json(dict(record=rec, report=rep), os.path.join(P["probe"], f"{a.job}_report.json"))
-        H.dump_json(dict(job=a.job, verdict=rep["verdict"], failed=rep["failed"], budget_after=aft,
-                         usage_s=rec["usage_s"], time_utc=H.now_utc()), os.path.join(P["publish"], f"probe_{a.job}.json"))
+        psha = H.dump_json(dict(job=a.job, verdict=rep["verdict"], failed=rep["failed"], budget_after=aft,
+                                usage_s=rec["usage_s"], time_utc=H.now_utc()),
+                           os.path.join(P["publish"], f"probe_{a.job}.json"))
         us = H.settings(campaign)["usage"]
         final_usage = rec["usage_s"] is not None or str(rec["usage_status"]).lower() == "complete" or \
             rec["usage_reads"] >= int(us["max_reads"])
@@ -515,7 +522,10 @@ def main(argv=None):
             return 4
         if rep["verdict"] != "PASS" or aft != "continue":
             H.event(ws, "attempt_stop", job=a.job, reason=f"probe {a.job}: {rep['verdict']} {rep['failed']} {aft}")
-        H.say(f"PROBE {a.job}: {rep['verdict']}  failed={rep['failed']}  budget after: {aft}  (report sha256 {sha})")
+        H.say(f"PROBE {a.job}: {rep['verdict']}  failed={rep['failed']}  budget after: {aft}  (operator report "
+              f"operator/probe/{a.job}_report.json sha256 {sha})")
+        H.say(f"PUBLISH NOW: publish/probe_{a.job}.json (sha256 {psha}); compare the download with this value "
+              "(v4.3, V-eval5 G8)")
         return 0 if (rep["verdict"] == "PASS" and aft == "continue") else 1
 
 

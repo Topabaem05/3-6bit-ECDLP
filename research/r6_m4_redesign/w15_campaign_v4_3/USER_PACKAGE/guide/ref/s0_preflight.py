@@ -4,15 +4,19 @@ run file into $WS/publish/RUN_FILES.sha256 (publish it before any data).
 Usage (hardware: a RE-BLINDED instance made by secrets/reblind_v4x.py right before the run; V-eval4 C4):
   $PY -I s0_preflight.py --ws $WS --instance $INST --campaign-sha256 <sha256 of the derived registration, read back
         from the PUBLIC record> [--account-name r6-open] [--prior-attempt-ws <earlier $WS> ...]
-Rehearsal only (registration without re-blinding; sealed map may sit in the repository; submits only to the stub):
-  $PY -I s0_preflight.py --ws $WS --rehearsal --campaign F --campaign-sha256 HEX --seed-file F [--sealed-map F]
+Rehearsal only (submits only to the stub runtime; guide 1.2; the stub is put on sys.path by rehearsal_v42.py or by
+the `r6stub` function that `rehearsal_v42.py --phase stubenv` prints):
+  $PY -I -B s0_preflight.py --ws $WS --rehearsal --instance $RH/inst --campaign-sha256 HEX      # re-blinded rehearsal
+  $PY -I -B s0_preflight.py --ws $WS --rehearsal --campaign F --campaign-sha256 HEX --seed-file F [--sealed-map F]
 Re-check an existing workspace (no change):
   $PY -I s0_preflight.py --ws $WS --recheck
 
 There is no template to fill: every path and number is derived from the registration (and the instance).  The
 configuration is validated BEFORE anything is written; an existing run_config.json is never replaced -- a different
 configuration needs a NEW workspace (one workspace = one attempt).  Checks: workspace outside the repository and any
-git work tree; versions (hardware: qiskit-ibm-runtime = registered pin, qiskit = registered version); registration
+git work tree; started through verified_run.py with no bytecode, link, extra file or pin difference in the
+package and no bytecode in the workspace or the instance (v4.3, H-D8 item 2); versions (hardware:
+qiskit-ibm-runtime = registered pin, qiskit = registered version); registration
 sha256; v4.x blocks; budget parse (budget_v42); every module pin; hardened-audit pins (C2); analyst view and
 allow-list sha256 = registration; operator manifest = registration binding (an instance: its SALTED commitment,
 fix F8); every delivered circuit = manifest; pre-job and probe circuits; PSI seal, SIGMA seal and Job B seed OUTSIDE
@@ -29,6 +33,11 @@ sigma-dependent material left the operator side (targets-job submission intent, 
 attempt then needs a NEW re-blind.  An unburned instance (attempt stopped before Job B, closed out without SIGMA) may be
 reused; the new attempt is recorded in the ledger.
 """
+# v4.3 (H-D8 item 2): run only verified bytes
+if __name__ == "__main__" and "__r6_verified__" not in globals():
+    import os as _os, sys as _sys
+    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
+        _os.path.abspath(__file__)), "verified_run.py"), _os.path.abspath(__file__)] + _sys.argv[1:])
 import argparse
 import importlib
 import json
@@ -39,6 +48,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hwlib as H  # noqa: E402
+
+BOOT = globals().get("__r6_verified__")          # set by verified_run.py (v4.3, H-D8 item 2)
 
 
 def versions():
@@ -192,12 +203,24 @@ def validate(cfg, campaign, ws, a):
         P.append("hardware runs need a re-blinded instance (--instance; V-eval4 C4: the v4.1 IDs are exposed)")
     P += registered_run_file_problems(cfg, campaign)
     P += reblind_derivation_problems(cfg, campaign)
+    P += H.integrity_problems(cfg, campaign, ws)                    # v4.3 (H-D8 item 2): bytecode, links, pins
+    if not BOOT:
+        P.append("not started through guide/ref/verified_run.py (python -I -B -X pycache_prefix=<empty>, "
+                 "verified bytes; v4.3 H-D8 item 2)")
     st = H.settings(campaign)
     v = versions()
     if not cfg["rehearsal"]:
         rt = st["runtime"]
-        if v["qiskit_ibm_runtime"] != rt["pin"]:
-            P.append(f"qiskit-ibm-runtime {v['qiskit_ibm_runtime']} != registered pin {rt['pin']}")
+        got = v["qiskit_ibm_runtime"]                      # v4.3 (V-eval5 G4): say what is wrong and what to do
+        if isinstance(got, str) and got.startswith("STUB "):
+            P.append(f"the imported qiskit_ibm_runtime is the rehearsal STUB (it reports {got[5:]}), not the real "
+                     f"package: a hardware workspace needs the real qiskit-ibm-runtime {rt['pin']} (guide 1.1); a "
+                     "stub walk needs --rehearsal (guide 1.2 (d))")
+        elif got is None:
+            P.append(f"qiskit-ibm-runtime is not installed in this Python ({sys.executable}): install the registered "
+                     f"pin {rt['pin']} in the operating venv (guide 1.1)")
+        elif got != rt["pin"]:
+            P.append(f"qiskit-ibm-runtime {got} installed != registered pin {rt['pin']} (guide 1.1)")
         if v["qiskit"] != rt["qiskit"]:
             P.append(f"qiskit {v['qiskit']} != registered {rt['qiskit']}")
     pj = R["jobs"]
@@ -366,7 +389,7 @@ def main(argv=None):
                run_files=rf, run_files_form="public (w15 FIXER sigma S1: operator manifest as salted commitment only)",
                prior_window_counted_s=sum(x["counted_s"] for x in cfg.get("prior_attempts", [])),
                settings_source="registration operator_chain" if campaign.get("operator_chain") else "chain defaults",
-               runtime_pin=st["runtime"]["pin"], ok=True)
+               runtime_pin=st["runtime"]["pin"], verified_boot=BOOT, ok=True)
     sha = H.dump_json(out, os.path.join(ws, "operator", "preflight.json"))
     H.event(ws, "preflight", ok=True, rehearsal=cfg["rehearsal"], run_files_digest=rf["digest"])
     H.say(f"workspace          : {ws} (outside the repository){'  REHEARSAL' if cfg['rehearsal'] else ''}")
