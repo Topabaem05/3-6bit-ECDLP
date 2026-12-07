@@ -12,7 +12,7 @@
 
 ### [Issue codebase_details-1-1] [`codebase_details`] - Severity: Blocker
 *   **Affected Scope:** Lines 152, 240 (REPORT_M4_재설계.md, round-1 line numbers) (6.1 W6b delivery / 7.2 item 7)
-*   **Discrepancy Description:** Line 152 says the file-to-key mapping is 'only in the sealed directory'. The same sentence then gives the KAT mapping (LK1 = key 2, LK2 = key 3). The full target mapping (L01->7, L02->5, L03->2, L04->8, L05->3, L06->6, L07->9, L08->4, L09->10, L10->1) is in plain text in several unsealed verification outputs.
+*   **Discrepancy Description:** Line 152 says the file-to-key mapping is 'only in the sealed directory'. The same sentence then gives the KAT mapping (LK1→[생략], LK2→[생략]). The full target mapping (L01→[생략], L02→[생략], L03→[생략], L04→[생략], L05→[생략], L06→[생략], L07→[생략], L08→[생략], L09→[생략], L10→[생략]) is in plain text in several unsealed verification outputs.
 *   **Rationale:** This contradicts the evidence about the current state of the files. The mapping appears in verification/v_eval2/VERIFICATION.md line 62, verification/v_proof/RESULTS.md line 72, and verification/orch_recheck/orch_recheck.json (file/key fields). W2 RESULTS 6.1 step 2 requires the KAT key to be sealed from the analyst, and W7 RESULTS line 33 says which ID is which KAT key is referee-only material. A reader who trusts line 152 could hand the report or the verification/ tree to the analyst and break the blind protocol for the hardware campaign.
 *   ***AI Suggestion:*** PROPOSE FIX
 *   ***Justification:*** Valid. The mapping is printed in v_eval2 VERIFICATION.md, v_proof RESULTS.md and orch_recheck.json. The report also printed the KAT ID mapping.
@@ -212,7 +212,7 @@
 
 ### [Issue design-1-4] [`design`] - Severity: Major
 *   **Affected Scope:** Lines 152, 240 (REPORT_M4_재설계.md, round-1 line numbers) (6.1 W6b blind delivery / 7.2(7))
-*   **Discrepancy Description:** The report says '파일과 키의 대응표는 봉인 디렉터리에만 있다.' The evidence files contradict this. The full target mapping (L01→7, L02→5, L03→2, L04→8, L05→3, L06→6, L07→9, L08→4, L09→10, L10→1) is published in plain text in verification/v_eval2/VERIFICATION.md line 62 and verification/v_proof/RESULTS.md line 72. It also appears as file/key pairs in verification/orch_recheck/orch_recheck.json. The blinding of the delivered files is therefore already broken for anyone with repository access. Section 7.3 recommends running the hardware campaign with these files, and section 7.2(7) presents the blind as intact apart from CZ-count leakage.
+*   **Discrepancy Description:** The report says '파일과 키의 대응표는 봉인 디렉터리에만 있다.' The evidence files contradict this. The full target mapping (L01→[생략], L02→[생략], L03→[생략], L04→[생략], L05→[생략], L06→[생략], L07→[생략], L08→[생략], L09→[생략], L10→[생략]) is published in plain text in verification/v_eval2/VERIFICATION.md line 62 and verification/v_proof/RESULTS.md line 72. It also appears as file/key pairs in verification/orch_recheck/orch_recheck.json. The blinding of the delivered files is therefore already broken for anyone with repository access. Section 7.3 recommends running the hardware campaign with these files, and section 7.2(7) presents the blind as intact apart from CZ-count leakage.
 *   **Rationale:** The campaign's 'blind, certified' claim (SPEC.md line 4) and the W7 analyst-isolation procedure (w7_campaign/RESULTS.md line 170, checklist item 12) depend on the analyst not knowing the file→key map. If the user submits these same files, the result is not blind with respect to anyone who can read the verification reports.
 *   ***AI Suggestion:*** PROPOSE FIX
 *   ***Justification:*** Valid (same as codebase_details-1-1).
@@ -268,7 +268,7 @@
 
 ### [Issue zoom_out-1-4] [`zoom_out`] - Severity: Major
 *   **Affected Scope:** Lines 152, 240 (REPORT_M4_재설계.md, round-1 line numbers) (§6.1 W6b / §7.2 한계 7)
-*   **Discrepancy Description:** Line 152 says the file-to-key mapping is only in the sealed directory ('파일과 키의 대응표는 봉인 디렉터리에만 있다'). That is false at the time of this report. The full mapping L01→7, L02→5, ..., LK1→2, LK2→3 is published in two unsealed verification reports, and per-file CZ counts are also published. These same IDs are frozen in campaign_v3.json (PUB order and file sha256), so the hardware campaign the report hands to the user would reuse IDs whose keys are already public in the repository.
+*   **Discrepancy Description:** Line 152 says the file-to-key mapping is only in the sealed directory ('파일과 키의 대응표는 봉인 디렉터리에만 있다'). That is false at the time of this report. The full mapping L01→[생략], L02→[생략], ..., LK1→[생략], LK2→[생략] is published in two unsealed verification reports, and per-file CZ counts are also published. These same IDs are frozen in campaign_v3.json (PUB order and file sha256), so the hardware campaign the report hands to the user would reuse IDs whose keys are already public in the repository.
 *   **Rationale:** V-eval2 VERIFICATION.md line 62 (full mapping) and line 81 (CZ per file ID). V-proof RESULTS.md line 72 (full mapping). W7 RESULTS line 58 (Job B PUB order fixed in campaign_v3.json). W7 checklist item 12 relies on the analyst receiving only analyst_view.json plus shots. §7.2.7 mentions only CZ/placement leakage, not the published mapping.
 *   ***AI Suggestion:*** PROPOSE FIX
 *   ***Justification:*** Valid (same as codebase_details-1-1).
@@ -567,4 +567,482 @@
 *   ***AI Suggestion:*** PROPOSE FIX
 *   ***Justification:*** Valid (same as codebase_details-1-3).
 *   ***Proposed Edit:*** Same edit.
+
+## Round 2
+
+- Findings: 57 (Blocker 0, Major 15, Nit 42). Reviewers not run: none.
+- Clean round: No (13 Major before fixes). All Majors resolved by PROPOSE FIX; one Nit declined (zoom_out-2-9).
+
+### [Issue codebase_details-2-1] [`codebase_details`] - Severity: Major
+*   **Affected Scope:** Lines 29, 160-165, 321-327, 347 (REPORT_M4_재설계.md, round-2 line numbers) (§0.2 / §4 / §7.1 / §7.3 — auto-approved interpretation decisions)
+*   **Discrepancy Description:** The report contradicts itself about which criterion interpretations were made and which need user confirmation. §0.2 (line 29) and §7.3 step 1 (line 347) say there are exactly four auto-approved interpretation decisions, the ones in §4, and route only those four to the user. §7.1 (lines 323-327) then lists the departures from criterion wording and calls them all auto-approved decisions. Two of those four bullets are not among the §4 decisions: (a) the G baseline swap, where rule S applied to the W4/W6b law replaces 'W4 값'; (b) treating 'A–F' as a typo. Meanwhile §4 decision 2, the reinterpretation of criterion A, is missing from the §7.1 list. Decision 2 is also mislabelled 'Q 비교 없음을 엄격하게 읽는다'. MILESTONE A's method column says '…Q 비교가 쓰이지 않았음을 확인'. V-eval2 counted 120 curve–Q comparisons per compile (VERIFICATION.md §2 table, line 55). The adopted reading, 'no G–Q comparison', is narrower than the literal text, not stricter.
+*   **Rationale:** If the user confirms 'the 4 decisions in §4', they never see the G-baseline substitution, and the G verdict depends on it. MILESTONE.md's '결정' section (lines 32-38) lists only design / A / F / E. The G baseline choice appears only in V-eval2's own handling and in this report, so it currently has no approval path. Calling the A reading 'strict' hides that the literal wording is not met (§6.1 line 231 admits it is '형식적인 준수').
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid (same as design-2-1); 'strict' renamed 'narrowed'.
+*   ***Proposed Edit:*** Same edit; decision 2 worded '좁혀 읽음'; MILESTONE note added.
+
+### [Issue codebase_details-2-2] [`codebase_details`] - Severity: Major
+*   **Affected Scope:** Lines 6, 232, 339, 348 (REPORT_M4_재설계.md, round-2 line numbers) (§7.2 item 9 — blind broken (inventory of leaks))
+*   **Discrepancy Description:** Item 9 says the file-to-key mapping was written to three files outside the sealed directory: v_eval2/VERIFICATION.md, v_proof/RESULTS.md and orch_recheck/orch_recheck.json. A search of the evidence tree finds the mapping (L01→[생략] … LK2→[생략]) in at least 13 files under verification/. The extra files are v_eval2/results.json, v_eval2/out/e1_A.json, e2_B.json, e3_C.json, v_eval2/logs/e1_A.log, e2_B.log, e3_C.log, v_proof/results.json, v_proof/out/vp3_margins.json, v_proof/logs/vp3_margins.log, and orch_recheck/orch_recheck.py, which hard-codes VEVAL2_MAP at line 16. The item also omits a structural link that re-blinding with new IDs does not remove. The KAT files are op-identical to the targets with keys 2 and 3 (W6b RESULTS §2 line 57, 'KAT 파일은 같은 키의 표적 파일과 ops가 같습니다'). So anyone holding the circuit files can identify two targets' keys from the publicly known KAT keys.
+*   **Rationale:** §7.2-9 and §7.3 step 2 are the instructions for restoring the blind. A reader who scrubs or withholds only the three listed files leaves the mapping in at least ten others. Line 6's blanket rule (do not give verification/ to the analyst) covers these files, but the inventory itself is stated as fact and is wrong by omission.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid; inventory was incomplete.
+*   ***Proposed Edit:*** Item 9 now says the mapping is throughout verification/v_eval2, v_proof, orch_recheck (reports, results.json, out/, logs/, scripts) and in goldfish_review_report.md; arrow-form mappings in goldfish_review_report.md are redacted.
+
+### [Issue codebase_details-2-3] [`codebase_details`] - Severity: Major
+*   **Affected Scope:** Lines 43, 52-65 (REPORT_M4_재설계.md, round-2 line numbers) (§0.3 noise settings / QPU time model)
+*   **Discrepancy Description:** The noise table gives e2, e1, e_ro, T1/T2 and measurement/feed-forward times. It leaves out several contracts that decide the results. (1) Gate durations t2q = 68 ns and t1q = 32 ns (SPEC §6 line 90); these set the 61–63 µs circuit length and the idle decay. (2) Channel definitions: an additive model; depolarizing with λ1 = 2·e1 and λ2 = (4/3)·e2, so e is average gate infidelity (V-eval VERIFICATION §3.2 line 61, V-eval2 §8.1 line 175); thermal relaxation during gates and idle periods. (3) Readout semantics: the recorded bit equals the true outcome XOR the flip, the post-measurement state equals the true outcome, and conditional resets and phase corrections act on the recorded bit (W6b §6.1 line 148, V-eval2 §8.1). (4) ASAP schedule rules: new-bit conditionals wait t_ff and old-bit conditionals wait 0 (V-eval §1 line 31; W4 §5). The report cites SPEC §6·§8 as the source, but SPEC §6 only says to use '../r1_qasm_audit/dmsim.py::Noise / BranchDM (ADDITIVE)'. The report never names that code path.
+*   **Rationale:** Each omitted item changes the numbers. Turning idle relaxation off moves η from about 0.18 to 0.28 (W4 §9 line 282). The schedule variants change N90 by +18 % to +85 % (W4 §5). A wrong readout/reset semantic produced a TVD 0.205 error in Aer (W6b §6.1). A reader using only this report cannot reproduce the laws, η*, N90 or circuit lengths, which fails the zero-assumption rule.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §0.3 noise-semantics block (gate times, λ mapping, relaxation, readout semantics, schedule) with dmsim.py and vlib.py as normative code and sha256 in HASHES_2026-12-07.sha256.
+
+### [Issue codebase_details-2-4] [`codebase_details`] - Severity: Major
+*   **Affected Scope:** Lines 275 (REPORT_M4_재설계.md, round-2 line numbers) (§6.3 W7 campaign — N_T rule)
+*   **Discrepancy Description:** The N_T rule is written as '격자 {4,096, 6,144, …, 65,536} 중 1.15 · 34.50 · (η̂ − 2 sd)^(−2.017) 이상인 가장 작은 값'. The ellipsis implies a uniform 2,048 step. The registered grid (campaign_v3.json lines 266-279) is irregular: {4,096, 6,144, 8,192, 10,240, 12,288, 16,384, 20,480, 24,576, 32,768, 40,960, 49,152, 65,536}. 'sd' is never defined. It is the standard deviation of η̂, linearly interpolated from 8 registered (η, sd) points (campaign_v3.json lines 286-306, sd_multiplier 2.0). η̂ is the W2 decode_batch profile η of the certified key with a product background (campaign_v3.json line 173); §6.3 does not say this. The case η̂ − 2sd ≤ 0 is not stated either.
+*   **Rationale:** Filling in the ellipsis arithmetically gives values that do not exist in the registered grid (14,336, 18,432, …). Without the sd table, nobody can compute N_T from KAT data. The report presents this rule as pre-registered and fixed before target data, so an ambiguous statement of it undercuts the pre-registration claim.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §6.3 lists all 12 grid values, defines sd and η̂, gives the STOP condition η̂ < 0.0412.
+
+### [Issue comprehension-2-1] [`comprehension`] - Severity: Major
+*   **Affected Scope:** Lines 12, 33-50, 43, 65, 78, 84, 93, 95, 109-150, 227-315, 337 (REPORT_M4_재설계.md, round-2 line numbers) (§0.3 용어 and throughout)
+*   **Discrepancy Description:** The report never defines its project-specific identifiers. W1a, W1b, W1c, W2, W4, W6a, W6b and W7 (tracks), V-eval, V-eval2 and V-proof (verifiers), R1, R5, 'SPEC' and 'W2 투영' have no definition or location. The glossary's '정의 위치' column cites 'W4 §4', 'W4 §2', 'W2 §6' and 'W2' with no file path. Directories for W1a–W4 are never given; only w6_*, w7_campaign and verification/ paths appear, in §6 headings. R1 has two meanings: the simulator label (line 43, 'dmsim | ... 시뮬레이터(R1)') and an actor that measured η (lines 84, 93, 'R1이 잰 η'). R5 is the origin of the QPU time model (line 65) and of the unsourced 1.03–1.28 ms/shot figure (lines 78, 337), but it is never introduced.
+*   **Rationale:** A fresh reader cannot follow the evidence chain the report relies on. The glossary's own location mechanism points to documents the reader cannot resolve. The real sources are w4_eval/RESULTS.md, w2_decoder/RESULTS.md and API.md, w1a_direct/, w1b_conj/ and w1c_reachable/RESULTS.md. SPEC.md line 7 names the R1–R5 tracks (../r1_qasm_audit/), and line 86 names ../r5_context/RESULTS.md as the source of the noise and time model. 'W2 투영' is W2's `projection` function, i.e. η* computed from an exact law (w6_ldirect/RESULTS.md §5.1, w4_eval/RESULTS.md §4).
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §0.4 track/document table; glossary locations now use file paths; R1 role clarified; W2 projection defined.
+
+### [Issue comprehension-2-2] [`comprehension`] - Severity: Major
+*   **Affected Scope:** Lines 29, 160-165, 323-327, 347 (REPORT_M4_재설계.md, round-2 line numbers) (§0.2 자동승인 / §4 결정 / §7.1 판정 / §7.3 후속 작업)
+*   **Discrepancy Description:** The report gives two different lists of auto-approved decisions.
+- §0.2 says the auto-approved decisions are 'the 4 decisions of §4'.
+- §4 lists: (1) judged design → L-direct, (2) strict reading of A, (3) rule S for D and F, (4) calibration shots inside E.
+- §7.1 lists four deviations and says '모두 자동승인 결정이고(§0.2)': design change, rule S instead of the W2 decoder, G baseline replaced by rule S applied to the W6b/W4 laws, and the MILESTONE header 'A–F' read as a typo.
+
+The G-baseline substitution and the 'A–F' reading are not among §4's decisions. Yet §7.3 step 1 asks the user to confirm only '자동승인 결정 4개(§4)'.
+*   **Rationale:** The user's after-the-fact confirmation is a prerequisite before hardware (§7.3, '하드웨어 실행 전 필수: 예'), and it would skip two interpretations the verdict depends on. MILESTONE.md G requires agreement with 'W4 값', but W4 has only rule R P(cert) values. MILESTONE.md's '결정 (자동승인)' section (lines 32-38) also lists only the §4 items. The G-baseline substitution is recorded nowhere as a decision, and the 'A–F' reading appears only inside the 2차 판정 record (line 52).
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid (same as design-2-1).
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue comprehension-2-3] [`comprehension`] - Severity: Major
+*   **Affected Scope:** Lines 10-19 (REPORT_M4_재설계.md, round-2 line numbers) (§0.1 무엇을 하려고 했는가 (Heilmeier: Objectives))
+*   **Discrepancy Description:** The objective is stated only in jargon. Line 19 depends on 'IBM Heron r2급 장치(ibm_kingston 근사)', '블라인드', '거짓 인증 확률에 증명된 상한' and 'IBM Open Plan 예산'. Lines 13-17 add '반고전 위상 추정', '피드포워드', '동적 회로' and '타원곡선 이산로그'. There is no plain-language sentence saying what was attempted.
+*   **Rationale:** heilmeier-standard.md line 18-19 says the Objectives answer must be written with absolutely no jargon. A competent engineer from outside the field cannot tell from §0.1 what success means.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §0.1 opens with a plain-language paragraph.
+
+### [Issue design-2-1] [`design`] - Severity: Major
+*   **Affected Scope:** Lines 29, 160-165, 323-327, 347 (REPORT_M4_재설계.md, round-2 line numbers) (§0.2 / §4 / §7.1 / §7.3 #1 (auto-approved decisions))
+*   **Discrepancy Description:** The report says the verdict rests on "판정 해석 결정 4개(§4)" (line 29), and §7.3 #1 asks the user to confirm only "자동승인 결정 4개(§4)". But §7.1 (lines 323-327) labels four bullets "모두 자동승인 결정", and two of them are not among §4's four decisions. (a) Criterion G's reference "W4 값" was re-based from W4's rule-R P(cert) to rule S applied to the W4 laws (line 326). (b) MILESTONE's "A–F" is treated as a typo (line 327). In the other direction, §4's decisions 2 (strict-A operationalization) and 4 (calibration shots in E) are missing from §7.1. That makes at least six interpretive choices, the stated count is inconsistent, and the G re-basing appears neither in §4 nor in the user's confirmation queue.
+*   **Rationale:** MILESTONE.md's decision block (lines 32-38) has no G item. Its 2차 판정 record (lines 40-55) notes the D-method and A–F deviations but says nothing about the G baseline. V-eval2 set the baseline itself (§8.2 "기준값 = W6b dmsim 법칙"). This choice matters: under the literal G reading (W4 rule-R values), the now-judged L-direct design had a round-1 Aer exceedance (V-eval VERIFICATION §3.2 line 77: −0.109 at N=4,096; the rerun was within tolerance). Line 4 makes the status depend on the user's after-the-fact confirmation, so an incomplete confirmation list understates how much interpretation the verdict involves.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid. Decision lists in §0.2, §4, §7.1, §7.3 disagreed; G baseline and A–F reading were missing from the confirmation list.
+*   ***Proposed Edit:*** §4 now holds one table of 6 decisions (who decided, effect under literal reading); §0.2, §1, §7.1, §7.3 step 1 refer to it; MILESTONE.md '결정 보완' records the same table incl. G.
+
+### [Issue design-2-2] [`design`] - Severity: Major
+*   **Affected Scope:** Lines 276, 337, 351 (REPORT_M4_재설계.md, round-2 line numbers) (§6.3 budget guard / §7.2 #7 / §7.3 #5)
+*   **Discrepancy Description:** §7.3 #5 says "예산 가드와 STOP 규칙이 한도를 지킨다", but the guard is a forecast. The only hard spending control in the registered campaign is the per-job max_execution_time, which the report never mentions. For the high-N_T paths its registered values exceed the 480 s target: campaign_v3.json lines 1022-1033 set Job B to 465 s at N_T=32,768 and 554 s at N_T=40,960 (1.5x the pessimistic per-PUB cost; W7 RESULTS §5 line 100). Before Job B, the A' path has already spent 32.3 s (base) to 103.7 s (pessimistic per-PUB) (W7 §5 table, "A' 뒤 STOP"). If the forecast underestimates cost, Job B can legally run until it is cancelled, for a total of roughly 497-658 s: over 480 s and possibly over the 600 s Open Plan allotment. W7 checklist #18 notes that a job cancelled at the limit is billed up to the limit.
+*   **Rationale:** The guard extrapolates from small probe jobs (P1-P3, 8,692 shots) to a Job B of up to about 500k shots. Line 337 says the guard's real behaviour was not verified. R5 itself recorded 1.03-1.28 ms/shot, 25-55 % above the 0.821 ms threshold at which the worst path breaks 480 s. A forecast without a hard backstop tied to the remaining budget leaves the main cost risk open.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid. The registered max_execution_time for Job B (465 s / 554 s at N_T 32,768 / 40,960) can exceed 480 s; the guard is only a forecast.
+*   ***Proposed Edit:*** §1 budget row, §6.3 lists registered max_execution_time, §7.2 item 7 explains the exposure (≈500–660 s), §7.3 step 3(c) requires max_execution_time = min(1.5×forecast, 480 − spent − reserve) recomputed per job in campaign v4. campaign_v3.json itself is frozen and is replaced by v4.
+
+### [Issue design-2-3] [`design`] - Severity: Major
+*   **Affected Scope:** Lines 6, 232, 339, 348 (REPORT_M4_재설계.md, round-2 line numbers) (Header scope note / §6.1 / §7.2 #9 / §7.3 #2 (re-blinding))
+*   **Discrepancy Description:** The required pre-hardware re-blinding step (§7.3 #2) is: new random file IDs, a new sealed map, updated campaign_v3.json hashes and PUB order, and keeping verification/ away from the analyst. Renaming files does not change their content. Old ID↔sha256 tables sit outside verification/: w6_ldirect/qasm/manifest.json, campaign_v3.json lines 27-98, and w7_campaign/out/s0_inputs.json. Old ID↔key mappings sit in verification/ files, including orch_recheck.py line 16 (hard-coded VEVAL2_MAP), which §7.2 #9 omits. More fundamentally, W6b RESULTS §2 (line 58) states that anyone holding the circuits, ops or laws can recover each key by enumeration or noiseless simulation, and per-file CZ counts already split the keys into pairs. Blindness therefore depends entirely on role separation (the analyst gets only analyst_view.json and shot files, with no repository access; W7 checklist #12). The report never states this. If the user is both operator and analyst, the campaign is not blind however the files are named.
+*   **Rationale:** The objective (line 19) promises blind recovery, and §7.3 marks re-blinding as required. As written, the step does not achieve blindness against anyone with repository or circuit access. Because rule S is mechanical and pre-registered, analyst knowledge does limited damage, so blinding is a secondary procedural safeguard. The report should say that rather than imply that renaming fixes it.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid. Renaming does not restore blindness; it needs role separation.
+*   ***Proposed Edit:*** §7.2 item 9 rewritten (all current IDs exposed; circuits/ops/laws reveal keys; KAT op-identical; whitelist rule; operator = analyst → 'pre-registered, unblinded'); header access rule changed to the W7 whitelist.
+
+### [Issue design-2-4] [`design`] - Severity: Major
+*   **Affected Scope:** Lines 343-355 (REPORT_M4_재설계.md, round-2 line numbers) (§7.3 follow-up (Heilmeier: Timeline) and §7.2 risks)
+*   **Discrepancy Description:** The Heilmeier Timeline question is not answered for the remaining work. §7.3 gives minutes or hours of local compute for Claude's tasks and QPU seconds for the hardware run. It gives no wall-clock or calendar estimate for the campaign, which is a chain of at least five sequential jobs (P1, P2, P3, A, [A'], B), each followed by analyst and referee steps and each subject to Open Plan queueing. Because of this, a related risk is never discussed: N_T is fixed from Job A's KAT eta-hat (line 275), but Job B may run hours or days later on a different calibration or on degraded layout qubits. A drop in eta lowers power. In Job B, a replica KAT that is NOT_CERTIFIED only triggers a warning (W7 §2 line 56), so a drifted Job B would spend budget and could fail D with no registered response.
+*   **Rationale:** The eta-hat→N_T table has built-in slack: W6a §7 picks 8,192 for K-median against an actual N99 of 4,467, and 32,768 for K-layered against 13,936. So a moderate eta drop is absorbed (N scales roughly as eta^-2), but the report neither states this headroom nor bounds the A→B gap. Validity is unaffected, because THEOREM §2 allows non-identical shots. The exposure is power and cost.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §7.3 has a duration column (queue time stated as an assumption); §7.3 step 3(d) max A→B gap; §7.2 item 10 drift headroom (~26 % η drop at K-median, estimate).
+
+### [Issue design-2-5] [`design`] - Severity: Major
+*   **Affected Scope:** Lines 286, 334, 351-353 (REPORT_M4_재설계.md, round-2 line numbers) (§6.3 operating characteristics / §7.2 #4 / §7.3 (Heilmeier: Risks and payoffs))
+*   **Discrepancy Description:** The report's own numbers make STOP a likely hardware outcome: x1.5 noise always STOPs, K-layered at about 1.1 ms/shot mostly STOPs, and line 332 says a real device is likely worse than the model. Yet there is no plan for what happens after a STOP. §7.2 #4 also presents the x1.5 STOP as a noise-headroom fact, but W7 §6 (line 119) shows it comes mostly from the registered gate and table. At x1.5, a fixed N=40,960 gives P(all 10)=0.990, and the A→A'→B(40,960) path costs 188.6 s, well within budget. The protocol STOPs anyway because the A' escalation (16,384 shots) fails KAT certification in 79.7 % of runs and the N_T table STOPs in 19.4 %. The H-direct fallback (§7.3 #6, N90 about one third) has no eta-hat→N_T table (W7 §11 #10) and needs B to be reinterpreted. A second attempt needs a new registration with an alpha split (W7 checklist #17). None of this is sequenced or costed.
+*   **Rationale:** The risk that matters most is named but not mitigated. After a 32 s STOP, about 568 s of the 28-day allotment would remain. That is enough for a second, pre-registered attempt only if it is prepared before any target data exist.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid. Applied as a required v4 item; the post-STOP branch itself must be registered with the chosen design (step 2), so it is not registered in this round.
+*   ***Proposed Edit:*** §7.2 item 4 separates model headroom from protocol conservatism; §7.3 step 3(e) post-STOP branch with α split within the remaining ≈448 s.
+
+### [Issue zoom_out-2-1] [`zoom_out`] - Severity: Major
+*   **Affected Scope:** Lines 29, 160-165, 323-327, 347 (REPORT_M4_재설계.md, round-2 line numbers) (§0.2 자동승인 / §4 결정 / §7.1 판정 / §7.3 항목 1)
+*   **Discrepancy Description:** Three places in the report give different sets of interpretive decisions. §0.2 (line 29) and §7.3 item 1 (line 347) ask the user to confirm 'the 4 auto-approved decisions in §4': judged design to L-direct, strict reading of A, Rule S for D/F, and calibration shots in E. §7.1 (lines 323-327) instead lists the criteria departures as: design switch, D/F method column ('W2 디코더' replaced by Rule S), redefining G's baseline from 'W4 값' to Rule S applied to the W4 laws, and reading MILESTONE's 'A–F' as a typo. It then says '모두 자동승인 결정이고'. The G-baseline redefinition and the A–F typo reading are not among the four §4 decisions the user is asked to confirm. The strict-A reading and the calibration-shot decision are missing from the §7.1 list.
+*   **Rationale:** MILESTONE.md '결정 (자동승인)' (lines 32-38) records only design, A strict, F/D by Rule S, and E calibration. The G re-baselining is not recorded there at all; it first appears in this report and in V-eval2's G method (VERIFICATION.md §8.2, baseline 'W6b dmsim 법칙'). Criterion G literally says 'W4 값과 … 일치', and W4's P(cert) values are Rule R values (W4 RESULTS §4). So the user's sign-off, which is the report's stated precondition for hardware (§7.3 item 1, '하드웨어 실행 전 필수: 예'), would not cover every departure the verdict relies on.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid (same as design-2-1).
+*   ***Proposed Edit:*** Same edit, incl. 'effect under literal reading' column.
+
+### [Issue zoom_out-2-2] [`zoom_out`] - Severity: Major
+*   **Affected Scope:** Lines 23, 332-334, 351-352 (REPORT_M4_재설계.md, round-2 line numbers) (§0.2 / §7.2 항목 4 / §7.3 항목 5-6)
+*   **Discrepancy Description:** The report never states which design it recommends for hardware, and it understates what switching designs would cost. The 12 L-direct circuits are presented as what the user gets to run (line 23), and follow-up 5 runs them on hardware. But the report's own evidence shows L-direct has the thinnest noise margin of the candidates: the protocol STOPs every time at K-median x1.5 (line 334), and K-layered needs N_T=32,768 in 67% of runs. Line 332 itself says real hardware will probably be worse than the model. H-direct needs about one third the shots and was dropped only on the wording of criteria A/B. Follow-up 6 lists the cost of choosing H-direct as '결정만' (decision only).
+*   **Rationale:** W7 RESULTS §12: with H-direct at fixed N, P(all 10) is 1.000 at K-median N=2,048 and 1.000 at x1.5 with N=8,192. For L-direct, x1.5 always ends in STOP (§6, 32.3 s), and only fixed N=40,960 reaches 0.990. W6a RESULTS §5.3: H-direct margins are larger at every setting (K-median 0.103 vs 0.0394). W7 RESULTS §11 item 10: 'H-direct 대안은 고정 N만 평가했다(η̂ 표 없음)'. So switching would need a new η̂→N_T table, a new campaign JSON and registration, B re-verified under widened wording, and a new blind delivery. It is not 'decision only'. The root goal in SPEC (preamble) is plausible blind certified recovery on hardware; passing the simulation milestone is a proxy for that.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid. The milestone design and the hardware-robust design differ.
+*   ***Proposed Edit:*** §1 '하드웨어 설계 권고' (H-direct recommended, trade-off numbers, R-variant leakage caveat); §7.3 step 2 with the real switching cost.
+
+### [Issue zoom_out-2-3] [`zoom_out`] - Severity: Major
+*   **Affected Scope:** Lines 6, 232, 339, 348 (REPORT_M4_재설계.md, round-2 line numbers) (헤더 열람 범위 / §6.1 / §7.2 항목 9 / §7.3 항목 2)
+*   **Discrepancy Description:** The report says the file-to-key mapping leaked into three files, all under verification/. Its access rule (line 6, and the re-blind procedure in item 2) is to withhold verification/ from the analyst. A code search shows the mapping in many more files, at least one of them outside verification/.
+*   **Rationale:** Grep for the mapping (e.g. 'L01→[생략]', "'L01': [생략]", 'L08, 4') matched:
+- verification/orch_recheck/orch_recheck.py line 16 (VEVAL2_MAP hard-coded);
+- verification/v_eval2/results.json, out/e1_A.json, out/e2_B.json, out/e3_C.json, logs/e1_A.log, logs/e2_B.log, logs/e3_C.log;
+- verification/v_proof/results.json, out/vp3_margins.json, logs/vp3_margins.log;
+- /Users/topamini/code/양자연구/research/r6_m4_redesign/goldfish_review_report.md (2 occurrences), which sits at the track root, outside verification/.
+The W7 user checklist (W7 RESULTS §9 item 12) and W6b §2 already define a whitelist: the analyst gets only analyst_view.json and the shot files. That rule is stronger than the report's blacklist and would not have this gap.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid (same as design-2-3).
+*   ***Proposed Edit:*** Same edit; whitelist rule adopted.
+
+### [Issue codebase_details-2-10] [`codebase_details`] - Severity: Nit
+*   **Affected Scope:** Lines 25 (REPORT_M4_재설계.md, round-2 line numbers) (§0.2 prior work)
+*   **Discrepancy Description:** The report says 'DOI 52개를 Crossref로 확인'. LITERATURE.md line 14 says 52 is the number of papers (36 core plus 16 supplementary; refs.json holds 53). Line 9 says journal DOIs were checked with Crossref, and arXiv-only items with DataCite and the arXiv API. Some entries were checked for metadata only.
+*   **Rationale:** The provenance claim does not match the cited source.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §0.2 literature provenance corrected (52 papers; Crossref / DataCite·arXiv API).
+
+### [Issue codebase_details-2-11] [`codebase_details`] - Severity: Nit
+*   **Affected Scope:** Lines 175-189 (REPORT_M4_재설계.md, round-2 line numbers) (§5.1 rule S summary)
+*   **Discrepancy Description:** Some re-implementation details are missing even though the summary is labelled non-normative. (a) The D0 product background is smoothed with 16 pseudo-counts toward the ideal marginals (THEOREM §0.0 line 31; rule_s.py lines 293-301), not toward uniform; the report does not name the reference. (b) The shot index t is 0-based (campaign_v3.json line 165). (c) The thresholds are inclusive, log E ≥ log(1/α) (rule_s.py lines 387, 390), while the report says '넘고'. (d) η̂ is a continuous profile ML on [0,1], not a grid fit.
+*   **Rationale:** Each item changes log E_I or the D0/D1 split. The normative files are cited with sha256, so the impact is limited, but the table looks like a complete parameter list.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §5.1 adds smoothing reference, 0-based index, ≥ semantics, continuous η̂; table labelled incomplete.
+
+### [Issue codebase_details-2-12] [`codebase_details`] - Severity: Nit
+*   **Affected Scope:** Lines 229-231, 271, 276-279 (REPORT_M4_재설계.md, round-2 line numbers) (§6.1 compiler / §6.3 campaign summary)
+*   **Discrepancy Description:** Omitted contracts: (1) Job C is allowed only if N_T ≤ 8,192 and job_C_allowed() returns true, and it uses 12·N_T + 4,096 shots (campaign_v3.json line 256; W7 §2). The table shows '—'. (2) The order guard is evaluated separately for x, u and v, with E = Σ c(c−1)/N (campaign_v3.json line 170). (3) A budget-guard cap of 0 means STOP before Job A. (4) A replica KAT that is NOT_CERTIFIED gives a warning only. (5) The canary bit order is (ca[0..3], cb[0..3]), with modal cells 43 and 212. (6) The compiler picks the register placement minimising (total CZ, total CZ depth), with ties broken by placement-tuple order (W6b §1 step 5).
+*   **Rationale:** These rules determine protocol and compile behaviour. A reader working only from the report would have to guess them.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §6.3 adds Job C condition and shots, order guard per x/u/v with μ formula, guard cap 0 → STOP, replica NOT_CERTIFIED → warning, canary bit order and cells 43/212; §6.1 placement rule.
+
+### [Issue codebase_details-2-13] [`codebase_details`] - Severity: Nit
+*   **Affected Scope:** Lines 263 (REPORT_M4_재설계.md, round-2 line numbers) (§6.3 normative references)
+*   **Discrepancy Description:** The w7lib.py hash '932937e5…d1f7' does not appear in any evidence file; a search finds it only in this report. The campaign_v3.json hash 61bf6b72…2c49 does match w7_campaign/results.json line 7.
+*   **Rationale:** A hash given as a normative anchor should be traceable to a recorded artifact; otherwise the user's checklist cannot confirm it.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Same edit; report says where the hash was recorded.
+
+### [Issue codebase_details-2-14] [`codebase_details`] - Severity: Nit
+*   **Affected Scope:** Lines 351, 337 (REPORT_M4_재설계.md, round-2 line numbers) (§7.3 step 5 vs §7.2 item 7)
+*   **Discrepancy Description:** Step 5 says '예산 가드와 STOP 규칙이 한도를 지킨다'. §7.2 item 7 (line 337) and V-eval2 §6 (line 143) say the guard's actual behaviour was not checked, because there are no billing data.
+*   **Rationale:** An unverified safeguard is stated as a guarantee in the action table.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Step 5 no longer claims the guard keeps the limit; §7.2 item 7.
+
+### [Issue codebase_details-2-15] [`codebase_details`] - Severity: Nit
+*   **Affected Scope:** Lines 212 (REPORT_M4_재설계.md, round-2 line numbers) (§5.3 margins under degradation)
+*   **Discrepancy Description:** The unnormalised margins for ×3 (0.00021) and ×4 (−0.00033, 5 keys) come from V-proof §4 (vp3_margins). W6a, the track the section summarises, reports normalised values (+0.00012 and −0.00019) in RESULTS §5.2. The bullet gives no source.
+*   **Rationale:** A reader checking W6a finds different numbers. Line 48's 'all margins unnormalised' explains the gap only if the source is named.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §5.3 cites V-proof §4 for raw ×3/×4 margins.
+
+### [Issue codebase_details-2-5] [`codebase_details`] - Severity: Nit
+*   **Affected Scope:** Lines 314 (REPORT_M4_재설계.md, round-2 line numbers) (§6.5 orchestrator re-check table)
+*   **Discrepancy Description:** The row labelled 'N = 8,192 균일 귀무 / 곱 귀무' gives the V-eval2 value as '0 / 0 (각 200,000회)'. V-eval2 ran 100,000 trials at N = 8,192 and 100,000 at N = 40,960 for each of the uniform and product nulls (VERIFICATION.md §7.2 lines 160-162). 200,000 is the total over both N values, not the count at N = 8,192.
+*   **Rationale:** This is a misquoted evidence number in a side-by-side comparison. It has low impact but the report should match the evidence files.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue codebase_details-2-6] [`codebase_details`] - Severity: Nit
+*   **Affected Scope:** Lines 205 (REPORT_M4_재설계.md, round-2 line numbers) (§5.2 guarantees)
+*   **Discrepancy Description:** Line 205 says laws outside both classes '어떤 통계 규칙으로도 막을 수 없다'. THEOREM.md §7 item 1 is qualified: '정확한 모형 없이 이 경우를 막는 통계 규칙은 없다'. V-proof (§1, Theorem 6 row) shows a model-aware test can tell the swapped law from the honest d⁻¹ law (TVD 0.059–0.118). The parenthetical also defines 'outside both classes' only as 'another key is the f-maximiser'. It leaves out non-i.i.d. product laws (drift), which THEOREM §3 and V-proof D1 show are also uncovered.
+*   **Rationale:** The report itself corrects the same kind of overstatement in W6a at line 222, so the two statements are inconsistent.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue codebase_details-2-7] [`codebase_details`] - Severity: Nit
+*   **Affected Scope:** Lines 221 (REPORT_M4_재설계.md, round-2 line numbers) (§5.4 V-proof findings, item 1)
+*   **Discrepancy Description:** Item 1 calls (×2.5 law, N = 256 and 6,144) '운용 N'. N = 256 is far below any campaign N_T, whose minimum grid value is 4,096. Also, the 0.015-nat difference comes from V-eval2's own tie tolerance (keys whose D0 log-likelihoods agree to relative 1e-9 count as tied, and the smaller key wins). On those two tables W6a and V-proof agree with each other (VERIFICATION.md §1 line 41).
+*   **Rationale:** The wording suggests the unspecified tie rule shows up at operating sample sizes in the frozen code. The evidence shows a difference between a third implementation's choice and the frozen code, including at a non-operational N.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue codebase_details-2-8] [`codebase_details`] - Severity: Nit
+*   **Affected Scope:** Lines 325 (REPORT_M4_재설계.md, round-2 line numbers) (§7.1 deviations from criterion wording)
+*   **Discrepancy Description:** Line 325 says the method columns of both D and F read 'W2 디코더'. Only D does (MILESTONE.md line 14). F reads '디코더 몬테카를로를 검증자가 다시 실행한다' (MILESTONE.md line 16).
+*   **Rationale:** This misquotes the criterion text being interpreted.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §7.1 quotes D ('W2 디코더') and F ('디코더 몬테카를로') separately.
+
+### [Issue codebase_details-2-9] [`codebase_details`] - Severity: Nit
+*   **Affected Scope:** Lines 87 (REPORT_M4_재설계.md, round-2 line numbers) (§1 new findings)
+*   **Discrepancy Description:** Line 87 says the reversed-8-bit-read error 'KAT 2개로 잡히지 않는다'. W7 RESULTS §7 (E4 row) shows that with KAT only, this error leads to NOT_CERTIFIED and then STOP in K-median and K-layered (2,000/2,000 runs stopped). The KAT-only gate missed it only in K-good, 54 of 2,000 runs, because both KAT keys are fixed points of the error. Line 279 states this correctly.
+*   **Rationale:** As written, the sentence overstates the weakness and disagrees with line 279.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue comprehension-2-10] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 275, 278 (REPORT_M4_재설계.md, round-2 line numbers) (§6.3 N_T 규칙, 순서 가드)
+*   **Discrepancy Description:** Two formulas use symbols the report does not define.
+- 'sd' in (η̂ − 2 sd)^(−2.017) is never defined. It is the standard deviation of the KAT η̂, interpolated from W6a's scenario rows (campaign_v3.json rule_NT.sd_interpolation).
+- The order-guard inequality uses A and E. These are the count of adjacent equal rows and its expected value Σc(c−1)/N, but the names collide with Job A and criterion E.
+*   **Rationale:** A reader cannot reproduce the N_T rule from the report, and 'A > E + …' is easy to misread in a section that also discusses Job A and budget criterion E.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §6.3 defines sd; order-guard symbols renamed n_adj, μ.
+
+### [Issue comprehension-2-11] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 35, 65, 78, 129, 162-163, 302 (REPORT_M4_재설계.md, round-2 line numbers) (§0.3 용어 and §3.3, §6.4)
+*   **Discrepancy Description:** Several structural terms are used but not in the glossary:
+- '사전식 라벨' (lexicographic labels: points sorted by (x,y) → 1..10).
+- '배치' / 'T5 배치 24개' / '[0,2,3,4]' (the register-qubit placement; 24 = 4! orderings).
+- 'PUB' and 'sub-job'. Criterion E's two variants depend on these.
+*   **Rationale:** SPEC.md line 13 defines the labels and SPEC §3 defines register_qubits; the report defines neither. Without 'PUB' and 'sub-job', the difference between the 188.6 s and 228.6 s budget figures is opaque.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Glossary rows for 사전식 라벨, 배치, PUB, sub-job.
+
+### [Issue comprehension-2-12] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 74, 117, 312 (REPORT_M4_재설계.md, round-2 line numbers) (§1, §3.1, §6.5)
+*   **Discrepancy Description:** Specific constants appear without context:
+- '같은 키 7 회로' (lines 74, 117) assumes the reader knows the original package circuit was for d* = 7.
+- 'N = 5,120' in the §6.5 table is never explained; it is W6a's fixed-N recommendation N_S.
+*   **Rationale:** SPEC.md line 9: 'The package key is d* = 7'. w6_rigorous/RESULTS.md §7: N_S = 5,120. The report states neither.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** d* = 7 stated (§0.1, §1, §3.1); N_S defined in glossary.
+
+### [Issue comprehension-2-13] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 351 (REPORT_M4_재설계.md, round-2 line numbers) (§7.3 후속 작업, 순서 5)
+*   **Discrepancy Description:** 'QPU K-median 평균 53.4 s' is W7's value. V-eval2, the verdict the report cites elsewhere, gives 53.3 s.
+*   **Rationale:** w7_campaign/RESULTS.md §6 table gives 53.4; verification/v_eval2/VERIFICATION.md §5 line 125 gives 53.3. The difference is trivial, but the source switches silently.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §7.3 gives 53.3–53.4 s.
+
+### [Issue comprehension-2-14] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 23 (REPORT_M4_재설계.md, round-2 line numbers) (§0.2 왜 중요한가 (Heilmeier: Impact))
+*   **Discrepancy Description:** The impact sentence says the user gets '직접 돌려 볼 수 있는 회로 12개' with no caveat. Under the report's own terms, the circuits cannot be used as a blind campaign until they are re-blinded.
+*   **Rationale:** §7.2 item 9 and §7.3 step 2 mark re-blinding as mandatory before hardware. A reader of §0.2 alone would think the deliverable is ready to run.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §0.2 impact sentence qualified.
+
+### [Issue comprehension-2-15] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 345-355 (REPORT_M4_재설계.md, round-2 line numbers) (§7.3 (Heilmeier: Timeline, Cost))
+*   **Discrepancy Description:** The follow-up table gives order, owner and compute cost, but no durations or calendar for the user's steps. That covers reviewing the four decisions and running the hardware campaign within the 28-day rolling Open Plan window. The user's own time is not estimated either.
+*   **Rationale:** heilmeier-standard.md requires an answer to 'How long will it take?'. Only the past 3.8 h of simulation and rough local-compute times for Claude's steps are given.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue comprehension-2-16] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 48, 95 (REPORT_M4_재설계.md, round-2 line numbers) (§0.3 여유 / §2)
+*   **Discrepancy Description:** The glossary defines 여유 as rule S's min E_Q[f_d − f_j] and says all 여유 values in the report are unnormalized, implying a single meaning. Line 95's '샷당 여유(약 1e-5)', compared against G_MIN, is a different quantity: W2 rule R's per-shot KL margin.
+*   **Rationale:** w4_eval/RESULTS.md §6 line 220 and w2_decoder/API.md lines 74-79 (margin_per_shot vs G_MIN). A reader applying the glossary definition would compare unrelated quantities.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §2 renamed '규칙 R의 샷당 여유(W2 margin_per_shot)'; glossary notes the second meaning.
+
+### [Issue comprehension-2-4] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 87 (REPORT_M4_재설계.md, round-2 line numbers) (§1 이번 재설계에서 새로 알게 된 것)
+*   **Discrepancy Description:** Line 87 says the 8-bit record-reversal error '이번 KAT 2개로 잡히지 않는다'. That is stronger than the evidence, and stronger than the report's own line 279.
+*   **Rationale:** w7_campaign/RESULTS.md §7 table, row E4: under K-median and K-layered, KAT-only stops the campaign on all 2,000 trials ('미인증 STOP'). Only under K-good did KAT-only miss, 54 of 2,000. The reason is that keys 2 and 3 are fixed points of the error, so the KATs can still PASS.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue comprehension-2-5] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 156 (REPORT_M4_재설계.md, round-2 line numbers) (§4 1차 판정과 결정)
+*   **Discrepancy Description:** '0.046은 N = 1,024–4,096 구간의 값이고, N ≥ 2,048에서는 0.0002였다' gives two overlapping N ranges. The reader cannot tell at which N the 0.046 occurred.
+*   **Rationale:** verification/v_eval/VERIFICATION.md §3.2 line 80: the 0.046 maximum was T09 at N = 1,024; 1,024–4,096 was just the range examined.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §4: 0.046 occurred at N = 1,024 (range examined 1,024–4,096).
+
+### [Issue comprehension-2-6] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 221 (REPORT_M4_재설계.md, round-2 line numbers) (§5.4 검증, 항목 1)
+*   **Discrepancy Description:** The sentence calls '×2.5 법칙, N = 256과 6,144' the 운용 N, and it implies that rule_s.py's tie behaviour causes the 0.015 nats difference.
+*   **Rationale:** N = 256 is not on the N_T grid {4,096 … 65,536} (line 275), and under ×2.5 noise the protocol always stops (line 286). verification/v_eval2/VERIFICATION.md §1 line 41 says W6a and V-proof agree with each other on those two tables. The 0.015 nats comes only from V-eval2's own tie convention: keys within 1e-9 relative are treated as tied and the smaller key is picked.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue comprehension-2-7] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 334 (REPORT_M4_재설계.md, round-2 line numbers) (§7.2 한계, 항목 4)
+*   **Discrepancy Description:** '×4 이상에서는 키 5개의 여유가 음수라 상한이 성립하지 않는다' stretches the ×4 result to every higher multiple. It also says the bound fails, when the evidence only shows that the proof stops applying.
+*   **Rationale:** The count of 5 negative keys is reported only at ×4 (verification/v_proof/RESULTS.md §4 table; w6_rigorous/RESULTS.md §5.2). THEOREM.md §2.1 says this region is '증명으로 덮이지 않는다', i.e. not covered by the proof, not that the bound is violated.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §7.2 item 4: 'at ×4 the proof does not apply' instead of 'the bound fails'.
+
+### [Issue comprehension-2-8] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 339 (REPORT_M4_재설계.md, round-2 line numbers) (§7.2 한계, 항목 9)
+*   **Discrepancy Description:** The list of non-sealed files that contain the file-to-key mapping is incomplete. verification/orch_recheck/orch_recheck.py hard-codes the full mapping at line 16 (VEVAL2_MAP).
+*   **Rationale:** Line 6 and §7.3 step 2 withhold all of verification/ from the analyst, so the practical risk is low. But item 9 reads as an exhaustive list, and verification/v_eval2/VERIFICATION.md line 81 also gives per-file CZ counts, which narrow each key to a pair.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue comprehension-2-9] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 263 (REPORT_M4_재설계.md, round-2 line numbers) (§6.3 W7 — 캠페인 v3)
+*   **Discrepancy Description:** w7lib.py is declared normative with sha256 932937e5…d1f7, but no evidence file records that hash.
+*   **Rationale:** campaign_v3.json pins hashes for the QASM files, CALA and CALB, prereg, rule_s.py and the decoder (lines 32-143), but not for w7lib.py. The w7_campaign/RESULTS.md §9 checklist asks the user to record only campaign_v3.json's hash. The campaign_v3 hash 61bf6b72…2c49 does match w7_campaign/results.json line 7; the w7lib hash has no such anchor.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue design-2-10] [`design`] - Severity: Nit
+*   **Affected Scope:** Lines 85, 258 (REPORT_M4_재설계.md, round-2 line numbers) (§1 new findings / §6.2)
+*   **Discrepancy Description:** The claim "규칙 S는 … 샷도 더 적게 든다 (K-median N90 4,013 → 3,370)" compares rule S, tuned on the very laws it is scored on, against rule R, which was not tuned. Rule S's visibilities were fit to the K-median laws and its form was chosen from 1,400 candidates by an objective built from N90 on the same laws (W6a §3). The two N90 searches also used different bisection tolerances: 4 % in W4 and 3 % in W6a.
+*   **Rationale:** §5.3 (line 214) does say the power figures are in-sample, but the headline claims at lines 85 and 258 omit that, so the advantage may not carry over to hardware.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §1 and §6.2 mark the rule S vs rule R comparison as in-sample, with different bisection tolerances.
+
+### [Issue design-2-11] [`design`] - Severity: Nit
+*   **Affected Scope:** Lines 79, 156, 304 (REPORT_M4_재설계.md, round-2 line numbers) (§4 first verdict / G results)
+*   **Discrepancy Description:** §4 summarizes round-1 G only for H-direct. It omits that V-eval round 1 saw an Aer exceedance on the now-judged L-direct design: key 4 had |dP| 0.109 at N=4,096 with eta 3.4 sigma low, and a rerun came back within tolerance (V-eval §3.2 lines 77-82). In round 2, the largest direct-table deviation (0.041 against the 0.05 tolerance) is again key 4 (L08; V-eval2 line 199). W6b's 1e7-shot Aer run (key 4 eta-hat 0.0892 vs eta* 0.0893) argues against a systematic bias.
+*   **Rationale:** G's margin to tolerance is thin in the steep region, and a reader judging G for L-direct should see the full history.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §4 adds the round-1 L-direct key-4 excursion, rerun and W6b 1e7 cross-check.
+
+### [Issue design-2-12] [`design`] - Severity: Nit
+*   **Affected Scope:** Lines 87 (REPORT_M4_재설계.md, round-2 line numbers) (§1 new findings)
+*   **Discrepancy Description:** "8비트 기록을 거꾸로 읽는 오류는 이번 KAT 2개로 잡히지 않는다" is too absolute. W7 §7 shows that at K-median and K-layered the KAT-only gate STOPs this error in 2,000 of 2,000 runs (via NOT_CERTIFIED), and misses it in 54 of 2,000 runs only at K-good.
+*   **Rationale:** The accurate point is structural: KAT keys 2 and 3 are fixed points of this error under the rule-S statistic, so the KAT cannot tell it apart and stops only through lost power.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §1 and §6.3 KAT/E4 wording corrected.
+
+### [Issue design-2-13] [`design`] - Severity: Nit
+*   **Affected Scope:** Lines 28, 163, 231 (REPORT_M4_재설계.md, round-2 line numbers) (§0.2 literature / §4 decision 2)
+*   **Discrepancy Description:** Line 163 calls the criterion-A decision "엄격하게 읽는다", but the operational rule still allows comparisons between Q-derived points and curve points (V-eval2 §2: 120 curve–Q comparisons per key). It is a narrower reading ("no G–Q comparison"), not a stricter one, and §6.1 line 231 and §7.2 #1 concede that compliance is formal. Line 28 likewise sets L-direct against L-merged under the Smolin–Smith–Vargo critique, while line 24 admits that every oracle needs group enumeration.
+*   **Rationale:** "Strict" invites a reader to think the literal criterion was tightened when it was actually narrowed.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Decision 2 renamed 'narrowed reading'; §0.2 Smolin line notes that every oracle needs group enumeration.
+
+### [Issue design-2-14] [`design`] - Severity: Nit
+*   **Affected Scope:** Lines 263, 355 (REPORT_M4_재설계.md, round-2 line numbers) (§6.3 normative hashes / compute accounting)
+*   **Discrepancy Description:** The w7lib.py sha256 (932937e5…d1f7) appears in no evidence file; only the campaign_v3 hash is recorded, in w7_campaign/results.json. campaign_v3.json, the file users are told to hash and publish, does not pin the hashes of w7lib.py or user_tools/campaign_tools.py, so the decision code could change without changing the published hash. Separately, line 355 gives V-proof as "약 10⁶" tables, but V-proof §3 A4 alone is 120 x 3 x 2·10⁴ = 7.2·10⁶, plus B2 8·10⁵, the 177,852-table comparison and 2.4·10⁵ nulls, about 8·10⁶ in total.
+*   **Rationale:** Pre-registration integrity and cost accounting should be traceable to evidence files.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** w7lib.py and campaign_tools.py sha256 recorded in HASHES_2026-12-07.sha256; v4 must pin them (§7.3 3(b)); V-proof count corrected to ≈8×10⁶.
+
+### [Issue design-2-6] [`design`] - Severity: Nit
+*   **Affected Scope:** Lines 13-28 (REPORT_M4_재설계.md, round-2 line numbers) (§0.1-0.2 (Heilmeier: Objectives, State of the Art, Impact))
+*   **Discrepancy Description:** The objective (line 19) is written in jargon: 반고전 위상 추정, 동적 회로, Heron r2급, 거짓 인증 확률에 증명된 상한. The standard asks for an objective with no jargon. The state-of-the-art bullets (lines 25-28) cite prior work without saying what each one could not do or what this work adds. Impact is limited to "사용자는 … 얻는다".
+*   **Rationale:** The Heilmeier standard requires a jargon-free objective and asks for the limits of current practice and who benefits. The terms table helps, but a fresh engineer still cannot tell what a hardware success would show beyond Córcoles 2021 or Monz 2016.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §0.1 plain-language paragraph; §0.2 adds each prior work's limitation and what this work adds.
+
+### [Issue design-2-7] [`design`] - Severity: Nit
+*   **Affected Scope:** Lines 314 (REPORT_M4_재설계.md, round-2 line numbers) (§6.5 orchestrator re-check table)
+*   **Discrepancy Description:** The row is labelled N = 8,192, but its V-eval2 column says "0 / 0 (각 200,000회)". At N=8,192, V-eval2 ran 100,000 trials per null; the 200,000 is the total over N=8,192 and N=40,960 (V-eval2 §7.2, lines 160-162). V-eval2's max log E_I at 8,192 was −2.56 / −15.5.
+*   **Rationale:** The report is supposed to match its evidence files. As written, the cell doubles V-eval2's trial count at that N.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §6.5 now gives V-eval2's 100,000 trials at N = 8,192 and its max log E_I.
+
+### [Issue design-2-8] [`design`] - Severity: Nit
+*   **Affected Scope:** Lines 221 (REPORT_M4_재설계.md, round-2 line numbers) (§5.4 item 1 (D0 tie handling))
+*   **Discrepancy Description:** The phrase "운용 N(×2.5 법칙, N = 256과 6,144)" is inaccurate. N=256 is not an operating N, and x2.5 is a regime where the protocol always STOPs. The 0.015-nat difference also came from V-eval2's own tie rule (keys within 1e-9 relative D0 log-likelihood are treated as tied and the smaller key wins), not from rule_s.py's ambiguity (V-eval2 §1 line 41).
+*   **Rationale:** The wording overstates how much the tie issue affects operations, and it hides the more useful point: a v3 tie rule would change log E_I at realistic N, which is exactly what §7.3 #3 proposes.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §5.4 item 1 reworded (V-eval2's own tolerance rule, two ×2.5 tables, decisions unchanged).
+
+### [Issue design-2-9] [`design`] - Severity: Nit
+*   **Affected Scope:** Lines 205 (REPORT_M4_재설계.md, round-2 line numbers) (§5.2 guarantees)
+*   **Discrepancy Description:** The parenthetical "두 클래스 밖의 법칙(다른 키가 f-최대자인 법칙)" treats "outside both classes" as the same thing as "another key is the f-maximizer". Non-i.i.d. product laws (drift, cyclic eigenphases) are also outside class (i), and V-proof D1 certifies them with P≈1 at N=1,024. The sentence also drops THEOREM §7's qualifier "정확한 모형 없이".
+*   **Rationale:** It understates the uncovered region, which drift is part of, and overstates the impossibility claim.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §5.2 lists both uncovered kinds and restores 'without an exact model'.
+
+### [Issue zoom_out-2-10] [`zoom_out`] - Severity: Nit
+*   **Affected Scope:** Lines 154-158 (REPORT_M4_재설계.md, round-2 line numbers) (§4 1차 판정)
+*   **Discrepancy Description:** The round-1 G summary quotes only H-direct numbers. It leaves out that V-eval's first Aer run of L-direct key 4, now the judged design, gave |ΔP_cert| = 0.109 at N=4,096 and Δη of -3.4σ, outside the 0.05 tolerance. A re-run was in agreement and the excursion was put down to statistical fluctuation.
+*   **Rationale:** V-eval VERIFICATION §3.2, table row 'L-direct T5 (4,4), 키 4, 1차' and the paragraph '**L-direct 키 4 1차 실행의 이탈**'. V-eval2's 2×10^6-shot runs settle the question, but this is the obvious precedent a reader would ask about.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue zoom_out-2-11] [`zoom_out`] - Severity: Nit
+*   **Affected Scope:** Lines 306-315 (REPORT_M4_재설계.md, round-2 line numbers) (§6.5 오케스트레이터 재확인)
+*   **Discrepancy Description:** The orchestrator recheck runs the same rule_s.py on the same laws with only a new seed, at 2,000 trials per key. That is weaker than V-eval2's independent implementation at 10^4 trials per key, and it produced two more mapping-bearing files (orch_recheck.py and orch_recheck.json).
+*   **Rationale:** orch_recheck.py lines 2-6 call it 'same-code, different-seed replication, not an independent implementation'. Every number it gives is already in V-eval2 VERIFICATION §5 and §7.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §6.5 shrunk to one paragraph and labelled referee-side.
+
+### [Issue zoom_out-2-12] [`zoom_out`] - Severity: Nit
+*   **Affected Scope:** Lines 4, 23 (REPORT_M4_재설계.md, round-2 line numbers) (헤더 상태 / §0.2)
+*   **Discrepancy Description:** '상태: 완료' and 'this gives you 12 circuits you can run yourself' read as ready for hardware. Yet §7.3 marks items 1 (user confirmation) and 2 (re-blinding) as mandatory before any hardware run, and §7.2 item 9 says the current IDs are not blind.
+*   **Rationale:** Line 339 says '이 파일 ID를 그대로 하드웨어에 쓰면 블라인드가 아니다'. Line 347 says user confirmation is required before hardware.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Header status now says hardware submission is not allowed before user confirmation, design choice and campaign v4.
+
+### [Issue zoom_out-2-4] [`zoom_out`] - Severity: Nit
+*   **Affected Scope:** Lines 87 (REPORT_M4_재설계.md, round-2 line numbers) (§1 새로 알게 된 것)
+*   **Discrepancy Description:** '8비트 기록을 거꾸로 읽는 오류는 이번 KAT 2개로 잡히지 않는다' overstates the problem. Line 279 states it correctly.
+*   **Rationale:** W7 RESULTS §7, E4 row: in K-median and K-layered, the KAT-only gate stops on NOT_CERTIFIED. It misses the error only in K-good, 54 times in 2,000 runs. The precise point is that KATs cannot raise an alarm for this error, because E4 maps keys 2 and 3 to themselves.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue zoom_out-2-5] [`zoom_out`] - Severity: Nit
+*   **Affected Scope:** Lines 84 (REPORT_M4_재설계.md, round-2 line numbers) (§1 새로 알게 된 것)
+*   **Discrepancy Description:** '규칙 R 기준으로 키당 수천 샷에 인증하려면 약 420–740 CZ 아래가 필요했다' is stated as a general CZ threshold. It actually holds only for one circuit family under the superseded rule.
+*   **Rationale:** W4 §6 derived the threshold from H-direct plus identity-CZ padding. V-eval VERIFICATION §6 warns that circuits with the same CZ count but a different structure give different values. Example: padded H-direct at 522 CZ has N90 3,132, while L-direct at 522 CZ has 4,013. Line 150 also says the threshold was not recomputed under Rule S, but §1 omits both caveats.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §1 qualifies the 420–740 CZ break-even (padded H-direct family, rule R, not recomputed for rule S).
+
+### [Issue zoom_out-2-6] [`zoom_out`] - Severity: Nit
+*   **Affected Scope:** Lines 221 (REPORT_M4_재설계.md, round-2 line numbers) (§5.4 항목 1)
+*   **Discrepancy Description:** 'V-eval2는 운용 N(×2.5 법칙, N = 256과 6,144)에서도 0.015 nats 차이를 봤다' calls N=256 an operating N, and x2.5 is a scenario where the protocol always STOPs.
+*   **Rationale:** V-eval2 VERIFICATION §1 reports the two tables only as tie-handling outliers. The protocol never runs N=256, and the x2.5 law never reaches Job B (W7 §6).
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue zoom_out-2-7] [`zoom_out`] - Severity: Nit
+*   **Affected Scope:** Lines 271 (REPORT_M4_재설계.md, round-2 line numbers) (§6.3 Job 표)
+*   **Discrepancy Description:** The Job C row gives shots as '—', but W7 defines C as 'B와 같음' with 12 N_T + 4,096 shots. The report also never says what decision Job C informs. Job C is diagnostic only and is excluded from certification, yet it still uses QPU time and adds a protocol branch (YAGNI).
+*   **Rationale:** W7 RESULTS §2 table (C: 12 N_T + 4,096). V-eval2 §6 budget row 'A → B(8,192) → C(진단)' costs 87.5 s against 53.8 s without C. W7 §9 item 16 lets C run only when N_T ≤ 8,192.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §6.3 Job C row: shots, condition, purpose, and 'consider removing in v4'.
+
+### [Issue zoom_out-2-8] [`zoom_out`] - Severity: Nit
+*   **Affected Scope:** Lines 263 (REPORT_M4_재설계.md, round-2 line numbers) (§6.3)
+*   **Discrepancy Description:** The report names w7lib.py (sha256 932937e5…d1f7) as normative alongside campaign_v3.json. That hash appears in no evidence file, so it cannot be checked against the evidence.
+*   **Rationale:** Grep for '932937e5' and 'w7lib' in w7_campaign/*.json finds no pinned hash; there is no *.sha256 file in w7_campaign/. The campaign_v3.json hash (61bf6b72…2c49) does match w7_campaign/results.json line 7. The W7 checklist (§9 item 2) pins only prereg_rule_s.json and campaign_v3.json, so the decision functions are not bound by the published pre-registration.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue zoom_out-2-9] [`zoom_out`] - Severity: Nit
+*   **Affected Scope:** Lines 179-189, 275-279 (REPORT_M4_재설계.md, round-2 line numbers) (§5.1 동결 v2 매개변수 / §6.3 규칙 요약)
+*   **Discrepancy Description:** The report drops in altitude here. It copies frozen implementation constants into the narrative: Va/Vb to 4 decimals, pseudo-count 16, the 0.99/0.01 floor mix, the guard formula A > E + 8√(E+1) + 0.01N, and the N_T power law 1.15·34.50·(η̂−2sd)^(−2.017). This creates a second source of truth for values whose normative home is hash-pinned files.
+*   **Rationale:** Line 169 itself calls prereg_rule_s.json, THEOREM.md and campaign_v3.json the normative definitions. All the values match today (checked against prereg_rule_s.json and W7 §2-§3), but any re-registration (follow-ups 2, 3, 7) would leave the report stale. Most readers need only α, the split, the statistic family, and the N_T thresholds as η̂ cut-offs.
+*   ***AI Suggestion:*** DECLINE
+*   ***Justification:*** Nit. The re-implementation reviewer asked for more parameters, not fewer (codebase_details-1-11, -2-11). The section is labelled a non-normative, incomplete summary pointing to hash-pinned files, which limits the staleness risk.
+*   ***Proposed Edit:*** None.
 
