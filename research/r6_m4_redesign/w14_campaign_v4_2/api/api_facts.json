@@ -1,0 +1,678 @@
+{
+ "format": "r6-w14-api-facts/1",
+ "part": "api",
+ "decision": "H-D7 item (5)",
+ "date": "2026-12-07",
+ "retrieval_date_all_sources": "2026-12-07",
+ "producer": "Claude (separate session of the same model; no human review)",
+ "method": "read-only reading of official IBM Quantum documentation (quantum.cloud.ibm.com/docs) and the qiskit-ibm-runtime GitHub repository (release notes, tagged stable branches) through the WebFetch tool; no package download, no code from the web executed, no IBM account call, no submission, no credential",
+ "quote_fidelity_note": "WebFetch returns model-processed page text; quotes were requested verbatim (each under 15 words) but were not byte-compared with the raw HTML. Verdict-changing facts (M01-M03) are supported by two independent sources each (documentation plus source code, or documentation plus REST changelog).",
+ "registration": {
+  "path": "w13_campaign_v4_1/campaign_v4_1.json",
+  "sha256": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487"
+ },
+ "provenance": {
+  "compared_files_sha256 (read only, relative to research/r6_m4_redesign)": {
+   "w13_campaign_v4_1/package/guide/ref/hwlib.py": "801885379d0ecae53094dfc0740ebb051a9d35e2c6a4da2d45ba3c8bb1fc738a",
+   "w13_campaign_v4_1/package/guide/ref/s2_backend.py": "986a237b209420d58f28ca9e494476e2b1863a6d50e7b67fe52140ab4ef1c821",
+   "w13_campaign_v4_1/package/guide/ref/s3_probe.py": "a9f13b823b33ea4d2e792ec96ba3e1c92d96c6085c10e59d260b8a6daec52622",
+   "w13_campaign_v4_1/package/guide/ref/s3c_calib.py": "6c2a3c443f1fe4b4a8df0c14656bff0fe49b06733502d40e99e4dbd3bb9c44f3",
+   "w13_campaign_v4_1/package/guide/ref/s4d_submit.py": "ebd82b6716e8b3aaeaa573177b8d93d8bb5c89d479b0961e9d35797ebda36979",
+   "w13_campaign_v4_1/package/guide/ref/s4e_fetch.py": "331aa75ee134822a483abd8d2dfe9f64af87b8b9de07954ea3f6589feade54fa",
+   "w13_campaign_v4_1/package/guide/ref/s4b_prepare.py": "5b71e817846f6e4879960b16242083930f91095d53e7b21341fbff30df492431",
+   "w13_campaign_v4_1/campaign_v4_1.json": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487",
+   "w13_campaign_v4_1/package/guide/OPERATOR_GUIDE_KO.md": "b75f859cc131a2730e36c1780b2f0afedc8b9816ddf7182ceef6d0ace23b7044",
+   "w10_tools/operator/export_shots.py": "5391f7403990158ca2fa9737f85d6c6fff3b52bd396587ba48ef3ea84b5994e1",
+   "verification/fable_egm_v41/egm_v41_raw.json": "3e2b5ab07ebdce1767e0181dd22a9547e2c3a900ee6fcfb790a517c505866cec"
+  },
+  "files_copied": [],
+  "files_modified_outside_w14_api": []
+ },
+ "versions": {
+  "qiskit_ibm_runtime_latest": "0.52.1",
+  "qiskit_ibm_runtime_latest_date": "2026-11-11 (docs release notes); GitHub releases page shows 12 Nov, marked Latest",
+  "recent_releases": {
+   "0.52.0": "2026-11-09",
+   "0.51.0": "2026-10-22",
+   "0.50.1": "2026-10-29",
+   "0.50.0": "2026-09-24",
+   "0.49.1": "2026-10-29",
+   "0.49.0": "2026-08-10",
+   "0.48.1": "2026-10-29",
+   "0.48.0": "2026-07-14",
+   "0.47.0": "2026-05-12"
+  },
+  "qiskit_requirement_0_52": "qiskit>=2.3.0,<3",
+  "python_requirement_0_52": ">=3.10",
+  "other_dependencies_0_52": [
+   "samplomatic>=0.21.0",
+   "qiskit-mitigation==0.1.1",
+   "pydantic>=2.13.0",
+   "ibm-quantum-schemas>=0.13.20261016,<1",
+   "numpy>=1.26.2"
+  ],
+  "local_research_venv": {
+   "qiskit": "2.6.3",
+   "qiskit-aer": "0.18.4",
+   "numpy": "2.4.6",
+   "qiskit-ibm-runtime": "not installed",
+   "python": "3.11.16",
+   "qpy_version": 18
+  }
+ },
+ "facts": [
+  {
+   "id": "F01",
+   "topic": "current qiskit-ibm-runtime version",
+   "claim": "latest release is 0.52.1; the official dynamic-circuits guide pins qiskit-ibm-runtime~=0.52.0",
+   "urls": [
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-ibm-runtime/release-notes",
+    "https://github.com/Qiskit/qiskit-ibm-runtime/releases",
+    "https://quantum.cloud.ibm.com/docs/en/guides/execute-dynamic-circuits"
+   ],
+   "quote": "qiskit-ibm-runtime~=0.52.0",
+   "status": "confirmed",
+   "chain_R": "guide section 1.1 installs qiskit-ibm-runtime without a version",
+   "verdict": "mismatch (M07)"
+  },
+  {
+   "id": "F02",
+   "topic": "qiskit version requirement",
+   "claim": "0.52.x requires qiskit>=2.3.0,<3 and Python>=3.10; minimum qiskit 2.3.0 since 0.48.0",
+   "urls": [
+    "https://github.com/Qiskit/qiskit-ibm-runtime/blob/stable/0.52/pyproject.toml",
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-ibm-runtime/release-notes"
+   ],
+   "quote": "The minimal version of Qiskit required is now 2.3.0",
+   "status": "confirmed",
+   "chain_R": "qiskit 2.6.3 pinned; guide fears a conflict",
+   "verdict": "match for qiskit; samplomatic / qiskit-mitigation co-installation not checked"
+  },
+  {
+   "id": "F03",
+   "topic": "channel names",
+   "claim": "default channel ibm_quantum_platform; ibm_cloud legacy (same API); local for testing; ibm_quantum removed in 0.42.0; service renamed IBM Quantum Compute (0.49.0), alias IBMQuantumComputeService",
+   "urls": [
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-ibm-runtime/qiskit-runtime-service",
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-ibm-runtime/release-notes"
+   ],
+   "quote": "This is set to ibm_quantum_platform by default",
+   "status": "confirmed",
+   "chain_R": "guide line 190 channel='ibm_quantum_platform'",
+   "verdict": "match"
+  },
+  {
+   "id": "F04",
+   "topic": "save_account and constructor arguments",
+   "claim": "save_account(token, url, instance, channel, filename, name, proxies, verify, overwrite=False, set_as_default, private_endpoint, region, plans_preference, tags); file $HOME/.qiskit/qiskit-ibm.json; constructor loads named account or channel default then overall default",
+   "urls": [
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-ibm-runtime/qiskit-runtime-service",
+    "https://quantum.cloud.ibm.com/docs/en/guides/save-credentials"
+   ],
+   "quote": "Name of the account to load from file.",
+   "status": "confirmed",
+   "chain_R": "hwlib.py:12, 689-697 QiskitRuntimeService(name=...) or ()",
+   "verdict": "match"
+  },
+  {
+   "id": "F05",
+   "topic": "SamplerV2 construction and class identity",
+   "claim": "mode=backend selects job mode. In 0.52 the top-level SamplerV2 is qiskit_ibm_runtime.executor_sampler.SamplerV2 (alias of the client-side Sampler built on the Executor primitive); the server-side class qiskit_ibm_runtime.server_side.sampler.SamplerV2 (program 'sampler') is deprecated since 0.50.0. In 0.51 the top-level SamplerV2 is the server-side class.",
+   "urls": [
+    "https://github.com/Qiskit/qiskit-ibm-runtime/blob/stable/0.52/qiskit_ibm_runtime/__init__.py",
+    "https://raw.githubusercontent.com/Qiskit/qiskit-ibm-runtime/stable/0.51/qiskit_ibm_runtime/__init__.py",
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-ibm-runtime/executor-sampler-sampler",
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-ibm-runtime/server-side-sampler-sampler-v2",
+    "https://github.com/Qiskit/qiskit-ibm-runtime/releases/tag/0.52.0"
+   ],
+   "quote": "A BackendV2 if you are using job mode.",
+   "status": "confirmed (source code)",
+   "chain_R": "hwlib.py:711-712 from qiskit_ibm_runtime import SamplerV2; SamplerV2(mode=backend)",
+   "verdict": "construction match; execution path depends on installed version (M05)"
+  },
+  {
+   "id": "F06",
+   "topic": "different shots across PUBs",
+   "claim": "deprecated in 0.48.0, removed in 0.52.0: client-side raises IBMInputValueError, server-side raises ValueError, both before submission; 0.51 server-side warns and still submits",
+   "urls": [
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-ibm-runtime/release-notes",
+    "https://github.com/Qiskit/qiskit-ibm-runtime/pull/3529",
+    "https://github.com/Qiskit/qiskit-ibm-runtime/blob/stable/0.52/qiskit_ibm_runtime/executor_sampler/utils.py",
+    "https://github.com/Qiskit/qiskit-ibm-runtime/blob/stable/0.52/qiskit_ibm_runtime/server_side/sampler.py",
+    "https://raw.githubusercontent.com/Qiskit/qiskit-ibm-runtime/stable/0.51/qiskit_ibm_runtime/sampler.py"
+   ],
+   "quote": "All pubs must have the same number of shots.",
+   "quote_2": "Specifying different 'shots' across pubs is not supported.",
+   "status": "confirmed (release notes + source code); server acceptance of mixed shots from a 0.51 client in 2026-12 not verified",
+   "chain_R": "one registered job = one sampler.run = one IBM job with registered per-PUB shots; A {8192:5, 2048:2}, B {8192:13, 2048:4}, P1 2048/512/1024, PRE 2048 x 4",
+   "verdict": "mismatch (M01)"
+  },
+  {
+   "id": "F07",
+   "topic": "option names",
+   "claim": "options_models.SamplerOptions has default_shots, dynamical_decoupling.enable (False), environment.job_tags ([]), environment.max_execution_time (deprecated), execution.init_qubits (True), execution.rep_delay (None), execution.meas_type ('classified'), top-level max_execution_time, twirling.enable_gates / enable_measure (None, resolved before run); extra fields forbidden; converter forwards max_execution_time, environment and execution",
+   "urls": [
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-ibm-runtime/options-models-sampler-options",
+    "https://raw.githubusercontent.com/Qiskit/qiskit-ibm-runtime/stable/0.52/qiskit_ibm_runtime/options_models/converters.py",
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-ibm-runtime/options-sampler-options"
+   ],
+   "quote": "When twirling is disabled, circuits must not contain BoxOp instructions.",
+   "status": "confirmed",
+   "chain_R": "hwlib.py:713-721",
+   "verdict": "match"
+  },
+  {
+   "id": "F08",
+   "topic": "execution.init_qubits",
+   "claim": "resets qubits to ground state for each shot; default True",
+   "urls": [
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-ibm-runtime/options-execution-options-v2"
+   ],
+   "quote": "Whether to reset the qubits to the ground state for each shot.",
+   "status": "confirmed",
+   "chain_R": "True for campaign and pre-job, False only for probe P1b",
+   "verdict": "match"
+  },
+  {
+   "id": "F09",
+   "topic": "execution.rep_delay",
+   "claim": "delay between a measurement and the next circuit; only on dynamic_reprate_enabled backends; range backend.rep_delay_range; default backend.default_rep_delay; SDK configuration converts microseconds to seconds; Heron/Eagle range 20-2000 us since 2026-02, default unchanged, 250 us on most backends; option unit not stated",
+   "urls": [
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-ibm-runtime/options-execution-options-v2",
+    "https://github.com/Qiskit/qiskit-ibm-runtime/blob/stable/0.52/qiskit_ibm_runtime/models/backend_configuration.py",
+    "https://quantum.cloud.ibm.com/docs/en/guides/latest-updates",
+    "https://quantum.cloud.ibm.com/docs/en/guides/estimate-job-run-time"
+   ],
+   "quote": "This is the delay between a measurement and the subsequent quantum circuit.",
+   "status": "confirmed; option unit unverified (not used: rep_delay None)",
+   "chain_R": "hwlib.py:431-433 and s2_backend.py:83-84 treat configuration values as seconds, check default <= 500 us; option left at default",
+   "verdict": "match"
+  },
+  {
+   "id": "F10",
+   "topic": "environment.job_tags and job lookup",
+   "claim": "tags assigned to the job, usable as filter in service.jobs(job_tags=...); jobs must carry all listed tags; REST allows at most 8 tags of at most 86 characters; service.jobs also filters by backend_name, pending, created_after/before, limit (default 10)",
+   "urls": [
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-ibm-runtime/options-environment-options",
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-ibm-runtime/qiskit-runtime-service",
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-runtime-rest/tags/jobs"
+   ],
+   "quote": "Matched jobs are associated with all tags.",
+   "status": "confirmed",
+   "chain_R": "tags [r6-campaign-v4, job], [r6-v41-prejob, PRE], [r6-probe, job]",
+   "verdict": "match; supports a reconciliation step before any resubmission (Fable hardware Major 8)"
+  },
+  {
+   "id": "F11",
+   "topic": "max_execution_time",
+   "claim": "seconds; set at top level (EnvironmentOptions field deprecated 0.50.0); counts QPU usage (time the QPU is locked), not wall clock; no documented minimum (SDK has no lower bound; sent as REST 'cost', integer seconds, min 0, max 10800, capped; omitted if 0); when exceeded the job is cancelled, SDK maps reason code 1305 to status ERROR and result() raises RuntimeJobMaxTimeoutError; cancellation is not exact and usage may be consumed but not collected; service cap 3 h; interaction with dynamic circuits not documented",
+   "urls": [
+    "https://quantum.cloud.ibm.com/docs/en/guides/max-execution-time",
+    "https://quantum.cloud.ibm.com/docs/en/guides/monitor-job",
+    "https://raw.githubusercontent.com/Qiskit/qiskit-ibm-runtime/stable/0.52/qiskit_ibm_runtime/options_models/environment.py",
+    "https://raw.githubusercontent.com/Qiskit/qiskit-ibm-runtime/stable/0.52/qiskit_ibm_runtime/api/rest/runtime.py",
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-runtime-rest/tags/jobs",
+    "https://raw.githubusercontent.com/Qiskit/qiskit-ibm-runtime/stable/0.52/qiskit_ibm_runtime/runtime_job_v2.py"
+   ],
+   "quote": "is based on QPU usage (quantum usage only), not wall clock time.",
+   "quote_2": "it is forcibly canceled and a RuntimeJobMaxTimeoutError exception is raised.",
+   "quote_3": "QPU usage might be consumed but not collected.",
+   "status": "confirmed; server minimum, rounding, overrun size and dynamic-circuit interaction unverified",
+   "chain_R": "hwlib.py:713 top-level int(cap); registration treats the sum of caps as a hard bound with a 5 s overrun margin",
+   "verdict": "setting matches; 'hard bound' not supported by documentation (M04)"
+  },
+  {
+   "id": "F12",
+   "topic": "job usage reporting",
+   "claim": "REST API version 2026-03-15 removed usage.quantum_seconds, usage.seconds and bss from job metrics; current fields usage.qpu_charge_time_seconds (seconds), usage.value (resource units), usage.unit, usage.status (pending|complete), usage.details; circuits_execution_time_ns at root since 2026-04-15; SDK >= 0.48.0 job.usage() reads qpu_charge_time_seconds and returns 0 while pending (<= 0.47 read quantum_seconds); job.metrics() returns the raw REST dict; usage_estimation = estimated_running_time_seconds; time fields to be removed in a future release; the max-execution-time guide example still shows quantum_seconds (stale); usage is available after completion, no documented time to 'complete'; system-error failures report zero usage",
+   "urls": [
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-runtime-rest/changelog",
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-runtime-rest/tags/jobs",
+    "https://quantum.cloud.ibm.com/docs/en/guides/migrate-to-resource-units",
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-ibm-runtime/runtime-job-v2",
+    "https://raw.githubusercontent.com/Qiskit/qiskit-ibm-runtime/stable/0.52/qiskit_ibm_runtime/runtime_job_v2.py",
+    "https://raw.githubusercontent.com/Qiskit/qiskit-ibm-runtime/stable/0.47/qiskit_ibm_runtime/base_runtime_job.py",
+    "https://raw.githubusercontent.com/Qiskit/qiskit-ibm-runtime/stable/0.48/qiskit_ibm_runtime/base_runtime_job.py",
+    "https://quantum.cloud.ibm.com/docs/en/guides/estimate-job-run-time"
+   ],
+   "quote": "The APIs no longer return the response properties bss, usage.quantum_seconds and usage.seconds.",
+   "quote_2": "0 until the usage calculation is completed",
+   "quote_3": "In a future release, IBM Quantum will remove the time fields.",
+   "status": "confirmed by REST changelog + SDK source; IBM-API-Version sent by the SDK not found in source",
+   "chain_R": "hwlib.py:638-650 reads metrics()['usage']['quantum_seconds'] and ['seconds']",
+   "verdict": "mismatch (M02, M08)"
+  },
+  {
+   "id": "F13",
+   "topic": "service.usage() and remaining allowance",
+   "claim": "returns the server usage dict for the current active instance; SDK 0.52 adds usage_remaining_seconds = max(limit or allocation - consumed, 0) and, when RU limit/allocation keys exist, usage_remaining_ru after it; 0.52.0 adds usage_consumed_ru, usage_limit_ru, usage_allocation_ru; migration guide replaces instance *_seconds fields by *_ru fields; actual Open Plan keys unverified",
+   "urls": [
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-ibm-runtime/qiskit-runtime-service",
+    "https://raw.githubusercontent.com/Qiskit/qiskit-ibm-runtime/stable/0.52/qiskit_ibm_runtime/qiskit_runtime_service.py",
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-ibm-runtime/release-notes",
+    "https://quantum.cloud.ibm.com/docs/en/guides/migrate-to-resource-units"
+   ],
+   "quote": "Return usage information for the current active instance.",
+   "status": "confirmed (source code); Open Plan dict content unverified",
+   "chain_R": "hwlib.py:729-750 picks the last numeric value whose key contains 'remaining'; fallback usage_limit_seconds - usage_consumed_seconds; --remaining-s only when the service gives nothing",
+   "verdict": "mismatch (M03, M10)"
+  },
+  {
+   "id": "F14",
+   "topic": "resource units",
+   "claim": "plans page and 2026-11 changelog: 1 RU = 1 minute of QPU compute time for standard QPU workloads; RU migration guide: no fixed rate between RUs and time; documentation conflict",
+   "urls": [
+    "https://quantum.cloud.ibm.com/docs/en/guides/plans-overview",
+    "https://quantum.cloud.ibm.com/docs/en/guides/latest-updates",
+    "https://quantum.cloud.ibm.com/docs/en/guides/migrate-to-resource-units"
+   ],
+   "quote": "For standard QPU workloads, 1 RU = 1 minute of QPU compute time.",
+   "quote_2": "There is no fixed rate between RUs and time.",
+   "status": "confirmed conflict between official pages",
+   "chain_R": "all budget rules in seconds",
+   "verdict": "registration decision needed (M11)"
+  },
+  {
+   "id": "F15",
+   "topic": "Open Plan allowance, execution modes, QPUs",
+   "claim": "RU equivalent of up to 10 minutes per 28-day rolling window; optional 180-minute offer over 12 months for eligible users since 2026-03-16; Open Plan instances only in us-east; no session jobs; dry-run only on Flex, Premium, On-Prem; ibm_kingston (Heron r2) on Open Plan (announcement 2026-03-16, changelog April 2026); ibm_fez and ibm_marrakesh since October 2025; ibm_torino retired April 2026; explicit statement that batch is allowed on Open Plan not found",
+   "urls": [
+    "https://quantum.cloud.ibm.com/docs/en/guides/plans-overview",
+    "https://quantum.cloud.ibm.com/docs/en/guides/max-execution-time",
+    "https://quantum.cloud.ibm.com/docs/en/guides/execution-modes",
+    "https://quantum.cloud.ibm.com/docs/en/guides/estimate-job-run-time",
+    "https://quantum.cloud.ibm.com/docs/en/guides/latest-updates",
+    "https://quantum.cloud.ibm.com/announcements/en/product-updates/2026-03-16-open-plan-news (HTTP 404 on 2026-12-07; date from search result only)"
+   ],
+   "quote": "the RU equivalent of up to 10 minutes per 28-day rolling window",
+   "quote_2": "Open Plan users cannot submit session jobs.",
+   "status": "confirmed",
+   "chain_R": "600 s / 28 days, job mode; s2_backend.py:18 candidates include ibm_torino",
+   "verdict": "match except candidate list (M09)"
+  },
+  {
+   "id": "F16",
+   "topic": "how usage is counted",
+   "claim": "single job usage = time the QPU is locked; about 2 s overhead per sub-job; quick estimate 2+0.00035*executions without advanced mitigation or custom rep_delay",
+   "urls": [
+    "https://quantum.cloud.ibm.com/docs/en/guides/estimate-job-run-time"
+   ],
+   "quote": "usage is measured as the time the QPU is locked to execute the job.",
+   "status": "confirmed",
+   "chain_R": "R5 model: base 2 s overhead + 250 us rep_delay; pessimistic 5 s + 500 us",
+   "verdict": "base model has the documented form"
+  },
+  {
+   "id": "F17",
+   "topic": "BitArray row order, get_bitstrings, get_counts",
+   "claim": "one BitArray per classical register, accessed by register name; left-most axis runs over 'ordered shots' (acquisition order not stated); index 0 is the least-significant bit (right-most character); get_bitstrings returns a list of bitstrings, get_counts a counts dictionary; byte order inside the packed array not stated",
+   "urls": [
+    "https://quantum.cloud.ibm.com/docs/en/guides/sampler-input-output",
+    "https://quantum.cloud.ibm.com/docs/en/guides/primitive-input-output",
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit/qiskit.primitives.BitArray"
+   ],
+   "quote": "The left-most axis of this array runs over ordered shots",
+   "quote_2": "the index 0 corresponds to the least-significant bit in the array",
+   "status": "confirmed; acquisition order unverified",
+   "chain_R": "hwlib.py:624-635 and export_shots.py:45-61 build big-endian row integers, cross-check with get_bitstrings, never use get_counts",
+   "verdict": "match (cross-check guards the byte-order assumption); acquisition order still needs probe P1b and the order guard"
+  },
+  {
+   "id": "F18",
+   "topic": "circuit metadata returned",
+   "claim": "pub result metadata example contains 'circuit_metadata'; metadata is implementation-specific; 0.52 client-side Sampler sends circuit.metadata as passthrough 'circuits_metadata'; that the content is echoed unchanged is not documented",
+   "urls": [
+    "https://quantum.cloud.ibm.com/docs/en/guides/primitive-input-output",
+    "https://quantum.cloud.ibm.com/docs/en/guides/sampler-input-output",
+    "https://raw.githubusercontent.com/Qiskit/qiskit-ibm-runtime/stable/0.52/qiskit_ibm_runtime/executor_sampler/prepare.py"
+   ],
+   "quote": "The metadata returned (if any) is implementation-specific.",
+   "status": "partially confirmed; echo of {'id': ...} unverified",
+   "chain_R": "s3_probe.py:92-94 (F3), s4e_fetch.py:82-85, pinned exporter require_metadata_id=True",
+   "verdict": "unverified (probe P1 F3 must confirm; failure leads to no conclusion, not false certification)"
+  },
+  {
+   "id": "F19",
+   "topic": "result-level timing metadata",
+   "claim": "legacy server-side Sampler: result.metadata['execution']['execution_spans']; client-side Sampler: result.metadata['executor'].chunk_timing, no ExecutionSpans",
+   "urls": [
+    "https://quantum.cloud.ibm.com/docs/en/guides/sampler-input-output"
+   ],
+   "quote": "The client-side Sampler does not return ExecutionSpans objects.",
+   "status": "confirmed",
+   "chain_R": "hwlib.py:669-686 reads execution.execution_spans only",
+   "verdict": "minor mismatch on 0.52 (record only; part of M05)"
+  },
+  {
+   "id": "F20",
+   "topic": "dynamic circuits on Heron incl. ibm_kingston",
+   "claim": "dynamic circuits available on all backends; check with service.backends(dynamic_circuits=True) or target; Heron instruction example (ibm_fez) includes if_else, store, measure_2, measure_reset, reset_2, xslow; ibm_kingston is Heron r2; limits: no nested conditionals, no reset or measurement inside conditionals, no arithmetic, no for/while/switch, if_test operand at most 32 bits (single-bit test any register size); client-side Sampler: dynamical decoupling incompatible with dynamic circuits; fractional gates incompatible with dynamic circuits",
+   "urls": [
+    "https://quantum.cloud.ibm.com/docs/en/guides/execute-dynamic-circuits",
+    "https://quantum.cloud.ibm.com/docs/en/guides/qpu-information",
+    "https://quantum.cloud.ibm.com/docs/en/guides/classical-feedforward-and-control-flow",
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-ibm-runtime/executor-sampler-sampler",
+    "https://quantum.cloud.ibm.com/docs/en/guides/latest-updates"
+   ],
+   "quote": "dynamic circuits is now available to all users on all backends",
+   "quote_2": "Nested conditionals are not allowed.",
+   "status": "confirmed in general; ibm_kingston-specific if_else not stated (runtime check in s2)",
+   "local_check": "13 delivered QASM files in w8_hdirect/qasm: single-bit conditions 'if (ca[0] == true) { x $3; }', no nesting, no measure/reset inside conditionals, registers ca[4], cb[4]",
+   "chain_R": "hwlib.py:420 and s2_backend.py:75 require if_else in target; DD disabled; s4b_prepare.py native whitelist rz/sx/x/cz/measure/if_else/barrier",
+   "verdict": "match; translation-stage plugin behaviour unverified (M13)"
+  },
+  {
+   "id": "F21",
+   "topic": "job status and result retrieval",
+   "claim": "status() returns INITIALIZING|QUEUED|RUNNING|CANCELLED|DONE|ERROR; result(timeout) raises RuntimeJobTimeoutError when waiting times out (SDK code; API docstring names RuntimeJobMaxTimeoutError), RuntimeJobMaxTimeoutError for reason code 1305 (cap exceeded, status ERROR), RuntimeJobFailureError for other errors, RuntimeInvalidStateError for cancelled jobs; service.job(id), error_message(), in_final_state(), wait_for_final_state(), RuntimeEncoder exist; IBMBackend.run() unsupported",
+   "urls": [
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-ibm-runtime/runtime-job-v2",
+    "https://raw.githubusercontent.com/Qiskit/qiskit-ibm-runtime/stable/0.52/qiskit_ibm_runtime/runtime_job_v2.py",
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-ibm-runtime/ibm-backend"
+   ],
+   "quote": "Return whether the job is in a final job state",
+   "status": "confirmed",
+   "chain_R": "s3_probe.py:277-282, s3c_calib.py:360-365, s4e_fetch.py:48-52 catch every exception as 'no result'; s4e_fetch.py:72-73 NO_RESULT -> no conclusion",
+   "verdict": "exception handling safe; treating a queued job as no conclusion is a mismatch (M06)"
+  },
+  {
+   "id": "F22",
+   "topic": "job limits",
+   "claim": "at most 10 million executions per Sampler job (circuits x shots); up to 26.8 million weighted control-system instructions per qubit per job (measure 10, reset 17, init 50, cz 5, sx/x 2, rz 1; multiplication by shots not stated); max_shots and max_experiments no longer enforced",
+   "urls": [
+    "https://quantum.cloud.ibm.com/docs/en/guides/dynamic-circuits-considerations"
+   ],
+   "quote": "At most, 10 million executions are allowed for Sampler jobs due to output size.",
+   "status": "confirmed",
+   "local_check": "Job A 45,056 executions, Job B 114,688; max weighted instructions per qubit per delivered circuit 2,610 (local estimate)",
+   "verdict": "match under the only consistent reading (not multiplied by shots)"
+  },
+  {
+   "id": "F23",
+   "topic": "QPY version",
+   "claim": "circuits serialized with QPY older than 13 are rejected (2026-11); local qiskit 2.6.3 writes QPY 18",
+   "urls": [
+    "https://quantum.cloud.ibm.com/docs/en/guides/latest-updates"
+   ],
+   "quote": "no longer supports circuits serialized with QPY versions older than 13",
+   "status": "confirmed",
+   "verdict": "match"
+  },
+  {
+   "id": "F24",
+   "topic": "IBMBackend",
+   "claim": "configuration() returns QasmBackendConfiguration (supported_features may contain 'qasm3' for dynamic circuits); status() returns BackendStatus with operational, pending_jobs (operational with status_msg 'internal' accepts but does not process jobs); target, dt; max_circuits is a legacy value",
+   "urls": [
+    "https://quantum.cloud.ibm.com/docs/en/api/qiskit-ibm-runtime/ibm-backend",
+    "https://quantum.cloud.ibm.com/docs/en/guides/qpu-information"
+   ],
+   "quote": "Return the backend configuration.",
+   "status": "confirmed",
+   "chain_R": "s2_backend.py:21-33, hwlib.py:415-444",
+   "verdict": "match"
+  }
+ ],
+ "mismatches": [
+  {
+   "id": "M01",
+   "severity": "Blocker",
+   "where": [
+    "hwlib.py:602-606",
+    "hwlib.py:700-726",
+    "s3_probe.py:258-261",
+    "s4d_submit.py:17-18",
+    "s4d_submit.py:237-239",
+    "campaign_v4_1.json:599"
+   ],
+   "assumption": "registered per-PUB shots in one sampler.run = one IBM job",
+   "fact": [
+    "F05",
+    "F06",
+    "F01"
+   ],
+   "consequence": "with qiskit-ibm-runtime >= 0.52.0 Job A, Job B and probe P1 are refused before submission (no QPU usage); pre-job unaffected (2,048 x 4); 0.48-0.51 warn only, server acceptance unverified",
+   "fix_options": [
+    "pin qiskit-ibm-runtime==0.51.0 (or 0.48.1-0.51.0): registration unchanged, deprecated path, server acceptance unverified",
+    "one IBM job per shot count (A and B each split in two): registration revision (caps, overheads, rolling cap, PUB-order unit)",
+    "uniform shots in each job: registration revision (statistics and budget)"
+   ],
+   "decision_owner": "orchestrator / user (registration)"
+  },
+  {
+   "id": "M02",
+   "severity": "Blocker",
+   "where": [
+    "hwlib.py:638-650",
+    "s3c_calib.py:239-240",
+    "s3c_calib.py:366-368",
+    "s4e_fetch.py:66-70",
+    "s3_probe.py:160-176",
+    "OPERATOR_GUIDE_KO.md:437"
+   ],
+   "assumption": "job.metrics()['usage']['quantum_seconds'] in seconds",
+   "fact": [
+    "F12"
+   ],
+   "consequence": "pre-job verdict always DO_NOT_START (P5_USAGE_NOT_REPORTED) after spending up to 30 s; U_A never reported, so the registered 'U_A > 138 s -> no B' rule cannot be evaluated; F9 None; P2 F12 always INCONCLUSIVE",
+   "fix": "read metrics()['usage']['qpu_charge_time_seconds'] only when usage.status == 'complete' (bounded re-reads), record value/unit; missing -> not reported; never treat job.usage() == 0 during pending as a measurement"
+  },
+  {
+   "id": "M03",
+   "severity": "Blocker (fail-safe direction, blocks the run)",
+   "where": [
+    "hwlib.py:729-750",
+    "s2_backend.py:51",
+    "s3_probe.py:246-257",
+    "s3c_calib.py:340-347",
+    "s3c_calib.py:369-371",
+    "s4d_submit.py:230-236"
+   ],
+   "assumption": "last numeric key containing 'remaining' = remaining seconds",
+   "fact": [
+    "F13",
+    "F14"
+   ],
+   "consequence": "if service.usage() carries RU keys, usage_remaining_ru (about 10 for the Open Plan) is read as seconds; every submission is refused (< 479 / 509 s) and --remaining-s cannot override a present service value",
+   "fix": "read usage_remaining_seconds by name; else (usage_limit_seconds or usage_allocation_seconds) - usage_consumed_seconds; never use *_ru as seconds; if no time field: refuse, or accept an explicit dashboard value recorded as a deviation, or register an RU-to-seconds rule"
+  },
+  {
+   "id": "M04",
+   "severity": "Major",
+   "where": [
+    "campaign_v4_1.json:538",
+    "campaign_v4_1.json:541",
+    "campaign_v4_1.json:585-588",
+    "s4e_fetch.py:69-70",
+    "calibration_prejob.budget.overrun_margin_s"
+   ],
+   "assumption": "sum of caps is a hard upper bound; overrun within 5 s",
+   "fact": [
+    "F11"
+   ],
+   "consequence": "documentation states cancellation is not exact and usage may be consumed but not collected, with no stated bound; H4 'hard' wording and the 5 s margins are project assumptions; probe P2 is the only measurement",
+   "relevant_to": "H-D7 item (2) (PART caps)"
+  },
+  {
+   "id": "M05",
+   "severity": "Major",
+   "where": [
+    "hwlib.py:669-686",
+    "hwlib.py:711-712",
+    "s3_probe.py:92-94",
+    "s4e_fetch.py:82-85"
+   ],
+   "assumption": "top-level SamplerV2 = server-side 'sampler' program; execution_spans; circuit_metadata echoed",
+   "fact": [
+    "F05",
+    "F18",
+    "F19"
+   ],
+   "consequence": "on 0.52 the client-side Executor path runs (rehearsals used qiskit-aer only); no execution spans; circuit_metadata echo only checked by probe P1 F3 (failure -> export refused -> no conclusion)",
+   "fix": "pin the version, record type(sampler).__module__ in every job record, read executor chunk_timing when present"
+  },
+  {
+   "id": "M06",
+   "severity": "Major",
+   "where": [
+    "s4e_fetch.py:48-52",
+    "s4e_fetch.py:72-73",
+    "s3c_calib.py:360-365",
+    "s3_probe.py:277-282"
+   ],
+   "assumption": "result(timeout) exception = job ended without result",
+   "fact": [
+    "F21"
+   ],
+   "consequence": "a queued or running job past --timeout-s is reported 'NO_RESULT -> no conclusion'",
+   "fix": "check job.status()/in_final_state(); only ERROR or CANCELLED are final no-result outcomes; otherwise wait and fetch again"
+  },
+  {
+   "id": "M07",
+   "severity": "Major",
+   "where": [
+    "OPERATOR_GUIDE_KO.md:169-174",
+    "OPERATOR_GUIDE_KO.md:196"
+   ],
+   "assumption": "unpinned qiskit-ibm-runtime; possible conflict with qiskit 2.6.3",
+   "fact": [
+    "F01",
+    "F02"
+   ],
+   "consequence": "installer picks 0.52.1, which triggers M01; the qiskit conflict concern does not apply to 0.52.1",
+   "fix": "pin an explicit version chosen together with the M01 decision and record it in RUN_FILES / run_config"
+  },
+  {
+   "id": "M08",
+   "severity": "Minor",
+   "where": [
+    "hwlib.py:654-657"
+   ],
+   "assumption": "job.usage() recorded only",
+   "fact": [
+    "F12"
+   ],
+   "consequence": "job.usage() returns 0 while usage is pending; using it as a measurement would pass any cap check",
+   "fix": "do not use job.usage() for decisions, or call it only after usage.status == 'complete'"
+  },
+  {
+   "id": "M09",
+   "severity": "Minor",
+   "where": [
+    "s2_backend.py:18",
+    "OPERATOR_GUIDE_KO.md:219"
+   ],
+   "assumption": "candidates include ibm_torino; fez/torino Open Plan availability unknown",
+   "fact": [
+    "F15"
+   ],
+   "consequence": "ibm_torino retired April 2026; ibm_fez and ibm_marrakesh on the Open Plan since October 2025",
+   "fix": "update the candidate list and guide wording"
+  },
+  {
+   "id": "M10",
+   "severity": "Minor",
+   "where": [
+    "hwlib.py:741-743"
+   ],
+   "assumption": "limit = usage_limit_seconds",
+   "fact": [
+    "F13"
+   ],
+   "consequence": "allocation-type instances not handled",
+   "fix": "fold into M03"
+  },
+  {
+   "id": "M11",
+   "severity": "Minor",
+   "where": [
+    "campaign_v4_1.json:538",
+    "campaign_v4_1.json:541",
+    "campaign_v4_1.json:585-589"
+   ],
+   "assumption": "budget rules use usage in seconds",
+   "fact": [
+    "F12",
+    "F14"
+   ],
+   "consequence": "time fields are scheduled for removal and the RU-to-time rate is stated inconsistently in official pages",
+   "fix": "the registration names the field (qpu_charge_time_seconds with status complete) and the rule when only RU is reported"
+  },
+  {
+   "id": "M12",
+   "severity": "Info",
+   "where": [
+    "s2_backend.py:86-99"
+   ],
+   "assumption": "client-side cap check shows whether caps are settable",
+   "fact": [
+    "F11"
+   ],
+   "consequence": "SDK has no lower bound, so the client-side check almost always passes; the 30 s pre-job cap is not in its list (Fable hardware Major 7); the server minimum is still only visible at submission"
+  },
+  {
+   "id": "M13",
+   "severity": "Info",
+   "where": [
+    "s4b_prepare.py:11",
+    "s4b_prepare.py:31-53"
+   ],
+   "assumption": "native whitelist rz/sx/x/cz/measure/if_else/barrier",
+   "fact": [
+    "F20"
+   ],
+   "consequence": "Heron targets list extra instructions (measure_reset, reset_2, xslow); the whitelist refuses them (safe); whether the IBM translation-stage plugin can introduce them is unverified"
+  },
+  {
+   "id": "M14",
+   "severity": "Info",
+   "where": [],
+   "assumption": "-",
+   "fact": [
+    "F15"
+   ],
+   "consequence": "dry-run jobs (no RU consumed) are not available on the Open Plan, so no zero-cost measurement of A/B usage exists"
+  }
+ ],
+ "matches": [
+  "channel ibm_quantum_platform",
+  "save_account arguments and ~/.qiskit/qiskit-ibm.json",
+  "QiskitRuntimeService(name=...)",
+  "SamplerV2(mode=backend) is job mode",
+  "option names execution.init_qubits, execution.rep_delay, environment.job_tags, top-level max_execution_time, twirling.enable_gates/enable_measure, dynamical_decoupling.enable",
+  "init_qubits semantics and default",
+  "rep_delay default and configuration() seconds",
+  "PUB tuple (circuit, None, shots)",
+  "BitArray per register by name, row integers cross-checked with get_bitstrings, get_counts unused",
+  "status() strings ('ERROR' catches the cap cancellation in probe F12)",
+  "service.job(), RuntimeEncoder",
+  "dynamic-circuit limits satisfied by delivered circuits",
+  "Open Plan 10 min per 28 days, no session, job mode",
+  "QPY >= 13",
+  "execution limits"
+ ],
+ "zero_qpu_conformance_step_proposal": [
+  "record versions of qiskit, qiskit-ibm-runtime, samplomatic, qiskit-mitigation and type(SamplerV2).__module__",
+  "with a fake / local backend pass the Job A, Job B, P1 and PRE PUB lists to run() to see whether the per-PUB shots check passes (client-side, before submission)",
+  "build samplers for every cap (133, 336, 30, 20, 10, 3 s) and record the option dumps",
+  "after saving the account: record service.usage() key names and numeric values (no identifiers) to see whether usage_remaining_seconds and *_ru keys coexist",
+  "after the first QPU job (probe P1): record job.metrics()['usage'] keys and status and the time until status is 'complete', before the pre-job"
+ ],
+ "unverified": [
+  "server acceptance in 2026-12 of mixed per-PUB shots from a 0.51 client",
+  "IBM-API-Version sent by the SDK and the exact metrics response it receives",
+  "actual service.usage() keys of an Open Plan instance",
+  "time until usage.status becomes 'complete'",
+  "server-side minimum, rounding and overrun size of max_execution_time and its interaction with dynamic circuits",
+  "whether BitArray rows are in acquisition order",
+  "whether the client-side Sampler echoes circuit metadata unchanged in pub metadata['circuit_metadata']",
+  "if_else in the ibm_kingston target; whether the IBM translation plugin inserts new instructions",
+  "explicit statement that batch mode is allowed on the Open Plan",
+  "co-installation of samplomatic and qiskit-mitigation with qiskit 2.6.3"
+ ],
+ "refused_tool_calls": [],
+ "not_done": [
+  "no IBM account call, no submission, no package download or install",
+  "no change to w8-w13, earlier verification rounds or kf_gap",
+  "THEOREM_v4_1.md not written and not restated"
+ ]
+}

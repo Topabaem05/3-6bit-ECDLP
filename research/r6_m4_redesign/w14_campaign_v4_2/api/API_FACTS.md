@@ -141,7 +141,7 @@ Minor·참고 항목(M08–M14)과 일치 항목은 §3, §4.
 - 체인 R 가정: 600 s / 28일, job 모드 ✓; s2_backend.py:18 후보에 ibm_torino ✗(M09); 안내서 219행 "fez, torino 제공 여부 미확인" → fez 제공, torino 퇴역.
 
 ### F16 — 사용량 계산 방식
-- "Single job usage is measured as the time the QPU is locked to execute the job." 서브 job당 약 2 s 오버헤드, 빠른 식 `2+0.00035*<num executions>`(고급 완화·사용자 rep_delay 없을 때).
+- "usage is measured as the time the QPU is locked to execute the job."(단일 job) 서브 job당 약 2 s 오버헤드, 빠른 식 `2+0.00035*<num executions>`(고급 완화·사용자 rep_delay 없을 때).
 - URL: https://quantum.cloud.ibm.com/docs/en/guides/estimate-job-run-time
 - 체인 R 가정: R5 모형(기준 오버헤드 2 s, rep_delay 250 µs; 비관 5 s, 500 µs). 판정: 기준 모형은 문서 식과 같은 형태 ✓.
 
@@ -161,7 +161,7 @@ Minor·참고 항목(M08–M14)과 일치 항목은 §3, §4.
 - 체인 R 가정: hwlib.py:669–686은 `execution.execution_spans`만 본다. 판정: 0.52에서는 `available=False`(F10은 판정에 쓰지 않으므로 기록 손실만) ✗ Minor(M05에 포함).
 
 ### F20 — Heron(ibm_kingston 포함)의 동적 회로
-- "The new version of dynamic circuits is now available to all users on all backends." 지원 백엔드 확인: `service.backends(dynamic_circuits=True)`. (https://quantum.cloud.ibm.com/docs/en/guides/execute-dynamic-circuits)
+- "dynamic circuits is now available to all users on all backends." 지원 백엔드 확인: `service.backends(dynamic_circuits=True)`. (https://quantum.cloud.ibm.com/docs/en/guides/execute-dynamic-circuits)
 - Heron 예시(ibm_fez)의 지원 명령에 `if_else`, `store`, `measure_2`, `measure_reset`, `reset_2`, `xslow`가 있다. (https://quantum.cloud.ibm.com/docs/en/guides/qpu-information) ibm_kingston은 Heron r2(변경 기록). ibm_kingston target의 `if_else`를 명시한 문서는 찾지 못함 → s2의 target 검사로 확인.
 - 제한: "Nested conditionals are not allowed." "Having `reset` or measurements inside conditionals is not supported." 산술, for/while/switch 불가, "The operand used in an `if_test` statement must be 32 or fewer bits."(한 비트 비교는 레지스터 크기 무관). 클라이언트 쪽 Sampler: "Dynamical decoupling is incompatible with dynamic circuits." 분수 게이트와 동적 회로는 함께 못 씀(`use_fractional_gates` 기본 False).
 - 로컬 확인(납품 QASM 13개, `w8_hdirect/qasm/`): 조건은 `if (ca[0] == true) { x $3; }` 꼴의 한 비트 비교, 중첩 없음, 조건 블록 안 측정·reset 없음, 레지스터 `ca[4]`, `cb[4]`.
