@@ -3,7 +3,7 @@
 % derived from such values by the stated formula.  Simulation-only results under an assumed
 % noise model; nothing was run on quantum hardware.
 % No file-ID -> key mapping and no per-key data in file-ID order appear here.
-% M4H placeholders: mode=auto, final verdict used=False
+% M4H placeholders: mode=require, final verdict used=True (REACHED; agreed by v_eval3/results.json, results_parallel.json and MILESTONE_H.md; campaign sha256 6763d569...)
 %
 \newcommand{\MfourHPending}{\textbf{[pending M4H]}}
 
@@ -1218,23 +1218,245 @@
 \newcommand{\bgOurQubits}{5}
 
 % ---- M4H ---------------------------------------------------------
-% placeholder (M4H running)  [final M4H verdict]
-\newcommand{\MfourHVerdict}{\MfourHPending}
-% placeholder (M4H running)  [P(all 10 certified), K-median, v4 end-to-end]
-\newcommand{\MfourHPallKmedian}{\MfourHPending}
-% placeholder (M4H running)  [P(all 10 certified), K-layered, v4 end-to-end]
-\newcommand{\MfourHPallKlayered}{\MfourHPending}
-% placeholder (M4H running)  [P(all 10 certified), K-median x1.5, v4 end-to-end]
-\newcommand{\MfourHPallKmedianXOnePtFive}{\MfourHPending}
-% placeholder (M4H running)  [false certifications in all v4 simulations]
-\newcommand{\MfourHFalseCert}{\MfourHPending}
-% placeholder (M4H running)  [max over allowed paths of the summed max_execution_time caps (s)]
-\newcommand{\MfourHCapSumMax}{\MfourHPending}
-% placeholder (M4H running)  [null trials (four nulls) in the v4 check]
-\newcommand{\MfourHNullTrials}{\MfourHPending}
-% placeholder (M4H running)  [max |Delta eta| Aer vs dmsim (H-direct v4 and KF)]
-\newcommand{\MfourHAerDeltaEta}{\MfourHPending}
-% placeholder (M4H running)  [max |Delta P_cert| Aer vs dmsim (H-direct v4 and KF)]
-\newcommand{\MfourHAerDeltaP}{\MfourHPending}
-% placeholder (M4H running)  [key-free control circuit result]
-\newcommand{\MfourHKFStatus}{\MfourHPending}
+% r6_m4_redesign/verification/v_eval3/results.json :: verdict > overall (anchored); = r6_m4_redesign/verification/v_eval3/results_parallel.json :: verdict; = r6_m4_redesign/MILESTONE_H.md :: 판정 기록 > 최종 판정  [final M4H verdict (V-eval3 = parallel judge = MILESTONE_H.md final record)]
+\newcommand{\MfourHVerdict}{REACHED}
+% r6_m4_redesign/verification/v_eval3/results.json :: H3 > scenarios > K-median > P_success  [H3: P(success: all 10 targets correct, no false or invalid result), K-median, own end-to-end simulation of the v4 procedure]
+\newcommand{\MfourHPallKmedian}{1.0000}
+% r6_m4_redesign/verification/v_eval3/results.json :: H3 > scenarios > K-layered > P_success  [H3: P(success), K-layered]
+\newcommand{\MfourHPallKlayered}{1.0000}
+% r6_m4_redesign/verification/v_eval3/results.json :: H3 > scenarios > K-median-x1.5 > P_success  [H3: P(success), K-median x1.5]
+\newcommand{\MfourHPallKmedianXOnePtFive}{1.0000}
+% derived: sum over r6_m4_redesign/verification/v_eval3/results.json :: H3 > scenarios > * > outcomes > failure-false-certification (9 scenarios)  [H3: campaigns ending in a false certification, all nine scenarios]
+\newcommand{\MfourHFalseCert}{0}
+% r6_m4_redesign/verification/v_eval3/results.json :: H4 > x3_hard_cap_table > worst_sum_caps_s  [H4: largest sum of max_execution_time caps over the allowed paths (s)]
+\newcommand{\MfourHCapSumMax}{469}
+% r6_m4_redesign/verification/v_eval3/results.json :: H5_nulls > total_tables  [H5: null tables, four nulls together (own Monte Carlo)]
+\newcommand{\MfourHNullTrials}{400{,}048}
+% r6_m4_redesign/verification/v_eval3/results.json :: H7 > max_abs_d_eta  [H7: max |Delta eta|, own Aer runs vs own exact laws (39 runs)]
+\newcommand{\MfourHAerDeltaEta}{0.0012}
+% derived: max(r6_m4_redesign/verification/v_eval3/results.json :: H7 > max_abs_dP_steep, H7 > max_abs_dP_N8192)  [H7: max |Delta P_cert|, first run (2,000 tables per point), over the campaign N and the steep region]
+\newcommand{\MfourHAerDeltaP}{0.0495}
+% derived: sum over r6_m4_redesign/verification/v_eval3/results.json :: H3 > scenarios > * > stop_reasons > kf_alarm (campaigns) + H7 > kf > [] > aer|exact > alarm (tables)  [key-free control circuit: KF alarms in the H3 campaigns and H7 tables]
+\newcommand{\MfourHKFStatus}{0 alarms}
+% derived: lower case of MfourHVerdict  [final M4H verdict, lower case for running text]
+\newcommand{\MfourHVerdictWord}{reached}
+% r6_m4_redesign/verification/v_eval3/results.json :: verdict > H1 (judgement word; = r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H1 > verdict)  [H1: judgement word (single verifier = parallel judge)]
+\newcommand{\MfourHHOneVerdict}{met}
+% r6_m4_redesign/verification/v_eval3/results.json :: verdict > H2 (judgement word; = r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H2 > verdict)  [H2: judgement word (single verifier = parallel judge)]
+\newcommand{\MfourHHTwoVerdict}{met}
+% r6_m4_redesign/verification/v_eval3/results.json :: verdict > H3 (judgement word; = r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H3 > verdict)  [H3: judgement word (single verifier = parallel judge)]
+\newcommand{\MfourHHThreeVerdict}{met}
+% r6_m4_redesign/verification/v_eval3/results.json :: verdict > H4 (judgement word; = r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H4 > verdict)  [H4: judgement word (single verifier = parallel judge)]
+\newcommand{\MfourHHFourVerdict}{met}
+% r6_m4_redesign/verification/v_eval3/results.json :: verdict > H5 (judgement word; = r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H5 > verdict)  [H5: judgement word (single verifier = parallel judge)]
+\newcommand{\MfourHHFiveVerdict}{met}
+% r6_m4_redesign/verification/v_eval3/results.json :: verdict > H6 (judgement word; = r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H6 > verdict)  [H6: judgement word (single verifier = parallel judge)]
+\newcommand{\MfourHHSixVerdict}{met}
+% r6_m4_redesign/verification/v_eval3/results.json :: verdict > H7 (judgement word; = r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H7 > verdict)  [H7: judgement word (single verifier = parallel judge)]
+\newcommand{\MfourHHSevenVerdict}{met}
+% r6_m4_redesign/verification/v_eval3/results.json :: verdict > H8 (judgement word; = r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H8 > verdict)  [H8: judgement word (single verifier = parallel judge)]
+\newcommand{\MfourHHEightVerdict}{met}
+% r6_m4_redesign/verification/v_eval3/results.json :: campaign_sha256 (first 8 hex digits)  [first 8 hex digits of the sha256 of the judged campaign v4 file]
+\newcommand{\MfourHCampaignShaShort}{6763d569}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: campaign_revision :: regex /^rev (\d+)/  [revision number of the judged campaign v4 registration]
+\newcommand{\MfourHCampaignRev}{1}
+% r6_m4_redesign/verification/v_eval3/results.json :: H1_blocks > files  [H1: delivered H-direct circuit files (10 targets, 2 KATs, KF)]
+\newcommand{\MfourHHOneFiles}{13}
+% derived: sum over r6_m4_redesign/verification/v_eval3/results.json :: H1_trace > modes > */a-only > counts > gq_compare|mixed_arith (3 modes)  [H1: G-Q comparisons + mixed G/Q operations in the compiler provenance trace, default (a-only) rule, summed over the trace modes]
+\newcommand{\MfourHHOneGQOps}{0}
+% derived: sum of a in r6_m4_redesign/verification/v_eval3/results.json :: H1_trace > canaries > * ('a/b')  [H1: planted compiler canaries detected (groups x inputs)]
+\newcommand{\MfourHHOneCanaries}{150}
+% derived: sum of b in r6_m4_redesign/verification/v_eval3/results.json :: H1_trace > canaries > * ('a/b')  [H1: planted compiler canaries (groups x inputs)]
+\newcommand{\MfourHHOneCanariesTotal}{150}
+% r6_m4_redesign/verification/v_eval3/results.json :: H1_blocks > blocks_checked  [H1: blocks exact on both unitary paths (own, qiskit Operator)]
+\newcommand{\MfourHHOneBlocks}{96}
+% r6_m4_redesign/verification/v_eval3/results.json :: H1_blocks > a_blocks  [H1: a-stage blocks checked]
+\newcommand{\MfourHHOneBlocksA}{48}
+% r6_m4_redesign/verification/v_eval3/results.json :: H1_blocks > b_blocks  [H1: b-stage blocks checked]
+\newcommand{\MfourHHOneBlocksB}{48}
+% derived: max(r6_m4_redesign/verification/v_eval3/results.json :: H1_blocks > path1_max_dev_a, path2_max_dev_a)  [H1: max deviation, a-stage blocks (reachable-input columns), both paths]
+\newcommand{\MfourHHOneBlockDevA}{\ensuremath{3.1\times10^{-15}}}
+% derived: max(r6_m4_redesign/verification/v_eval3/results.json :: H1_blocks > path1_max_dev_b, path2_max_dev_b)  [H1: max deviation, b-stage blocks (all 32 basis states), both paths]
+\newcommand{\MfourHHOneBlockDevB}{\ensuremath{9.4\times10^{-15}}}
+% derived: sum over r6_m4_redesign/verification/v_eval3/results.json :: H1_blocks > qcec > *  [H1: b-stage blocks shown equivalent by mqt.qcec]
+\newcommand{\MfourHHOneQcec}{48}
+% derived: sum of a in r6_m4_redesign/verification/v_eval3/results.json :: H1_blocks > mutations > * ('a/b rejected')  [H1: mutated blocks rejected]
+\newcommand{\MfourHHOneMutations}{96}
+% derived: sum of b in r6_m4_redesign/verification/v_eval3/results.json :: H1_blocks > mutations > * ('a/b rejected')  [H1: mutated blocks tested]
+\newcommand{\MfourHHOneMutationsTotal}{96}
+% derived: max over r6_m4_redesign/verification/v_eval3/results.json :: H1_blocks > noiseless_max_tvd > *  [H1: max noiseless TVD to the ideal law, 13 files, three paths incl. QASM3 re-parse]
+\newcommand{\MfourHHOneTvdMax}{\ensuremath{4.9\times10^{-15}}}
+% r6_m4_redesign/verification/v_eval3/results.json :: referee_final > H-direct > key_matches  [H1: files whose own-analysis key and role match the sealed record (count only)]
+\newcommand{\MfourHHOneRefereeMatch}{13}
+% r6_m4_redesign/verification/v_eval3/results.json :: H1_blocks > kf > mutual_information_noiseless  [H1: mutual information of the noiseless KF law (nats/shot)]
+\newcommand{\MfourHHOneKFMutualInfo}{0}
+% r6_m4_redesign/verification/v_eval3/results.json :: H2 > pins > ok  [H2: pinned sha256 values that match]
+\newcommand{\MfourHHTwoPins}{23}
+% r6_m4_redesign/verification/v_eval3/results.json :: H2 > pins > n  [H2: pinned sha256 values checked]
+\newcommand{\MfourHHTwoPinsTotal}{23}
+% derived: count of true booleans in r6_m4_redesign/verification/v_eval3/results.json :: H2 > checks > *  [H2: additional registration checks passed (boolean checks)]
+\newcommand{\MfourHHTwoChecks}{15}
+% derived: count of booleans in r6_m4_redesign/verification/v_eval3/results.json :: H2 > checks > *  [H2: additional registration checks (boolean checks)]
+\newcommand{\MfourHHTwoChecksTotal}{15}
+% derived: count of ran = false over r6_m4_redesign/verification/v_eval3/results.json :: H2 > tamper > * (keys not starting with 'baseline' or 'campaign'; 4 cases)  [H2: tampered pinned files (prereg, rule, analyst module, analyst view) refused at load time]
+\newcommand{\MfourHHTwoTamperRefused}{4}
+% derived: len(r6_m4_redesign/verification/v_eval3/results.json :: H2 > registration_leaks > files)  [H2: registration and analyst files in the leak search]
+\newcommand{\MfourHHTwoRegFiles}{7}
+% r6_m4_redesign/verification/v_eval3/results.json :: H2 > registration_leaks > hits  [H2: leak hits in registration and analyst files]
+\newcommand{\MfourHHTwoRegLeaks}{0}
+% r6_m4_redesign/verification/v_eval3/results.json :: H2 > public_leak_search > files_scanned  [H2: public-side files in the leak search]
+\newcommand{\MfourHHTwoPublicFiles}{1{,}243}
+% r6_m4_redesign/verification/v_eval3/results.json :: H2 > public_leak_search > n_leak_hits  [H2: leak hits in public-side files]
+\newcommand{\MfourHHTwoPublicLeaks}{0}
+% r6_m4_redesign/verification/v_eval3/results.json :: H3 > scenarios > {K-median, K-layered, K-median-x1.5} > trials (equal)  [H3: simulated campaigns per main scenario]
+\newcommand{\MfourHHThreeTrials}{10{,}000}
+% derived: min over r6_m4_redesign/verification/v_eval3/results.json :: H3 > scenarios > (main) > wilson95 > [0]  [H3: smallest Wilson 95% lower limit of P(success), main scenarios]
+\newcommand{\MfourHHThreeWilsonLow}{0.9996}
+% derived: sum over r6_m4_redesign/verification/v_eval3/results.json :: H3 > scenarios > * > trials  [H3: simulated campaigns, all nine scenarios]
+\newcommand{\MfourHHThreeTrialsAll}{42{,}000}
+% r6_m4_redesign/verification/v_eval3/results.json :: H3 > scenarios > (report-only) > trials (equal)  [H3: simulated campaigns per report-only scenario]
+\newcommand{\MfourHHThreeTrialsReport}{2{,}000}
+% r6_m4_redesign/verification/v_eval3/results.json :: H3 > scenarios > K-good > P_success  [H3 (report only): P(success), K-good]
+\newcommand{\MfourHHThreePKgood}{1.0000}
+% r6_m4_redesign/verification/v_eval3/results.json :: H3 > scenarios > K-slow > P_success  [H3 (report only): P(success), K-slow]
+\newcommand{\MfourHHThreePKslow}{1.0000}
+% r6_m4_redesign/verification/v_eval3/results.json :: H3 > scenarios > K-mcm3 > P_success  [H3 (report only): P(success), K-mcm3]
+\newcommand{\MfourHHThreePKmcmThree}{1.0000}
+% r6_m4_redesign/verification/v_eval3/results.json :: H3 > scenarios > K-mcm5 > P_success  [H3 (report only): P(success), K-mcm5]
+\newcommand{\MfourHHThreePKmcmFive}{1.0000}
+% r6_m4_redesign/verification/v_eval3/results.json :: H3 > scenarios > K-median-x2 > P_success  [H3 (report only): P(success), K-median-x2]
+\newcommand{\MfourHHThreePKmedianXTwo}{0.0000}
+% r6_m4_redesign/verification/v_eval3/results.json :: H3 > scenarios > K-median-x2.5 > P_success  [H3 (report only): P(success), K-median-x2.5]
+\newcommand{\MfourHHThreePKmedianXTwoPtFive}{0.0000}
+% r6_m4_redesign/verification/v_eval3/results.json :: H4 > caps > A  [H4: max_execution_time cap of job A (s)]
+\newcommand{\MfourHHFourCapA}{133}
+% r6_m4_redesign/verification/v_eval3/results.json :: H4 > caps > B  [H4: max_execution_time cap of job B (s)]
+\newcommand{\MfourHHFourCapB}{336}
+% derived: len(r6_m4_redesign/verification/v_eval3/results.json :: H4 > paths)  [H4: allowed job paths]
+\newcommand{\MfourHHFourPaths}{2}
+% derived: max over r6_m4_redesign/verification/v_eval3/results.json :: H4 > path_expected_costs > *  [H4: largest expected QPU cost over paths and the four R5 cost variants (s)]
+\newcommand{\MfourHHFourWorstCost}{212.0}
+% r6_m4_redesign/verification/v_eval3/results.json :: H4 > min_break_even_job_ms  [H4: smallest per-shot cost (ms) at which a job reaches its cap, over jobs and cost variants]
+\newcommand{\MfourHHFourBreakEven}{2.175}
+% r6_m4_redesign/verification/v_proof2/results.json :: verdict > per_key_bound_v4 (verdict > line = 'F-analytic-v4: PROVED'; = r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H5)  [H5: analytic per-key bound on false certification, whole v4 procedure, under assumption C_tau (V-proof2)]
+\newcommand{\MfourHHFiveBound}{\ensuremath{9.0\times10^{-7}}}
+% r6_m4_redesign/verification/v_proof2/results.json :: verdict > campaign_bound_10_targets  [H5: union bound over the 10 targets of one campaign (V-proof2)]
+\newcommand{\MfourHHFiveBoundCampaign}{\ensuremath{9.0\times10^{-6}}}
+% r6_m4_redesign/verification/v_eval3/results.json :: H5_nulls > total_false_cert  [H5: false certifications in the four null Monte Carlo runs]
+\newcommand{\MfourHHFiveNullFalseCert}{0}
+% derived: min over r6_m4_redesign/verification/v_eval3/results.json :: H5_nulls > nulls > * > tables  [H5: tables of the smallest of the four null runs]
+\newcommand{\MfourHHFiveNullTablesMin}{100{,}000}
+% r6_m4_redesign/verification/v_eval3/results.json :: H5_nulls > N  [H5: shots per table in the null runs (campaign N)]
+\newcommand{\MfourHHFiveNullN}{8{,}192}
+% derived: max over r6_m4_redesign/verification/v_eval3/results.json :: H5_nulls > nulls > * > false_cert_rate_wilson95_upper  [H5: largest Wilson 95% upper limit of the false-certification rate, per null]
+\newcommand{\MfourHHFiveNullWilson}{\ensuremath{3.8\times10^{-5}}}
+% r6_m4_redesign/verification/v_eval3/results.json :: H5_margins > settings > K-median > min_target_margin  [H5: smallest expected per-shot margin E[f_d - f_j] over targets and wrong keys, K-median (class (ii) within the model)]
+\newcommand{\MfourHHFiveMarginKmedian}{0.1034}
+% r6_m4_redesign/verification/v_eval3/results.json :: H5_margins > settings > K-layered > min_target_margin  [H5: smallest expected per-shot margin E[f_d - f_j] over targets and wrong keys, K-layered (class (ii) within the model)]
+\newcommand{\MfourHHFiveMarginKlayered}{0.0683}
+% r6_m4_redesign/verification/v_eval3/results.json :: H5_margins > settings > K-median-x1.5 > min_target_margin  [H5: smallest expected per-shot margin E[f_d - f_j] over targets and wrong keys, K-median-x1.5 (class (ii) within the model)]
+\newcommand{\MfourHHFiveMarginKmedianXOnePtFive}{0.0455}
+% derived: min over r6_m4_redesign/verification/v_eval3/results.json :: H5_margins > settings > * > min_target_margin  [H5: smallest expected per-shot margin over all nine settings]
+\newcommand{\MfourHHFiveMarginMin}{0.0095}
+% derived: max over r6_m4_redesign/verification/v_eval3/results.json :: H5_margins > settings > * > kf_mutual_information  [H5: largest mutual information of the noisy KF law over the nine settings (nats/shot)]
+\newcommand{\MfourHHFiveKFMutualInfo}{\ensuremath{2.2\times10^{-6}}}
+% derived: len(r6_m4_redesign/verification/v_eval3/results.json :: H6 > forbidden_modules_loaded) + len(H6 > forbidden_import_attempts)  [H6: forbidden modules loaded or import attempts in the analyst run]
+\newcommand{\MfourHHSixForbidden}{0}
+% derived: sum of len(r6_m4_redesign/verification/v_eval3/results.json :: H6 > other|research|sealed_paths_opened)  [H6: paths opened outside the allow-list, stdlib and numpy (other, research/, sealed)]
+\newcommand{\MfourHHSixOutside}{0}
+% r6_m4_redesign/verification/v_eval3/results.json :: H6 > decisions_compared  [H6: analyst decisions compared with the verifier's own rule]
+\newcommand{\MfourHHSixDecisions}{16}
+% r6_m4_redesign/verification/v_eval3/results.json :: H6 > decision_or_logEI_differences  [H6: decision or log E_I differences, analyst vs own rule]
+\newcommand{\MfourHHSixDecisionDiffs}{0}
+% r6_m4_redesign/verification/v_eval3/results.json :: H7 > runs  [H7: Aer runs (circuits x settings)]
+\newcommand{\MfourHHSevenRuns}{39}
+% derived: len(r6_m4_redesign/verification/v_eval3/results.json :: H7 > kf) (one KF entry per setting)  [H7: noise settings re-simulated]
+\newcommand{\MfourHHSevenSettings}{3}
+% derived: r6_m4_redesign/verification/v_eval3/results.json :: H7 > runs / len(H7 > kf)  [H7: circuits re-simulated per setting]
+\newcommand{\MfourHHSevenCircuits}{13}
+% r6_m4_redesign/verification/v_eval3/results.json :: H7 > shots_per_run  [H7: shots per Aer run]
+\newcommand{\MfourHHSevenShots}{\ensuremath{10^{6}}}
+% r6_m4_redesign/verification/v_eval3/results.json :: H7 > n_steep_points  [H7: steep-region points (exact P in the steep range) compared]
+\newcommand{\MfourHHSevenSteepPoints}{57}
+% r6_m4_redesign/verification/v_eval3/results.json :: H7 > tables_per_point  [H7: simulated tables per point, first run]
+\newcommand{\MfourHHSevenTables}{2{,}000}
+% r6_m4_redesign/verification/v_eval3/results.json :: H7 > max_abs_dP_N8192  [H7: |Delta P_cert| at the campaign N (all runs)]
+\newcommand{\MfourHHSevenDPCampaignN}{0}
+% derived: len(r6_m4_redesign/verification/v_eval3/results.json :: H7_recheck > points)  [H7: largest first-run points recomputed with more tables]
+\newcommand{\MfourHHSevenRecheckPoints}{6}
+% r6_m4_redesign/verification/v_eval3/results.json :: H7_recheck > points > [] > M (equal)  [H7: tables per point in the recomputation]
+\newcommand{\MfourHHSevenRecheckTables}{20{,}000}
+% r6_m4_redesign/verification/v_eval3/results.json :: H7_recheck > max_abs_dP_recheck  [H7: max |Delta P_cert| after recomputing the largest first-run points]
+\newcommand{\MfourHHSevenRecheckDP}{0.036}
+% r6_m4_redesign/verification/v_eval3/results.json :: H7_recheck > max_abs_pseudo_dP  [H7: max |Delta P_cert| of resampled exact laws ('pseudo-Aer', same shots) at the recomputed points: finite-shot scale]
+\newcommand{\MfourHHSevenPseudoDP}{0.024}
+% r6_m4_redesign/verification/v_eval3/results.json :: H7 > runs_tvd_above_multinomial_q99  [H7: Aer runs whose TVD to the exact law exceeds the multinomial 99% quantile]
+\newcommand{\MfourHHSevenTvdOutside}{1}
+% r6_m4_redesign/verification/v_eval3/results.json :: H7 > max_tvd_ratio_to_q99  [H7: largest TVD / multinomial 99% quantile over the Aer runs]
+\newcommand{\MfourHHSevenTvdRatio}{1.007}
+% r6_m4_redesign/verification/v_eval3/results.json :: H7 > false_cert_in_curves  [H7: false certifications in the simulated curves]
+\newcommand{\MfourHHSevenFalseCert}{0}
+% derived: sum over r6_m4_redesign/verification/v_eval3/results.json :: H3 > scenarios > * > stop_reasons > kf_alarm (campaigns) + H7 > kf > [] > aer|exact > alarm (tables)  [KF alarms (certification or independence rejection): H3 campaigns stopped by the KF gate plus H7 KF tables (Aer and exact laws)]
+\newcommand{\MfourHKFAlarms}{0}
+% derived: sum of r6_m4_redesign/verification/v_eval3/results.json :: H8_tools > referee > gate|job_b|campaign_cases  [H8: referee decisions compared (gate, job B, campaign cases)]
+\newcommand{\MfourHHEightRefereeCases}{1{,}296}
+% derived: sum of r6_m4_redesign/verification/v_eval3/results.json :: H8_tools > referee > *_mismatches  [H8: referee disagreements with the verifier]
+\newcommand{\MfourHHEightRefereeMismatch}{0}
+% r6_m4_redesign/verification/v_eval3/results.json :: H8_tools > export > aer_samplerv2_rows_joined_u_equals_v ('a/b', a = b)  [H8: Aer SamplerV2 rows joined row-wise with u = v]
+\newcommand{\MfourHHEightExportRows}{45{,}056}
+% derived: count of 'refused...' over r6_m4_redesign/verification/v_eval3/results.json :: H8_tools > export > refuse_*  [H8: malformed exports refused]
+\newcommand{\MfourHHEightRefusals}{6}
+% derived: count of r6_m4_redesign/verification/v_eval3/results.json :: H8_tools > export > refuse_*  [H8: malformed exports tested]
+\newcommand{\MfourHHEightRefusalsTotal}{6}
+% derived: len(r6_m4_redesign/verification/v_eval3/results.json :: H8_pipeline > summary > false_cert_valid_registered_defences)  [H8: pipeline-error scenarios under the registered defences (incl. baseline)]
+\newcommand{\MfourHHEightScenarios}{21}
+% derived: sum over r6_m4_redesign/verification/v_eval3/results.json :: H8_pipeline > campaigns > (summary scenarios) > trials  [H8: simulated campaigns in those scenarios]
+\newcommand{\MfourHHEightCampaigns}{9{,}000}
+% r6_m4_redesign/verification/v_eval3/results.json :: H8_pipeline > summary > total_false_cert_valid_with_registered_defences  [H8: reported false certifications under the registered defences]
+\newcommand{\MfourHHEightFalseCert}{0}
+% r6_m4_redesign/verification/v_eval3/results.json :: H8_pipeline > summary > stage_without_audit_false_cert_valid  [H8 (negative control): false certifications from single-target stage-constant errors when the delivery audit is skipped]
+\newcommand{\MfourHHEightNoAuditFalseCert}{411}
+% r6_m4_redesign/verification/v_eval3/results.json :: H8_pipeline > campaigns > STAGE_one_target_no_audit|K-median > trials  [H8 (negative control): simulated campaigns without the delivery audit]
+\newcommand{\MfourHHEightNoAuditTrials}{6{,}200}
+% r6_m4_redesign/verification/v_eval3/results.json :: H8_pipeline > stage_dangerous_Kmedian > n  [H8: dangerous single-target stage-error circuits (K-median), each raising the registered delivery-audit alarm]
+\newcommand{\MfourHHEightDangerous}{31}
+% r6_m4_redesign/verification/v_eval3/results.json :: H8_pipeline > canary_exact > nonidentity_permutations  [H8: non-identity bit permutations checked against the canaries]
+\newcommand{\MfourHHEightCanaryPerms}{40{,}319}
+% r6_m4_redesign/verification/v_eval3/results.json :: H8_pipeline > canary_exact > invisible_with_CALA_CALB  [H8: permutations invisible to two canaries (CALA, CALB)]
+\newcommand{\MfourHHEightCanaryInvisibleTwo}{575}
+% r6_m4_redesign/verification/v_eval3/results.json :: H8_pipeline > canary_exact > invisible_with_CALA_to_CALD  [H8: permutations invisible to four canaries (CALA-CALD)]
+\newcommand{\MfourHHEightCanaryInvisibleFour}{0}
+% r6_m4_redesign/verification/v_eval3/results.json :: H8_isa > levels > * > files (equal over 4 levels)  [H8: circuits transpiled per optimisation level]
+\newcommand{\MfourHHEightIsaFiles}{13}
+% derived: from r6_m4_redesign/verification/v_eval3/results.json :: H8_isa > levels > * > cz_unchanged vs files  [H8: highest transpile optimisation level up to which every circuit keeps its CZ count]
+\newcommand{\MfourHHEightIsaMaxSafeLevel}{1}
+% derived: files - r6_m4_redesign/verification/v_eval3/results.json :: H8_isa > levels > 3 > cz_unchanged  [H8: circuits whose CZ count changes at the highest transpile level]
+\newcommand{\MfourHHEightIsaCzChanged}{10}
+% derived: max key of r6_m4_redesign/verification/v_eval3/results.json :: H8_isa > levels  [H8: highest transpile optimisation level tested]
+\newcommand{\MfourHHEightIsaTopLevel}{3}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: verdict (anchored; status final)  [parallel judge: final verdict]
+\newcommand{\MfourHParVerdict}{REACHED}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H3 > deciding_numbers :: regex /false certifications (\d[\d,]*) / ([\d,]+) campaigns/ group 2  [parallel judge H3: simulated campaigns in the false-certification count]
+\newcommand{\MfourHParHThreeCampaigns}{44{,}000}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H3 > deciding_numbers :: regex /false certifications (\d[\d,]*) / ([\d,]+) campaigns/ group 1  [parallel judge H3: false certifications]
+\newcommand{\MfourHParHThreeFalseCert}{0}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H4 > deciding_numbers :: regex /cap sums (\d+) s, (\d+) s/ groups 1, 2 (max)  [parallel judge H4: largest cap sum over paths (s)]
+\newcommand{\MfourHParHFourCapSumMax}{469}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H5 > deciding_numbers :: regex /N_T = [\d,]+: ([\d,]+) tables, (\d[\d,]*) false certifications/ group 1  [parallel judge H5: null tables at the campaign N]
+\newcommand{\MfourHParHFiveTables}{2{,}100{,}000}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H5 > deciding_numbers :: regex /N_T = [\d,]+: ([\d,]+) tables, (\d[\d,]*) false certifications/ group 2  [parallel judge H5: false certifications in the null tables]
+\newcommand{\MfourHParHFiveFalseCert}{0}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H7 > deciding_numbers :: regex /max \|eta_hat - eta\*\| ([0-9.]+)/ group 1  [parallel judge H7: max |eta_hat - eta*| (K-median only)]
+\newcommand{\MfourHParHSevenEta}{0.00045}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H7 > deciding_numbers :: regex /max \|dP\| ([0-9.]+) paired / ([0-9.]+) direct/ group 1  [parallel judge H7: max steep-region |Delta P_cert|, paired comparison (K-median only)]
+\newcommand{\MfourHParHSevenDPPaired}{0.019}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H7 > deciding_numbers :: regex /max \|dP\| ([0-9.]+) paired / ([0-9.]+) direct/ group 2  [parallel judge H7: max steep-region |Delta P_cert|, direct comparison (K-median only)]
+\newcommand{\MfourHParHSevenDPDirect}{0.020}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H7 > deciding_numbers :: regex /(\d+) files x ([0-9.e]+) shots/ group 1  [parallel judge H7: circuit files re-simulated]
+\newcommand{\MfourHParHSevenFiles}{13}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H7 > deciding_numbers :: regex /(\d+) files x ([0-9.e]+) shots/ group 2  [parallel judge H7: shots per file]
+\newcommand{\MfourHParHSevenShots}{\ensuremath{2\times10^{6}}}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H8 > deciding_numbers :: regex /(\d[\d,]*) false certifications / ([\d,]+) campaigns/ group 2  [parallel judge H8: simulated pipeline-error campaigns under the rev 1 procedure]
+\newcommand{\MfourHParHEightCampaigns}{378{,}900}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H8 > deciding_numbers :: regex /(\d[\d,]*) false certifications / ([\d,]+) campaigns/ group 1  [parallel judge H8: false certifications in those campaigns]
+\newcommand{\MfourHParHEightFalseCert}{0}
