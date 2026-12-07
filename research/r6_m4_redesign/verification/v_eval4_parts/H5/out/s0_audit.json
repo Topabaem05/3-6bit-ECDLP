@@ -1,0 +1,370 @@
+{
+ "task": "V-eval4 H5 s0_audit",
+ "registration_file": "w13_campaign_v4_1/campaign_v4_1.json",
+ "registration_sha256": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487",
+ "pins": {
+  "n": 78,
+  "n_ok": 78,
+  "failed": [],
+  "published_sha256_file_matches": true
+ },
+ "structure": {
+  "jobs": [
+   "A",
+   "B"
+  ],
+  "paths": [
+   [
+    "A"
+   ],
+   [
+    "A",
+    "B"
+   ]
+  ],
+  "target_jobs": [
+   "B"
+  ],
+  "n_targets": 10,
+  "target_shots": [
+   8192
+  ],
+  "N_T": 8192,
+  "second_attempt_registered": false,
+  "probes_registered": false,
+  "job_B_after": {
+   "job": "A",
+   "decision": "RUN_B"
+  },
+  "kf_g": {
+   "enabled": true,
+   "blocking_only": true,
+   "alpha_KF": 0.001,
+   "threshold_ok": true,
+   "split": [
+    2,
+    8
+   ],
+   "applies_to": [
+    "A",
+    "B"
+   ]
+  },
+  "pub_order": {
+   "enabled": true,
+   "job": "B",
+   "job_A": "unchanged (registered order; Job A has no targets)",
+   "registered_ids_digest_ok": true
+  },
+  "prejob": {
+   "outside_campaign": true,
+   "in_job_graph": false,
+   "consequence": "DO_NOT_START (no campaign, no conclusion) on any failed rule; START only permits Job A under the registered procedure.  The pre-job never raises a cap, never unblocks a gate and never changes a campaign job.  No target data exist when it runs, so validity is unaffected"
+  },
+  "frames_enabled": false,
+  "amendment_items": {
+   "1": "included (kf_g)",
+   "2": "included (job_b_pub_order)",
+   "3": "included (calibration_prejob)",
+   "4": "included (hardware_package)",
+   "5": "NOT included (theory.item_5)"
+  },
+  "theory": {
+   "document": "w9_rules3/THEOREM_v4.md",
+   "per_key_bound": 9e-07,
+   "campaign_bound": 9e-06,
+   "item_5_status": "NOT DONE",
+   "supplement": null,
+   "THEOREM_v4_1_files_found": []
+  },
+  "rev1_blocks_equal": {
+   "jobs": true,
+   "calibration": true,
+   "order_guard": true,
+   "rule": true,
+   "analyst": false,
+   "N_T": true,
+   "kat_key_set": true,
+   "registers": true,
+   "design": true,
+   "paths": true,
+   "second_attempt": true
+  },
+  "rev1_gate_rules_prefix": true,
+  "rev1_validity_rules_prefix": true,
+  "added_gate_rules": [
+   "STOP if KF-G alarms on the Job A KF table (log E >= ln 1e3) or the KF-G file is missing / inconsistent / not reproduced by the referee (kf_g block)"
+  ],
+  "added_validity_rules": [
+   "INVALID if KF-G alarms on the KF replica or its KF-G file is missing / inconsistent / not reproduced (kf_g block)",
+   "INVALID if the Job B PUB order does not verify against the sealed seed and the registered commitment, or the submission record / seal is missing (job_b_pub_order block)"
+  ]
+ },
+ "static_audit": {
+  "modules": {
+   "referee_v41.py": {
+    "file": "w13_campaign_v4_1/protocol/referee_v41.py",
+    "sha256": "6f77d3d1c04591061815018ef38315cc940309d3e82d88a5d0bd235367edae54",
+    "writes": [
+     {
+      "line": 81,
+      "key": "alarm",
+      "value": "True",
+      "form": "dict()"
+     },
+     {
+      "line": 125,
+      "key": "alarm",
+      "value": "bool(reasons)",
+      "form": "dict()"
+     },
+     {
+      "line": 132,
+      "key": "ok",
+      "value": "True",
+      "form": "dict()"
+     },
+     {
+      "line": 134,
+      "key": "ok",
+      "value": "False",
+      "form": "dict()"
+     },
+     {
+      "line": 136,
+      "key": "ok",
+      "value": "False",
+      "form": "dict()"
+     },
+     {
+      "line": 145,
+      "key": "ok",
+      "value": "not reasons",
+      "form": "dict()"
+     },
+     {
+      "line": 156,
+      "key": "action",
+      "value": "'STOP'",
+      "form": "update()"
+     },
+     {
+      "line": 156,
+      "key": "alarm",
+      "value": "True",
+      "form": "update()"
+     },
+     {
+      "line": 175,
+      "key": "validity",
+      "value": "'INVALID'",
+      "form": "update()"
+     },
+     {
+      "line": 195,
+      "key": "outcome",
+      "value": "'no-conclusion'",
+      "form": "dict()"
+     },
+     {
+      "line": 195,
+      "key": "n_false_reported",
+      "value": "0",
+      "form": "dict()"
+     },
+     {
+      "line": 199,
+      "key": "action",
+      "value": "g['action']",
+      "form": "dict()"
+     },
+     {
+      "line": 202,
+      "key": "outcome",
+      "value": "'no-conclusion'",
+      "form": "dict()"
+     },
+     {
+      "line": 202,
+      "key": "n_false_reported",
+      "value": "0",
+      "form": "dict()"
+     },
+     {
+      "line": 210,
+      "key": "validity",
+      "value": "v['validity']",
+      "form": "dict()"
+     },
+     {
+      "line": 212,
+      "key": "outcome",
+      "value": "t['outcome']",
+      "form": "dict()"
+     },
+     {
+      "line": 212,
+      "key": "n_false_reported",
+      "value": "t['n_false_reported']",
+      "form": "dict()"
+     }
+    ],
+    "imports_rule_s": false
+   },
+   "analyst_v41.py": {
+    "file": "w13_campaign_v4_1/protocol/analyst_v41.py",
+    "sha256": "071ae9f79834df9e13ab97980a134a19f7eb40ec31a1725d19842976ab94334c",
+    "writes": [
+     {
+      "line": 100,
+      "key": "alarm",
+      "value": "True",
+      "form": "dict()"
+     },
+     {
+      "line": 111,
+      "key": "alarm",
+      "value": "bool(reasons)",
+      "form": "dict()"
+     }
+    ],
+    "imports_rule_s": false
+   },
+   "kfg_v41.py": {
+    "file": "w13_campaign_v4_1/protocol/kfg_v41.py",
+    "sha256": "e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4",
+    "writes": [
+     {
+      "line": 77,
+      "key": "alarm",
+      "value": "bool(le >= thr)",
+      "form": "dict()"
+     }
+    ],
+    "imports_rule_s": false
+   },
+   "pub_order_v41.py": {
+    "file": "w13_campaign_v4_1/protocol/pub_order_v41.py",
+    "sha256": "83cbd0212256d76de342ff48220fec2c7306210b0484976584fcfd925048264d",
+    "writes": [
+     {
+      "line": 85,
+      "key": "ok",
+      "value": "False",
+      "form": "dict()"
+     },
+     {
+      "line": 96,
+      "key": "ok",
+      "value": "not reasons",
+      "form": "dict()"
+     }
+    ],
+    "imports_rule_s": false
+   },
+   "operator_v41.py": {
+    "file": "w13_campaign_v4_1/protocol/operator_v41.py",
+    "sha256": "dc41ee842bfab5a5d9efa6c690f257e85ae7ab0508533d4cc7c01adcdcf615da",
+    "writes": [],
+    "imports_rule_s": false
+   },
+   "prejob_v41.py": {
+    "file": "w13_campaign_v4_1/protocol/prejob_v41.py",
+    "sha256": "d015a0e3f9e457e6f5e230f85dfd96757e2db9b7ec84498d32bd28d7c37365d1",
+    "writes": [
+     {
+      "line": 158,
+      "key": "verdict",
+      "value": "verdict",
+      "form": "dict()"
+     }
+    ],
+    "imports_rule_s": false
+   }
+  },
+  "checks": {
+   "referee_action_values": [
+    "'STOP'",
+    "g['action']"
+   ],
+   "referee_validity_values": [
+    "'INVALID'",
+    "v['validity']"
+   ],
+   "referee_writes_certified_or_cert_key": [],
+   "referee_outcome_values": [
+    "'no-conclusion'",
+    "t['outcome']"
+   ],
+   "referee_n_false_values": [
+    "0",
+    "t['n_false_reported']"
+   ],
+   "analyst_v41_writes": [
+    {
+     "line": 100,
+     "key": "alarm",
+     "value": "True",
+     "form": "dict()"
+    },
+    {
+     "line": 111,
+     "key": "alarm",
+     "value": "bool(reasons)",
+     "form": "dict()"
+    }
+   ],
+   "kfg_writes": [
+    {
+     "line": 77,
+     "key": "alarm",
+     "value": "bool(le >= thr)",
+     "form": "dict()"
+    }
+   ],
+   "prejob_verdict_values": [
+    "verdict"
+   ],
+   "pub_order_writes": [
+    {
+     "line": 85,
+     "key": "ok",
+     "value": "False",
+     "form": "dict()"
+    },
+    {
+     "line": 96,
+     "key": "ok",
+     "value": "not reasons",
+     "form": "dict()"
+    }
+   ],
+   "operator_writes": []
+  },
+  "ok": {
+   "action_only_STOP_or_copy": true,
+   "validity_only_INVALID_or_copy": true,
+   "no_certification_write": true,
+   "outcome_only_no_conclusion_or_rev1": true,
+   "n_false_only_zero_or_rev1": true,
+   "analyst_v41_no_decode_write": true,
+   "prejob_only_START_DNS": true,
+   "rev1_analyst_module_and_view_unchanged": true,
+   "copy_note": "g['action'] / v['validity'] are the trail copies of the already-wrapped v4.1 decision (campaign_referee_v41 trail); the only new constants written are 'STOP' and 'INVALID'"
+  }
+ },
+ "bound": {
+  "alpha1": 1e-07,
+  "alpha2": 1e-07,
+  "b_per_key": 9e-07,
+  "campaign_10_targets": 9e-06,
+  "thr_pair": 16.11809565095832,
+  "thr_indep": 16.11809565095832,
+  "registration_per_key": 9e-07,
+  "registration_campaign": 9e-06,
+  "per_key_le_1e6": true,
+  "matches_registration": true,
+  "n_target_analyses_per_key": 1
+ },
+ "seconds": 0.03
+}

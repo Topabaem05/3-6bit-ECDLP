@@ -27,6 +27,7 @@ Checks (all files that decode as text; npz: member names only):
 """
 from __future__ import annotations
 
+import collections
 import io
 import json
 import math
@@ -136,7 +137,7 @@ def leaves(o, path=""):
 
 
 # ------------------------------------------------------------------ order classification
-def order_check(truth, ids_seq):
+def _order_check(truth, ids_seq):
     """ids_seq: sequence of IDs (registered IDs only, first occurrences).  Returns (status, detail)."""
     seq = [i for i in dict.fromkeys(ids_seq) if i in truth.roles]
     keyed = [i for i in seq if truth.keys.get(i)]
@@ -175,6 +176,15 @@ def order_check(truth, ids_seq):
             if abs(tau) >= 0.8:
                 worst = ("REVIEW", f"|tau|={abs(tau):.2f} under {f}, n={len(ks)}")
     return worst
+
+
+ORDER_STATS = collections.Counter()
+
+
+def order_check(truth, ids_seq):
+    st, det = _order_check(truth, ids_seq)
+    ORDER_STATS[st if st != "clean" else f"clean:{det}"] += 1
+    return st, det
 
 
 # ------------------------------------------------------------------ JSON checks
