@@ -1,0 +1,30 @@
+!!  s4g_referee.py --ws <path> final --public-file <path> --public-file <path> --public-file <path> --public-file <path> exit 1 expected 0
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/460337186513/scratchpad/v5h1h2/mirror/research/r6_m4_redesign/w14_campaign_v4_2/integrate/chain/protocol42/referee_v42.py", line 276, in unseal
+    sigma = open_sigma()
+            ^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/460337186513/scratchpad/v5h1h2/mirror/research/r6_m4_redesign/w14_campaign_v4_2/integrate/chain/guide/ref/s4g_referee.py", line 274, in open_sigma
+    opened["sigma"] = H.load_sigma_checked(cfg, campaign, ws)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/460337186513/scratchpad/v5h1h2/mirror/research/r6_m4_redesign/w14_campaign_v4_2/integrate/chain/guide/ref/hwlib.py", line 1161, in load_sigma_checked
+    m = _open_commitment(cfg, campaign, "sigma")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/460337186513/scratchpad/v5h1h2/mirror/research/r6_m4_redesign/w14_campaign_v4_2/integrate/chain/guide/ref/hwlib.py", line 1121, in _open_commitment
+    m = load_json(rp(cfg, cfg[f"{which}_map"]))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/460337186513/scratchpad/v5h1h2/mirror/research/r6_m4_redesign/w14_campaign_v4_2/integrate/chain/guide/ref/hwlib.py", line 131, in load_json
+    with open(path) as fh:
+         ^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/private/tmp/claude-501/s/460337186513/scratchpad/v5h1h2/inst_seal/referee_sigma/sigma_map.json'
+!!  s4p_order.py --ws <path> open exit 1 expected 0
+REFUSED: open the seed only after the final verdict (s4g_referee.py final)
+!!  s6_package.py --ws <path> exit 1 expected 0
+REFUSED: package only after the final verdict or the close-out (s4g_referee.py final)
+{
+ "ok": false,
+ "seconds": 230.3,
+ "happy": null,
+ "branches": {}
+}
+
+---stderr---

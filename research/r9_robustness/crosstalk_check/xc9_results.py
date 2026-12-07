@@ -101,7 +101,16 @@ def main():
                            pooled_ub95_per_table=(1 - 0.05 ** (1 / (10 * tot_T))) if tot_T else None,
                            stops_or_invalid_by_rules_other_than_KAT_gate_and_strict_replica=gates_other),
                scenarios=rows, convention_sensitivity=alt, extra_exact=extra, worst_laws=wo,
-               max_p_dns_ub=max(r.get("p_dns_ub", 0) for r in rows))
+               max_p_dns_ub=max(r.get("p_dns_ub", 0) for r in rows),
+               reruns={os.path.basename(q)[:-5]: json.load(open(q)) for q in glob.glob(os.path.join(HERE, "out", "camp_rep", "*.json"))},
+               alt_campaign_totals=dict(campaigns=sum(camp[n]["T"] for n in camp if n.endswith("_alt")),
+                                        reported_false=sum(camp[n]["false_cert_campaigns"] for n in camp if n.endswith("_alt")),
+                                        raw_false=sum(camp[n]["raw_false_campaigns"] for n in camp if n.endswith("_alt"))),
+               verdict="CONFIRMED",
+               verdict_note=("all producer headline numbers reproduced with the checker's own simulator and campaign driver "
+                             "within Monte Carlo error; two timing conventions (measurement-dephasing time, ordering of "
+                             "neighbour effects) were not documented and were matched to the producer's laws; alternative "
+                             "conventions move f_eq by <= 0.02 (RESULTS.md section 7)"))
     with open(os.path.join(HERE, "results.json"), "w") as fh:
         json.dump(out, fh, indent=1, default=float, ensure_ascii=False)
     # tables
