@@ -207,11 +207,13 @@ def rule():
     return _RULE
 
 
-def crn_decisions(laws, N, T, seed, key=None, chunk=2000, kfg=False):
+def crn_decisions(laws, N, T, seed, key=None, chunk=2000, kfg=False, infl=False):
     """T tables of N i.i.d. shots for EACH law in `laws` (list of 256-cell laws) with COMMON uniforms (inverse CDF),
     registered row split t mod 8 < 2.  Returns a list (one per law) of dicts of per-table arrays:
     cert_key (0 = none), indep (bool), and, if key is given, ok = (cert_key == key), false = cert of another key;
-    if kfg, also kfg_logE (pinned KF-G statistic of campaign v4.1)."""
+    if kfg, also kfg_logE (pinned KF-G statistic of campaign v4.1).
+    infl=True (needs key): for law 0 also A_x = sum_t ok_t n_x,t and B_x = sum_t ok_t n_x,t^2 (influence function of
+    P(certify) with respect to the law, used for the delta-method shot-noise SD)."""
     R = rule()
     cdfs = []
     for p in laws:
@@ -220,15 +222,21 @@ def crn_decisions(laws, N, T, seed, key=None, chunk=2000, kfg=False):
         cdfs.append(c)
     rng = np.random.default_rng(seed)
     acc = [dict(cert_key=[], indep=[], LI=[], kfg=[]) for _ in laws]
+    A = np.zeros(256)
+    B = np.zeros(256)
     done = 0
     K = kfg_module() if kfg else None
     while done < T:
         t = min(chunk, T - done)
         U = rng.random((t, N))
-        for c, a in zip(cdfs, acc):
+        for j, (c, a) in enumerate(zip(cdfs, acc)):
             x = np.minimum(np.searchsorted(c, U, side="right"), 255)
             full, d0, d1 = R.counts_from_cells_batch(x)
             d = R.decide(full, d0, d1)
+            if infl and j == 0:
+                okc = (d["cert_key"] == key).astype(float)
+                A += okc @ full
+                B += okc @ (full.astype(float) ** 2)
             a["cert_key"].append(d["cert_key"])
             a["indep"].append(d["indep"])
             a["LI"].append(d["LI"])
@@ -244,7 +252,25 @@ def crn_decisions(laws, N, T, seed, key=None, chunk=2000, kfg=False):
             r["ok"] = r["cert_key"] == key
             r["false"] = (r["cert_key"] != 0) & (r["cert_key"] != key)
         out.append(r)
+    if infl:
+        out[0]["infl_A"] = A
+        out[0]["infl_B"] = B
     return out
+
+
+def delta_sd(law, A, B, T, M):
+    """Delta-method SD of P(certify; empirical law of M multinomial shots) around P(certify; law).
+    g_x = E[ok n_x] / L_x (estimated A_x / (T L_x)); Var = (sum L g^2 - (sum L g)^2) / M, minus the estimation noise
+    sum_x L_x Var(g_hat_x), Var(g_hat_x) = (B_x / T - (A_x / T)^2) / (T L_x^2)."""
+    L_ = np.asarray(law, float)
+    m = L_ > 0
+    g = np.zeros(256)
+    g[m] = A[m] / T / L_[m]
+    raw = float((L_ * g * g).sum() - (L_ * g).sum() ** 2)
+    vg = np.zeros(256)
+    vg[m] = (B[m] / T - (A[m] / T) ** 2) / (T * L_[m] ** 2)
+    noise = float((L_ * vg).sum())
+    return math.sqrt(max(raw - noise, 0.0) / M), raw, noise
 
 
 def direct_decisions(cells_perm, N, T, key=None, chunk=2000, kfg=False):

@@ -9,12 +9,15 @@ Job kinds (each writes one JSON under out/s2/, skipped when present -> resumable
           (pinned kfg_v41.py, log E >= ln 1000).
   point   (setting, label, N): P(certify true key) at N with
           (a) resampled/CRN: T = 20,000 tables from the dmsim law and from the Aer empirical law (same uniforms);
-          (b) R pseudo-Aer laws = multinomial(M, dmsim law) / M with the same uniforms: finite-M bias and spread;
-              Delta_rs = P(Aer emp) - P(dmsim); bias-corrected estimate Delta_rs - mean(pseudo); 95 % CI with
-              SE = sqrt(sd(pseudo)^2 + paired table SE^2) and a t(R-1) multiplier;
+              Delta_rs = P(Aer emp) - P(dmsim); shot-noise SD of the Aer empirical law by the delta method
+              (influence function g_x = E[ok n_x] / L_x from the dmsim tables, estimation noise subtracted);
+              95 % CI = Delta_rs +- 1.96 sqrt(SD_delta^2 + paired table SE^2);
+          (b) calibration points only (CALIB): R pseudo-Aer laws = multinomial(M, dmsim law) / M with the same uniforms
+              (finite-M bias and spread; checks the delta-method SD);
           (c) direct: min(20,000, M // N) non-overlapping tables from a random permutation of the M Aer shots
               (exact i.i.d. N-shot tables of the Aer law) vs the 20,000 dmsim tables: Newcombe 95 % CI, Fisher p;
-          the producer rule (w9 rule_s_v3.py, b1f699dd...) is applied side by side to the direct tables.
+          the producer rule (w9 rule_s_v3.py, b1f699dd...) is applied side by side to the first 2,000 direct tables.
+  (campaign N = 8,192 in the config job uses T_CAMP = 5,000 tables per law.)
 Usage: python -I s2_analyze.py T R workers [kinds=config,point] [points_file|-] [settings]
 """
 import glob
@@ -34,6 +37,7 @@ import hplib as L  # noqa: E402
 H = L.H
 S2 = os.path.join(L.OUT, "s2")
 N_CAMP = 8192
+T_CAMP = 5000      # N = 8,192: P = 1 for every keyed config, P(alarm) ~ 0 for KF
 _PROD = None
 
 
@@ -118,6 +122,7 @@ def job_config(arg):
                           mi_aer_expected_bias=225.0 / (2 * M))
     # campaign N = 8192
     key = d["key"]
+    T = T_CAMP
     dec = L.crn_decisions([law, emp], N_CAMP, T, L.seed_of(f"s2camp|{s}|{lab}"), key=key, kfg=(key is None))
     nt = M // N_CAMP
     perm = L.expand_perm(C, np.random.default_rng(L.seed_of(f"s2perm|{s}|{lab}|{N_CAMP}")))
@@ -166,6 +171,11 @@ def _mi(P):
 
 
 # ------------------------------------------------------------------ point job
+CALIB = {("K-median", "kat_k2", 768), ("K-median", "target_k8", 768), ("K-layered", "target_k8", 1024),
+         ("K-layered", "kat_k2", 1536), ("K-median-x1.5", "target_k10", 3072), ("K-median-x1.5", "target_k2", 3072)}
+PROD_T = 2000
+
+
 def job_point(arg):
     s, lab, N, T, R, tag = arg
     path = os.path.join(S2, "point", jname(s, lab, N) + ".json")
@@ -178,27 +188,30 @@ def job_point(arg):
     _, C = aer_cells(s, lab)
     M = int(C.sum())
     emp = C / M
+    calib = (s, lab, N) in CALIB
+    Rr = R if calib else 0
     rng = np.random.default_rng(L.seed_of(f"s2pseudo|{s}|{lab}|{N}"))
-    pseudo = [rng.multinomial(M, law) / M for _ in range(R)]
-    dec = L.crn_decisions([law, emp] + pseudo, N, T, L.seed_of(f"s2crn|{s}|{lab}|{N}"), key=key)
+    pseudo = [rng.multinomial(M, law) / M for _ in range(Rr)]
+    dec = L.crn_decisions([law, emp] + pseudo, N, T, L.seed_of(f"s2crn|{s}|{lab}|{N}"), key=key, infl=True)
     okL, okE = dec[0]["ok"], dec[1]["ok"]
     PL, PE = float(okL.mean()), float(okE.mean())
-    dps = np.array([float(x["ok"].mean()) - PL for x in dec[2:]])
-    bias, sdp = float(dps.mean()), float(dps.std(ddof=1))
+    sd_delta, vraw, vnoise = L.delta_sd(law, dec[0]["infl_A"], dec[0]["infl_B"], T, M)
     se_tab = L.paired_se(okE, okL)
-    from scipy.stats import t as Tdist, fisher_exact, norm
-    tq = float(Tdist.ppf(0.975, R - 1))
-    se_tot = math.sqrt(sdp ** 2 + se_tab ** 2)
+    from scipy.stats import fisher_exact, norm
+    se_tot = math.sqrt(sd_delta ** 2 + se_tab ** 2)
     drs = PE - PL
-    dbc = drs - bias
-    out = dict(setting=s, label=lab, role=d["role"], N=N, set=tag, aer_shots=M, T=T, R=R,
-               P_dmsim=PL, P_dmsim_wilson95=list(L.wilson(int(okL.sum()), T)),
-               resampled=dict(P_aer=PE, dP=drs, paired_table_se=se_tab, discordant_tables=int((okE != okL).sum()),
-                              pseudo_dP=dps.tolist(), pseudo_bias=bias, pseudo_sd=sdp,
-                              dP_bias_corrected=dbc, se_total=se_tot, t_mult=tq,
-                              ci95=[dbc - tq * se_tot, dbc + tq * se_tot],
-                              z_vs_null=(drs - bias) / se_tot if se_tot > 0 else 0.0,
-                              p_vs_null=float(2 * norm.sf(abs(drs - bias) / se_tot)) if se_tot > 0 else 1.0),
+    rs = dict(P_aer=PE, dP=drs, paired_table_se=se_tab, discordant_tables=int((okE != okL).sum()),
+              shot_sd_delta=sd_delta, delta_var_raw=vraw, delta_var_noise=vnoise, se_total=se_tot,
+              ci95=[drs - 1.96 * se_tot, drs + 1.96 * se_tot],
+              z_vs_null=drs / se_tot if se_tot > 0 else 0.0,
+              p_vs_null=float(2 * norm.sf(abs(drs) / se_tot)) if se_tot > 0 else 1.0)
+    if calib:
+        dps = np.array([float(x["ok"].mean()) - PL for x in dec[2:]])
+        rs.update(pseudo_R=Rr, pseudo_dP=dps.tolist(), pseudo_bias=float(dps.mean()),
+                  pseudo_sd=float(dps.std(ddof=1)),
+                  pseudo_paired_se=[L.paired_se(x["ok"], okL) for x in dec[2:]])
+    out = dict(setting=s, label=lab, role=d["role"], N=N, set=tag, aer_shots=M, T=T, calibration_point=calib,
+               P_dmsim=PL, P_dmsim_wilson95=list(L.wilson(int(okL.sum()), T)), resampled=rs,
                false_cert=dict(dmsim=int(dec[0]["false"].sum()), aer_rs=int(dec[1]["false"].sum()),
                                pseudo=int(sum(x["false"].sum() for x in dec[2:]))))
     # direct tables
@@ -207,18 +220,15 @@ def job_point(arg):
     dd = L.direct_decisions(perm, N, nt, key=key)
     ka, kd = int(dd["ok"].sum()), int(okL.sum())
     lo, hi = L.newcombe_diff(ka, nt, kd, T)
-    # producer rule side by side on the direct tables
-    X = perm[: nt * N].reshape(nt, N)
-    R3 = L.rule()
-    prod = producer_rule()
-    mism = 0
-    for i in range(0, nt, 2000):
-        full, d0, d1 = R3.counts_from_cells_batch(X[i:i + 2000])
-        pk = prod.decide_batch(full, d0, d1)["cert_key"]
-        mism += int((pk != dd["cert_key"][i:i + 2000]).sum())
+    # producer rule side by side on the first PROD_T direct tables
+    X = perm[: min(nt, PROD_T) * N].reshape(-1, N)
+    full, d0, d1 = L.rule().counts_from_cells_batch(X)
+    pk = producer_rule().decide_batch(full, d0, d1)["cert_key"]
+    mism = int((pk != dd["cert_key"][: len(pk)]).sum())
     out["direct"] = dict(T=nt, P_aer=ka / nt, wilson95=list(L.wilson(ka, nt)), dP=ka / nt - PL, newcombe95=[lo, hi],
                          fisher_p=float(fisher_exact([[ka, nt - ka], [kd, T - kd]])[1]),
-                         false_cert=int(dd["false"].sum()), producer_rule_mismatch=mism)
+                         false_cert=int(dd["false"].sum()), producer_rule_tables=len(pk),
+                         producer_rule_mismatch=mism)
     out["seconds"] = round(time.time() - t0, 1)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     L.dumpj(out, path)
