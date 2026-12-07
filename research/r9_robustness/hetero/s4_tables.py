@@ -59,8 +59,8 @@ def main():
                  f"{f(b['canary'], 4)} | {f(b['order_guard'], 4)} |")
     # table 3: random device distributions
     L.append("\n### 표 C. 무작위 장치·날의 분포 (장치마다 P(성공) 추정; 좋은 날 = P(성공) ≥ 0.9)\n")
-    L.append("| 시나리오 | 장치 수 | 평균 P(성공) | 분위 5 / 10 / 25 % | 히스토그램 [0,.01) [.01,.1) [.1,.5) [.5,.9) [.9,.99) [.99,1] | P(좋은 날) [Wilson 95 %] | 불확실 장치 | min η* 분위 5 / 50 / 95 % | 나쁜 요소 있는 장치 비율 | 나쁜 날 중 나쁜 요소 있음 |")
-    L.append("|:--|--:|--:|:--|:--|:--|--:|:--|--:|--:|")
+    L.append("| 시나리오 | 장치 수 | 평균 P(성공) | 분위 5 / 10 / 25 % | 히스토그램 [0,.01) [.01,.1) [.1,.5) [.5,.9) [.9,.99) [.99,1] | P(좋은 날) [Wilson 95 %] | 불확실 장치 | min η* 분위 5 / 50 / 95 % | min η* < ×1.5 / < 0.05 / < ×2 | 나쁜 요소 있는 장치 비율 | 나쁜 날 중 나쁜 요소 있음 |")
+    L.append("|:--|--:|--:|:--|:--|:--|--:|:--|:--|--:|--:|")
     for name in SC.ORDER:
         if name not in S or S[name]["type"] != "random":
             continue
@@ -70,7 +70,8 @@ def main():
         w = r["p_good_day_wilson"]
         L.append(f"| {name} | {r['devices']} | {f(r['p_success_device_mean'])} | {f(q['0.05'], 2)} / {f(q['0.1'], 2)} / {f(q['0.25'], 2)} | "
                  f"{' '.join(str(x) for x in r['p_success_device_hist']['counts'])} | {f(r['p_good_day'])} [{f(w[0])}, {f(w[1])}] | "
-                 f"{r['good_day_uncertain_devices']} | {f(e['0.05'])} / {f(e['0.5'])} / {f(e['0.95'])} | {f(r['frac_devices_with_bad_element'], 2)} | "
+                 f"{r['good_day_uncertain_devices']} | {f(e['0.05'])} / {f(e['0.5'])} / {f(e['0.95'])} | "
+                 f"{f(r['frac_devices_eta_below']['x1.5_min_0.0716'], 2)} / {f(r['frac_devices_eta_below']['0.05'], 2)} / {f(r['frac_devices_eta_below']['x2_min_0.0331'], 2)} | {f(r['frac_devices_with_bad_element'], 2)} | "
                  f"{f(r['frac_bad_days_with_bad_element'], 2)} |")
     # table 4: pre-job 2x2
     L.append("\n### 표 D. 보정 사전 job 판정과 성공의 2×2\n")

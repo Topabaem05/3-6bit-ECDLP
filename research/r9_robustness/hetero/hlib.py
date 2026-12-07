@@ -717,7 +717,7 @@ def prejob_exact(laws):
         P = laws[v["circuit"]]
         pmf = np.bincount(h, weights=P, minlength=int(h.max()) + 1)
         dist = _conv_power(pmf, shots[v["circuit"]])
-        p_ex = float(max(0.0, dist[v["thr"] + 1:].sum()))
+        p_ex = float(min(1.0, max(0.0, dist[v["thr"] + 1:].sum())))
         out[r] = dict(p_exceed=p_ex, mean_count=float(shots[v["circuit"]] * (pmf @ np.arange(len(pmf)))),
                       thr=v["thr"])
         p_ok *= 1.0 - p_ex

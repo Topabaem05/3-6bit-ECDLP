@@ -89,7 +89,7 @@ def fixed_summary(name, items):
     S = [it["stage1"] for it in items]
     first = [it for it in items if "prejob_exact" in it][0]
     out = dict(type="fixed", **campaign_block(S))
-    out.update(prejob_exact_p_start=first["prejob_exact"]["p_start"],
+    out.update(prejob_exact_p_start=min(1.0, max(0.0, first["prejob_exact"]["p_start"])),
                prejob_exact_rules={k: dict(p_exceed=v["p_exceed"], mean_count=v["mean_count"], thr=v["thr"])
                                    for k, v in first["prejob_exact"]["rules"].items()},
                prejob_p1_max_fail=max(v["p_fail_union_bound"] for v in first["prejob_exact"]["p1"].values()),
@@ -110,8 +110,8 @@ def random_summary(name, items):
     lo = np.array([H.wilson(int(a), int(b))[0] for a, b in zip(k, n)])
     hi = np.array([H.wilson(int(a), int(b))[1] for a, b in zip(k, n)])
     uncertain = (lo < GOOD) & (hi >= GOOD)
-    pst = np.array([it["prejob_exact"]["p_start"] for it in items])
-    eta_min = np.array([min(it["eta_star_by_key"]) for it in items])
+    pst = np.clip(np.array([it["prejob_exact"]["p_start"] for it in items]), 0.0, 1.0)
+    eta_min = np.array([min(min(it["eta_star_by_key"]), min(it["eta_star_B_by_key"] or [1.0])) for it in items])
     kf0 = np.array([it["kf0_p_expected"] for it in items])
     score = np.array([it["info"]["score_A"] for it in items])
     ctrl_ro = np.array([0.5 * (it["params_A"]["e01"][1] + it["params_A"]["e10"][1]) for it in items])
@@ -163,6 +163,9 @@ def random_summary(name, items):
         p_good_day_given_bad_element=float(good[has_bad].mean()) if has_bad.any() else None,
         p_good_day_given_no_bad_element=float(good[~has_bad].mean()) if (~has_bad).any() else None,
         eta_star_min_quantiles={q: float(np.quantile(eta_min, q)) for q in (0.05, 0.25, 0.5, 0.75, 0.95)},
+        frac_devices_eta_below={"x1.5_min_0.0716": float((eta_min < 0.0716).mean()),
+                                "0.05": float((eta_min < 0.05).mean()),
+                                "x2_min_0.0331": float((eta_min < 0.0331).mean())},
         eta_bins=eta_bins,
         false_cert_all_stages=dict(campaigns=camp_all, reported_campaigns=fc_rep_all,
                                    reported_upper95_per_campaign=H.upper95(fc_rep_all, camp_all),
@@ -237,7 +240,7 @@ def pooled(names):
     for a in att.values():
         a["frac_good"] = a["good"] / a["devices"]
         a["mean_p"] /= a["devices"]
-    pst = np.array([it["prejob_exact"]["p_start"] for it in items])
+    pst = np.clip(np.array([it["prejob_exact"]["p_start"] for it in items]), 0.0, 1.0)
     kf0 = np.array([it["kf0_p_expected"] for it in items])
     score = np.array([it["info"]["score_A"] for it in items])
     kf0_rule = {}

@@ -17,7 +17,7 @@ KEYS_ROW = ("campaigns", "p_start_sampled", "p_run_b", "p_job_b_valid", "p_succe
             "prejob_dns_reasons_fraction", "prejob_2x2_campaigns")
 RAND_ROW = ("devices", "p_success_device_mean", "p_success_device_quantiles", "p_success_device_hist", "p_good_day",
             "p_good_day_wilson", "good_day_uncertain_devices", "p_good_day_bounds_from_uncertain",
-            "p_start_exact_device_mean", "p_start_exact_device_min", "prejob_2x2_devices_expected", "auc_good_day",
+            "p_start_exact_device_mean", "p_start_exact_device_min", "frac_devices_eta_below", "prejob_2x2_devices_expected", "auc_good_day",
             "frac_devices_with_bad_element", "frac_bad_days_with_bad_element", "p_good_day_given_bad_element",
             "p_good_day_given_no_bad_element", "eta_star_min_quantiles", "eta_bins", "false_cert_all_stages",
             "selection_info")
