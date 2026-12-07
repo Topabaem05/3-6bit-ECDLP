@@ -56,7 +56,7 @@ def bad_points():
         pts.append((f"x{f}", D.scaled(f)))
     pts.append(("T2_all=5us", dict(B, T2=5 * US)))
     # the worst random-search points (if d1 random ran)
-    for ch in (0, 1):
+    for ch in ("plausible_0", "tls_0"):
         p = os.path.join(D.OUT, f"d1_random_{ch}.json")
         if os.path.exists(p):
             for r in D.loadj(p)["worst10"][:3]:

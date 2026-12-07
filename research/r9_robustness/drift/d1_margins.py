@@ -142,14 +142,27 @@ def run_random(n=1000, chunk=0, box="wide"):
 
 
 def _perturb(prm, rng, scale):
+    """Log-normal perturbation clipped to the 'plausible' box; a qubit with T1 < 60 us is the TLS qubit of the
+    'tls' box and stays in [1, 20] us (its coupled readout term is recomputed if it is the control)."""
     p = dict(prm)
-    p["T1q"] = {q: float(np.clip(v * math.exp(rng.normal(0, scale)), 1 * US, 500 * US)) for q, v in prm["T1q"].items()}
-    p["T2q"] = {q: float(np.clip(v * math.exp(rng.normal(0, scale)), 0.5 * US, 2 * p["T1q"][q]))
-                for q, v in prm["T2q"].items()}
-    for k, lo, hi in (("e1", 1e-5, 3e-2), ("e2", 1e-4, 0.1), ("e01", 1e-4, 0.5), ("e10", 1e-4, 0.9)):
+    tq = [q for q, v in prm["T1q"].items() if v < 60 * US]
+    p["T1q"], p["T2q"] = {}, {}
+    for q, v in prm["T1q"].items():
+        lo, hi = (1 * US, 20 * US) if q in tq else (60 * US, 400 * US)
+        p["T1q"][q] = float(np.clip(v * math.exp(rng.normal(0, scale)), lo, hi))
+        t2lo = min(40 * US, 2 * p["T1q"][q])
+        t2hi = min(300 * US, 2 * p["T1q"][q])
+        p["T2q"][q] = float(np.clip(prm["T2q"][q] * math.exp(rng.normal(0, scale)), t2lo, t2hi))
+    for k, lo, hi in (("e1", 1e-4, 1e-3), ("e2", 1e-3, 1e-2), ("e01", 0.003, 0.05)):
         p[k] = float(np.clip(prm[k] * math.exp(rng.normal(0, scale)), lo, hi))
-    p["t_meas"] = float(np.clip(prm["t_meas"] * math.exp(rng.normal(0, scale / 2)), 0.3 * US, 4 * US))
-    p["t_ff"] = float(np.clip(prm["t_ff"] * math.exp(rng.normal(0, scale / 2)), 0.3 * US, 5 * US))
+    base10 = prm.get("_e10_base", prm["e10"])
+    p["_e10_base"] = float(np.clip(base10 * math.exp(rng.normal(0, scale)), 0.005, 0.1))
+    p["e10"] = p["_e10_base"]
+    if 1 in tq:
+        t1 = p["T1q"][1]
+        p["e10"] = min(0.99, p["e10"] + (1 - p["e10"]) * (math.exp(-0.3e-6 / 265e-6) - math.exp(-0.3e-6 / t1)))
+    p["t_meas"] = float(np.clip(prm["t_meas"] * math.exp(rng.normal(0, scale / 2)), 0.5 * US, 1.6 * US))
+    p["t_ff"] = float(np.clip(prm["t_ff"] * math.exp(rng.normal(0, scale / 2)), 0.5 * US, 2.0 * US))
     return p
 
 
@@ -172,6 +185,10 @@ def run_refine(rounds=12, pop=16):
     best_all = None
     for s in starts:
         cur = _restore(s["prm"])
+        if any(v < 60 * US for v in cur["T1q"].values()) and min(cur["T1q"], key=cur["T1q"].get) == 1:
+            t1 = cur["T1q"][1]
+            c = math.exp(-0.3e-6 / 265e-6) - math.exp(-0.3e-6 / t1)
+            cur["_e10_base"] = max(0.005, (cur["e10"] - c) / (1 - c))
         cur_m = s["min_margin"]
         hist = [cur_m]
         for r in range(rounds):

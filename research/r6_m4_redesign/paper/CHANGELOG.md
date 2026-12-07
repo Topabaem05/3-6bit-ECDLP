@@ -2,6 +2,75 @@
 
 All results are simulation-only under an assumed noise model; nothing was run on hardware.
 
+## v0.4 - 2026-12-07 (campaign v4.1: criteria met in-model, conditionally; Fable 5.2 Max evaluation; theory of v4.1/v4.2 under verification)
+
+Evidence integrated: campaign v4.1 (`w13_campaign_v4_1/`: registration `campaign_v4_1.json`, sha256
+`ef50bd3b...4a56487`, `protocol/results.json`, `freeze/results.json`), its verification V-eval4
+(`verification/v_eval4/results.json`, judge; `verification/v_eval4_parts/H1..H6,H8/results.json`,
+criterion verifiers; H7 carried over from rev 1), the updated `MILESTONE_H.md` (status banner
+"조건부로 충족", rev-1 record marked "v4.1로 대체됨", V-eval4 record, decision H-D7), the Fable 5.2 Max
+final evaluation (`verification/fable_egm_v41/REPORT_KO.md`, `egm_v41_raw.json`), the theory document
+`w14_campaign_v4_2/theory/THEOREM_v4_2.md` (statement level only) and the DRAFT v4.2 caps
+(`w14_campaign_v4_2/caps/`). Campaign v4.2 results are not read (`\VFourTwoPending`).
+
+- **v4.1 binding (`make_numbers.py`, v0.4 block, `add_v41()`).** The placeholders
+  `icVFourOnePending`, `lcVFourOnePending`, `rhVFourOnePending` and `apxVFourOnePending` are removed
+  and replaced by 94 gated `\vfo...` macros. They fill only if the judge is final (status `final`,
+  verdict REACHED, anchored final line), every criterion judgement starts with MET (H7 carried over,
+  carry-over condition true), the conditions C1..Cn are present, H-D6 is recorded as incomplete, the
+  judged sha256 equals the registration file on disk, its `.sha256` file, the revision record, the
+  freeze record and the start/end sha256 of every criterion verifier (each MET), `MILESTONE_H.md`
+  has the V-eval4 record "기준 충족, 조건부" with that sha256 and every condition, the status banner
+  and the superseded mark on the rev-1 record, and the judge's deciding strings agree with the
+  verifiers' structured numbers (H1 TVD, H2 leak files, H3 counts and totals, H4 cap sum, H8
+  scenarios/campaigns/rev-1 leak count, ISA audit counts). Otherwise all `\vfo...` macros print
+  `[pending v4.1]` (`V41_MODE=auto`) or the build stops (`V41_MODE=require`, default of
+  `build_all.sh`, which also checks the printed wording). The verdict is printed as
+  **"criteria met in-model, conditionally"** with conditions C1-C7, not as the judge's "REACHED".
+  Tested in isolation on the correct case and 11 planted failures (status running, verdict NOT
+  REACHED, sha256 mismatch, one verifier on another registration, H3 count vs judge string, H8
+  rev-1 count, a NOT MET criterion, an unknown qualifier, H-D6 complete, milestone record without
+  "조건부", rev-1 record not superseded): all or none filled; require mode stops.
+- **Fable 5.2 Max evaluation (`fbl...`).** Reviewer verdicts (formula: incomplete review; verdict:
+  sound with issues; hardware package: **not sound**; scope: sound with issues) and
+  blocker/major/nit counts read from `egm_v41_raw.json` and checked against the `REPORT_KO.md`
+  table; the ~1.6x noise-model tolerance and P(success) 0.2775 at x1.75 read from the verdict
+  reviewer's finding (checked against the parallel judge's cliff macros when M4H is filled).
+- **Theory of v4.1/v4.2 (`thq...`).** Statement-level macros, each read by regex from
+  `THEOREM_v4_2.md` and recomputed exactly: per-key 9.0e-7 and campaign 9.0e-6 bounds (Theorem
+  A3.3; equal to `boundPerKey`), corrected KF law parameters and P(v = 0) = 1/(256 sin^2(pi/32)),
+  TVD to the point mass, 1/10!, the pre-fixed reading p <= 1e-6 <=> no false certification and
+  r >= 8, its null probability 2/10!, the smallest p with a false certification 10/10!, and the 16
+  not-covered items. `\thqStatus` is read from the new file `status/theory_v4_2.json` (default
+  `under_verification`; `verified` / `verified_with_corrections` need the THEOREM sha256 on disk
+  and an evidence list; `failed_verification` stops the build), so the orchestrator can flip it.
+  Tested on 7 status cases.
+- **Text.** `main.tex` (title v0.4, status box), abstract, introduction and conclusion now headline
+  campaign v4.1 with its conditions, the superseded rev-1 verdict (rev-1 rules: 85 false
+  certifications in 83,590 V-eval4 H8 campaigns with common-mode key-free noise), the Fable result
+  (package not sound, ~1.6x tolerance) and v4.2 as pending. `hardware.tex`: rev-1 subsection marked
+  superseded; new subsections `sec:hardware:vfourone` (registration, verification, Table
+  `tab:vfourone`, conditions C1-C7, what v4.1 still does not stop, Figure `fig:stressvfourone`) and
+  `sec:hardware:fable` (Table `tab:fable`, decision H-D7, v4.2 placeholder, Figure `fig:budget`).
+  `certification.tex`: new subsection `sec:cert:vfourtwo` (theory of v4.1/v4.2 at statement level
+  with its status). `limitations.tex`, `appendix.tex`, `backmatter.tex` (v4.1/v4.2 directories,
+  v4.1 sealed directory, exposure found by the H2 verifier, Fable evaluation not a human review)
+  and `results.tex` updated.
+- **Figures.** New `fig10_stress_v41` (stress-family false-certification shares, rev 1 vs v4.1, from
+  the v4.1 protocol stress results; KF-G effect on common-mode rows, random order + KF-G on slot
+  rows, target-only control unchanged) and `fig11_budget` (cap sums per allowed path, v4.1 with and
+  without the pre-job, DRAFT v4.2 variant S; 480 s and 600 s lines). Caption numbers are macros
+  (`sfv...`, `bgt...`); `figures/README.md` lists both.
+- **Other fixes.** `MILESTONE_H.md` H-D6 was reworded after the Fable evaluation; the regex of the
+  limitations block that checks the quoted worst case now accepts both wordings (the three numbers
+  are still checked). New synonym checks (v4.1 caps = registered caps, bounds = `boundPerKey`,
+  v4.1 pre-job sum = budget-figure sum, Fable cliff = parallel-judge cliff).
+- **Checks run.** `scripts/build_all.sh` (require modes for M4H and v4.1: numbers, bibliography,
+  all eleven figures, `check_outputs.py`, `check_tex.py`) passes; isolated gate tests 19/19.
+  Not done: PDF build (`tectonic --only-cached main.tex` still fails: no cached LaTeX format;
+  nothing downloaded); verification of the theory document (in progress elsewhere; status file
+  left at `under_verification`); campaign v4.2 results; human review.
+
 ## v0.3 - 2026-12-07 (M4H reached for campaign v4 rev 1; re-evaluation of public claims)
 
 Evidence integrated: the final M4H records (`MILESTONE_H.md` 판정 기록, `verification/v_eval3/`
