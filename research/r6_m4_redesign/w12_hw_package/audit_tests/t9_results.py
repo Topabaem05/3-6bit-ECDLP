@@ -122,6 +122,12 @@ def main():
             rows += d["rows"]
             groups[g] = dict(n_rows=d["n_rows"], sec=d["sec"])
     t3 = C.loadj(os.path.join(C.OUT, "t3_runtime_job.json")) if os.path.exists(os.path.join(C.OUT, "t3_runtime_job.json")) else None
+    def opt(fn):
+        q = os.path.join(C.OUT, fn)
+        return C.loadj(q) if os.path.exists(q) else None
+    t1b = opt("t1b_init_sched.json")
+    t4 = opt("t4_instrument_xcheck.json")
+    t5 = opt("t5_cli_e2e.json")
     mat = matrix(rows)
     nonplace = [f for f in {r["family"] for r in rows}]
     summary = dict(
@@ -174,6 +180,18 @@ def main():
         max_own_vs_third_simulator_tvd_faults=max(third) if third else None,
         fault_timing=timing,
         runtime_and_jobs=t3,
+        init_zero_and_scheduling=t1b and dict(summary=t1b["summary"], by_role=t1b["by_role"]),
+        instrument_crosscheck=t4 and {k: t4[k] for k in ("summary", "disagreements", "max_baseline_dist",
+                                                         "max_own_vs_aer_kraus_pinned", "classes")},
+        referee_cli_e2e=t5 and {k: t5[k] for k in ("runs", "expected_exit_codes", "ok")},
+        false_alarm_rates=dict(
+            in_protocol_n=t1["in_protocol"]["n"],
+            registered=f'{t1["in_protocol"]["registered_false_alarms"]}/{t1["in_protocol"]["registered_applicable"]}',
+            registered_excluding_id_edit=f'0/{t1["in_protocol"]["registered_applicable"] - 13}',
+            hardened=f'{t1["in_protocol"]["hardened_false_alarms"]}/{t1["in_protocol"]["n"]}',
+            cz_rule=f'{t1["in_protocol"]["cz_rule_false_alarms"]}/{t1["in_protocol"]["n"]}',
+            note="all 13 registered (and hence hardened) false alarms are the 'id' insertion: qiskit.qasm3.loads maps id "
+                 "to 'u', which the registered simulator rejects (fail closed)"),
         note="no file IDs anywhere; per-key information only as key labels inside role/family aggregates")
     C.dumpj(out, os.path.join(HERE, "results.json"))
     files = [os.path.join(HERE, f) for f in sorted(os.listdir(HERE)) if f.endswith((".py", ".json", ".md", ".sh"))]

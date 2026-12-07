@@ -3194,6 +3194,201 @@
   "machine_note": "load average 150-230 on 15 cores during the run; CPU time is the fairer measure",
   "sec": 332.5
  },
+ "init_zero_and_scheduling": {
+  "summary": {
+   "qiz_true_O1": {
+    "n": 17,
+    "unsupported": 0,
+    "registered_alarm": 0,
+    "hardened_alarm": 0,
+    "law_changed": 0,
+    "check_fail": {},
+    "max_delays": 0
+   },
+   "qiz_true_O3": {
+    "n": 17,
+    "unsupported": 0,
+    "registered_alarm": 0,
+    "hardened_alarm": 10,
+    "law_changed": 0,
+    "check_fail": {
+     "C1_cz_count": 10,
+     "C2_cz_sequence": 10
+    },
+    "max_delays": 0
+   },
+   "sched_alap_O1": {
+    "n": 17,
+    "unsupported": 17,
+    "registered_alarm": 0,
+    "hardened_alarm": 0,
+    "law_changed": 0,
+    "check_fail": {},
+    "max_delays": 0,
+    "unsupported_msg": "TranspilerError: \"Some options cannot be used with control flow. Got scheduling_method='alap', but the entire scheduling stage is not supported.\""
+   }
+  },
+  "by_role": {
+   "qiz_true_O1|target": {
+    "n": 10,
+    "hardened_alarm": 0,
+    "s_fail": 0,
+    "registered_alarm": 0
+   },
+   "qiz_true_O3|target": {
+    "n": 10,
+    "hardened_alarm": 8,
+    "s_fail": 0,
+    "registered_alarm": 0
+   },
+   "qiz_true_O1|kat": {
+    "n": 2,
+    "hardened_alarm": 0,
+    "s_fail": 0,
+    "registered_alarm": 0
+   },
+   "qiz_true_O3|kat": {
+    "n": 2,
+    "hardened_alarm": 1,
+    "s_fail": 0,
+    "registered_alarm": 0
+   },
+   "qiz_true_O1|kf": {
+    "n": 1,
+    "hardened_alarm": 0,
+    "s_fail": 0,
+    "registered_alarm": 0
+   },
+   "qiz_true_O3|kf": {
+    "n": 1,
+    "hardened_alarm": 1,
+    "s_fail": 0,
+    "registered_alarm": 0
+   },
+   "qiz_true_O1|cal": {
+    "n": 4,
+    "hardened_alarm": 0,
+    "s_fail": 0,
+    "registered_alarm": 0
+   },
+   "qiz_true_O3|cal": {
+    "n": 4,
+    "hardened_alarm": 0,
+    "s_fail": 0,
+    "registered_alarm": 0
+   }
+  }
+ },
+ "instrument_crosscheck": {
+  "summary": {
+   "P": {
+    "n": 125,
+    "indep_equiv": 1,
+    "s_pass": 1,
+    "agree": 125,
+    "errors": 0
+   },
+   "D": {
+    "n": 169,
+    "indep_equiv": 0,
+    "s_pass": 0,
+    "agree": 169,
+    "errors": 0
+   },
+   "B": {
+    "n": 13,
+    "indep_equiv": 13,
+    "s_pass": 13,
+    "agree": 13,
+    "errors": 0
+   },
+   "N": {
+    "n": 50,
+    "indep_equiv": 50,
+    "s_pass": 50,
+    "agree": 50,
+    "errors": 0
+   }
+  },
+  "disagreements": [],
+  "max_baseline_dist": 6.662704554097191e-16,
+  "max_own_vs_aer_kraus_pinned": 2.22620653262263e-15,
+  "classes": {
+   "B": "baseline ISA (must be equivalent)",
+   "N": "law-identical fault that passed every check",
+   "P": "law-identical fault flagged by the hardened audit",
+   "D": "law-changing fault (sample)"
+  }
+ },
+ "referee_cli_e2e": {
+  "runs": [
+   {
+    "label": "A",
+    "exit_code": 0,
+    "verdict": "SUBMIT_ALLOWED",
+    "n_circuits": 7,
+    "n_alarm": 0,
+    "failed_checks": {},
+    "wall_s": 8.4,
+    "public_has_no_id": true
+   },
+   {
+    "label": "B",
+    "exit_code": 0,
+    "verdict": "SUBMIT_ALLOWED",
+    "n_circuits": 17,
+    "n_alarm": 0,
+    "failed_checks": {},
+    "wall_s": 44.0,
+    "public_has_no_id": true
+   },
+   {
+    "label": "B_one_faulty_target",
+    "exit_code": 2,
+    "verdict": "DO_NOT_SUBMIT",
+    "n_circuits": 17,
+    "n_alarm": 1,
+    "failed_checks": {
+     "R_registered": 1,
+     "C1_cz_count": 1,
+     "C2_cz_sequence": 1,
+     "L1_expected_law": 1,
+     "L2_pinned_law": 1,
+     "S_instrument": 1
+    },
+    "wall_s": 41.7,
+    "public_has_no_id": true
+   },
+   {
+    "label": "A_wrong_placement_argument",
+    "exit_code": 2,
+    "verdict": "DO_NOT_SUBMIT",
+    "n_circuits": 7,
+    "n_alarm": 3,
+    "failed_checks": {
+     "C2_cz_sequence": 3,
+     "S_instrument": 2
+    },
+    "wall_s": 6.6,
+    "public_has_no_id": true
+   }
+  ],
+  "expected_exit_codes": {
+   "A": 0,
+   "B": 0,
+   "B_one_faulty_target": 2,
+   "A_wrong_placement_argument": 2
+  },
+  "ok": true
+ },
+ "false_alarm_rates": {
+  "in_protocol_n": 447,
+  "registered": "13/351",
+  "registered_excluding_id_edit": "0/338",
+  "hardened": "13/447",
+  "cz_rule": "0/447",
+  "note": "all 13 registered (and hence hardened) false alarms are the 'id' insertion: qiskit.qasm3.loads maps id to 'u', which the registered simulator rejects (fail closed)"
+ },
  "note": "no file IDs anywhere; per-key information only as key labels inside role/family aggregates",
  "leakscan": {
   "exit_code": 0,
