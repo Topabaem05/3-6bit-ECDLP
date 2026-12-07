@@ -3,6 +3,7 @@ Run: python -I -B d9_results.py
 """
 import glob
 import hashlib
+import math
 import os
 import sys
 
@@ -37,6 +38,17 @@ def scen_row(r):
         kfg_logE_max_A_B=[r["kfg_logE_A_max"], r["kfg_logE_B_max"]],
         p_cert_correct_by_key_reported=r["p_cert_correct_by_key_reported"],
         markov_worst_bound_per_key=mk.get("worst_markov_bound_per_key"), markov_bound_kept=mk.get("bound_kept"))
+
+
+def clean(o):
+    """non-finite floats -> strings (strict JSON)."""
+    if isinstance(o, float) and not math.isfinite(o):
+        return "inf" if o > 0 else ("-inf" if o < 0 else "nan")
+    if isinstance(o, dict):
+        return {k: clean(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [clean(v) for v in o]
+    return o
 
 
 def main():
@@ -83,8 +95,25 @@ def main():
         res["order_guard_sensitivity"] = {k: dict(targets=v["targets_max_ratio"], kf=v["kf_max_ratio"],
                                                   cal=v["cal_max_ratio"]) for k, v in d5["order_guard"].items()}
         res["kfg_sensitivity"] = d5["kf_g"]
+    for nm in ("d2b_split_attack.json", "d2c_attack_refine.json", "d2d_mix_map.json"):
+        r = load(nm)
+        if r:
+            key = nm[:-5]
+            if key == "d2b_split_attack":
+                res[key] = dict(total_wrong=r["total_wrong"], total_tables=r["total_tables"],
+                                worst_cell=r["worst_cell"], wilson95_worst=r["wilson95_worst"])
+            elif key == "d2c_attack_refine":
+                res[key] = dict(total_wrong=r["total_wrong"], total_tables=r["total_tables"],
+                                cells={k: {x: v[x] for x in ("n_wrong", "tables", "wrong_by_true_key", "n_correct")}
+                                       for k, v in r["cells"].items()},
+                                confirmation=[{x: c[x] for x in ("e01", "pattern", "lam", "d", "n_wrong", "T",
+                                                                 "wilson95")} for c in r["confirmation"]])
+            else:
+                res[key] = dict(lams=r["lams"], wrong_counts={bn: {lam: v["n_wrong"] for lam, v in g.items()}
+                                                             for bn, g in r["grid"].items()},
+                                tables_per_cell=10 * r["T_per_key_cell"], worst=r["worst"])
     res["output_files_sha256"] = {os.path.basename(p): sha(p) for p in sorted(glob.glob(os.path.join(D.OUT, "*.json")))}
-    D.dumpj(res, os.path.join(HERE, "results.json"))
+    D.dumpj(clean(res), os.path.join(HERE, "results.json"))
     print("results.json written;", len(res), "top-level keys")
 
 
