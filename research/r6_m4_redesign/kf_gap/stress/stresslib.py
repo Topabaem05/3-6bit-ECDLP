@@ -176,7 +176,9 @@ def mutual_information(P):
 # ---------------------------------------------------------------------------------------- maps g: u -> v (16 -> 16)
 def map_table(name):
     """v = g(u).  'id' identity on 4 bits (= the 'M_b u / M_a scaled' map, since M_a = M_b = 16); 'neg' v = -u mod 16;
-    'rev' 4-bit reversal; 'mulC' v = C u mod 16 (key-like: u ~ 16k/11 -> v ~ 16 (Ck mod 11)/11, i.e. key C mod 11)."""
+    'rev' 4-bit reversal; 'mulC' v = C u mod 16 (key-like: u ~ 16k/11 -> v ~ 16 (Ck mod 11)/11, i.e. key C mod 11);
+    mul2 is also the off-by-one register copy cb[i] <- ca[i-1] (cb[0] = 0); 'shr1' cb[i] <- ca[i+1]; 'rot1' / 'rotr1'
+    cyclic off-by-one copies."""
     u = np.arange(16)
     if name == "id":
         return u.copy()
@@ -187,11 +189,18 @@ def map_table(name):
     if name.startswith("mul"):
         c = int(name[3:])
         return (c * u) % 16
+    if name == "shr1":                      # cb[i] <- ca[i+1] (off-by-one copy downwards), v = u >> 1
+        return u >> 1
+    if name == "rot1":                      # cb[i] <- ca[i-1 mod 4] (cyclic off-by-one), v = rotl(u)
+        return ((u << 1) | (u >> 3)) & 15
+    if name == "rotr1":                     # cb[i] <- ca[i+1 mod 4], v = rotr(u)
+        return ((u >> 1) | ((u & 1) << 3)) & 15
     raise ValueError(name)
 
 
 MAPS_MAIN = ["id", "neg", "rev"]
-MAPS_SCAN = ["id", "neg", "rev"] + [f"mul{c}" for c in range(2, 16) if c != 15]   # mul15 == neg
+MAPS_SCAN = (["id", "neg", "rev"] + [f"mul{c}" for c in range(2, 16) if c != 15]      # mul15 == neg
+             + ["shr1", "rot1", "rotr1"])                                              # mul2 = off-by-one cb[i] <- ca[i-1]
 
 
 # ---------------------------------------------------------------------------------------- N1 record-level copy

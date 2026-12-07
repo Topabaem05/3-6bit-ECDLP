@@ -97,7 +97,9 @@ def scan_json(obj, truth, cz, hits, path):
                     cseq = [cz[x] for x in v]
                     for k2, v2 in lists.items():
                         if k2 != k and len(v2) == len(v) and (v2 == kseq or v2 == cseq):
-                            hits.append(("id_ordered_key_list", path, ctx + "/" + k2))
+                            # a 2-element coincidence (both lists sorted independently) carries no information
+                            hits.append(("id_ordered_key_list" if len(v) >= 3 else "two_element_order_coincidence",
+                                         path, ctx + "/" + k2))
             for k, v in o.items():
                 walk(v, ctx + "/" + str(k)[:20] if not (isinstance(k, str) and k in ids) else ctx + "/<ID>")
         elif isinstance(o, list):
@@ -166,6 +168,9 @@ def leak_search(roots, truth, cz):
                 scanned.append(rel)
                 if not any(cid in txt for cid in cz):
                     continue
+                if os.path.basename(dp) in ("ops", "qasm"):
+                    hits.append(("circuit_file_decodable_by_simulation(operator side)", rel, ""))
+                    continue
                 if f.endswith(".json"):
                     try:
                         scan_json(json.loads(txt), truth, cz, hits, rel)
@@ -217,7 +222,7 @@ def tamper_tests(scratch):
             mutate(d)
         write_shots(os.path.join(d, "shots_A.json"), "A", os.path.join(d, "campaign_v4.json"), rows)
         exp = repr(expected_sha)
-        code = ("import analyst,json;r=analyst.analyze(['shots_A.json'],'analyst_view.json','campaign_v4.json',"
+        code = ("import sys;sys.path.insert(0,'.');import analyst,json;r=analyst.analyze(['shots_A.json'],'analyst_view.json','campaign_v4.json',"
                 f"'prereg_rule_s_v3.json','out',expected_campaign_sha256={exp});"
                 "d=r['A'] if 'A' in r else list(r.values())[0];"
                 "og=[t.get('order_guard',{{}}).get('x',{{}}).get('threshold') for t in d['tables'].values() if t.get('order_guard')];"

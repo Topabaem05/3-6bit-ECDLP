@@ -27,8 +27,8 @@ import mlib as M  # noqa: E402
 
 ALPHAS_KF = (1e-7, 1e-4, 1e-3, 1e-2, 0.05)
 THR = [math.log(1 / a) for a in ALPHAS_KF]
-MAPS_TOP = ["map:9,5", "map:9,11", "map:1,5", "map:1,11", "map:7,3", "map:7,13", "map:15,5", "map:2,8", "map:13,0",
-            "map:8,1", "map:3,0", "map:2,0"]
+MAPS_TOP = ["map:9,5", "map:1,5", "map:7,3", "map:15,5", "map:2,8", "map:13,0", "map:8,1", "map:3,0", "map:2,0"]
+MAP_GRID = [round(x, 2) for x in np.arange(0.1, 0.901, 0.1)]
 
 _RS = None
 
@@ -125,7 +125,7 @@ def plan(name):
                     jobs.append(("circ", fam, eps, "K-median", N, 1000, ""))
                 jobs.append(("kf", fam, eps, "K-median", 8192, 1000, ""))
     elif name == "stress_maps":
-        grid = [round(x, 2) for x in np.arange(0.1, 0.951, 0.05)]
+        grid = MAP_GRID
         for fam in MAPS_TOP:
             for eps in grid:
                 for N in (8192, 4096):
@@ -133,7 +133,7 @@ def plan(name):
                 jobs.append(("kf", fam, eps, "K-median", 8192, 1000, ""))
     elif name == "kf_extra":
         g1 = [round(x, 2) for x in np.arange(0.04, 0.601, 0.02)]
-        g2 = [round(x, 2) for x in np.arange(0.1, 0.951, 0.05)]
+        g2 = MAP_GRID
         for fam in ("N1", "N2", "N1bit"):
             for eps in g1:
                 jobs.append(("kf", fam, eps, "K-median", 32768, 1000, ""))
