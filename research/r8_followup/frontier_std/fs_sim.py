@@ -22,8 +22,8 @@ import math  # noqa: E402
 
 import numpy as np  # noqa: E402
 
+import fc_sim as S  # noqa: E402  (adds r1_qasm_audit to sys.path)
 import dmsim as DM  # noqa: E402
-import fc_sim as S  # noqa: E402
 
 
 class BranchDMfast(S.BranchDMn):
@@ -50,7 +50,7 @@ class BranchDMfast(S.BranchDMn):
                 self.czpair(op[1], op[2])
                 i += 2
                 continue
-            S.BranchDMn.run_ops(self, [op]) if False else self._one(op)
+            self._one(op)
             i += 1
         for q in range(self.n):
             self.flush(q)

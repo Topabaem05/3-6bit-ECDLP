@@ -153,9 +153,6 @@ def seed_of(tag):
 
 
 # ============================================================================================ 1Q / 2Q matrices
-SX_ = np.array([[1, 0], [0, 1]], dtype=complex)
-
-
 def rx(t):
     c, s = math.cos(t / 2), math.sin(t / 2)
     return np.array([[c, -1j * s], [-1j * s, c]], dtype=complex)
@@ -318,11 +315,31 @@ def law_file(spec):
 
 
 def load_laws(spec):
-    """dict name -> 256 law for all circuits of a scenario point (computed by c1_laws.py)."""
+    """dict name -> 256 law for all circuits of a scenario point (cached in laws/<hash>.npz with its tag)."""
     z = np.load(law_file(spec))
     if str(z["tag"]) != spec_tag(spec):
         raise RuntimeError("law file tag mismatch")
     return {n: np.asarray(z[n], float) for n in CIRCUIT_NAMES}
+
+
+def get_laws(spec, recompute=False):
+    """Compute (or load) the 19 exact laws of a scenario point; also returns per-circuit durations (s)."""
+    f = law_file(spec)
+    if os.path.exists(f) and not recompute:
+        return load_laws(spec)
+    circ = circuits()
+    laws, durs = {}, {}
+    for n in CIRCUIT_NAMES:
+        P, dur = law(circ[n], spec)
+        if abs(P.sum() - 1) > 1e-9 or P.min() < -1e-12:
+            raise RuntimeError(f"law not normalised: {n} {spec_tag(spec)}")
+        laws[n] = P
+        durs[n] = dur
+    os.makedirs(LAWS, exist_ok=True)
+    tmp = f + ".tmp.npz"
+    np.savez_compressed(tmp, tag=np.array(spec_tag(spec)), **laws)
+    os.replace(tmp, f)
+    return laws
 
 
 def norm(P):
