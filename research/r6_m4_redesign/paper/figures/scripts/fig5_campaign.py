@@ -182,7 +182,8 @@ def main():
     lax.add_artist(leg1)
     lax.legend(handles=vh, loc="upper left", fontsize=11.5, bbox_to_anchor=(0.0, 0.42),
                title="R5 cost variant (shape / fill)", title_fontsize=12, alignment="left")
-    fl.panel_label(ax, "(b)", x=-0.07, y=1.0)
+    ax.set_yticks([0, 100, 200, 300, 400, 500, 600, 700, 800])
+    fl.panel_label(ax, "(b)", x=-0.095, y=1.0)
 
     fl.add_caveat(fig, fl.SIM_CAVEAT + "  QPU time uses the R5 usage model (assumed overheads).",
                   y=0.035)
