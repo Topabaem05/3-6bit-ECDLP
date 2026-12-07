@@ -8,7 +8,8 @@ T2  noiseless ZZ (+ spectator shift) against an INDEPENDENT brute-force implemen
 T3  analytic Ramsey: x(0); H(1); 4k sx(2); cz(1,2) cz(1,2); H(1); measure(1) with ZZ only on edge 0-1:
     P(record 1) = sin^2(phi/2), phi = 2 pi zeta dt, dt = H-midpoint separation.  Same for a static spectator shift.
 T4  measurement-induced dephasing and coherent drive phase leave KF, CAL and pre-job laws unchanged (registers in
-    |0> are Z eigenstates); they change the target laws.
+    |0> are Z eigenstates); they change the target laws.  ZZ leaves the control-only CAL circuits unchanged (noisy) and
+    KF / KF0 unchanged noiselessly; with noise KF / KF0 move a little (noise excites the register): size reported.
 T5  spillover: CALZXT-like circuit with only e1 and spill_c = 1: P(ca0 = 1) = (1 - (1 - 4p/3)^3) / 2, p = 1.5 e1.
 T6  trace and positivity of every law in a stress combination.
 Output: out/x0_selftest.json.  Run: OMP_NUM_THREADS=2 python -I -B x0_selftest.py
@@ -196,10 +197,18 @@ def main():
                   for k in ("KF", "KF0", "CALA", "CALB", "CALC", "CALD", "CALZ", "CALT", "CALZXT"))
         tgt = float(0.5 * np.abs(X.law256(C["d7"], "K-median", xt) - X.law256(C["d7"], "K-median")).sum())
         t4[name] = dict(max_diff_register_zero_circuits=inv, tvd_target_d7=tgt)
-    t4["zz 100kHz KF/CAL"] = dict(max_diff_register_zero_circuits=max(
+    # ZZ: control-only circuits (control never in superposition) are invariant even with noise; KF / KF0 are
+    # invariant only noiselessly (noise excites the register, then ZZ acts on the control's phase): report the size.
+    t4["zz 100kHz CAL (noisy)"] = dict(max_diff_register_zero_circuits=max(
         float(np.abs(X.law256(C[k], "K-median", X.XT(zz_khz=100.0)) - X.law256(C[k], "K-median")).max())
-        for k in ("KF", "KF0", "CALA", "CALZ", "CALT", "CALZXT")))
-    res["T4"] = dict(cases=t4, ok=all(v["max_diff_register_zero_circuits"] < 1e-13 for v in t4.values()) and
+        for k in ("CALA", "CALB", "CALC", "CALD", "CALZ", "CALT", "CALZXT")))
+    t4["zz 100kHz KF/KF0 (noiseless)"] = dict(max_diff_register_zero_circuits=max(
+        float(np.abs(xt_probs(C[k], nz_free(), X.XT(zz_khz=100.0)) - xt_probs(C[k], nz_free(), X.XT())).max())
+        for k in ("KF", "KF0")))
+    t4_info = {k: float(0.5 * np.abs(X.law256(C[k], "K-median", X.XT(zz_khz=z)) - X.law256(C[k], "K-median")).sum())
+               for k in ("KF", "KF0") for z in (100.0,)}
+    res["T4"] = dict(cases=t4, info_tvd_KF_KF0_K_median_zz100kHz=t4_info,
+                     ok=all(v["max_diff_register_zero_circuits"] < 1e-13 for v in t4.values()) and
                      all(v["tvd_target_d7"] > 1e-3 for k, v in t4.items() if "tvd_target_d7" in v))
     print("T4", res["T4"], flush=True)
     # ---------------------------------------------------------------- T5
