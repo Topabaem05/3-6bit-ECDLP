@@ -167,10 +167,10 @@ def create_subplots(nrows: int = 1, ncols: int = 1, figsize=None, **kwargs):
 
 
 def add_caveat(fig, text: str = SIM_CAVEAT, y: float = 0.0, fontsize: float | None = None,
-               color: str | None = None):
+               color: str | None = None, x: float = 0.01):
     """Print the simulation-only caveat as a footer line inside the figure."""
     fs = fontsize or max(8.0, matplotlib.rcParams["font.size"] * 0.62)
-    return fig.text(0.01, y, text, ha="left", va="bottom", fontsize=fs, style="italic",
+    return fig.text(x, y, text, ha="left", va="bottom", fontsize=fs, style="italic",
                     color=color or PALETTE["grey_2"])
 
 

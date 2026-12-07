@@ -49,8 +49,12 @@ def main():
     for fp in w6_files:
         w = rec.json(str(fp.relative_to(ev.RESEARCH)))
         n = w["N"]
+        laws_by_kind = {}
+        for row in w["rows"]:
+            laws_by_kind.setdefault(row["kind"], set()).add(str(row["law"]).split("|")[0])
         for fam, s in w["summary"].items():
-            rows.append(("W6a", FAMILY[fam], "K-median" if fam != "uniform" else "uniform", n,
+            laws = " + ".join(sorted(laws_by_kind[fam], key=lambda t: (t != "K-median", t)))
+            rows.append(("W6a", FAMILY[fam], laws, n,
                          s["trials"], s["false_cert"], s["max_log_EI"], s["max_wrong_key_min_log_e"]))
     fam_order = ["uniform", "product of marginals", "other-key circuit"]
     rows.sort(key=lambda r: (fam_order.index(r[1]), r[0] != "V-eval2", r[2], r[3]))
@@ -66,7 +70,7 @@ def main():
         if prev is not None and r[1] != prev:
             ax.axhline(yi + 0.5, color=fl.PALETTE["neutral"], lw=1.2, zorder=0)
         prev = r[1]
-        laws = "" if r[2] == "uniform" else f"{r[2]} laws, "
+        laws = "" if r[2] == "uniform" else f"{r[2].replace('-x', ' ×')} laws, "
         labels.append(f"{r[0]}: {laws}N = {r[3]:,}")
     ax.axvspan(thr, 5000, color=fl.PALETTE["red_1"], alpha=0.5, lw=0, zorder=0)
     ax.axvline(thr, color=fl.PALETTE["red_strong"], lw=2.2, zorder=2)
@@ -107,7 +111,7 @@ def main():
     ax.set_title(" | ".join(f"{k}: {t[0]:,} null trials, {t[1]} false certifications"
                             for k, t in sorted(tot.items())), fontsize=13, pad=10)
     fl.add_caveat(fig, fl.SIM_CAVEAT + "\nA false certification needs both markers of one trial in the "
-                  "shaded region; maxima are taken separately over trials.", y=-0.07)
+                  "shaded region; maxima are taken separately over trials.", y=-0.07, x=-0.12)
     outs = fl.finalize_figure(fig, PAPER / "figures" / NAME, formats=["png", "pdf"], dpi=300)
 
     caption = (
@@ -122,8 +126,8 @@ def main():
         "consistency checks. Simulation only, assumed noise model."
     )
     ev.update_manifest(NAME, Path(__file__), outs, rec, caption,
-                       notes=["W6a other-key and product nulls use K-median target laws (s6_nulls design: "
-                              "L-direct); V-eval2 groups state their laws explicitly."])
+                       notes=["Law settings per row are read from the evidence (W6a rows[].law prefix; "
+                              "V-eval2 groups[].laws). Design: L-direct."])
     print("wrote", *[str(p) for p in outs])
 
 

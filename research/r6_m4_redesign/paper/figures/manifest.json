@@ -387,6 +387,105 @@
         "Per-file values plotted sorted by value; no file IDs or keys read or shown."
       ],
       "not_made": []
+    },
+    "fig7_nulls": {
+      "script": "r6_m4_redesign/paper/figures/scripts/fig7_nulls.py",
+      "script_sha256": "33d9a2a8e722640060ba56d4b895bc88a0d92d7b00a035f0db87c452dd7bb916",
+      "figlib_sha256": "4f44168a399c72bf674cc5ea34dab6622332c56f6deabe9a93c4825ff0e8482c",
+      "outputs": [
+        {
+          "path": "r6_m4_redesign/paper/figures/fig7_nulls.png",
+          "sha256": "16a392a901ebdd314575bbb87857f2a1762120f8063989534ded0c3055ea8905"
+        },
+        {
+          "path": "r6_m4_redesign/paper/figures/fig7_nulls.pdf",
+          "sha256": "06ba3e4786019e090bc086b5835d04625a07bf92ed1e6d10efa102e934721fd3"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "r6_m4_redesign/verification/v_eval2/out/e8_F.json",
+          "sha256": "279642f2d3fbfd8a88b33c6b94dd560af923ea2e59bae95fa4998b1dd0d1dbfd",
+          "keys": [
+            "groups/[]/N",
+            "groups/[]/false_cert",
+            "groups/[]/laws",
+            "groups/[]/max_logEI",
+            "groups/[]/max_wrong_min_logE",
+            "groups/[]/null",
+            "groups/[]/trials",
+            "threshold_nats"
+          ]
+        },
+        {
+          "path": "r6_m4_redesign/w6_rigorous/out/s6_nulls_N16384.json",
+          "sha256": "29ae6032d62f66cb1aa7b4cc30a537767348514c22d0d63f4168ef5e22e84bbd",
+          "keys": [
+            "N",
+            "rows/[]/kind",
+            "rows/[]/law",
+            "summary/other_key_circuit/false_cert",
+            "summary/other_key_circuit/max_log_EI",
+            "summary/other_key_circuit/max_wrong_key_min_log_e",
+            "summary/other_key_circuit/trials",
+            "summary/product_of_marginals/false_cert",
+            "summary/product_of_marginals/max_log_EI",
+            "summary/product_of_marginals/max_wrong_key_min_log_e",
+            "summary/product_of_marginals/trials",
+            "summary/uniform/false_cert",
+            "summary/uniform/max_log_EI",
+            "summary/uniform/max_wrong_key_min_log_e",
+            "summary/uniform/trials"
+          ]
+        },
+        {
+          "path": "r6_m4_redesign/w6_rigorous/out/s6_nulls_N32768.json",
+          "sha256": "b6deb4fe2fced8486a7610c73b9b0197a866556a312fcc125cc19fe418cea81b",
+          "keys": [
+            "N",
+            "rows/[]/kind",
+            "rows/[]/law",
+            "summary/other_key_circuit/false_cert",
+            "summary/other_key_circuit/max_log_EI",
+            "summary/other_key_circuit/max_wrong_key_min_log_e",
+            "summary/other_key_circuit/trials",
+            "summary/product_of_marginals/false_cert",
+            "summary/product_of_marginals/max_log_EI",
+            "summary/product_of_marginals/max_wrong_key_min_log_e",
+            "summary/product_of_marginals/trials",
+            "summary/uniform/false_cert",
+            "summary/uniform/max_log_EI",
+            "summary/uniform/max_wrong_key_min_log_e",
+            "summary/uniform/trials"
+          ]
+        },
+        {
+          "path": "r6_m4_redesign/w6_rigorous/out/s6_nulls_N5120.json",
+          "sha256": "1569f849ebe93a9eafbbf992579277c2a8cc0450452dcb5970e6e0e59ad1c01d",
+          "keys": [
+            "N",
+            "rows/[]/kind",
+            "rows/[]/law",
+            "summary/other_key_circuit/false_cert",
+            "summary/other_key_circuit/max_log_EI",
+            "summary/other_key_circuit/max_wrong_key_min_log_e",
+            "summary/other_key_circuit/trials",
+            "summary/product_of_marginals/false_cert",
+            "summary/product_of_marginals/max_log_EI",
+            "summary/product_of_marginals/max_wrong_key_min_log_e",
+            "summary/product_of_marginals/trials",
+            "summary/uniform/false_cert",
+            "summary/uniform/max_log_EI",
+            "summary/uniform/max_wrong_key_min_log_e",
+            "summary/uniform/trials"
+          ]
+        }
+      ],
+      "caption_draft": "Null tests of rule S at alpha1 = alpha2 = 1e-7. For each null family (uniform, product of the marginals of target laws, and noisy data of a circuit for another key) and shot count, the largest independence log e-value (circles) and the largest wrong-key minimum pair log e-value (squares) over all trials, against the threshold log(1/alpha) = 16.118 nats. Product-law nulls never pass the independence test, and other-key data (dependent u, v, so log E_I is large) never make a wrong key win all nine pair tests. V-eval2: 800,000 trials, 0 false certifications; W6a: 12,300,000 trials, 0 false certifications. The analytic per-key bound (9e-7) cannot be checked by Monte Carlo at this level; these runs are consistency checks. Simulation only, assumed noise model.",
+      "notes": [
+        "Law settings per row are read from the evidence (W6a rows[].law prefix; V-eval2 groups[].laws). Design: L-direct."
+      ],
+      "not_made": []
     }
   },
   "about": {
