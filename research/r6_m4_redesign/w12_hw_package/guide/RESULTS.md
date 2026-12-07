@@ -117,7 +117,9 @@
 
 ## 5. 다른 파트와 사용자에게 알릴 것
 
-1. **두 도구 체인.** 같은 패키지의 tools 파트(`tools/operator/export_hw.py`, `tools/preflight/run_analyst.py`, `tools/referee/referee_hw.py`, `tools/budget/budget_hw.py`, `tools/common/amendment.py`)와 audit_tests 파트(`audit_tests/isa_audit.py`)가 이 파트와 동시에 강화 도구를 만들고 있었다(작성 시점 RESULTS.md 없음). 체인 T의 심판은 체인 T 내보내기의 운영자 manifest를 요구하는 등 파일 형식이 달라 **한 캠페인 안에서 섞을 수 없다**. 안내서 부록 B에 대응표를 두었다. 백엔드 점검·프로브·배치·ISA 준비·제출은 체인 T에 대응 도구가 없어(작성 시점) 어느 체인이든 이 파트 스크립트를 쓴다. 체인 T를 쓸 경우의 연결 코드(`sampler` 결과 → export_hw)는 만들지 않았다. 통합 단계에서 정해야 한다.
+1. **두 도구 체인.** 같은 패키지의 tools 파트(`tools/operator/export_hw.py`, `tools/preflight/run_analyst.py`, `tools/referee/referee_hw.py`, `tools/budget/budget_hw.py`, `tools/common/amendment.py`)와 audit_tests 파트(`audit_tests/isa_audit.py`)가 이 파트와 동시에 강화 도구를 만들었다(이 파트 작업 끝 무렵 두 파트의 RESULTS.md가 나옴). 체인 T의 심판은 체인 T 내보내기의 운영자 manifest를 요구하는 등 파일 형식이 달라 **한 캠페인 안에서 섞을 수 없다**. tools 파트는 체인 T로 실행하려면 **절차만 바꾸는 등록 개정(rev 2)**이 필요하다고 적었다. 체인 R(이 파트)은 rev 1 `operator_procedure`가 이름으로 적은 w10/w11 고정 도구를 그대로 부르므로 개정이 필요 없다. 안내서 U-5와 부록 B에 적었다. 백엔드 점검·프로브·배치·ISA 준비·제출은 체인 T에 대응 도구가 없어 어느 체인이든 이 파트 스크립트를 쓴다. 체인 T를 쓸 경우의 연결 코드(`sampler` 결과 → export_hw)는 만들지 않았다. 통합 단계에서 정해야 한다.
+1b. **audit_tests 파트의 발견을 반영했다.** 등록 감사는 `id`·분수 게이트가 있는 ISA를 읽지 못해 경보로 닫히고(F1), 배치를 검사하지 않는다(F4). 그래서 `s4b_prepare.py`에 막기만 하는 강화 확인(게이트 이름, CZ가 배치 엣지 위에만, 측정은 제어에서만)을 더했고, CAL은 `s4c_audit.py`가 패턴 셀 점질량을 따로 확인한다(F3). KF 고정 법칙·CZ 골격·계기 동일성 검사(F2 대책)는 넣지 않았다. 안내서 §4.3은 audit_tests의 강화 감사를 추가 검사로 돌릴 수 있다고 적었다(필수로 만들려면 등록 개정).
+1c. **secrets 파트의 결론**(옛 봉인 대응표가 이미 원격에 있어 기존 ID는 노출로 본다, 블라인드를 주장하려면 제출 직전 재블라인드)을 U-6과 §0.4 설정 틀에 반영했다. 재블라인드 운영자 manifest의 형식과 이 파트 읽기 방식의 호환은 확인하지 못했다(맞지 않으면 사전 점검이 멈춤).
 2. **budget_hw.py의 예측 기반 cap 하향**은 등록 문장(rev 1의 순차 cap 규칙)에 없다. 막기만 하므로 예산은 지키지만, 쓰면 등록 밖 절차가 된다. 사용자 결정 U-7로 올렸다.
 3. **max_execution_time 서버 최솟값**이 133 s를 넘으면 rev 1을 실행할 수 없다. 사용자가 qiskit-ibm-runtime을 설치한 뒤 비용 없이 일부를 확인할 수 있게 했다(§1.3).
 4. **kf_gap**이 아직 결론을 내지 않았다. 안내서는 kf_gap 결론 뒤 실행 여부를 정하라고 권한다(U-9).
