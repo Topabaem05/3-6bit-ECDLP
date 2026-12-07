@@ -1,0 +1,232 @@
+"""c2_sweep.py -- PART caps (campaign v4.2 DRAFT): exhaustive test of the draft budget rules (budget_rules_v42.py) for
+variants S and P, with negative controls.  Arithmetic only, no IBM, no credentials.
+Run: python -I -B c2_sweep.py  -> out/c2_sweep.json
+
+Per job the usage outcomes (reported, actual) as functions of the submitted cap c (m = 5 s):
+  zero (0,0) | pess (R5 pessimistic per-PUB cost) | cap (c,c) | cap+m (c+5,c+5) | over (c+5.5) -> CAP_NOT_HONOURED
+  miss_lo (None, c) | miss_hi (None, c+5) | miss_over (None, c+12: hidden overrun, violates the honour assumption)
+  P2 (cap 3 s, F12 tolerance 1 s): cut (3) | cut+1 (4) | model (13.68, not honoured) | rate1.5 (29.58, not honoured)
+  | miss_cut (None, 4) | miss_model (None, 13.68) | miss_rate1.5 (None, 29.58: beyond the 19 s reserve, violates it)
+Honour assumption A_h: every executed job has actual <= submitted cap + m (P2: actual <= reserve + m = 19 s).
+Properties: H  (A_h) -> counted-in-480 actual total (prior window usage included) <= 480 s
+            W  (A_h) -> total actual <= R_start (the 600 s allowance is never exceeded)
+            D  R_start = need(first), prior 0, honoured outcomes -> every declared job is submitted (no dead zone)
+            R  R_start = need(first) - 1 -> the first job is refused (the need rule binds exactly)
+"""
+import itertools
+import math
+import os
+import sys
+import time
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import caps_common as C  # noqa: E402
+import budget_rules_v42 as R  # noqa: E402
+from caps_common import BW  # noqa: E402
+
+M = R.TOL_S
+
+
+def plan_for(reg, variant, probes):
+    V = C.build_variant(reg, variant, C.P1_CAP_S, probes)
+    plan = []
+    for j in V["jobs"]:
+        plan.append(dict(name=j["name"], kind=j["kind"], cap_s=int(j["max_execution_time_s"]),
+                         reserve_s=int(j["reserve_s"]), counted_in_480=bool(j["counted_in_480"]),
+                         pess_per_pub_cost_s=C.pess_pub_cost(reg, j)))
+    return plan
+
+
+def outcomes(job):
+    if job["kind"] == "probe_cap_honour":
+        o = dict(cut=(3.0, 3.0), cut1=(4.0, 4.0), model=(13.68, 13.68), rate15=(29.58, 29.58),
+                 miss_cut=(None, 4.0), miss_model=(None, 13.68), miss_rate15=(None, 29.58))
+        return {k: (lambda v: (lambda c: v))(v) for k, v in o.items()}, {"miss_rate15"}
+    pc = job["pess_per_pub_cost_s"]
+    o = dict(zero=lambda c: (0.0, 0.0), pess=lambda c: (pc, pc), cap=lambda c: (float(c), float(c)),
+             capm=lambda c: (c + M, c + M), over=lambda c: (c + M + 0.5, c + M + 0.5),
+             miss_lo=lambda c: (None, float(c)), miss_hi=lambda c: (None, c + M),
+             miss_over=lambda c: (None, c + 12.0))
+    return o, {"miss_over"}
+
+
+def need_first(plan):
+    return plan[0]["reserve_s"] + M + sum(k["reserve_s"] + M for k in plan[1:])
+
+
+def simulate(plan, choice, prior, R_start, **kw):
+    """choice[name] = outcome function c -> (reported, actual)."""
+    executed, actual, viol_h = [], [], False
+    for i, job in enumerate(plan):
+        spent = sum(actual)
+        d = R.before_job(plan, i, executed, prior, R_start, R_start - spent, **kw)
+        if not d["submit"]:
+            return dict(done=False, at=job["name"], reason=d["reason"], actual=actual, executed=executed, vio=viol_h)
+        rep, act = choice[job["name"]](d["cap_s"])
+        lim = (job["reserve_s"] + M) if job["kind"] == "probe_cap_honour" else d["cap_s"] + M
+        if act > lim + 1e-9:
+            viol_h = True
+        executed.append((job, d["cap_s"], rep))
+        actual.append(act)
+        st = R.after_job(job, d["cap_s"], rep)
+        if st != "continue":
+            return dict(done=False, at=job["name"], reason=st, actual=actual, executed=executed, vio=viol_h)
+    return dict(done=True, at=None, reason="DONE", actual=actual, executed=executed, vio=viol_h)
+
+
+def sweep(plan, prior, R_start, keep=None, **kw):
+    """Exhaustive over the outcome sets.  keep: optional dict name -> allowed outcome keys."""
+    sets, bad = [], set()
+    for j in plan:
+        o, b = outcomes(j)
+        if keep and j["name"] in keep:
+            o = {k: v for k, v in o.items() if k in keep[j["name"]]}
+        sets.append(list(o.items()))
+        bad |= {(j["name"], x) for x in b}
+    st = dict(n=0, completed=0, worst_L=0.0, worst_all=0.0, worst_L_case=None, worst_all_case=None,
+              H_violations=0, W_violations=0, H_viol_example=None, min_capB=None, reasons={},
+              assumption_violated_runs=0, worst_L_when_assumption_violated=0.0)
+    names = [j["name"] for j in plan]
+    for combo in itertools.product(*sets):
+        choice = {n: f for n, (_, f) in zip(names, combo)}
+        r = simulate(plan, choice, prior, R_start, **kw)
+        st["n"] += 1
+        st["reasons"][r["reason"]] = st["reasons"].get(r["reason"], 0) + 1
+        L = prior + sum(a for (j, _, _), a in zip(r["executed"], r["actual"]) if j["counted_in_480"])
+        tot = sum(r["actual"])
+        if r["done"]:
+            st["completed"] += 1
+            cB = r["executed"][-1][1]
+            st["min_capB"] = cB if st["min_capB"] is None else min(st["min_capB"], cB)
+        if r["vio"]:
+            st["assumption_violated_runs"] += 1
+            st["worst_L_when_assumption_violated"] = max(st["worst_L_when_assumption_violated"], L)
+            continue
+        if L > st["worst_L"]:
+            st["worst_L"], st["worst_L_case"] = L, {n: k for n, (k, _) in zip(names, combo)}
+        if tot > st["worst_all"]:
+            st["worst_all"], st["worst_all_case"] = tot, {n: k for n, (k, _) in zip(names, combo)}
+        if L > R.LIMIT_S + 1e-9:
+            st["H_violations"] += 1
+            if st["H_viol_example"] is None:
+                st["H_viol_example"] = dict(case={n: k for n, (k, _) in zip(names, combo)}, L=L,
+                                            caps=[(j["name"], c) for j, c, _ in r["executed"]])
+        if tot > R_start + 1e-9:
+            st["W_violations"] += 1
+    return st
+
+
+HONOURED = dict(non_p2={"zero", "pess", "cap", "capm", "miss_lo", "miss_hi"}, p2={"cut", "cut1", "miss_cut"})
+
+
+def honoured_keep(plan):
+    return {j["name"]: (HONOURED["p2"] if j["kind"] == "probe_cap_honour" else
+                        (HONOURED["non_p2"] - {"miss_lo", "miss_hi"} if j["name"] == "PRE" else HONOURED["non_p2"]))
+            for j in plan}
+
+
+def main():
+    reg, sha = C.load_registration()
+    t0 = time.time()
+    out = dict(registration_sha256=sha, variants={})
+    subsets = [("P1",), ("P1", "P1b"), ("P1", "P2"), ("P1", "P1b", "P2")]
+    for var in ("S", "P"):
+        vres = {}
+        for sub in subsets:
+            plan = plan_for(reg, var, sub)
+            nf = need_first(plan)
+            key = "+".join(sub)
+            full_need = sweep(plan, 0.0, nf)
+            full_600 = sweep(plan, 0.0, 600.0)
+            D = sweep(plan, 0.0, nf, keep=honoured_keep(plan))
+            Rm1 = R.before_job(plan, 0, [], 0.0, nf - 1, nf - 1)
+            vres[key] = dict(
+                caps={j["name"]: j["cap_s"] for j in plan}, reserves={j["name"]: j["reserve_s"] for j in plan},
+                need_before_first_s=nf,
+                need_before_each_s={j["name"]: (j["reserve_s"] + M + sum(k["reserve_s"] + M for k in plan[i + 1:]))
+                                    for i, j in enumerate(plan)},
+                sweep_R_need=full_need, sweep_R_600=full_600,
+                D_no_dead_zone=dict(n=D["n"], completed=D["completed"], ok=D["completed"] == D["n"],
+                                    min_capB=D["min_capB"], reasons=D["reasons"]),
+                R_need_minus_1_first_job=Rm1, R_binds=(not Rm1["submit"]) and Rm1["reason"] == "ALLOWANCE",
+                H_ok=full_need["H_violations"] == 0 and full_600["H_violations"] == 0,
+                W_ok=full_need["W_violations"] == 0 and full_600["W_violations"] == 0)
+            print(var, key, "need", nf, "n", full_need["n"], "H_viol", full_need["H_violations"],
+                  full_600["H_violations"], "W_viol", full_need["W_violations"], full_600["W_violations"],
+                  "worst_L", round(full_600["worst_L"], 3), "worst_all", round(full_600["worst_all"], 3),
+                  "D", D["completed"], "/", D["n"], "minB", D["min_capB"], "Rbinds", vres[key]["R_binds"],
+                  "assump_viol_worst_L", round(full_600["worst_L_when_assumption_violated"], 2),
+                  f"{time.time() - t0:.0f}s", flush=True)
+        # repeat attempt in the same rolling window: largest prior counted usage that still lets a full declared
+        # attempt start with unlowered caps (every job at cap + m)
+        plan = plan_for(reg, var, ("P1", "P1b", "P2"))
+        capm = {j["name"]: (lambda c: (c + M, c + M)) if j["kind"] != "probe_cap_honour" else (lambda c: (4.0, 4.0))
+                for j in plan}
+        best = None
+        for p10 in range(0, 2001):
+            prior = p10 / 10
+            r = simulate(plan, capm, prior, 600.0)
+            if r["done"]:
+                best = prior
+        first_attempt_fail_at_PRE = sum(j["cap_s"] + (1.0 if j["kind"] == "probe_cap_honour" else M)
+                                        for j in plan if j["name"] in ("P1", "P1b", "P2", "PRE") and j["counted_in_480"])
+        vres["repeat_in_window"] = dict(max_prior_counted_s_allowing_full_attempt=best,
+                                        counted_usage_of_a_first_attempt_ending_after_PRE_s=first_attempt_fail_at_PRE,
+                                        repeat_possible_after_such_attempt=(best is not None and
+                                                                            first_attempt_fail_at_PRE <= best))
+        out["variants"][var] = vres
+    # ---------------- negative controls (each must FAIL in the intended way)
+    planS = plan_for(reg, "S", ("P1", "P1b", "P2"))
+    planP = plan_for(reg, "P", ("P1", "P1b", "P2"))
+    keepS = honoured_keep(planS)
+    n1 = sweep(planS, 0.0, 600.0, keep=keepS, missing_rule="cap_literal")
+    n2 = sweep(planS, 0.0, 600.0, keep=keepS, rolling=False)
+    n2p = sweep(planP, 0.0, 600.0, keep=honoured_keep(planP), rolling=False)
+    need_v41 = sum(j["reserve_s"] for j in planS) + 10.0
+    n4 = sweep(planS, 0.0, need_v41, keep=keepS, need_tol=False)
+    # N3: NaN / inf usage in the pinned next_job_cap and in a naive comparison
+    synth = C.synth(reg, [dict(name=j["name"], kind=j["kind"], pubs=jj["pubs"], max_execution_time_s=j["cap_s"])
+                          for j, jj in zip(planS, C.build_variant(reg, "S")["jobs"])], 480.0)
+    n3 = {}
+    for bad in (float("nan"), float("inf"), None, -1.0, True):
+        try:
+            r = BW.next_job_cap(synth, "B", bad, 5.0)
+            n3[repr(bad)] = dict(pinned_next_job_cap="returned", cap_s=r["cap_s"], stop=r["stop"])
+        except Exception as exc:  # noqa: BLE001
+            n3[repr(bad)] = dict(pinned_next_job_cap=f"raised {type(exc).__name__}")
+        try:
+            naive_honoured = not (bad > 111 + 5)
+        except TypeError as exc:
+            naive_honoured = f"raised {type(exc).__name__}"
+        n3[repr(bad)]["naive_not_(U > cap + 5)"] = naive_honoured
+        n3[repr(bad)]["v42_valid_number"] = R.valid_number(bad)
+        n3[repr(bad)]["v42_counted_s"] = R.counted_usage(planS[4], 111, bad)[0]
+    out["negative_controls"] = dict(
+        N1_missing_usage_counted_as_literal_cap=dict(H_violations=n1["H_violations"], worst_L=n1["worst_L"],
+                                                     example=n1["H_viol_example"],
+                                                     expected="violations > 0 (literal cap is unsafe)",
+                                                     detected=n1["H_violations"] > 0),
+        N2_no_rolling_cap_for_B=dict(S=dict(H_violations=n2["H_violations"], worst_L=n2["worst_L"]),
+                                     P=dict(H_violations=n2p["H_violations"], worst_L=n2p["worst_L"]),
+                                     expected="violations > 0", detected=n2["H_violations"] > 0 and
+                                     n2p["H_violations"] > 0),
+        N3_invalid_usage_values=n3,
+        N4_v41_style_need_without_per_job_tolerance=dict(R_start=need_v41, n=n4["n"], completed=n4["completed"],
+                                                         refused=n4["n"] - n4["completed"], reasons=n4["reasons"],
+                                                         expected="refusals although every job is honoured (dead zone)",
+                                                         detected=n4["completed"] < n4["n"]))
+    out["seconds"] = round(time.time() - t0, 1)
+    C.dumpj(out, os.path.join(C.OUT, "c2_sweep.json"))
+    print("N1", out["negative_controls"]["N1_missing_usage_counted_as_literal_cap"]["H_violations"],
+          out["negative_controls"]["N1_missing_usage_counted_as_literal_cap"]["worst_L"])
+    print("N2", out["negative_controls"]["N2_no_rolling_cap_for_B"])
+    print("N3", n3)
+    print("N4", out["negative_controls"]["N4_v41_style_need_without_per_job_tolerance"])
+    for v in ("S", "P"):
+        print(v, "repeat", out["variants"][v]["repeat_in_window"])
+    print("seconds", out["seconds"])
+
+
+if __name__ == "__main__":
+    main()
