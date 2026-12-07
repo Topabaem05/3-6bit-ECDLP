@@ -1674,5 +1674,48 @@ def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (see block commen
     build_background_v02(nb)
 
 
+
+# ===========================================================================
+# v0.2 block -- owner: consistency pass over all sections (no new macros).  Added 2026-12-07.
+# Several section owners defined their own macro for the same quantity (prefixes ic/bg/pdc/rl
+# beside the v0.1 names).  The text uses both members of each pair below in different
+# sections, so the build stops if they ever print differently.  Each tuple lists macros that
+# must have identical TeX output.
+# ===========================================================================
+SYNONYM_MACROS = [
+    ("nDeval", "rlNDevalVevalTwo"),
+    ("pdcAerMaxdEtaAny", "rlAerMaxdEtaAllEntries", "rlAerMaxdEtaOwnKlayered"),
+    ("icPessPubMargin", "rlPessPubMargin", "rlVevalPessPubMargin"),
+    ("icShotCostRFiveLo", "rlShotCostRFiveLo"), ("icShotCostRFiveHi", "rlShotCostRFiveHi"),
+    ("icTippPassUniform", "bgTippFivePassUniform"), ("icTippTopK", "bgTippTopK"),
+    ("icLelliPassLo", "bgLelliRipplePassLo"), ("icLelliPassHi", "bgLelliRipplePassHi"),
+    ("icLelliBitsLo", "bgLelliRippleBitsLo"), ("icLelliBitsHi", "bgLelliRippleBitsHi"),
+    ("icLelliShots", "bgLelliRippleShots"),
+    ("icPriorArtDate", "bgAccessDate"), ("icOpenPlanAccessed", "bgRFiveAccessed"),
+    ("icARegLdirectFullTFive", "pdcARegLdirectBestPlacements"),
+    ("rlTvdMaxThreePaths", "tvdMaxNoiselessVevalTwo"),
+    ("qpuWorstBase", "rlVevalQpuWorstBase"), ("qpuWorstPessPerPub", "rlVevalQpuWorstPessPerPub"),
+]
+
+
+def build_consistency_v02(nb: Numbers):
+    tex = {it["name"]: it["tex"] for it in nb.items}
+    for group in SYNONYM_MACROS:
+        missing = [m for m in group if m not in tex]
+        if missing:
+            raise SystemExit(f"consistency block: macros not defined: {missing}")
+        if len({tex[m] for m in group}) != 1:
+            raise SystemExit("consistency block: synonym macros print differently: "
+                             + ", ".join(f"{m}={tex[m]}" for m in group))
+
+
+_build_paper_before_consistency_v02 = build_paper
+
+
+def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (see block comment above)
+    _build_paper_before_consistency_v02(nb)
+    build_consistency_v02(nb)
+
+
 if __name__ == "__main__":
     main()
