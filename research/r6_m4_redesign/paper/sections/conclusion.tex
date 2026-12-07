@@ -1,4 +1,4 @@
-% sections/conclusion.tex  (v0.3)
+% sections/conclusion.tex  (v0.4: campaign v4.1, conditions C1-C7, Fable evaluation, v4.2 pending)
 \section{Conclusion}\label{sec:conclusion}
 
 Shor-type circuits for small elliptic-curve groups have already been executed on IBM hardware. We
@@ -19,29 +19,38 @@ tests the method in simulation on $E(\mathbb{F}_{\numFieldP})$. The circuit we s
 noise model. A key-free table-keyed compiler with verified blocks rebuilt it as \Ldirect{}
 (\czLdirectMin--\czLdirectMax{} CZ), which meets milestone M4R, and as \Hdirect{}
 (\czHdirectMin--\czHdirectMax{} CZ, first-register blocks exact on reachable inputs), which in
-campaign v4, revision \MfourHCampaignRev, meets every criterion of the hardware-readiness milestone
-M4H (verdict \MfourHVerdict): all \numKeys{} keys were certified correctly with probability at
-least \MfourHHThreeWilsonLow{} (Wilson lower limit) in each main noise setting, \MfourHFalseCert{}
-of \MfourHHThreeTrialsAll{} simulated campaigns and \MfourHHFiveNullFalseCert{} of
-\MfourHNullTrials{} null tables ended in a false certification, and the hard QPU caps sum to at
-most \MfourHCapSumMax~s of the \critElimitS~s budget.
+campaign v4.1 meets the criteria of the hardware-readiness milestone M4H in the assumed model,
+conditionally: all \numKeys{} keys were certified correctly with probability at least
+\vfoHThreeWilsonLow{} (Wilson lower limit) in each main noise setting, \vfoHThreeFalse{} of
+\vfoHThreeTrialsAll{} simulated campaigns and \vfoNullFalse{} of \vfoNullTables{} null tables ended
+in a false certification, and the hard QPU caps sum to \vfoCapSum~s of the \critElimitS~s budget
+when the calibration pre-job is counted outside it (\vfoCapSumPre~s with it). The verdict holds only
+under conditions \vfoConds, which the frozen code does not enforce. The earlier revision v4
+rev~\MfourHCampaignRev{} met the same criteria but is superseded, because its rules let
+common-mode key-free noise through (\vfoRevOneFalse{} false certifications in \vfoHEightCamp{}
+simulated campaigns).
 
 The same analysis shows where the claim stops. The bound protects only laws of the two classes,
 assumption $(C_\tau)$, which is shown only for simulated laws, and it limits wrong keys without
 showing that a correct key came from a quantum computation. Key-free noise that acts on target
 circuits only is outside these classes: in simulation, constructed noise of this kind passed every
-gate of v4 and the KF-G gate added in revision v4.1, and the frame check that stopped it was not
-adopted. The pipeline result holds only if the transpiled circuits are audited before submission.
-The probability of a fully correct campaign falls from \MfourHPallKmedianXOnePtFive{} at
-\Kx{\facOnePtFive} to \MfourHHThreePKmedianXTwo{} at \Kx{\facTwo}. The seven interpretation
+gate of v4 and of v4.1 (\vfoTgtFc{} of \vfoTgtT{} simulated campaigns), and the frame check that
+stopped it was not adopted. The pipeline result holds only if the transpiled circuits are audited
+before submission. The probability of a fully correct campaign falls from
+\MfourHPallKmedianXOnePtFive{} at \Kx{\facOnePtFive} to \MfourHHThreePKmedianXTwo{} at
+\Kx{\facTwo}; the final evaluation by \fblModel{} reviewers puts the tolerance of the feasibility
+conclusion to noise-model error at about a factor \fblTolerance{} and judged the v4.1 hardware
+package \fblPackageVerdict, because its operator scripts do not match the frozen registration. The seven interpretation
 decisions behind the M4R verdict and the design decisions of M4H await the user's confirmation;
 verification was done by separate sessions of one AI model with largely separate code; blinding
 requires a separation of roles that has not been set up; and the proofs await human review.
 
-The next steps are, in order: the user's confirmation or revision of the decisions; completion and
-re-verification of revision v4.1 before any target data exist (\icVFourOnePending), with an
-explicit decision on noise that acts on target circuits only; the review of the verdict and the
-formulas that the user requested; recomputation of laws and margins with actual device calibration
+The next steps are, in order: the user's confirmation or revision of the decisions; revision v4.2,
+which aligns the operator chain with the registration, counts the pre-job inside the hard budget,
+adds the duplicate-key rule and the randomisation test, and must meet conditions \vfoConds{} before
+any target data exist (\VFourTwoPending), with an explicit decision on noise that acts on target
+circuits only; verification of its theory document (\thqStatus) and a repeated final evaluation;
+recomputation of laws and margins with actual device calibration
 data, and a check that IBM enforces the job caps as modelled; an expert review of the proofs; a
 repeated prior-art search, because relevant self-published work appears quickly; and, only then, a
 hardware campaign run by the user with a fresh delivery and a separate analyst who never sees the

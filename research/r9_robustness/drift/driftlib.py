@@ -255,6 +255,16 @@ class DriftDM(dmsim.BranchDM):
         self.RL1q = [self.relax_q(nz.t1q, q) for q in range(5)]
         self.RL2q = [self.relax_q(nz.t2q, q) for q in range(5)]
         self._czn = {}
+        init = int(prm.get("init_basis", 0))        # computational basis state at t = 0 (bit q = qubit q)
+        if init:
+            self.R = np.zeros_like(self.R)
+            idx = [0] * 11
+            for q in range(5):
+                b = (init >> q) & 1
+                ar, ac = self._ax(q)
+                idx[ar] = b
+                idx[ac] = b
+            self.R[tuple(idx)] = 1.0
 
     def relax_q(self, t, q):
         if t <= 0:
@@ -360,6 +370,21 @@ def law(ops, prm):
     P = W8L.p256_to_uv(sim.probs256()).ravel()
     P = np.clip(P, 0.0, None)
     return P / P.sum(), max(sim.time)
+
+
+def joint_final(ops, prm):
+    """J[x, z] = P(record cell x = 16 u + v, final computational basis state z of the 5 qubits) (diagonal of the
+    branch density matrices at the end of the shot; bit q of z = qubit q)."""
+    sim = DriftDM(prm).run_ops(ops)
+    B = sim.R.shape[0]
+    R = sim.R.reshape(B, 32, 32)
+    diag = np.real(np.einsum("bii->bi", R))                # (B, 32), index = sum_q bit_q 2^q (axis order q4..q0)
+    J = np.zeros((256, 32))
+    rec = sim.rec
+    cell = 16 * (rec & 15) + (rec >> 4)
+    np.add.at(J, cell, diag)
+    J = np.clip(J, 0, None)
+    return J / J.sum()
 
 
 def law_dmsim(ops, prm):
