@@ -48,6 +48,15 @@ CONFIGS = {
     "F2_8192_alarm": dict(kats=(2, 3), kf="frozen", NkfA=8192, frames=2, Nf=8192, alarm=True),
     "F2_4096_alarm+KFG": dict(kats=(2, 3), kf=("kfg", 1e-3), NkfA=8192, frames=2, Nf=4096, alarm=True),
     "F2_8192_alarm+KFG": dict(kats=(2, 3), kf=("kfg", 1e-3), NkfA=8192, frames=2, Nf=8192, alarm=True),
+    # single mechanisms in isolation (no KAT gate, no KF): what each mechanism alone achieves
+    "solo_KFG_a1e-3": dict(kats=(), kf=("kfg", 1e-3), NkfA=8192, frames=1, Nf=8192, alarm=False),
+    "solo_KFG32k_a1e-3": dict(kats=(), kf=("kfg", 1e-3), NkfA=32768, frames=1, Nf=8192, alarm=False),
+    "solo_F2_4096": dict(kats=(), kf="none", NkfA=8192, frames=2, Nf=4096, alarm=False),
+    "solo_F2_4096_alarm": dict(kats=(), kf="none", NkfA=8192, frames=2, Nf=4096, alarm=True),
+    "solo_F2_8192_alarm": dict(kats=(), kf="none", NkfA=8192, frames=2, Nf=8192, alarm=True),
+    "solo_inversion": dict(kats=(), kf="none", NkfA=8192, frames="inv", Nf=8192, alarm=False),
+    "solo_KAT23": dict(kats=(2, 3), kf="none", NkfA=8192, frames=1, Nf=8192, alarm=False),
+    "solo_KAT2347": dict(kats=(2, 3, 4, 7), kf="none", NkfA=8192, frames=1, Nf=8192, alarm=False),
 }
 
 
