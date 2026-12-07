@@ -79,6 +79,9 @@ def main():
     spec = importlib.util.spec_from_file_location("rbmod", os.path.join(SEC, "reblind_v4x.py"))
     RB = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(RB)
+    c41 = json.load(open(REG))
+    RF = RB.load_verified(os.path.join(R6, "w10_tools/referee/referee.py"), c41["pins"]["w10_tools/referee/referee.py"],
+                          "t2_referee")
     for i in range(a.repeats):
         d = os.path.join(base, f"rep{i}")
         rc, _ = run(os.path.join(SEC, "reblind_v4x.py"), "prepare", "--registration", REG, "--registration-sha256", SHA,
@@ -86,7 +89,7 @@ def main():
         if rc != 0:
             out["repeat_failed"] = i
             break
-        smap = json.load(open(os.path.join(d, "referee_sealed", "sealed_map.json")))["circuits"]
+        smap = RF.load_sealed(os.path.join(d, "referee_sealed", "sealed_map.json"))   # pinned referee code
         tids = sorted(k for k, v in smap.items() if v["role"] == "target")
         for pos, tid in enumerate(tids):
             counts[smap[tid]["key"] - 1][pos] += 1
