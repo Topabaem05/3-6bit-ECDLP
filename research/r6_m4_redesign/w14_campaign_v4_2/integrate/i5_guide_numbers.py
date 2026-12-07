@@ -30,6 +30,8 @@ def main():
     g = open(GUIDE, encoding="utf-8").read()
     ck = open(CHECK, encoding="utf-8").read()
     res = {}
+    g41 = g[g.index("### 4.1"):g.index("### 4.2")]
+    g8 = g[g.index("## 8."):g.index("## 9.")]
 
     def num(s):
         s = s.strip().replace(",", "")
@@ -39,7 +41,7 @@ def main():
     sets = {"P1": [], "P1 + P1b": ["P1b"], "P1 + P2": ["P2"], "P1 + P1b + P2": ["P1b", "P2"]}
     cols = ["P1", "P1b", "P2", "PRE", "A", "B"]
     for label, opt in sets.items():
-        m = re.search(r"^\| " + re.escape(label) + r" \|(.+)\|$", g, re.M)
+        m = re.search(r"^\| " + re.escape(label) + r" \|(.+)\|$", g41, re.M)
         got = [num(x) for x in m.group(1).split("|")] if m else None
         want_t = BV.min_remaining_table(R, BV.plan(R, opt))
         want = [want_t.get(k) for k in cols]
@@ -47,7 +49,7 @@ def main():
     # section 8 table
     for name in ("P1", "P1b", "P2", "PRE", "A", "B"):
         lab = {"P1b": r"P1b \(선택\)", "P2": r"P2 \(선택\)"}.get(name, name)
-        m = re.search(r"^\| " + lab + r" \| ([^|]+)\| ([^|]+)\| ([^|]+)\| ([^|]+)\| ([^|]+)\| ([^|]+)\|$", g, re.M)
+        m = re.search(r"^\| " + lab + r" \| ([^|]+)\| ([^|]+)\| ([^|]+)\| ([^|]+)\| ([^|]+)\| ([^|]+)\|$", g8, re.M)
         j = c["budget"]["jobs"][name]
         want = dict(n_pubs=j["n_pubs"], shots=j["shots"], cap=j["max_execution_time_s"], reserve=j["reserve_s"],
                     pess_per_pub=round(j["r5_cost_s"]["pess_per_pub"], 2),

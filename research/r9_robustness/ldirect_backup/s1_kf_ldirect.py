@@ -94,11 +94,11 @@ def main():
         i = int(np.argmin(np.array(cz) - tgt_cz_mean))
         cz[i] += 2
     # greedy fit, stage by stage: (CZ in {c - 2, c, c + 2}, x count) minimising |stage measurement time - target mean|,
-    # ties -> smallest |cumulative CZ - cumulative target mean CZ|; total CZ kept inside the target CZ range
+    # ties -> smallest |cumulative CZ - cumulative target mean CZ|; total CZ kept at the even numbers next to the target median
     cz0 = list(cz)
     nx = [len(KB._units(n)) + (len(KB._units(n)) % 2) for n in cz]
     cum_tgt = np.cumsum(tgt_cz_mean)
-    lo_tot, hi_tot = min(s0["cz_by_key"]), max(s0["cz_by_key"])
+    lo_tot, hi_tot = int(2 * (med // 2)), int(2 * (med // 2)) + 2     # 522 or 524 (target median 522.5)
     for s in range(8):
         best = None
         for c in (cz0[s] - 2, cz0[s], cz0[s] + 2):
