@@ -19,6 +19,8 @@ Leak types (each finding: path, type, detail with digits masked, n_ids, n_match)
                        (or a derived value) for several IDs (masked separator signature reported)
   text_point           text: the point [d]G or "[d]G" written next to its ID
   table_column         markdown table: a column equal to the key (or a sealed attribute) on rows naming one ID
+  text_pair_single_review  ONE ID next to its key with strong syntax ("key 7 (ID", "ID -> 7", "ID (k=7)"); low
+                       confidence (1-in-10 coincidence), listed for manual review
 Thresholds are chosen so that coincidences are unlikely (binomial tails with chance 1/10 per ID; strong syntax such as
 '->', 'key', 'k=', 'd=' needs fewer IDs).  A clean file (IDs with decisions, key-sorted or aggregated per-key tables)
 is not flagged (tests/t5_leakscan.py).
@@ -407,12 +409,13 @@ def scan_text(text, S, where, findings):
         toks = list(INT_TOKEN.finditer(head))
         if toks and len(head) - toks[-1].end() <= 24:
             gap = head[toks[-1].end():]
-            groups.setdefault(("before", mask(gap)), []).append((cid, int(toks[-1].group(1)), gap))
+            pre = head[max(0, toks[-1].start() - 8):toks[-1].start()]
+            groups.setdefault(("before", mask(pre + "<n>" + gap)), []).append((cid, int(toks[-1].group(1)), pre + gap))
     for (direction, sig), lst in groups.items():
         keyed = [(c, n, g) for c, n, g in lst if c in S.keyed]
-        if len({c for c, _, _ in keyed}) < 2:
-            continue
         strong = bool(STRONG_SEP.search(lst[0][2]))
+        if len({c for c, _, _ in keyed}) < 2 and not (strong and keyed):
+            continue
         for mname, f in KEYMAPS.items():
             if mname.startswith("point"):
                 continue
@@ -426,6 +429,11 @@ def scan_text(text, S, where, findings):
                 findings.append(dict(path=where, type="text_pair",
                                      detail=f"'{('ID' + sig) if direction == 'after' else (sig + 'ID')}' -> {mname}",
                                      n_ids=len(ids_all), n_match=len(ids_hit)))
+            elif strong and mname == "key" and len(ids_all) == 1 and len(ids_hit) == 1 and frac == 1.0:
+                findings.append(dict(path=where, type="text_pair_single_review",
+                                     detail=f"single '{('ID' + sig) if direction == 'after' else (sig + 'ID')}' = key "
+                                            f"(one ID; 1-in-10 chance of coincidence; review by hand)",
+                                     n_ids=1, n_match=1))
     for sig, lst in attr_groups.items():
         for a in {a for c, _ in lst for a in S.info[c]["attrs"]}:
             ap = [(c, n, S.info[c]["attrs"].get(a)) for c, n in lst if a in S.info[c]["attrs"]]

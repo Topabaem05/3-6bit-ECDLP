@@ -25,7 +25,7 @@ from pathlib import Path
 PAPER = Path(__file__).resolve().parents[1]
 TEX = [PAPER / "main.tex"] + sorted((PAPER / "sections").glob("*.tex"))
 DOCS = [PAPER / "README.md", PAPER / "CHANGELOG.md"]
-ID_TOKEN = re.compile(r"\b(L0[1-9]|L10|LK[12]|T0[1-9]|T10)\b")
+ID_TOKEN = re.compile(r"\b(L0[1-9]|L1[0]|LK[12]|T0[1-9]|T1[0])\b")  # written so this file does not match itself
 
 STANDARD = set("""
 documentclass usepackage input begin end newcommand renewcommand providecommand newtheorem theoremstyle

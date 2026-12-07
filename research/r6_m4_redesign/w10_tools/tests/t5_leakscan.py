@@ -45,6 +45,9 @@ camp_types = sorted({x["type"] for x in r1["findings"] if x["path"] == "w7_campa
 camp_pbk = any(x["path"] == "w7_campaign/campaign_v3.json" and x["type"] == "key_order_follows_id_order" and "p_by_key" in x["detail"]
                for x in r1["findings"])
 veval_files = sorted({x["path"] for x in r1["findings"] if x["path"].startswith("verification/v_eval2")})
+gf = LS.scan([SEALED_W6B], [os.path.join(R6, "goldfish_review_report.md")], rel_to=R6)
+res["goldfish_review_report"] = dict(by_type=gf["by_type"], note="mappings there are redacted ([생략]); one single "
+                                     "key-ID pair remains (found by text_pair_single_review)")
 res["known_leaks"] = dict(campaign_v3_flagged_types=camp_types, campaign_v3_p_by_key_order_flagged=camp_pbk,
                           v_eval2_files_flagged=veval_files, n_v_eval2_files_flagged=len(veval_files),
                           v_eval2_report_flagged="verification/v_eval2/VERIFICATION.md" in veval_files,
@@ -136,6 +139,11 @@ try:
             for c in tg:
                 W.dumpj(dict(N=8192), os.path.join(dd, f"{c}_d{K[c]}.json"))
             p = dd
+        elif kind == "single_strong_pair":
+            p = p.replace(".json", ".md")
+            c = tg[3]
+            with open(p, "w") as fh:
+                fh.write(f"The weakest margin is again key {K[c]} ({c}; see line 12).\n")
         elif kind == "key_order_text_line":
             p = p.replace(".json", ".md")
             with open(p, "w") as fh:
@@ -144,12 +152,13 @@ try:
 
     KINDS = ["json_pair", "json_records", "json_reverse_pair", "key_order_follows_id_order", "ids_in_key_order", "text_pair",
              "table_column", "sealed_attribute_cz", "decodable_counts_json", "decodable_npz", "text_point", "hash_near_id",
-             "filename_pair", "key_order_text_line"]
+             "filename_pair", "key_order_text_line", "single_strong_pair"]
     EXPECT = {"json_pair": "json_pair", "json_records": "json_pair", "json_reverse_pair": "json_reverse_pair",
               "key_order_follows_id_order": "key_order_follows_id_order", "ids_in_key_order": "ids_in_key_order",
               "text_pair": "text_pair", "table_column": "table_column", "sealed_attribute_cz": "sealed_attribute",
               "decodable_counts_json": "decodable_data", "decodable_npz": "decodable_data", "text_point": "text_point",
-              "hash_near_id": "sealed_attribute", "filename_pair": "text_pair", "key_order_text_line": "key_order_follows_id_order"}
+              "hash_near_id": "sealed_attribute", "filename_pair": "text_pair", "key_order_text_line": "key_order_follows_id_order",
+              "single_strong_pair": "text_pair_single_review"}
     clean_findings, clean_files_n = 0, 0
     detect = {k: 0 for k in KINDS}
     fx_findings = 0
