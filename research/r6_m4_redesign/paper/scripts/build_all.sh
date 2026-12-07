@@ -1,9 +1,16 @@
 #!/usr/bin/env bash
 # build_all.sh -- regenerate numbers.tex and every paper figure from evidence files, verify the
 # curated references.bib, then run all static checks.  Does not compile the PDF (see build_pdf.sh).
-# Usage: paper/scripts/build_all.sh            (M4H placeholders auto-filled only from a FINAL v_eval3 verdict)
-#        M4H_MODE=off paper/scripts/build_all.sh   (keep all M4H placeholders)
-#        M4H_MODE=require paper/scripts/build_all.sh   (fail unless v_eval3 has a final verdict)
+# Usage: paper/scripts/build_all.sh   (v0.3 default M4H_MODE=require: the M4H macros must be filled,
+#            i.e. v_eval3/results.json, results_parallel.json and the final-verdict record of
+#            MILESTONE_H.md must agree; see make_numbers.py.  The build also fails unless the
+#            filled verdict equals M4H_TEXT_VERDICT (default REACHED), the verdict for which the
+#            v0.3 prose is written: "met every criterion of M4H" must never sit next to another
+#            verdict or a placeholder.)
+#        M4H_MODE=auto paper/scripts/build_all.sh   (fill only if the three records agree; otherwise
+#            placeholders and a WARNING; the verdict check still applies when the macros are filled)
+#        M4H_MODE=off paper/scripts/build_all.sh    (keep all M4H placeholders; for tests only: the
+#            v0.3 prose then reads "[pending M4H]" where it states results)
 # All outputs are simulation-only results under an assumed noise model.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -11,10 +18,20 @@ PAPER="$(dirname "$HERE")"
 # Default interpreter: the repository virtualenv, found relative to this script (audit v0.1 m19).
 PY="${PY:-$(cd "$PAPER/../../.." && pwd)/.venv/bin/python}"
 export MPLBACKEND=Agg
-M4H_MODE="${M4H_MODE:-auto}"
+M4H_MODE="${M4H_MODE:-require}"
+M4H_TEXT_VERDICT="${M4H_TEXT_VERDICT:-REACHED}"
 
 echo "== numbers (M4H mode: $M4H_MODE)"
 "$PY" -I -B "$HERE/make_numbers.py" --m4h "$M4H_MODE"
+if [ "$M4H_MODE" != "off" ]; then
+  if grep -Fqx '\newcommand{\MfourHVerdict}{\MfourHPending}' "$PAPER/numbers.tex"; then
+    echo "WARNING: M4H macros are placeholders (mode $M4H_MODE); the v0.3 prose states M4H results" >&2
+  elif ! grep -Fqx "\\newcommand{\\MfourHVerdict}{$M4H_TEXT_VERDICT}" "$PAPER/numbers.tex"; then
+    echo "ERROR: the filled M4H verdict is not $M4H_TEXT_VERDICT, the verdict the v0.3 text is written for;" >&2
+    echo "       rewrite the M4H prose (abstract, introduction, hardware, conclusion) first." >&2
+    exit 1
+  fi
+fi
 
 # references.bib is curated since v0.2; make_bib.py only verifies it: refs.json keys must be
 # DOI-verified with matching DOI/year, other keys must be in the PRIOR_ART_CHECK.md citation
