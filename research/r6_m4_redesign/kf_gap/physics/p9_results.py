@@ -187,6 +187,13 @@ def main():
                              KF0_alarm=c["KF0"]["P_alarm"], **c["composite"]))
         mc[d["group"]] = rows
     res["p3_gate_mc"] = mc
+    p6 = J("p6_alarms.json")
+    if p6:
+        res["p6_proposed_kf_alarms"] = dict(
+            note="PROPOSED blocking-only alarms, not in the frozen campaign: A1 = some key passes all 9 pair tests on KF; "
+                 "A2 = #(u in {8,12,14,15}, v=15)/#(u in {8,12,14,15}) >= tau_leak (den >= 50)",
+            N=p6["N"], T=p6["T"], tau_leak=p6["tau_leak"],
+            laws=[{k: x[k] for k in ("name", "P_A1", "P_A2", "P_A1_or_A2", "r_expected", "r_q99")} for x in p6["laws"]])
     p4 = J("p4_calibration.json")
     if p4:
         res["p4_calibration"] = dict(costs=p4["costs"], power=p4["power"],
@@ -200,7 +207,9 @@ def main():
         f"{PY} -I p5_boundary.py                                  # carry epsilon, leaked mass, CZ counts (~1 min)",
         f"OMP_NUM_THREADS=2 {PY} -I p3_gate_mc.py base nq copy leak   # rule S v3 Monte Carlo (~15 min)",
         f"OMP_NUM_THREADS=2 {PY} -I p3_gate_mc.py combo robust        # (~10 min)",
+        f"OMP_NUM_THREADS=2 {PY} -I p3_gate_mc.py drift               # (~2 min)",
         f"{PY} -I p4_calibration.py                               # calibration signatures, costs (~10 s)",
+        f"OMP_NUM_THREADS=1 {PY} -I p6_alarms.py                  # proposed KF alarms A1 / A2 (~2 min)",
         f"{PY} -I p9_results.py                                   # this file",
     ]
     with open(os.path.join(HERE, "results.json"), "w") as f:
