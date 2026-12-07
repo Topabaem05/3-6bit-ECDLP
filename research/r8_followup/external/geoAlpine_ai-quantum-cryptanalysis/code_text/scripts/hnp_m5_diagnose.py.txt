@@ -1,0 +1,134 @@
+"""Diagnose the m=5 non-specificity: underpowering vs structural aliasing.
+
+Track B, step 3. At m=5/1024 shots the true d-class reaches p<0.05 but so do
+several wrong classes (non-specific). Two hypotheses:
+
+  A. UNDERPOWERING — too few shots; with more, the true class separates and the
+     false classes regress toward null. (m=5 signal real, just needs N.)
+  B. ALIASING — at n=31 some wrong classes are structurally confusable with
+     d_true and stay significant regardless of N. (Method needs a wider d-class
+     definition — a real refinement, not a failure.)
+
+Design: sample ONE seeded pool of POOL shots, then subsample at a grid of N and
+track, per N: the true class's p_sq, the number of FALSE classes with p_sq<0.05,
+and the best (smallest) false-class p. Separation as N grows ⇒ A; persistence ⇒ B.
+Also flags which false classes are multiplicative aliases c·d_true mod n.
+
+Reproducible: quimb sampling is seeded; permutation seed fixed.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_m5_diagnose.py [POOL] [t] [n_perm]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from challenges import get_challenge
+from ecc import EllipticCurve
+from hnp_score_matrix import _scores_np, significance_test
+from quimb_simulate import build_shor_circuit
+
+SAMPLE_SEED = 20260601
+
+
+def p_for_class(j, k, n, t, a, b, n_perm):
+    run = {"n": n, "t": t, "d_true": a, "anti_d": b, "j": j, "k": k}
+    return significance_test(run, n_perm=n_perm, score_fn=_scores_np)["p_value"]
+
+
+def main():
+    POOL = int(sys.argv[1]) if len(sys.argv) > 1 else 4096
+    t = int(sys.argv[2]) if len(sys.argv) > 2 else 8
+    n_perm = int(sys.argv[3]) if len(sys.argv) > 3 else 1500
+
+    c = get_challenge(6)
+    curve = EllipticCurve(0, 7, c.p)
+    G, Q = curve.point(*c.G), curve.point(*c.Q)
+    n, d_true = c.n, c.expected_d
+    anti = (n - d_true) % n
+
+    print(f"Sampling ONE seeded pool of {POOL} noiseless m=5 shots "
+          f"(t={t}, seed={SAMPLE_SEED})...")
+    qc = build_shor_circuit(curve, G, Q, n, t)
+    try:
+        samples = list(qc.sample(POOL, seed=SAMPLE_SEED))
+    except TypeError:
+        np.random.seed(SAMPLE_SEED)
+        samples = list(qc.sample(POOL))
+    regA = np.array([int("".join(str(int(x)) for x in s)[0:t], 2) % n
+                     for s in samples])
+    regB = np.array([int("".join(str(int(x)) for x in s)[t:2 * t], 2) % n
+                     for s in samples])
+    # firing ordering established earlier: j=regA, k=regB
+    j_all, k_all = regA, regB
+
+    # multiplicative-alias annotation
+    aliases = {}
+    for cc in range(2, n):
+        aliases.setdefault((cc * d_true) % n, cc)
+    classes = [(d, (n - d) % n) for d in range(1, n // 2 + 1)]  # skip d=0 baseline
+
+    print(f"  n={n}, d_true={d_true}, d-class={{{anti},{d_true}}}\n")
+    print("=" * 70)
+    print("SEPARATION vs N  (does true class pull away from false positives?)")
+    print("=" * 70)
+    print(f"  {'N':>5} {'true p_sq':>10} {'true_rank':>10} "
+          f"{'#false<.05':>11} {'best false p':>13}")
+    print("-" * 70)
+    grid = [n_ for n_ in (256, 512, 1024, 2048, 4096) if n_ <= POOL]
+    last = None
+    for N in grid:
+        j, k = j_all[:N], k_all[:N]
+        ps = {}
+        for a, b in classes:
+            ps[(a, b)] = p_for_class(j, k, n, t, a, b, n_perm)
+        true_p = ps[(min(anti, d_true), max(anti, d_true))] if (min(anti, d_true),
+                  max(anti, d_true)) in ps else ps[(d_true, anti)]
+        # normalise true key lookup
+        true_key = (d_true, anti) if (d_true, anti) in ps else (anti, d_true)
+        true_p = ps[true_key]
+        false_ps = [v for kk, v in ps.items() if kk != true_key]
+        rank = 1 + sum(1 for v in false_ps if v < true_p)
+        n_false_sig = sum(1 for v in false_ps if v < 0.05)
+        best_false = min(false_ps)
+        print(f"  {N:>5} {true_p:>10.4f} {rank:>10} {n_false_sig:>11} "
+              f"{best_false:>13.4f}")
+        last = (N, true_p, rank, n_false_sig, best_false, ps)
+
+    # alias verdict on the largest N
+    print("\n" + "=" * 70)
+    print(f"FALSE POSITIVES AT N={last[0]} — are they multiplicative aliases?")
+    print("=" * 70)
+    N, true_p, rank, n_false_sig, best_false, ps = last
+    true_key = (d_true, anti) if (d_true, anti) in ps else (anti, d_true)
+    n_alias_sig = 0
+    for (a, b), v in sorted(ps.items(), key=lambda x: x[1]):
+        if (a, b) == true_key or v >= 0.05:
+            continue
+        rep = min(a, b)
+        ac = aliases.get(a) or aliases.get(b)
+        tag = f"= {ac}×{d_true} mod {n}  (ALIAS)" if ac else "(no simple alias)"
+        if ac:
+            n_alias_sig += 1
+        print(f"    class {{{min(a,b)},{max(a,b)}}}  p_sq={v:.4f}  {tag}")
+
+    print("\n" + "=" * 70)
+    sep = (last[2] == 1 and last[3] <= 1)
+    print("VERDICT")
+    print("=" * 70)
+    if sep:
+        print(f"  → UNDERPOWERING (A): at N={N} the true class is rank 1 and "
+              f"false positives collapsed. m=5 signal is REAL; budget ~{N} shots.")
+    elif n_alias_sig >= 1:
+        print(f"  → ALIASING (B): {n_alias_sig} surviving false class(es) are "
+              f"multiplicative aliases c·d_true mod n. The d-class must be widened "
+              f"beyond {{d,-d}} at n={n}. This is a method refinement, not a null.")
+    else:
+        print(f"  → STILL MIXED at N={N}: true rank {last[2]}, {last[3]} false<.05, "
+              f"none a clean alias. Needs POOL>{POOL} or a t sweep to resolve.")
+
+
+if __name__ == "__main__":
+    main()

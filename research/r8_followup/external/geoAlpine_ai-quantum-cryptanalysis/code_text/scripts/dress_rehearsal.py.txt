@@ -1,0 +1,129 @@
+"""Free end-to-end dress rehearsal of the physical-run pipeline.
+
+Before paying for a physical H2-1 run, rehearse the ENTIRE frozen
+submission→analysis flow on a FREE, FRESH, realistic dataset — to catch any
+glue bug (file format, loader, convention lock, both statistics, decision rule)
+on data the pipeline was NOT calibrated on. This is the $0 equivalent of
+docs/run_spec_h2_m3.md executed locally; it does not add a hardware datapoint.
+
+Steps:
+  1. Generate a fresh H2-class noisy m=3 run (quimb trajectory at the anchored
+     per-layer p≈0.0056, N=256 shots) — independent of the committed emulator
+     data the pipeline was tuned on.
+  2. Serialise it to a results JSON in the SAME schema as real hardware data
+     (counts of "k|j|r" bitstrings), exercising the file format.
+  3. Run the frozen pipeline through the REAL loaders/scripts, no shortcuts:
+       load_run → significance_test (S1, residual likelihood)
+       parse_full → convention lock (rev*) → perm_test (S2, index-ratio)
+       decision: CONFIRM iff S1 pooled p_LR < 0.05 (per the pre-registration).
+  4. Print the verdict exactly as the physical run will.
+
+A PASS here means the execution path is sound; the only thing the physical run
+adds is the real device. Coarse noise model, simulation.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/dress_rehearsal.py [shots]
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+from collections import Counter
+
+import numpy as np
+
+from challenges import get_challenge
+from ecc import EllipticCurve
+from hnp_m5_noisy_quimb import noisy_circuit
+from hnp_score_matrix import load_run, significance_test, _nll_scores_np
+from hnp_m5_discriminate import parse_full, perm_test
+from hnp_convention_lock import lock
+
+GATE_P = 0.0056          # anchored H2 operating point (hnp_noise_anchor.py)
+BITS, T = 4, 6           # m=3, n=7
+PT_W = 3                 # point-register width for the dense m=3 oracle
+OUT = os.path.join(os.path.dirname(__file__), "..", "results",
+                   "_dress_rehearsal_h2sim_m3.json")
+
+
+def generate_counts(shots):
+    """Fresh H2-class noisy m=3 run → counts of 'k|j|r' bitstrings (device
+    schema: parse_full reads k=b[:t], j=b[t:2t]; r zero-padded)."""
+    c = get_challenge(BITS)
+    curve = EllipticCurve(0, 7, c.p)
+    G, Q = curve.point(*c.G), curve.point(*c.Q)
+    n = c.n
+    counts = Counter()
+    for s in range(shots):
+        rng = np.random.default_rng(20260602_000 + s)
+        qc = noisy_circuit(curve, G, Q, n, T, GATE_P, rng)
+        bits = next(iter(qc.sample(1, seed=s)))
+        b = "".join(str(int(x)) for x in bits)
+        # sim register order: j=b[:t], k=b[t:2t] (quimb endianness → reverse
+        # per register to get the index). Write the device schema parse_full
+        # expects: k first, then j, then r=0.
+        jf = int(b[:T][::-1], 2)
+        kf = int(b[T:2 * T][::-1], 2)
+        bs = f"{kf:0{T}b}{jf:0{T}b}{0:0{PT_W}b}"
+        counts[bs] += 1
+    return n, c.expected_d, counts
+
+
+def main():
+    shots = int(sys.argv[1]) if len(sys.argv) > 1 else 256
+    print(f"DRESS REHEARSAL — frozen pipeline on a fresh H2-class sim "
+          f"(N={shots}, gate p={GATE_P})\n")
+
+    # ---- 1+2: generate + serialise in the real-data schema ----
+    n, d_true, counts = generate_counts(shots)
+    blob = {"platform": "quantinuum_h2-1e_SIM_REHEARSAL", "target": "local-sim",
+            "bits": BITS, "t": T, "n": n, "expected_d": d_true,
+            "oracle": "dense", "shots": shots, "counts": dict(counts)}
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    json.dump(blob, open(OUT, "w"))
+    print(f"  [1-2] generated {shots} shots, {len(counts)} unique outcomes → "
+          f"{os.path.basename(OUT)}")
+
+    # ---- 3: frozen pipeline via the REAL loaders ----
+    # S2 convention lock (d-blind) — decides rev* before anything else
+    jf, kf = parse_full(counts, T)
+    rev, determined, (cf, mf), (ct, mt) = lock(jf, kf, n, 1 << T)
+    print(f"  [3a] convention lock: rev={'False' if not rev else 'True'} "
+          f"(collision F={cf:.3f} vs T={ct:.3f}, "
+          f"{'determined' if determined else 'UNDETERMINED'})")
+
+    # S1 (headline): residual likelihood permutation test via the real loader
+    run = load_run("REHEARSAL", "quantinuum_h2-1e", OUT)
+    s1 = significance_test(run, score_fn=_nll_scores_np)
+    print(f"  [3b] S1 residual p_LR = {s1['p_value']:.4f}  "
+          f"({len(run['j'])} shots)")
+
+    # S2 (cross-check): index-ratio d-class vote permutation test under rev*
+    vote, p2, nullmean = perm_test(jf, kf, n, 1 << T, rev=rev, d_true=d_true)
+    print(f"  [3c] S2 index-ratio vote = {vote:.3f} vs null {nullmean:.3f}, "
+          f"p = {p2:.4f}")
+
+    # ---- 4: decision (pre-registration: confirm iff S1 pooled p_LR < 0.05) ----
+    print("\n  [4] DECISION (frozen rule):")
+    s1_ok = s1["p_value"] < 0.05
+    s2_ok = p2 < 0.05
+    if not determined:
+        print("    ✗ convention UNDETERMINED → would report null (no signal). "
+              "Pipeline OK, but this sim landed below the lock floor.")
+    elif s1_ok:
+        print(f"    ✅ S1 p_LR={s1['p_value']:.4f} < 0.05 → GENUINE SIGNAL "
+              f"CONFIRMED (S2 {'concurs' if s2_ok else 'differs'}, "
+              f"vote {vote:.3f}).")
+        print("    PIPELINE PASS — the frozen submission→analysis flow produces")
+        print("    the expected verdict on fresh realistic data. Execution is")
+        print("    de-risked; the physical run only swaps in the real device.")
+    else:
+        print(f"    ✗ S1 p_LR={s1['p_value']:.4f} ≥ 0.05 → not significant at "
+              f"this N (raise shots or check the sim noise level).")
+    print(f"\n  (rehearsal artifact: {os.path.relpath(OUT)}; coarse model, "
+          f"simulation — not a hardware datapoint.)")
+
+
+if __name__ == "__main__":
+    main()

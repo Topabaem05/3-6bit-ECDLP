@@ -1,0 +1,155 @@
+"""Regression guard for the project's headline genuine-signal claims.
+
+$0 plan item ⑥ (consolidate-as-record). Nothing pinned these numbers before, so
+a refactor could silently move the p-values that the whole result rests on.
+These tests recompute the headline from the committed emulator/IBM data with the
+frozen seeds/conventions and assert the claims hold:
+
+  S1 (residual best-dc z, likelihood scorer):
+      H2-1E pooled  -> p_LR < 0.01   (GENUINE signal)
+      IBM   pooled  -> p_LR > 0.05   (verification-filter null)
+  S2 (index-ratio d-class vote):
+      H2-1E pooled  -> vote ≫ 2/n floor and p < 0.01
+      IBM   pooled  -> vote ≈ floor and p > 0.05
+  Orientation (audit caveat ii, closed):
+      s_k/s_j recovers the TRUE d (not d^-1, not n-d) at n=31 and n=79.
+
+Thresholds, not exact values, so legitimate numerical jitter doesn't break CI;
+a real regression (sign flip, convention break, pooling bug) still trips them.
+The circuit-building orientation tests are marked `slow` (CI runs slow on PR).
+
+Run:  PYTHONPATH=src:scripts pytest tests/test_genuine_signal_regression.py -v
+"""
+from __future__ import annotations
+
+import os
+import sys
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+
+
+# --------------------------------------------------------------------------- S1
+def _pool(platform):
+    from hnp_score_matrix import find_datasets, load_run
+    runs = [r for r in (load_run(*d) for d in find_datasets())
+            if r and r["platform"] == platform]
+    assert runs, f"no committed datasets for {platform}"
+    return {
+        "label": f"{platform}-POOL", "platform": platform,
+        "n": runs[0]["n"], "t": runs[0]["t"],
+        "d_true": runs[0]["d_true"], "anti_d": runs[0]["anti_d"],
+        "j": np.concatenate([r["j"] for r in runs]),
+        "k": np.concatenate([r["k"] for r in runs]),
+    }
+
+
+def test_s1_h2_pooled_is_genuine_signal():
+    from hnp_score_matrix import significance_test, _nll_scores_np
+    p = significance_test(_pool("quantinuum_h2-1e"),
+                          score_fn=_nll_scores_np)["p_value"]
+    assert p < 0.01, f"H2 pooled p_LR={p:.4f} — genuine-signal claim regressed"
+
+
+def test_s1_ibm_pooled_is_null():
+    from hnp_score_matrix import significance_test, _nll_scores_np
+    p = significance_test(_pool("ibm_kingston"),
+                          score_fn=_nll_scores_np)["p_value"]
+    assert p > 0.05, f"IBM pooled p_LR={p:.4f} — negative control no longer null"
+
+
+# --------------------------------------------------------------------------- S2
+def _index_ratio_pooled(platform):
+    from hnp_score_matrix import find_datasets
+    from hnp_m5_discriminate import (load, parse_full, votes_from,
+                                     dclass_frac, perm_test)
+    ds = [d for d in find_datasets() if d[1] == platform]
+    assert ds, f"no committed datasets for {platform}"
+    jf, kf = [], []
+    t = None
+    for _label, _plat, path in ds:
+        counts, t, _d = load(path)
+        a, b = parse_full(counts, t)
+        jf.append(a)
+        kf.append(b)
+    jf, kf = np.concatenate(jf), np.concatenate(kf)
+    M, n = 1 << t, 7
+    obs, p, nullmean = perm_test(jf, kf, n, M, rev=False, d_true=6)
+    return obs, p, nullmean, 2 / n
+
+
+def test_s2_index_ratio_h2_signal():
+    obs, p, nullmean, floor = _index_ratio_pooled("quantinuum_h2-1e")
+    assert obs > 0.5, f"H2 index-ratio vote {obs:.3f} collapsed toward floor"
+    assert p < 0.01, f"H2 index-ratio p={p:.4f} not significant"
+
+
+def test_s2_index_ratio_ibm_null():
+    obs, p, nullmean, floor = _index_ratio_pooled("ibm_kingston")
+    assert abs(obs - floor) < 0.05, f"IBM index-ratio vote {obs:.3f} left floor"
+    assert p > 0.05, f"IBM index-ratio p={p:.4f} — control no longer null"
+
+
+@pytest.mark.parametrize("fname", [
+    "shor_ionq_4bit_t6_1024shots_forte-1_06887538.json",
+    "shor_ionq_4bit_t6_1024shots_aria-1_67f5dc9e.json",
+])
+def test_s2_ionq_sits_at_floor(fname):
+    """Honest finding (handoff #2, corrected): the index-ratio resolves ONLY
+    H2 from the field — IonQ Forte/Aria do NOT carry resolvable index-ratio
+    signal; their vote sits at the 2/n floor. Guards the tempered conclusion
+    against re-inflation into a '4-platform fidelity ladder'."""
+    import json
+    from hnp_m5_discriminate import parse_full, votes_from, dclass_frac
+    path = os.path.join(os.path.dirname(__file__), "..", "results", fname)
+    d = json.load(open(path))
+    jf, kf = parse_full(d["counts"], d["t"])
+    vote = dclass_frac(votes_from(jf, kf, 7, 1 << d["t"], rev=False), 7, 6)
+    floor = 2 / 7
+    assert abs(vote - floor) < 0.05, (
+        f"{fname}: index-ratio vote {vote:.3f} left the floor {floor:.3f} — "
+        f"if real, the H2-only claim needs revisiting")
+
+
+# ------------------------------------------------------------------- orientation
+def test_convention_lock_recovers_revFalse_on_h2():
+    """The d-blind bit-order lock must pick the calibrated rev=False on the
+    decisive 230-shot H2 run, with clear separation — this is what de-risks the
+    physical run's one new unknown (device bit-order). d-blind: never uses d."""
+    from hnp_score_matrix import find_datasets
+    from hnp_m5_discriminate import load, parse_full
+    from hnp_convention_lock import lock
+    path = [p for (_l, plat, p) in find_datasets()
+            if plat == "quantinuum_h2-1e" and "e5b6a654" in p]
+    assert path, "H2-230 decisive run not found"
+    counts, t, _d = load(path[0])
+    rev, determined, (cf, _mf), (ct, _mt) = lock(*parse_full(counts, t), 7, 1 << t)
+    assert determined, "H2-230 should be signal-locked (concentration > floor)"
+    assert rev is False, f"lock picked rev=True on H2-230 (revF {cf:.3f} revT {ct:.3f})"
+    assert cf > ct + 0.05, f"lock separation too small: revF {cf:.3f} vs revT {ct:.3f}"
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("bits,t,n,d_true", [(6, 8, 31, 18), (7, 8, 79, 56)])
+def test_orientation_recovers_true_d(bits, t, n, d_true):
+    """At n where {d, d^-1, n-d, n-d^-1} are distinct, s_k/s_j must vote TRUE d."""
+    from challenges import get_challenge
+    from ecc import EllipticCurve
+    from quimb_simulate import build_shor_circuit
+    from hnp_index_orientation import joint_P, ratio_votes
+
+    di = pow(d_true, -1, n)
+    assert len({d_true, di, (n - d_true) % n, (n - di) % n}) == 4, "not lifted"
+    c = get_challenge(bits)
+    curve = EllipticCurve(0, 7, c.p)
+    G, Q = curve.point(*c.G), curve.point(*c.Q)
+    m = max(1, (n - 1).bit_length())
+    qc = build_shor_circuit(curve, G, Q, n, t)
+    fwd, _inv, _cover = ratio_votes(joint_P(qc, t, m), t, m, n)
+    winner = fwd.most_common(1)[0][0]
+    assert winner == d_true, (
+        f"n={n}: s_k/s_j voted {winner}, expected TRUE d={d_true} "
+        f"(d^-1={di}) — orientation regressed")

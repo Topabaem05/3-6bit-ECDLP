@@ -1,0 +1,131 @@
+"""Does the lattice joint-solve reject the m=5 multiplicative aliases?
+
+Track B, step 6 (the last untested candidate). The residual score loses
+specificity at m=5 (graded alias band) and r/the vote is uniform. The lattice
+recovery hnp_recover_lattice uses a different STATISTIC (q-ary HNP short vector)
+but — confirmed by reading the basis — the SAME information (j,k only; r unused).
+So this tests whether the m=5 alias degeneracy is a scoring artifact (lattice,
+a better statistic, escapes it) or information-theoretic in (j,k) (lattice fails
+too).
+
+Method: load the cached seeded noiseless (j,k) pool, run hnp_recover_lattice on
+many independent 64-shot batches, tally the recovered d. Success = d_true or
+anti_d (the lattice returns ±d_true by construction). Aliases appearing = the
+degeneracy survives the better statistic.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_m5_lattice_test.py [batch] [t]
+"""
+from __future__ import annotations
+
+import os
+import sys
+from collections import Counter
+
+import numpy as np
+
+from challenges import get_challenge
+from ecc import EllipticCurve
+from lattice_postprocess import hnp_recover_lattice
+from quimb_simulate import build_shor_circuit
+
+SAMPLE_SEED = 20260601
+
+
+def get_fullwidth_pool(N, t, n, curve, G, Q):
+    """Sample (or load) FULL-WIDTH j,k in [0,M) — NOT reduced mod n. The lattice
+    construction needs full-width registers; reducing mod n (as the residual
+    score does) is the wrong input for it."""
+    cache = f"/tmp/m5_fullpool_{SAMPLE_SEED}_n{n}_{N}_{t}.npz"
+    if os.path.exists(cache):
+        z = np.load(cache)
+        print(f"  loaded cached full-width pool {cache}")
+        return z["jf"], z["kf"]
+    print(f"  sampling {N} full-width shots (t={t}, seed={SAMPLE_SEED})...")
+    qc = build_shor_circuit(curve, G, Q, n, t)
+    try:
+        samples = list(qc.sample(N, seed=SAMPLE_SEED))
+    except TypeError:
+        np.random.seed(SAMPLE_SEED)
+        samples = list(qc.sample(N))
+    jf = np.array([int("".join(str(int(x)) for x in s)[0:t], 2) for s in samples])
+    kf = np.array([int("".join(str(int(x)) for x in s)[t:2 * t], 2)
+                   for s in samples])
+    np.savez(cache, jf=jf, kf=kf)
+    return jf, kf
+
+
+def main():
+    batch = int(sys.argv[1]) if len(sys.argv) > 1 else 64
+    t = int(sys.argv[2]) if len(sys.argv) > 2 else 8
+    bits = int(sys.argv[3]) if len(sys.argv) > 3 else 6
+    N = 2048
+
+    c = get_challenge(bits)
+    curve = EllipticCurve(0, 7, c.p)
+    G, Q = curve.point(*c.G), curve.point(*c.Q)
+    n, d_true = c.n, c.expected_d
+    anti = (n - d_true) % n
+    aliases = {(cc * d_true) % n: cc for cc in range(2, n)}
+
+    print(f"m=5 lattice recovery — FULL-WIDTH j,k, PRODUCTION CONVENTION "
+          f"(bit-reversed) (n={n}, d_true={d_true}, anti={anti}, M={1<<t}, "
+          f"t={t}, batch={batch})")
+    regA, regB = get_fullwidth_pool(N, t, n, curve, G, Q)
+    # bit-reverse both registers to match production (the reconciled convention)
+    rev = np.array([int(format(x, f"0{t}b")[::-1], 2) for x in range(1 << t)])
+    regA, regB = rev[regA], rev[regB]
+    print(f"  {len(regA)} full-width (j,k) shots, bit-reversed; "
+          f"j,k ∈ [0,{1<<t})\n")
+
+    recovered = Counter()
+    n_batches = len(regA) // batch
+    for b in range(n_batches):
+        sl = slice(b * batch, (b + 1) * batch)
+        shots = [(int(regA[i]), int(regB[i]), 0) for i in range(*sl.indices(len(regA)))]
+        res = hnp_recover_lattice(shots, n, t, max_shots=batch,
+                                  expected_d=d_true)
+        recovered[res.d_candidate] += 1
+
+    print(f"  ran {n_batches} independent {batch}-shot batches\n")
+    print("  recovered-d tally (top 12):")
+    print(f"    {'d':>4} {'count':>6}   note")
+    print("    " + "-" * 42)
+    hit = 0
+    for d, cnt in recovered.most_common(12):
+        if d == d_true:
+            note, ok = "‡ d_TRUE", True
+        elif d == anti:
+            note, ok = "ᵃ anti_d (= ±d_true)", True
+        elif d in aliases:
+            note, ok = f"alias {aliases[d]}×d_true", False
+        else:
+            note, ok = "", False
+        if ok:
+            hit += cnt
+        print(f"    {d:>4} {cnt:>6}   {note}")
+
+    print(f"\n  d-class {{{anti},{d_true}}} recovered: {hit}/{n_batches} "
+          f"({100*hit/n_batches:.0f}%)")
+    print("\n  " + "=" * 60)
+    if hit >= 0.8 * n_batches:
+        print("  → LATTICE REJECTS THE ALIASES: it returns ±d_true reliably")
+        print("    where the residual score could not. The m=5 degeneracy is a")
+        print("    SCORING ARTIFACT, and the lattice statistic is the m=5 fix.")
+    elif hit >= 0.3 * n_batches:
+        print("  → PARTIAL: lattice finds ±d_true more than chance but not")
+        print("    reliably — the (j,k) information is weak at this t; try a")
+        print("    higher t (M/n) before concluding.")
+    else:
+        print("  → LATTICE DOES NOT CLEANLY RECOVER ±d_true at this (t, batch).")
+        print(f"    d-class rate {100*hit/n_batches:.0f}% — if d_true is still the")
+        print("    modal NON-zero answer it is weakly detectable (information")
+        print("    exists), just not cleanly extractable by this (j,k)-only")
+        print("    statistic. OPEN PROBLEM — do NOT conclude 'impossible'. Next:")
+        print("    validate the m=5 circuit's noiseless ideal distribution, and")
+        print("    try a different circuit (ripple oracle / iterative QPE).")
+    print("  " + "=" * 60)
+
+
+if __name__ == "__main__":
+    main()

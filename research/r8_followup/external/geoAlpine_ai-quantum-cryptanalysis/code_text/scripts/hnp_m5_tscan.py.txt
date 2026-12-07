@@ -1,0 +1,110 @@
+"""t-resonance scan — where (if anywhere) is the m=5 d-class signal clean?
+
+Track B, step 11. The m=5 genuine signal is t-fragile: clean at t=8, buried at
+t=6,7,9 (hnp_m5_multit.py). This maps the d-class gap (depth advantage over the
+best multiplicative alias) as a function of the counting width t, on the EXACT
+distribution in the production (bit-reversed) convention.
+
+Two possible shapes:
+  * several t give a clean positive gap → there IS a "good-t" recipe → a path to
+    m=5 extraction (pick a resonant t).
+  * only t=8 is clean → the resonance is isolated → the residual-score framework
+    has a real n=31 resolution limit; the honest paper says the genuine regime is
+    reachable only at small m.
+
+Exact statevector up to t=10 (25 qubits); t≥11 needs >8 GB, skipped.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_m5_tscan.py [bits] [tmin] [tmax]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from challenges import get_challenge
+from ecc import EllipticCurve
+from quimb_simulate import build_shor_circuit
+
+
+def exact_pjk_rev(qc, t, m):
+    psi = np.asarray(qc.to_dense()).reshape(-1)
+    P = (np.abs(psi) ** 2).reshape(1 << t, 1 << t, 1 << m).sum(axis=2)
+    idx = [int(format(x, f"0{t}b")[::-1], 2) for x in range(1 << t)]
+    return P[np.ix_(idx, idx)]
+
+
+def z_scores(P, n, t):
+    M = 1 << t
+    peaks = np.array(sorted({(s * M + n // 2) // n % M for s in range(n)}))
+    half = M // 2
+    J, K = np.meshgrid(np.arange(M) % n, np.arange(M) % n, indexing="ij")
+    sc = np.empty(n)
+    for d in range(n):
+        v = (J + d * K) % M
+        diff = (v[:, :, None] - peaks[None, None, :]) % M
+        diff = np.where(diff <= half, diff, diff - M)
+        best = np.abs(diff).min(axis=2).astype(float)
+        sc[d] = (P * best ** 2).sum()
+    mu, sd = sc.mean(), sc.std() or 1.0
+    return (sc - mu) / sd
+
+
+def main():
+    bits = int(sys.argv[1]) if len(sys.argv) > 1 else 6
+    tmin = int(sys.argv[2]) if len(sys.argv) > 2 else 6
+    tmax = int(sys.argv[3]) if len(sys.argv) > 3 else 10
+    c = get_challenge(bits)
+    curve = EllipticCurve(0, 7, c.p)
+    G, Q = curve.point(*c.G), curve.point(*c.Q)
+    n, d_true = c.n, c.expected_d
+    m = max(1, (n - 1).bit_length())
+    anti = (n - d_true) % n
+    alias_ds = {(cc * d_true) % n for cc in range(2, n)} - {d_true, anti, 0}
+
+    print(f"t-resonance scan (n={n}, d_true={d_true}, anti={anti}, m={m}, "
+          f"t={tmin}..{tmax})")
+    print(f"  gap>0 = d-class deeper than every multiplicative alias (clean)\n")
+    print(f"  {'t':>3} {'M/n':>6} {'qubits':>7} {'dc_z':>7} {'alias_z':>8} "
+          f"{'gap(σ)':>8} {'dc_rank*':>9}   verdict")
+    print("  " + "-" * 72)
+    clean_ts = []
+    for t in range(tmin, tmax + 1):
+        nq = 2 * t + m
+        qc = build_shor_circuit(curve, G, Q, n, t)
+        z = z_scores(exact_pjk_rev(qc, t, m), n, t)
+        dc_z = min(z[d_true], z[anti])
+        alias_z = min(z[d] for d in alias_ds)
+        gap = alias_z - dc_z                      # >0 => d-class deeper
+        # rank among non-zero d's
+        order = [d for d in np.argsort(z) if d != 0]
+        dc_rank = 1 + min(order.index(d_true), order.index(anti))
+        clean = gap > 0 and dc_rank == 1
+        if clean:
+            clean_ts.append(t)
+        v = "✓ CLEAN" if clean else ("· d-class top but alias close"
+                                     if dc_rank == 1 else "✗ alias beats d-class")
+        print(f"  {t:>3} {M_over_n(t, n):>6.2f} {nq:>7} {dc_z:>7.2f} "
+              f"{alias_z:>8.2f} {gap:>+8.2f} {dc_rank:>9}   {v}")
+
+    print()
+    if len(clean_ts) >= 2:
+        print(f"  → MULTIPLE clean t found: {clean_ts}. There is a 'good-t' recipe")
+        print(f"    — pick a resonant t and m=5 extraction has a path forward.")
+    elif len(clean_ts) == 1:
+        print(f"  → ONLY t={clean_ts[0]} is clean. The resonance is isolated:")
+        print(f"    the residual-score framework has an n={n} resolution limit.")
+        print(f"    Honest paper line: genuine regime reachable only at small m")
+        print(f"    (still a world-first datapoint at m=3).")
+    else:
+        print(f"  → NO clean t in [{tmin},{tmax}]. Even t=8's earlier +0.435σ was")
+        print(f"    marginal; re-examine. The band dominates across all t.")
+
+
+def M_over_n(t, n):
+    return (1 << t) / n
+
+
+if __name__ == "__main__":
+    main()

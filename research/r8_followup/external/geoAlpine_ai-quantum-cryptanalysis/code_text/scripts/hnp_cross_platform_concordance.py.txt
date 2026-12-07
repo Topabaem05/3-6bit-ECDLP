@@ -1,0 +1,122 @@
+"""NEW detector candidate B: cross-platform concordance.
+
+Motivated by the observed asymmetry — a genuine signal concentrates the index
+ratio on the SAME true ±d class on every device, whereas a device artifact / an
+answer-blind spoofer concentrates on a PLATFORM-SPECIFIC class (the project saw
+IBM's residual-score fingerprint at d=4, not the true class). So requiring the
+held-out true class to be significantly concentrated on ALL K independent
+platforms suppresses the answer-blind spoofer's false-positive EXPONENTIALLY: a
+single platform collides with the true class with prob 2/(n−1) (only (n−1)/2
+nonzero ±d classes), so K independent platforms all colliding is (2/(n−1))^K. This
+buys, with small-n hardware, the same spoof-suppression as going to large n — and
+it is exactly the cross-platform-consistency leg already named in the spoofer
+defense, here turned into a quantitative detector.
+
+Honest scope: genuine concordance POWER needs ≥2 genuine platforms; the project
+currently has one (H2-1E). So we (1) demonstrate the exponential spoof-suppression
+and genuine power in SIMULATION across K, and (2) on REAL data show the detector is
+appropriately STRICT — H2 (true class significant) + IBM (true class NOT
+significant, its argmax peak is a noise coincidence) do NOT pass 2-of-2 concordance,
+i.e. a second GENUINE device is required (an argument for ≥2 good-device runs in
+the OLCF program).
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_cross_platform_concordance.py [trials] [perms]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from hnp_dependence_test import pooled, shor_indices
+from hnp_mi_nscaling import gen, inv_table
+
+N, D_TRUE, Q, SHOTS = 7, 6, 0.45, 256
+SEED = 20260605
+
+
+def votes(sj, sk, n, inv):
+    m = sj != 0
+    return (sk[m] * inv[sj[m]]) % n
+
+
+def dclass_stat(sj, sk, n, d, inv):
+    v = votes(sj, sk, n, inv)
+    if v.size == 0:
+        return 0.0
+    return float(np.mean((v == d % n) | (v == (n - d) % n)))
+
+
+def sig_true_class(sj, sk, n, d, inv, perms, rng):
+    """Is the HELD-OUT true class significantly concentrated? (per-platform)."""
+    obs = dclass_stat(sj, sk, n, d, inv)
+    ge = 1
+    for _ in range(perms):
+        ge += dclass_stat(sj, rng.permutation(sk), n, d, inv) >= obs
+    return ge / (1 + perms) < 0.05
+
+
+def main():
+    trials = int(sys.argv[1]) if len(sys.argv) > 1 else 200
+    perms = int(sys.argv[2]) if len(sys.argv) > 2 else 400
+    rng = np.random.default_rng(SEED)
+    inv = inv_table(N)
+    n_classes = (N - 1) // 2
+
+    print("Cross-platform concordance detector (candidate B)\n")
+    print(f"  n={N}, true class {{{D_TRUE},{N-D_TRUE}}}, q={Q}, {SHOTS} shots/"
+          f"platform, {trials} trials, {perms} perms")
+    print(f"  fire = held-out true class significant on ALL K platforms\n")
+    print(f"  {'K':>3} | {'spoof FP':>9} {'predicted (2/(n-1))^K':>22} | "
+          f"{'genuine power':>13}")
+    print("  " + "-" * 56)
+    for K in (1, 2, 3, 4):
+        # answer-blind spoofers: each platform biases on a class it picks at random
+        # from ALL nonzero residues (it does NOT know d, so it can hit the true
+        # class by luck with prob 2/(n-1)). FP = P(all K independently hit true).
+        fp = 0
+        for _ in range(trials):
+            ok = True
+            for _k in range(K):
+                a = int(rng.integers(1, N))
+                sj, sk = gen(N, a, Q, SHOTS, rng)
+                if not sig_true_class(sj, sk, N, D_TRUE, inv, perms, rng):
+                    ok = False
+                    break
+            fp += ok
+        # genuine: every platform carries the SAME true-class signal
+        gp = 0
+        for _ in range(trials):
+            ok = True
+            for _k in range(K):
+                sj, sk = gen(N, D_TRUE, Q, SHOTS, rng)
+                if not sig_true_class(sj, sk, N, D_TRUE, inv, perms, rng):
+                    ok = False
+                    break
+            gp += ok
+        pred = (2 / (N - 1)) ** K
+        print(f"  {K:>3} | {fp/trials:>8.1%} {pred:>21.2%} | {gp/trials:>12.0%}")
+
+    # real data: H2 (genuine) + IBM (noise) — is 2-of-2 concordance met?
+    print("\n  REAL data — per-platform true-class significance:")
+    statuses = []
+    for name, key in [("Quantinuum H2", "quantinuum_h2-1e"), ("IBM Heron", "ibm_kingston")]:
+        jf, kf, t = pooled(key)
+        sj, sk = shor_indices(jf, kf, N, 1 << t)
+        s = sig_true_class(sj, sk, N, D_TRUE, inv, 3000, rng)
+        statuses.append(s)
+        print(f"    {name:14}: true class {{{D_TRUE},{N-D_TRUE}}} "
+              f"{'significant ✓' if s else 'NOT significant ·'}")
+    passed = sum(statuses)
+    print(f"  → 2-of-2 concordance: {'MET' if passed == 2 else f'NOT met ({passed}/2)'}"
+          f" — needs a SECOND genuine device (only H2 carries signal).")
+    print("\n  READ: concordance turns the spoof false-positive into (2/(n-1))^K —")
+    print("  3 small-n platforms (3.7%) ≈ one n=79 platform, without large hardware.")
+    print("  It correctly refuses to credit IBM's coincidental peak; the path to a")
+    print("  self-sufficient small-n claim is ≥2 genuine-device runs (OLCF: H2 ×N +")
+    print("  a second good device / independent H2 sessions).")
+
+
+if __name__ == "__main__":
+    main()

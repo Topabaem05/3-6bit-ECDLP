@@ -1,0 +1,111 @@
+"""Find the CORRECT recovery relation — does k≡d·j beat the score's j+d·k?
+
+Track B, step 16 (possible breakthrough). The residual score uses
+dist((j + d·k) mod M, peaks). But the dual-lattice relation of the affine set
+{a+bd≡w (mod n)} is k ≡ d·j (mod M): along (a,b)->(a-d,b+1) the phase j·a+k·b is
+stationary iff k≡d·j. The ratio s_k/s_j = d reads d DIRECTLY and has NO
+multiplicative-alias degeneracy (c·d changes the ratio).
+
+So the score may be using the wrong relation. This tests a battery of relation
+forms f(j,k,d) on the EXACT distribution across t, scoring each candidate d by
+the peak-mass on the relation's grid, and reports which form makes the d-class
+uniquely deepest at BOTH a resonant (t=8) and a non-resonant (t=9) width. A form
+that is clean at all t — with no aliasing — is the correct extractor.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_m5_relation.py [bits] [t_list]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from challenges import get_challenge
+from ecc import EllipticCurve
+from quimb_simulate import build_shor_circuit
+
+# candidate relations f(J,K,d) that should be ≈ a peak (round(s·M/n))
+FORMS = {
+    "j+d*k": lambda J, K, d, M: (J + d * K) % M,        # the current score
+    "j-d*k": lambda J, K, d, M: (J - d * K) % M,
+    "k-d*j": lambda J, K, d, M: (K - d * J) % M,        # dual: k≡d·j
+    "k+d*j": lambda J, K, d, M: (K + d * J) % M,
+    "d*j+k": lambda J, K, d, M: (d * J + K) % M,
+}
+
+
+def exact_P(qc, t, m):
+    psi = np.asarray(qc.to_dense()).reshape(-1)
+    P = (np.abs(psi) ** 2).reshape(1 << t, 1 << t, 1 << m).sum(axis=2)
+    idx = [int(format(x, f"0{t}b")[::-1], 2) for x in range(1 << t)]
+    return P[np.ix_(idx, idx)]
+
+
+def score_form(P, n, t, form, reduce_modn=True):
+    M = 1 << t
+    peaks = np.array(sorted({(s * M + n // 2) // n % M for s in range(n)}))
+    half = M // 2
+    base = np.arange(M) % n if reduce_modn else np.arange(M)
+    J, K = np.meshgrid(base, base, indexing="ij")
+    sc = np.empty(n)
+    for d in range(n):
+        v = form(J, K, d, M)
+        diff = (v[:, :, None] - peaks[None, None, :]) % M
+        diff = np.where(diff <= half, diff, diff - M)
+        best = np.abs(diff).min(axis=2).astype(float)
+        sc[d] = (P * best ** 2).sum()
+    return sc
+
+
+def dclass_rank(sc, n, d_true):
+    anti = (n - d_true) % n
+    order = [d for d in np.argsort(sc) if d != 0]
+    dt, da = 1 + order.index(d_true), 1 + order.index(anti)
+    best = min(dt, da)
+    z = (sc - sc.mean()) / (sc.std() or 1.0)
+    nonclass = [d for d in order if d not in (d_true, anti)]
+    gap = (z[nonclass[0]] - min(z[d_true], z[anti]))
+    return best, gap
+
+
+def main():
+    bits = int(sys.argv[1]) if len(sys.argv) > 1 else 6
+    tlist = ([int(x) for x in sys.argv[2].split(",")] if len(sys.argv) > 2
+             else [8, 9, 7, 10])
+    c = get_challenge(bits)
+    curve = EllipticCurve(0, 7, c.p)
+    G, Q = curve.point(*c.G), curve.point(*c.Q)
+    n, d_true = c.n, c.expected_d
+    m = max(1, (n - 1).bit_length())
+
+    print(f"Relation search (n={n}, d_true={d_true}, m={m}, t={tlist})")
+    print(f"  for each form: d-class rank (excl d=0) & gap, per t. "
+          f"CLEAN at ALL t + no alias = correct extractor.\n")
+    Ps = {}
+    for t in tlist:
+        qc = build_shor_circuit(curve, G, Q, n, t)
+        Ps[t] = exact_P(qc, t, m)
+
+    header = "  " + f"{'form':>10}" + "".join(f"  t={t:<11}" for t in tlist)
+    print(header)
+    print("  " + "-" * (10 + 14 * len(tlist)))
+    for name, form in FORMS.items():
+        cells, all_clean = [], True
+        for t in tlist:
+            sc = score_form(Ps[t], n, t, form)
+            r, g = dclass_rank(sc, n, d_true)
+            clean = (r == 1 and g > 0)
+            all_clean = all_clean and clean
+            tag = "✓" if clean else " "
+            cells.append(f"r{r} g{g:+.2f}{tag}")
+        flag = "   <== CLEAN ALL t" if all_clean else ""
+        print(f"  {name:>10}" + "".join(f"  {c:<11}" for c in cells) + flag)
+
+    print("\n  A form CLEAN at all t (esp. the non-resonant ones) with positive")
+    print("  gap is the correct recovery relation — it would extract m=5 (and")
+    print("  the ladder) without the resonance/alias limits of j+d·k.")
+
+
+if __name__ == "__main__":
+    main()

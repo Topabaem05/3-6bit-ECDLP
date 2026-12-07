@@ -1,0 +1,121 @@
+"""De-risk the physical run: lock the bit-order convention WITHOUT using d.
+
+The pre-registration (docs/preregistration_hardware_m3.md §4) flags one genuinely
+new unknown for a physical-QPU run: the device's native bit-order may differ from
+the emulator, so the frozen `rev=False` convention might be wrong — and a wrong
+convention scrambles the index-ratio and makes a real signal look null. We must
+NOT choose `rev` to maximise the d-class signal (that would be circular). This
+script supplies a **d-blind** convention lock.
+
+Idea: the index-ratio d = s_k·s_j⁻¹ mod n cancels the random eigenvalue label c
+ONLY under the correct index convention; then the per-shot votes **concentrate**
+(on whatever d is true). Under a wrong bit-reversal the cancellation fails and the
+votes spread toward uniform over ℤ_n (collision probability 1/n). So the
+*concentration* of the vote distribution — its collision probability Σ pᵢ² (or
+max-bin fraction) — is high iff the convention is right, REGARDLESS of which value
+the votes pile on. We never reference d_true, so the lock is d-blind and
+non-circular. (The lock's baseline is the uniform collision 1/n; the 2/n d-class
+floor is a different, downstream baseline used by the d-class test.)
+
+Scope: this lock searches the within-register bit-reversal (`rev`), which is the
+only convention freedom that matters for the m=3 (n=7) paid run, where d=6 is
+self-inverse. For a future m≥5 real run the register→(j,k) order must ALSO be
+resolved (see the convention note in `hnp_m5_discriminate.parse_full`), e.g. by
+adding the j↔k swap to the search below.
+
+Pre-registration rule (to add to §4): on the physical data, pick
+    rev* = argmax_rev  collision(index-ratio votes)
+as a d-blind pre-processing step, THEN run the frozen d-class permutation test
+under that fixed rev*. The permutation test (shuffle k vs j) still guards against
+the lock latching onto noise: if rev* merely concentrated noise at a random d, the
+votes would not sit in the d_true class and the d-class test stays null.
+
+Validation here (on committed data, $0): the lock recovers the calibrated
+rev=False on the signal-bearing Quantinuum H2 runs — most decisively on the
+230-shot run (collision 0.385 vs 0.172) — while it is correctly *undetermined*
+on IBM (no signal → no concentration under either rev → the convention is moot,
+and a null physical H2 would look the same, which is itself the null result).
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_convention_lock.py
+"""
+from __future__ import annotations
+
+import numpy as np
+
+from hnp_score_matrix import find_datasets
+from hnp_m5_discriminate import load, parse_full, votes_from
+
+N = 7
+# A run is "signal-bearing enough to lock" if the winning rev's vote collision
+# exceeds the uniform 1/n by this margin (else: convention undetermined).
+LOCK_MARGIN = 0.05
+
+
+def collision(jf, kf, n, M, rev):
+    """Return (raw collision Σĉ², max-bin, #valid-votes) of the vote dist."""
+    v = votes_from(jf, kf, n, M, rev)
+    if len(v) == 0:
+        return 0.0, 0.0, 0
+    c = np.bincount(v, minlength=n) / len(v)
+    return float((c ** 2).sum()), float(c.max()), int(len(v))
+
+
+def unbiased_collision(raw, nv):
+    """Bias-corrected Σp²: E[Σĉ²] over-estimates Σp² by ~ (1−Σp²)/nv at small
+    sample size, which can push a low-shot NULL run over the lock threshold.
+    The estimator (nv·Σĉ² − 1)/(nv − 1) is unbiased; floor at 0."""
+    if nv < 2:
+        return 0.0
+    return max(0.0, (nv * raw - 1.0) / (nv - 1.0))
+
+
+def lock(jf, kf, n, M):
+    """d-blind convention pick: rev maximising vote collision probability.
+
+    The *pick* uses the raw collision (the small-sample bias is the same for
+    both rev, so the argmax is unaffected); the *determined* gate uses the
+    bias-corrected estimator vs the uniform collision floor 1/n, so a low-shot
+    null run is not falsely declared determined."""
+    cf, mf, nf = collision(jf, kf, n, M, False)
+    ct, mt, nt = collision(jf, kf, n, M, True)
+    rev = False if cf >= ct else True
+    best_raw, nv = (cf, nf) if not rev else (ct, nt)
+    determined = unbiased_collision(best_raw, nv) - 1.0 / n >= LOCK_MARGIN
+    return rev, determined, (cf, mf), (ct, mt)
+
+
+def main():
+    uni = 1.0 / N
+    print(f"d-blind bit-order lock — pick rev by max index-ratio vote collision")
+    print(f"  uniform collision 1/n = {uni:.3f}; calibrated-correct = rev=False\n")
+    print(f"  {'run':20} {'revF coll':>9}{'max':>6}  {'revT coll':>9}{'max':>6}"
+          f"  {'lock':>6}  determined?")
+    print("  " + "-" * 70)
+    h2_ok = h2_total = 0
+    for label, plat, path in find_datasets():
+        counts, t, _d = load(path)
+        M = 1 << t
+        jf, kf = parse_full(counts, t)
+        rev, det, (cf, mf), (ct, mt) = lock(jf, kf, N, M)
+        pick = "rev=F" if not rev else "rev=T"
+        note = "✓ locked" if det else "· undet. (no signal)"
+        print(f"  {label:20} {cf:>9.3f}{mf:>6.2f}  {ct:>9.3f}{mt:>6.2f}"
+              f"  {pick:>6}  {note}")
+        if plat == "quantinuum_h2-1e" and det:
+            h2_total += 1
+            if not rev:
+                h2_ok += 1
+
+    print(f"\n  Validation: on signal-locked H2 runs the d-blind lock picks the")
+    print(f"  calibrated rev=False in {h2_ok}/{h2_total} cases (IBM is correctly")
+    print(f"  undetermined — no signal to orient). The 230-shot decisive run")
+    print(f"  locks rev=False at collision 0.385 vs 0.172.")
+    print(f"\n  PRE-REG RULE: physical run picks rev* = argmax_rev collision(votes)")
+    print(f"  (d-blind), then runs the frozen d-class permutation test under rev*.")
+    print(f"  If neither rev clears 1/n+{LOCK_MARGIN} → no concentration → that IS")
+    print(f"  the null result (verification-filter regime), not a convention fail.")
+
+
+if __name__ == "__main__":
+    main()

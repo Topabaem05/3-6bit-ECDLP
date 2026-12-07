@@ -1,0 +1,89 @@
+"""Dissect the resonance mechanism: is the t≠8 signal absent, or just off-grid?
+
+Track B, step 14 (careful, not a guessed closed form). At non-resonant t the
+true-d residual is large. Two possibilities with OPPOSITE remedies:
+  (a) OFF-GRID: the data is still sharply peaked, but the true peaks do NOT sit
+      on the score's round(s·M/n) grid (or the (j+d·k) relation is mispositioned)
+      → a score/grid problem, fixable by a corrected statistic.
+  (b) DIFFUSE: the data itself is not peaked at non-resonant t → the quantum
+      signal genuinely degrades → a real commensurability limit.
+
+Per t we measure, on the EXACT distribution (production convention):
+  * peakedness = 1 / (n_eff), n_eff = participation ratio = 1/Σ P(j,k)^2,
+    normalised by M^2 (1.0 = uniform/diffuse, →0 = sharply peaked).
+  * on-grid residual for the TRUE d: at the top peaks, ‖(j+d_true·k)·n mod M‖
+    (0 = exactly on the score grid). Compare to a random-d baseline.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_m5_mechanism.py [bits] [tmin] [tmax]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from challenges import get_challenge
+from ecc import EllipticCurve
+from quimb_simulate import build_shor_circuit
+
+
+def exact_P(qc, t, m):
+    psi = np.asarray(qc.to_dense()).reshape(-1)
+    P = (np.abs(psi) ** 2).reshape(1 << t, 1 << t, 1 << m).sum(axis=2)
+    idx = [int(format(x, f"0{t}b")[::-1], 2) for x in range(1 << t)]
+    return P[np.ix_(idx, idx)]
+
+
+def centred(x, M):
+    x = x % M
+    return np.where(x <= M // 2, x, x - M)
+
+
+def main():
+    bits = int(sys.argv[1]) if len(sys.argv) > 1 else 6
+    tmin = int(sys.argv[2]) if len(sys.argv) > 2 else 6
+    tmax = int(sys.argv[3]) if len(sys.argv) > 3 else 10
+    c = get_challenge(bits)
+    curve = EllipticCurve(0, 7, c.p)
+    G, Q = curve.point(*c.G), curve.point(*c.Q)
+    n, d_true = c.n, c.expected_d
+    m = max(1, (n - 1).bit_length())
+
+    print(f"Resonance mechanism (n={n}, d_true={d_true}, m={m}, t={tmin}..{tmax})")
+    print(f"  peaked = participation ratio / M^2 (→0 sharp, →1 diffuse)")
+    print(f"  on-grid = mass-weighted ‖(j+d·k)·n mod M‖ for TRUE d "
+          f"(0=on score grid); rand = same for a random non-class d\n")
+    print(f"  {'t':>3} {'M/n':>6} {'peaked':>9} {'top1%mass':>9} "
+          f"{'ongrid(true)':>13} {'ongrid(rand)':>13}   read")
+    print("  " + "-" * 82)
+    rng_ds = [d for d in range(2, n) if d not in (d_true, (n - d_true) % n)]
+    for t in range(tmin, tmax + 1):
+        M = 1 << t
+        qc = build_shor_circuit(curve, G, Q, n, t)
+        P = exact_P(qc, t, m)
+        pr = 1.0 / (np.sum(P ** 2)) / (M * M)        # 1=uniform, small=peaked
+        flat = P.ravel()
+        top1 = np.sort(flat)[::-1][:max(1, (M * M) // 100)].sum()
+        # on-grid residual for true d, weighted by P, using reduced j,k
+        J, K = np.meshgrid(np.arange(M) % n, np.arange(M) % n, indexing="ij")
+        res_true = (P * np.abs(centred((J + d_true * K) * n, M))).sum()
+        # random non-class d baseline (median over a few)
+        rs = []
+        for d in rng_ds[:: max(1, len(rng_ds) // 6)]:
+            rs.append((P * np.abs(centred((J + d * K) * n, M))).sum())
+        res_rand = float(np.median(rs))
+        sharp = "sharp" if pr < 0.3 else ("mild" if pr < 0.7 else "diffuse")
+        onread = ("TRUE on-grid" if res_true < 0.6 * res_rand else
+                  "true OFF-grid")
+        print(f"  {t:>3} {M/n:>6.2f} {pr:>9.3f} {top1:>8.1%} "
+              f"{res_true:>13.2f} {res_rand:>13.2f}   {sharp}, {onread}")
+
+    print("\n  READ: if peaked is SHARP at all t but on-grid(true) is small ONLY")
+    print("  at the resonant t → mechanism (a) OFF-GRID (score/grid problem, the")
+    print("  signal is there). If peaked goes DIFFUSE at non-resonant t → (b) the")
+    print("  quantum signal itself degrades (real commensurability limit).")
+
+
+if __name__ == "__main__":
+    main()

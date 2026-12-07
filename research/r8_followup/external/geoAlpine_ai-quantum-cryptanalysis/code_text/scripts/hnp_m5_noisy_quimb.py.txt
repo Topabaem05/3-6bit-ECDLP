@@ -1,0 +1,131 @@
+"""The decisive test: does the index-ratio discriminate at m=5 UNDER NOISE?
+
+Track B, step 20 (the ladder claim). The index-ratio recovers m=5 noiselessly,
+but that is not the ladder claim — any correct extractor does. The claim is
+*discrimination under noise*: peaked at high fidelity, uniform at low. Aer OOMs
+at 31 qubits, so we use quimb with a quantum-TRAJECTORY depolarizing model:
+after each oracle application (and the QFTs) insert, on each qubit independently,
+a random non-identity Pauli with probability p — a faithful unravelling of a
+per-layer single-qubit depolarizing channel. Each shot is one trajectory; sample
+one bitstring; accumulate; index-ratio vote; permutation test vs fidelity.
+
+If d-class & significance decay toward the uniform floor as p rises (≈ as
+fidelity drops), the index-ratio is a genuine m=5 noisy discriminator → the
+ladder extends. If it stays significant at high noise, it is an artifact.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_m5_noisy_quimb.py [bits] [t] [shots]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+import quimb.tensor as qtn
+
+from challenges import get_challenge
+from ecc import EllipticCurve
+from quimb_simulate import (build_dense_controlled_add, build_subgroup_index,
+                            inverse_qft)
+
+PERM = 1500
+P_GRID = [0.0, 0.003, 0.01, 0.03, 0.08]   # per-qubit per-layer Pauli prob
+
+
+def noisy_circuit(curve, G, Q, n, t, p, rng):
+    """build_shor_circuit + per-layer single-qubit depolarizing trajectory."""
+    m = max(1, (n - 1).bit_length())
+    idx_of = build_subgroup_index(curve, G, n)
+    pt = list(range(2 * t, 2 * t + m))
+    N = 2 * t + m
+    qc = qtn.Circuit(N)
+    for i in range(t):
+        qc.h(i); qc.h(t + i)
+
+    def kick():
+        if p <= 0:
+            return
+        for q in range(N):
+            if rng.random() < p:
+                g = rng.integers(1, 4)
+                (qc.x, qc.z, qc.y)[g - 1](q)
+
+    Gp = G
+    for i in range(t):
+        if not Gp.is_infinity and idx_of(Gp):
+            qc.apply_gate_raw(build_dense_controlled_add(idx_of(Gp), n, m),
+                              [i] + pt)
+        Gp = curve.add(Gp, Gp)
+        kick()
+    Qp = Q
+    for i in range(t):
+        if not Qp.is_infinity and idx_of(Qp):
+            qc.apply_gate_raw(build_dense_controlled_add(idx_of(Qp), n, m),
+                              [t + i] + pt)
+        Qp = curve.add(Qp, Qp)
+        kick()
+    inverse_qft(qc, list(range(t))); kick()
+    inverse_qft(qc, list(range(t, 2 * t))); kick()
+    return qc
+
+
+def votes(jf, kf, n, M):
+    sj = np.round(jf * n / M).astype(int) % n
+    sk = np.round(kf * n / M).astype(int) % n
+    out = [(b * pow(int(a), -1, n)) % n for a, b in zip(sj, sk)
+           if a and np.gcd(int(a), n) == 1]
+    return np.array(out, dtype=int)
+
+
+def dfrac(v, n, d_true):
+    if len(v) == 0:
+        return 0.0
+    return float(np.mean((v == d_true) | (v == (n - d_true) % n)))
+
+
+def perm_p(jf, kf, n, M, d_true, seed):
+    obs = dfrac(votes(jf, kf, n, M), n, d_true)
+    rng = np.random.default_rng(seed)
+    null = np.array([dfrac(votes(jf, rng.permutation(kf), n, M), n, d_true)
+                     for _ in range(PERM)])
+    return obs, (1 + np.count_nonzero(null >= obs)) / (1 + PERM), float(null.mean())
+
+
+def main():
+    bits = int(sys.argv[1]) if len(sys.argv) > 1 else 6
+    t = int(sys.argv[2]) if len(sys.argv) > 2 else 8
+    shots = int(sys.argv[3]) if len(sys.argv) > 3 else 160
+    c = get_challenge(bits)
+    curve = EllipticCurve(0, 7, c.p)
+    G, Q = curve.point(*c.G), curve.point(*c.Q)
+    n, d_true = c.n, c.expected_d
+    m = max(1, (n - 1).bit_length())
+    M = 1 << t
+
+    print(f"m={m} NOISY index-ratio discrimination (n={n}, d_true={d_true}, "
+          f"t={t}, {shots} shots/p, uniform≈{2/n:.3f})")
+    print(f"  per-qubit per-layer Pauli prob p as the noise knob\n")
+    print(f"  {'p':>7} {'dclass':>7} {'null':>6} {'p_val':>8}  signal?")
+    print("  " + "-" * 44)
+    for p in P_GRID:
+        jf, kf = [], []
+        for s in range(shots):
+            rng = np.random.default_rng(10_000 * int(p * 1000 + 1) + s)
+            qc = noisy_circuit(curve, G, Q, n, t, p, rng)
+            bs = "".join(str(int(x)) for x in next(iter(qc.sample(1, seed=s))))
+            # match the peaks-analysis convention: regA(qubits 0..t-1)=j,
+            # regB=k, and d=s_k·s_j⁻¹. quimb data also needs per-register
+            # bit-reversal (qiskit-endian); real qiskit hardware data does not.
+            jf.append(int(bs[:t][::-1], 2)); kf.append(int(bs[t:2 * t][::-1], 2))
+        jf, kf = np.array(jf), np.array(kf)
+        obs, pv, nm = perm_p(jf, kf, n, M, d_true, seed=7)
+        sig = "✓" if pv < 0.05 else "·"
+        print(f"  {p:>7.3f} {obs:>7.3f} {nm:>6.3f} {pv:>8.4f}  {sig}")
+
+    print(f"\n  READ: decay toward the uniform floor as p rises = genuine m={m}")
+    print("  noisy discriminator (ladder extends). Stays significant at high p =")
+    print(f"  artifact. Always null = signal too fragile to survive m={m} noise.")
+
+
+if __name__ == "__main__":
+    main()

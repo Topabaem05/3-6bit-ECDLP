@@ -1,0 +1,144 @@
+"""Does the index-ratio vote DISCRIMINATE genuine signal from filter on REAL data?
+
+Track B, step 18 (the decisive test). The index-ratio d = s_k·s_j⁻¹ mod n
+recovers d cleanly on noiseless peaks (hnp_m5_peaks.py). The genuine-signal test
+needs it to DISCRIMINATE under real noise: peaked at the true d on high-fidelity
+(Quantinuum H2-1E) data, ~uniform on low-fidelity (IBM) data — reproducing the
+project's residual-score discrimination (H2 p≈0.0003 vs IBM p≈0.65) with the
+cleaner statistic.
+
+We compute the index-ratio vote on the REAL m=3 hardware datasets, with a
+permutation test (shuffle k vs j) on the d-class vote fraction. If H2 is
+significant and IBM is not, the index-ratio is a valid — and ±d-free —
+discriminator, and the m=5 ladder follows.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_m5_discriminate.py
+"""
+from __future__ import annotations
+
+import json
+from collections import Counter
+
+import numpy as np
+
+from hnp_score_matrix import find_datasets
+
+PERM = 3000
+SEED = 20260601
+
+
+def load(path):
+    d = json.load(open(path))
+    return d["counts"], d["t"], d["expected_d"]
+
+
+def votes_from(jf, kf, n, M, rev):
+    """Index-ratio votes d = s_k·s_j⁻¹ mod n for arrays of full-width j,k."""
+    if rev:
+        nb = M.bit_length() - 1
+        jf = np.array([int(format(int(x), f"0{nb}b")[::-1], 2) for x in jf])
+        kf = np.array([int(format(int(x), f"0{nb}b")[::-1], 2) for x in kf])
+    sj = np.round(jf * n / M).astype(int) % n
+    sk = np.round(kf * n / M).astype(int) % n
+    out = []
+    for a, b in zip(sj, sk):
+        if a and np.gcd(int(a), n) == 1:
+            out.append((b * pow(int(a), -1, n)) % n)
+    return np.array(out, dtype=int)
+
+
+def dclass_frac(votes, n, d_true):
+    if len(votes) == 0:
+        return 0.0
+    anti = (n - d_true) % n
+    return np.mean((votes == d_true) | (votes == anti))
+
+
+def parse_full(counts, t):
+    # CONVENTION (device/real-data): the measured bitstring is read as
+    # k = b[:t], j = b[t:2t]. The simulation pipeline (hnp_m5_noisy_quimb /
+    # hnp_noise_anchor) uses the OPPOSITE register→(j,k) assignment
+    # (j = bits[:t], k = bits[t:2t]). The statistic is s_k·s_j⁻¹, so the two
+    # assignments compute d vs d⁻¹.
+    # ⚠ At m=3 / n=7 this is INVISIBLE because d=6 is self-inverse (6·6≡1 mod 7),
+    #   which is exactly why the rev calibration works and the m=3 results are
+    #   unaffected. But at m≥5 (e.g. n=31, d=18≠d⁻¹=19) the two pipelines target
+    #   DISJOINT d-classes — so any future m≥5 real-vs-sim comparison must first
+    #   unify this register order (and the convention lock, which currently
+    #   searches only bit-reversal, must also search the register swap).
+    jf, kf = [], []
+    for bs, cnt in counts.items():
+        b = bs.replace(" ", "")
+        if len(b) < 2 * t:
+            continue
+        k = int(b[:t], 2)
+        j = int(b[t:2 * t], 2)
+        jf += [j] * cnt
+        kf += [k] * cnt
+    return np.array(jf), np.array(kf)
+
+
+def perm_test(jf, kf, n, M, rev, d_true):
+    obs_v = votes_from(jf, kf, n, M, rev)
+    obs = dclass_frac(obs_v, n, d_true)
+    rng = np.random.default_rng(SEED)
+    null = np.empty(PERM)
+    for i in range(PERM):
+        null[i] = dclass_frac(votes_from(jf, rng.permutation(kf), n, M, rev),
+                              n, d_true)
+    p = (1 + np.count_nonzero(null >= obs)) / (1 + PERM)
+    return obs, p, null.mean()
+
+
+def main():
+    ds = find_datasets()
+    # choose orientation+rev once, on the strongest H2 run, by best d-class enrich
+    h2_big = [d for d in ds if "230" in d[0]][0]
+    counts, t, d_true = load(h2_big[2])
+    M = 1 << t
+    n = 7
+    jf, kf = parse_full(counts, t)
+    print(f"Calibrating index-ratio convention on {h2_big[0]} "
+          f"(n={n}, d_true={d_true}, M={M})")
+    best = None
+    for rev in (False, True):
+        v = votes_from(jf, kf, n, M, rev)
+        f = dclass_frac(v, n, d_true)
+        print(f"  rev={rev}: d-class vote frac = {f:.3f} (uniform≈{2/n:.3f})")
+        if best is None or f > best[1]:
+            best = (rev, f)
+    rev = best[0]
+    print(f"  → using rev={rev}\n")
+
+    print(f"{'run':22} {'platform':18} {'shots':>6} {'dclass':>7} {'null':>6} "
+          f"{'p':>8}  signal?")
+    print("-" * 78)
+    per_plat = {}
+    for label, plat, path in ds:
+        counts, t, d_true = load(path)
+        M = 1 << t
+        jf, kf = parse_full(counts, t)
+        obs, p, nullmean = perm_test(jf, kf, n, M, rev, d_true)
+        sig = "✓" if p < 0.05 else "·"
+        print(f"{label:22} {plat:18} {len(jf):>6} {obs:>7.3f} {nullmean:>6.3f} "
+              f"{p:>8.4f}  {sig}")
+        per_plat.setdefault(plat, []).append((jf, kf, t))
+
+    # pooled per platform
+    print("\n  --- POOLED per platform ---")
+    for plat, runs in per_plat.items():
+        t = runs[0][2]
+        M = 1 << t
+        jf = np.concatenate([r[0] for r in runs])
+        kf = np.concatenate([r[1] for r in runs])
+        obs, p, nm = perm_test(jf, kf, n, M, rev, d_true=6)
+        sig = "✓ SIGNAL" if p < 0.05 else "✗ none"
+        print(f"  {plat:20} ({len(jf)} shots): d-class {obs:.3f} vs null "
+              f"{nm:.3f}, p={p:.4f}  {sig}")
+    print("\n  If H2 pooled is significant and IBM is not, the index-ratio is a")
+    print("  valid, ±d-free genuine-signal discriminator on REAL hardware data.")
+
+
+if __name__ == "__main__":
+    main()

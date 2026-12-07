@@ -1,0 +1,159 @@
+"""Anchor the abstract noise knob to device fidelity, then predict a real run.
+
+$0 plan item ②. The m=5 discriminator (hnp_m5_noisy_quimb.py) sweeps an
+*abstract* per-qubit-per-layer Pauli probability `p`, so the cliff location is
+not yet in physically meaningful units. This script:
+
+  (A) ANCHOR + COHERENCE (m=3, n=7).  Map p to an end-to-end fidelity proxy
+      F(p) = (1-p)^(N·L)  [probability of zero Pauli errors over N qubits and
+      L kick-layers], sweep p, and find the p* whose index-ratio d-class vote
+      reproduces the REAL Quantinuum H2-1E m=3 datapoint (pooled vote ≈ 0.649).
+      The implied F* is then compared to the independently-estimated H2
+      end-to-end fidelity (~35% on this 702-2q circuit). If they agree, the
+      single real datapoint sits ON the simulated curve — the model is anchored
+      and the real point is coherent with the ladder (this is also $0 item ④).
+
+  (B) PREDICT (m=5, n=31).  Using the SAME p→F map, locate the m=5
+      discrimination cliff in F-space and report, at the anchored H2 operating
+      F, whether m=5 is above the cliff (feasible) and the vote vs the 2/n floor.
+
+This converts "the cliff is somewhere between p=0.01 and 0.03" into "the cliff
+is at fidelity F≈…, the H2 device is at F≈…, so a physical m=5 run is
+above/below it" — the concrete go/no-go input for the paid-run decision.
+
+CAVEATS (honest): the survival proxy is a per-layer single-qubit depolarizing
+model, NOT a 2q-gate-faithful one, so F is an order-of-magnitude anchor, not a
+calibrated number; the cliff *location* is model-dependent while the
+discriminator *behaviour* is robust. Simulation, not a physical QPU.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_noise_anchor.py [shots]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from challenges import get_challenge
+from ecc import EllipticCurve
+from hnp_m5_noisy_quimb import noisy_circuit, perm_p
+
+# Real anchor: pooled Quantinuum H2-1E m=3 index-ratio d-class vote.
+REAL_H2_M3_VOTE = 0.649
+# Independent end-to-end fidelity estimate for H2 on the m=3 (702-2q) circuit.
+H2_FIDELITY_LO, H2_FIDELITY_HI = 0.25, 0.45     # ~35% ± band
+
+CASES = {
+    "m3": dict(bits=4, t=6, p_grid=[0.0, 0.002, 0.004, 0.006, 0.01, 0.02, 0.05]),
+    "m5": dict(bits=6, t=8, p_grid=[0.0, 0.003, 0.006, 0.01, 0.02, 0.03, 0.05]),
+}
+
+
+def fidelity_proxy(p, N, L):
+    """Error-free survival probability over N qubits and L kick-layers."""
+    return (1.0 - p) ** (N * L)
+
+
+def sweep(bits, t, p_grid, shots):
+    c = get_challenge(bits)
+    curve = EllipticCurve(0, 7, c.p)
+    G, Q = curve.point(*c.G), curve.point(*c.Q)
+    n, d_true = c.n, c.expected_d
+    m = max(1, (n - 1).bit_length())
+    M = 1 << t
+    N = 2 * t + m
+    L = 2 * t + 2                       # 2t oracle kicks + 2 inverse-QFT kicks
+    rows = []
+    for p in p_grid:
+        jf, kf = [], []
+        for s in range(shots):
+            rng = np.random.default_rng(10_000 * int(p * 1000 + 1) + s)
+            qc = noisy_circuit(curve, G, Q, n, t, p, rng)
+            bs = "".join(str(int(x)) for x in next(iter(qc.sample(1, seed=s))))
+            jf.append(int(bs[:t][::-1], 2))
+            kf.append(int(bs[t:2 * t][::-1], 2))
+        jf, kf = np.array(jf), np.array(kf)
+        obs, pv, nm = perm_p(jf, kf, n, M, d_true, seed=7)
+        F = fidelity_proxy(p, N, L)
+        rows.append((p, F, obs, nm, pv))
+        print(f"  {p:>7.3f} {F:>11.3f} {obs:>6.3f} {nm:>6.3f} {pv:>8.4f}",
+              flush=True)
+    return n, m, N, L, rows
+
+
+def interp_p(rows, col, target):
+    """Linear-interpolate (p, F) at which `col` crosses `target`, in p-space.
+
+    p (per-layer Pauli prob) is the physical, m-INDEPENDENT device knob, so the
+    anchor and the cross-m cliff must be compared in p — not in F, whose value
+    at fixed p depends on the layer count N·L and so differs between m=3 and m=5.
+    """
+    seq = sorted(rows, key=lambda r: r[0])            # by p ascending
+    for r0, r1 in zip(seq, seq[1:]):
+        p0, F0, v0 = r0[0], r0[1], r0[col]
+        p1, F1, v1 = r1[0], r1[1], r1[col]
+        if (v0 - target) * (v1 - target) <= 0 and v1 != v0:
+            w = (target - v0) / (v1 - v0)
+            return p0 + w * (p1 - p0), F0 + w * (F1 - F0)
+    return None, None
+
+
+def main():
+    shots_m3 = int(sys.argv[1]) if len(sys.argv) > 1 else 120
+    shots_m5 = int(sys.argv[2]) if len(sys.argv) > 2 else 60
+    print(f"Noise-anchored fidelity map + physical-run prediction "
+          f"(m3={shots_m3}, m5={shots_m5} shots/p)\n", flush=True)
+
+    # ---- (A) anchor + coherence on m=3 ----
+    print("=== (A) ANCHOR + COHERENCE — m=3 (n=7), real H2 vote = "
+          f"{REAL_H2_M3_VOTE:.3f} ===", flush=True)
+    print(f"  {'p':>7} {'F=(1-p)^NL':>11} {'vote':>6} {'null':>6} {'perm_p':>8}",
+          flush=True)
+    print("  " + "-" * 46, flush=True)
+    n, m, N, L, rows = sweep(**CASES["m3"], shots=shots_m3)
+    print(f"  ({N} qubits × {L} kick-layers; floor 2/n = {2/n:.3f})")
+    p_anchor, F_anchor = interp_p(rows, 2, REAL_H2_M3_VOTE)
+    print()
+    if p_anchor is None:
+        print("  ⚠ real H2 vote not bracketed by the grid — widen p_grid.")
+    else:
+        ok = H2_FIDELITY_LO <= F_anchor <= H2_FIDELITY_HI
+        print(f"  → sim reproduces the real H2 vote {REAL_H2_M3_VOTE:.3f} at "
+              f"per-layer p* ≈ {p_anchor:.4f}  (F_m3 ≈ {F_anchor:.2f})")
+        print(f"  → independent H2 end-to-end fidelity ≈ "
+              f"{H2_FIDELITY_LO:.2f}–{H2_FIDELITY_HI:.2f}: "
+              f"{'CONSISTENT ✓ (real point sits on the curve)' if ok else 'OUTSIDE band ✗ (record discrepancy)'}")
+
+    # ---- (B) predict m=5 in the same fidelity units ----
+    print("\n=== (B) PREDICT — m=5 (n=31), same p→F map ===", flush=True)
+    print(f"  {'p':>7} {'F=(1-p)^NL':>11} {'vote':>6} {'null':>6} {'perm_p':>8}",
+          flush=True)
+    print("  " + "-" * 46, flush=True)
+    n5, m5, N5, L5, rows5 = sweep(**CASES["m5"], shots=shots_m5)
+    print(f"  ({N5} qubits × {L5} kick-layers; floor 2/n = {2/n5:.3f})")
+    p_cliff, _ = interp_p(rows5, 4, 0.05)              # perm_p crosses 0.05, in p
+    print()
+    if p_cliff is not None:
+        print(f"  → m=5 discrimination cliff at per-layer p ≈ {p_cliff:.4f} "
+              f"(perm_p crosses 0.05)")
+    if p_anchor is not None and p_cliff is not None:
+        margin = p_cliff / p_anchor if p_anchor else float("inf")
+        verdict = (f"BELOW the cliff → physical m=5 FEASIBLE at H2 noise "
+                   f"(~{margin:.1f}× margin in per-layer error)"
+                   if p_anchor < p_cliff else
+                   "ABOVE the cliff → physical m=5 NOT feasible at H2 noise")
+        print(f"  → H2 operating p* ≈ {p_anchor:.4f} vs m=5 cliff "
+              f"p ≈ {p_cliff:.4f}: {verdict}")
+    print("\n  NOTE: anchor & cliff are compared in per-layer p (the physical,")
+    print("  m-independent device knob), NOT in F=(1-p)^(N·L) — F at fixed p")
+    print("  differs between m=3 (N·L=210) and m=5 (378), so an F-space cross-m")
+    print("  comparison is degenerate (F saturates to ~0 across the m=5 noisy")
+    print("  region). F is reported only as the m=3 anchor's fidelity sanity check.")
+    print("  CAVEAT: per-layer single-qubit depolarizing model, not a 2q-gate-")
+    print("  calibrated one; cliff LOCATION is model-dependent, discriminator")
+    print("  BEHAVIOUR is robust. Simulation, not a physical QPU.")
+
+
+if __name__ == "__main__":
+    main()

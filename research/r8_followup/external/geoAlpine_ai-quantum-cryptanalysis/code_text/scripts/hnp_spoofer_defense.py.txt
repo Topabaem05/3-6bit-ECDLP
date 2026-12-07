@@ -1,0 +1,189 @@
+"""Adversarial spoofer defense: what does the shuffle-null permutation test EXCLUDE?
+
+Barak–Chou–Gao (arXiv:2005.02421) showed outcome-statistic tests (linear XEB) can
+be spoofed below full-simulation cost — so a high permutation-test score does NOT
+by itself certify genuine quantum signal. The prior-art sweep
+(docs/prior_art_novelty_2026-06-04.md) flagged this as the one genuine hazard to
+the genuine-signal claim. This script answers the concrete open question:
+
+    is there a CHEAP CLASSICAL process (no genuine period-finding) that reproduces
+    the index-ratio d-class concentration and passes our frozen permutation test?
+
+We build a battery of classical spoofers that emit (s_j, s_k) index shots, and run
+the FROZEN statistic (index-ratio d = s_k·s_j⁻¹ mod n, d-class vote vs shuffle-k
+null) two ways: (T) scored on the PRE-REGISTERED true class {d,n−d} — exactly as
+the protocol runs it — and (A) on the data's own ARGMAX class (the naive test a
+sloppy experimenter might run). The gap between T and A is the whole story.
+
+Spoofers (all classical, no quantum circuit):
+  P0  pure null      — s_j,s_k independent draws from the real H2 marginals.
+  P1  answer-BLIND   — s_k = a·s_j mod n (+label noise) for a fixed a ≠ d_true:
+                       a cheap device/compilation bias an adversary makes WITHOUT
+                       knowing the secret d. Concentrates on class {a,n−a}.
+  P2  answer-KNOWING — same but a = d_true (the verification-filter / Smolin–
+                       Smith–Vargo adversary that bakes in the answer).
+
+What we expect, and why it is the honest characterization:
+  - P0 → null on BOTH T and A: the shuffle null correctly excludes marginal-only
+    structure (no genuine j–k pairing).
+  - P1 → null on T (it concentrates on the WRONG, pre-registered-mismatched class)
+    but FIRES on A. So the permutation test only certifies signal *on a class fixed
+    in advance*; letting the data pick its class (A) is spoofable. The protocol
+    pins the class to the held-out answer d, which an answer-blind adversary cannot
+    aim at — except by chance ≈ 2/(n−1) (only (n−1)/2 nonzero ±d classes exist).
+  - P2 → FIRES on T: the statistical test CANNOT exclude an adversary who knows d.
+    That adversary is excluded only at the PROTOCOL level (circuit compiled blind
+    to d, pre-registered), never by the p-value. We state this limit plainly.
+
+The quantitative takeaway: at n=7 the answer-blind spoof collides with the true
+class ~1/3 of the time, so the SINGLE small-n p-value is not self-certifying — it
+needs the held-out-d match + the all-class negative control (hnp_negative_control:
+only the true class fires on H2) + cross-platform consistency (IBM's spurious class
+is d=4, a device fingerprint, not d_true) + replication. The collision shrinks as
+2/(n−1) with n, which is an independent argument for the ladder toward larger n.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_spoofer_defense.py [trials] [perms]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from hnp_dependence_test import pooled, shor_indices
+
+N = 7
+D_TRUE = 6
+SEED = 20260604
+
+
+def votes_idx(sj, sk, n):
+    """Index-ratio votes d = s_k·s_j⁻¹ mod n over invertible-s_j shots."""
+    out = []
+    for a, b in zip(sj, sk):
+        a = int(a) % n
+        if a and np.gcd(a, n) == 1:
+            out.append((int(b) * pow(a, -1, n)) % n)
+    return np.array(out, dtype=int)
+
+
+def dclass_frac(votes, n, d):
+    if len(votes) == 0:
+        return 0.0
+    return float(np.mean((votes == d % n) | (votes == (n - d) % n)))
+
+
+def perm_p(sj, sk, n, d, perms, rng):
+    """Permutation p for d-class concentration on class {d,n−d}, shuffle k vs j."""
+    obs = dclass_frac(votes_idx(sj, sk, n), n, d)
+    sk = np.asarray(sk)
+    ge = 1
+    for _ in range(perms):
+        nullv = dclass_frac(votes_idx(sj, rng.permutation(sk), n), n, d)
+        ge += nullv >= obs
+    return obs, ge / (1 + perms)
+
+
+def argmax_class(sj, sk, n):
+    """The data's own most-concentrated nonzero ±d class representative."""
+    v = votes_idx(sj, sk, n)
+    if len(v) == 0:
+        return 1
+    reps = list(range(1, n // 2 + 1))
+    return max(reps, key=lambda d: dclass_frac(v, n, d))
+
+
+def test_both(sj, sk, n, perms, rng):
+    """(T) frozen true-class test and (A) argmax-class test."""
+    _, pT = perm_p(sj, sk, n, D_TRUE, perms, rng)
+    a = argmax_class(sj, sk, n)
+    _, pA = perm_p(sj, sk, n, a, perms, rng)
+    return pT, pA, a
+
+
+# ---- classical spoofers: emit (s_j, s_k) index shots, no quantum circuit -------
+def spoof_null(mj, mk, size, rng):
+    n = len(mj)
+    return rng.choice(n, size, p=mj), rng.choice(n, size, p=mk)
+
+
+def spoof_bias(mj, a, size, rng, eps=0.30):
+    """s_k = a·s_j mod n with prob 1−eps, else uniform (tunable concentration)."""
+    n = len(mj)
+    sj = rng.choice(n, size, p=mj)
+    sk = (a * sj) % n
+    flip = rng.random(size) < eps
+    sk[flip] = rng.integers(0, n, np.count_nonzero(flip))
+    return sj, sk
+
+
+def main():
+    trials = int(sys.argv[1]) if len(sys.argv) > 1 else 60
+    perms = int(sys.argv[2]) if len(sys.argv) > 2 else 2000
+    rng = np.random.default_rng(SEED)
+
+    # real H2-1E marginals (so spoofers are realistic, not strawmen)
+    jf, kf, t = pooled("quantinuum_h2-1e")
+    M = 1 << t
+    sj_h2, sk_h2 = shor_indices(jf, kf, N, M)
+    mj = np.bincount(sj_h2, minlength=N).astype(float); mj /= mj.sum()
+    mk = np.bincount(sk_h2, minlength=N).astype(float); mk /= mk.sum()
+    size = len(sj_h2)
+
+    def battery(factory, k):
+        """Run a spoofer k times; return (true-class fire-rate, argmax fire-rate).
+        Repeated draws — a single p<0.05 is just one uniform draw, not a leak."""
+        tf = af = 0
+        for i in range(k):
+            sj, sk = factory(i)
+            pT, pA, _ = test_both(sj, sk, N, perms, rng)
+            tf += pT < 0.05
+            af += pA < 0.05
+        return tf / k, af / k
+
+    print("Spoofer defense — what the shuffle-null permutation test excludes")
+    print(f"  n={N}, d_true={D_TRUE}, ~{size} shots/spoof, {perms} perms, "
+          f"{trials} trials/row, floor=2/n={2/N:.3f}, nominal α=0.05\n")
+
+    # reference: the ONE real H2 dataset through the same index-level test
+    pT, pA, a = test_both(sj_h2, sk_h2, N, perms, rng)
+    print(f"  REFERENCE genuine H2-1E (real data, single):")
+    print(f"    true-class p={pT:.4f}  argmax(d={a}≡{{{a},{N-a}}}) p={pA:.4f}  "
+          f"→ {'✓ SIGNAL' if pT < 0.05 else '·'}\n")
+
+    print(f"  {'spoofer':28} {'true-class fire':>16} {'argmax fire':>13}")
+    print("  " + "-" * 60)
+
+    # P0 pure null — repeated: true-class rate should sit at the nominal α (≈5%)
+    tr, ar = battery(lambda i: spoof_null(mj, mk, size, rng), trials)
+    print(f"  {'P0 pure-null (independent)':28} {tr:>15.0%} {ar:>13.0%}")
+
+    # P2 answer-knowing (a=d_true): protocol-only limit — should fire ~always
+    tr, ar = battery(lambda i: spoof_bias(mj, D_TRUE, size, rng), trials)
+    print(f"  {'P2 answer-KNOWING (a=d_true)':28} {tr:>15.0%} {ar:>13.0%}")
+
+    # P1 answer-blind bias, a ≠ d_true: concentrates on the WRONG class
+    reps = [d for d in range(1, N // 2 + 1)]          # nonzero ±d class reps
+    blind_reps = [d for d in reps if d != D_TRUE and (N - d) % N != D_TRUE]
+    tr, ar = battery(lambda i: spoof_bias(mj, blind_reps[i % len(blind_reps)],
+                                          size, rng), trials)
+    print(f"  {'P1 answer-BLIND (a≠d_true)':28} {tr:>15.0%} {ar:>13.0%}")
+
+    n_nonzero_classes = len(reps)
+    print(f"\n  Expected: P0 true-class ≈ α=5% (calibrated null), P2 ≈ 100% "
+          f"(knows d), P1 true-class ≈ 0%")
+    print(f"  (a≠true by construction), P1 argmax ≈ 100% (the hazard).")
+    print(f"  Chance an answer-BLIND spoof lands on the true class by luck: "
+          f"≈ 1/{n_nonzero_classes} = {1/n_nonzero_classes:.0%} "
+          f"(= 2/(n−1)); shrinks with n.\n")
+    print("  READ: the frozen test (true-class, fixed in advance) excludes the")
+    print("  pure null AND the answer-blind bias (it concentrates on the wrong")
+    print("  class). It does NOT exclude an answer-KNOWING adversary — that is a")
+    print("  protocol guarantee (blind compilation + pre-registration), not a")
+    print("  p-value. At small n the held-out-d match + all-class negative control")
+    print("  + cross-platform consistency + replication are REQUIRED, not optional.")
+
+
+if __name__ == "__main__":
+    main()

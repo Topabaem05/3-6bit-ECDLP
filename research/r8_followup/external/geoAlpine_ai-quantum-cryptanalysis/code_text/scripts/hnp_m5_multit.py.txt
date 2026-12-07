@@ -1,0 +1,121 @@
+"""Multi-t consensus statistic — quotient out the m=5 alias band.
+
+Track B, step 10 (the bespoke fix). The residual d-class score has a
+multiplicative-alias band at m=5; r and the lattice cannot break it. But the
+band SHIFTS with the counting width t (different t -> different leading alias),
+while the TRUE d is deep at EVERY t (the Shor relation is t-independent). So a
+consensus across several t should keep d_true deep and wash the aliases out.
+
+Consensus = max over t of the per-t z-score of the d-class residual (lower =
+"deep at the worst t too"). Rank ascending: a d that is deep at every t stays
+low; an alias deep at one t but shallow at another is penalised.
+
+Exact (infinite-shot) distributions, production (bit-reversed) convention.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_m5_multit.py [bits] [t_list]
+    e.g.  PYTHONPATH=src:scripts python scripts/hnp_m5_multit.py 6 6,7,8,9
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from challenges import get_challenge
+from ecc import EllipticCurve
+from quimb_simulate import build_shor_circuit
+
+
+def exact_pjk_rev(qc, t, m):
+    psi = np.asarray(qc.to_dense()).reshape(-1)
+    P = (np.abs(psi) ** 2).reshape(1 << t, 1 << t, 1 << m).sum(axis=2)
+    idx = [int(format(x, f"0{t}b")[::-1], 2) for x in range(1 << t)]
+    return P[np.ix_(idx, idx)]
+
+
+def z_scores(P, n, t):
+    M = 1 << t
+    peaks = np.array(sorted({(s * M + n // 2) // n % M for s in range(n)}))
+    half = M // 2
+    J, K = np.meshgrid(np.arange(M) % n, np.arange(M) % n, indexing="ij")
+    sc = np.empty(n)
+    for d in range(n):
+        v = (J + d * K) % M
+        diff = (v[:, :, None] - peaks[None, None, :]) % M
+        diff = np.where(diff <= half, diff, diff - M)
+        best = np.abs(diff).min(axis=2).astype(float)
+        sc[d] = (P * best ** 2).sum()
+    mu, sd = sc.mean(), sc.std() or 1.0
+    return (sc - mu) / sd
+
+
+def main():
+    bits = int(sys.argv[1]) if len(sys.argv) > 1 else 6
+    tlist = ([int(x) for x in sys.argv[2].split(",")] if len(sys.argv) > 2
+             else [6, 7, 8, 9])
+    c = get_challenge(bits)
+    curve = EllipticCurve(0, 7, c.p)
+    G, Q = curve.point(*c.G), curve.point(*c.Q)
+    n, d_true = c.n, c.expected_d
+    m = max(1, (n - 1).bit_length())
+    anti = (n - d_true) % n
+    aliases = {(cc * d_true) % n: cc for cc in range(2, n)}
+
+    print(f"Multi-t consensus (n={n}, d_true={d_true}, anti={anti}, m={m}, "
+          f"t={tlist})")
+    Z = np.zeros((len(tlist), n))
+    for i, t in enumerate(tlist):
+        print(f"  t={t}: contracting {2*t+m} qubits...", flush=True)
+        qc = build_shor_circuit(curve, G, Q, n, t)
+        Z[i] = z_scores(exact_pjk_rev(qc, t, m), n, t)
+
+    # per-t leading d-class member rank (show the reshuffle)
+    print("\n  per-t d-class best rank (shows aliases reshuffling):")
+    for i, t in enumerate(tlist):
+        order = list(np.argsort(Z[i]))
+        rk = 1 + min(order.index(d_true), order.index(anti))
+        lead = order[0]
+        lead_note = ("d-class" if lead in (d_true, anti)
+                     else f"alias {aliases.get(lead,'?')}×d")
+        print(f"    t={t}: d-class rank {rk}; leader d={lead} ({lead_note})")
+
+    consensus = Z.mean(axis=0)         # average depth across t (lower better);
+    # mean is robust: true d is deep at MOST t (some t have bad peak lattices),
+    # aliases are deep at FEW t and shallow elsewhere, so they average out.
+    order = list(np.argsort(consensus))
+    print("\n  CONSENSUS ranking (mean-z across t; lower = deep on average):")
+    print(f"    {'rank':>4} {'d':>4} {'maxZ':>8}   note")
+    print("    " + "-" * 44)
+    for rank, d in enumerate(order[:10], 1):
+        note = ("‡ d_TRUE" if d == d_true else "ᵃ anti_d" if d == anti
+                else f"alias {aliases[d]}×d" if d in aliases else "")
+        print(f"    {rank:>4} {d:>4} {consensus[d]:>8.3f}   {note}")
+
+    # d=0 is the trivial baseline (0·G = O ≠ Q; EC-verify rejects it instantly)
+    # and is excluded, like the negative-control script does.
+    order_nz = [d for d in order if d != 0]
+    dt_r = 1 + order_nz.index(d_true)
+    da_r = 1 + order_nz.index(anti)
+    best = min(dt_r, da_r)
+    nonclass = [d for d in order_nz if d not in (d_true, anti)]
+    sd = consensus.std() or 1.0
+    gap = (consensus[nonclass[0]] - min(consensus[d_true], consensus[anti])) / sd
+    print(f"\n  (excluding trivial d=0 baseline) d_true rank {dt_r}, "
+          f"anti_d rank {da_r};")
+    print(f"  consensus gap d-class→best multiplicative-alias: {gap:+.2f}σ")
+    print("  " + "=" * 56)
+    if best == 1 and gap > 0.8:
+        print("  → CONSENSUS BREAKS THE BAND: the d-class is uniquely deepest")
+        print(f"    across all t, gap {gap:+.2f}σ. Aliases washed out by t-averaging.")
+        print("    This is the m=5 alias-quotient statistic.")
+    elif best == 1:
+        print(f"  → IMPROVED but thin: d-class tops consensus, gap {gap:+.2f}σ")
+        print("    (vs single-t). Aliases suppressed, not gone. More t may widen it.")
+    else:
+        print(f"  → consensus does not cleanly isolate the d-class (rank {best}).")
+        print("    The band survives t-averaging — aliases are not purely t-local.")
+
+
+if __name__ == "__main__":
+    main()

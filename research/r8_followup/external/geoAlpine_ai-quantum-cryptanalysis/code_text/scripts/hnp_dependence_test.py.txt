@@ -1,0 +1,117 @@
+"""Recovery-free genuine-signal detection: full-joint dependence, not d-class.
+
+A NEW angle (not borrowed HNP key-recovery). The project's mission is to DETECT
+genuine quantum signal, not to recover the key. The current test projects each
+shot's (s_j, s_k) onto the d-class {d, n-d} and permutation-tests that fraction
+— which (a) needs the key d, and (b) throws away information by projecting.
+
+Here we instead measure the FULL dependence between the two counting registers,
+recovery-free: the mutual information I(s_j ; s_k) of the joint index histogram,
+tested against the same shuffle null (permute s_k vs s_j). Under genuine signal
+the joint concentrates on the line s_k ≡ d·s_j, so I>0; under noise the joint is
+≈ a product of marginals, so I≈0. We never reference d, and we keep ALL the
+correlation (and all shots — no gcd filter), so this should be at least as
+powerful as the d-class test, and detect signal at lower fidelity / fewer shots
+— which is exactly what raises the genuine bit-count reachable on real hardware.
+
+This run: does the MI test detect H2 (positive) and stay null on IBM (negative),
+matching/beating the d-class test? (Then the noisy-sweep cliff comparison follows.)
+
+RESULT (2026-06-04): MI MATCHES the d-class test on real data — H2-1E pooled
+MI=0.79 bits, p=0.0003 (✓ SIGNAL); IBM Heron p=0.51 (✗ null). Recovery-free,
+key-free detection is therefore VALID. But it is not more powerful: the
+companion sweeps (hnp_dependence_sweep / _shotsweep) show MI pays a ~1.5× shot
+penalty vs the d-class test, because the full n×n joint spreads detection power
+over ~n²−1 dof while the d-class test projects onto the 1-D signal line using
+the key d. So MI does NOT raise the genuine bit-count — it is a more-original
+corroborator, and it confirms the key-using detector is the right primary.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_dependence_test.py [perms]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from hnp_score_matrix import find_datasets
+from hnp_m5_discriminate import load, parse_full, votes_from, dclass_frac
+
+N = 7
+SEED = 20260603
+
+
+def shor_indices(jf, kf, n, M):
+    sj = np.round(jf * n / M).astype(int) % n
+    sk = np.round(kf * n / M).astype(int) % n
+    return sj, sk
+
+
+def mutual_information(sj, sk, n):
+    """I(s_j; s_k) in bits from the empirical joint histogram over Z_n × Z_n."""
+    joint = np.zeros((n, n))
+    np.add.at(joint, (sj, sk), 1.0)
+    joint /= joint.sum()
+    pj = joint.sum(axis=1, keepdims=True)
+    pk = joint.sum(axis=0, keepdims=True)
+    nz = joint > 0
+    return float(np.sum(joint[nz] * np.log2(joint[nz] / (pj @ pk)[nz])))
+
+
+def mi_perm_test(sj, sk, n, perms, seed):
+    obs = mutual_information(sj, sk, n)
+    rng = np.random.default_rng(seed)
+    null = np.array([mutual_information(sj, rng.permutation(sk), n)
+                     for _ in range(perms)])
+    p = (1 + np.count_nonzero(null >= obs)) / (1 + perms)
+    return obs, p, float(null.mean())
+
+
+def dclass_perm_test(jf, kf, n, M, perms, seed, d_true=6):
+    obs = dclass_frac(votes_from(jf, kf, n, M, rev=False), n, d_true)
+    rng = np.random.default_rng(seed)
+    null = np.array([dclass_frac(votes_from(jf, rng.permutation(kf), n, M,
+                     rev=False), n, d_true) for _ in range(perms)])
+    p = (1 + np.count_nonzero(null >= obs)) / (1 + perms)
+    return obs, p
+
+
+def pooled(platform):
+    jf, kf, t = [], [], None
+    for _l, plat, path in find_datasets():
+        if plat != platform:
+            continue
+        counts, t, _d = load(path)
+        a, b = parse_full(counts, t)
+        jf.append(a)
+        kf.append(b)
+    return np.concatenate(jf), np.concatenate(kf), t
+
+
+def main():
+    perms = int(sys.argv[1]) if len(sys.argv) > 1 else 3000
+    print(f"Recovery-free dependence test (mutual information) vs the d-class "
+          f"test\n  {perms} permutations; n={N}; recovery-free uses ALL shots, "
+          f"no key d\n")
+    print(f"  {'platform':18} {'shots':>6} | {'MI(bits)':>9} {'MI null':>8} "
+          f"{'MI p':>8} | {'d-class p':>10}  verdict")
+    print("  " + "-" * 78)
+    for name, key in [("Quantinuum H2-1E", "quantinuum_h2-1e"),
+                      ("IBM Heron", "ibm_kingston")]:
+        jf, kf, t = pooled(key)
+        M = 1 << t
+        sj, sk = shor_indices(jf, kf, N, M)
+        mi, mip, minull = mi_perm_test(sj, sk, N, perms, SEED)
+        _v, dcp = dclass_perm_test(jf, kf, N, M, perms, SEED)
+        v = "✓ SIGNAL" if mip < 0.05 else "✗ null"
+        print(f"  {name:18} {len(jf):>6} | {mi:>9.4f} {minull:>8.4f} "
+              f"{mip:>8.4f} | {dcp:>10.4f}  {v}")
+    print("\n  READ: if MI is significant on H2 and null on IBM — matching the")
+    print("  d-class test but recovery-free and using the full joint — it is a")
+    print("  valid, more-original detector. Next: noisy-sweep cliff comparison to")
+    print("  see if MI detects signal at LOWER fidelity than the d-class test.")
+
+
+if __name__ == "__main__":
+    main()

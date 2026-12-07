@@ -1,0 +1,104 @@
+"""Key-free variant of cross-platform concordance (completes detector B's validation).
+
+hnp_cross_platform_concordance.py requires the HELD-OUT true class to fire on all K
+platforms — strong (spoof FP (2/(n−1))^K) but key-using. The fully key-free variant
+asks only that the K platforms AGREE on SOME significant class (each platform takes
+its own argmax ±d class, key-free, à la detector A). An answer-blind spoofer fools
+it when all K independently land on the SAME class — any of the (n−1)/2 nonzero
+classes — so FP ≈ ((n−1)/2)·(2/(n−1))^K = ((n−1)/2)^{1−K}·… (weaker than the
+key-using version by the (n−1)/2 factor, but needs no key). This closes the last
+untested claim in the detector suite (the memory's flagged "peak-agreement variant").
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_concordance_keyfree.py [trials] [perms]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from hnp_mi_nscaling import gen, inv_table
+
+N, D_TRUE, Q, SHOTS = 7, 6, 0.45, 256
+SEED = 20260608
+
+
+def votes(sj, sk, n, inv):
+    m = sj != 0
+    return (sk[m] * inv[sj[m]]) % n
+
+
+def dclass_frac(sj, sk, n, d, inv):
+    v = votes(sj, sk, n, inv)
+    return float(np.mean((v == d % n) | (v == (n - d) % n))) if v.size else 0.0
+
+
+def sig_class(sj, sk, n, d, inv, perms, rng):
+    obs = dclass_frac(sj, sk, n, d, inv)
+    ge = 1
+    for _ in range(perms):
+        ge += dclass_frac(sj, rng.permutation(sk), n, d, inv) >= obs
+    return ge / (1 + perms) < 0.05
+
+
+def argmax_class(sj, sk, n, inv):
+    v = votes(sj, sk, n, inv)
+    h = np.bincount(v, minlength=n).astype(float)
+    return max(range(1, n // 2 + 1), key=lambda d: h[d] + h[(n - d) % n])
+
+
+def platform_call(sj, sk, n, inv, perms, rng):
+    """Key-free per-platform call: (significant-on-its-own-argmax?, that class)."""
+    a = argmax_class(sj, sk, n, inv)
+    return sig_class(sj, sk, n, a, inv, perms, rng), a
+
+
+def main():
+    trials = int(sys.argv[1]) if len(sys.argv) > 1 else 200
+    perms = int(sys.argv[2]) if len(sys.argv) > 2 else 400
+    rng = np.random.default_rng(SEED)
+    inv = inv_table(N)
+    classes = (N - 1) // 2
+
+    print("Key-free cross-platform concordance (detector B, peak-agreement variant)\n")
+    print(f"  n={N}, q={Q}, {SHOTS} shots/platform, {trials} trials, {perms} perms")
+    print(f"  fire = all K platforms significant AND agreeing on the SAME argmax class "
+          f"(no key)\n")
+    print(f"  {'K':>3} | {'spoof FP':>9} {'pred ½(n-1)·(2/(n-1))^K':>24} | "
+          f"{'genuine power':>13}")
+    print("  " + "-" * 58)
+    for K in (1, 2, 3, 4):
+        fp = 0
+        for _ in range(trials):
+            cls, ok = None, True
+            for _k in range(K):
+                a = int(rng.integers(1, N))               # answer-blind: random bias
+                sj, sk = gen(N, a, Q, SHOTS, rng)
+                sig, c = platform_call(sj, sk, N, inv, perms, rng)
+                if not sig or (cls is not None and c != cls):
+                    ok = False
+                    break
+                cls = c
+            fp += ok
+        gp = 0
+        for _ in range(trials):
+            ok = True
+            for _k in range(K):
+                sj, sk = gen(N, D_TRUE, Q, SHOTS, rng)
+                sig, c = platform_call(sj, sk, N, inv, perms, rng)
+                if not sig or c != ((D_TRUE) if D_TRUE <= N // 2 else N - D_TRUE):
+                    ok = False
+                    break
+            gp += ok
+        pred = classes * (2 / (N - 1)) ** K
+        print(f"  {K:>3} | {fp/trials:>8.1%} {pred:>23.1%} | {gp/trials:>12.0%}")
+
+    print(f"\n  READ: key-free peak-agreement suppresses the answer-blind spoof as")
+    print(f"  ≈½(n−1)·(2/(n−1))^K — weaker than the key-using version by the ½(n−1)")
+    print(f"  factor (it credits agreement on ANY class), but needs NO key. With the")
+    print(f"  held-out-d match it reduces to the key-using (2/(n−1))^K of detector B.")
+
+
+if __name__ == "__main__":
+    main()

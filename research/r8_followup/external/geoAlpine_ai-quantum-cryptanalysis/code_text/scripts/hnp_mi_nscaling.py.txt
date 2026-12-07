@@ -1,0 +1,129 @@
+"""Is the MI-vs-d-class ~1.5x shot-penalty general, or specific to m=3 (n=7)?
+
+hnp_dependence_shotsweep.py found, at n=7, that the recovery-free mutual-
+information detector I(s_j;s_k) needs ~1.5x the shots of the key-using index-ratio
+d-class test to reach power≥0.8. Open question from the prior-art assessment: is
+that gap a constant, or does it grow with n? Mechanistically it should GROW — the
+d-class test reads a 1-D quantity (votes on Z_n) while MI must estimate an n×n
+joint, so the curse of dimensionality bites harder as n grows.
+
+We isolate the statistical question from expensive circuit simulation with a clean
+synthetic signal model at the index level: each shot is, with prob q, a genuine
+pair (s_j uniform-invertible, s_k = d·s_j mod n); otherwise independent uniform
+noise. We fix q in the signal regime and, at each n ∈ {7,31,79}, sweep the shot
+count and find where each detector first reaches power≥0.8 (fraction of draws with
+permutation p<0.05). The ratio MI-shots / d-class-shots is the penalty; we report
+how it scales with n.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_mi_nscaling.py [q] [draws] [perms]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+CASES = [(7, 6), (31, 18), (79, 50)]
+GRID = [16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512, 768, 1024, 1536, 2048]
+SEED = 20260605
+
+
+def inv_table(n):
+    t = np.zeros(n, dtype=np.int64)
+    for a in range(1, n):
+        t[a] = pow(a, n - 2, n)
+    return t
+
+
+def gen(n, d, q, shots, rng):
+    """Synthetic Shor-index shots: fraction q genuine d-pairs, rest uniform noise."""
+    sig = rng.random(shots) < q
+    sj = rng.integers(0, n, shots)
+    sk = rng.integers(0, n, shots)
+    sj_sig = rng.integers(1, n, shots)               # invertible for genuine pairs
+    sj = np.where(sig, sj_sig, sj)
+    sk = np.where(sig, (d * sj) % n, sk)
+    return sj, sk
+
+
+def dclass_stat(sj, sk, n, d, inv):
+    m = sj != 0
+    v = (sk[m] * inv[sj[m]]) % n
+    if v.size == 0:
+        return 0.0
+    return float(np.mean((v == d % n) | (v == (n - d) % n)))
+
+
+def mi_stat(sj, sk, n):
+    """I(s_j; s_k) in bits from the empirical joint over Z_n×Z_n."""
+    j = np.zeros((n, n))
+    np.add.at(j, (sj, sk), 1.0)
+    j /= j.sum()
+    pj = j.sum(1, keepdims=True)
+    pk = j.sum(0, keepdims=True)
+    nz = j > 0
+    return float(np.sum(j[nz] * np.log2(j[nz] / (pj @ pk)[nz])))
+
+
+def power(stat_fn, perm_fn, sj_list, n, perms, rng):
+    """Fraction of draws whose permutation p<0.05."""
+    hits = 0
+    for sj, sk in sj_list:
+        obs = stat_fn(sj, sk)
+        ge = 1
+        for _ in range(perms):
+            ge += perm_fn(sj, rng.permutation(sk)) >= obs
+        hits += (ge / (1 + perms)) < 0.05
+    return hits / len(sj_list)
+
+
+def crossing(powers, grid):
+    for sh, p in zip(grid, powers):
+        if p >= 0.8:
+            return sh
+    return None
+
+
+def main():
+    q = float(sys.argv[1]) if len(sys.argv) > 1 else 0.45
+    draws = int(sys.argv[2]) if len(sys.argv) > 2 else 15
+    perms = int(sys.argv[3]) if len(sys.argv) > 3 else 500
+    rng = np.random.default_rng(SEED)
+
+    print(f"MI vs d-class shot-penalty across n  (synthetic, q={q}, {draws} "
+          f"draws, {perms} perms)\n")
+    print(f"  {'n':>4} | {'d-class N*':>11} {'MI N*':>8} {'MI/dc penalty':>15}")
+    print("  " + "-" * 46)
+
+    for n, d in CASES:
+        inv = inv_table(n)
+        dc_pow, mi_pow = [], []
+        for sh in GRID:
+            draws_data = [gen(n, d, q, sh, rng) for _ in range(draws)]
+            dc_pow.append(power(lambda a, b: dclass_stat(a, b, n, d, inv),
+                                lambda a, b: dclass_stat(a, b, n, d, inv),
+                                draws_data, n, perms, rng))
+            mi_pow.append(power(lambda a, b: mi_stat(a, b, n),
+                                lambda a, b: mi_stat(a, b, n),
+                                draws_data, n, perms, rng))
+        dcN, miN = crossing(dc_pow, GRID), crossing(mi_pow, GRID)
+        if dcN and miN:
+            pen = f"{miN / dcN:.2f}x"
+        elif dcN and not miN:
+            pen = f">{GRID[-1] / dcN:.1f}x"
+        else:
+            pen = "n/a"
+        dcs = str(dcN) if dcN else f">{GRID[-1]}"
+        mis = str(miN) if miN else f">{GRID[-1]}"
+        print(f"  {n:>4} | {dcs:>11} {mis:>8} {pen:>15}")
+
+    print(f"\n  READ: if the penalty GROWS with n, the ~1.5x at n=7 is a best case —")
+    print(f"  MI's full-joint estimate degrades (curse of dimensionality, n² cells)")
+    print(f"  faster than the 1-D d-class vote as n grows, so the key-using d-class")
+    print(f"  test is the right PRIMARY detector precisely where we want to go (the")
+    print(f"  larger-n ladder). MI stays a recovery-free corroborator, not headline.")
+
+
+if __name__ == "__main__":
+    main()

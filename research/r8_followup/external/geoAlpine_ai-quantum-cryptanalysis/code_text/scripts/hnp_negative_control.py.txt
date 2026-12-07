@@ -1,0 +1,131 @@
+"""Negative control / specificity test for the HNP d-class permutation test.
+
+The permutation test in ``hnp_score_matrix.py`` asks: is the dip at the TRUE
+d-class {d_true, anti_d} deeper than chance? A skeptic's objection is that the
+test might fire for *any* d-class — i.e. it manufactures significance from
+noise. This script refutes that by running the IDENTICAL test against EVERY
+possible d-class on the same pooled data:
+
+    n=7 d-classes:  {0}, {1,6}=TRUE, {2,5}, {3,4}
+
+If the test is honest (specific), only the TRUE class {1,6} should be
+significant on H2-1E, and NOTHING should be significant on IBM. A wrong d-class
+lighting up would mean the test is non-specific and the headline is an artifact.
+
+This is a pure-analysis, offline, $0 control. No QPU, no new data.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_negative_control.py
+"""
+from __future__ import annotations
+
+import numpy as np
+
+from hnp_score_matrix import (
+    N_PERM,
+    PERM_SEED,
+    _nll_scores_np,
+    _scores_np,
+    find_datasets,
+    load_run,
+    noiseless_ground_truth,
+    significance_test,
+)
+
+
+def dclass_for(d, n):
+    """The unordered ±d class {d, n-d} for representative d."""
+    return (d, (n - d) % n)
+
+
+def pooled_run(plat, label, batch):
+    """Concatenate all of a platform's shots into one run dict (matches the
+    POOLED branch of hnp_score_matrix.main)."""
+    return {
+        "label": label, "platform": plat,
+        "n": batch[0]["n"], "t": batch[0]["t"],
+        "d_true": batch[0]["d_true"], "anti_d": batch[0]["anti_d"],
+        "j": np.concatenate([r["j"] for r in batch]),
+        "k": np.concatenate([r["k"] for r in batch]),
+    }
+
+
+def test_all_classes(run, n):
+    """Run the permutation test for every ±d class, swapping the run's
+    (d_true, anti_d) so significance_test scores that class. Returns a list of
+    (class_tuple, is_true, p_sq, p_LR)."""
+    true_dc = frozenset({run["d_true"], run["anti_d"]})
+    # representatives: 0 and 1..n//2 give every distinct ±d class exactly once
+    reps = [0] + list(range(1, n // 2 + 1))
+    rows = []
+    for d in reps:
+        a, b = dclass_for(d, n)
+        probe = dict(run)
+        probe["d_true"], probe["anti_d"] = a, b
+        st = significance_test(probe, n_perm=N_PERM, seed=PERM_SEED,
+                               score_fn=_scores_np)
+        st_lr = significance_test(probe, n_perm=N_PERM, seed=PERM_SEED,
+                                  score_fn=_nll_scores_np)
+        rows.append((frozenset({a, b}), frozenset({a, b}) == true_dc,
+                     st["p_value"], st_lr["p_value"]))
+    return rows
+
+
+def main():
+    gt = noiseless_ground_truth()
+    loaded = [load_run(*d) for d in find_datasets()]
+    runs = ([gt] if gt else []) + [r for r in loaded if r is not None]
+    n = runs[0]["n"]
+
+    targets = []
+    if gt:
+        targets.append(("aer_ideal", "Noiseless (positive+specificity)", [gt]))
+    for plat, name in [("ibm_kingston", "IBM ibm_kingston (pooled)"),
+                       ("quantinuum_h2-1e", "Quantinuum H2-1E (pooled)")]:
+        batch = [r for r in runs if r["platform"] == plat]
+        if batch:
+            targets.append((plat, name, batch))
+
+    print("=" * 78)
+    print("NEGATIVE CONTROL / SPECIFICITY — permutation test vs EVERY d-class")
+    print(f"(n={n}; {N_PERM} perms; seed={PERM_SEED}; ‡ = TRUE d-class)")
+    print("=" * 78)
+    print("  Honest test: ONLY the true class should be significant on H2-1E;")
+    print("  NOTHING significant on IBM. A wrong class < 0.05 = test is broken.\n")
+
+    for plat, name, batch in targets:
+        run = batch[0] if len(batch) == 1 else pooled_run(plat, name, batch)
+        shots = len(run["j"])
+        rows = test_all_classes(run, n)
+        print(f"  {name}   ({shots} shots)")
+        print(f"    {'d-class':>10} {'p_sq':>9} {'p_LR':>9}   verdict")
+        print("    " + "-" * 46)
+        false_pos = 0
+        true_sig = None
+        for dc, is_true, p_sq, p_lr in rows:
+            mark = "‡" if is_true else " "
+            sig = "✓ signal" if p_lr < 0.05 else "·"
+            if (not is_true) and p_lr < 0.05:
+                false_pos += 1
+                sig = "✗ FALSE-POS"
+            if is_true:
+                true_sig = p_lr
+            dcs = "{" + ",".join(str(x) for x in sorted(dc)) + "}"
+            print(f"    {dcs:>10}{mark} {p_sq:>9.4f} {p_lr:>9.4f}   {sig}")
+        # per-platform verdict
+        if plat == "ibm_kingston":
+            ok = (true_sig is None or true_sig >= 0.05) and false_pos == 0
+            note = ("clean null (no class significant) — correct negative control"
+                    if ok else "UNEXPECTED significance on IBM — investigate")
+        else:
+            ok = (true_sig is not None and true_sig < 0.05) and false_pos == 0
+            note = ("specific: ONLY true class fires — control passed"
+                    if ok else f"{false_pos} false-positive class(es) — FAILED")
+        print(f"    → {note}\n")
+
+    print("READ: specificity holds iff every wrong d-class is non-significant.")
+    print("This rules out 'the test manufactures significance from any noise'.")
+
+
+if __name__ == "__main__":
+    main()

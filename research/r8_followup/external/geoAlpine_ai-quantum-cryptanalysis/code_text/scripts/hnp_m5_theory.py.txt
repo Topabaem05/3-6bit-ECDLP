@@ -1,0 +1,131 @@
+"""Analytic model of the alias band + resonance — derived, then verified.
+
+Track B, step 13 (the theory). Derivation: the data concentrates near the true
+peaks round(s·M/n); for candidate d' the residual shifts by δ·k (δ=d'−d_true):
+
+    residual(d') ≈ Σ_k P_k(k)·dist²(δ·k mod M, Peaks)
+                 ≈ (1/n²) Σ_k P_k(k)·‖α·k mod M‖²,   α = δ·n mod M, M=2^t
+
+(‖x‖ = centred residue in (−M/2, M/2]; "near a peak" ⇔ "·n mod M small".)
+
+So alias depth is a DIOPHANTINE quantity: g(d') = Σ_k ‖(d'−d_true)·n·k mod M‖²
+over k=0..n−1. δ=0 (true d) → 0. An alias is suppressed iff {α·k mod M} spreads.
+
+This script computes g(d') (with uniform k, and with the data's true k-marginal)
+and checks it against the EXACT statevector residual ranking, across t. If g
+reproduces "d-class uniquely deepest only at the resonant t", the resonance is
+understood as a property of (d'−d_true)·n mod 2^t.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_m5_theory.py [bits] [tmin] [tmax]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from challenges import get_challenge
+from ecc import EllipticCurve
+from quimb_simulate import build_shor_circuit
+
+
+def centred(x, M):
+    x = x % M
+    return np.where(x <= M // 2, x, x - M)
+
+
+def g_uniform(n, t, d_true):
+    """Analytic alias-leakage with uniform k in [0,n)."""
+    M = 1 << t
+    k = np.arange(n)
+    out = np.empty(n)
+    for dp in range(n):
+        alpha = ((dp - d_true) * n) % M
+        out[dp] = (centred(alpha * k, M).astype(float) ** 2).mean()
+    return out
+
+
+def g_weighted(Pk, n, t, d_true):
+    """Analytic alias-leakage weighted by the true k-marginal Pk (length n)."""
+    M = 1 << t
+    k = np.arange(n)
+    out = np.empty(n)
+    for dp in range(n):
+        alpha = ((dp - d_true) * n) % M
+        out[dp] = (Pk * centred(alpha * k, M).astype(float) ** 2).sum()
+    return out
+
+
+def exact_resid_and_kmarg(qc, t, m, n, d_true):
+    """Exact residual score per d' (production convention) + k-marginal."""
+    psi = np.asarray(qc.to_dense()).reshape(-1)
+    P = (np.abs(psi) ** 2).reshape(1 << t, 1 << t, 1 << m).sum(axis=2)
+    idx = [int(format(x, f"0{t}b")[::-1], 2) for x in range(1 << t)]
+    P = P[np.ix_(idx, idx)]
+    M = 1 << t
+    peaks = np.array(sorted({(s * M + n // 2) // n % M for s in range(n)}))
+    half = M // 2
+    J, K = np.meshgrid(np.arange(M) % n, np.arange(M) % n, indexing="ij")
+    sc = np.empty(n)
+    for d in range(n):
+        v = (J + d * K) % M
+        diff = (v[:, :, None] - peaks[None, None, :]) % M
+        diff = np.where(diff <= half, diff, diff - M)
+        best = np.abs(diff).min(axis=2).astype(float)
+        sc[d] = (P * best ** 2).sum()
+    # k-marginal reduced mod n
+    Pk = np.zeros(n)
+    Pj_full = P.sum(axis=0)              # over j, leaving k(full)
+    for kf in range(M):
+        Pk[kf % n] += Pj_full[kf]
+    return sc, Pk
+
+
+def rank_report(name, score, n, d_true):
+    anti = (n - d_true) % n
+    order = [d for d in np.argsort(score) if d != 0]   # exclude trivial d=0
+    dt_r = 1 + order.index(d_true)
+    da_r = 1 + order.index(anti)
+    best = min(dt_r, da_r)
+    z = (score - score.mean()) / (score.std() or 1.0)
+    nonclass = [d for d in order if d not in (d_true, anti)]
+    gap = (z[nonclass[0]] - min(z[d_true], z[anti]))
+    return best, gap, f"{name}: d-class rank {best} (d_true {dt_r}, anti {da_r}), gap {gap:+.2f}σ"
+
+
+def main():
+    bits = int(sys.argv[1]) if len(sys.argv) > 1 else 6
+    tmin = int(sys.argv[2]) if len(sys.argv) > 2 else 6
+    tmax = int(sys.argv[3]) if len(sys.argv) > 3 else 10
+    c = get_challenge(bits)
+    curve = EllipticCurve(0, 7, c.p)
+    G, Q = curve.point(*c.G), curve.point(*c.Q)
+    n, d_true = c.n, c.expected_d
+    m = max(1, (n - 1).bit_length())
+
+    print(f"Analytic resonance model vs exact (n={n}, d_true={d_true}, "
+          f"m={m}, t={tmin}..{tmax})")
+    print(f"  per t: does g(d') [analytic] reproduce the exact d-class rank?\n")
+    print(f"  {'t':>3} {'EXACT':>34} | {'g_weighted':>30} | {'g_uniform':>18}")
+    print("  " + "-" * 92)
+    for t in range(tmin, tmax + 1):
+        qc = build_shor_circuit(curve, G, Q, n, t)
+        sc, Pk = exact_resid_and_kmarg(qc, t, m, n, d_true)
+        gw = g_weighted(Pk, n, t, d_true)
+        gu = g_uniform(n, t, d_true)
+        be, ge, se = rank_report("exact", sc, n, d_true)
+        bw, gw_, sw = rank_report("g_w", gw, n, d_true)
+        bu, gu_, su = rank_report("g_u", gu, n, d_true)
+        agree = "✓" if (be == 1) == (bw == 1) else "✗"
+        print(f"  {t:>3}  ex:rank{be} gap{ge:+.2f} | gw:rank{bw} gap{gw_:+.2f} | "
+              f"gu:rank{bu} gap{gu_:+.2f}  match(clean?){agree}")
+
+    print("\n  If g_weighted's 'clean t' matches exact's, the resonance is")
+    print("  EXPLAINED by the Diophantine quantity (d'−d_true)·n·k mod 2^t.")
+    print("  Then: clean t ⇔ {(c−1)·d_true·n·k mod 2^t} stays spread for all")
+    print("  non-class c — a closed condition on 2^t vs n. That is the result.")
+
+
+if __name__ == "__main__":
+    main()

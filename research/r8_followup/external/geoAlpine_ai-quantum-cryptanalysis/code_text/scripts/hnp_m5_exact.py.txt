@@ -1,0 +1,140 @@
+"""EXACT noiseless m=5 distribution — is d_true's signal there, or not? (P vs Q)
+
+Track B, step 7 (the decider). Every finite-shot test at m=5 buried d_true in a
+multiplicative-alias band. Two hypotheses:
+  P (post-processing): the signal IS in the circuit; finite-shot noise + a weak
+    statistic blur it. In the EXACT distribution d_true would separate cleanly.
+  Q (circuit/info):    the signal is not cleanly there. In the EXACT distribution
+    the aliases are as deep as d_true — no statistic can win.
+
+This computes the FULL noiseless statevector of the m=5 circuit (no sampling),
+marginalises |amp|^2 over the point register to get the exact P(j,k), and
+evaluates the residual score for every candidate d on that exact distribution —
+under both the reduced-mod-n and full-width conventions. If the d_true class is
+uniquely deepest with a clean gap, it's P. If aliases tie it, it's Q.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_m5_exact.py [t]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from challenges import get_challenge
+from ecc import EllipticCurve
+from quimb_simulate import build_shor_circuit
+
+
+def exact_pjk(qc, t, m, reverse_bits=True):
+    """Full statevector -> exact P(j,k) by marginalising the point register.
+
+    reverse_bits: bit-reverse BOTH counting registers to match the production
+    (qiskit-endian) convention. Established by hnp_m5_reconcile.py: only this
+    transform restores the ±d symmetry that production data has. Default True.
+    """
+    psi = np.asarray(qc.to_dense()).reshape(-1)      # 2^(2t+m) amplitudes
+    probs = (np.abs(psi) ** 2).reshape(1 << t, 1 << t, 1 << m)  # [j, k, r]
+    P = probs.sum(axis=2)                             # P[j, k]
+    if reverse_bits:
+        idx = [int(format(x, f"0{t}b")[::-1], 2) for x in range(1 << t)]
+        P = P[np.ix_(idx, idx)]                       # reverse both registers
+    return P
+
+
+def peaks_for(M, n):
+    return np.array(sorted({(s * M + n // 2) // n % M for s in range(n)}))
+
+
+def weighted_score(P, n, t, d, reduce_modn):
+    """Exact residual score for candidate d: sum_{j,k} P(j,k)*min_peak_dist^2."""
+    M = 1 << t
+    peaks = peaks_for(M, n)
+    half = M // 2
+    J, K = np.meshgrid(np.arange(M), np.arange(M), indexing="ij")
+    j = J % n if reduce_modn else J
+    k = K % n if reduce_modn else K
+    v = (j + d * k) % M
+    diff = (v[:, :, None] - peaks[None, None, :]) % M
+    diff = np.where(diff <= half, diff, diff - M)
+    best = np.abs(diff).min(axis=2).astype(float)
+    return float((P * best ** 2).sum())
+
+
+def rank_all(P, n, t, d_true, reduce_modn):
+    sc = np.array([weighted_score(P, n, t, d, reduce_modn) for d in range(n)])
+    mu, sd = sc.mean(), sc.std() or 1.0
+    z = (sc - mu) / sd
+    order = np.argsort(sc)                            # lowest score first
+    anti = (n - d_true) % n
+    return sc, z, order, anti
+
+
+def main():
+    t = int(sys.argv[1]) if len(sys.argv) > 1 else 8
+    bits = int(sys.argv[2]) if len(sys.argv) > 2 else 6
+    c = get_challenge(bits)
+    curve = EllipticCurve(0, 7, c.p)
+    G, Q = curve.point(*c.G), curve.point(*c.Q)
+    n, d_true = c.n, c.expected_d
+    m = max(1, (n - 1).bit_length())
+    anti = (n - d_true) % n
+
+    print(f"EXACT m=5 distribution test (n={n}, d_true={d_true}, anti={anti}, "
+          f"m={m}, t={t})")
+    print(f"  contracting full statevector ({2*t+m} qubits, "
+          f"{1<<(2*t+m):,} amplitudes)...")
+    qc = build_shor_circuit(curve, G, Q, n, t)
+    P = exact_pjk(qc, t, m)
+    print(f"  exact P(j,k) computed; total mass = {P.sum():.6f}\n")
+
+    for reduce_modn in (True, False):
+        conv = "reduced mod n" if reduce_modn else "full-width [0,M)"
+        sc, z, order, anti = rank_all(P, n, t, d_true, reduce_modn)
+        print("=" * 64)
+        print(f"CONVENTION: {conv}")
+        print("=" * 64)
+        print(f"  {'rank':>4} {'d':>4} {'z':>8}   note")
+        print("  " + "-" * 46)
+        aliases = {(cc * d_true) % n: cc for cc in range(2, n)}
+        for rank, d in enumerate(order[:8], 1):
+            if d == d_true:
+                note = "‡ d_TRUE"
+            elif d == anti:
+                note = "ᵃ anti_d (±d_true)"
+            elif d in aliases:
+                note = f"alias {aliases[d]}×d_true"
+            else:
+                note = ""
+            print(f"  {rank:>4} {d:>4} {z[d]:>8.3f}   {note}")
+        dc_best_rank = 1 + min(int(np.where(order == d_true)[0][0]),
+                               int(np.where(order == anti)[0][0]))
+        # gap between best d-class member and the best NON-d-class d
+        dc = {d_true, anti}
+        nonclass = [d for d in order if d not in dc]
+        best_dc_sc = min(sc[d_true], sc[anti])
+        best_non_sc = sc[nonclass[0]]
+        gap = (best_non_sc - best_dc_sc) / (sc.std() or 1.0)
+        print(f"\n  d-class best rank: {dc_best_rank}/{n};  z-gap to best "
+              f"non-class d: {gap:+.3f}σ")
+        verdict = ("CLEAN (d-class uniquely deepest)" if dc_best_rank == 1
+                   and gap > 0.3 else
+                   "d-class is deepest but a non-class d is within "
+                   f"{gap:.2f}σ" if dc_best_rank == 1 else
+                   f"a NON-class d outranks d-class (rank {dc_best_rank})")
+        print(f"  → {verdict}\n")
+
+    print("=" * 64)
+    print("INTERPRETATION")
+    print("=" * 64)
+    print("  If the d-class is UNIQUELY deepest with a clean gap in the EXACT")
+    print("  distribution → signal is in the circuit → problem is POST-PROCESSING")
+    print("  (P): finite-shot noise blurred it. If a NON-class alias ties/beats")
+    print("  d_true even with exact (infinite-shot) probabilities → the (j,k)")
+    print("  marginal genuinely cannot separate them (Q): the alias is a real")
+    print("  degeneracy of the 2-register measurement, not finite-shot noise.")
+
+
+if __name__ == "__main__":
+    main()

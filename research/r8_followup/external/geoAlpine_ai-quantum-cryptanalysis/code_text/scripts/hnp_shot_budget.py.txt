@@ -1,0 +1,104 @@
+"""Conservative shot budget: how many shots if the physical QPU underperforms?
+
+De-risk for the physical run. The emulator gives an index-ratio d-class vote of
+0.649; the power analysis (hnp_power_analysis.py) sized N for THAT effect. But a
+physical H2-1 QPU may be noisier than its emulator, shrinking the vote toward the
+2/n floor and the effect with it. This script answers: **for a range of realised
+physical vote fractions q, how many valid-vote shots N give power ≥ 0.9 at
+α=0.05?** — so we can pre-commit an N with margin against a worse-than-emulator
+device, instead of betting the paid run on the emulator effect size.
+
+Model (faithful to the index-ratio d-class permutation test): under signal each
+valid shot lands in the d-class with probability q; the permutation null (shuffle
+k vs j) destroys the j–k correlation so votes become uniform over ℤ_n, giving a
+d-class rate p0 = 2/n. The test rejects when the observed d-class COUNT is ≥ the
+exact one-sided binomial critical count c = min{k : P(Binomial(N,p0) ≥ k) ≤ α}.
+Power = P(Binomial(N,q) ≥ c), computed analytically (no Monte-Carlo: a discrete
+null makes an interpolated MC quantile anti-conservative and under-sizes N).
+
+Caveats: a vote-level model of the shot-level permutation test (captures the
+governing statistic, not every correlation); only ~(n−1)/n of shots yield a valid
+vote (s_j invertible), so physical SHOTS ≈ N × n/(n−1). $0, no hardware.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_shot_budget.py
+"""
+from __future__ import annotations
+
+import numpy as np
+from scipy.stats import binom
+
+N_GRID = [16, 32, 64, 128, 192, 256, 384, 512, 768, 1024, 1536, 2048]
+# Realised physical vote fractions to plan for: emulator is 0.649; the rest model
+# a QPU that is progressively worse than its emulator (vote decays toward floor).
+Q_GRID = [0.649, 0.60, 0.55, 0.50, 0.45, 0.40, 0.35]
+TARGET_POWER = 0.90
+ALPHA = 0.05
+N = 7
+
+
+def crit_count(n_votes, p0):
+    """Smallest count c with P(Binomial(n,p0) ≥ c) ≤ α (exact, one-sided)."""
+    for c in range(n_votes + 1):
+        if binom.sf(c - 1, n_votes, p0) <= ALPHA:   # sf(c-1) = P(X ≥ c)
+            return c
+    return n_votes + 1
+
+
+def power_at(q, n_votes, p0):
+    """Exact power: P(Binomial(n,q) ≥ c) at the exact critical count c."""
+    c = crit_count(n_votes, p0)
+    return float(binom.sf(c - 1, n_votes, q))
+
+
+def smallest_n(q, p0):
+    for nv in N_GRID:
+        if power_at(q, nv, p0) >= TARGET_POWER:
+            return nv
+    return None
+
+
+def main():
+    p0 = 2 / N
+    valid_frac = (N - 1) / N                        # ~fraction of shots usable
+
+    print(f"Index-ratio shot budget vs physical vote fraction "
+          f"(power≥{TARGET_POWER:.0%} @ α={ALPHA}, floor 2/n={p0:.3f}; exact binomial)")
+    print(f"  physical SHOTS ≈ valid-votes × {1/valid_frac:.2f} "
+          f"(only s_j-invertible shots vote)\n")
+    print(f"  {'physical vote q':>15}  {'valid votes N*':>14}  "
+          f"{'≈ physical shots':>16}  note")
+    print("  " + "-" * 64)
+    budget = {}
+    for q in Q_GRID:
+        nstar = smallest_n(q, p0)
+        budget[q] = nstar
+        emu = " ← emulator effect" if abs(q - 0.649) < 1e-9 else ""
+        floornote = " (≈ floor: undetectable)" if q <= p0 + 0.06 else ""
+        if nstar is None:
+            big = int(np.ceil(N_GRID[-1] / valid_frac))
+            print(f"  {q:>15.3f}  {'>'+str(N_GRID[-1]):>14}  {'>'+str(big):>16}"
+                  f"  not reached by N={N_GRID[-1]}{floornote}{emu}")
+        else:
+            shots = int(np.ceil(nstar / valid_frac))
+            print(f"  {q:>15.3f}  {nstar:>14}  {shots:>16}  {floornote}{emu}")
+
+    # Recommendation derived from the computed table (NOT hard-coded): report the
+    # worst (lowest) vote that each pre-commit N still powers.
+    def covers(nv):
+        qs = [q for q in Q_GRID if budget[q] is not None and budget[q] <= nv]
+        return min(qs) if qs else None
+    n256, n512 = covers(256), covers(512)
+    print(f"\n  READ (derived from the table above): the emulator effect "
+          f"(q=0.649) needs")
+    print(f"  only a few dozen valid votes; the budget rises as the QPU degrades")
+    print(f"  toward the floor. Pre-commit N=256 valid votes (~{int(np.ceil(256/valid_frac))} "
+          f"shots) powers a")
+    print(f"  physical vote down to ≈{n256:.2f}; N=512 (~{int(np.ceil(512/valid_frac))} "
+          f"shots) down to ≈{n512:.2f}.")
+    print(f"  Below the lowest powered q, no realistic shot count helps = the")
+    print(f"  device is in the verification-filter regime; report that as the null.")
+
+
+if __name__ == "__main__":
+    main()

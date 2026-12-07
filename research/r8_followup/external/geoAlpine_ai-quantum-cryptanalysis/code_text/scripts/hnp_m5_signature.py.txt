@@ -1,0 +1,123 @@
+"""Does the genuine-signal SIGNATURE (uniform marginals + large separation) hold at m=5?
+
+The m=3 finding (hnp_ionq_analysis / hnp_interference_structure, 2026-06-05): in the
+index-rounding convention s=round(j·n/M), genuine signal shows ~UNIFORM single-
+register marginals with the structure entirely in the JOINT (noiseless ideal sep
++0.68 unif; H2-1E +0.36 unif; IonQ-aria artifact +0.03 non-unif). Open question
+(flagged in the code/results review): is that signature m=3-specific, or does it
+generalize to m=5 (n=31)? This is decisive both for the guard's generality and for
+the open m=5 ladder question.
+
+We generate m=5 (n=31, t=8) noisy shots with the same quantum-trajectory
+depolarizing model as hnp_m5_noisy_quimb, and at each noise level p report the FULL
+signature: d-class separation (vote − shuffle-null), ratio permutation p, AND the
+sj/sk marginal uniformity (χ² GoF vs uniform on Z_n, bootstrap p). The decisive row
+is p=0 (the ideal m=5 genuine signal): uniform marginals ⇒ the signature
+generalizes; non-uniform ⇒ it is m=3-specific and the guard needs an m-dependent
+caveat.
+
+RESULT (2026-06-05, 200 shots): the signature GENERALIZES to m=5. The decisive
+p=0 ideal row shows UNIFORM marginals (sj-marg-p 0.64, sk-marg-p 0.49) with a HUGE
+separation (vote 0.964 vs null 0.067 = +0.897); under rising trajectory noise the
+separation decays cleanly (+0.897 → +0.179 → +0.023, going null by p=0.05) while
+the marginals stay uniform. So genuine ECDLP-Shor signal at BOTH m=3 and m=5 has
+~uniform single-register marginals with the period structure entirely in the JOINT
+— an m-independent property. NB (corrected per hnp_genuineness_limit.py): this is the
+fingerprint of the CLASSICAL-mixture-over-c structure of the separable reduced state
+ρ_AB, NOT an entanglement witness (the A:B reduced state has zero entanglement; the
+entanglement lives in the discarded (A,B):work cut). The marginal-uniformity
+guard is therefore NOT m=3-specific. (NB: quimb depolarizing trajectory noise keeps
+marginals uniform at all p — the NON-uniform-marginal artifact the guard catches is
+a REAL-DEVICE bias phenomenon, IBM/IonQ, not reproduced by the symmetric
+depolarizing model; here separation alone discriminates signal from this sim noise.)
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_m5_signature.py [shots] [perms]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from challenges import get_challenge
+from ecc import EllipticCurve
+from hnp_m5_noisy_quimb import noisy_circuit, votes, dfrac
+
+P_GRID = [0.0, 0.01, 0.05]
+
+
+def parse(bs, t):
+    return int(bs[:t][::-1], 2), int(bs[t:2 * t][::-1], 2)
+
+
+def chi2_unif(x, n):
+    h = np.bincount(x % n, minlength=n).astype(float)
+    e = h.sum() / n
+    return float(np.sum((h - e) ** 2 / e)) if h.sum() else 0.0
+
+
+def marg_p(x, n, boot, rng):
+    obs = chi2_unif(x, n)
+    m = len(x)
+    null = np.array([chi2_unif(rng.integers(0, n, m), n) for _ in range(boot)])
+    return (1 + np.count_nonzero(null >= obs)) / (1 + boot)
+
+
+def gen_shots(curve, G, Q, n, t, p, shots):
+    jf, kf = [], []
+    if p <= 0:  # build the clean circuit once, draw all shots
+        qc = noisy_circuit(curve, G, Q, n, t, 0.0, np.random.default_rng(0))
+        for s in qc.sample(shots, seed=1):
+            j, k = parse("".join(str(int(x)) for x in s), t)
+            jf.append(j); kf.append(k)
+    else:
+        for s in range(shots):
+            rng = np.random.default_rng(10_000 * int(p * 1000 + 1) + s)
+            qc = noisy_circuit(curve, G, Q, n, t, p, rng)
+            bs = "".join(str(int(x)) for x in next(iter(qc.sample(1, seed=s))))
+            j, k = parse(bs, t)
+            jf.append(j); kf.append(k)
+    return np.array(jf), np.array(kf)
+
+
+def main():
+    shots = int(sys.argv[1]) if len(sys.argv) > 1 else 160
+    perms = int(sys.argv[2]) if len(sys.argv) > 2 else 1500
+    bits, t = 6, 8
+    c = get_challenge(bits)
+    curve = EllipticCurve(0, 7, c.p)
+    G, Q = curve.point(*c.G), curve.point(*c.Q)
+    n, d_true, M = c.n, c.expected_d, 1 << t
+    rng = np.random.default_rng(7)
+
+    print(f"m=5 genuine-signal SIGNATURE test (n={n}, d_true={d_true}, t={t}, "
+          f"{shots} shots/p, floor 2/n={2/n:.3f})")
+    print(f"  index-rounding convention; does 'uniform marginal + large "
+          f"separation' generalize to m=5?\n")
+    print(f"  {'p':>6} | {'vote':>5} {'null':>5} {'sep':>6} {'ratio-p':>8} | "
+          f"{'sj-marg-p':>9} {'sk-marg-p':>9}  marginals")
+    print("  " + "-" * 70)
+    for p in P_GRID:
+        jf, kf = gen_shots(curve, G, Q, n, t, p, shots)
+        obs = dfrac(votes(jf, kf, n, M), n, d_true)
+        null = np.array([dfrac(votes(jf, rng.permutation(kf), n, M), n, d_true)
+                         for _ in range(perms)])
+        pv = (1 + np.count_nonzero(null >= obs)) / (1 + perms)
+        sj = np.round(jf * n / M).astype(int) % n
+        sk = np.round(kf * n / M).astype(int) % n
+        pj = marg_p(sj, n, 2000, rng)
+        pk = marg_p(sk, n, 2000, rng)
+        tag = ("UNIFORM ✓" if min(pj, pk) >= 0.05 else "non-uniform")
+        print(f"  {p:>6.3f} | {obs:>5.3f} {null.mean():>5.3f} {obs-null.mean():>+6.3f} "
+              f"{pv:>8.4f} | {pj:>9.4f} {pk:>9.4f}  {tag}")
+
+    print(f"\n  READ: the p=0 row is decisive. UNIFORM marginals at p=0 ⇒ the genuine")
+    print(f"  signature (signal in the joint, flat marginals) GENERALIZES to m=5,")
+    print(f"  strengthening the guard. NON-uniform ⇒ m=3-specific; the guard needs")
+    print(f"  an m-dependent caveat. NB: quimb trajectory sim, ~{shots} shots over")
+    print(f"  n={n} bins, so marginal power is limited — read the trend, not a knife edge.")
+
+
+if __name__ == "__main__":
+    main()

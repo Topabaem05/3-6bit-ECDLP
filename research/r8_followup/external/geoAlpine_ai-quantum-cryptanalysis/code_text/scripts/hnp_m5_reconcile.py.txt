@@ -1,0 +1,125 @@
+"""Reconcile the quimb (j,k) convention with production (±d symmetry at m=3).
+
+Track B, step 8 (the foundation fix). The exact m=3 control showed quimb's
+(j,k) gives d_true uniquely deepest but anti_d SHALLOW, whereas production
+(hnp_score_matrix) has the ±d pair BOTH deep (anti_d is the argmax). So quimb's
+register/bit convention differs from production's. Until that's reconciled, no
+m=5 conclusion is trustworthy.
+
+Production's fingerprint is **±d symmetry**: score(d) ≈ score(n−d) on the data,
+so d_true and anti_d sit together. This script computes the exact quimb P(j,k)
+at m=3 and, for a battery of candidate (j,k) transforms (swap, per-register
+bit-reversal = qiskit endianness, negation), measures:
+  * the ±d-symmetry error  |z(d_true) − z(anti_d)|  (small = production-like)
+  * whether the d-class lands in the top ranks
+The transform that restores ±d symmetry AND keeps the d-class deep is the
+production-matching convention. Apply it, then m=5 can be re-analysed honestly.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_m5_reconcile.py [t] [bits]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from challenges import get_challenge
+from ecc import EllipticCurve
+from quimb_simulate import build_shor_circuit
+
+
+def exact_pjk(qc, t, m):
+    psi = np.asarray(qc.to_dense()).reshape(-1)
+    probs = (np.abs(psi) ** 2).reshape(1 << t, 1 << t, 1 << m)
+    return probs.sum(axis=2)
+
+
+def bitrev(x, t):
+    return int(format(x, f"0{t}b")[::-1], 2)
+
+
+def transform_P(P, t, swap, revj, revk):
+    """Return P'(a,b) under a (j,k) index transform."""
+    M = 1 << t
+    rj = [bitrev(x, t) for x in range(M)] if revj else list(range(M))
+    rk = [bitrev(x, t) for x in range(M)] if revk else list(range(M))
+    out = np.zeros_like(P)
+    for j in range(M):
+        for k in range(M):
+            jj, kk = rj[j], rk[k]
+            if swap:
+                jj, kk = kk, jj
+            out[jj, kk] += P[j, k]
+    return out
+
+
+def scores_reduced(P, n, t):
+    M = 1 << t
+    peaks = np.array(sorted({(s * M + n // 2) // n % M for s in range(n)}))
+    half = M // 2
+    J, K = np.meshgrid(np.arange(M) % n, np.arange(M) % n, indexing="ij")
+    sc = np.empty(n)
+    for d in range(n):
+        v = (J + d * K) % M
+        diff = (v[:, :, None] - peaks[None, None, :]) % M
+        diff = np.where(diff <= half, diff, diff - M)
+        best = np.abs(diff).min(axis=2).astype(float)
+        sc[d] = (P * best ** 2).sum()
+    return sc
+
+
+def main():
+    t = int(sys.argv[1]) if len(sys.argv) > 1 else 6
+    bits = int(sys.argv[2]) if len(sys.argv) > 2 else 4
+    c = get_challenge(bits)
+    curve = EllipticCurve(0, 7, c.p)
+    G, Q = curve.point(*c.G), curve.point(*c.Q)
+    n, d_true = c.n, c.expected_d
+    m = max(1, (n - 1).bit_length())
+    anti = (n - d_true) % n
+
+    print(f"Convention reconciliation (n={n}, d_true={d_true}, anti={anti}, "
+          f"m={m}, t={t})")
+    print(f"  production fingerprint: ±d SYMMETRY (d_true & anti_d both deep)\n")
+    qc = build_shor_circuit(curve, G, Q, n, t)
+    P0 = exact_pjk(qc, t, m)
+
+    print(f"  {'transform':<26} {'z(d_true)':>9} {'z(anti)':>9} "
+          f"{'|Δz|':>7} {'dc_rank':>8}   sym?")
+    print("  " + "-" * 74)
+    best = None
+    for swap in (False, True):
+        for revj in (False, True):
+            for revk in (False, True):
+                P = transform_P(P0, t, swap, revj, revk)
+                sc = scores_reduced(P, n, t)
+                mu, sd = sc.mean(), sc.std() or 1.0
+                z = (sc - mu) / sd
+                order = list(np.argsort(sc))
+                dz = abs(z[d_true] - z[anti])
+                dc_rank = 1 + min(order.index(d_true), order.index(anti))
+                sym = dz < 0.15 and z[d_true] < -0.3 and z[anti] < -0.3
+                name = (("swap " if swap else "") + ("revJ " if revj else "")
+                        + ("revK " if revk else "")) or "identity"
+                flag = "  ← ±d SYMMETRIC ✓" if sym else ""
+                print(f"  {name:<26} {z[d_true]:>9.3f} {z[anti]:>9.3f} "
+                      f"{dz:>7.3f} {dc_rank:>8}{flag}")
+                if sym and (best is None or dz < best[1]):
+                    best = (name, dz, swap, revj, revk)
+
+    print()
+    if best:
+        print(f"  → PRODUCTION-MATCHING CONVENTION: '{best[0]}' "
+              f"(swap={best[2]}, revJ={best[3]}, revK={best[4]})")
+        print(f"    This restores ±d symmetry. Re-run the m=5 analysis applying")
+        print(f"    this transform to quimb (j,k) before scoring.")
+    else:
+        print(f"  → No transform restored ±d symmetry. The mismatch is deeper")
+        print(f"    than register/bit order (oracle structure? measure basis?).")
+        print(f"    Compare the quimb circuit gate-by-gate with the production")
+        print(f"    Shor builder before trusting any quimb-based m≥5 result.")
+
+
+if __name__ == "__main__":
+    main()

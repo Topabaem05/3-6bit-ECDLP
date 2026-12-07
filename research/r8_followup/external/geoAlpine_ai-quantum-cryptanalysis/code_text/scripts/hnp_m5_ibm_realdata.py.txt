@@ -1,0 +1,81 @@
+"""Gap-fill: the dead m=5 IBM real-hardware run through the genuine-signal lens.
+
+A real m=5 (6-bit, n=31, t=8) ECDLP-Shor circuit was submitted to ibm_kingston
+(transpiled depth ~105k, ~29.8k 2Q gates) and recorded in
+results/shor_6bit_t8_1024shots_hnp_ibm_phase2.json, but it was never run through
+the genuine-signal test (find_datasets loads only m=3 IBM + H2). This closes that
+gap and completes the real-data battery (m=3 H2/IBM/IonQ + m=5 IBM).
+
+RESULT (2026-06-05): clean null — the dead/verification-filter regime confirmed on
+REAL m=5 hardware. d-class vote 0.076 vs shuffle-null 0.064 (separation +0.012, at
+the 2/n=0.065 floor), ratio-p ≈ 0.07. Notably the marginals are UNIFORM
+(sj-p 0.23, sk-p 0.55) — UNLIKE m=3 IBM, whose shallower circuit (1243 2Q) left a
+non-uniform device-calibration fingerprint. At ~29.8k 2Q gates the m=5 output is
+fully depolarized, washing out even the device bias → uniform marginals AND zero
+separation. This is a clean illustration that uniform marginal ≠ genuine: the
+PRIMARY discriminator is separation magnitude (H2 +0.36, near-floor artifact +0.03,
+dead m=5 +0.01); the marginal-uniformity check is a guard against device-bias false
+positives, not a genuineness criterion on its own.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_m5_ibm_realdata.py [perms]
+"""
+from __future__ import annotations
+
+import json
+import sys
+
+import numpy as np
+
+from hnp_m5_discriminate import parse_full
+from hnp_mi_nscaling import inv_table
+
+PATH = "results/shor_6bit_t8_1024shots_hnp_ibm_phase2.json"
+N = 31
+
+
+def main():
+    perms = int(sys.argv[1]) if len(sys.argv) > 1 else 3000
+    d = json.load(open(PATH))
+    t, M, D = d["t"], 1 << d["t"], d["expected_d"]
+    inv = inv_table(N)
+    jf, kf = parse_full(d["counts"], t)
+    sj = np.round(jf * N / M).astype(int) % N
+    sk = np.round(kf * N / M).astype(int) % N
+    rng = np.random.default_rng(7)
+
+    def votes(a, b):
+        m = a != 0
+        return (b[m] * inv[a[m]]) % N
+
+    def frac(a, b):
+        v = votes(a, b)
+        return float(np.mean((v == D) | (v == (N - D) % N))) if v.size else 0.0
+
+    def chi2(x):
+        h = np.bincount(x % N, minlength=N).astype(float)
+        e = h.sum() / N
+        return float(np.sum((h - e) ** 2 / e)) if h.sum() else 0.0
+
+    def margp(x):
+        o = chi2(x)
+        return (1 + np.count_nonzero([chi2(rng.integers(0, N, len(x))) >= o
+                                      for _ in range(2000)])) / 2001
+
+    obs = frac(sj, sk)
+    null = np.array([frac(sj, rng.permutation(sk)) for _ in range(perms)])
+    p = (1 + np.count_nonzero(null >= obs)) / (1 + perms)
+
+    print(f"Dead m=5 IBM real-hardware run through the genuine lens "
+          f"(n={N}, d_true={D}, t={t}, depth~{d.get('transpiled_depth')})\n")
+    print(f"  d-class vote = {obs:.3f}   shuffle-null = {null.mean():.3f}   "
+          f"separation = {obs-null.mean():+.3f}   (floor 2/n = {2/N:.3f})")
+    print(f"  ratio-p = {p:.4f}   sj-marg-p = {margp(sj):.4f}   "
+          f"sk-marg-p = {margp(sk):.4f}")
+    print(f"  → {'CLEAN NULL — dead/verification-filter regime (real m=5 hw)' if p >= 0.05 else 'UNEXPECTED signal — investigate'}")
+    print("  Marginals uniform (full depolarization at ~29.8k 2Q) yet separation ~0:")
+    print("  uniform marginal ≠ genuine; separation magnitude is the primary discriminator.")
+
+
+if __name__ == "__main__":
+    main()

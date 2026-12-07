@@ -1,0 +1,157 @@
+"""Gap-fill: run the genuine-signal battery on the never-analyzed IonQ data.
+
+The authoritative analysis (hnp_score_matrix.find_datasets) loads ONLY IBM and
+Quantinuum H2-1E. The IonQ datasets in results/ (aria-1 and forte-1 NOISE MODELS
+on ionq.simulator — not real QPU) have never been run through the genuine-signal
+test; "IonQ won't reach signal" was a fidelity-ordering PREDICTION, not a
+measurement. This closes that gap and applies every lens we now have:
+  - index-ratio d-class permutation test (the key-using primary),
+  - χ²-uniformity (candidate A, key-free),
+  - sj/sk marginal structure (the candidate-C lens: genuine = uniform marginal).
+
+Forte-1 is IonQ's highest fidelity, so it is the real question: does an IonQ-class
+noise model cross threshold, and does the "uniform marginal + structured joint"
+signature hold beyond H2/IBM?
+
+RESULT (2026-06-05) — a real discovery, and it rehabilitates candidate C:
+Analyzing the IonQ data for the first time, only H2-1E is CLEAN genuine (d-class
+frac 0.649 vs null 0.287 = +0.36 separation, p=0.0003, AND uniform marginals
+0.94/0.81). IonQ aria-1(1024) fires a STABLE ratio p≈0.030 (8 seeds 0.026-0.034)
+— but it is a NEAR-FLOOR FALSE POSITIVE: frac 0.294 vs its shuffle-null mean 0.266
+(separation only +0.028, ~1/13 of H2), its marginals are heavily NON-uniform
+(0.001/0.0005, like IBM's device fingerprint), and the HIGHER-fidelity forte-1 is
+*more* null (p≈0.15) — genuine signal would strengthen with fidelity, not weaken.
+The non-uniform marginal depresses the shuffle null below 2/n (0.266<0.286), so a
+frac barely above floor clears p<0.05 from marginal structure, not genuine joint.
+
+DISCOVERY: candidate C's marginal-uniformity test — committed this morning as
+"refuted as a DETECTOR" (genuine has uniform marginals, so non-uniform≠genuine) —
+is REHABILITATED as a SPECIFICITY GUARD: genuine signal REQUIRES uniform marginals,
+so a ratio-significant result with non-uniform marginals (IonQ aria) is suspect.
+The polarity was wrong for a detector; as a necessary-condition guard it is exactly
+right. A bare ratio p<0.05 is NOT sufficient — only H2 passes ratio-significance
+AND uniform-marginal AND strong-separation AND fidelity-monotonicity. This adds a
+genuineness guard for the OLCF run: ratio p<0.05 with non-uniform marginals = the
+near-floor false-positive regime, not clean genuine signal.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_ionq_analysis.py [perms]
+"""
+from __future__ import annotations
+
+import json
+import sys
+
+import numpy as np
+
+from hnp_m5_discriminate import parse_full
+from hnp_dependence_test import pooled
+from hnp_mi_nscaling import inv_table
+
+N, D_TRUE = 7, 6
+SEED = 20260605
+
+
+def votes(sj, sk, n, inv):
+    m = sj != 0
+    return (sk[m] * inv[sj[m]]) % n
+
+
+def to_index(jf, kf, M):
+    return np.round(jf * N / M).astype(int) % N, np.round(kf * N / M).astype(int) % N
+
+
+def dclass_frac(sj, sk, n, d, inv):
+    v = votes(sj, sk, n, inv)
+    return float(np.mean((v == d % n) | (v == (n - d) % n))) if v.size else 0.0
+
+
+def chi2(x, n):
+    h = np.bincount(x % n, minlength=n).astype(float)
+    e = h.sum() / n
+    return float(np.sum((h - e) ** 2 / e)) if h.sum() else 0.0
+
+
+def chi2_ratio(sj, sk, n, inv):
+    v = votes(sj, sk, n, inv)
+    return chi2(v, n) if v.size else 0.0
+
+
+def peak_class(sj, sk, n, inv):
+    v = votes(sj, sk, n, inv)
+    h = np.bincount(v, minlength=n).astype(float)
+    return max(range(1, n // 2 + 1), key=lambda d: h[d] + h[(n - d) % n])
+
+
+def ratio_perm_p(sj, sk, n, d, inv, perms, rng):
+    obs = dclass_frac(sj, sk, n, d, inv)
+    null = [dclass_frac(sj, rng.permutation(sk), n, d, inv) for _ in range(perms)]
+    return obs, (1 + np.count_nonzero(np.array(null) >= obs)) / (1 + perms)
+
+
+def chiunif_perm_p(sj, sk, n, inv, perms, rng):
+    obs = chi2_ratio(sj, sk, n, inv)
+    null = [chi2_ratio(sj, rng.permutation(sk), n, inv) for _ in range(perms)]
+    return obs, (1 + np.count_nonzero(np.array(null) >= obs)) / (1 + perms)
+
+
+def marg_p(x, n, boot, rng):
+    obs = chi2(x, n)
+    m = len(x)
+    null = [chi2(rng.integers(0, n, m), n) for _ in range(boot)]
+    return (1 + np.count_nonzero(np.array(null) >= obs)) / (1 + boot)
+
+
+def load_ionq(path):
+    d = json.load(open(path))
+    jf, kf = parse_full(d["counts"], d["t"])
+    sj, sk = to_index(jf, kf, 1 << d["t"])
+    return sj, sk, d.get("noise_model", "?")
+
+
+def row(name, sj, sk, perms, rng):
+    inv = inv_table(N)
+    _, pr = ratio_perm_p(sj, sk, N, D_TRUE, inv, perms, rng)
+    _, pc = chiunif_perm_p(sj, sk, N, inv, perms, rng)
+    pk = peak_class(sj, sk, N, inv)
+    pj = marg_p(sj, N, min(perms, 2000), rng)
+    pkk = marg_p(sk, N, min(perms, 2000), rng)
+    frac = dclass_frac(sj, sk, N, D_TRUE, inv)
+    sig = "✓SIGNAL" if pr < 0.05 else "·null"
+    jointonly = (pr < 0.05 or pc < 0.05) and pj >= 0.05 and pkk >= 0.05
+    print(f"  {name:20} {len(sj):>5} | {frac:>5.3f} {pr:>7.4f} | {pc:>7.4f} "
+          f"{f'{{{pk},{N-pk}}}':>6} | {pj:>7.4f} {pkk:>7.4f} | {sig}"
+          f"{'  ⟨uniform-marg+joint⟩' if jointonly else ''}")
+
+
+def main():
+    perms = int(sys.argv[1]) if len(sys.argv) > 1 else 3000
+    rng = np.random.default_rng(SEED)
+    print("IonQ genuine-signal analysis (never run before) vs H2/IBM reference\n")
+    print("  index-ratio d-class + χ²-uniformity(A) + marginal structure(C lens)\n")
+    print(f"  {'dataset':20} {'shots':>5} | {'frac':>5} {'ratio-p':>7} | "
+          f"{'χ²uni-p':>7} {'peak':>6} | {'sj-mrg':>7} {'sk-mrg':>7} | verdict")
+    print("  " + "-" * 92)
+
+    # reference
+    for name, key in [("H2-1E (genuine)", "quantinuum_h2-1e"), ("IBM (noise)", "ibm_kingston")]:
+        jf, kf, t = pooled(key)
+        sj, sk = to_index(jf, kf, 1 << t)
+        row(name, sj, sk, perms, rng)
+    print("  " + "·" * 92)
+    # IonQ — the gap
+    import glob
+    for p in sorted(glob.glob("results/*ionq*")):
+        sj, sk, nm = load_ionq(p)
+        base = p.split("/")[-1]
+        shots = "1024" if "1024" in base else "256"
+        row(f"IonQ {nm} ({shots})", sj, sk, perms, rng)
+
+    print("\n  READ: ratio-p<0.05 ⇒ genuine d-class signal; ⟨uniform-marg+joint⟩ ⇒ the")
+    print("  genuine signature (signal in the joint, flat marginals). Forte-1 is the")
+    print("  high-fidelity test. NB: IonQ here are ionq.simulator NOISE MODELS, not a")
+    print("  physical QPU — a cross-noise-model datapoint, not a 2nd genuine device.")
+
+
+if __name__ == "__main__":
+    main()

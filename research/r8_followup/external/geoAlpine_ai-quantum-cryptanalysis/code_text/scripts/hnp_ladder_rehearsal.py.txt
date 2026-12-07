@@ -1,0 +1,95 @@
+"""Free emulator rehearsal of the pre-registered OLCF shot-ladder (L1/L2/C).
+
+Previews the ladder secondary endpoint of docs/preregistration_addendum_ladder.md
+WITHOUT touching the cloud (the h2-1e eHQC quota is depleted). Instead of a fresh
+noise-model sim, we subsample the ALREADY-COLLECTED H2-1E emulator data (pooled
+294 shots, the real emulator effect, vote q≈0.649) down to each ladder rung and
+run the FROZEN S2 analysis (index-ratio d-class vote + the marginal-preserving
+shuffle permutation test, hnp_m5_discriminate / hnp_dependence_test) over many
+independent subsamples. The output is the table the real H2 run should roughly
+reproduce IF the physical device matches its emulator:
+
+  for each valid-vote N ∈ {64, 128, 256}: mean d-class vote (+5–95% band),
+  mean/median permutation p, and sig-rate = P(p<0.05) across draws — i.e. the
+  expected power at that rung. The lowest N whose sig-rate is high is where the
+  signal "lights up"; on real H2 that crossing locates the physical vote q via
+  the hnp_shot_budget.py curve. This is the run spec pre-flight for the ladder.
+
+Faithful caveat: only 294 raw shots exist, so the N=256-valid rung is capped near
+the full dataset (its draws overlap heavily → near-deterministic, by construction
+the strongest point). The discriminating rungs are L1=64 and L2=128.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_ladder_rehearsal.py [draws] [perms]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from hnp_dependence_test import pooled, dclass_perm_test
+from hnp_m5_discriminate import votes_from
+
+N = 7
+D_TRUE = 6
+LADDER = [64, 128, 256]          # valid-vote rungs (addendum: {64,128,256,256})
+SEED = 20260604
+
+
+def valid_fraction(jf, kf, M):
+    """Fraction of raw shots that cast an index-ratio vote (s_j invertible)."""
+    return len(votes_from(jf, kf, N, M, rev=False)) / len(jf)
+
+
+def main():
+    draws = int(sys.argv[1]) if len(sys.argv) > 1 else 400
+    perms = int(sys.argv[2]) if len(sys.argv) > 2 else 1500
+    jf, kf, t = pooled("quantinuum_h2-1e")
+    M = 1 << t
+    raw_total = len(jf)
+    vf = valid_fraction(jf, kf, M)
+
+    # full-data reference point
+    full_vote, full_p = dclass_perm_test(jf, kf, N, M, perms, SEED, D_TRUE)
+
+    print(f"Ladder rehearsal — subsample committed H2-1E emulator data (no cloud)")
+    print(f"  source: {raw_total} pooled raw shots, valid-vote fraction "
+          f"{vf:.3f}, full-data S2 vote={full_vote:.3f} p={full_p:.4f}")
+    print(f"  {draws} subsamples/rung, {perms} perms, n={N}, d_true={D_TRUE}, "
+          f"floor=2/n={2/N:.3f}\n")
+    print(f"  {'rung':>6} {'rawN':>5} {'valid≈':>7} | {'vote(mean)':>10} "
+          f"{'[5–95%]':>15} | {'p(mean)':>8} {'p(med)':>8} {'sig-rate':>9}")
+    print("  " + "-" * 78)
+
+    rng = np.random.default_rng(SEED)
+    for nv in LADDER:
+        raw = min(raw_total, int(round(nv / vf)))
+        capped = raw >= raw_total
+        votes, ps, valids = [], [], []
+        for _ in range(draws):
+            idx = rng.choice(raw_total, size=raw, replace=False)
+            sj, sk = jf[idx], kf[idx]
+            v, p = dclass_perm_test(sj, sk, N, M, perms,
+                                    int(rng.integers(1 << 30)), D_TRUE)
+            votes.append(v)
+            ps.append(p)
+            valids.append(len(votes_from(sj, sk, N, M, rev=False)))
+        votes, ps = np.array(votes), np.array(ps)
+        lo, hi = np.percentile(votes, [5, 95])
+        tag = f"{nv}{'*' if capped else ''}"
+        print(f"  {tag:>6} {raw:>5} {int(np.mean(valids)):>7} | "
+              f"{votes.mean():>10.3f} {f'[{lo:.3f},{hi:.3f}]':>15} | "
+              f"{ps.mean():>8.4f} {np.median(ps):>8.4f} "
+              f"{np.mean(ps < 0.05):>8.0%}")
+
+    print(f"\n  * rung capped at the {raw_total}-shot dataset (overlapping draws "
+          f"→ near-deterministic; the strongest point by construction).")
+    print("  READ: the lowest rung with high sig-rate is where the signal lights")
+    print("  up. If even L1=64 fires here, the emulator says H2 at q≈0.649 should")
+    print("  cross p<0.05 by ~64 valid votes (matches hnp_shot_budget.py). On the")
+    print("  real device the observed crossing rung locates the PHYSICAL vote q.")
+
+
+if __name__ == "__main__":
+    main()

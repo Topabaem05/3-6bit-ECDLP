@@ -1,0 +1,146 @@
+"""NEW detector candidate A: key-free ratio-uniformity test.
+
+Motivated by everything the project gathered:
+  - the index-ratio d = s_k·s_j⁻¹ mod n cancels the per-shot random eigenvalue
+    label c (the recovery-free crux), collapsing a shot to a single Z_n value;
+  - the d-class test is shot-efficient (1-D) but needs the key d to pick the class;
+  - the mutual-information detector is key-free but pays an n² curse (1.5×→4× shots);
+  - Bleichenbacher showed a CONCENTRATION statistic is the right primitive.
+
+Idea: test whether the index-ratio vote histogram deviates from UNIFORM, with no
+reference to d. Under independent registers (noise) the ratio is uniform on Z_n →
+χ²≈0; under genuine signal it concentrates on {d,n−d} → large χ². The shuffle-k
+permutation null calibrates it. This is:
+  - recovery-FREE and KEY-FREE (the statistic never names d), yet
+  - 1-D over the ratio (dodges MI's n² curse), so it should be far more
+    shot-efficient than MI while staying key-free, and
+  - detection+recovery in one: the histogram's peak class IS the candidate d.
+
+We test two things: (1) validity on REAL H2-1E/IBM data (fires on H2, null on IBM,
+peak recovers d?) vs the d-class and MI tests; (2) shot-efficiency vs both on a
+synthetic signal model across n=7/31/79 — does it beat MI and avoid the n² curse?
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_ratio_uniformity.py [perms] [draws]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from hnp_dependence_test import pooled, shor_indices
+from hnp_mi_nscaling import gen, mi_stat, inv_table
+
+SEED = 20260605
+CASES = [(7, 6), (31, 18), (79, 50)]
+GRID = [16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512, 768, 1024, 1536, 2048]
+
+
+def votes(sj, sk, n, inv):
+    m = sj != 0
+    return (sk[m] * inv[sj[m]]) % n
+
+
+def chi2_uniform(sj, sk, n, inv):
+    """Key-free statistic: χ² of the ratio-vote histogram vs uniform on Z_n."""
+    v = votes(sj, sk, n, inv)
+    if v.size == 0:
+        return 0.0
+    h = np.bincount(v, minlength=n).astype(float)
+    e = h.sum() / n
+    return float(np.sum((h - e) ** 2 / e))
+
+
+def dclass_stat(sj, sk, n, d, inv):
+    v = votes(sj, sk, n, inv)
+    if v.size == 0:
+        return 0.0
+    return float(np.mean((v == d % n) | (v == (n - d) % n)))
+
+
+def peak_class(sj, sk, n, inv):
+    v = votes(sj, sk, n, inv)
+    h = np.bincount(v, minlength=n).astype(float)
+    folded = [(d, h[d] + h[(n - d) % n]) for d in range(1, n // 2 + 1)]
+    return max(folded, key=lambda x: x[1])[0]
+
+
+def perm_p(stat_fn, sj, sk, perms, rng):
+    obs = stat_fn(sj, sk)
+    ge = 1
+    for _ in range(perms):
+        ge += stat_fn(sj, rng.permutation(sk)) >= obs
+    return obs, ge / (1 + perms)
+
+
+def power(stat_fn, data, perms, rng):
+    return np.mean([perm_p(stat_fn, sj, sk, perms, rng)[1] < 0.05
+                    for sj, sk in data])
+
+
+def crossing(powers):
+    for sh, p in zip(GRID, powers):
+        if p >= 0.8:
+            return sh
+    return None
+
+
+def part1_real(perms, rng):
+    print("PART 1 — validity on REAL data (key-free χ² vs d-class vs MI)\n")
+    print(f"  {'platform':14} {'shots':>6} | {'χ²-unif p':>10} {'peak d':>7} "
+          f"{'d-class p':>10} {'MI p':>8}")
+    print("  " + "-" * 62)
+    for name, key, d in [("Quantinuum H2", "quantinuum_h2-1e", 6),
+                         ("IBM Heron", "ibm_kingston", 6)]:
+        jf, kf, t = pooled(key)
+        M = 1 << t
+        sj, sk = shor_indices(jf, kf, 7, M)
+        inv = inv_table(7)
+        _, pchi = perm_p(lambda a, b: chi2_uniform(a, b, 7, inv), sj, sk, perms, rng)
+        pk = peak_class(sj, sk, 7, inv)
+        _, pdc = perm_p(lambda a, b: dclass_stat(a, b, 7, d, inv), sj, sk, perms, rng)
+        _, pmi = perm_p(lambda a, b: mi_stat(a, b, 7), sj, sk, perms, rng)
+        hit = "✓" if pchi < 0.05 else "·"
+        print(f"  {name:14} {len(jf):>6} | {pchi:>9.4f}{hit} "
+              f"{f'{{{pk},{7-pk}}}':>7} {pdc:>10.4f} {pmi:>8.4f}")
+    print("  (peak d = the ratio histogram's argmax ±d class — recovers d KEY-FREE;"
+          " true class is {1,6}.)\n")
+
+
+def part2_synth(perms, draws, rng):
+    print("PART 2 — shot-efficiency vs n (synthetic q=0.45): does key-free χ²")
+    print("         beat MI and dodge the n² curse?\n")
+    print(f"  {'n':>4} | {'d-class N*':>11} {'χ²-unif N*':>11} {'MI N*':>8} "
+          f"| {'χ²/dc':>7} {'MI/dc':>7}")
+    print("  " + "-" * 60)
+    for n, d in CASES:
+        inv = inv_table(n)
+        dcp, chp, mip = [], [], []
+        for sh in GRID:
+            data = [gen(n, d, 0.45, sh, rng) for _ in range(draws)]
+            dcp.append(power(lambda a, b: dclass_stat(a, b, n, d, inv), data, perms, rng))
+            chp.append(power(lambda a, b: chi2_uniform(a, b, n, inv), data, perms, rng))
+            mip.append(power(lambda a, b: mi_stat(a, b, n), data, perms, rng))
+        dcN, chN, miN = crossing(dcp), crossing(chp), crossing(mip)
+        def f(x): return str(x) if x else f">{GRID[-1]}"
+        def r(x): return f"{x/dcN:.2f}x" if (x and dcN) else "n/a"
+        print(f"  {n:>4} | {f(dcN):>11} {f(chN):>11} {f(miN):>8} "
+              f"| {r(chN):>7} {r(miN):>7}")
+    print("\n  READ: if χ²-unif N* tracks d-class (≪ MI) and stays flat as n grows,")
+    print("  it is a KEY-FREE detector with d-class-grade shot-efficiency — the")
+    print("  recovery-free + key-free 'best of both' (MI's qualitative win without")
+    print("  its power cost), and it recovers d as the peak class (Part 1).")
+
+
+def main():
+    perms = int(sys.argv[1]) if len(sys.argv) > 1 else 3000
+    draws = int(sys.argv[2]) if len(sys.argv) > 2 else 15
+    rng = np.random.default_rng(SEED)
+    print("Ratio-uniformity detector (candidate A) — key-free concentration test\n")
+    part1_real(perms, rng)
+    part2_synth(min(perms, 500), draws, rng)
+
+
+if __name__ == "__main__":
+    main()

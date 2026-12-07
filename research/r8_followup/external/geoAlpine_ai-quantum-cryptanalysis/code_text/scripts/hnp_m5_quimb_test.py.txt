@@ -1,0 +1,129 @@
+"""m=5 noiseless d-class signal test via quimb tensor-network sampling.
+
+Track B, step 2. The Aer ladder OOMs at m=5 (31-qubit noisy statevector);
+quimb contracts the same circuit in seconds (track-B step 1, verified
+2026-06-01). This script samples N noiseless shots of the m=5 (n=31) Shor-ECDLP
+circuit with quimb and runs the SAME permutation test as hnp_score_matrix.py to
+ask: does genuine collective d-class signal survive at the next ladder rung?
+
+CONVENTION SAFETY. The production parser (hnp_score_matrix.parse_shots) and the
+quimb circuit may label the two counting registers in opposite order, and a
+swapped (j,k) silently kills the signal (cf. the bit-order bug in project
+memory). We therefore test BOTH orderings and let the data disambiguate: on
+noiseless data the CORRECT ordering must make the true d-class significant while
+the other stays null. This is self-validating, not hand-tuned.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_m5_quimb_test.py [N] [t] [n_perm]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from challenges import get_challenge
+from ecc import EllipticCurve
+from hnp_score_matrix import _nll_scores_np, _scores_np, significance_test
+from quimb_simulate import build_shor_circuit
+
+
+def sample_regs(N, t):
+    """Sample N noiseless shots; return (regA, regB) arrays reduced mod n.
+    regA = first counting register (qubits 0..t-1), regB = second (t..2t-1)."""
+    c = get_challenge(6)               # m=5, n=31
+    curve = EllipticCurve(0, 7, c.p)
+    G = curve.point(*c.G)
+    Q = curve.point(*c.Q)
+    n, d_true = c.n, c.expected_d
+    qc = build_shor_circuit(curve, G, Q, n, t)
+    regA, regB = [], []
+    for s in qc.sample(N):
+        b = "".join(str(int(x)) for x in s)
+        regA.append(int(b[0:t], 2) % n)
+        regB.append(int(b[t:2 * t], 2) % n)
+    return np.array(regA), np.array(regB), n, d_true, t
+
+
+def run_for(j, k, n, t, d_true, n_perm):
+    run = {"n": n, "t": t, "d_true": d_true, "anti_d": (n - d_true) % n,
+           "j": j, "k": k}
+    sq = significance_test(run, n_perm=n_perm, score_fn=_scores_np)
+    lr = significance_test(run, n_perm=n_perm, score_fn=_nll_scores_np)
+    return sq["p_value"], lr["p_value"]
+
+
+def main():
+    N = int(sys.argv[1]) if len(sys.argv) > 1 else 256
+    t = int(sys.argv[2]) if len(sys.argv) > 2 else 8
+    n_perm = int(sys.argv[3]) if len(sys.argv) > 3 else 2000
+
+    print(f"Sampling {N} noiseless m=5 shots via quimb (t={t})...")
+    regA, regB, n, d_true, t = sample_regs(N, t)
+    anti = (n - d_true) % n
+    print(f"  n={n}, m=5, d_true={d_true}, anti_d={anti}, "
+          f"d-class={{{anti},{d_true}}}, {N} shots\n")
+
+    print("=" * 66)
+    print("ORDERING DISAMBIGUATION (true d-class p; correct order fires)")
+    print("=" * 66)
+    pA_sq, pA_lr = run_for(regA, regB, n, t, d_true, n_perm)
+    pB_sq, pB_lr = run_for(regB, regA, n, t, d_true, n_perm)
+    print(f"  j=regA, k=regB :  p_sq={pA_sq:.4f}  p_LR={pA_lr:.4f}")
+    print(f"  j=regB, k=regA :  p_sq={pB_sq:.4f}  p_LR={pB_lr:.4f}")
+
+    # pick firing ordering AND firing scorer. NB: the likelihood score (_nll)
+    # is documented to FAIL at m=5 (peaks overlap for large n); the squared
+    # score (_scores_np) is the robust cross-m statistic. We therefore select
+    # whichever (ordering, scorer) actually carries the signal and use that
+    # SAME scorer for the specificity scan — mixing scorers invalidates it.
+    cands = [("j=regA,k=regB", regA, regB, pA_sq, pA_lr),
+             ("j=regB,k=regA", regB, regA, pB_sq, pB_lr)]
+    tag, j, k, p_sq, p_lr = min(cands, key=lambda c: min(c[3], c[4]))
+    if p_sq <= p_lr:
+        score_fn, sc_name, p_fire = _scores_np, "p_sq", p_sq
+    else:
+        score_fn, sc_name, p_fire = _nll_scores_np, "p_LR", p_lr
+    fired = p_fire < 0.05
+    print(f"\n  → firing ordering: {tag}  (p_sq={p_sq:.4f}, p_LR={p_lr:.4f})  "
+          f"{'✓ signal via ' + sc_name if fired else '✗ no signal at this N/t'}")
+
+    if not fired:
+        print("\n  No significant ordering — increase N or t (peak resolution),")
+        print("  or the noiseless m=5 signal needs more shots than provided.")
+        return
+
+    # specificity: negative control across all ±d classes, using the FIRING
+    # scorer. d=0 is the known-degenerate baseline (module docstring: the d=0
+    # class wins trivially under some conventions) and is reported but excluded
+    # from the false-positive count.
+    print("\n" + "=" * 66)
+    print(f"SPECIFICITY (same data, every ±d class, scorer={sc_name}; "
+          f"only true should fire)")
+    print("=" * 66)
+    reps = [0] + list(range(1, n // 2 + 1))
+    fp = 0
+    for d in reps:
+        a, b = d, (n - d) % n
+        run = {"n": n, "t": t, "d_true": a, "anti_d": b, "j": j, "k": k}
+        p = significance_test(run, n_perm=n_perm, score_fn=score_fn)["p_value"]
+        is_true = {a, b} == {d_true, anti}
+        is_zero = (d == 0)
+        mark = "‡" if is_true else ("°" if is_zero else " ")
+        sig = "✓" if p < 0.05 else "·"
+        if p < 0.05 and not is_true and not is_zero:
+            fp += 1
+            sig = "✗ FALSE-POS"
+        elif p < 0.05 and is_zero:
+            sig = "· (d=0 degenerate baseline)"
+        print(f"    class {{{min(a,b)},{max(a,b)}}}{mark}  {sc_name}={p:.4f}  {sig}")
+    ok = fired and fp == 0
+    print(f"\n  false positives (excl. d=0 baseline): {fp}  → "
+          f"{'specific: only true d-class fires ✓' if fp == 0 else 'NON-SPECIFIC'}")
+    print(f"\n  VERDICT: m=5 noiseless genuine d-class signal "
+          f"{'CONFIRMED' if ok else 'inconclusive'} "
+          f"(quimb, N={N}, t={t}, {sc_name}={p_fire:.4f}).")
+
+
+if __name__ == "__main__":
+    main()

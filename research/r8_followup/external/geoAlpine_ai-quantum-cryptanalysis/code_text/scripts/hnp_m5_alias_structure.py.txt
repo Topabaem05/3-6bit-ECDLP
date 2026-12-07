@@ -1,0 +1,155 @@
+"""Characterise the m=5 multiplicative-alias orbit of the HNP d-class score.
+
+Track B, step 4 (the math). hnp_m5_diagnose.py showed the m=5 false positives
+are multiplicative aliases c*d_true mod n. This tool finds the EXACT alias set
+and tests its algebraic structure, so the d-class statistic can be redefined to
+score the whole orbit as one unit.
+
+Method:
+  1. Sample (or load cached) a seeded noiseless m=5 pool.
+  2. For every c in [1, n-1], score candidate d' = c*d_true and record the
+     d-class statistic best_dc_z (no permutation needed — the statistic itself
+     ranks the aliases; lower = deeper alias).
+  3. Find the gap: sort c by depth, look for a clean break between the alias
+     orbit and the noise floor.
+  4. Test structure of the alias set A = {c : c is an alias}:
+       - closed under multiplication mod n?  (subgroup, if 1 in A)
+       - = quadratic residues / non-residues?
+       - via discrete log on a generator g: what is log_g(A)?
+
+Cached pool: /tmp/m5_pool_<seed>_<N>_<t>.npz (sampling is the slow part).
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_m5_alias_structure.py [N] [t]
+"""
+from __future__ import annotations
+
+import os
+import sys
+
+import numpy as np
+
+from challenges import get_challenge
+from ecc import EllipticCurve
+from hnp_score_matrix import _best_dc_z_from_scores, _scores_np
+from quimb_simulate import build_shor_circuit
+
+SAMPLE_SEED = 20260601
+
+
+def get_pool(N, t, n, curve, G, Q):
+    cache = f"/tmp/m5_pool_{SAMPLE_SEED}_{N}_{t}.npz"
+    if os.path.exists(cache):
+        z = np.load(cache)
+        print(f"  loaded cached pool {cache}")
+        return z["regA"], z["regB"]
+    print(f"  sampling {N} shots (t={t}, seed={SAMPLE_SEED})...")
+    qc = build_shor_circuit(curve, G, Q, n, t)
+    try:
+        samples = list(qc.sample(N, seed=SAMPLE_SEED))
+    except TypeError:
+        np.random.seed(SAMPLE_SEED)
+        samples = list(qc.sample(N))
+    regA = np.array([int("".join(str(int(x)) for x in s)[0:t], 2) % n
+                     for s in samples])
+    regB = np.array([int("".join(str(int(x)) for x in s)[t:2 * t], 2) % n
+                     for s in samples])
+    np.savez(cache, regA=regA, regB=regB)
+    return regA, regB
+
+
+def multiplicative_generator(n):
+    """A primitive root mod prime n."""
+    for g in range(2, n):
+        seen, x = set(), 1
+        for _ in range(n - 1):
+            x = (x * g) % n
+            seen.add(x)
+        if len(seen) == n - 1:
+            return g
+    return None
+
+
+def main():
+    N = int(sys.argv[1]) if len(sys.argv) > 1 else 2048
+    t = int(sys.argv[2]) if len(sys.argv) > 2 else 8
+
+    c = get_challenge(6)
+    curve = EllipticCurve(0, 7, c.p)
+    G, Q = curve.point(*c.G), curve.point(*c.Q)
+    n, d_true = c.n, c.expected_d
+
+    print(f"m=5 alias structure  (n={n}, d_true={d_true}, N={N}, t={t})")
+    regA, regB = get_pool(N, t, n, curve, G, Q)
+    j, k = regA, regB                      # firing ordering
+    scores = _scores_np(j, k, n, t)        # per-d squared-residual scores
+
+    # depth of each multiplier c: best_dc_z over the class {c*d, -c*d}
+    rows = []
+    for cc in range(1, n):
+        d1 = (cc * d_true) % n
+        dc = {d1, (n - d1) % n}
+        z = _best_dc_z_from_scores(scores, dc)
+        rows.append((cc, d1, z))
+    rows.sort(key=lambda r: r[2])          # deepest (most negative z) first
+
+    print("\n  multiplier c | d'=c*d_true |  best_dc_z  (sorted deepest first)")
+    print("  " + "-" * 52)
+    zs = [r[2] for r in rows]
+    # find the largest gap between consecutive z to separate orbit from floor
+    gaps = [(zs[i + 1] - zs[i], i) for i in range(len(zs) - 1)]
+    gap, gi = max(gaps)
+    cutoff = gi  # rows[0..gi] are the deep orbit
+    for idx, (cc, d1, z) in enumerate(rows):
+        mark = "  ← ALIAS ORBIT" if idx <= cutoff else ""
+        if idx == cutoff + 1:
+            print("  " + "·" * 52 + "  (gap = noise floor below)")
+        print(f"  {cc:>11} | {d1:>11} | {z:>9.3f}{mark}")
+
+    A = sorted(r[0] for r in rows[:cutoff + 1])
+    print(f"\n  ALIAS SET  A = {{c}} (incl. c=1 true) = {A}")
+    print(f"  |A| = {len(A)},  n-1 = {n - 1}")
+
+    # --- structure tests ---
+    print("\n  STRUCTURE TESTS")
+    Aset = set(A)
+    # closed under multiplication mod n?
+    closed = all((a * b) % n in Aset for a in A for b in A)
+    print(f"    closed under × mod {n} (subgroup if 1∈A): {closed}"
+          f"{'  → SUBGROUP' if closed and 1 in Aset else ''}")
+    if not closed and (n - 1) % len(A) == 0:
+        print(f"    |A| divides n-1 ({len(A)} | {n-1}): yes "
+              f"(consistent with subgroup/coset)")
+    elif not closed:
+        print(f"    |A|={len(A)} does NOT divide n-1={n-1}")
+    # quadratic residues?
+    qr = {(x * x) % n for x in range(1, n)}
+    print(f"    A == quadratic residues mod {n}: {Aset == qr}")
+    print(f"    A ⊆ quadratic residues: {Aset <= qr}")
+    # discrete-log structure
+    g = multiplicative_generator(n)
+    if g:
+        dlog = {}
+        x = 1
+        for e in range(1, n):
+            x = (x * g) % n
+            dlog[x] = e % (n - 1)
+        logs = sorted(dlog[a] for a in A)
+        print(f"    primitive root g={g}; discrete logs of A = {logs}")
+        diffs = sorted(set(logs))
+        if len(diffs) > 1:
+            from math import gcd
+            step = diffs[1] - diffs[0]
+            common = 0
+            for i in range(1, len(diffs)):
+                common = gcd(common, diffs[i] - diffs[0])
+            print(f"    logs form an arithmetic pattern with common step "
+                  f"gcd={common} (subgroup of index {common} if logs ≡ const "
+                  f"mod {common})")
+
+    print(f"\n  → Use orbit A to define the m=5 d-class: score "
+          f"{{c*d_true mod {n} : c ∈ A}} as ONE unit in the signal test.")
+
+
+if __name__ == "__main__":
+    main()

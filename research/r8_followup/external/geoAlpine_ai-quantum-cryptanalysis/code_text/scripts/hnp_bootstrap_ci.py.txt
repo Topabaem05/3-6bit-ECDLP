@@ -1,0 +1,97 @@
+"""Bootstrap confidence intervals for the HNP d-class separation %.
+
+The d-class table in ``hnp_score_matrix.py`` reports a point estimate of
+``separation_pct`` (how far the true d-class sits below the median-d noise
+plateau). A point estimate alone invites "is 28% vs 1.6% just sampling
+noise?". This script resamples each platform's pooled shots with replacement
+and reports the separation distribution + 95% CI.
+
+Expected, if the headline holds:
+  * Noiseless  — large separation, CI well above 0
+  * IBM        — ~0, CI straddles 0  (no signal)
+  * H2-1E      — clearly positive, CI above 0  (genuine signal)
+
+Pure-analysis, offline, $0. Reuses the exact score function (_scores_np) the
+authoritative tool uses.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_bootstrap_ci.py
+"""
+from __future__ import annotations
+
+import numpy as np
+
+from hnp_score_matrix import (
+    _scores_np,
+    find_datasets,
+    load_run,
+    noiseless_ground_truth,
+)
+
+B = 2000          # bootstrap resamples
+CI_SEED = 20260601
+
+
+def separation_pct(scores, dc, n):
+    med = sorted(scores)[n // 2]
+    best_dc = min(scores[d] for d in dc)
+    return (med - best_dc) / max(1e-9, med) * 100.0
+
+
+def bootstrap_separation(run, b=B, seed=CI_SEED):
+    n, t = run["n"], run["t"]
+    j, k = run["j"], run["k"]
+    dc = {run["d_true"], run["anti_d"]}
+    s = len(j)
+    rng = np.random.default_rng(seed)
+    point = separation_pct(_scores_np(j, k, n, t), dc, n)
+    boot = np.empty(b)
+    for i in range(b):
+        idx = rng.integers(0, s, size=s)
+        boot[i] = separation_pct(_scores_np(j[idx], k[idx], n, t), dc, n)
+    lo, hi = np.percentile(boot, [2.5, 97.5])
+    return point, float(boot.mean()), float(lo), float(hi)
+
+
+def pooled_run(plat, batch):
+    return {
+        "platform": plat, "n": batch[0]["n"], "t": batch[0]["t"],
+        "d_true": batch[0]["d_true"], "anti_d": batch[0]["anti_d"],
+        "j": np.concatenate([r["j"] for r in batch]),
+        "k": np.concatenate([r["k"] for r in batch]),
+    }
+
+
+def main():
+    gt = noiseless_ground_truth()
+    loaded = [load_run(*d) for d in find_datasets()]
+    runs = ([gt] if gt else []) + [r for r in loaded if r is not None]
+
+    targets = []
+    if gt:
+        targets.append(("Noiseless (control)", gt))
+    for plat, name in [("ibm_kingston", "IBM ibm_kingston (pooled)"),
+                       ("quantinuum_h2-1e", "Quantinuum H2-1E (pooled)")]:
+        batch = [r for r in runs if r["platform"] == plat]
+        if batch:
+            targets.append((name, pooled_run(plat, batch)))
+
+    print("=" * 74)
+    print(f"BOOTSTRAP 95% CI — d-class separation %  (B={B}, seed={CI_SEED})")
+    print("=" * 74)
+    print(f"  {'platform':<28} {'shots':>6} {'point':>8} {'mean':>8} "
+          f"{'95% CI':>18}")
+    print("-" * 74)
+    for name, run in targets:
+        shots = len(run["j"])
+        point, mean, lo, hi = bootstrap_separation(run)
+        excludes0 = "  ✓ CI>0 (signal)" if lo > 0 else "  · CI spans 0"
+        print(f"  {name:<28} {shots:>6} {point:>7.1f}% {mean:>7.1f}% "
+              f"[{lo:>6.1f}, {hi:>6.1f}]{excludes0}")
+    print("\n  READ: a 95% CI strictly above 0 means the d-class sits below the")
+    print("  noise plateau more than resampling alone would produce — separation")
+    print("  is a real feature of the data, not a point-estimate artifact.")
+
+
+if __name__ == "__main__":
+    main()

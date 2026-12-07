@@ -1,0 +1,103 @@
+"""Stress test: which detector reaches significance with FEWER shots?
+
+The coarse noise shootout was a tie (both die between p=0.02 and 0.04), but at
+200 shots both tests are saturated at the permutation floor, hiding any power
+gap. The discriminating regime is near the detectability boundary: fix the noise
+and starve the shot count. The test that stays significant at fewer shots is more
+powerful — and shot-efficiency maps directly to cost AND to the bit-count
+reachable on real hardware.
+
+We fix per-layer noise at p (default 0.02, still in the signal regime) and sweep
+the shot count, averaging the permutation p-value over several independent draws
+per point (low-shot single draws are noisy). The detector that crosses p<0.05 at
+the lowest shot count wins. Recovery-free MI vs the key-using d-class test.
+
+RESULT (2026-06-04, p=0.02, n=7, 20 draws/point, grid to 384): d-class reaches
+power≥0.8 at ≈128 shots; MI at ≈192 — MI pays a ~1.5× shot penalty (both p̄
+curves monotone, clean). MI is recovery-free but NOT more powerful: it spreads
+detection over the full n×n joint (~n²−1 dof), whereas the d-class test projects
+onto the 1-D signal line s_k≡d·s_j using the key d ("knows where to look").
+Conclusion: recovery-free detection costs ~1.5× shots; it does not raise the
+genuine bit-count reachable on hardware. MI's value is qualitative (key-free,
+full-joint), and the finding confirms the frozen confirmatory choice (key-using
+d-class / index-ratio, see docs/preregistration_hardware_m3.md) is the right
+primary detector — not something MI should replace.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_dependence_shotsweep.py [p] [reps]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from challenges import get_challenge
+from ecc import EllipticCurve
+from hnp_m5_noisy_quimb import noisy_circuit
+from hnp_dependence_test import shor_indices, mi_perm_test, dclass_perm_test
+
+BITS, T = 4, 6
+SHOT_GRID = [24, 48, 64, 96, 128, 192, 256, 384]
+PERMS = 1500
+
+
+def gen_shots(curve, G, Q, n, p, shots, draw):
+    jf, kf = [], []
+    for s in range(shots):
+        rng = np.random.default_rng(500_000 * (draw + 1) + 1000 * int(p * 1000) + s)
+        qc = noisy_circuit(curve, G, Q, n, T, p, rng)
+        bs = "".join(str(int(x)) for x in next(iter(qc.sample(1, seed=draw * 9973 + s))))
+        jf.append(int(bs[:T][::-1], 2))
+        kf.append(int(bs[T:2 * T][::-1], 2))
+    return np.array(jf), np.array(kf)
+
+
+def main():
+    p = float(sys.argv[1]) if len(sys.argv) > 1 else 0.02
+    reps = int(sys.argv[2]) if len(sys.argv) > 2 else 6
+    c = get_challenge(BITS)
+    curve = EllipticCurve(0, 7, c.p)
+    G, Q = curve.point(*c.G), curve.point(*c.Q)
+    n, M = c.n, 1 << T
+
+    print(f"Shot-efficiency stress test @ per-layer p={p} ({reps} draws/point)\n")
+    print(f"  {'shots':>6} | {'MI p̄':>8} {'MI sig-rate':>12} | "
+          f"{'d-class p̄':>10} {'dc sig-rate':>12}")
+    print("  " + "-" * 58)
+    mi_win = dc_win = None
+    for sh in SHOT_GRID:
+        mips, dcps = [], []
+        for d in range(reps):
+            jf, kf = gen_shots(curve, G, Q, n, p, sh, d)
+            sj, sk = shor_indices(jf, kf, n, M)
+            mips.append(mi_perm_test(sj, sk, n, PERMS, 20260603 + d)[1])
+            dcps.append(dclass_perm_test(jf, kf, n, M, PERMS, 20260603 + d)[1])
+        mips, dcps = np.array(mips), np.array(dcps)
+        mi_rate = float(np.mean(mips < 0.05))
+        dc_rate = float(np.mean(dcps < 0.05))
+        # "power ≥ 0.8" first-crossing in shots
+        if mi_rate >= 0.8 and mi_win is None:
+            mi_win = sh
+        if dc_rate >= 0.8 and dc_win is None:
+            dc_win = sh
+        print(f"  {sh:>6} | {mips.mean():>8.4f} {mi_rate:>11.0%} | "
+              f"{dcps.mean():>10.4f} {dc_rate:>11.0%}")
+
+    print(f"\n  MI reaches power≥0.8 at ≈ {mi_win} shots; "
+          f"d-class at ≈ {dc_win} shots.")
+    if mi_win and dc_win:
+        if mi_win < dc_win:
+            print(f"  → MI is MORE shot-efficient ({mi_win} < {dc_win}) = more "
+                  f"powerful = raises the genuine bit-count. Recovery-free WIN.")
+        elif mi_win > dc_win:
+            print(f"  → d-class is more shot-efficient here; MI's value is "
+                  f"qualitative (recovery-free), not power.")
+        else:
+            print(f"  → tie; MI's value is qualitative (recovery-free, key-free, "
+                  f"full-joint), equal power.")
+    print("  (Coarse model, simulation. sig-rate = fraction of draws with p<0.05.)")
+
+
+if __name__ == "__main__":
+    main()

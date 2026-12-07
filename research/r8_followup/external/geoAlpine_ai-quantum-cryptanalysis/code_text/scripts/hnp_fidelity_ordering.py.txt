@@ -1,0 +1,159 @@
+"""Is the fidelity-ordered signal statistically supported, not just monotone?
+
+$0 plan item ⑤ (consolidate-as-record). The project claims the genuine-signal
+strength is ordered by end-to-end fidelity:
+    Quantinuum H2-1E  >  IonQ Forte  >  IonQ Aria  >  IBM Heron.
+So far that rests on point estimates + per-platform p-values. This script puts a
+**bootstrap CI** on each platform's index-ratio d-class vote and asks whether
+the ordering is *statistically* supported — i.e. which adjacent pairs have
+non-overlapping CIs, and whether the vote is monotone in a fidelity proxy.
+
+Same frozen extractor as everywhere else: index-ratio d = s_k·s_j⁻¹ mod n,
+d-class vote vs the uniform floor 2/n, convention rev=False (IonQ shares the
+Quantinuum bit-order, bit_reverse=False; verified ideal in ionq_submit.py).
+
+Outputs per platform: shots, vote, 95% bootstrap CI, permutation p, and the
+adjacent-pair separation verdict. This is a $0 robustness check on committed
+data; it does not add a hardware datapoint.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_fidelity_ordering.py [boot]
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+import numpy as np
+
+from hnp_score_matrix import find_datasets
+from hnp_m5_discriminate import parse_full, votes_from, dclass_frac, perm_test
+
+BOOT = int(sys.argv[1]) if len(sys.argv) > 1 else 4000
+SEED = 20260602
+RES = os.path.join(os.path.dirname(__file__), "..", "results")
+
+IONQ = {
+    "IonQ Forte": "shor_ionq_4bit_t6_1024shots_forte-1_06887538.json",
+    "IonQ Aria": "shor_ionq_4bit_t6_1024shots_aria-1_67f5dc9e.json",
+}
+# Rough end-to-end fidelity proxy ranking (high→low) for the monotonicity test;
+# absolute values are not used, only the order (H2 best, IBM worst).
+FIDELITY_RANK = {"Quantinuum H2-1E": 4, "IonQ Forte": 3,
+                 "IonQ Aria": 2, "IBM Heron": 1}
+
+
+def pooled_jk(platform_key):
+    """Concatenate (j,k) full-width arrays for a committed platform."""
+    jf, kf, t = [], [], None
+    for _l, plat, path in find_datasets():
+        if plat != platform_key:
+            continue
+        d = json.load(open(path))
+        t = d["t"]
+        a, b = parse_full(d["counts"], t)
+        jf.append(a)
+        kf.append(b)
+    return np.concatenate(jf), np.concatenate(kf), t
+
+
+def ionq_jk(fname):
+    d = json.load(open(os.path.join(RES, fname)))
+    t = d["t"]
+    a, b = parse_full(d["counts"], t)
+    return a, b, t
+
+
+def boot_ci(jf, kf, n, M, d_true, rng, nboot):
+    base = votes_from(jf, kf, n, M, rev=False)
+    # bootstrap over the per-shot (j,k) pairs, recompute the d-class vote
+    idx = np.arange(len(jf))
+    samples = np.empty(nboot)
+    for i in range(nboot):
+        take = rng.choice(idx, size=len(idx), replace=True)
+        v = votes_from(jf[take], kf[take], n, M, rev=False)
+        samples[i] = dclass_frac(v, n, d_true)
+    obs = dclass_frac(base, n, d_true)
+    lo, hi = np.percentile(samples, [2.5, 97.5])
+    return obs, lo, hi
+
+
+def main():
+    n, d_true = 7, 6
+    rng = np.random.default_rng(SEED)
+    rows = []
+
+    for name, key in [("Quantinuum H2-1E", "quantinuum_h2-1e"),
+                      ("IBM Heron", "ibm_kingston")]:
+        jf, kf, t = pooled_jk(key)
+        M = 1 << t
+        obs, lo, hi = boot_ci(jf, kf, n, M, d_true, rng, BOOT)
+        _o, p, _nm = perm_test(jf, kf, n, M, rev=False, d_true=d_true)
+        rows.append((name, len(jf), obs, lo, hi, p))
+
+    for name, fname in IONQ.items():
+        jf, kf, t = ionq_jk(fname)
+        M = 1 << t
+        obs, lo, hi = boot_ci(jf, kf, n, M, d_true, rng, BOOT)
+        _o, p, _nm = perm_test(jf, kf, n, M, rev=False, d_true=d_true)
+        rows.append((name, len(jf), obs, lo, hi, p))
+
+    # order by fidelity rank (high→low) for display + monotonicity
+    rows.sort(key=lambda r: -FIDELITY_RANK[r[0]])
+    floor = 2 / n
+
+    print(f"Fidelity-ordered index-ratio signal — bootstrap CIs "
+          f"({BOOT} resamples)\n  floor 2/n = {floor:.3f}\n")
+    print(f"  {'platform':<18}{'shots':>6}{'vote':>7}  {'95% CI':>16}"
+          f"{'perm_p':>9}  signal?")
+    print("  " + "-" * 62)
+    for name, nsh, obs, lo, hi, p in rows:
+        sig = "✓" if p < 0.05 else "·"
+        print(f"  {name:<18}{nsh:>6}{obs:>7.3f}  [{lo:.3f}, {hi:.3f}]"
+              f"{p:>9.4f}  {sig}")
+
+    # Holm–Bonferroni across the 4 platforms (we tested 4 hypotheses)
+    order = sorted(range(len(rows)), key=lambda i: rows[i][5])
+    m = len(rows)
+    holm = {}
+    prev = 0.0
+    for rank, i in enumerate(order):
+        adj = min(1.0, max(prev, rows[i][5] * (m - rank)))
+        holm[rows[i][0]] = adj
+        prev = adj
+    print("\n  Holm–Bonferroni corrected (4 platforms tested):")
+    for name, _nsh, _o, _l, _h, p in rows:
+        hv = holm[name]
+        print(f"    {name:<18} raw p={p:.4f}  →  Holm p={hv:.4f}  "
+              f"{'✓ survives' if hv < 0.05 else '· not significant'}")
+
+    # monotonicity: votes should be non-increasing down the fidelity ranking
+    votes = [r[2] for r in rows]
+    mono = all(votes[i] >= votes[i + 1] for i in range(len(votes) - 1))
+    print(f"\n  Monotone in fidelity rank (H2≥Forte≥Aria≥IBM): "
+          f"{'YES ✓' if mono else 'NO — ordering not strictly monotone'}")
+
+    print("\n  Adjacent-pair CI separation (does higher-fidelity exceed the")
+    print("  next platform's upper CI?):")
+    for (n1, _s1, o1, l1, h1, _p1), (n2, _s2, o2, l2, h2, _p2) in zip(rows, rows[1:]):
+        sep = ("separated ✓" if l1 > h2 else
+               "overlap (not resolved at this shot count)")
+        print(f"    {n1:<18} vs {n2:<14}: {sep}")
+
+    print("\n  READ: non-overlapping CIs = the fidelity ordering is statistically")
+    print("  resolved for that pair; overlap = consistent with the ordering but")
+    print("  under-powered to prove it at the current shot count (a $0 finding,")
+    print("  not a hardware claim).")
+    print("\n  HONEST FINDING: under the index-ratio, ONLY H2-1E separates from")
+    print("  the 2/n floor and survives multiple-comparison correction. IonQ")
+    print("  Forte/Aria and IBM all sit at the floor and are mutually")
+    print("  unresolved — and the order is not even monotone (Forte < Aria).")
+    print("  The '4-platform fidelity ladder' was a residual-score read (Forte")
+    print("  p_sq≈0.065 borderline); the index-ratio does NOT corroborate the")
+    print("  IonQ/IBM sub-ordering. Robust cross-statistic claim: H2 carries")
+    print("  genuine signal, the lower-fidelity field does not (resolvably).")
+
+
+if __name__ == "__main__":
+    main()

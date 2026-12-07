@@ -1,0 +1,127 @@
+"""Alias-quotient statistic: use r to break the m=5 multiplicative-alias band.
+
+Track B, step 9 (the real math). The exact m=5 (j,k) marginal has the d-class
+deepest but riding on a band of multiplicative aliases c*d_true (Section 2.4).
+The aliases are a degeneracy of the (j,k) MARGINAL — created by tracing out the
+point register r. The per-shot Shor relation r ≡ (j + d*k) (mod n) holds for the
+TRUE d but is broken by c*d, so an r-AWARE statistic should quotient the band out.
+
+Earlier the r-vote looked uniform — but that was in the WRONG (pre-bit-reversal)
+convention. Here we redo it on the EXACT joint distribution P(j,k,r) in the
+reconciled convention (bit-reverse the two counting registers; test r reversed
+and not), scoring each candidate d by
+
+    r_consistency(d) = sum_{j,k,r : r ≡ (j + d*k) mod n} P(j,k,r)
+
+If d_true (and/or anti_d) uniquely maximises this with the aliases suppressed,
+the band is broken — that is the m=5 specificity fix.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_m5_rstat.py [t] [bits]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from challenges import get_challenge
+from ecc import EllipticCurve
+from quimb_simulate import build_shor_circuit
+
+
+def bitrev_axis(P, axis, nbits):
+    idx = [int(format(x, f"0{nbits}b")[::-1], 2) for x in range(1 << nbits)]
+    return np.take(P, idx, axis=axis)
+
+
+def exact_joint(qc, t, m, rev_r):
+    """Exact P(j,k,r) with j,k bit-reversed (production fix); r optionally too."""
+    psi = np.asarray(qc.to_dense()).reshape(-1)
+    P = (np.abs(psi) ** 2).reshape(1 << t, 1 << t, 1 << m)   # [j,k,r]
+    P = bitrev_axis(P, 0, t)        # reverse j (production convention)
+    P = bitrev_axis(P, 1, t)        # reverse k
+    if rev_r:
+        P = bitrev_axis(P, 2, m)    # reverse r too?
+    return P
+
+
+def r_consistency(P, n, t, m):
+    """For each d, total mass where r ≡ (j + d*k) (mod n)."""
+    M, R = 1 << t, 1 << m
+    j = (np.arange(M) % n)[:, None, None]
+    k = (np.arange(M) % n)[None, :, None]
+    r = (np.arange(R) % n)[None, None, :]
+    out = np.empty(n)
+    for d in range(n):
+        lhs = (j + d * k) % n
+        mask = (lhs == r)
+        out[d] = float((P * mask).sum())
+    return out
+
+
+def report(P, n, t, m, d_true, label):
+    anti = (n - d_true) % n
+    cons = r_consistency(P, n, t, m)
+    mu, sd = cons.mean(), cons.std() or 1e-12
+    z = (cons - mu) / sd
+    order = list(np.argsort(-cons))               # highest consistency first
+    aliases = {(cc * d_true) % n: cc for cc in range(2, n)}
+    print(f"\n=== r-consistency, {label} ===")
+    print(f"  {'rank':>4} {'d':>4} {'consist.':>9} {'z':>7}   note")
+    print("  " + "-" * 50)
+    for rank, d in enumerate(order[:8], 1):
+        note = ("‡ d_TRUE" if d == d_true else "ᵃ anti_d" if d == anti
+                else f"alias {aliases[d]}×d" if d in aliases else "")
+        print(f"  {rank:>4} {d:>4} {cons[d]:>9.4f} {z[d]:>7.2f}   {note}")
+    dt_rank = 1 + order.index(d_true)
+    da_rank = 1 + order.index(anti)
+    best = min(dt_rank, da_rank)
+    # gap from best d-class member to best non-class d (in consistency)
+    nonclass = [d for d in order if d not in (d_true, anti)]
+    gap = (max(cons[d_true], cons[anti]) - cons[nonclass[0]]) / sd
+    print(f"  d_true rank {dt_rank}, anti_d rank {da_rank}; "
+          f"z-gap d-class→best non-class: {gap:+.2f}σ")
+    return best, gap
+
+
+def main():
+    t = int(sys.argv[1]) if len(sys.argv) > 1 else 8
+    bits = int(sys.argv[2]) if len(sys.argv) > 2 else 6
+    c = get_challenge(bits)
+    curve = EllipticCurve(0, 7, c.p)
+    G, Q = curve.point(*c.G), curve.point(*c.Q)
+    n, d_true = c.n, c.expected_d
+    m = max(1, (n - 1).bit_length())
+
+    print(f"r-consistency alias-quotient test (n={n}, d_true={d_true}, "
+          f"anti={(n-d_true)%n}, m={m}, t={t})")
+    print(f"  contracting full statevector ({2*t+m} qubits)...")
+    qc = build_shor_circuit(curve, G, Q, n, t)
+
+    results = {}
+    for rev_r in (False, True):
+        P = exact_joint(qc, t, m, rev_r)
+        lab = "r bit-reversed" if rev_r else "r as-is"
+        results[lab] = report(P, n, t, m, d_true, lab)
+
+    print("\n" + "=" * 56)
+    print("VERDICT")
+    print("=" * 56)
+    win = min(results.items(), key=lambda kv: (kv[1][0], -kv[1][1]))
+    lab, (best, gap) = win
+    if best == 1 and gap > 0.5:
+        print(f"  → r BREAKS THE ALIAS BAND ({lab}): a d-class member is the")
+        print(f"    unique max r-consistency, gap {gap:+.2f}σ over all aliases.")
+        print(f"    The r-aware statistic is the m=5 specificity fix.")
+    elif best == 1:
+        print(f"  → PARTIAL ({lab}): d-class tops r-consistency but the gap")
+        print(f"    ({gap:+.2f}σ) is thin — aliases suppressed but not gone.")
+    else:
+        print(f"  → r-consistency does NOT cleanly rank the d-class first")
+        print(f"    (best rank {best}). r as parsed does not break the band;")
+        print(f"    re-examine the r register's convention/role.")
+
+
+if __name__ == "__main__":
+    main()

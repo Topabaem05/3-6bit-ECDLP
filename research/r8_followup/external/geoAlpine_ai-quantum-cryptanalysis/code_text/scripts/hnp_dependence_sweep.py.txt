@@ -1,0 +1,88 @@
+"""Noise-robustness shootout: does the MI (dependence) test beat the d-class test?
+
+The recovery-free mutual-information test (hnp_dependence_test.py) matches the
+d-class test on real data. The question that actually matters for the genuine
+bit-count: does it detect signal at LOWER fidelity (survive to higher noise)?
+A more noise-robust detector raises the bit-size reachable on real hardware.
+
+We sweep per-layer depolarizing noise on the m=3 circuit and, at each level,
+compute the permutation p-value of BOTH tests on the same shots, locating each
+one's cliff (where p crosses 0.05). The test whose cliff sits at higher noise
+(lower fidelity) wins. Same data, same null — a clean head-to-head.
+
+RESULT (2026-06-04, 200 shots/p): TIE. Both tests sit at the permutation floor
+(p≈0.0005) through p=0.020 and both lose significance at p=0.040 — no power gap
+is visible because 200 shots saturate both detectors. The discriminating regime
+is shot-starved, not noise-starved → see hnp_dependence_shotsweep.py, which fixes
+noise and starves shots and finds d-class the more shot-efficient (MI ~1.5×).
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_dependence_sweep.py [shots]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from challenges import get_challenge
+from ecc import EllipticCurve
+from hnp_m5_noisy_quimb import noisy_circuit
+from hnp_dependence_test import (shor_indices, mi_perm_test, dclass_perm_test)
+
+BITS, T = 4, 6                       # m=3, n=7
+P_GRID = [0.0, 0.003, 0.006, 0.010, 0.020, 0.040, 0.080]
+SEED = 20260603
+
+
+def main():
+    shots = int(sys.argv[1]) if len(sys.argv) > 1 else 200
+    c = get_challenge(BITS)
+    curve = EllipticCurve(0, 7, c.p)
+    G, Q = curve.point(*c.G), curve.point(*c.Q)
+    n = c.n
+    M = 1 << T
+
+    print(f"MI (recovery-free) vs d-class — noise-robustness shootout "
+          f"(m=3, {shots} shots/p)\n")
+    print(f"  {'p':>7} | {'MI(bits)':>9} {'MI p':>8} {'sig':>4} | "
+          f"{'d-class p':>10} {'sig':>4}")
+    print("  " + "-" * 56)
+    mi_cliff = dc_cliff = None
+    for p in P_GRID:
+        jf, kf = [], []
+        for s in range(shots):
+            rng = np.random.default_rng(900_000 + 1000 * int(p * 1000) + s)
+            qc = noisy_circuit(curve, G, Q, n, T, p, rng)
+            bs = "".join(str(int(x)) for x in next(iter(qc.sample(1, seed=s))))
+            jf.append(int(bs[:T][::-1], 2))
+            kf.append(int(bs[T:2 * T][::-1], 2))
+        jf, kf = np.array(jf), np.array(kf)
+        sj, sk = shor_indices(jf, kf, n, M)
+        mi, mip, _ = mi_perm_test(sj, sk, n, 2000, SEED)
+        _v, dcp = dclass_perm_test(jf, kf, n, M, 2000, SEED)
+        ms = "✓" if mip < 0.05 else "·"
+        ds = "✓" if dcp < 0.05 else "·"
+        if mip >= 0.05 and mi_cliff is None:
+            mi_cliff = p
+        if dcp >= 0.05 and dc_cliff is None:
+            dc_cliff = p
+        print(f"  {p:>7.3f} | {mi:>9.4f} {mip:>8.4f} {ms:>4} | "
+              f"{dcp:>10.4f} {ds:>4}")
+
+    print(f"\n  MI test loses significance first at p ≈ {mi_cliff}")
+    print(f"  d-class test loses significance first at p ≈ {dc_cliff}")
+    if mi_cliff is not None and dc_cliff is not None:
+        if mi_cliff > dc_cliff:
+            print(f"  → MI survives to HIGHER noise (p={mi_cliff} > {dc_cliff}) "
+                  f"= more noise-robust = raises the genuine bit-count. WIN.")
+        elif mi_cliff < dc_cliff:
+            print(f"  → d-class survives further; MI is not more robust here.")
+        else:
+            print(f"  → tie at this resolution; refine the grid near the cliff.")
+    print("  (Coarse per-layer model, simulation. MI is recovery-free, uses all "
+          "shots and the full joint.)")
+
+
+if __name__ == "__main__":
+    main()

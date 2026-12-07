@@ -1,0 +1,159 @@
+"""NEW detector candidate C: interference-structure (marginal-comb) certificate.
+
+The d-class / index-ratio test looks ONLY at the relationship d = s_k·s_j⁻¹ and
+its shuffle null PRESERVES both marginals — so it is structurally BLIND to the
+single-register distribution. A genuine Shor counting register is the QFT of a
+periodic function: its marginal is a non-uniform comb of peaks. A LAZY answer-
+knowing verification filter (the Smolin–Smith–Vargo / Lelli failure mode) can fake
+the correlation s_k = d·s_j while drawing s_j UNIFORMLY — passing the d-class test
+with a flat, structureless marginal it never bothered to forge.
+
+Candidate C tests exactly what the d-class test discards: is the counting-register
+MARGINAL non-uniform (χ² vs uniform on Z_n, significance by parametric bootstrap
+against a uniform multinomial)? Combined with the ratio test it is a TWO-PRONGED
+genuineness certificate — genuine = correct ratio AND genuine marginal comb — that
+catches a lazy answer-injector the ratio test alone passes, i.e. it bites into the
+"protocol-only" limit (no statistic can exclude an answer-KNOWING adversary).
+
+Honest scope, stated up front:
+  - The marginal-non-uniformity PRIMITIVE overlaps Yang–Markidis 2026 (arXiv
+    2605.16074) single-register features (autocorrelation / entropy). C's novelty
+    is the framing: an adversarial, recovery-free "ratio AND marginal" certificate
+    used to catch answer-injection, not a recoverability predictor.
+  - A SOPHISTICATED filter that also samples s_j from the genuine marginal passes
+    C too. So C RAISES the bar (fake correlation → fake correlation + marginal
+    comb), catching lazy/real-world fakes; it does NOT defeat an omniscient adversary.
+
+RESULT (2026-06-05): C is REFUTED — its premise is backwards. On real data the
+genuine-signal H2-1E counting registers have a FLAT marginal (sj-marg p=0.94,
+sk-marg p=0.80), while the IBM noise registers are NON-uniform (p≈0.006). So at
+m=3/n=7 the genuine signal lives ENTIRELY in the joint correlation, with ~uniform
+marginals; a non-uniform marginal is a NOISE / device-calibration fingerprint,
+anti-correlated with genuine signal. The marginal-comb test therefore cannot
+certify genuineness (it would reject genuine H2 too) and cannot catch answer
+injection. Three things this negative result establishes:
+  1. The genuine-signal signature is "UNIFORM marginals + STRUCTURED joint" (single
+     registers look random; all information is in the relationship). NB (corrected
+     per hnp_genuineness_limit.py): this is NOT an entanglement witness — the A:B
+     reduced state is provably separable (negativity 0); it is the fingerprint of a
+     classical-mixture-over-c structure, the entanglement being in the discarded
+     (A,B):work cut. Worth stating in any write-up, with that correction.
+  2. It VINDICATES the shuffle-null's marginal-preservation: the marginal carries
+     device bias (noise), the joint carries signal, so discarding the marginal and
+     testing only the joint was the correct design, not an accident.
+  3. The protocol-only limit is FUNDAMENTAL, not merely unaddressed: a lazy answer-
+     injector (uniform s_j + perfect ratio) is statistically INDISTINGUISHABLE from
+     idealized genuine signal (both have uniform marginals + ratio concentration),
+     so no marginal/interference test can catch it — genuine signal looks the same.
+     Only blind compilation + pre-registration defends. C's failure proves this.
+This script is kept as the record of a refuted candidate (cf. the MI detector).
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_interference_structure.py [boot]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from hnp_dependence_test import pooled, shor_indices
+from hnp_mi_nscaling import inv_table
+
+N, D_TRUE = 7, 6
+SEED = 20260605
+
+
+def votes(sj, sk, n, inv):
+    m = sj != 0
+    return (sk[m] * inv[sj[m]]) % n
+
+
+def dclass_frac(sj, sk, n, d, inv):
+    v = votes(sj, sk, n, inv)
+    return float(np.mean((v == d % n) | (v == (n - d) % n))) if v.size else 0.0
+
+
+def chi2_marginal(x, n):
+    """χ² of a single register's marginal histogram vs uniform on Z_n."""
+    h = np.bincount(x % n, minlength=n).astype(float)
+    e = h.sum() / n
+    return float(np.sum((h - e) ** 2 / e))
+
+
+def marginal_p(x, n, boot, rng):
+    """Bootstrap p: is the marginal more concentrated than a uniform multinomial?"""
+    obs = chi2_marginal(x, n)
+    m = len(x)
+    null = np.array([chi2_marginal(rng.integers(0, n, m), n) for _ in range(boot)])
+    return obs, (1 + np.count_nonzero(null >= obs)) / (1 + boot)
+
+
+def ratio_p(sj, sk, n, d, inv, boot, rng):
+    """Shuffle-k permutation p for the d-class ratio concentration."""
+    obs = dclass_frac(sj, sk, n, d, inv)
+    null = np.array([dclass_frac(sj, rng.permutation(sk), n, d, inv)
+                     for _ in range(boot)])
+    return obs, (1 + np.count_nonzero(null >= obs)) / (1 + boot)
+
+
+def main():
+    boot = int(sys.argv[1]) if len(sys.argv) > 1 else 3000
+    rng = np.random.default_rng(SEED)
+    inv = inv_table(N)
+
+    print("Interference-structure certificate (candidate C): ratio AND marginal\n")
+
+    # ---- Part 1: real data — do genuine registers carry marginal structure? ----
+    print("PART 1 — real data: ratio test (d-class) vs marginal-comb test (C)\n")
+    print(f"  {'platform':14} {'shots':>6} | {'ratio p':>8} | "
+          f"{'sj-marg p':>9} {'sk-marg p':>9}  interference?")
+    print("  " + "-" * 66)
+    h2_marg = None
+    for name, key in [("Quantinuum H2", "quantinuum_h2-1e"), ("IBM Heron", "ibm_kingston")]:
+        jf, kf, t = pooled(key)
+        sj, sk = shor_indices(jf, kf, N, 1 << t)
+        _, pr = ratio_p(sj, sk, N, D_TRUE, inv, boot, rng)
+        _, pj = marginal_p(sj, N, boot, rng)
+        _, pk = marginal_p(sk, N, boot, rng)
+        if key == "quantinuum_h2-1e":
+            h2_marg = (np.bincount(sj % N, minlength=N) / len(sj))
+        verdict = "✓ comb" if min(pj, pk) < 0.05 else "· flat"
+        print(f"  {name:14} {len(sj):>6} | {pr:>8.4f} | {pj:>9.4f} {pk:>9.4f}  {verdict}")
+
+    # ---- Part 2: catch a LAZY answer-knowing filter the ratio test passes ----
+    print("\nPART 2 — adversary discrimination (does C catch what d-class misses?)\n")
+    size = 4096
+    print(f"  {'sample':30} | {'ratio p':>8} {'ratio':>6} | "
+          f"{'sj-marg p':>9}  caught by C?")
+    print("  " + "-" * 68)
+
+    def report(label, sj, sk):
+        _, pr = ratio_p(sj, sk, N, D_TRUE, inv, boot, rng)
+        _, pj = marginal_p(sj, N, boot, rng)
+        frac = dclass_frac(sj, sk, N, D_TRUE, inv)
+        flag = ("— passes both (genuine-like)" if pr < 0.05 and pj >= 0.05 / 1
+                else "")
+        caught = "n/a (genuine)" if "genuine" in label else (
+            "CAUGHT ✓ (flat marginal)" if pj >= 0.05 else "evades (forged marginal)")
+        print(f"  {label:30} | {pr:>8.4f} {frac:>6.3f} | {pj:>9.4f}  {caught}")
+
+    # lazy filter: perfect answer injection, s_j drawn UNIFORM (no comb)
+    sj = rng.integers(0, N, size)
+    sk = (D_TRUE * sj) % N
+    report("lazy filter (uniform s_j)", sj, sk)
+
+    # sophisticated filter: same injection but s_j drawn from the GENUINE H2 marginal
+    sj = rng.choice(N, size, p=h2_marg)
+    sk = (D_TRUE * sj) % N
+    report("sophisticated (H2-marginal s_j)", sj, sk)
+
+    print("\n  READ: the lazy answer-knowing filter passes the ratio (d-class) test")
+    print("  but is CAUGHT by C (flat marginal) — C bites into the protocol-only")
+    print("  limit for real-world / Lelli-style fakes. The sophisticated filter that")
+    print("  also forges the marginal evades C: the bar is RAISED, not eliminated.")
+    print("  Genuine certificate = ratio significant AND marginal comb present.")
+
+
+if __name__ == "__main__":
+    main()

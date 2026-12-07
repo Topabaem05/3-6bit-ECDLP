@@ -1,0 +1,70 @@
+"""De-risk: does the index-ratio signal survive readout/SPAM error?
+
+The noise model used elsewhere (hnp_noise_anchor / hnp_m5_noisy_quimb) is gate
+depolarizing only. A physical QPU also has readout/SPAM error — each measured bit
+is flipped with some probability p_ro. Trapped-ion readout is excellent (~0.1–0.3%)
+but we should confirm the index-ratio d-class signal tolerates it, since a wrong
+bit flips the parsed (j,k) and could wash out the vote concentration.
+
+Holding the gate noise at the anchored H2 operating point (per-layer p ≈ 0.0056,
+F_m3 ≈ 0.31, from hnp_noise_anchor.py), we sweep the per-bit readout flip p_ro on
+the m=3 circuit and check the index-ratio d-class vote + permutation significance.
+If the vote stays well above the 2/n floor and significant up to p_ro ≈ 1–2%
+(several× the H2 readout spec), readout error is not a threat to the run.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_readout_robustness.py [shots]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from challenges import get_challenge
+from ecc import EllipticCurve
+from hnp_m5_noisy_quimb import noisy_circuit, perm_p
+
+GATE_P = 0.0056                 # anchored H2 operating point (per-layer)
+P_RO_GRID = [0.0, 0.002, 0.005, 0.01, 0.02, 0.05]
+BITS, T = 4, 6                  # m=3, n=7
+
+
+def main():
+    shots = int(sys.argv[1]) if len(sys.argv) > 1 else 120
+    c = get_challenge(BITS)
+    curve = EllipticCurve(0, 7, c.p)
+    G, Q = curve.point(*c.G), curve.point(*c.Q)
+    n, d_true = c.n, c.expected_d
+    M = 1 << T
+
+    print(f"Readout-error robustness of the index-ratio (m=3, n={n}, "
+          f"gate p={GATE_P}, floor 2/n={2/n:.3f})")
+    print(f"  {shots} shots/point; per-bit readout flip p_ro swept\n")
+    print(f"  {'p_ro':>7} {'vote':>6} {'null':>6} {'perm_p':>8}  signal?  "
+          f"(H2 readout spec ≈ 0.001–0.003)")
+    print("  " + "-" * 64)
+    for p_ro in P_RO_GRID:
+        jf, kf = [], []
+        for s in range(shots):
+            rng = np.random.default_rng(7_000_000 + 1000 * int(p_ro * 1000) + s)
+            qc = noisy_circuit(curve, G, Q, n, T, GATE_P, rng)
+            bits = [int(x) for x in next(iter(qc.sample(1, seed=s)))]
+            if p_ro > 0:                      # apply per-bit readout flips
+                flip = rng.random(len(bits)) < p_ro
+                bits = [b ^ int(f) for b, f in zip(bits, flip)]
+            bs = "".join(str(b) for b in bits)
+            jf.append(int(bs[:T][::-1], 2))
+            kf.append(int(bs[T:2 * T][::-1], 2))
+        jf, kf = np.array(jf), np.array(kf)
+        obs, pv, nm = perm_p(jf, kf, n, M, d_true, seed=7)
+        sig = "✓" if pv < 0.05 else "·"
+        print(f"  {p_ro:>7.3f} {obs:>6.3f} {nm:>6.3f} {pv:>8.4f}  {sig}")
+
+    print(f"\n  READ: if the vote stays above the floor and significant up to")
+    print(f"  p_ro ≈ 0.01–0.02 (several× the H2 readout spec), readout/SPAM error")
+    print(f"  is not a threat to the physical run. Coarse model; simulation.")
+
+
+if __name__ == "__main__":
+    main()

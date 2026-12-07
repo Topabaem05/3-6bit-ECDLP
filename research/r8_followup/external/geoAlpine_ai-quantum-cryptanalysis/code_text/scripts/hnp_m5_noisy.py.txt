@@ -1,0 +1,113 @@
+"""Adversarial check: does the index-ratio vote track FIDELITY under noise?
+
+Track B, step 19 (skeptical). The index-ratio recovers d on noiseless data —
+but so does any correct extractor; the real claim is *discrimination under
+noise*. This sweeps depolarizing noise on the m=3 circuit, computes the
+index-ratio d-class vote fraction + permutation p at each end-to-end fidelity,
+and asks whether it reproduces the residual-score signal cliff: significant at
+high fidelity, null at low. If it tracks fidelity, the index-ratio is a genuine
+noisy discriminator (not just a noiseless-recovery trick). If it stays
+significant even at noise-floor fidelity, it is detecting a rounding/structural
+artifact, not quantum signal — and the "breakthrough" is hollow.
+
+Usage:
+    PYTHONPATH=src:scripts python scripts/hnp_m5_noisy.py [bits] [t] [shots]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from hnp_signal_ladder import build_circuit_basis
+
+PERM = 2000
+SEED = 20260601
+SIM_SEEDS = [1, 7, 42]
+TARGET_FIDS = [1.0, 0.70, 0.40, 0.20, 0.10, 0.05, 0.02]
+
+
+def parse_full(counts, t):
+    jf, kf = [], []
+    for bs, cnt in counts.items():
+        b = bs.replace(" ", "")
+        if len(b) < 2 * t:
+            continue
+        kf += [int(b[:t], 2)] * cnt
+        jf += [int(b[t:2 * t], 2)] * cnt
+    return np.array(jf), np.array(kf)
+
+
+def votes(jf, kf, n, M):
+    sj = np.round(jf * n / M).astype(int) % n
+    sk = np.round(kf * n / M).astype(int) % n
+    out = []
+    for a, b in zip(sj, sk):
+        if a and np.gcd(int(a), n) == 1:
+            out.append((b * pow(int(a), -1, n)) % n)
+    return np.array(out, dtype=int)
+
+
+def dclass_frac(v, n, d_true):
+    if len(v) == 0:
+        return 0.0
+    anti = (n - d_true) % n
+    return float(np.mean((v == d_true) | (v == anti)))
+
+
+def perm_p(jf, kf, n, M, d_true):
+    obs = dclass_frac(votes(jf, kf, n, M), n, d_true)
+    rng = np.random.default_rng(SEED)
+    null = np.array([dclass_frac(votes(jf, rng.permutation(kf), n, M), n, d_true)
+                     for _ in range(PERM)])
+    p = (1 + np.count_nonzero(null >= obs)) / (1 + PERM)
+    return obs, p, float(null.mean())
+
+
+def main():
+    bits = int(sys.argv[1]) if len(sys.argv) > 1 else 4
+    t = int(sys.argv[2]) if len(sys.argv) > 2 else 6
+    shots = int(sys.argv[3]) if len(sys.argv) > 3 else 512
+
+    from qiskit import transpile
+    from qiskit_aer import AerSimulator
+    from qiskit_aer.noise import NoiseModel, depolarizing_error
+
+    qc, n, t, d_true, m = build_circuit_basis(bits, t)
+    n2q = qc.count_ops().get("cx", 0)
+    M = 1 << t
+    print(f"index-ratio noisy discrimination (n={n}, d_true={d_true}, m={m}, "
+          f"t={t}, {n2q} cx, {shots} shots, uniform≈{2/n:.3f})\n")
+    print(f"  {'e2e_fid':>8} {'2q_err':>9} {'dclass':>7} {'null':>6} "
+          f"{'p':>8}  signal?")
+    print("  " + "-" * 56)
+    base = AerSimulator()
+    isa = transpile(qc, base)
+    err_grid = [0.0] + [round(1 - f ** (1.0 / n2q), 7)
+                        for f in TARGET_FIDS if f < 1.0]
+    for err in err_grid:
+        fid = (1 - err) ** n2q if err else 1.0
+        ds, ps = [], []
+        for s in SIM_SEEDS:
+            if err == 0.0:
+                sim = AerSimulator()
+            else:
+                nm = NoiseModel()
+                nm.add_all_qubit_quantum_error(depolarizing_error(err, 2), ["cx"])
+                sim = AerSimulator(noise_model=nm)
+            counts = sim.run(isa, shots=shots, seed_simulator=s).result().get_counts()
+            jf, kf = parse_full(counts, t)
+            obs, p, nm_ = perm_p(jf, kf, n, M, d_true)
+            ds.append(obs); ps.append(p)
+        dc, pp = float(np.mean(ds)), float(np.mean(ps))
+        sig = "✓" if pp < 0.05 else "·"
+        print(f"  {fid:>8.2e} {err:>9.5f} {dc:>7.3f} {2/n:>6.3f} {pp:>8.4f}  {sig}")
+
+    print("\n  READ: if d-class & significance DECAY toward the uniform floor as")
+    print("  fidelity drops (significant high-fid, null low-fid), the index-ratio")
+    print("  is a genuine noisy discriminator. If it stays significant at")
+    print("  noise-floor fidelity, it is an artifact, not quantum signal.")
+
+
+if __name__ == "__main__":
+    main()
