@@ -383,6 +383,7 @@ def spectator_configs(p_th):
 
 MD_POS_DEFAULT = 0.0   # primary: dephasing at the START of the control measurement (matches the producer's laws)
 GF_DEFAULT = 0.0       # primary: instantaneous gate actions ordered at the gate START (matches the producer's laws)
+SPEC_WMIN = 1e-5       # spectator configurations below this weight are dropped (see law())
 
 
 def law(ops, nz, sc):
@@ -397,9 +398,14 @@ def law(ops, nz, sc):
                 drive=sc.get("drive", 0.0), md_pos=sc.get("md_pos", MD_POS_DEFAULT), nb_cond=sc.get("nb_cond", True),
                 gf=sc.get("gf", GF_DEFAULT))
     if sc.get("spec_khz") and sc.get("p_th"):
+        # configurations with weight < SPEC_WMIN are dropped and the rest renormalised (dropped mass <= 4e-5 for the
+        # p_th values used here, i.e. a law error <= 4e-5 in TVD); added 2026-12-08 because the machine was
+        # overloaded (the first two spectator scenarios, spec_3kHz / spec_10kHz, used all 12 configurations)
         tot = np.zeros(256)
-        for w, cfg in spectator_configs(sc["p_th"]):
+        cf = [(w, cfg) for w, cfg in spectator_configs(sc["p_th"]) if w >= SPEC_WMIN]
+        wsum = sum(w for w, _ in cf)
+        for w, cfg in cf:
             xt = dict(base, shift={q: k * sc["spec_khz"] * 1e3 for q, k in cfg.items() if k})
-            tot += w * p256_to_cells(simulate(ops, nz, xt))
+            tot += (w / wsum) * p256_to_cells(simulate(ops, nz, xt))
         return tot
     return p256_to_cells(simulate(ops, nz, base))
