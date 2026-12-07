@@ -35,15 +35,17 @@ $PY -I -B i8_sigma_leak.py --base $SC/i8 --out out/i8_sigma_leak.json      # 약
 for S in K-median K-layered K-median-x1.5; do
   $PY -I -B i3_e2e.py --phase honest --setting $S --reps 4 --base $SC/fin/h_$S --out $SC/fin_honest_$S.json &
 done
-$PY -I -B i3_e2e.py --phase suite --only B01,B02,B03,B04,B05,B06,B07,B08,B09,B11,B12,B13,B14,B16,B17,B18 \
+$PY -I -B i3_e2e.py --phase suite --only B01,B02,B03,B04,B05,B06,B07,B08,B09,B11,B12,B13,B14,B16,B17,B18,B34 \
     --base $SC/fin/s1 --out $SC/fin_suite_1.json &
-$PY -I -B i3_e2e.py --phase suite --only B19,B20,B21,B23,B24,B26,B27,B27b,B28,B29,B30,B31,B32,B34,B37,B38,B10r,B15r,B25r \
+$PY -I -B i3_e2e.py --phase suite --only B19,B20,B21,B23,B24,B26,B27,B27b,B28,B29,B30,B31,B32,B37,B38,B10r,B15r,B25r \
     --base $SC/fin/s2 --out $SC/fin_suite_2.json &
 $PY -I -B i3_e2e.py --phase suite --only I01,I02,I03,I04,I05,I05b,I05c,I06,I07,I08,I09,I10,I11,I12,I13,I14,I15,I16,I17,I18,I19,I20,I21,I37,I22,I23 \
     --base $SC/fin/s3 --out $SC/fin_suite_3.json &
 $PY -I -B i3_e2e.py --phase suite --only I24,I25,I26,I27,I28,I29,I30,I32,I33,I34,I35,I38,I39,I40,I41,I42,I43,I44,I45,I46,I47 \
     --base $SC/fin/s4 --out $SC/fin_suite_4.json &
 wait
+#    (2회차 첫 전체 실행은 초안 c91c9e1b에서 같은 명령으로 했다(B34는 조각 2). 결과 78/82 -> 고침 F15와 하네스
+#     수정 뒤 초안 4c30b57e에서 위 명령으로 다시 실행: 82/82. 요약 out/i3_discovery_run.json)
 
 # 5. 상수는 등록에서만 (정적 검사 + 섭동 시험), 안내서·체크리스트의 숫자 = 초안 값
 $PY -I -B i4_constants.py                       # -> out/i4_constants.json
@@ -65,7 +67,13 @@ $PY -I -B i6_collect.py --scratch $SC \
     --instance $SC/fin/s1/suite/inst --instance $SC/fin/s2/suite/inst --instance $SC/fin/s3/suite/inst --instance $SC/fin/s4/suite/inst
 rm -rf $SC
 
-# 7. 보호 트리 비교, 결과
+# 7. 보호 트리 비교, 결과 (스냅숏은 경로 해시 키 형태; 앞서 찍은 두 스냅숏은 같은 규칙으로 변환)
+$PY -I -B i0_setup.py convert out/i0_snapshot_before.json
+$PY -I -B i0_setup.py convert out/i0_snapshot_before_2217.json
 $PY -I -B i0_setup.py snapshot --tag after && $PY -I -B i0_setup.py compare
 $PY -I -B i9_results.py                         # -> results.json
 ```
+
+보조 기록:
+- `out/orig_before_fixes/`: 2회차를 시작할 때의 사본 상태(1회차 고침 F1–F5까지 반영)와 하네스 스크립트. 2회차 고침 전후 비교용이다.
+- 예비 실행: 초안 판 2 첫 빌드(`e3778b48…`)로 `i3_e2e.py --phase honest --setting K-median --reps 0` 한 번(성공, 단계 58개 모두 기대대로) 과 `tools/t_sigma_leak_enum.py` 시험. 결과는 임시 영역에만 있었고 지웠다.
