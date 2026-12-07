@@ -6,7 +6,7 @@
   - 동결 분석자 허용 목록: `w15_campaign_v4_3/analyst_allowlist_v4_3.json` (sha256 `d865c36b03d4f004667b4c0f0c72d305f110d71262ddb91c45851c6bab561004`)
   - 단일 사용자 패키지: `w15_campaign_v4_3/USER_PACKAGE/`
   - 판정 기준: `MILESTONE_H.md` (H4, H6)
-- **실행 범위:** 시뮬레이션 및 스텁 전용. IBM 접속·자격증명 읽기·제출·git 명령 없음. `w8`–`w15` 및 기존 검증 디렉터리 미수정. 모든 임시 디렉터리(`/tmp/v43_eval6_h4h6_*`) 삭제 완료, 저장소 내 `__pycache__`/`.pyc` 0건.
+- **실행 범위:** 시뮬레이션 및 스텁 전용. IBM 접속·자격증명 읽기·제출·git 명령 없음. `w8`–`w15` 및 기존 검증 디렉터리 미수정. 모든 임시 디렉터리(`/tmp/v43_eval6_h4h6_*`) 삭제 완료(`0`건 잔존), `w15_campaign_v4_3/` 및 `verification/v_eval6_parts/H4H6/` 내 `__pycache__`/`.pyc`/`.pyo` `0`건(본 검증 중 생성된 바이트코드 `0`건).
 - **산출물:** `verify_h4.py`, `verify_h6.py`, `h4_raw.json`, `h6_raw.json`, `results.json`, `RESULTS.md`, `COMMANDS.md`
 
 ---
@@ -194,6 +194,6 @@
 
 ## 3. 사후 정리 및 위생 확인
 
-- `/tmp/v43_eval6_h4h6_*` 임시 디렉터리 전부 삭제 확인.
-- `/Users/topamini/code/양자연구/research/r6_m4_redesign/` 하위 `__pycache__` 및 `.pyc`/`.pyo` 0건 확인.
-- `w8`–`w15`, `kf_gap/`, 기존 `verification/` 디렉터리 무변경.
+- `/tmp/v43_eval6_h4h6_*` 임시 디렉터리 전부 삭제 확인(`TMP_LEFTOVERS=0`).
+- `w15_campaign_v4_3/` 및 `verification/v_eval6_parts/H4H6/` 하위 `__pycache__`/`.pyc`/`.pyo` 0건(`W15_H4H6_PYC=0`), 본 검증 실행 중 저장소 전체에서 신규 생성된 바이트코드 0건(`RECENT_PYC_30MIN=0`).
+- `w8`–`w15`, `kf_gap/`, 기존 `verification/` 디렉터리 무변경(대상 파일 SHA-256 재확인 일치).

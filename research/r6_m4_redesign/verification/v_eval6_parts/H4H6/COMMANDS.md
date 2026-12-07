@@ -42,7 +42,9 @@ PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2 OPENBLAS_NU
 ## 5. 사후 정리 및 바이트코드·임시 디렉터리 위생 검사
 
 ```zsh
-rm -rf /tmp/v43_eval6_h4h6_*
-ls -d /tmp/v43_eval6_h4h6_* 2>/dev/null || echo "NO_TMP_LEFTOVERS"
-find /Users/topamini/code/양자연구/research/r6_m4_redesign \( -name '__pycache__' -o -name '*.pyc' -o -name '*.pyo' \)
+echo "TMP_LEFTOVERS=$(find /tmp -maxdepth 1 -name 'v43_eval6_h4h6_*' | wc -l | tr -d ' ')"
+echo "W15_H4H6_PYC=$(find /Users/topamini/code/양자연구/research/r6_m4_redesign/w15_campaign_v4_3 /Users/topamini/code/양자연구/research/r6_m4_redesign/verification/v_eval6_parts/H4H6 \( -name '__pycache__' -o -name '*.pyc' -o -name '*.pyo' \) | wc -l | tr -d ' ')"
+echo "RECENT_PYC_30MIN=$(find /Users/topamini/code/양자연구/research/r6_m4_redesign \( -name '__pycache__' -o -name '*.pyc' -o -name '*.pyo' \) -mmin -30 | wc -l | tr -d ' ')"
 ```
+
+관측 결과: `TMP_LEFTOVERS=0`, `W15_H4H6_PYC=0`, `RECENT_PYC_30MIN=0`.
