@@ -49,7 +49,7 @@ def main(argv=None):
     ws = os.path.abspath(os.path.expanduser(a.ws))
     cfg_path = os.path.join(ws, "run_config.json")
     if a.recheck or os.path.exists(cfg_path):
-        cfg = H.load_config(ws)
+        cfg = H.load_config(ws, verify=False)
     else:
         cfg = json.loads(json.dumps(H.DEFAULT_CONFIG))
         if a.config_template:

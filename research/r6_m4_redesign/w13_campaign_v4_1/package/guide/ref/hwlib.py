@@ -209,13 +209,17 @@ def make_workspace(ws):
     return p
 
 
-def load_config(ws):
+def load_config(ws, verify=True):
+    """run_config.json of the workspace.  verify=True (every step after the preflight): the package files must equal
+    the preflight inventory, i.e. the published RUN_FILES.sha256 (w13 fix 5)."""
     path = os.path.join(ws, "run_config.json")
     if not os.path.exists(path):
         raise SystemExit(f"no run_config.json in {ws}: run s0_preflight.py --ws {ws} first")
     cfg = load_json(path)
     if cfg.get("format") != CONFIG_FORMAT:
         raise SystemExit("run_config.json has an unknown format")
+    if verify:
+        verify_inventory(ws, cfg)
     return cfg
 
 
