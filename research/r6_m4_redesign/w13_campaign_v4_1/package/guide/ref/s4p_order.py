@@ -90,13 +90,12 @@ def main(argv=None):
         return 0 if (ok_com and ok_perm and ok_sub) else 1
     if not os.path.exists(os.path.join(P["publish"], "outcome.json")):
         raise SystemExit("REFUSED: open the PUB order only after the final verdict (s4g_referee.py final)")
-    if not (ok_com and ok_perm and ok_sub):
-        raise SystemExit(f"REFUSED: the PUB order does not verify: {res}")
-    H.dump_json(dict(job=a.job, order=rec["order"], salt_hex=rec["salt_hex"], commitment_sha256=rec["commitment_sha256"],
-                     scheme=rec["scheme"], tag=rec["tag"], **res),
+    # the opening is published whatever the verification says (a mismatch already made the job INVALID in `final`)
+    H.dump_json(dict(res, order=rec["order"], salt_hex=rec["salt_hex"], commitment_sha256=rec["commitment_sha256"],
+                     scheme=rec["scheme"], tag=rec["tag"], verified=bool(ok_com and ok_perm and ok_sub)),
                 os.path.join(P["publish"], f"PUB_ORDER_{a.job}.opening.json"))
     H.say(f"PUB ORDER job {a.job} opened: {res}")
-    return 0
+    return 0 if (ok_com and ok_perm and ok_sub) else 1
 
 
 if __name__ == "__main__":

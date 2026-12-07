@@ -1,5 +1,9 @@
-% sections/appendix.tex  (v0.2: noise appendix with degradation and R1 settings, frozen rule-S table,
-% seven interpretation decisions as in the normative table of MILESTONE.md, full reproduction lists)
+% sections/appendix.tex  (v0.3: noise appendix with degradation and R1 settings, frozen rule-S table,
+% seven interpretation decisions as in the normative table of MILESTONE.md, deciding numbers of M4H
+% (gated MfourH* macros), data sources of the F1 re-evaluation with Figure fig8_reeval, key-free
+% dependence stress with Figure fig9_kfgap, full reproduction lists).  Labels for other sections:
+% app:m4h, tab:m4hnum, app:reeval, tab:reevalsrc, fig:reeval, app:kfgap, fig:kfgap.
+% Campaign v4.1 is being re-verified: nothing of it is quoted here.
 \section{Noise settings}\label{app:noise}
 
 Paths in these appendices are relative to the repository's \path{research/} directory, except in
@@ -86,7 +90,8 @@ Independence denominator & product of the empirical $D_1$ marginals \\
 Decision & certify $j$ only if all its pair tests reject, no other key passes all of its pair
   tests, and the independence test rejects \\
 $D_0$ key ties & v2: no tolerance registered; the implementation's arg-max takes the first
-  maximum, i.e.\ the smallest key among exact ties. Planned for v3 by M4H decision H-D4: ties
+  maximum, i.e.\ the smallest key among exact ties. Registered in v3 together with campaign v4
+  (M4H decision H-D4; criterion H2: \MfourHHTwoVerdict): ties
   within relative \tieTol{} of the best log-likelihood go to the smallest key \\
 \bottomrule
 \end{tabular}
@@ -130,7 +135,9 @@ verdict.}
 7 & G: ``the recommended design'' & Read as the judged design \Ldirect; this paper recommends
   \Hdirect{} for hardware. & Possibly: \Hdirect{} met G under \ruleR{} in the first iteration
   ($|\Delta\Pcert|\le\vevalOneDPHdirect$) but has no Aer comparison under \ruleS; read
-  literally, G is unverified for \Hdirect{} (M4H criterion H7, pending). \\
+  literally, G is unverified for \Hdirect{} under \ruleS{} v2. M4H criterion H7, an Aer
+  comparison of the \Hdirect{} v4 circuits under \ruleS{} v3, was judged \MfourHHSevenVerdict{}
+  (largest $|\Delta\Pcert|$ \MfourHAerDeltaP{} against \hSevenP; Appendix~\ref{app:m4h}). \\
 \bottomrule
 \end{tabular}
 \end{table}
