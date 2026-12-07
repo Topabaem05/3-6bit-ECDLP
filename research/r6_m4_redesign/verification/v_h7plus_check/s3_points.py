@@ -55,9 +55,19 @@ def law_dm(setting, label):
     return np.load(os.path.join(HERE, "out", "laws", f"{setting}__{name}.npy"))
 
 
+def load_chunk(f):
+    """own chunks: (16, 16) [u, v].  Producer chunks: flat (256,) indexed by the RECORD r = u + 16 v (ca bits 0-3,
+    cb bits 4-7), so [u, v] = reshape(16, 16).T (checked: TVD to the dmsim law 0.007 vs 0.24 untransposed)."""
+    a = np.load(f).astype(np.int64)
+    if a.shape == (256,):
+        a = a.reshape(16, 16).T
+    assert a.shape == (16, 16)
+    return a
+
+
 def counts(root, setting, label):
     fs = sorted(glob.glob(os.path.join(root, setting, label, "c*.npy")))
-    C = sum(np.load(f).astype(np.int64) for f in fs)
+    C = sum(load_chunk(f) for f in fs)
     return C, len(fs)
 
 

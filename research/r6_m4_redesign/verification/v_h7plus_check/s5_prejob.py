@@ -26,6 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import cklib as K  # noqa: E402
 import pjlib as PJ  # noqa: E402
+from s3_points import load_chunk  # noqa: E402
 
 sys.path.append(os.path.join(K.R6, "kf_gap", "physics"))
 sys.path.append(os.path.join(K.R6, "w13_campaign_v4_1", "protocol"))
@@ -247,7 +248,7 @@ def part_A(which, B=400):
                 fs = sorted(glob.glob(os.path.join(root, m, s, cid, "c*.npy")))
                 if not fs:
                     continue
-                C = sum(np.load(f).astype(np.int64) for f in fs)
+                C = sum(load_chunk(f) for f in fs)
                 M = int(C.sum())
                 obs, q99, p = K.tvd_null_p(C, L, R=400, seed=zlib.crc32(f"{which}|{m}|{s}|{cid}".encode()))
                 x2, df, pc = K.chi2_pooled(C, L)

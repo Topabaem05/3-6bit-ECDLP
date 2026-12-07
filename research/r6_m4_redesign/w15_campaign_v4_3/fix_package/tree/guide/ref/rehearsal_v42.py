@@ -818,42 +818,77 @@ class Rehearsal:
         R.B("B38_derive_check_negative_controls", b38)
 
 
+def stubenv(a):
+    """--phase stubenv (guide 1.2 (d), V-eval5 REHEARSE M1 / G3 / G4): a stub runtime + runner for a MANUAL walk through
+    the guide.  Nothing is submitted to IBM.  The printed shell function `r6stub` runs one reference script with the
+    stub first on sys.path; a workspace made with it must be a REHEARSAL workspace (s0_preflight.py --rehearsal)."""
+    base = os.path.abspath(os.path.expanduser(a.base))
+    R = Rehearsal(a)
+    st = R.stub("manual", dict(pending_reads={}, usage_pending_reads={}))
+    H.say(f"STUB ENV READY in {base} (stub runtime {STUB.__name__}, version {DEFAULT_CONTROL['version']} reported as STUB)")
+    H.say("define this shell function (bash and zsh), then call every guide command with r6stub instead of r6py:")
+    H.say(f"  r6stub() {{ \"$PY\" -I -B -X pycache_prefix={R.pyc_prefix} {R.runner} {st} \"$@\"; }}")
+    H.say("first step:  r6stub $G/s0_preflight.py --ws $RH/manual_ws --rehearsal --instance $RH/inst "
+          "--campaign-sha256 <derived sha256 of $RH/inst>")
+    H.say("a rehearsal workspace submits only to this stub; delete $RH when done (guide 10.3)")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--base", required=True)
-    ap.add_argument("--registration", required=True)
-    ap.add_argument("--registration-sha256", required=True)
+    ap.add_argument("--registration", default=None)
+    ap.add_argument("--registration-sha256", default=None)
     ap.add_argument("--seed-file", default=None, help="sealed rehearsal seed (only without --instance)")
     ap.add_argument("--instance", default=None)
-    ap.add_argument("--phase", default="all", choices=["happy", "branches", "all"])
+    ap.add_argument("--phase", default="all", choices=["happy", "branches", "all", "stubenv"])
     ap.add_argument("--only", default=None)
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out", default=None)
     a = ap.parse_args(argv)
     a.only = set(a.only.split(",")) if a.only else None
-    if not a.instance and not a.seed_file:
-        raise SystemExit("REFUSED: --seed-file is required without --instance")
     base = os.path.abspath(os.path.expanduser(a.base))
     probs = H.outside_repo_problems(base, H.REPO_DEFAULT)
     if probs:
         raise SystemExit("REFUSED: --base " + "; ".join(probs))
+    if a.phase == "stubenv":
+        return stubenv(a)
+    for k in ("registration", "registration_sha256", "out"):
+        if not getattr(a, k):
+            raise SystemExit(f"REFUSED: --{k.replace('_', '-')} is required for --phase {a.phase}")
+    if not a.instance and not a.seed_file:
+        raise SystemExit("REFUSED: --seed-file is required without --instance")
     t0 = time.time()
     R = Rehearsal(a)
-    out = dict(format="r6-rehearsal-v42/1", time_utc=H.now_utc(), python=sys.version.split()[0], instance=bool(a.instance),
-               registration_sha256=R.reg_sha, phase=a.phase)
+    out = dict(format="r6-rehearsal-v42/2", time_utc=H.now_utc(), python=sys.version.split()[0], instance=bool(a.instance),
+               registration_sha256=R.reg_sha, phase=a.phase, usage_max_reads=R.max_reads())
+    errors = []
     if a.phase in ("happy", "all"):
-        ws, st, rfh = R.happy()
-        out["happy"] = dict(steps_ok=all(s["ok"] for s in R.steps), n_steps=len(R.steps), result=R.happy_result)
+        try:
+            R.happy()
+        except (Exception, SystemExit) as exc:          # V-eval5 REHEARSE B4: always write the JSON
+            errors.append(f"happy: {type(exc).__name__}: {exc}"[:600])
+        res = getattr(R, "happy_result", None) or {}
+        out["happy"] = dict(steps_ok=all(s["ok"] for s in R.steps), n_steps=len(R.steps), result=res)
     if a.phase in ("branches", "all"):
-        R.branches_all(R.ws("happy"), None)
+        try:
+            R.branches_all(R.ws("happy"), None)
+        except (Exception, SystemExit) as exc:
+            errors.append(f"branches: {type(exc).__name__}: {exc}"[:600])
         out["branches"] = R.branches
+    out["errors"] = errors
     out["steps"] = R.steps
     out["seconds"] = round(time.time() - t0, 1)
-    out["ok"] = all(s["ok"] for s in R.steps) and all(b["ok"] for b in R.branches.values()) and \
+    out["n_branches"] = len(R.branches)
+    out["n_branches_ok"] = sum(1 for b in R.branches.values() if b["ok"])
+    out["failed"] = sorted([k for k, b in R.branches.items() if not b["ok"]] +
+                           [f"step: {s.get('tag') or s['script']}" for s in R.steps if not s["ok"]])
+    out["ok"] = not errors and all(s["ok"] for s in R.steps) and all(b["ok"] for b in R.branches.values()) and \
         (a.phase == "branches" or (out.get("happy", {}).get("result", {}).get("outcome") == "success"))
     with open(a.out, "w") as fh:
         json.dump(out, fh, indent=1, default=str)
     print(json.dumps(dict(ok=out["ok"], seconds=out["seconds"], happy=out.get("happy", {}).get("result", {}).get("outcome"),
-                          branches={k: v["ok"] for k, v in R.branches.items()}), indent=1))
+                          n_branches=out["n_branches"], n_branches_ok=out["n_branches_ok"], failed=out["failed"][:20],
+                          errors=errors), indent=1))
     return 0 if out["ok"] else 1
 
 
