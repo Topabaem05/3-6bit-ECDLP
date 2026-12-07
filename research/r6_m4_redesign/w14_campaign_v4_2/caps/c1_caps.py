@@ -20,10 +20,11 @@ def allowed_paths(V):
     names = [j["name"] for j in V["jobs"]]
     opt = [n for n in ("P1b", "P2") if n in names]
     head = ["P1"] if "P1" in names else []
+    tail = [n for n in names if n not in ("P1", "P1b", "P2")]
     full = []
     for k in range(len(opt) + 1):
         for sub in itertools.combinations(opt, k):
-            full.append(head + list(sub) + ["PRE", "A", "B"])
+            full.append(head + list(sub) + tail)
     paths = {tuple(p[:i]) for p in full for i in range(1, len(p) + 1)}
     return sorted(paths, key=lambda p: (len(p), p))
 
@@ -100,7 +101,7 @@ def analyse(reg, V):
     cB_rolled = 1e3 * (capB_worst - 5 * len(J["B"]["pubs"])) / C.shots(J["B"])
     sel = dict(c_star_rule_ms=float(V["c_star"]) * 1e3, c_star_rule_exact_s_per_shot=str(V["c_star"]),
                binding_c_star_ms=camp[bind_job], binding_job=bind_job, per_job_binding_ms=camp,
-               B_worst_rolled_cap_s=capB_worst, B_worst_rolled_c_star_ms=cB_rolled,
+               B_worst_rolled_cap_s=capB_worst, capB_min_s=capB_worst, B_worst_rolled_c_star_ms=cB_rolled,
                min_including_worst_rolled_B_ms=min(camp[bind_job], cB_rolled),
                probe_binding_ms={n: jobs[n]["break_even"]["c_star_ms_pess_overhead_per_pub"]
                                  for n in names if J[n]["kind"] == "probe"},
@@ -108,7 +109,7 @@ def analyse(reg, V):
     sel["meets_threshold"] = sel["binding_c_star_ms"] >= C.THRESH_MS
     sel["meets_threshold_with_worst_rolled_B"] = sel["min_including_worst_rolled_B_ms"] >= C.THRESH_MS
     return dict(
-        variant=V["variant"], p1_cap_s=V["p1_cap"], probes_allowed=V["probes_allowed"],
+        variant=V["variant"], p1_cap_s=V["p1_cap"], probes_allowed=V["probes_allowed"], repeat_pre=V["repeat_pre"],
         caps_rule=dict(limit_s=limit, safety_s=float(V["safety"]), pess_overhead_per_pub_s=float(V["ov"]),
                        reserve_fixed_in_480_s=V["reserve_fixed_in_L"],
                        c_star_s_per_shot=str(V["c_star"]), c_star_ms=float(V["c_star"]) * 1e3,
@@ -146,9 +147,13 @@ def main():
                ("S", C.P1_CAP_S, ("P1",), "sensitivity: S with P1 only (P1b, P2 not allowed)"),
                ("S", C.P1_CAP_S, ("P1", "P1b"), "sensitivity: S without P2")]
     res = {}
-    for var, p1, allowed, label in configs:
-        V = C.build_variant(reg, var, p1, allowed)
-        key = f"{var}_P1cap{p1}_" + "+".join(allowed)
+    configs += [("S", C.P1_CAP_S, ("P1", "P1b", "P2"), "sensitivity: S with one repeated pre-job reserved", True),
+                ("P", C.P1_CAP_S, ("P1", "P1b", "P2"), "sensitivity: P with one repeated pre-job reserved", True)]
+    for cfg in configs:
+        var, p1, allowed, label = cfg[:4]
+        rep = len(cfg) > 4 and cfg[4]
+        V = C.build_variant(reg, var, p1, allowed, repeat_pre=rep)
+        key = f"{var}_P1cap{p1}_" + "+".join(allowed) + ("_repeatPRE" if rep else "")
         res[key] = dict(label=label, **analyse(reg, V))
     # negative control: the v4.1 caps with the pre-job inside the 480 s (the H-D6 carve-out H-D7 reverts)
     A, B = C.campaign_jobs(reg)

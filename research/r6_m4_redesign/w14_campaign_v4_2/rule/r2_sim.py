@@ -22,9 +22,11 @@ Exact-null families (target data do not depend on the sealed assignment sigma):
   H0-const   every target runs the circuit of one fixed key k0 (k0 = 1, 2, 6) or the KF circuit (run directly).
 Output: out/r2_<group>.json (aggregates only, key order; no file IDs).
 """
+import math
 import os
 import sys
 import time
+from fractions import Fraction
 from multiprocessing import Pool
 
 sys.dont_write_bytecode = True
@@ -248,6 +250,8 @@ def summarize(sc, parts):
     # p-values on reported campaigns (post-block = registered statistic; pre-block for information)
     ps, M, fr = X.pvalues_arr(C42[rep])
     ps0, M0, fr0 = X.pvalues_arr(C[rep])
+    if sc["group"] == "h0" and rep.any():
+        res["exact_null_check"] = exact_null_check(C42[rep], ps)
     res["pvalue_post_block"] = pv_summary(fr, ps)
     res["pvalue_pre_block_info"] = pv_summary(fr0, ps0)
     if rep.any():
@@ -262,6 +266,57 @@ def summarize(sc, parts):
 
 
 # ============================================================================================ exact-null post hoc
+_LEVELS = {}
+
+
+def _levels(r):
+    """For a post-block board with r certified (distinct keys): the attainable p-values G_r(m), m = 0..r."""
+    if r not in _LEVELS:
+        cert = {f"T{i:02d}": (i + 1 if i < r else 0) for i in range(10)}
+        N = X.R.null_counts(cert)
+        _LEVELS[r] = [Fraction(sum(N[m:]), X.NFACT) if N[m] else None for m in range(11)]
+    return _LEVELS[r]
+
+
+def _binom_pmf(n, q, kmax):
+    if q <= 0:
+        out = np.zeros(kmax + 1); out[0] = 1.0
+        return out
+    if q >= 1:
+        out = np.zeros(kmax + 1)
+        if n <= kmax:
+            out[n] = 1.0
+        return out
+    k = np.arange(kmax + 1)
+    lg = np.array([math.lgamma(n + 1) - math.lgamma(i + 1) - math.lgamma(n - i + 1) if i <= n else -np.inf
+                   for i in k])
+    with np.errstate(invalid="ignore"):
+        lp = lg + k * math.log(q) + (n - k) * math.log1p(-q)
+    return np.where(k <= n, np.exp(lp), 0.0)
+
+
+def exact_null_check(C42, ps):
+    """Validity diagnostic for an exact-null family: conditional on the observed boards, the number of campaigns with
+    p <= alpha is a sum of independent Bernoulli(level_r(alpha)) (level = largest attainable p <= alpha).  Returns
+    expected count, observed count and the exact tail probabilities P(X >= obs), P(X <= obs) per alpha."""
+    r = (np.asarray(C42) != 0).sum(1)
+    out = {}
+    for a, nm in zip(ALPHAS, ALPHA_NAMES):
+        groups = {}
+        for rr in np.unique(r):
+            lv = [x for x in _levels(int(rr)) if x is not None and float(x) <= a * (1 + 1e-12)]
+            groups[int(rr)] = (int((r == rr).sum()), float(max(lv)) if lv else 0.0)
+        obs = int((ps <= a * (1 + 1e-12)).sum())
+        lam = sum(n * q for n, q in groups.values())
+        kmax = int(max(obs, lam + 10 * math.sqrt(lam + 1) + 20))
+        pmf = np.zeros(kmax + 1); pmf[0] = 1.0
+        for n, q in groups.values():
+            pmf = np.convolve(pmf, _binom_pmf(n, q, kmax))[:kmax + 1]
+        out[nm] = dict(observed=obs, expected_exact=lam, P_X_ge_obs=float(pmf[obs:].sum()),
+                       P_X_le_obs=float(pmf[:obs + 1].sum()), bound_alpha_times_n=a * len(ps))
+    return out
+
+
 def h0_perm(arrs, rng, label):
     C, rep = arrs["C"][arrs["rep"]], None
     n = len(C)
@@ -271,7 +326,7 @@ def h0_perm(arrs, rng, label):
     ps, M, fr = X.pvalues_arr(Cp42)
     ok, fl = X.counts(Cp42)
     fixed = (pi == np.arange(10)[None, :]).sum(1)
-    return dict(name=label, n=n, pvalue_post_block=pv_summary(fr, ps),
+    return dict(name=label, n=n, pvalue_post_block=pv_summary(fr, ps), exact_null_check=exact_null_check(Cp42, ps),
                 mean_false_tables_per_campaign=float(fl.mean()), mean_correct=float(ok.mean()),
                 campaigns_with_false=int((fl > 0).sum()), mean_fixed_points_of_pi=float(fixed.mean()))
 
@@ -295,7 +350,7 @@ def h0_iid(arrs, rng, ncamp, label):
     ps, M, fr = X.pvalues_arr(C42)
     ok, fl = X.counts(C42)
     ok0, fl0 = X.counts(out)
-    return dict(name=label, n=ncamp, pvalue_post_block=pv_summary(fr, ps),
+    return dict(name=label, n=ncamp, pvalue_post_block=pv_summary(fr, ps), exact_null_check=exact_null_check(C42, ps),
                 false_tables_v41=int(fl0.sum()), false_tables_v42=int(fl.sum()),
                 campaigns_with_false_v41=int((fl0 > 0).sum()), campaigns_with_false_v42=int((fl > 0).sum()),
                 max_pool_use=int(max(ptr)), pool_size_min=int(min(len(p) for p in pools)))
@@ -352,7 +407,9 @@ def main():
               f"succ {r['v41']['n_success']}={r['v42']['n_success']} dup {r['v42']['campaigns_with_duplicate']} "
               f"same {r['decisions_identical_when_no_duplicate']} w13 {r.get('reproduces_w13')} "
               f"P(p<=1e-6) {pv.get('P_p_le', {}).get('1e-6', {}).get('frac')}", flush=True)
-    out = dict(group=group, registration_v41_sha256=X.REG41_SHA, rows=rows, trials_total=sum(r["trials"] for r in rows),
+    out = dict(group=group, registration_v41_sha256=X.REG41_SHA,
+               rule_module_sha256=X.sha256_file(os.path.join(HERE, "rule_v42_extras.py")),
+               sim42_sha256=X.sha256_file(os.path.join(HERE, "sim42.py")), rows=rows, trials_total=sum(r["trials"] for r in rows),
                note="aggregates only, KEY order; 'reported' = gate RUN_B (v4.1) and Job B VALID; rule (a) applied "
                     "after v4.1 validity; p-value = rule (b) on the post-block certification")
     if group == "honest":

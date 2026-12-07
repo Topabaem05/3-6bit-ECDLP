@@ -16,6 +16,7 @@
     "P1b",
     "P2"
    ],
+   "repeat_pre": false,
    "caps_rule": {
     "limit_s": 480.0,
     "safety_s": 10.0,
@@ -464,6 +465,7 @@
      "B": 1.6828264508928572
     },
     "B_worst_rolled_cap_s": 274,
+    "capB_min_s": 274,
     "B_worst_rolled_c_star_ms": 1.64794921875,
     "min_including_worst_rolled_B_ms": 1.64794921875,
     "probe_binding_ms": {
@@ -484,6 +486,7 @@
     "P1b",
     "P2"
    ],
+   "repeat_pre": false,
    "caps_rule": {
     "limit_s": 480.0,
     "safety_s": 10.0,
@@ -920,6 +923,7 @@
      "B": 1.9705636160714286
     },
     "B_worst_rolled_cap_s": 307,
+    "capB_min_s": 307,
     "B_worst_rolled_c_star_ms": 1.9356863839285714,
     "min_including_worst_rolled_B_ms": 1.8310546875,
     "probe_binding_ms": {
@@ -940,6 +944,7 @@
     "P1b",
     "P2"
    ],
+   "repeat_pre": false,
    "caps_rule": {
     "limit_s": 480.0,
     "safety_s": 10.0,
@@ -1388,6 +1393,7 @@
      "B": 1.6915457589285714
     },
     "B_worst_rolled_cap_s": 275,
+    "capB_min_s": 275,
     "B_worst_rolled_c_star_ms": 1.6566685267857142,
     "min_including_worst_rolled_B_ms": 1.6566685267857142,
     "probe_binding_ms": {
@@ -1408,6 +1414,7 @@
     "P1b",
     "P2"
    ],
+   "repeat_pre": false,
    "caps_rule": {
     "limit_s": 480.0,
     "safety_s": 10.0,
@@ -1844,6 +1851,7 @@
      "B": 1.9705636160714286
     },
     "B_worst_rolled_cap_s": 307,
+    "capB_min_s": 307,
     "B_worst_rolled_c_star_ms": 1.9356863839285714,
     "min_including_worst_rolled_B_ms": 1.8310546875,
     "probe_binding_ms": {
@@ -1862,6 +1870,7 @@
    "probes_allowed": [
     "P1"
    ],
+   "repeat_pre": false,
    "caps_rule": {
     "limit_s": 480.0,
     "safety_s": 10.0,
@@ -2128,6 +2137,7 @@
      "B": 1.8397739955357142
     },
     "B_worst_rolled_cap_s": 287,
+    "capB_min_s": 287,
     "B_worst_rolled_c_star_ms": 1.7613002232142858,
     "min_including_worst_rolled_B_ms": 1.7613002232142858,
     "probe_binding_ms": {
@@ -2146,6 +2156,7 @@
     "P1",
     "P1b"
    ],
+   "repeat_pre": false,
    "caps_rule": {
     "limit_s": 480.0,
     "safety_s": 10.0,
@@ -2487,8 +2498,1087 @@
      "B": 1.77001953125
     },
     "B_worst_rolled_cap_s": 274,
+    "capB_min_s": 274,
     "B_worst_rolled_c_star_ms": 1.64794921875,
     "min_including_worst_rolled_B_ms": 1.64794921875,
+    "probe_binding_ms": {
+     "P1": 1.6741071428571428,
+     "P1b": 2.44140625
+    },
+    "threshold_ms": 1.5,
+    "meets_threshold": true,
+    "meets_threshold_with_worst_rolled_B": true
+   }
+  },
+  "S_P1cap21_P1+P1b+P2_repeatPRE": {
+   "label": "sensitivity: S with one repeated pre-job reserved",
+   "variant": "S",
+   "p1_cap_s": 21,
+   "probes_allowed": [
+    "P1",
+    "P1b",
+    "P2"
+   ],
+   "repeat_pre": true,
+   "caps_rule": {
+    "limit_s": 480.0,
+    "safety_s": 10.0,
+    "pess_overhead_per_pub_s": 5.0,
+    "reserve_fixed_in_480_s": 115,
+    "c_star_s_per_shot": "235/159744",
+    "c_star_ms": 1.471103766025641,
+    "formula": "c* = (480 - 10 - sum reserve(fixed jobs in the 480 s) - 5 x 24) / 159,744; cap_j = floor(5 n_PUB_j + shots_j c*) for j = A, B"
+   },
+   "caps": {
+    "P1": 21,
+    "P1b": 10,
+    "P2": 3,
+    "PRE": 35,
+    "PRE2": 35,
+    "A": 101,
+    "B": 253
+   },
+   "reserves": {
+    "P1": 21,
+    "P1b": 10,
+    "P2": 14,
+    "PRE": 35,
+    "PRE2": 35,
+    "A": 101,
+    "B": 253
+   },
+   "jobs": {
+    "P1": {
+     "kind": "probe",
+     "optional": false,
+     "n_pubs": 3,
+     "shots": 3584,
+     "cap_s": 21,
+     "reserve_s": 21,
+     "counted_in_480": true,
+     "registered_v41_cap_s": null,
+     "r5_cost_s": {
+      "base_per_job": 2.9677,
+      "base_per_pub": 6.9677,
+      "pess_per_job": 6.8995,
+      "pess_per_pub": 16.8995
+     },
+     "r5_pess_per_pub_exact": "52811/3125",
+     "r5_pess_per_pub_pinned_minus_exact": 0.0,
+     "pess_per_pub_over_cap": 0.8047,
+     "pess_per_pub_within_cap": true,
+     "break_even": {
+      "c_star_ms_pess_overhead_per_pub": 1.6741071428571428,
+      "c_star_ms_pess_overhead_per_job": 4.464285714285714,
+      "c_star_ms_base_overhead_per_pub": 4.185267857142857,
+      "c_star_ms_base_overhead_per_job": 5.301339285714286,
+      "c_star_ms_all_in_no_overhead": 5.859375
+     },
+     "cost_at_per_shot_rates_s": {
+      "1.03ms_plus_5s_per_pub": 18.692,
+      "1.28ms_plus_5s_per_pub": 19.588,
+      "1.5ms_plus_5s_per_pub": 20.376,
+      "2.0ms_plus_5s_per_pub": 22.168
+     },
+     "within_cap_at_1_28ms": true,
+     "within_cap_at_1_5ms": true,
+     "cap_not_honoured_if_usage_above_s": 26.0
+    },
+    "P1b": {
+     "kind": "probe",
+     "optional": true,
+     "n_pubs": 1,
+     "shots": 2048,
+     "cap_s": 10,
+     "reserve_s": 10,
+     "counted_in_480": true,
+     "registered_v41_cap_s": null,
+     "r5_cost_s": {
+      "base_per_job": 2.553,
+      "base_per_pub": 2.553,
+      "pess_per_job": 6.0854,
+      "pess_per_pub": 6.0854
+     },
+     "r5_pess_per_pub_exact": "19017/3125",
+     "r5_pess_per_pub_pinned_minus_exact": 0.0,
+     "pess_per_pub_over_cap": 0.6085,
+     "pess_per_pub_within_cap": true,
+     "break_even": {
+      "c_star_ms_pess_overhead_per_pub": 2.44140625,
+      "c_star_ms_pess_overhead_per_job": 2.44140625,
+      "c_star_ms_base_overhead_per_pub": 3.90625,
+      "c_star_ms_base_overhead_per_job": 3.90625,
+      "c_star_ms_all_in_no_overhead": 4.8828125
+     },
+     "cost_at_per_shot_rates_s": {
+      "1.03ms_plus_5s_per_pub": 7.109,
+      "1.28ms_plus_5s_per_pub": 7.621,
+      "1.5ms_plus_5s_per_pub": 8.072,
+      "2.0ms_plus_5s_per_pub": 9.096
+     },
+     "within_cap_at_1_28ms": true,
+     "within_cap_at_1_5ms": true,
+     "cap_not_honoured_if_usage_above_s": 15.0
+    },
+    "P2": {
+     "kind": "probe_cap_honour",
+     "optional": true,
+     "n_pubs": 1,
+     "shots": 16384,
+     "cap_s": 3,
+     "reserve_s": 14,
+     "counted_in_480": true,
+     "registered_v41_cap_s": null,
+     "r5_cost_s": {
+      "base_per_job": 6.4237,
+      "base_per_pub": 6.4237,
+      "pess_per_job": 13.6835,
+      "pess_per_pub": 13.6835
+     },
+     "r5_pess_per_pub_exact": "42761/3125",
+     "r5_pess_per_pub_pinned_minus_exact": 0.0,
+     "pess_per_pub_over_cap": 4.5612,
+     "pess_per_pub_within_cap": true,
+     "break_even": {
+      "c_star_ms_pess_overhead_per_pub": -0.1220703125,
+      "c_star_ms_pess_overhead_per_job": -0.1220703125,
+      "c_star_ms_base_overhead_per_pub": 0.06103515625,
+      "c_star_ms_base_overhead_per_job": 0.06103515625,
+      "c_star_ms_all_in_no_overhead": 0.18310546875
+     },
+     "cost_at_per_shot_rates_s": {
+      "1.03ms_plus_5s_per_pub": 21.876,
+      "1.28ms_plus_5s_per_pub": 25.972,
+      "1.5ms_plus_5s_per_pub": 29.576,
+      "2.0ms_plus_5s_per_pub": 37.768
+     },
+     "within_cap_at_1_28ms": false,
+     "within_cap_at_1_5ms": false,
+     "cap_not_honoured_if_usage_above_s": 4.0
+    },
+    "PRE": {
+     "kind": "prejob",
+     "optional": false,
+     "n_pubs": 4,
+     "shots": 8192,
+     "cap_s": 35,
+     "reserve_s": 35,
+     "counted_in_480": true,
+     "registered_v41_cap_s": null,
+     "r5_cost_s": {
+      "base_per_job": 4.1969,
+      "base_per_pub": 10.1969,
+      "pess_per_job": 9.4519,
+      "pess_per_pub": 24.4519
+     },
+     "r5_pess_per_pub_exact": "1910308/78125",
+     "r5_pess_per_pub_pinned_minus_exact": 0.0,
+     "pess_per_pub_over_cap": 0.6986,
+     "pess_per_pub_within_cap": true,
+     "break_even": {
+      "c_star_ms_pess_overhead_per_pub": 1.8310546875,
+      "c_star_ms_pess_overhead_per_job": 3.662109375,
+      "c_star_ms_base_overhead_per_pub": 3.2958984375,
+      "c_star_ms_base_overhead_per_job": 4.0283203125,
+      "c_star_ms_all_in_no_overhead": 4.2724609375
+     },
+     "cost_at_per_shot_rates_s": {
+      "1.03ms_plus_5s_per_pub": 28.438,
+      "1.28ms_plus_5s_per_pub": 30.486,
+      "1.5ms_plus_5s_per_pub": 32.288,
+      "2.0ms_plus_5s_per_pub": 36.384
+     },
+     "within_cap_at_1_28ms": true,
+     "within_cap_at_1_5ms": true,
+     "cap_not_honoured_if_usage_above_s": 40.0
+    },
+    "PRE2": {
+     "kind": "prejob",
+     "optional": false,
+     "n_pubs": 4,
+     "shots": 8192,
+     "cap_s": 35,
+     "reserve_s": 35,
+     "counted_in_480": true,
+     "registered_v41_cap_s": null,
+     "r5_cost_s": {
+      "base_per_job": 4.1969,
+      "base_per_pub": 10.1969,
+      "pess_per_job": 9.4519,
+      "pess_per_pub": 24.4519
+     },
+     "r5_pess_per_pub_exact": "1910308/78125",
+     "r5_pess_per_pub_pinned_minus_exact": 0.0,
+     "pess_per_pub_over_cap": 0.6986,
+     "pess_per_pub_within_cap": true,
+     "break_even": {
+      "c_star_ms_pess_overhead_per_pub": 1.8310546875,
+      "c_star_ms_pess_overhead_per_job": 3.662109375,
+      "c_star_ms_base_overhead_per_pub": 3.2958984375,
+      "c_star_ms_base_overhead_per_job": 4.0283203125,
+      "c_star_ms_all_in_no_overhead": 4.2724609375
+     },
+     "cost_at_per_shot_rates_s": {
+      "1.03ms_plus_5s_per_pub": 28.438,
+      "1.28ms_plus_5s_per_pub": 30.486,
+      "1.5ms_plus_5s_per_pub": 32.288,
+      "2.0ms_plus_5s_per_pub": 36.384
+     },
+     "within_cap_at_1_28ms": true,
+     "within_cap_at_1_5ms": true,
+     "cap_not_honoured_if_usage_above_s": 40.0
+    },
+    "A": {
+     "kind": "gate",
+     "optional": false,
+     "n_pubs": 7,
+     "shots": 45056,
+     "cap_s": 101,
+     "reserve_s": 101,
+     "counted_in_480": true,
+     "registered_v41_cap_s": 133,
+     "r5_cost_s": {
+      "base_per_job": 14.5182,
+      "base_per_pub": 26.5182,
+      "pess_per_job": 30.2445,
+      "pess_per_pub": 60.2445
+     },
+     "r5_pess_per_pub_exact": "4706599/78125",
+     "r5_pess_per_pub_pinned_minus_exact": 0.0,
+     "pess_per_pub_over_cap": 0.5965,
+     "pess_per_pub_within_cap": true,
+     "break_even": {
+      "c_star_ms_pess_overhead_per_pub": 1.46484375,
+      "c_star_ms_pess_overhead_per_job": 2.1306818181818183,
+      "c_star_ms_base_overhead_per_pub": 1.9309303977272727,
+      "c_star_ms_base_overhead_per_job": 2.197265625,
+      "c_star_ms_all_in_no_overhead": 2.2416548295454546
+     },
+     "cost_at_per_shot_rates_s": {
+      "1.03ms_plus_5s_per_pub": 81.408,
+      "1.28ms_plus_5s_per_pub": 92.672,
+      "1.5ms_plus_5s_per_pub": 102.584,
+      "2.0ms_plus_5s_per_pub": 125.112
+     },
+     "within_cap_at_1_28ms": true,
+     "within_cap_at_1_5ms": false,
+     "cap_not_honoured_if_usage_above_s": 106.0
+    },
+    "B": {
+     "kind": "targets",
+     "optional": false,
+     "n_pubs": 17,
+     "shots": 114688,
+     "cap_s": 253,
+     "reserve_s": 253,
+     "counted_in_480": true,
+     "registered_v41_cap_s": 336,
+     "r5_cost_s": {
+      "base_per_job": 35.3013,
+      "base_per_pub": 67.3013,
+      "pess_per_job": 71.7632,
+      "pess_per_pub": 151.7632
+     },
+     "r5_pess_per_pub_exact": "11856497/78125",
+     "r5_pess_per_pub_pinned_minus_exact": 2.842170943040401e-14,
+     "pess_per_pub_over_cap": 0.5999,
+     "pess_per_pub_within_cap": true,
+     "break_even": {
+      "c_star_ms_pess_overhead_per_pub": 1.46484375,
+      "c_star_ms_pess_overhead_per_job": 2.162388392857143,
+      "c_star_ms_base_overhead_per_pub": 1.9095284598214286,
+      "c_star_ms_base_overhead_per_job": 2.1885463169642856,
+      "c_star_ms_all_in_no_overhead": 2.2059849330357144
+     },
+     "cost_at_per_shot_rates_s": {
+      "1.03ms_plus_5s_per_pub": 203.129,
+      "1.28ms_plus_5s_per_pub": 231.801,
+      "1.5ms_plus_5s_per_pub": 257.032,
+      "2.0ms_plus_5s_per_pub": 314.376
+     },
+     "within_cap_at_1_28ms": true,
+     "within_cap_at_1_5ms": false,
+     "cap_not_honoured_if_usage_above_s": 258.0
+    }
+   },
+   "hard_cap_pinned": {
+    "chain": [
+     "P1",
+     "P1b",
+     "P2",
+     "PRE",
+     "PRE2",
+     "A",
+     "B"
+    ],
+    "worst_path": [
+     "P1",
+     "P1b",
+     "P2",
+     "PRE",
+     "PRE2",
+     "A",
+     "B"
+    ],
+    "worst_sum_caps_s": 458.0,
+    "ok": true,
+    "n_paths": 7,
+    "path_cost_worst_s": {
+     "base_per_job": 70.158,
+     "base_per_pub": 130.158,
+     "pess_per_job": 147.58,
+     "pess_per_pub": 297.58
+    },
+    "expected_cost_covers_all_variants": {
+     "P1": true,
+     "P1b": true,
+     "P2": false,
+     "PRE": true,
+     "PRE2": true,
+     "A": true,
+     "B": true
+    },
+    "break_even_jobs_pess_per_pub_ms": {
+     "P1": 1.6741071428571428,
+     "P1b": 2.44140625,
+     "P2": -0.1220703125,
+     "PRE": 1.8310546875,
+     "PRE2": 1.8310546875,
+     "A": 1.46484375,
+     "B": 1.46484375
+    }
+   },
+   "paths_own": [
+    {
+     "path": "P1",
+     "cap_sum_480_s": 21,
+     "reserve_sum_480_s": 21,
+     "cap_sum_all_s": 21,
+     "reserve_sum_all_s": 21,
+     "pess_per_pub_cost_all_s": 16.9
+    },
+    {
+     "path": "P1->P1b",
+     "cap_sum_480_s": 31,
+     "reserve_sum_480_s": 31,
+     "cap_sum_all_s": 31,
+     "reserve_sum_all_s": 31,
+     "pess_per_pub_cost_all_s": 22.985
+    },
+    {
+     "path": "P1->P2",
+     "cap_sum_480_s": 24,
+     "reserve_sum_480_s": 35,
+     "cap_sum_all_s": 24,
+     "reserve_sum_all_s": 35,
+     "pess_per_pub_cost_all_s": 30.583
+    },
+    {
+     "path": "P1->PRE",
+     "cap_sum_480_s": 56,
+     "reserve_sum_480_s": 56,
+     "cap_sum_all_s": 56,
+     "reserve_sum_all_s": 56,
+     "pess_per_pub_cost_all_s": 41.351
+    },
+    {
+     "path": "P1->P1b->P2",
+     "cap_sum_480_s": 34,
+     "reserve_sum_480_s": 45,
+     "cap_sum_all_s": 34,
+     "reserve_sum_all_s": 45,
+     "pess_per_pub_cost_all_s": 36.668
+    },
+    {
+     "path": "P1->P1b->PRE",
+     "cap_sum_480_s": 66,
+     "reserve_sum_480_s": 66,
+     "cap_sum_all_s": 66,
+     "reserve_sum_all_s": 66,
+     "pess_per_pub_cost_all_s": 47.437
+    },
+    {
+     "path": "P1->P2->PRE",
+     "cap_sum_480_s": 59,
+     "reserve_sum_480_s": 70,
+     "cap_sum_all_s": 59,
+     "reserve_sum_all_s": 70,
+     "pess_per_pub_cost_all_s": 55.035
+    },
+    {
+     "path": "P1->PRE->PRE2",
+     "cap_sum_480_s": 91,
+     "reserve_sum_480_s": 91,
+     "cap_sum_all_s": 91,
+     "reserve_sum_all_s": 91,
+     "pess_per_pub_cost_all_s": 65.803
+    },
+    {
+     "path": "P1->P1b->P2->PRE",
+     "cap_sum_480_s": 69,
+     "reserve_sum_480_s": 80,
+     "cap_sum_all_s": 69,
+     "reserve_sum_all_s": 80,
+     "pess_per_pub_cost_all_s": 61.12
+    },
+    {
+     "path": "P1->P1b->PRE->PRE2",
+     "cap_sum_480_s": 101,
+     "reserve_sum_480_s": 101,
+     "cap_sum_all_s": 101,
+     "reserve_sum_all_s": 101,
+     "pess_per_pub_cost_all_s": 71.889
+    },
+    {
+     "path": "P1->P2->PRE->PRE2",
+     "cap_sum_480_s": 94,
+     "reserve_sum_480_s": 105,
+     "cap_sum_all_s": 94,
+     "reserve_sum_all_s": 105,
+     "pess_per_pub_cost_all_s": 79.487
+    },
+    {
+     "path": "P1->PRE->PRE2->A",
+     "cap_sum_480_s": 192,
+     "reserve_sum_480_s": 192,
+     "cap_sum_all_s": 192,
+     "reserve_sum_all_s": 192,
+     "pess_per_pub_cost_all_s": 126.048
+    },
+    {
+     "path": "P1->P1b->P2->PRE->PRE2",
+     "cap_sum_480_s": 104,
+     "reserve_sum_480_s": 115,
+     "cap_sum_all_s": 104,
+     "reserve_sum_all_s": 115,
+     "pess_per_pub_cost_all_s": 85.572
+    },
+    {
+     "path": "P1->P1b->PRE->PRE2->A",
+     "cap_sum_480_s": 202,
+     "reserve_sum_480_s": 202,
+     "cap_sum_all_s": 202,
+     "reserve_sum_all_s": 202,
+     "pess_per_pub_cost_all_s": 132.133
+    },
+    {
+     "path": "P1->P2->PRE->PRE2->A",
+     "cap_sum_480_s": 195,
+     "reserve_sum_480_s": 206,
+     "cap_sum_all_s": 195,
+     "reserve_sum_all_s": 206,
+     "pess_per_pub_cost_all_s": 139.731
+    },
+    {
+     "path": "P1->PRE->PRE2->A->B",
+     "cap_sum_480_s": 445,
+     "reserve_sum_480_s": 445,
+     "cap_sum_all_s": 445,
+     "reserve_sum_all_s": 445,
+     "pess_per_pub_cost_all_s": 277.811
+    },
+    {
+     "path": "P1->P1b->P2->PRE->PRE2->A",
+     "cap_sum_480_s": 205,
+     "reserve_sum_480_s": 216,
+     "cap_sum_all_s": 205,
+     "reserve_sum_all_s": 216,
+     "pess_per_pub_cost_all_s": 145.817
+    },
+    {
+     "path": "P1->P1b->PRE->PRE2->A->B",
+     "cap_sum_480_s": 455,
+     "reserve_sum_480_s": 455,
+     "cap_sum_all_s": 455,
+     "reserve_sum_all_s": 455,
+     "pess_per_pub_cost_all_s": 283.896
+    },
+    {
+     "path": "P1->P2->PRE->PRE2->A->B",
+     "cap_sum_480_s": 448,
+     "reserve_sum_480_s": 459,
+     "cap_sum_all_s": 448,
+     "reserve_sum_all_s": 459,
+     "pess_per_pub_cost_all_s": 291.495
+    },
+    {
+     "path": "P1->P1b->P2->PRE->PRE2->A->B",
+     "cap_sum_480_s": 458,
+     "reserve_sum_480_s": 469,
+     "cap_sum_all_s": 458,
+     "reserve_sum_all_s": 469,
+     "pess_per_pub_cost_all_s": 297.58
+    }
+   ],
+   "worst_path_480": "P1->P1b->P2->PRE->PRE2->A->B",
+   "worst_reserve_sum_480_s": 469,
+   "worst_cap_sum_480_s": 458,
+   "reserve_sum_ok": true,
+   "cap_sum_ok": true,
+   "allowance_600": {
+    "need_before_job_s": {
+     "P1": 504.0,
+     "P1b": 478.0,
+     "P2": 463.0,
+     "PRE": 444.0,
+     "PRE2": 404.0,
+     "A": 364.0,
+     "B": 258.0
+    },
+    "need_before_first_s": 504.0,
+    "need_before_PRE_s": 444.0,
+    "worst_actual_continuing_all_jobs_s": 480.0,
+    "worst_actual_counted_in_480_s": 480.0,
+    "within_600": true,
+    "note": "need = sum over the remaining worst path of (reserve + 5 s); worst actual = every job at cap + 5 s (P2 cap + 1 s) and B at its rolled cap + 5 s"
+   },
+   "selection": {
+    "c_star_rule_ms": 1.471103766025641,
+    "c_star_rule_exact_s_per_shot": "235/159744",
+    "binding_c_star_ms": 1.46484375,
+    "binding_job": "A",
+    "per_job_binding_ms": {
+     "PRE": 1.8310546875,
+     "A": 1.46484375,
+     "B": 1.46484375
+    },
+    "B_worst_rolled_cap_s": 244,
+    "capB_min_s": 244,
+    "B_worst_rolled_c_star_ms": 1.3863699776785714,
+    "min_including_worst_rolled_B_ms": 1.3863699776785714,
+    "probe_binding_ms": {
+     "P1": 1.6741071428571428,
+     "P1b": 2.44140625
+    },
+    "threshold_ms": 1.5,
+    "meets_threshold": false,
+    "meets_threshold_with_worst_rolled_B": false
+   }
+  },
+  "P_P1cap21_P1+P1b+P2_repeatPRE": {
+   "label": "sensitivity: P with one repeated pre-job reserved",
+   "variant": "P",
+   "p1_cap_s": 21,
+   "probes_allowed": [
+    "P1",
+    "P1b",
+    "P2"
+   ],
+   "repeat_pre": true,
+   "caps_rule": {
+    "limit_s": 480.0,
+    "safety_s": 10.0,
+    "pess_overhead_per_pub_s": 5.0,
+    "reserve_fixed_in_480_s": 70,
+    "c_star_s_per_shot": "35/19968",
+    "c_star_ms": 1.7528044871794872,
+    "formula": "c* = (480 - 10 - sum reserve(fixed jobs in the 480 s) - 5 x 24) / 159,744; cap_j = floor(5 n_PUB_j + shots_j c*) for j = A, B"
+   },
+   "caps": {
+    "P1": 21,
+    "P1b": 10,
+    "P2": 3,
+    "PRE": 35,
+    "PRE2": 35,
+    "A": 113,
+    "B": 286
+   },
+   "reserves": {
+    "P1": 21,
+    "P1b": 10,
+    "P2": 14,
+    "PRE": 35,
+    "PRE2": 35,
+    "A": 113,
+    "B": 286
+   },
+   "jobs": {
+    "P1": {
+     "kind": "probe",
+     "optional": false,
+     "n_pubs": 3,
+     "shots": 3584,
+     "cap_s": 21,
+     "reserve_s": 21,
+     "counted_in_480": false,
+     "registered_v41_cap_s": null,
+     "r5_cost_s": {
+      "base_per_job": 2.9677,
+      "base_per_pub": 6.9677,
+      "pess_per_job": 6.8995,
+      "pess_per_pub": 16.8995
+     },
+     "r5_pess_per_pub_exact": "52811/3125",
+     "r5_pess_per_pub_pinned_minus_exact": 0.0,
+     "pess_per_pub_over_cap": 0.8047,
+     "pess_per_pub_within_cap": true,
+     "break_even": {
+      "c_star_ms_pess_overhead_per_pub": 1.6741071428571428,
+      "c_star_ms_pess_overhead_per_job": 4.464285714285714,
+      "c_star_ms_base_overhead_per_pub": 4.185267857142857,
+      "c_star_ms_base_overhead_per_job": 5.301339285714286,
+      "c_star_ms_all_in_no_overhead": 5.859375
+     },
+     "cost_at_per_shot_rates_s": {
+      "1.03ms_plus_5s_per_pub": 18.692,
+      "1.28ms_plus_5s_per_pub": 19.588,
+      "1.5ms_plus_5s_per_pub": 20.376,
+      "2.0ms_plus_5s_per_pub": 22.168
+     },
+     "within_cap_at_1_28ms": true,
+     "within_cap_at_1_5ms": true,
+     "cap_not_honoured_if_usage_above_s": 26.0
+    },
+    "P1b": {
+     "kind": "probe",
+     "optional": true,
+     "n_pubs": 1,
+     "shots": 2048,
+     "cap_s": 10,
+     "reserve_s": 10,
+     "counted_in_480": false,
+     "registered_v41_cap_s": null,
+     "r5_cost_s": {
+      "base_per_job": 2.553,
+      "base_per_pub": 2.553,
+      "pess_per_job": 6.0854,
+      "pess_per_pub": 6.0854
+     },
+     "r5_pess_per_pub_exact": "19017/3125",
+     "r5_pess_per_pub_pinned_minus_exact": 0.0,
+     "pess_per_pub_over_cap": 0.6085,
+     "pess_per_pub_within_cap": true,
+     "break_even": {
+      "c_star_ms_pess_overhead_per_pub": 2.44140625,
+      "c_star_ms_pess_overhead_per_job": 2.44140625,
+      "c_star_ms_base_overhead_per_pub": 3.90625,
+      "c_star_ms_base_overhead_per_job": 3.90625,
+      "c_star_ms_all_in_no_overhead": 4.8828125
+     },
+     "cost_at_per_shot_rates_s": {
+      "1.03ms_plus_5s_per_pub": 7.109,
+      "1.28ms_plus_5s_per_pub": 7.621,
+      "1.5ms_plus_5s_per_pub": 8.072,
+      "2.0ms_plus_5s_per_pub": 9.096
+     },
+     "within_cap_at_1_28ms": true,
+     "within_cap_at_1_5ms": true,
+     "cap_not_honoured_if_usage_above_s": 15.0
+    },
+    "P2": {
+     "kind": "probe_cap_honour",
+     "optional": true,
+     "n_pubs": 1,
+     "shots": 16384,
+     "cap_s": 3,
+     "reserve_s": 14,
+     "counted_in_480": false,
+     "registered_v41_cap_s": null,
+     "r5_cost_s": {
+      "base_per_job": 6.4237,
+      "base_per_pub": 6.4237,
+      "pess_per_job": 13.6835,
+      "pess_per_pub": 13.6835
+     },
+     "r5_pess_per_pub_exact": "42761/3125",
+     "r5_pess_per_pub_pinned_minus_exact": 0.0,
+     "pess_per_pub_over_cap": 4.5612,
+     "pess_per_pub_within_cap": true,
+     "break_even": {
+      "c_star_ms_pess_overhead_per_pub": -0.1220703125,
+      "c_star_ms_pess_overhead_per_job": -0.1220703125,
+      "c_star_ms_base_overhead_per_pub": 0.06103515625,
+      "c_star_ms_base_overhead_per_job": 0.06103515625,
+      "c_star_ms_all_in_no_overhead": 0.18310546875
+     },
+     "cost_at_per_shot_rates_s": {
+      "1.03ms_plus_5s_per_pub": 21.876,
+      "1.28ms_plus_5s_per_pub": 25.972,
+      "1.5ms_plus_5s_per_pub": 29.576,
+      "2.0ms_plus_5s_per_pub": 37.768
+     },
+     "within_cap_at_1_28ms": false,
+     "within_cap_at_1_5ms": false,
+     "cap_not_honoured_if_usage_above_s": 4.0
+    },
+    "PRE": {
+     "kind": "prejob",
+     "optional": false,
+     "n_pubs": 4,
+     "shots": 8192,
+     "cap_s": 35,
+     "reserve_s": 35,
+     "counted_in_480": true,
+     "registered_v41_cap_s": null,
+     "r5_cost_s": {
+      "base_per_job": 4.1969,
+      "base_per_pub": 10.1969,
+      "pess_per_job": 9.4519,
+      "pess_per_pub": 24.4519
+     },
+     "r5_pess_per_pub_exact": "1910308/78125",
+     "r5_pess_per_pub_pinned_minus_exact": 0.0,
+     "pess_per_pub_over_cap": 0.6986,
+     "pess_per_pub_within_cap": true,
+     "break_even": {
+      "c_star_ms_pess_overhead_per_pub": 1.8310546875,
+      "c_star_ms_pess_overhead_per_job": 3.662109375,
+      "c_star_ms_base_overhead_per_pub": 3.2958984375,
+      "c_star_ms_base_overhead_per_job": 4.0283203125,
+      "c_star_ms_all_in_no_overhead": 4.2724609375
+     },
+     "cost_at_per_shot_rates_s": {
+      "1.03ms_plus_5s_per_pub": 28.438,
+      "1.28ms_plus_5s_per_pub": 30.486,
+      "1.5ms_plus_5s_per_pub": 32.288,
+      "2.0ms_plus_5s_per_pub": 36.384
+     },
+     "within_cap_at_1_28ms": true,
+     "within_cap_at_1_5ms": true,
+     "cap_not_honoured_if_usage_above_s": 40.0
+    },
+    "PRE2": {
+     "kind": "prejob",
+     "optional": false,
+     "n_pubs": 4,
+     "shots": 8192,
+     "cap_s": 35,
+     "reserve_s": 35,
+     "counted_in_480": true,
+     "registered_v41_cap_s": null,
+     "r5_cost_s": {
+      "base_per_job": 4.1969,
+      "base_per_pub": 10.1969,
+      "pess_per_job": 9.4519,
+      "pess_per_pub": 24.4519
+     },
+     "r5_pess_per_pub_exact": "1910308/78125",
+     "r5_pess_per_pub_pinned_minus_exact": 0.0,
+     "pess_per_pub_over_cap": 0.6986,
+     "pess_per_pub_within_cap": true,
+     "break_even": {
+      "c_star_ms_pess_overhead_per_pub": 1.8310546875,
+      "c_star_ms_pess_overhead_per_job": 3.662109375,
+      "c_star_ms_base_overhead_per_pub": 3.2958984375,
+      "c_star_ms_base_overhead_per_job": 4.0283203125,
+      "c_star_ms_all_in_no_overhead": 4.2724609375
+     },
+     "cost_at_per_shot_rates_s": {
+      "1.03ms_plus_5s_per_pub": 28.438,
+      "1.28ms_plus_5s_per_pub": 30.486,
+      "1.5ms_plus_5s_per_pub": 32.288,
+      "2.0ms_plus_5s_per_pub": 36.384
+     },
+     "within_cap_at_1_28ms": true,
+     "within_cap_at_1_5ms": true,
+     "cap_not_honoured_if_usage_above_s": 40.0
+    },
+    "A": {
+     "kind": "gate",
+     "optional": false,
+     "n_pubs": 7,
+     "shots": 45056,
+     "cap_s": 113,
+     "reserve_s": 113,
+     "counted_in_480": true,
+     "registered_v41_cap_s": 133,
+     "r5_cost_s": {
+      "base_per_job": 14.5182,
+      "base_per_pub": 26.5182,
+      "pess_per_job": 30.2445,
+      "pess_per_pub": 60.2445
+     },
+     "r5_pess_per_pub_exact": "4706599/78125",
+     "r5_pess_per_pub_pinned_minus_exact": 0.0,
+     "pess_per_pub_over_cap": 0.5331,
+     "pess_per_pub_within_cap": true,
+     "break_even": {
+      "c_star_ms_pess_overhead_per_pub": 1.7311789772727273,
+      "c_star_ms_pess_overhead_per_job": 2.3970170454545454,
+      "c_star_ms_base_overhead_per_pub": 2.197265625,
+      "c_star_ms_base_overhead_per_job": 2.463600852272727,
+      "c_star_ms_all_in_no_overhead": 2.5079900568181817
+     },
+     "cost_at_per_shot_rates_s": {
+      "1.03ms_plus_5s_per_pub": 81.408,
+      "1.28ms_plus_5s_per_pub": 92.672,
+      "1.5ms_plus_5s_per_pub": 102.584,
+      "2.0ms_plus_5s_per_pub": 125.112
+     },
+     "within_cap_at_1_28ms": true,
+     "within_cap_at_1_5ms": true,
+     "cap_not_honoured_if_usage_above_s": 118.0
+    },
+    "B": {
+     "kind": "targets",
+     "optional": false,
+     "n_pubs": 17,
+     "shots": 114688,
+     "cap_s": 286,
+     "reserve_s": 286,
+     "counted_in_480": true,
+     "registered_v41_cap_s": 336,
+     "r5_cost_s": {
+      "base_per_job": 35.3013,
+      "base_per_pub": 67.3013,
+      "pess_per_job": 71.7632,
+      "pess_per_pub": 151.7632
+     },
+     "r5_pess_per_pub_exact": "11856497/78125",
+     "r5_pess_per_pub_pinned_minus_exact": 2.842170943040401e-14,
+     "pess_per_pub_over_cap": 0.5306,
+     "pess_per_pub_within_cap": true,
+     "break_even": {
+      "c_star_ms_pess_overhead_per_pub": 1.7525809151785714,
+      "c_star_ms_pess_overhead_per_job": 2.4501255580357144,
+      "c_star_ms_base_overhead_per_pub": 2.197265625,
+      "c_star_ms_base_overhead_per_job": 2.476283482142857,
+      "c_star_ms_all_in_no_overhead": 2.4937220982142856
+     },
+     "cost_at_per_shot_rates_s": {
+      "1.03ms_plus_5s_per_pub": 203.129,
+      "1.28ms_plus_5s_per_pub": 231.801,
+      "1.5ms_plus_5s_per_pub": 257.032,
+      "2.0ms_plus_5s_per_pub": 314.376
+     },
+     "within_cap_at_1_28ms": true,
+     "within_cap_at_1_5ms": true,
+     "cap_not_honoured_if_usage_above_s": 291.0
+    }
+   },
+   "hard_cap_pinned": {
+    "chain": [
+     "PRE",
+     "PRE2",
+     "A",
+     "B"
+    ],
+    "worst_path": [
+     "PRE",
+     "PRE2",
+     "A",
+     "B"
+    ],
+    "worst_sum_caps_s": 469.0,
+    "ok": true,
+    "n_paths": 4,
+    "path_cost_worst_s": {
+     "base_per_job": 58.213,
+     "base_per_pub": 114.213,
+     "pess_per_job": 120.912,
+     "pess_per_pub": 260.912
+    },
+    "expected_cost_covers_all_variants": {
+     "PRE": true,
+     "PRE2": true,
+     "A": true,
+     "B": true
+    },
+    "break_even_jobs_pess_per_pub_ms": {
+     "PRE": 1.8310546875,
+     "PRE2": 1.8310546875,
+     "A": 1.7311789772727273,
+     "B": 1.7525809151785714
+    }
+   },
+   "paths_own": [
+    {
+     "path": "P1",
+     "cap_sum_480_s": 0,
+     "reserve_sum_480_s": 0,
+     "cap_sum_all_s": 21,
+     "reserve_sum_all_s": 21,
+     "pess_per_pub_cost_all_s": 16.9
+    },
+    {
+     "path": "P1->P1b",
+     "cap_sum_480_s": 0,
+     "reserve_sum_480_s": 0,
+     "cap_sum_all_s": 31,
+     "reserve_sum_all_s": 31,
+     "pess_per_pub_cost_all_s": 22.985
+    },
+    {
+     "path": "P1->P2",
+     "cap_sum_480_s": 0,
+     "reserve_sum_480_s": 0,
+     "cap_sum_all_s": 24,
+     "reserve_sum_all_s": 35,
+     "pess_per_pub_cost_all_s": 30.583
+    },
+    {
+     "path": "P1->PRE",
+     "cap_sum_480_s": 35,
+     "reserve_sum_480_s": 35,
+     "cap_sum_all_s": 56,
+     "reserve_sum_all_s": 56,
+     "pess_per_pub_cost_all_s": 41.351
+    },
+    {
+     "path": "P1->P1b->P2",
+     "cap_sum_480_s": 0,
+     "reserve_sum_480_s": 0,
+     "cap_sum_all_s": 34,
+     "reserve_sum_all_s": 45,
+     "pess_per_pub_cost_all_s": 36.668
+    },
+    {
+     "path": "P1->P1b->PRE",
+     "cap_sum_480_s": 35,
+     "reserve_sum_480_s": 35,
+     "cap_sum_all_s": 66,
+     "reserve_sum_all_s": 66,
+     "pess_per_pub_cost_all_s": 47.437
+    },
+    {
+     "path": "P1->P2->PRE",
+     "cap_sum_480_s": 35,
+     "reserve_sum_480_s": 35,
+     "cap_sum_all_s": 59,
+     "reserve_sum_all_s": 70,
+     "pess_per_pub_cost_all_s": 55.035
+    },
+    {
+     "path": "P1->PRE->PRE2",
+     "cap_sum_480_s": 70,
+     "reserve_sum_480_s": 70,
+     "cap_sum_all_s": 91,
+     "reserve_sum_all_s": 91,
+     "pess_per_pub_cost_all_s": 65.803
+    },
+    {
+     "path": "P1->P1b->P2->PRE",
+     "cap_sum_480_s": 35,
+     "reserve_sum_480_s": 35,
+     "cap_sum_all_s": 69,
+     "reserve_sum_all_s": 80,
+     "pess_per_pub_cost_all_s": 61.12
+    },
+    {
+     "path": "P1->P1b->PRE->PRE2",
+     "cap_sum_480_s": 70,
+     "reserve_sum_480_s": 70,
+     "cap_sum_all_s": 101,
+     "reserve_sum_all_s": 101,
+     "pess_per_pub_cost_all_s": 71.889
+    },
+    {
+     "path": "P1->P2->PRE->PRE2",
+     "cap_sum_480_s": 70,
+     "reserve_sum_480_s": 70,
+     "cap_sum_all_s": 94,
+     "reserve_sum_all_s": 105,
+     "pess_per_pub_cost_all_s": 79.487
+    },
+    {
+     "path": "P1->PRE->PRE2->A",
+     "cap_sum_480_s": 183,
+     "reserve_sum_480_s": 183,
+     "cap_sum_all_s": 204,
+     "reserve_sum_all_s": 204,
+     "pess_per_pub_cost_all_s": 126.048
+    },
+    {
+     "path": "P1->P1b->P2->PRE->PRE2",
+     "cap_sum_480_s": 70,
+     "reserve_sum_480_s": 70,
+     "cap_sum_all_s": 104,
+     "reserve_sum_all_s": 115,
+     "pess_per_pub_cost_all_s": 85.572
+    },
+    {
+     "path": "P1->P1b->PRE->PRE2->A",
+     "cap_sum_480_s": 183,
+     "reserve_sum_480_s": 183,
+     "cap_sum_all_s": 214,
+     "reserve_sum_all_s": 214,
+     "pess_per_pub_cost_all_s": 132.133
+    },
+    {
+     "path": "P1->P2->PRE->PRE2->A",
+     "cap_sum_480_s": 183,
+     "reserve_sum_480_s": 183,
+     "cap_sum_all_s": 207,
+     "reserve_sum_all_s": 218,
+     "pess_per_pub_cost_all_s": 139.731
+    },
+    {
+     "path": "P1->PRE->PRE2->A->B",
+     "cap_sum_480_s": 469,
+     "reserve_sum_480_s": 469,
+     "cap_sum_all_s": 490,
+     "reserve_sum_all_s": 490,
+     "pess_per_pub_cost_all_s": 277.811
+    },
+    {
+     "path": "P1->P1b->P2->PRE->PRE2->A",
+     "cap_sum_480_s": 183,
+     "reserve_sum_480_s": 183,
+     "cap_sum_all_s": 217,
+     "reserve_sum_all_s": 228,
+     "pess_per_pub_cost_all_s": 145.817
+    },
+    {
+     "path": "P1->P1b->PRE->PRE2->A->B",
+     "cap_sum_480_s": 469,
+     "reserve_sum_480_s": 469,
+     "cap_sum_all_s": 500,
+     "reserve_sum_all_s": 500,
+     "pess_per_pub_cost_all_s": 283.896
+    },
+    {
+     "path": "P1->P2->PRE->PRE2->A->B",
+     "cap_sum_480_s": 469,
+     "reserve_sum_480_s": 469,
+     "cap_sum_all_s": 493,
+     "reserve_sum_all_s": 504,
+     "pess_per_pub_cost_all_s": 291.495
+    },
+    {
+     "path": "P1->P1b->P2->PRE->PRE2->A->B",
+     "cap_sum_480_s": 469,
+     "reserve_sum_480_s": 469,
+     "cap_sum_all_s": 503,
+     "reserve_sum_all_s": 514,
+     "pess_per_pub_cost_all_s": 297.58
+    }
+   ],
+   "worst_path_480": "P1->PRE->PRE2->A->B",
+   "worst_reserve_sum_480_s": 469,
+   "worst_cap_sum_480_s": 469,
+   "reserve_sum_ok": true,
+   "cap_sum_ok": true,
+   "allowance_600": {
+    "need_before_job_s": {
+     "P1": 549.0,
+     "P1b": 523.0,
+     "P2": 508.0,
+     "PRE": 489.0,
+     "PRE2": 449.0,
+     "A": 409.0,
+     "B": 291.0
+    },
+    "need_before_first_s": 549.0,
+    "need_before_PRE_s": 489.0,
+    "worst_actual_continuing_all_jobs_s": 525.0,
+    "worst_actual_counted_in_480_s": 480.0,
+    "within_600": true,
+    "note": "need = sum over the remaining worst path of (reserve + 5 s); worst actual = every job at cap + 5 s (P2 cap + 1 s) and B at its rolled cap + 5 s"
+   },
+   "selection": {
+    "c_star_rule_ms": 1.7528044871794872,
+    "c_star_rule_exact_s_per_shot": "35/19968",
+    "binding_c_star_ms": 1.7311789772727273,
+    "binding_job": "A",
+    "per_job_binding_ms": {
+     "PRE": 1.8310546875,
+     "A": 1.7311789772727273,
+     "B": 1.7525809151785714
+    },
+    "B_worst_rolled_cap_s": 277,
+    "capB_min_s": 277,
+    "B_worst_rolled_c_star_ms": 1.6741071428571428,
+    "min_including_worst_rolled_B_ms": 1.6741071428571428,
     "probe_binding_ms": {
      "P1": 1.6741071428571428,
      "P1b": 2.44140625

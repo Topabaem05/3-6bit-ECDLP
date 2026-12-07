@@ -148,27 +148,34 @@ def shots(job):
     return sum(int(p["shots"]) for p in job["pubs"])
 
 
-def build_variant(reg, variant, p1_cap=P1_CAP_S, probes_allowed=("P1", "P1b", "P2")):
-    """Return the ordered job list (with caps) of the variant, the reserves, the L-counted set and the c* data."""
+def build_variant(reg, variant, p1_cap=P1_CAP_S, probes_allowed=("P1", "P1b", "P2"), repeat_pre=False):
+    """Return the ordered job list (with caps) of the variant, the reserves, the L-counted set and the c* data.
+    repeat_pre: sensitivity only -- reserve one repeated pre-job (PRE2, same PUBs and cap) inside the 480 s."""
     limit = F(str(reg["budget"]["limit_s"]))
     safety = F(str(reg["constants"]["caps_safety_s"]))
     ov = F(str(reg["budget"]["models"]["pess"]["overhead_s"]))
     probes = [j for j in probe_jobs(p1_cap) if j["name"] in probes_allowed]
     pre = prejob(reg)
+    pres = [pre]
+    if repeat_pre:
+        pre2 = prejob(reg)
+        pre2["name"] = "PRE2"
+        pres.append(pre2)
     A, B = campaign_jobs(reg)
-    fixed_in_L = (probes if variant == "S" else []) + [pre]
+    fixed_in_L = (probes if variant == "S" else []) + pres
     res_fixed = sum(reserve(reg, j) for j in fixed_in_L)
     n_ab = len(A["pubs"]) + len(B["pubs"])
     s_ab = shots(A) + shots(B)
     cstar = (limit - safety - res_fixed - ov * n_ab) / s_ab          # exact rational, seconds per shot
     for j in (A, B):
         j["max_execution_time_s"] = int(math.floor(ov * len(j["pubs"]) + shots(j) * cstar))
-    jobs = probes + [pre, A, B]
+    jobs = probes + pres + [A, B]
     for j in jobs:
         j["reserve_s"] = reserve(reg, j) if j["name"] not in ("A", "B") else int(j["max_execution_time_s"])
-        j["counted_in_480"] = (variant == "S") or j["name"] in ("PRE", "A", "B")
+        j["counted_in_480"] = (variant == "S") or j["name"] in ("PRE", "PRE2", "A", "B")
     return dict(variant=variant, jobs=jobs, c_star=cstar, limit=limit, safety=safety, ov=ov,
-                reserve_fixed_in_L=res_fixed, p1_cap=p1_cap, probes_allowed=list(probes_allowed))
+                reserve_fixed_in_L=res_fixed, p1_cap=p1_cap, probes_allowed=list(probes_allowed),
+                repeat_pre=repeat_pre)
 
 
 def dumpj(obj, path):
