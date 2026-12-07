@@ -31,7 +31,7 @@ def main():
             a = p6.get(c["name"])
             al = f"{a['P_A1']:.3f} / {a['P_A2']:.3f}" if a else "—"
             fcs = f"{fc}" + (f" (→ {', '.join(f'키 {k}: {v}' for k, v in sorted(fck.items()))})" if fc else "")
-            print(f"| {c["name"].replace("|", " · ")} | {fcs} | {min(x['P_cc'] for x in t):.3f} | {k2['P_pass']:.3f} ({k2['n_wrong']}) / "
+            print(f"| {c['name'].replace('|', ' · ')} | {fcs} | {min(x['P_cc'] for x in t):.3f} | {k2['P_pass']:.3f} ({k2['n_wrong']}) / "
                   f"{k3['P_pass']:.3f} ({k3['n_wrong']}) | {c['KF']['P_alarm']:.3f} | {pps} | {al} | "
                   f"{c['composite']['P_reported_fc_max']:.1e} | {c['composite']['P_success_approx']:.3f} |")
 

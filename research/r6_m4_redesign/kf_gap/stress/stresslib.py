@@ -319,7 +319,7 @@ def spec_by_variant(variant, extra=None):
         sp = dict(spec_by_variant(variant[: -len("_targets_only")]))
         sp.update(variant=variant, roles=["target"], family=sp["family"] + "-ctl")
         return sp
-    if variant.startswith("copy_mul"):
+    if variant.startswith("copy_") and variant[5:] in MAPS_SCAN:
         return dict(family="N1", variant=variant, kind="n1", map=variant[5:])
     if variant.startswith("mix_"):
         _, mu, m = variant.split("_", 2)
