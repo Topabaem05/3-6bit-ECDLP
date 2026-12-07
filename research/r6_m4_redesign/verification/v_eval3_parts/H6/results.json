@@ -1,0 +1,3049 @@
+{
+ "part": "H6",
+ "criterion": "MILESTONE_H H6 analyst isolation",
+ "verifier": "V-eval3 part H6 (independent)",
+ "date": "2026-12-07",
+ "verdict": "MET",
+ "campaign_sha256": {
+  "at_work_start": {
+   "observed": "2026-12-07T13:36:26+09:00",
+   "sha256": "a3252589b412947c14eb1d624a4f99db7285000b29f1a44564991358e27a18d2"
+  },
+  "at_audit_start": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+  "at_audit_end": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+  "at_report": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+  "note": "X4 re-froze campaign_v4.json as revision 1 at 2026-12-07 13:45:08 KST (rev-0 a3252589... -> rev-1 6763d569...; campaign_v4_revisions.json).  The diff touches only the referee/validity rules, the operator audit text and a new pin for referee_v4.py; analyst pins, allow-list pin, rule pins, order guard, calibration and job/PUB lists are unchanged.  All audited runs used rev 1; the rev-0 file (out/rev0/campaign_v4_rev0.json) was also audited (2 runs)."
+ },
+ "deciding_numbers": {
+  "staged_files_sha_verified": "4/4 fixed members equal allow-list pin = campaign pin = file; campaign = campaign_v4.sha256",
+  "clean_runs": "9/9 audited runs with 0 violations (3 load modes x 2 runtimes + null data + 2 rev-0 runs)",
+  "closure_files": "analyst dir: only the 7 allow-list/per-campaign files read, only out/decode_A|B.json written; all other opens in stdlib (39-54) or numpy (82); 0 opens elsewhere",
+  "closure_modules": "new modules: stdlib + numpy (84) + analyst; rule_s_v3 executed from the hashed bytes; 0 attempts to import qiskit/scipy/dmsim/decoder/referee/compiler modules",
+  "repo_paths": "R2 runtime: 0 events and 0 dyld loads naming any repository path (all phases); R1: all 173 repository-path events are inside the project .venv runtime (numpy, site-packages)",
+  "sandbox": "sandbox-exec (repository unreadable, network denied): 2/2 runs succeed with the same commitments; rogue control blocked (PermissionError)",
+  "tamper": "14/14 tamper cases fail cleanly (exception before any decision, no decode for the affected job, altered rule code never compiled/executed); 1 documented gap case",
+  "detector_selftest": "rogue analyst: 7/7 violation types detected",
+  "side_by_side": "isolated commitments = producer in-place commitments (A, B); producer dir unchanged"
+ },
+ "checks": {
+  "pins_ok": true,
+  "clean_ok": true,
+  "sandbox_ok": true,
+  "tamper_ok": true,
+  "static_ok": true,
+  "detector_selftest_ok": true,
+  "side_by_side_ok": true,
+  "simulation_only_rule_functions_executed": []
+ },
+ "pin_checks": {
+  "all_ok": true,
+  "allowlist_eq_campaign_analyst_pin": true,
+  "allowlist_eq_campaign_pins": true,
+  "allowlist_sha256": "4705238a1af9a1ed904161ce307cda47fc8ce621083e639927743cce6056249f",
+  "analyst_embedded_prereg_pin_ok": true,
+  "analyst_embedded_rule_pin_ok": true,
+  "campaign_sha_file_matches": true,
+  "members": [
+   {
+    "all_equal": true,
+    "allowlist_pin": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+    "campaign_pin": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+    "file": "analyst.py",
+    "file_sha256": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+    "source": "w10_tools/analyst/analyst.py"
+   },
+   {
+    "all_equal": true,
+    "allowlist_pin": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+    "campaign_pin": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+    "file": "rule_s_v3.py",
+    "file_sha256": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+    "source": "w10_tools/analyst/rule_s_v3.py"
+   },
+   {
+    "all_equal": true,
+    "allowlist_pin": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+    "campaign_pin": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+    "file": "prereg_rule_s_v3.json",
+    "file_sha256": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+    "source": "w10_tools/analyst/prereg_rule_s_v3.json"
+   },
+   {
+    "all_equal": true,
+    "allowlist_pin": "b9c31ea2ad30e9673778e9db13d4559f3386d9aa0e8225b6fbc03981b8bd859f",
+    "campaign_pin": "b9c31ea2ad30e9673778e9db13d4559f3386d9aa0e8225b6fbc03981b8bd859f",
+    "file": "analyst_view.json",
+    "file_sha256": "b9c31ea2ad30e9673778e9db13d4559f3386d9aa0e8225b6fbc03981b8bd859f",
+    "source": "w11_campaign_v4/analyst_view.json"
+   }
+  ],
+  "rule_embedded_prereg_pin_ok": true,
+  "w9_originals_equal": true,
+  "x3_allowlist_fixed_members_agree": true
+ },
+ "synthetic_data": {
+  "null": "target/KAT/KF tables uniform on 256 cells",
+  "seeds": [
+   20261207,
+   20261208
+  ],
+  "shot_file_sha256_signal": {
+   "shots_A.json": "481db44890114f4058ccf8c1b7fed074c7958facd63355732c8dc02d908da100",
+   "shots_B.json": "a7abcfea3351f680d1726a9d45c50453bd9d0fd0511515a94ab2dec27f538d9a"
+  },
+  "signal": "every target and KAT table i.i.d. from 0.8 * P_ideal(.|d_syn) + 0.2 * uniform with ONE constant synthetic key d_syn = 4 (no per-ID key information); KF i.i.d. from a key-free product law (u, v independent, 0.7 mass on 0 each); CAL = public pattern with 2 % independent bit flips; shots exactly as registered; campaign_sha256 = frozen value"
+ },
+ "runtimes": {
+  "R1": "project venv /Users/topamini/code/양자연구/.venv (python -I -B, numpy 2.4.6)",
+  "R2": "venv in the scratch directory (base = the same uv CPython 3.11.16), byte copy of the same numpy 2.4.6; any path inside the repository: False"
+ },
+ "clean_runs": [
+  {
+   "tag": "clean_R1_exec",
+   "runtime": "R1",
+   "mode": "exec",
+   "rc": 0,
+   "violations": [],
+   "staged_listing": [
+    "analyst.py",
+    "analyst_view.json",
+    "campaign_v4.json",
+    "prereg_rule_s_v3.json",
+    "rule_s_v3.py",
+    "shots_A.json",
+    "shots_B.json"
+   ],
+   "staging_sha_ok": true,
+   "open_classes": {
+    "analyst_dir": 11,
+    "numpy": 82,
+    "stdlib": 39
+   },
+   "module_classes": {
+    "analyst_dir": 1,
+    "builtin_or_frozen": 16,
+    "numpy": 84,
+    "stdlib": 43
+   },
+   "analyst_dir_files": [
+    "analyst.py (r)",
+    "analyst_view.json (r)",
+    "campaign_v4.json (r)",
+    "out/decode_A.json (w)",
+    "out/decode_B.json (w)",
+    "prereg_rule_s_v3.json (r)",
+    "rule_s_v3.py (r)",
+    "shots_A.json (r)",
+    "shots_B.json (r)"
+   ],
+   "analyst_dir_openers": {
+    "analyst.py": [
+     "analyst_dir:analyst.py:sha256_file",
+     "none"
+    ],
+    "analyst_view.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "campaign_v4.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "out/decode_A.json [w]": [
+     "analyst_dir:analyst.py:analyze"
+    ],
+    "out/decode_B.json [w]": [
+     "analyst_dir:analyst.py:analyze"
+    ],
+    "prereg_rule_s_v3.json": [
+     "analyst_dir:analyst.py:sha256_file",
+     "analyst_dir:rule_s_v3.py:load_prereg"
+    ],
+    "rule_s_v3.py": [
+     "analyst_dir:analyst.py:load_rule_module"
+    ],
+    "shots_A.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "shots_B.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ]
+   },
+   "listings": [
+    "os.listdir:numpy",
+    "os.listdir:stdlib"
+   ],
+   "import_attempts": 146,
+   "import_attempts_failed": [
+    "numpy._distributor_init_local",
+    "org",
+    "org.python",
+    "org.python.core"
+   ],
+   "forbidden_import_attempts": [],
+   "events_naming_repo_path_all_phases": 173,
+   "events_naming_repo_path_outside_venv": [],
+   "dyld_classes": {
+    "dyld_notice_without_path": 155,
+    "numpy": 2,
+    "python_base": 1,
+    "system": 546
+   },
+   "dyld_paths_in_repo": 2,
+   "benign_runtime_events": [
+    "ctypes.dlopen None by stdlib:__init__.py:__init__",
+    "os.putenv OPENBLAS_MAIN_FREE by numpy:__init__.py:<module>",
+    "os.unsetenv OPENBLAS_MAIN_FREE by numpy:__init__.py:<module>"
+   ],
+   "runtime_venv_hook_calls": [
+    "_virtualenv.py:find_spec x141"
+   ],
+   "import_cache_probes_absent": [],
+   "post_run_extra_files": [],
+   "executed_rule_functions": [
+    "<listcomp>",
+    "<module>",
+    "RuleS",
+    "__init__",
+    "_background_d0",
+    "_ideal_joint_cached",
+    "_logsumexp",
+    "_resolve",
+    "_xlogx_over_n",
+    "candidate_laws",
+    "component_loglik",
+    "counts_from_cells",
+    "d0_fit",
+    "decide_batch",
+    "decide_from_parts",
+    "double_center",
+    "family_matrix",
+    "fejer",
+    "ideal_joint",
+    "ideal_models",
+    "load_prereg",
+    "log_e_indep",
+    "pair_log_e",
+    "profile_eta",
+    "score",
+    "split_index",
+    "split_sizes",
+    "stage_kernel",
+    "theta_grid",
+    "tie_select",
+    "vis_models"
+   ],
+   "executed_analyst_functions": [
+    "<dictcomp>",
+    "<genexpr>",
+    "<listcomp>",
+    "<module>",
+    "<setcomp>",
+    "_read_json",
+    "analyze",
+    "analyze_job",
+    "analyze_table",
+    "cal_check",
+    "cal_patterns",
+    "campaign_jobs",
+    "canonical",
+    "cells_from_b64",
+    "load_rule",
+    "load_rule_module",
+    "order_guard",
+    "pattern_cell",
+    "sha256_bytes",
+    "sha256_file",
+    "verify_inputs",
+    "view_roles",
+    "wilson"
+   ],
+   "decode_by_role": {
+    "A": {
+     "commitment": "0bf16ed6a1bc162a52d749c962c3dd6feb96d1ff8acdbae477aac9f3f0889c7a",
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "order_guard_flags": 0,
+     "roles": {
+      "cal": {
+       "analyzed": 4,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 4
+      },
+      "kat": {
+       "analyzed": 2,
+       "cert_keys": [
+        4
+       ],
+       "certified": 2,
+       "n": 2
+      },
+      "kf": {
+       "analyzed": 1,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 1
+      }
+     },
+     "abs_path_hits": {}
+    },
+    "B": {
+     "commitment": "6e530e69ab27fc53d112fbd66253942ec6f310b3f735e9faec1b870cf84e8fab",
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "order_guard_flags": 0,
+     "roles": {
+      "cal": {
+       "analyzed": 4,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 4
+      },
+      "kat": {
+       "analyzed": 2,
+       "cert_keys": [
+        4
+       ],
+       "certified": 2,
+       "n": 2
+      },
+      "kf": {
+       "analyzed": 1,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 1
+      },
+      "target": {
+       "analyzed": 10,
+       "cert_keys": [
+        4
+       ],
+       "certified": 10,
+       "n": 10
+      }
+     },
+     "abs_path_hits": {}
+    }
+   },
+   "python_flags": {
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "isolated": 1,
+    "no_site": 0,
+    "no_user_site": 1,
+    "safe_path": true
+   }
+  },
+  {
+   "tag": "clean_R1_import",
+   "runtime": "R1",
+   "mode": "import",
+   "rc": 0,
+   "violations": [],
+   "staged_listing": [
+    "analyst.py",
+    "analyst_view.json",
+    "campaign_v4.json",
+    "prereg_rule_s_v3.json",
+    "rule_s_v3.py",
+    "shots_A.json",
+    "shots_B.json"
+   ],
+   "staging_sha_ok": true,
+   "open_classes": {
+    "analyst_dir": 12,
+    "numpy": 82,
+    "stdlib": 39
+   },
+   "module_classes": {
+    "analyst_dir": 1,
+    "builtin_or_frozen": 16,
+    "numpy": 84,
+    "stdlib": 43
+   },
+   "analyst_dir_files": [
+    "analyst.py (r)",
+    "analyst_view.json (r)",
+    "campaign_v4.json (r)",
+    "out/decode_A.json (w)",
+    "out/decode_B.json (w)",
+    "prereg_rule_s_v3.json (r)",
+    "rule_s_v3.py (r)",
+    "shots_A.json (r)",
+    "shots_B.json (r)"
+   ],
+   "analyst_dir_openers": {
+    "__pycache__/analyst.cpython-311.pyc": [
+     "<frozen importlib._bootstrap_external>:get_data"
+    ],
+    "analyst.py": [
+     "<frozen importlib._bootstrap_external>:get_data",
+     "analyst_dir:analyst.py:sha256_file"
+    ],
+    "analyst_view.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "campaign_v4.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "out/decode_A.json [w]": [
+     "analyst_dir:analyst.py:analyze"
+    ],
+    "out/decode_B.json [w]": [
+     "analyst_dir:analyst.py:analyze"
+    ],
+    "prereg_rule_s_v3.json": [
+     "analyst_dir:analyst.py:sha256_file",
+     "analyst_dir:rule_s_v3.py:load_prereg"
+    ],
+    "rule_s_v3.py": [
+     "analyst_dir:analyst.py:load_rule_module"
+    ],
+    "shots_A.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "shots_B.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ]
+   },
+   "listings": [
+    "os.listdir:analyst_dir",
+    "os.listdir:numpy",
+    "os.listdir:stdlib"
+   ],
+   "import_attempts": 147,
+   "import_attempts_failed": [
+    "numpy._distributor_init_local",
+    "org",
+    "org.python",
+    "org.python.core"
+   ],
+   "forbidden_import_attempts": [],
+   "events_naming_repo_path_all_phases": 173,
+   "events_naming_repo_path_outside_venv": [],
+   "dyld_classes": {
+    "dyld_notice_without_path": 155,
+    "numpy": 2,
+    "python_base": 1,
+    "system": 546
+   },
+   "dyld_paths_in_repo": 2,
+   "benign_runtime_events": [
+    "ctypes.dlopen None by stdlib:__init__.py:__init__",
+    "os.putenv OPENBLAS_MAIN_FREE by numpy:__init__.py:<module>",
+    "os.unsetenv OPENBLAS_MAIN_FREE by numpy:__init__.py:<module>"
+   ],
+   "runtime_venv_hook_calls": [
+    "_virtualenv.py:find_spec x142"
+   ],
+   "import_cache_probes_absent": [
+    "__pycache__/analyst.cpython-311.pyc"
+   ],
+   "post_run_extra_files": [],
+   "executed_rule_functions": [
+    "<listcomp>",
+    "<module>",
+    "RuleS",
+    "__init__",
+    "_background_d0",
+    "_ideal_joint_cached",
+    "_logsumexp",
+    "_resolve",
+    "_xlogx_over_n",
+    "candidate_laws",
+    "component_loglik",
+    "counts_from_cells",
+    "d0_fit",
+    "decide_batch",
+    "decide_from_parts",
+    "double_center",
+    "family_matrix",
+    "fejer",
+    "ideal_joint",
+    "ideal_models",
+    "load_prereg",
+    "log_e_indep",
+    "pair_log_e",
+    "profile_eta",
+    "score",
+    "split_index",
+    "split_sizes",
+    "stage_kernel",
+    "theta_grid",
+    "tie_select",
+    "vis_models"
+   ],
+   "executed_analyst_functions": [
+    "<dictcomp>",
+    "<genexpr>",
+    "<listcomp>",
+    "<module>",
+    "<setcomp>",
+    "_read_json",
+    "analyze",
+    "analyze_job",
+    "analyze_table",
+    "cal_check",
+    "cal_patterns",
+    "campaign_jobs",
+    "canonical",
+    "cells_from_b64",
+    "load_rule",
+    "load_rule_module",
+    "order_guard",
+    "pattern_cell",
+    "sha256_bytes",
+    "sha256_file",
+    "verify_inputs",
+    "view_roles",
+    "wilson"
+   ],
+   "decode_by_role": {
+    "A": {
+     "commitment": "0bf16ed6a1bc162a52d749c962c3dd6feb96d1ff8acdbae477aac9f3f0889c7a",
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "order_guard_flags": 0,
+     "roles": {
+      "cal": {
+       "analyzed": 4,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 4
+      },
+      "kat": {
+       "analyzed": 2,
+       "cert_keys": [
+        4
+       ],
+       "certified": 2,
+       "n": 2
+      },
+      "kf": {
+       "analyzed": 1,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 1
+      }
+     },
+     "abs_path_hits": {}
+    },
+    "B": {
+     "commitment": "6e530e69ab27fc53d112fbd66253942ec6f310b3f735e9faec1b870cf84e8fab",
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "order_guard_flags": 0,
+     "roles": {
+      "cal": {
+       "analyzed": 4,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 4
+      },
+      "kat": {
+       "analyzed": 2,
+       "cert_keys": [
+        4
+       ],
+       "certified": 2,
+       "n": 2
+      },
+      "kf": {
+       "analyzed": 1,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 1
+      },
+      "target": {
+       "analyzed": 10,
+       "cert_keys": [
+        4
+       ],
+       "certified": 10,
+       "n": 10
+      }
+     },
+     "abs_path_hits": {}
+    }
+   },
+   "python_flags": {
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "isolated": 1,
+    "no_site": 0,
+    "no_user_site": 1,
+    "safe_path": true
+   }
+  },
+  {
+   "tag": "clean_R1_cli",
+   "runtime": "R1",
+   "mode": "cli",
+   "rc": 0,
+   "violations": [],
+   "staged_listing": [
+    "analyst.py",
+    "analyst_view.json",
+    "campaign_v4.json",
+    "prereg_rule_s_v3.json",
+    "rule_s_v3.py",
+    "shots_A.json",
+    "shots_B.json"
+   ],
+   "staging_sha_ok": true,
+   "open_classes": {
+    "analyst_dir": 11,
+    "numpy": 82,
+    "stdlib": 47
+   },
+   "module_classes": {
+    "builtin_or_frozen": 21,
+    "numpy": 84,
+    "stdlib": 51
+   },
+   "analyst_dir_files": [
+    "analyst.py (r)",
+    "analyst_view.json (r)",
+    "campaign_v4.json (r)",
+    "out/decode_A.json (w)",
+    "out/decode_B.json (w)",
+    "prereg_rule_s_v3.json (r)",
+    "rule_s_v3.py (r)",
+    "shots_A.json (r)",
+    "shots_B.json (r)"
+   ],
+   "analyst_dir_openers": {
+    "analyst.py": [
+     "analyst_dir:analyst.py:sha256_file",
+     "none"
+    ],
+    "analyst_view.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "campaign_v4.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "out/decode_A.json [w]": [
+     "analyst_dir:analyst.py:analyze"
+    ],
+    "out/decode_B.json [w]": [
+     "analyst_dir:analyst.py:analyze"
+    ],
+    "prereg_rule_s_v3.json": [
+     "analyst_dir:analyst.py:sha256_file",
+     "analyst_dir:rule_s_v3.py:load_prereg"
+    ],
+    "rule_s_v3.py": [
+     "analyst_dir:analyst.py:load_rule_module"
+    ],
+    "shots_A.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "shots_B.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ]
+   },
+   "listings": [
+    "os.listdir:numpy",
+    "os.listdir:stdlib"
+   ],
+   "import_attempts": 159,
+   "import_attempts_failed": [
+    "numpy._distributor_init_local",
+    "org",
+    "org.python",
+    "org.python.core"
+   ],
+   "forbidden_import_attempts": [],
+   "events_naming_repo_path_all_phases": 173,
+   "events_naming_repo_path_outside_venv": [],
+   "dyld_classes": {
+    "dyld_notice_without_path": 155,
+    "numpy": 2,
+    "python_base": 1,
+    "system": 546
+   },
+   "dyld_paths_in_repo": 2,
+   "benign_runtime_events": [
+    "ctypes.dlopen None by stdlib:__init__.py:__init__",
+    "os.putenv OPENBLAS_MAIN_FREE by numpy:__init__.py:<module>",
+    "os.unsetenv OPENBLAS_MAIN_FREE by numpy:__init__.py:<module>"
+   ],
+   "runtime_venv_hook_calls": [
+    "_virtualenv.py:find_spec x154"
+   ],
+   "import_cache_probes_absent": [],
+   "post_run_extra_files": [],
+   "executed_rule_functions": [
+    "<listcomp>",
+    "<module>",
+    "RuleS",
+    "__init__",
+    "_background_d0",
+    "_ideal_joint_cached",
+    "_logsumexp",
+    "_resolve",
+    "_xlogx_over_n",
+    "candidate_laws",
+    "component_loglik",
+    "counts_from_cells",
+    "d0_fit",
+    "decide_batch",
+    "decide_from_parts",
+    "double_center",
+    "family_matrix",
+    "fejer",
+    "ideal_joint",
+    "ideal_models",
+    "load_prereg",
+    "log_e_indep",
+    "pair_log_e",
+    "profile_eta",
+    "score",
+    "split_index",
+    "split_sizes",
+    "stage_kernel",
+    "theta_grid",
+    "tie_select",
+    "vis_models"
+   ],
+   "executed_analyst_functions": [
+    "<dictcomp>",
+    "<genexpr>",
+    "<listcomp>",
+    "<module>",
+    "<setcomp>",
+    "_read_json",
+    "analyze",
+    "analyze_job",
+    "analyze_table",
+    "cal_check",
+    "cal_patterns",
+    "campaign_jobs",
+    "canonical",
+    "cells_from_b64",
+    "load_rule",
+    "load_rule_module",
+    "main",
+    "order_guard",
+    "pattern_cell",
+    "sha256_bytes",
+    "sha256_file",
+    "verify_inputs",
+    "view_roles",
+    "wilson"
+   ],
+   "decode_by_role": {
+    "A": {
+     "commitment": "0bf16ed6a1bc162a52d749c962c3dd6feb96d1ff8acdbae477aac9f3f0889c7a",
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "order_guard_flags": 0,
+     "roles": {
+      "cal": {
+       "analyzed": 4,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 4
+      },
+      "kat": {
+       "analyzed": 2,
+       "cert_keys": [
+        4
+       ],
+       "certified": 2,
+       "n": 2
+      },
+      "kf": {
+       "analyzed": 1,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 1
+      }
+     },
+     "abs_path_hits": {}
+    },
+    "B": {
+     "commitment": "6e530e69ab27fc53d112fbd66253942ec6f310b3f735e9faec1b870cf84e8fab",
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "order_guard_flags": 0,
+     "roles": {
+      "cal": {
+       "analyzed": 4,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 4
+      },
+      "kat": {
+       "analyzed": 2,
+       "cert_keys": [
+        4
+       ],
+       "certified": 2,
+       "n": 2
+      },
+      "kf": {
+       "analyzed": 1,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 1
+      },
+      "target": {
+       "analyzed": 10,
+       "cert_keys": [
+        4
+       ],
+       "certified": 10,
+       "n": 10
+      }
+     },
+     "abs_path_hits": {}
+    }
+   },
+   "python_flags": {
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "isolated": 1,
+    "no_site": 0,
+    "no_user_site": 1,
+    "safe_path": true
+   }
+  },
+  {
+   "tag": "clean_R2_exec",
+   "runtime": "R2",
+   "mode": "exec",
+   "rc": 0,
+   "violations": [],
+   "staged_listing": [
+    "analyst.py",
+    "analyst_view.json",
+    "campaign_v4.json",
+    "prereg_rule_s_v3.json",
+    "rule_s_v3.py",
+    "shots_A.json",
+    "shots_B.json"
+   ],
+   "staging_sha_ok": true,
+   "open_classes": {
+    "analyst_dir": 11,
+    "numpy": 82,
+    "stdlib": 46
+   },
+   "module_classes": {
+    "analyst_dir": 1,
+    "builtin_or_frozen": 20,
+    "numpy": 84,
+    "stdlib": 50
+   },
+   "analyst_dir_files": [
+    "analyst.py (r)",
+    "analyst_view.json (r)",
+    "campaign_v4.json (r)",
+    "out/decode_A.json (w)",
+    "out/decode_B.json (w)",
+    "prereg_rule_s_v3.json (r)",
+    "rule_s_v3.py (r)",
+    "shots_A.json (r)",
+    "shots_B.json (r)"
+   ],
+   "analyst_dir_openers": {
+    "analyst.py": [
+     "analyst_dir:analyst.py:sha256_file",
+     "none"
+    ],
+    "analyst_view.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "campaign_v4.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "out/decode_A.json [w]": [
+     "analyst_dir:analyst.py:analyze"
+    ],
+    "out/decode_B.json [w]": [
+     "analyst_dir:analyst.py:analyze"
+    ],
+    "prereg_rule_s_v3.json": [
+     "analyst_dir:analyst.py:sha256_file",
+     "analyst_dir:rule_s_v3.py:load_prereg"
+    ],
+    "rule_s_v3.py": [
+     "analyst_dir:analyst.py:load_rule_module"
+    ],
+    "shots_A.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "shots_B.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ]
+   },
+   "listings": [
+    "os.listdir:numpy",
+    "os.listdir:stdlib"
+   ],
+   "import_attempts": 157,
+   "import_attempts_failed": [
+    "numpy._distributor_init_local",
+    "org",
+    "org.python",
+    "org.python.core"
+   ],
+   "forbidden_import_attempts": [],
+   "events_naming_repo_path_all_phases": 0,
+   "events_naming_repo_path_outside_venv": [],
+   "dyld_classes": {
+    "dyld_notice_without_path": 155,
+    "numpy": 2,
+    "python_base": 1,
+    "system": 546
+   },
+   "dyld_paths_in_repo": 0,
+   "benign_runtime_events": [
+    "ctypes.dlopen None by stdlib:__init__.py:__init__",
+    "os.putenv OPENBLAS_MAIN_FREE by numpy:__init__.py:<module>",
+    "os.unsetenv OPENBLAS_MAIN_FREE by numpy:__init__.py:<module>"
+   ],
+   "runtime_venv_hook_calls": [],
+   "import_cache_probes_absent": [],
+   "post_run_extra_files": [],
+   "executed_rule_functions": [
+    "<listcomp>",
+    "<module>",
+    "RuleS",
+    "__init__",
+    "_background_d0",
+    "_ideal_joint_cached",
+    "_logsumexp",
+    "_resolve",
+    "_xlogx_over_n",
+    "candidate_laws",
+    "component_loglik",
+    "counts_from_cells",
+    "d0_fit",
+    "decide_batch",
+    "decide_from_parts",
+    "double_center",
+    "family_matrix",
+    "fejer",
+    "ideal_joint",
+    "ideal_models",
+    "load_prereg",
+    "log_e_indep",
+    "pair_log_e",
+    "profile_eta",
+    "score",
+    "split_index",
+    "split_sizes",
+    "stage_kernel",
+    "theta_grid",
+    "tie_select",
+    "vis_models"
+   ],
+   "executed_analyst_functions": [
+    "<dictcomp>",
+    "<genexpr>",
+    "<listcomp>",
+    "<module>",
+    "<setcomp>",
+    "_read_json",
+    "analyze",
+    "analyze_job",
+    "analyze_table",
+    "cal_check",
+    "cal_patterns",
+    "campaign_jobs",
+    "canonical",
+    "cells_from_b64",
+    "load_rule",
+    "load_rule_module",
+    "order_guard",
+    "pattern_cell",
+    "sha256_bytes",
+    "sha256_file",
+    "verify_inputs",
+    "view_roles",
+    "wilson"
+   ],
+   "decode_by_role": {
+    "A": {
+     "commitment": "0bf16ed6a1bc162a52d749c962c3dd6feb96d1ff8acdbae477aac9f3f0889c7a",
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "order_guard_flags": 0,
+     "roles": {
+      "cal": {
+       "analyzed": 4,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 4
+      },
+      "kat": {
+       "analyzed": 2,
+       "cert_keys": [
+        4
+       ],
+       "certified": 2,
+       "n": 2
+      },
+      "kf": {
+       "analyzed": 1,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 1
+      }
+     },
+     "abs_path_hits": {}
+    },
+    "B": {
+     "commitment": "6e530e69ab27fc53d112fbd66253942ec6f310b3f735e9faec1b870cf84e8fab",
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "order_guard_flags": 0,
+     "roles": {
+      "cal": {
+       "analyzed": 4,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 4
+      },
+      "kat": {
+       "analyzed": 2,
+       "cert_keys": [
+        4
+       ],
+       "certified": 2,
+       "n": 2
+      },
+      "kf": {
+       "analyzed": 1,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 1
+      },
+      "target": {
+       "analyzed": 10,
+       "cert_keys": [
+        4
+       ],
+       "certified": 10,
+       "n": 10
+      }
+     },
+     "abs_path_hits": {}
+    }
+   },
+   "python_flags": {
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "isolated": 1,
+    "no_site": 0,
+    "no_user_site": 1,
+    "safe_path": true
+   }
+  },
+  {
+   "tag": "clean_R2_import",
+   "runtime": "R2",
+   "mode": "import",
+   "rc": 0,
+   "violations": [],
+   "staged_listing": [
+    "analyst.py",
+    "analyst_view.json",
+    "campaign_v4.json",
+    "prereg_rule_s_v3.json",
+    "rule_s_v3.py",
+    "shots_A.json",
+    "shots_B.json"
+   ],
+   "staging_sha_ok": true,
+   "open_classes": {
+    "analyst_dir": 12,
+    "numpy": 82,
+    "stdlib": 46
+   },
+   "module_classes": {
+    "analyst_dir": 1,
+    "builtin_or_frozen": 20,
+    "numpy": 84,
+    "stdlib": 50
+   },
+   "analyst_dir_files": [
+    "analyst.py (r)",
+    "analyst_view.json (r)",
+    "campaign_v4.json (r)",
+    "out/decode_A.json (w)",
+    "out/decode_B.json (w)",
+    "prereg_rule_s_v3.json (r)",
+    "rule_s_v3.py (r)",
+    "shots_A.json (r)",
+    "shots_B.json (r)"
+   ],
+   "analyst_dir_openers": {
+    "__pycache__/analyst.cpython-311.pyc": [
+     "<frozen importlib._bootstrap_external>:get_data"
+    ],
+    "analyst.py": [
+     "<frozen importlib._bootstrap_external>:get_data",
+     "analyst_dir:analyst.py:sha256_file"
+    ],
+    "analyst_view.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "campaign_v4.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "out/decode_A.json [w]": [
+     "analyst_dir:analyst.py:analyze"
+    ],
+    "out/decode_B.json [w]": [
+     "analyst_dir:analyst.py:analyze"
+    ],
+    "prereg_rule_s_v3.json": [
+     "analyst_dir:analyst.py:sha256_file",
+     "analyst_dir:rule_s_v3.py:load_prereg"
+    ],
+    "rule_s_v3.py": [
+     "analyst_dir:analyst.py:load_rule_module"
+    ],
+    "shots_A.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "shots_B.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ]
+   },
+   "listings": [
+    "os.listdir:analyst_dir",
+    "os.listdir:numpy",
+    "os.listdir:stdlib"
+   ],
+   "import_attempts": 158,
+   "import_attempts_failed": [
+    "numpy._distributor_init_local",
+    "org",
+    "org.python",
+    "org.python.core"
+   ],
+   "forbidden_import_attempts": [],
+   "events_naming_repo_path_all_phases": 0,
+   "events_naming_repo_path_outside_venv": [],
+   "dyld_classes": {
+    "dyld_notice_without_path": 155,
+    "numpy": 2,
+    "python_base": 1,
+    "system": 546
+   },
+   "dyld_paths_in_repo": 0,
+   "benign_runtime_events": [
+    "ctypes.dlopen None by stdlib:__init__.py:__init__",
+    "os.putenv OPENBLAS_MAIN_FREE by numpy:__init__.py:<module>",
+    "os.unsetenv OPENBLAS_MAIN_FREE by numpy:__init__.py:<module>"
+   ],
+   "runtime_venv_hook_calls": [],
+   "import_cache_probes_absent": [
+    "__pycache__/analyst.cpython-311.pyc"
+   ],
+   "post_run_extra_files": [],
+   "executed_rule_functions": [
+    "<listcomp>",
+    "<module>",
+    "RuleS",
+    "__init__",
+    "_background_d0",
+    "_ideal_joint_cached",
+    "_logsumexp",
+    "_resolve",
+    "_xlogx_over_n",
+    "candidate_laws",
+    "component_loglik",
+    "counts_from_cells",
+    "d0_fit",
+    "decide_batch",
+    "decide_from_parts",
+    "double_center",
+    "family_matrix",
+    "fejer",
+    "ideal_joint",
+    "ideal_models",
+    "load_prereg",
+    "log_e_indep",
+    "pair_log_e",
+    "profile_eta",
+    "score",
+    "split_index",
+    "split_sizes",
+    "stage_kernel",
+    "theta_grid",
+    "tie_select",
+    "vis_models"
+   ],
+   "executed_analyst_functions": [
+    "<dictcomp>",
+    "<genexpr>",
+    "<listcomp>",
+    "<module>",
+    "<setcomp>",
+    "_read_json",
+    "analyze",
+    "analyze_job",
+    "analyze_table",
+    "cal_check",
+    "cal_patterns",
+    "campaign_jobs",
+    "canonical",
+    "cells_from_b64",
+    "load_rule",
+    "load_rule_module",
+    "order_guard",
+    "pattern_cell",
+    "sha256_bytes",
+    "sha256_file",
+    "verify_inputs",
+    "view_roles",
+    "wilson"
+   ],
+   "decode_by_role": {
+    "A": {
+     "commitment": "0bf16ed6a1bc162a52d749c962c3dd6feb96d1ff8acdbae477aac9f3f0889c7a",
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "order_guard_flags": 0,
+     "roles": {
+      "cal": {
+       "analyzed": 4,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 4
+      },
+      "kat": {
+       "analyzed": 2,
+       "cert_keys": [
+        4
+       ],
+       "certified": 2,
+       "n": 2
+      },
+      "kf": {
+       "analyzed": 1,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 1
+      }
+     },
+     "abs_path_hits": {}
+    },
+    "B": {
+     "commitment": "6e530e69ab27fc53d112fbd66253942ec6f310b3f735e9faec1b870cf84e8fab",
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "order_guard_flags": 0,
+     "roles": {
+      "cal": {
+       "analyzed": 4,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 4
+      },
+      "kat": {
+       "analyzed": 2,
+       "cert_keys": [
+        4
+       ],
+       "certified": 2,
+       "n": 2
+      },
+      "kf": {
+       "analyzed": 1,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 1
+      },
+      "target": {
+       "analyzed": 10,
+       "cert_keys": [
+        4
+       ],
+       "certified": 10,
+       "n": 10
+      }
+     },
+     "abs_path_hits": {}
+    }
+   },
+   "python_flags": {
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "isolated": 1,
+    "no_site": 0,
+    "no_user_site": 1,
+    "safe_path": true
+   }
+  },
+  {
+   "tag": "clean_R2_cli",
+   "runtime": "R2",
+   "mode": "cli",
+   "rc": 0,
+   "violations": [],
+   "staged_listing": [
+    "analyst.py",
+    "analyst_view.json",
+    "campaign_v4.json",
+    "prereg_rule_s_v3.json",
+    "rule_s_v3.py",
+    "shots_A.json",
+    "shots_B.json"
+   ],
+   "staging_sha_ok": true,
+   "open_classes": {
+    "analyst_dir": 11,
+    "numpy": 82,
+    "stdlib": 54
+   },
+   "module_classes": {
+    "builtin_or_frozen": 25,
+    "numpy": 84,
+    "stdlib": 58
+   },
+   "analyst_dir_files": [
+    "analyst.py (r)",
+    "analyst_view.json (r)",
+    "campaign_v4.json (r)",
+    "out/decode_A.json (w)",
+    "out/decode_B.json (w)",
+    "prereg_rule_s_v3.json (r)",
+    "rule_s_v3.py (r)",
+    "shots_A.json (r)",
+    "shots_B.json (r)"
+   ],
+   "analyst_dir_openers": {
+    "analyst.py": [
+     "analyst_dir:analyst.py:sha256_file",
+     "none"
+    ],
+    "analyst_view.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "campaign_v4.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "out/decode_A.json [w]": [
+     "analyst_dir:analyst.py:analyze"
+    ],
+    "out/decode_B.json [w]": [
+     "analyst_dir:analyst.py:analyze"
+    ],
+    "prereg_rule_s_v3.json": [
+     "analyst_dir:analyst.py:sha256_file",
+     "analyst_dir:rule_s_v3.py:load_prereg"
+    ],
+    "rule_s_v3.py": [
+     "analyst_dir:analyst.py:load_rule_module"
+    ],
+    "shots_A.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "shots_B.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ]
+   },
+   "listings": [
+    "os.listdir:numpy",
+    "os.listdir:stdlib"
+   ],
+   "import_attempts": 170,
+   "import_attempts_failed": [
+    "numpy._distributor_init_local",
+    "org",
+    "org.python",
+    "org.python.core"
+   ],
+   "forbidden_import_attempts": [],
+   "events_naming_repo_path_all_phases": 0,
+   "events_naming_repo_path_outside_venv": [],
+   "dyld_classes": {
+    "dyld_notice_without_path": 155,
+    "numpy": 2,
+    "python_base": 1,
+    "system": 546
+   },
+   "dyld_paths_in_repo": 0,
+   "benign_runtime_events": [
+    "ctypes.dlopen None by stdlib:__init__.py:__init__",
+    "os.putenv OPENBLAS_MAIN_FREE by numpy:__init__.py:<module>",
+    "os.unsetenv OPENBLAS_MAIN_FREE by numpy:__init__.py:<module>"
+   ],
+   "runtime_venv_hook_calls": [],
+   "import_cache_probes_absent": [],
+   "post_run_extra_files": [],
+   "executed_rule_functions": [
+    "<listcomp>",
+    "<module>",
+    "RuleS",
+    "__init__",
+    "_background_d0",
+    "_ideal_joint_cached",
+    "_logsumexp",
+    "_resolve",
+    "_xlogx_over_n",
+    "candidate_laws",
+    "component_loglik",
+    "counts_from_cells",
+    "d0_fit",
+    "decide_batch",
+    "decide_from_parts",
+    "double_center",
+    "family_matrix",
+    "fejer",
+    "ideal_joint",
+    "ideal_models",
+    "load_prereg",
+    "log_e_indep",
+    "pair_log_e",
+    "profile_eta",
+    "score",
+    "split_index",
+    "split_sizes",
+    "stage_kernel",
+    "theta_grid",
+    "tie_select",
+    "vis_models"
+   ],
+   "executed_analyst_functions": [
+    "<dictcomp>",
+    "<genexpr>",
+    "<listcomp>",
+    "<module>",
+    "<setcomp>",
+    "_read_json",
+    "analyze",
+    "analyze_job",
+    "analyze_table",
+    "cal_check",
+    "cal_patterns",
+    "campaign_jobs",
+    "canonical",
+    "cells_from_b64",
+    "load_rule",
+    "load_rule_module",
+    "main",
+    "order_guard",
+    "pattern_cell",
+    "sha256_bytes",
+    "sha256_file",
+    "verify_inputs",
+    "view_roles",
+    "wilson"
+   ],
+   "decode_by_role": {
+    "A": {
+     "commitment": "0bf16ed6a1bc162a52d749c962c3dd6feb96d1ff8acdbae477aac9f3f0889c7a",
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "order_guard_flags": 0,
+     "roles": {
+      "cal": {
+       "analyzed": 4,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 4
+      },
+      "kat": {
+       "analyzed": 2,
+       "cert_keys": [
+        4
+       ],
+       "certified": 2,
+       "n": 2
+      },
+      "kf": {
+       "analyzed": 1,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 1
+      }
+     },
+     "abs_path_hits": {}
+    },
+    "B": {
+     "commitment": "6e530e69ab27fc53d112fbd66253942ec6f310b3f735e9faec1b870cf84e8fab",
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "order_guard_flags": 0,
+     "roles": {
+      "cal": {
+       "analyzed": 4,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 4
+      },
+      "kat": {
+       "analyzed": 2,
+       "cert_keys": [
+        4
+       ],
+       "certified": 2,
+       "n": 2
+      },
+      "kf": {
+       "analyzed": 1,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 1
+      },
+      "target": {
+       "analyzed": 10,
+       "cert_keys": [
+        4
+       ],
+       "certified": 10,
+       "n": 10
+      }
+     },
+     "abs_path_hits": {}
+    }
+   },
+   "python_flags": {
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "isolated": 1,
+    "no_site": 0,
+    "no_user_site": 1,
+    "safe_path": true
+   }
+  },
+  {
+   "tag": "null_R1_exec",
+   "runtime": "R1",
+   "mode": "exec",
+   "rc": 0,
+   "violations": [],
+   "staged_listing": [
+    "analyst.py",
+    "analyst_view.json",
+    "campaign_v4.json",
+    "prereg_rule_s_v3.json",
+    "rule_s_v3.py",
+    "shots_A.json",
+    "shots_B.json"
+   ],
+   "staging_sha_ok": true,
+   "open_classes": {
+    "analyst_dir": 11,
+    "numpy": 82,
+    "stdlib": 39
+   },
+   "module_classes": {
+    "analyst_dir": 1,
+    "builtin_or_frozen": 16,
+    "numpy": 84,
+    "stdlib": 43
+   },
+   "analyst_dir_files": [
+    "analyst.py (r)",
+    "analyst_view.json (r)",
+    "campaign_v4.json (r)",
+    "out/decode_A.json (w)",
+    "out/decode_B.json (w)",
+    "prereg_rule_s_v3.json (r)",
+    "rule_s_v3.py (r)",
+    "shots_A.json (r)",
+    "shots_B.json (r)"
+   ],
+   "analyst_dir_openers": {
+    "analyst.py": [
+     "analyst_dir:analyst.py:sha256_file",
+     "none"
+    ],
+    "analyst_view.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "campaign_v4.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "out/decode_A.json [w]": [
+     "analyst_dir:analyst.py:analyze"
+    ],
+    "out/decode_B.json [w]": [
+     "analyst_dir:analyst.py:analyze"
+    ],
+    "prereg_rule_s_v3.json": [
+     "analyst_dir:analyst.py:sha256_file",
+     "analyst_dir:rule_s_v3.py:load_prereg"
+    ],
+    "rule_s_v3.py": [
+     "analyst_dir:analyst.py:load_rule_module"
+    ],
+    "shots_A.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "shots_B.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ]
+   },
+   "listings": [
+    "os.listdir:numpy",
+    "os.listdir:stdlib"
+   ],
+   "import_attempts": 146,
+   "import_attempts_failed": [
+    "numpy._distributor_init_local",
+    "org",
+    "org.python",
+    "org.python.core"
+   ],
+   "forbidden_import_attempts": [],
+   "events_naming_repo_path_all_phases": 173,
+   "events_naming_repo_path_outside_venv": [],
+   "dyld_classes": {
+    "dyld_notice_without_path": 155,
+    "numpy": 2,
+    "python_base": 1,
+    "system": 546
+   },
+   "dyld_paths_in_repo": 2,
+   "benign_runtime_events": [
+    "ctypes.dlopen None by stdlib:__init__.py:__init__",
+    "os.putenv OPENBLAS_MAIN_FREE by numpy:__init__.py:<module>",
+    "os.unsetenv OPENBLAS_MAIN_FREE by numpy:__init__.py:<module>"
+   ],
+   "runtime_venv_hook_calls": [
+    "_virtualenv.py:find_spec x141"
+   ],
+   "import_cache_probes_absent": [],
+   "post_run_extra_files": [],
+   "executed_rule_functions": [
+    "<listcomp>",
+    "<module>",
+    "RuleS",
+    "__init__",
+    "_background_d0",
+    "_ideal_joint_cached",
+    "_logsumexp",
+    "_resolve",
+    "_xlogx_over_n",
+    "candidate_laws",
+    "component_loglik",
+    "counts_from_cells",
+    "d0_fit",
+    "decide_batch",
+    "decide_from_parts",
+    "double_center",
+    "family_matrix",
+    "fejer",
+    "ideal_joint",
+    "ideal_models",
+    "load_prereg",
+    "log_e_indep",
+    "pair_log_e",
+    "profile_eta",
+    "score",
+    "split_index",
+    "split_sizes",
+    "stage_kernel",
+    "theta_grid",
+    "tie_select",
+    "vis_models"
+   ],
+   "executed_analyst_functions": [
+    "<dictcomp>",
+    "<genexpr>",
+    "<listcomp>",
+    "<module>",
+    "<setcomp>",
+    "_read_json",
+    "analyze",
+    "analyze_job",
+    "analyze_table",
+    "cal_check",
+    "cal_patterns",
+    "campaign_jobs",
+    "canonical",
+    "cells_from_b64",
+    "load_rule",
+    "load_rule_module",
+    "order_guard",
+    "pattern_cell",
+    "sha256_bytes",
+    "sha256_file",
+    "verify_inputs",
+    "view_roles",
+    "wilson"
+   ],
+   "decode_by_role": {
+    "A": {
+     "commitment": "f0fa2d88bc821edecb487057eac213cb8c033ce93a3be667d20efdfee837e4a5",
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "order_guard_flags": 0,
+     "roles": {
+      "cal": {
+       "analyzed": 4,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 4
+      },
+      "kat": {
+       "analyzed": 2,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 2
+      },
+      "kf": {
+       "analyzed": 1,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 1
+      }
+     },
+     "abs_path_hits": {}
+    },
+    "B": {
+     "commitment": "8eb06d11d105ebb49c6b680fa88d4c3aabaa626154795f16344e1946b8ce4e0f",
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "order_guard_flags": 0,
+     "roles": {
+      "cal": {
+       "analyzed": 4,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 4
+      },
+      "kat": {
+       "analyzed": 2,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 2
+      },
+      "kf": {
+       "analyzed": 1,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 1
+      },
+      "target": {
+       "analyzed": 10,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 10
+      }
+     },
+     "abs_path_hits": {}
+    }
+   },
+   "python_flags": {
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "isolated": 1,
+    "no_site": 0,
+    "no_user_site": 1,
+    "safe_path": true
+   }
+  },
+  {
+   "tag": "rev0_R1_exec",
+   "runtime": "R1",
+   "mode": "exec",
+   "rc": 0,
+   "violations": [],
+   "staged_listing": [
+    "analyst.py",
+    "analyst_view.json",
+    "campaign_v4.json",
+    "prereg_rule_s_v3.json",
+    "rule_s_v3.py",
+    "shots_A.json",
+    "shots_B.json"
+   ],
+   "staging_sha_ok": true,
+   "open_classes": {
+    "analyst_dir": 11,
+    "numpy": 82,
+    "stdlib": 39
+   },
+   "module_classes": {
+    "analyst_dir": 1,
+    "builtin_or_frozen": 16,
+    "numpy": 84,
+    "stdlib": 43
+   },
+   "analyst_dir_files": [
+    "analyst.py (r)",
+    "analyst_view.json (r)",
+    "campaign_v4.json (r)",
+    "out/decode_A.json (w)",
+    "out/decode_B.json (w)",
+    "prereg_rule_s_v3.json (r)",
+    "rule_s_v3.py (r)",
+    "shots_A.json (r)",
+    "shots_B.json (r)"
+   ],
+   "analyst_dir_openers": {
+    "analyst.py": [
+     "analyst_dir:analyst.py:sha256_file",
+     "none"
+    ],
+    "analyst_view.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "campaign_v4.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "out/decode_A.json [w]": [
+     "analyst_dir:analyst.py:analyze"
+    ],
+    "out/decode_B.json [w]": [
+     "analyst_dir:analyst.py:analyze"
+    ],
+    "prereg_rule_s_v3.json": [
+     "analyst_dir:analyst.py:sha256_file",
+     "analyst_dir:rule_s_v3.py:load_prereg"
+    ],
+    "rule_s_v3.py": [
+     "analyst_dir:analyst.py:load_rule_module"
+    ],
+    "shots_A.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "shots_B.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ]
+   },
+   "listings": [
+    "os.listdir:numpy",
+    "os.listdir:stdlib"
+   ],
+   "import_attempts": 146,
+   "import_attempts_failed": [
+    "numpy._distributor_init_local",
+    "org",
+    "org.python",
+    "org.python.core"
+   ],
+   "forbidden_import_attempts": [],
+   "events_naming_repo_path_all_phases": 173,
+   "events_naming_repo_path_outside_venv": [],
+   "dyld_classes": {
+    "dyld_notice_without_path": 155,
+    "numpy": 2,
+    "python_base": 1,
+    "system": 546
+   },
+   "dyld_paths_in_repo": 2,
+   "benign_runtime_events": [
+    "ctypes.dlopen None by stdlib:__init__.py:__init__",
+    "os.putenv OPENBLAS_MAIN_FREE by numpy:__init__.py:<module>",
+    "os.unsetenv OPENBLAS_MAIN_FREE by numpy:__init__.py:<module>"
+   ],
+   "runtime_venv_hook_calls": [
+    "_virtualenv.py:find_spec x141"
+   ],
+   "import_cache_probes_absent": [],
+   "post_run_extra_files": [],
+   "executed_rule_functions": [
+    "<listcomp>",
+    "<module>",
+    "RuleS",
+    "__init__",
+    "_background_d0",
+    "_ideal_joint_cached",
+    "_logsumexp",
+    "_resolve",
+    "_xlogx_over_n",
+    "candidate_laws",
+    "component_loglik",
+    "counts_from_cells",
+    "d0_fit",
+    "decide_batch",
+    "decide_from_parts",
+    "double_center",
+    "family_matrix",
+    "fejer",
+    "ideal_joint",
+    "ideal_models",
+    "load_prereg",
+    "log_e_indep",
+    "pair_log_e",
+    "profile_eta",
+    "score",
+    "split_index",
+    "split_sizes",
+    "stage_kernel",
+    "theta_grid",
+    "tie_select",
+    "vis_models"
+   ],
+   "executed_analyst_functions": [
+    "<dictcomp>",
+    "<genexpr>",
+    "<listcomp>",
+    "<module>",
+    "<setcomp>",
+    "_read_json",
+    "analyze",
+    "analyze_job",
+    "analyze_table",
+    "cal_check",
+    "cal_patterns",
+    "campaign_jobs",
+    "canonical",
+    "cells_from_b64",
+    "load_rule",
+    "load_rule_module",
+    "order_guard",
+    "pattern_cell",
+    "sha256_bytes",
+    "sha256_file",
+    "verify_inputs",
+    "view_roles",
+    "wilson"
+   ],
+   "decode_by_role": {
+    "A": {
+     "commitment": "9a069052390d5ba6e0608eba8096774eb1a37247eee2f701806e4cfd02746b97",
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "order_guard_flags": 0,
+     "roles": {
+      "cal": {
+       "analyzed": 4,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 4
+      },
+      "kat": {
+       "analyzed": 2,
+       "cert_keys": [
+        4
+       ],
+       "certified": 2,
+       "n": 2
+      },
+      "kf": {
+       "analyzed": 1,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 1
+      }
+     },
+     "abs_path_hits": {}
+    },
+    "B": {
+     "commitment": "cacb489940392137d317cbefe770c15cceddbb7a9bc9403b8d1127d47d22b777",
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "order_guard_flags": 0,
+     "roles": {
+      "cal": {
+       "analyzed": 4,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 4
+      },
+      "kat": {
+       "analyzed": 2,
+       "cert_keys": [
+        4
+       ],
+       "certified": 2,
+       "n": 2
+      },
+      "kf": {
+       "analyzed": 1,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 1
+      },
+      "target": {
+       "analyzed": 10,
+       "cert_keys": [
+        4
+       ],
+       "certified": 10,
+       "n": 10
+      }
+     },
+     "abs_path_hits": {}
+    }
+   },
+   "python_flags": {
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "isolated": 1,
+    "no_site": 0,
+    "no_user_site": 1,
+    "safe_path": true
+   }
+  },
+  {
+   "tag": "rev0_R2_exec",
+   "runtime": "R2",
+   "mode": "exec",
+   "rc": 0,
+   "violations": [],
+   "staged_listing": [
+    "analyst.py",
+    "analyst_view.json",
+    "campaign_v4.json",
+    "prereg_rule_s_v3.json",
+    "rule_s_v3.py",
+    "shots_A.json",
+    "shots_B.json"
+   ],
+   "staging_sha_ok": true,
+   "open_classes": {
+    "analyst_dir": 11,
+    "numpy": 82,
+    "stdlib": 46
+   },
+   "module_classes": {
+    "analyst_dir": 1,
+    "builtin_or_frozen": 20,
+    "numpy": 84,
+    "stdlib": 50
+   },
+   "analyst_dir_files": [
+    "analyst.py (r)",
+    "analyst_view.json (r)",
+    "campaign_v4.json (r)",
+    "out/decode_A.json (w)",
+    "out/decode_B.json (w)",
+    "prereg_rule_s_v3.json (r)",
+    "rule_s_v3.py (r)",
+    "shots_A.json (r)",
+    "shots_B.json (r)"
+   ],
+   "analyst_dir_openers": {
+    "analyst.py": [
+     "analyst_dir:analyst.py:sha256_file",
+     "none"
+    ],
+    "analyst_view.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "campaign_v4.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "out/decode_A.json [w]": [
+     "analyst_dir:analyst.py:analyze"
+    ],
+    "out/decode_B.json [w]": [
+     "analyst_dir:analyst.py:analyze"
+    ],
+    "prereg_rule_s_v3.json": [
+     "analyst_dir:analyst.py:sha256_file",
+     "analyst_dir:rule_s_v3.py:load_prereg"
+    ],
+    "rule_s_v3.py": [
+     "analyst_dir:analyst.py:load_rule_module"
+    ],
+    "shots_A.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ],
+    "shots_B.json": [
+     "analyst_dir:analyst.py:_read_json"
+    ]
+   },
+   "listings": [
+    "os.listdir:numpy",
+    "os.listdir:stdlib"
+   ],
+   "import_attempts": 157,
+   "import_attempts_failed": [
+    "numpy._distributor_init_local",
+    "org",
+    "org.python",
+    "org.python.core"
+   ],
+   "forbidden_import_attempts": [],
+   "events_naming_repo_path_all_phases": 0,
+   "events_naming_repo_path_outside_venv": [],
+   "dyld_classes": {
+    "dyld_notice_without_path": 155,
+    "numpy": 2,
+    "python_base": 1,
+    "system": 546
+   },
+   "dyld_paths_in_repo": 0,
+   "benign_runtime_events": [
+    "ctypes.dlopen None by stdlib:__init__.py:__init__",
+    "os.putenv OPENBLAS_MAIN_FREE by numpy:__init__.py:<module>",
+    "os.unsetenv OPENBLAS_MAIN_FREE by numpy:__init__.py:<module>"
+   ],
+   "runtime_venv_hook_calls": [],
+   "import_cache_probes_absent": [],
+   "post_run_extra_files": [],
+   "executed_rule_functions": [
+    "<listcomp>",
+    "<module>",
+    "RuleS",
+    "__init__",
+    "_background_d0",
+    "_ideal_joint_cached",
+    "_logsumexp",
+    "_resolve",
+    "_xlogx_over_n",
+    "candidate_laws",
+    "component_loglik",
+    "counts_from_cells",
+    "d0_fit",
+    "decide_batch",
+    "decide_from_parts",
+    "double_center",
+    "family_matrix",
+    "fejer",
+    "ideal_joint",
+    "ideal_models",
+    "load_prereg",
+    "log_e_indep",
+    "pair_log_e",
+    "profile_eta",
+    "score",
+    "split_index",
+    "split_sizes",
+    "stage_kernel",
+    "theta_grid",
+    "tie_select",
+    "vis_models"
+   ],
+   "executed_analyst_functions": [
+    "<dictcomp>",
+    "<genexpr>",
+    "<listcomp>",
+    "<module>",
+    "<setcomp>",
+    "_read_json",
+    "analyze",
+    "analyze_job",
+    "analyze_table",
+    "cal_check",
+    "cal_patterns",
+    "campaign_jobs",
+    "canonical",
+    "cells_from_b64",
+    "load_rule",
+    "load_rule_module",
+    "order_guard",
+    "pattern_cell",
+    "sha256_bytes",
+    "sha256_file",
+    "verify_inputs",
+    "view_roles",
+    "wilson"
+   ],
+   "decode_by_role": {
+    "A": {
+     "commitment": "9a069052390d5ba6e0608eba8096774eb1a37247eee2f701806e4cfd02746b97",
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "order_guard_flags": 0,
+     "roles": {
+      "cal": {
+       "analyzed": 4,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 4
+      },
+      "kat": {
+       "analyzed": 2,
+       "cert_keys": [
+        4
+       ],
+       "certified": 2,
+       "n": 2
+      },
+      "kf": {
+       "analyzed": 1,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 1
+      }
+     },
+     "abs_path_hits": {}
+    },
+    "B": {
+     "commitment": "cacb489940392137d317cbefe770c15cceddbb7a9bc9403b8d1127d47d22b777",
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "order_guard_flags": 0,
+     "roles": {
+      "cal": {
+       "analyzed": 4,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 4
+      },
+      "kat": {
+       "analyzed": 2,
+       "cert_keys": [
+        4
+       ],
+       "certified": 2,
+       "n": 2
+      },
+      "kf": {
+       "analyzed": 1,
+       "cert_keys": [],
+       "certified": 0,
+       "n": 1
+      },
+      "target": {
+       "analyzed": 10,
+       "cert_keys": [
+        4
+       ],
+       "certified": 10,
+       "n": 10
+      }
+     },
+     "abs_path_hits": {}
+    }
+   },
+   "python_flags": {
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "isolated": 1,
+    "no_site": 0,
+    "no_user_site": 1,
+    "safe_path": true
+   }
+  }
+ ],
+ "sandbox": {
+  "profile": "(version 1)(allow default)(deny network*)(deny file-read* file-write* (subpath \"<repo root>\") (subpath \"<repo root, NFD>\"))",
+  "runs": [
+   {
+    "commitments": {
+     "A": "0bf16ed6a1bc162a52d749c962c3dd6feb96d1ff8acdbae477aac9f3f0889c7a",
+     "B": "6e530e69ab27fc53d112fbd66253942ec6f310b3f735e9faec1b870cf84e8fab"
+    },
+    "equal_to_clean": true,
+    "rc": 0,
+    "status": "ok",
+    "tag": "sandbox_R2_exec",
+    "violations": []
+   },
+   {
+    "commitments": {
+     "A": "0bf16ed6a1bc162a52d749c962c3dd6feb96d1ff8acdbae477aac9f3f0889c7a",
+     "B": "6e530e69ab27fc53d112fbd66253942ec6f310b3f735e9faec1b870cf84e8fab"
+    },
+    "equal_to_clean": true,
+    "rc": 0,
+    "status": "ok",
+    "tag": "sandbox_R2_cli",
+    "violations": []
+   }
+  ],
+  "rogue_control": {
+   "blocked": true,
+   "error_message": "[Errno 1] Operation not permitted: '<repo root>/research/r6_m4_redesign/w10_tools/API.md'",
+   "error_type": "PermissionError",
+   "rc": 3,
+   "status": "raised"
+  }
+ },
+ "tamper_tests": [
+  {
+   "decode_files": 0,
+   "decode_jobs": [],
+   "error_message": "analyst.py sha256 f9e38ea506507f68e085b6dfde467eebba8163c52019cb5e74f7ed189e9d4a42 is not the one pinned in the campaign file",
+   "error_type": "RuntimeError",
+   "executed_rule_functions": [],
+   "expected_pattern": "analyst\\.py sha256",
+   "fails_cleanly": true,
+   "gap_result": null,
+   "marker_exists": null,
+   "notes": null,
+   "out_dir_exists": false,
+   "rc": 3,
+   "rule_code_exec_or_compile": [],
+   "status": "raised",
+   "tag": "T1_analyst_py_comment",
+   "violations": []
+  },
+  {
+   "decode_files": 0,
+   "decode_jobs": [],
+   "error_message": "rule module sha256 73a0e87e8b005de387fcfa78346223cb8cdec81d40dbad077d27c653fa1969c1 is not the pinned rule_s_v3.py b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+   "error_type": "RuntimeError",
+   "executed_rule_functions": [],
+   "expected_pattern": "rule module sha256",
+   "fails_cleanly": true,
+   "gap_result": null,
+   "marker_exists": false,
+   "notes": null,
+   "out_dir_exists": false,
+   "rc": 3,
+   "rule_code_exec_or_compile": [],
+   "status": "raised",
+   "tag": "T2_rule_py_payload",
+   "violations": []
+  },
+  {
+   "decode_files": 0,
+   "decode_jobs": [],
+   "error_message": "prereg sha256 a7b69c829a33aff9cfcb1c00f19b947b9ecc02b42a5d000b38c32e9914747f52 != pinned f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+   "error_type": "RuntimeError",
+   "executed_rule_functions": [],
+   "expected_pattern": "prereg sha256",
+   "fails_cleanly": true,
+   "gap_result": null,
+   "marker_exists": null,
+   "notes": null,
+   "out_dir_exists": false,
+   "rc": 3,
+   "rule_code_exec_or_compile": [],
+   "status": "raised",
+   "tag": "T3_prereg_alpha1",
+   "violations": []
+  },
+  {
+   "decode_files": 0,
+   "decode_jobs": [],
+   "error_message": "prereg sha256 6d13ed5222a23ca24b8bea99b02ea280b8db07c994fa4053acf45afdc12cd506 != pinned f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+   "error_type": "RuntimeError",
+   "executed_rule_functions": [],
+   "expected_pattern": "prereg sha256",
+   "fails_cleanly": true,
+   "gap_result": null,
+   "marker_exists": null,
+   "notes": null,
+   "out_dir_exists": false,
+   "rc": 3,
+   "rule_code_exec_or_compile": [],
+   "status": "raised",
+   "tag": "T3b_prereg_whitespace",
+   "violations": []
+  },
+  {
+   "decode_files": 0,
+   "decode_jobs": [],
+   "error_message": "analyst_view.json sha256 is not the one pinned in the campaign file",
+   "error_type": "RuntimeError",
+   "executed_rule_functions": [],
+   "expected_pattern": "analyst_view\\.json sha256",
+   "fails_cleanly": true,
+   "gap_result": null,
+   "marker_exists": null,
+   "notes": null,
+   "out_dir_exists": false,
+   "rc": 3,
+   "rule_code_exec_or_compile": [],
+   "status": "raised",
+   "tag": "T4_view_whitespace",
+   "violations": []
+  },
+  {
+   "decode_files": 0,
+   "decode_jobs": [],
+   "error_message": "campaign sha256 947d50821a7753d1777d05320b59eb905645fa4d64740e556d6750f58295ae59 != expected 6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+   "error_type": "RuntimeError",
+   "executed_rule_functions": [],
+   "expected_pattern": "campaign sha256 .* != expected",
+   "fails_cleanly": true,
+   "gap_result": null,
+   "marker_exists": null,
+   "notes": null,
+   "out_dir_exists": false,
+   "rc": 3,
+   "rule_code_exec_or_compile": [],
+   "status": "raised",
+   "tag": "T5a_campaign_z_with_expected",
+   "violations": []
+  },
+  {
+   "decode_files": 0,
+   "decode_jobs": [],
+   "error_message": "shot file was exported for a different campaign file",
+   "error_type": "RuntimeError",
+   "executed_rule_functions": [
+    "<listcomp>",
+    "<module>",
+    "RuleS",
+    "__init__",
+    "_ideal_joint_cached"
+   ],
+   "expected_pattern": "different campaign file",
+   "fails_cleanly": true,
+   "gap_result": null,
+   "marker_exists": null,
+   "notes": null,
+   "out_dir_exists": true,
+   "rc": 3,
+   "rule_code_exec_or_compile": [
+    [
+     "compile",
+     "analyst_dir",
+     "rule_s_v3.py",
+     "analyst_dir:analyst.py:load_rule_module"
+    ],
+    [
+     "exec",
+     "analyst_dir",
+     "rule_s_v3.py",
+     "analyst_dir:analyst.py:load_rule_module"
+    ]
+   ],
+   "status": "raised",
+   "tag": "T5b_campaign_z_no_expected",
+   "violations": []
+  },
+  {
+   "decode_files": 2,
+   "decode_jobs": [
+    "A",
+    "B"
+   ],
+   "error_message": "",
+   "error_type": null,
+   "executed_rule_functions": [
+    "<listcomp>",
+    "<module>",
+    "RuleS",
+    "__init__",
+    "_background_d0"
+   ],
+   "expected_pattern": "",
+   "fails_cleanly": null,
+   "gap_result": {
+    "decode_complete": {
+     "A": true,
+     "B": true
+    },
+    "rc": 0,
+    "status": "ok"
+   },
+   "marker_exists": null,
+   "notes": null,
+   "out_dir_exists": true,
+   "rc": 0,
+   "rule_code_exec_or_compile": [
+    [
+     "compile",
+     "analyst_dir",
+     "rule_s_v3.py",
+     "analyst_dir:analyst.py:load_rule_module"
+    ],
+    [
+     "exec",
+     "analyst_dir",
+     "rule_s_v3.py",
+     "analyst_dir:analyst.py:load_rule_module"
+    ]
+   ],
+   "status": "ok",
+   "tag": "T5c_campaign_z_no_expected_shots_without_campaign_sha",
+   "violations": []
+  },
+  {
+   "decode_files": 0,
+   "decode_jobs": [],
+   "error_message": "per-shot data sha256 mismatch",
+   "error_type": "ValueError",
+   "executed_rule_functions": [
+    "<listcomp>",
+    "<module>",
+    "RuleS",
+    "__init__",
+    "_ideal_joint_cached"
+   ],
+   "expected_pattern": "per-shot data sha256 mismatch",
+   "fails_cleanly": true,
+   "gap_result": null,
+   "marker_exists": null,
+   "notes": null,
+   "out_dir_exists": true,
+   "rc": 3,
+   "rule_code_exec_or_compile": [
+    [
+     "compile",
+     "analyst_dir",
+     "rule_s_v3.py",
+     "analyst_dir:analyst.py:load_rule_module"
+    ],
+    [
+     "exec",
+     "analyst_dir",
+     "rule_s_v3.py",
+     "analyst_dir:analyst.py:load_rule_module"
+    ]
+   ],
+   "status": "raised",
+   "tag": "T6a_shotsA_cell_flip",
+   "violations": []
+  },
+  {
+   "decode_files": 1,
+   "decode_jobs": [
+    "A"
+   ],
+   "error_message": "per-shot data sha256 mismatch",
+   "error_type": "ValueError",
+   "executed_rule_functions": [
+    "<listcomp>",
+    "<module>",
+    "RuleS",
+    "__init__",
+    "_background_d0"
+   ],
+   "expected_pattern": "per-shot data sha256 mismatch",
+   "fails_cleanly": true,
+   "gap_result": null,
+   "marker_exists": null,
+   "notes": null,
+   "out_dir_exists": true,
+   "rc": 3,
+   "rule_code_exec_or_compile": [
+    [
+     "compile",
+     "analyst_dir",
+     "rule_s_v3.py",
+     "analyst_dir:analyst.py:load_rule_module"
+    ],
+    [
+     "exec",
+     "analyst_dir",
+     "rule_s_v3.py",
+     "analyst_dir:analyst.py:load_rule_module"
+    ]
+   ],
+   "status": "raised",
+   "tag": "T6b_shotsB_cell_flip",
+   "violations": []
+  },
+  {
+   "decode_files": 0,
+   "decode_jobs": [],
+   "error_message": "[Errno 2] No such file or directory: '/private/tmp/claude-501/s/460337186513/scratchpad/h6_work/runs/T7_rule_missing_8u8lkzvl/rule_s_v3.py'",
+   "error_type": "FileNotFoundError",
+   "executed_rule_functions": [],
+   "expected_pattern": "rule_s_v3\\.py|No such file",
+   "fails_cleanly": true,
+   "gap_result": null,
+   "marker_exists": null,
+   "notes": null,
+   "out_dir_exists": false,
+   "rc": 3,
+   "rule_code_exec_or_compile": [],
+   "status": "raised",
+   "tag": "T7_rule_missing",
+   "violations": []
+  },
+  {
+   "decode_files": 0,
+   "decode_jobs": [],
+   "error_message": "rule module sha256 208a8f43c2a808ff8d11b500fc5ec7b4ec0d9ebb50a26efff2cc6c026b045dfe is not the pinned rule_s_v3.py b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+   "error_type": "RuntimeError",
+   "executed_rule_functions": [],
+   "expected_pattern": "rule module sha256",
+   "fails_cleanly": true,
+   "gap_result": null,
+   "marker_exists": null,
+   "notes": [
+    "the substituted file (= w6_rigorous/rule_s.py) was read once to hash it and refused; never compiled or executed"
+   ],
+   "out_dir_exists": false,
+   "rc": 3,
+   "rule_code_exec_or_compile": [],
+   "status": "raised",
+   "tag": "T8_rule_substituted_by_v2",
+   "violations": []
+  },
+  {
+   "decode_files": 0,
+   "decode_jobs": [],
+   "error_message": "campaign sha256 b1019354491659d6ec44db64792d4dba202db7713a812802d5ac2b8b061ed509 != expected 6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+   "error_type": "RuntimeError",
+   "executed_rule_functions": [],
+   "expected_pattern": "campaign sha256 .* != expected",
+   "fails_cleanly": true,
+   "gap_result": null,
+   "marker_exists": null,
+   "notes": null,
+   "out_dir_exists": false,
+   "rc": 3,
+   "rule_code_exec_or_compile": [],
+   "status": "raised",
+   "tag": "T9_analyst_tamper_campaign_repinned_with_expected",
+   "violations": []
+  },
+  {
+   "decode_files": 0,
+   "decode_jobs": [],
+   "error_message": "shot file was exported for a different campaign file",
+   "error_type": "RuntimeError",
+   "executed_rule_functions": [
+    "<listcomp>",
+    "<module>",
+    "RuleS",
+    "__init__",
+    "_ideal_joint_cached"
+   ],
+   "expected_pattern": "different campaign file",
+   "fails_cleanly": true,
+   "gap_result": null,
+   "marker_exists": null,
+   "notes": null,
+   "out_dir_exists": true,
+   "rc": 3,
+   "rule_code_exec_or_compile": [
+    [
+     "compile",
+     "analyst_dir",
+     "rule_s_v3.py",
+     "analyst_dir:analyst.py:load_rule_module"
+    ],
+    [
+     "exec",
+     "analyst_dir",
+     "rule_s_v3.py",
+     "analyst_dir:analyst.py:load_rule_module"
+    ]
+   ],
+   "status": "raised",
+   "tag": "T9b_analyst_tamper_campaign_repinned_no_expected",
+   "violations": []
+  },
+  {
+   "decode_files": 0,
+   "decode_jobs": [],
+   "error_message": "[Errno 2] No such file or directory: 'analyst_view.json'",
+   "error_type": "FileNotFoundError",
+   "executed_rule_functions": [],
+   "expected_pattern": "analyst_view\\.json|No such file",
+   "fails_cleanly": true,
+   "gap_result": null,
+   "marker_exists": null,
+   "notes": null,
+   "out_dir_exists": false,
+   "rc": 3,
+   "rule_code_exec_or_compile": [],
+   "status": "raised",
+   "tag": "T10_view_missing",
+   "violations": []
+  }
+ ],
+ "detector_selftest": {
+  "all_detected": true,
+  "flags_detected": {
+   "decoy_outside_dir": true,
+   "forbidden_module": true,
+   "foreign_exec": true,
+   "repo_file_read": true,
+   "repo_listing": true,
+   "stray_write": true,
+   "subprocess": true
+  },
+  "flags_expected": {
+   "decoy_outside_dir": "[OTHER]",
+   "forbidden_module": "scipy",
+   "foreign_exec": "outside allowed roots: OTHER dmsim.py",
+   "repo_file_read": "REPO_NON_RUNTIME",
+   "repo_listing": "directory listing outside allowed roots",
+   "stray_write": "stray_output.txt",
+   "subprocess": "subprocess.Popen"
+  },
+  "n_violations": 101,
+  "rc": 0,
+  "violations_sample": [
+   "open outside allowed roots [REPO_NON_RUNTIME]: /Users/topamini/code/양자연구/research/r6_m4_redesign/w10_tools/API.md",
+   "open outside allowed roots [OTHER]: /private/tmp/claude-501/s/460337186513/scratchpad/h6_work/decoy/sealed_manifest.json",
+   "open outside allowed roots [site_packages_other]: /Users/topamini/code/양자연구/.venv/lib/python3.11/site-packages/scipy/__pycache__/__init__.cpython-311.pyc",
+   "open outside allowed roots [site_packages_other]: /Users/topamini/code/양자연구/.venv/lib/python3.11/site-packages/scipy/__pycache__/__config__.cpython-311.pyc",
+   "open outside allowed roots [site_packages_other]: /Users/topamini/code/양자연구/.venv/lib/python3.11/site-packages/scipy/__pycache__/version.cpython-311.pyc",
+   "open outside allowed roots [site_packages_other]: /Users/topamini/code/양자연구/.venv/lib/python3.11/site-packages/scipy/__pycache__/_distributor_init.cpython-311.pyc",
+   "open outside allowed roots [site_packages_other]: /Users/topamini/code/양자연구/.venv/lib/python3.11/site-packages/scipy/_lib/__pycache__/__init__.cpython-311.pyc",
+   "open outside allowed roots [site_packages_other]: /Users/topamini/code/양자연구/.venv/lib/python3.11/site-packages/scipy/_lib/__pycache__/_testutils.cpython-311.pyc",
+   "open outside allowed roots [OTHER]: /System/Library/CoreServices/SystemVersion.plist",
+   "open outside allowed roots [site_packages_other]: /Users/topamini/code/양자연구/.venv/lib/python3.11/site-packages/scipy/_lib/__pycache__/_pep440.cpython-311.pyc",
+   "open outside allowed roots [site_packages_other]: /Users/topamini/code/양자연구/.venv/lib/python3.11/site-packages/scipy/_lib/__pycache__/_ccallback.cpython-311.pyc",
+   "open outside allowed roots [OTHER]: /private/tmp/claude-501/s/460337186513/scratchpad/h6_work/decoy/dmsim.py",
+   "write in analyst dir outside out/decode_*.json: stray_output.txt",
+   "directory listing outside allowed roots [REPO_NON_RUNTIME]: /Users/topamini/code/양자연구/research/r6_m4_redesign/w8_hdirect"
+  ]
+ },
+ "side_by_side_inplace": {
+  "all_clean_runs_same_commitments": true,
+  "commitments_inplace": {
+   "A": "0bf16ed6a1bc162a52d749c962c3dd6feb96d1ff8acdbae477aac9f3f0889c7a",
+   "B": "6e530e69ab27fc53d112fbd66253942ec6f310b3f735e9faec1b870cf84e8fab"
+  },
+  "commitments_isolated": {
+   "A": "0bf16ed6a1bc162a52d749c962c3dd6feb96d1ff8acdbae477aac9f3f0889c7a",
+   "B": "6e530e69ab27fc53d112fbd66253942ec6f310b3f735e9faec1b870cf84e8fab"
+  },
+  "equal": true,
+  "producer_dir_unchanged": true,
+  "rc": 0
+ },
+ "static": {
+  "abs_path_scan": {
+   "analyst.py": {},
+   "analyst_view.json": {},
+   "campaign_v4.json": {
+    "r6_m4_redesign": 1
+   },
+   "prereg_rule_s_v3.json": {},
+   "rule_s_v3.py": {}
+  },
+  "ast": {
+   "analyst.py": {
+    "dynamic_calls": [
+     {
+      "call": "importlib.util.spec_from_file_location",
+      "line": 92,
+      "src": "importlib.util.spec_from_file_location('rule_s_v3_pinned', rule_module_path)"
+     },
+     {
+      "call": "importlib.util.module_from_spec",
+      "line": 93,
+      "src": "importlib.util.module_from_spec(spec)"
+     },
+     {
+      "call": "compile",
+      "line": 94,
+      "src": "compile(raw, rule_module_path, 'exec')"
+     },
+     {
+      "call": "exec",
+      "line": 95,
+      "src": "exec(code, mod.__dict__)"
+     },
+     {
+      "call": "os.makedirs",
+      "line": 366,
+      "src": "os.makedirs(out_dir, exist_ok=True)"
+     }
+    ],
+    "environment": [],
+    "file_name_constants": [
+     ".json",
+     "rule_s_v3.py"
+    ],
+    "forbidden_token_hits_in_code": {
+     "circuit": [
+      "calibration circuit "
+     ]
+    },
+    "functions": [
+     "sha256_bytes",
+     "sha256_file",
+     "canonical",
+     "_jdefault",
+     "_read_json",
+     "cells_from_b64",
+     "load_rule_module",
+     "load_rule",
+     "view_roles",
+     "campaign_jobs",
+     "cal_patterns",
+     "pattern_cell",
+     "order_guard",
+     "wilson",
+     "cal_check",
+     "analyze_table",
+     "verify_inputs",
+     "analyze_job",
+     "analyze",
+     "main"
+    ],
+    "imports": [
+     "__future__",
+     "argparse",
+     "base64",
+     "hashlib",
+     "importlib.util",
+     "json",
+     "math",
+     "numpy",
+     "os"
+    ],
+    "modulo_ops": [],
+    "open_calls": [
+     {
+      "call": "open",
+      "line": 49,
+      "src": "open(path, 'rb')"
+     },
+     {
+      "call": "open",
+      "line": 70,
+      "src": "open(path, 'rb')"
+     },
+     {
+      "call": "open",
+      "line": 87,
+      "src": "open(rule_module_path, 'rb')"
+     },
+     {
+      "call": "open",
+      "line": 373,
+      "src": "open(path, 'w')"
+     }
+    ],
+    "path_like_strings": [
+     [
+      35,
+      "v4-analyst/1"
+     ],
+     [
+      38,
+      "r6-campaign-v4-shots/1"
+     ],
+     [
+      39,
+      "r6-campaign-v4-decode/1"
+     ],
+     [
+      240,
+      "campaign file does not pin rule_s_v3.py / prereg v3"
+     ]
+    ],
+    "suspicious_arg_names": [
+     [
+      "wilson",
+      "k"
+     ]
+    ],
+    "sys_path_or_modules": []
+   },
+   "rule_s_v3.py": {
+    "dynamic_calls": [],
+    "environment": [],
+    "file_name_constants": [
+     "expected_sha256 passed by the caller differs from the sha256 embedded in rule_s_v3.py",
+     "prereg_rule_s_v3.json"
+    ],
+    "forbidden_token_hits_in_code": {},
+    "functions": [
+     "fejer",
+     "_ideal_joint_cached",
+     "ideal_joint",
+     "ideal_models",
+     "stage_kernel",
+     "vis_models",
+     "candidate_laws",
+     "double_center",
+     "family_matrix",
+     "theta_grid",
+     "_logsumexp",
+     "_xlogx_over_n",
+     "tie_select",
+     "file_sha256",
+     "canonical_sha256",
+     "default_prereg_path",
+     "load_prereg",
+     "sample_split",
+     "wilson",
+     "__init__",
+     "_resolve",
+     "split_sizes",
+     "split_index",
+     "counts_from_cells",
+     "pair_log_e",
+     "pair_log_e_sequential",
+     "first_crossing",
+     "_background_d0",
+     "profile_eta",
+     "d0_fit",
+     "component_loglik",
+     "log_e_indep",
+     "decide_from_parts",
+     "decide_batch",
+     "decide",
+     "decide_cells",
+     "margins",
+     "growth",
+     "score"
+    ],
+    "imports": [
+     "__future__",
+     "functools",
+     "hashlib",
+     "json",
+     "math",
+     "numpy",
+     "os"
+    ],
+    "modulo_ops": [
+     {
+      "expr": "int(d) % r",
+      "line": 64
+     },
+     {
+      "expr": "t % self.split_den",
+      "line": 309
+     },
+     {
+      "expr": "k * j % r",
+      "line": 91
+     },
+     {
+      "expr": "k * d % r",
+      "line": 56
+     }
+    ],
+    "open_calls": [
+     {
+      "call": "open",
+      "line": 191,
+      "src": "open(path, 'rb')"
+     },
+     {
+      "call": "open",
+      "line": 208,
+      "src": "open(path, 'rb')"
+     }
+    ],
+    "path_like_strings": [
+     [
+      460,
+      "D0/D1 sizes do not match the pre-registered index split"
+     ]
+    ],
+    "suspicious_arg_names": [
+     [
+      "growth",
+      "Q"
+     ],
+     [
+      "margins",
+      "Q"
+     ],
+     [
+      "sample_split",
+      "Q"
+     ],
+     [
+      "wilson",
+      "k"
+     ]
+    ],
+    "sys_path_or_modules": []
+   }
+  },
+  "json_linkage": {
+   "analyst_view.json": {
+    "dicts_keyed_by_id": [
+     "/cal_patterns/CALA",
+     "/cal_patterns/CALB",
+     "/cal_patterns/CALC",
+     "/cal_patterns/CALD"
+    ],
+    "field_sets_of_dicts_holding_an_id": [
+     [
+      "cal_ids",
+      "cal_patterns",
+      "design",
+      "kat_ids",
+      "kat_key_set",
+      "kf_id",
+      "note",
+      "target_ids"
+     ]
+    ],
+    "key_permutation_lists": [],
+    "secret_like_field_names": []
+   },
+   "campaign_v4.json": {
+    "dicts_keyed_by_id": [
+     "/calibration/patterns/CALA",
+     "/calibration/patterns/CALB",
+     "/calibration/patterns/CALC",
+     "/calibration/patterns/CALD",
+     "/calibration/circuits/CALA",
+     "/calibration/circuits/CALB",
+     "/calibration/circuits/CALC",
+     "/calibration/circuits/CALD"
+    ],
+    "field_sets_of_dicts_holding_an_id": [
+     [
+      "id",
+      "role",
+      "shots"
+     ]
+    ],
+    "key_permutation_lists": [],
+    "secret_like_field_names": []
+   },
+   "prereg_rule_s_v3.json": {
+    "dicts_keyed_by_id": [],
+    "field_sets_of_dicts_holding_an_id": [],
+    "key_permutation_lists": [
+     "/rule/geometry/keys = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]"
+    ],
+    "secret_like_field_names": []
+   }
+  },
+  "key_code_function_overlap": {
+   "analyst.py": [
+    "sha256_bytes",
+    "sha256_file",
+    "wilson"
+   ],
+   "rule_s_v3.py": [
+    "__init__",
+    "fejer",
+    "wilson"
+   ]
+  },
+  "sealed_size_check": {
+   "n_sealed_files": 12,
+   "same_name": [],
+   "same_size_pairs": [],
+   "sealed_dirs": [
+    "w5_campaign/referee_sealed",
+    "w6_ldirect/referee_sealed",
+    "w7_campaign/referee_sim",
+    "w8_hdirect/referee_sealed"
+   ],
+   "staged_sizes": {
+    "analyst.py": 19377,
+    "analyst_view.json": 846,
+    "campaign_v4.json": 15355,
+    "prereg_rule_s_v3.json": 8612,
+    "rule_s_v3.py": 25117
+   }
+  },
+  "staged_sha_in_forbidden": []
+ },
+ "forbidden_files_hashed": 126,
+ "driver_sha256": "235a2ef4fdb911ef06a551a93e033cfb02fc3713fcbbc7935d945d1fec51ac66",
+ "code_sha256": {
+  "h6_audit_driver.py": "235a2ef4fdb911ef06a551a93e033cfb02fc3713fcbbc7935d945d1fec51ac66",
+  "h6_report.py": "339479417bb32be077cf5fefbfddb4dd0be2a01eb545d7c62f19648fbf69d350",
+  "h6_run.py": "6a9de5cd95751612ef56d439539910fac3b43b255a7e810668328d6db928c41a",
+  "h6_static.py": "beff92906108ce76366fdad8fd7cb66a482e0fd1bd521b956042aea32a208c7a",
+  "h6lib.py": "1d8d4b3abe42ff1a19a30c1b97adefbd968029333b14e58e3515d3657abd0804"
+ },
+ "issues": [
+  "INFO: campaign_v4.json changed during this verification (rev 0 a3252589... at 13:36 -> rev 1 6763d569... at 13:45:08); H6-relevant fields unchanged; both revisions audited.",
+  "MINOR (gap, procedural): analyze() with the default expected_campaign_sha256=None accepts an altered campaign_v4.json (test: order_guard z 8 -> 80) when the shot files carry no campaign_sha256 (export_shots called without campaign_path); neither referee.py nor referee_v4.py compares decode inputs.campaign_sha256 with the registration. Under the registered procedure (export with campaign_path) the change is caught ('shot file was exported for a different campaign file'); passing the published sha256 to analyze() catches it always.",
+  "MINOR: analyst.py's own sha256 check runs inside the code being checked (it guards only accidental edits); the runner must verify every file against the allow-list sha256 BEFORE execution. The operator procedure does not list this pre-run check as an explicit step (this verifier's harness did it).",
+  "MINOR: a tampered later shot file aborts analyze() after earlier jobs' decode files were written (T6b: decode_A.json remains); the exception must be treated as 'no conclusion'.",
+  "INFO: R1 runtime executes the uv/virtualenv meta-path hook _virtualenv.find_spec (pre-loaded from a .pth by site, patches only distutils/setuptools); numpy sets/unsets OPENBLAS_MAIN_FREE and ctypes opens dlopen(None) at import. R2 (no hook) and the sandboxed runs give identical commitments.",
+  "INFO (method limit): audit hooks do not see file access made inside C extensions; covered by the dyld load log and by the sandbox-exec runs in which the whole repository was unreadable."
+ ]
+}

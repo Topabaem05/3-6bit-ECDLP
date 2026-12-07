@@ -71,13 +71,14 @@ probability. In the order-\bgTippFiveOrder{} experiment, success means that the 
 re-computation gives probability \bgTippFivePassUniform{} for this event when the outcomes are
 uniformly random, and a noiseless re-simulation in our literature check, with the published
 constants, returned $k=\bgTippFiveResimKey$ rather than the reported $k=\bgTippFiveKey$. In
-Lelli's submission a run succeeds if any measured candidate $d$ satisfies
-$[d]G=Q$~\citep{Lelli2026}. Uniformly random candidates do so with probability \bgLelliUnifA,
-\bgLelliUnifB{} and \bgLelliUnifC{} in its semiclassical settings (group orders
-\bgLelliOrderA, \bgLelliOrderB{} and \bgLelliOrderC; our literature check) and with probability
-\bgLelliRipplePassLo{} and \bgLelliRipplePassHi{} in its \bgLelliRippleBitsLo- and
-\bgLelliRippleBitsHi-bit ripple-carry runs of \bgLelliRippleShots{} shots (our re-computation of
-$1-(1-1/n)^S$ for group order $n$ and $S$ shots). Adam replaced the quantum sampler of that
+Lelli's submission a run succeeds if any measured candidate $d$ satisfies $[d]G=Q$, a
+classical check that we call a verification filter~\citep{Lelli2026}. With uniformly random measurement outcomes in place of the device
+output, this check passes with probability about \bgLelliUnifA, \bgLelliUnifB{} and
+\bgLelliUnifC{} in its semiclassical settings (group orders \bgLelliOrderA, \bgLelliOrderB{} and
+\bgLelliOrderC; our literature check), and with probability \bgLelliRipplePassLo{} and
+\bgLelliRipplePassHi{} in its \bgLelliRippleBitsLo- and \bgLelliRippleBitsHi-bit ripple-carry
+runs of \bgLelliRippleShots{} shots (our re-computation of $1-(1-1/n)^S$, which treats each of
+the $S$ shots as one uniformly random candidate in a group of order $n$). Adam replaced the quantum sampler of that
 pipeline by operating-system random numbers and recovered the keys of its \bgAdamBitsLo- to
 \bgAdamBitsHi-bit instances at the first attempt~\citep{Adam2026urandom}, and Gidney argued that
 such a method must be shown to fail when it should, for example by substituting random numbers
@@ -86,10 +87,10 @@ for the device~\citep{Gidney2026QDay}.
 \paragraph{Statistical tests instead of a verification filter.}
 Aoki proposed a recovery-free genuineness test: a permutation test (\bgAokiPerms{} permutations of
 one measured register) of the dependence between the two registers, with a pre-registered
-confirmation run on a physical device~\citep{Aoki2026}. For a circuit for a group of order
-\bgAokiN{} with \bgAokiQubits{} qubits, the repository reports $p\approx\bgAokiPKingston$ on
-ibm\_kingston (no detectable signal) and $p\approx\bgAokiPEmu$ on a Quantinuum \texttt{H2-1}
-emulator, and it states a limit: outcome statistics alone cannot certify genuineness against an
+confirmation run on a physical device~\citep{Aoki2026}. The repository reports
+$p\approx\bgAokiPKingston$ for an ibm\_kingston run of a circuit for a group of order \bgAokiN{}
+with \bgAokiQubits{} qubits (no detectable signal) and $p\approx\bgAokiPEmu$ on a Quantinuum
+\texttt{H2-1} emulator, and it states a limit result: outcome statistics alone cannot certify genuineness against an
 adversary who knows the answer. That limit applies to our bound as well. \RuleS{} bounds the
 probability that a certified key is wrong when the data law lies in the classes of
 Theorem~\ref{thm:rules}; it does not show that a quantum computation produced the data. Only
@@ -105,7 +106,8 @@ The closest prior work we found is a self-published repository of TEYGU Security
 created one day before our search~\citep{TEYGU2026}. From $Q$ alone it builds a table oracle for
 the group of order \bgTeyguOrder{} of a curve over $\mathbb{F}_{\bgTeyguField}$: point addition is
 a permutation of the enumerated points, labelled in enumeration order rather than by group index,
-and the first-register state is loaded by a classically computed state preparation. It ran the
+and the joint state $\sum_a|a\rangle|[a]G\rangle$ of the first control register and the point
+register is loaded by a classically computed state preparation. It ran the
 circuits for all \bgTeyguKeys{} nonzero keys on ibm\_fez (Heron~r2), with control registers of
 \bgTeyguRegBits{} qubits each and a full (not semiclassical) inverse QFT, decoded each run by the
 largest per-key template likelihood, and reports \bgTeyguRecovered{} of \bgTeyguKeys{} keys
@@ -119,13 +121,15 @@ $\bgTeyguKeys^{-\bgTeyguKeys}\approx\bgTeyguNullBound$ (our calculation). The re
 therefore indicates a $Q$-dependent signal; its size and the false-certification probability of
 the decision rule were not quantified.
 
-Key-free circuits with genuine curve arithmetic exist in simulation. Polimeni and Seidel compiled
-an end-to-end ECDLP circuit in Qrisp for a curve over $\mathbb{F}_{\bgQrispField}$ with a group
-of order \bgQrispOrder, using curve arithmetic with modular inversion instead of group
-enumeration (\bgQrispQubits{} qubits, \bgQrispT{} T gates)~\citep{PolimeniSeidel2025}. Jaques and
+Key-free circuits with genuine curve arithmetic have been compiled and simulated classically.
+Polimeni and Seidel compiled an end-to-end ECDLP circuit in Qrisp for a curve over
+$\mathbb{F}_{\bgQrispField}$ with a group of order \bgQrispOrder, using curve arithmetic with
+modular inversion instead of group enumeration (\bgQrispQubits{} qubits, \bgQrispT{} T gates),
+and checked its subroutines with a sparse simulator~\citep{PolimeniSeidel2025}. Jaques and
 H\"aner simulated, without noise, one-control-qubit semiclassical Shor-ECDLP circuits with
 generic point addition for \bgJHCurves{} prime-field curves of \bgJHBitsLo--\bgJHBitsHi{}
-bits~\citep{JaquesHaner2022}. Neither reports key-recovery statistics, which were not their aim.
+bits~\citep{JaquesHaner2022}. Neither reports key-recovery statistics; both papers are about compilation or simulation
+methods.
 On the problem side, Dallaire-Demers et al.\ proposed a ladder of ECDLP challenge instances whose
 points are generated so that nobody chooses the secret scalar in advance~\citep{DallaireDemers2025},
 and Bagourd et al.\ report that Shor implementations run on several cloud quantum platforms
@@ -213,7 +217,7 @@ table-keyed compilation is criterion H1 of milestone M4H and is pending
 (Section~\ref{sec:hardware}). The structure-exposing \Lmerged{} variant, from which the key can be
 read, is excluded from every verdict. A key is reported only if \ruleS{} certifies it, never
 because a candidate passes $[d]G=Q$, and the same decision rule is run on null data: uniform
-outcomes, products of the observed marginals and circuits for other keys
+outcomes, products of the marginals of the target laws and noisy data of circuits for other keys
 (Section~\ref{sec:results}). Any lookup oracle at this size requires enumerating the group, so our
 circuits are hardware benchmarks, not cryptanalysis.
 
@@ -225,12 +229,13 @@ searched up to \bgAccessDate{} (self-published repositories appear quickly, so t
 repeated before submission), we found no public work that combines (a)~a semiclassical ECDLP
 circuit with one recycled control qubit, (b)~compilation without the key and without group-index
 labels, (c)~a blind protocol for all nonzero keys with a known-answer gate, a sealed key map and a
-referee, (d)~a per-key finite-sample false-certification bound and (e)~a re-simulation with
-separate code. This combination is what we contribute, and so far it exists only in simulation
+referee, (d)~a per-key finite-sample false-certification bound and (e)~a re-simulation with a second
+simulator. This combination is what we contribute, and so far it exists only in simulation
 and in protocol documents: (b) holds for \Ldirect{} and is pending for \Hdirect; the blind
 protocol has not been executed and needs new file IDs and an isolated analyst; the bound holds
 only for data laws in the classes of Theorem~\ref{thm:rules}; the re-simulation uses the same
-noise-model definition; and we have no hardware result.
+noise-model definition and partly shared analysis code (Section~\ref{sec:results:verify}); and we
+have no hardware result.
 
 \paragraph{Mid-circuit measurement errors and dynamical decoupling.}
 Mid-circuit measurements disturb neighbouring spectator qubits~\citep{Govia2023}, their total

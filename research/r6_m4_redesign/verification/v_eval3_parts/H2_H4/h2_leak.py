@@ -359,6 +359,30 @@ def scan_tables(lines, T, findings):
                                  detail=f"{m}/{n} ID rows: column = {fn}"))
 
 
+LIST_TOK = re.compile(r"[\[\(]\s*(\d{1,2}(?:\s*,\s*\d{1,2}){1,11})\s*[\]\)]")
+
+
+def scan_text_perm(text, T, findings, ref_orders):
+    """ID-free text: bracketed int lists and markdown-table columns equal to the keys in an ID-derived order."""
+    for m in LIST_TOK.finditer(text):
+        seq = [int(x) for x in re.split(r"\s*,\s*", m.group(1))]
+        if len(seq) >= 10:
+            key_perm_check(seq, T, "text list", findings, ref_orders)
+    rows = [[x.strip() for x in ln.strip().strip("|").split("|")] for ln in text.splitlines()
+            if ln.strip().startswith("|") and ln.count("|") >= 3]
+    i = 0
+    while i < len(rows):                       # contiguous table blocks
+        j = i
+        while j < len(rows) and len(rows[j]) == len(rows[i]):
+            j += 1
+        block = rows[i:j]
+        for col in range(len(rows[i])):
+            vals = [r[col] for r in block if re.fullmatch(r"\d{1,2}", r[col])]
+            if len(vals) >= 10:
+                key_perm_check([int(v) for v in vals], T, "table column", findings, ref_orders)
+        i = j
+
+
 def scan_npz(path, T, cls, findings):
     try:
         names = zipfile.ZipFile(path).namelist()
@@ -413,7 +437,9 @@ def main():
                 per_class[cls]["files_with_ids"] += 1
             has_hash = any(h in T.hashes for h in set(HEX.findall(text)))
             if not (has_id or has_hash):
-                # still check key permutations in ID-derived order inside JSON (written without IDs)
+                # still check key permutations in ID-derived order (written without IDs)
+                if not p.endswith(".json"):
+                    scan_text_perm(text, T, findings, ref_orders)
                 if p.endswith(".json"):
                     try:
                         scan_json(json.loads(text), T, relp, cls, findings, ref_orders)

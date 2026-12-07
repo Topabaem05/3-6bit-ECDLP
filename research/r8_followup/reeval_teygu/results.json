@@ -1,0 +1,394 @@
+{
+  "track": "RE-TEYGU (F1 / F-A)",
+  "date": "2026-12-07",
+  "source": {
+    "repo": "github.com/teygu/teygu-secp256k1-quantum-research",
+    "commit": "8e8210f59fecf52690fddc400d157cbb72c987af",
+    "results_file_sha256": "7d6b88e6189570ac034eba8c232f553f4c651b750fdba17929fa096fbd45b8bb",
+    "ibm_job_id": [
+      "dcap29saia7s73ernakg"
+    ],
+    "backend": "ibm_fez"
+  },
+  "data_availability": {
+    "raw_counts_published": false,
+    "what_is_published": "per-circuit summary only: predicted key, true key, |111> fraction, 200-draw single-shot rate, top1-top2 margin (mean per-shot template log-score)",
+    "consequence": "independence test, rule-S e-values and independent recomputation of the decoder outputs cannot be computed from published data"
+  },
+  "problem": {
+    "curve": "y^2 = x^3 + 7 over F_13",
+    "group_order": 7,
+    "G": [
+      7,
+      5
+    ],
+    "keys": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "registers": {
+      "a_qubits": 2,
+      "b_qubits": 2,
+      "point_qubits": 3,
+      "M_a": 4,
+      "M_b": 4,
+      "log2_N": 2.807354922057604
+    },
+    "labels_equal_group_index": false,
+    "label_to_group_index": {
+      "0": 0,
+      "1": 1,
+      "2": 6,
+      "3": 2,
+      "4": 5,
+      "5": 4,
+      "6": 3
+    },
+    "published_Q_equals_dG": true,
+    "own_sim_vs_teygu_template_max_dev": 4.163336342344337e-17,
+    "single_cell_decode_counts": {
+      "1": 3,
+      "2": 5,
+      "3": 5,
+      "4": 0,
+      "5": 0,
+      "6": 2
+    },
+    "mutual_information_nats": {
+      "I_key_full_7bit": 0.34243936295675836,
+      "I_key_uv": 0.16578262794414927,
+      "I_key_st_only": 0.041465828492511764,
+      "I_key_uv_filtered": 0.19725269448594118,
+      "H_key": 1.791759469228055
+    }
+  },
+  "code_findings": {
+    "circuit_uses_d_or_index": false,
+    "basis": "build_exp1_q_only_ef13(pts13, G13, Q_pub, name) takes Q only; U_{+Q}, U_{+2Q} are permutation matrices of the enumerated 7-point table; state prep uses [a]G for a=0..3; labels are enumeration order (not group index)",
+    "secret_in_same_process": true,
+    "blind_meaning": "CSPRNG shuffle of key order only; same script holds d and judges; true_d published next to Q; no KAT, no sealed map, no role separation",
+    "ibm_marrakesh_string": "hard-coded print label (text line 405); backend chosen by least pending jobs and recorded as ibm_fez",
+    "verification_json": "contains the same summary values only; no counts and no generating script published",
+    "filter_irrelevant": "unfiltered decoding also 6/6 (published)"
+  },
+  "a_independence": {
+    "computable": false,
+    "summary_substitute": "every key, incl. decoded ones, is the expected winner of the TEYGU decoder under some product (u independent of v) law: V(d) = 0.207 (keys 2-5), 0.635 (keys 1,6) > 0, so per-circuit outputs and margins carry no summary-only evidence of u-v dependence"
+  },
+  "b_per_key": {
+    "per_claim_target": 1e-06,
+    "alpha1": 1e-07,
+    "alpha2": 1e-07,
+    "rule_s_bound_N7": 5e-07,
+    "permutation_null_per_key_p": 0.16666666666666666,
+    "joint_randomisation_p_6of6": 0.001388888888888889,
+    "joint_iid_circuit_independent_sup_p": 2.143347050754458e-05
+  },
+  "c_noise_only_pass_rates": {
+    "uniform_128": {
+      "P_decoded_key": {
+        "1": 0.0,
+        "2": 0.252365,
+        "3": 0.249875,
+        "4": 0.248875,
+        "5": 0.248885,
+        "6": 0.0
+      },
+      "P_6of6": 0.0,
+      "reps": 200000
+    },
+    "iid_bitflip_p1_0.2": {
+      "P_decoded_key": {
+        "1": 0.0,
+        "2": 0.50105,
+        "3": 0.0,
+        "4": 0.49895,
+        "5": 0.0,
+        "6": 0.0
+      },
+      "P_6of6": 0.0,
+      "reps": 200000
+    },
+    "iid_bitflip_p1_0.35": {
+      "P_decoded_key": {
+        "1": 0.0,
+        "2": 0.488165,
+        "3": 0.012695,
+        "4": 0.48718,
+        "5": 0.01196,
+        "6": 0.0
+      },
+      "P_6of6": 0.0,
+      "reps": 200000
+    }
+  },
+  "d_certified_keys_under_our_standard": [],
+  "per_key": [
+    {
+      "blind_idx": 0,
+      "true_d": 5,
+      "Q": [
+        8,
+        8
+      ],
+      "published": {
+        "pred_d": 5,
+        "unfiltered_pred_d": 5,
+        "margin": 0.02133,
+        "single_shot_pct": 0.0,
+        "forbidden_111_pct": 5.54
+      },
+      "ideal_noiseless": {
+        "single_shot_hit": 0.0,
+        "expected_margin": 0.0727167249066687,
+        "runner_up": 2
+      },
+      "uniform_null_pass_prob": 0.248885,
+      "permutation_null_pass_prob": 0.16666666666666666,
+      "template_LLR_upper_nats_NOT_e_value": 82.545115,
+      "rule_s_teygu_stat_log_e_upper_rigorous": 86.56130733052805,
+      "rule_s_excluded_at_alpha1_1e-7": false,
+      "product_law_V": 0.20652967124702887,
+      "model_B_mu": 0.6863524731909358,
+      "model_B_mu_2se": [
+        0.5226828708992832,
+        0.8552397355785004
+      ],
+      "model_B_P_decoder_correct": 0.9998,
+      "model_B_P_certify_rule_s": {
+        "teygu_template_n1x": 0.0005,
+        "teygu_template_n4x": 0.902,
+        "double_centred_ideal_n1x": 0.0,
+        "double_centred_ideal_n4x": 0.873
+      },
+      "certified_under_our_standard": false
+    },
+    {
+      "blind_idx": 1,
+      "true_d": 1,
+      "Q": [
+        7,
+        5
+      ],
+      "published": {
+        "pred_d": 1,
+        "unfiltered_pred_d": 1,
+        "margin": 0.04362,
+        "single_shot_pct": 35.5,
+        "forbidden_111_pct": 4.83
+      },
+      "ideal_noiseless": {
+        "single_shot_hit": 0.6226415094339623,
+        "expected_margin": 0.447281686390117,
+        "runner_up": 2
+      },
+      "uniform_null_pass_prob": 0.0,
+      "permutation_null_pass_prob": 0.16666666666666666,
+      "template_LLR_upper_nats_NOT_e_value": 170.05024999999998,
+      "rule_s_teygu_stat_log_e_upper_rigorous": 132.5979361503849,
+      "rule_s_excluded_at_alpha1_1e-7": false,
+      "product_law_V": 0.6345938718026707,
+      "model_B_mu": 0.637726009922682,
+      "model_B_mu_2se": [
+        0.588215283745603,
+        0.6878412420844571
+      ],
+      "model_B_P_decoder_correct": 0.9976,
+      "model_B_P_certify_rule_s": {
+        "teygu_template_n1x": 0.0005,
+        "teygu_template_n4x": 0.382,
+        "double_centred_ideal_n1x": 1.0,
+        "double_centred_ideal_n4x": 1.0
+      },
+      "certified_under_our_standard": false
+    },
+    {
+      "blind_idx": 2,
+      "true_d": 3,
+      "Q": [
+        11,
+        8
+      ],
+      "published": {
+        "pred_d": 3,
+        "unfiltered_pred_d": 3,
+        "margin": 0.03299,
+        "single_shot_pct": 45.0,
+        "forbidden_111_pct": 6.05
+      },
+      "ideal_noiseless": {
+        "single_shot_hit": 0.44954128440366975,
+        "expected_margin": 0.07271672490666825,
+        "runner_up": 4
+      },
+      "uniform_null_pass_prob": 0.249875,
+      "permutation_null_pass_prob": 0.16666666666666666,
+      "template_LLR_upper_nats_NOT_e_value": 126.96475999999998,
+      "rule_s_teygu_stat_log_e_upper_rigorous": 133.14216850393552,
+      "rule_s_excluded_at_alpha1_1e-7": false,
+      "product_law_V": 0.20652967124702884,
+      "model_B_mu": 0.5224039348329199,
+      "model_B_mu_2se": [
+        0.36124833567361847,
+        0.6886976594929266
+      ],
+      "model_B_P_decoder_correct": 1.0,
+      "model_B_P_certify_rule_s": {
+        "teygu_template_n1x": 0.3075,
+        "teygu_template_n4x": 1.0,
+        "double_centred_ideal_n1x": 0.091,
+        "double_centred_ideal_n4x": 1.0
+      },
+      "certified_under_our_standard": false
+    },
+    {
+      "blind_idx": 3,
+      "true_d": 6,
+      "Q": [
+        7,
+        8
+      ],
+      "published": {
+        "pred_d": 6,
+        "unfiltered_pred_d": 6,
+        "margin": 0.04141,
+        "single_shot_pct": 16.5,
+        "forbidden_111_pct": 5.59
+      },
+      "ideal_noiseless": {
+        "single_shot_hit": 0.41509433962264153,
+        "expected_margin": 0.44728168639011745,
+        "runner_up": 5
+      },
+      "uniform_null_pass_prob": 0.0,
+      "permutation_null_pass_prob": 0.16666666666666666,
+      "template_LLR_upper_nats_NOT_e_value": 160.151805,
+      "rule_s_teygu_stat_log_e_upper_rigorous": 124.87955068433533,
+      "rule_s_excluded_at_alpha1_1e-7": false,
+      "product_law_V": 0.6345938718026707,
+      "model_B_mu": 0.6415133106711837,
+      "model_B_mu_2se": [
+        0.5917994979399632,
+        0.6918363447824643
+      ],
+      "model_B_P_decoder_correct": 0.9949,
+      "model_B_P_certify_rule_s": {
+        "teygu_template_n1x": 0.0,
+        "teygu_template_n4x": 0.25,
+        "double_centred_ideal_n1x": 1.0,
+        "double_centred_ideal_n4x": 1.0
+      },
+      "certified_under_our_standard": false
+    },
+    {
+      "blind_idx": 4,
+      "true_d": 2,
+      "Q": [
+        8,
+        5
+      ],
+      "published": {
+        "pred_d": 2,
+        "unfiltered_pred_d": 2,
+        "margin": 0.00383,
+        "single_shot_pct": 37.0,
+        "forbidden_111_pct": 6.08
+      },
+      "ideal_noiseless": {
+        "single_shot_hit": 0.4495412844036697,
+        "expected_margin": 0.0727167249066687,
+        "runner_up": 5
+      },
+      "uniform_null_pass_prob": 0.252365,
+      "permutation_null_pass_prob": 0.16666666666666666,
+      "template_LLR_upper_nats_NOT_e_value": 14.753245,
+      "rule_s_teygu_stat_log_e_upper_rigorous": 15.471056943437253,
+      "rule_s_excluded_at_alpha1_1e-7": true,
+      "product_law_V": 0.20652967124702887,
+      "model_B_mu": 0.9423211086363854,
+      "model_B_mu_2se": [
+        0.7739189937160085,
+        1.0
+      ],
+      "model_B_P_decoder_correct": 0.6087,
+      "model_B_P_certify_rule_s": {
+        "teygu_template_n1x": 0.0,
+        "teygu_template_n4x": 0.0,
+        "double_centred_ideal_n1x": 0.0,
+        "double_centred_ideal_n4x": 0.0
+      },
+      "certified_under_our_standard": false
+    },
+    {
+      "blind_idx": 5,
+      "true_d": 4,
+      "Q": [
+        11,
+        5
+      ],
+      "published": {
+        "pred_d": 4,
+        "unfiltered_pred_d": 4,
+        "margin": 0.02666,
+        "single_shot_pct": 0.0,
+        "forbidden_111_pct": 5.3
+      },
+      "ideal_noiseless": {
+        "single_shot_hit": 0.0,
+        "expected_margin": 0.0727167249066687,
+        "runner_up": 3
+      },
+      "uniform_null_pass_prob": 0.248875,
+      "permutation_null_pass_prob": 0.16666666666666666,
+      "template_LLR_upper_nats_NOT_e_value": 103.433535,
+      "rule_s_teygu_stat_log_e_upper_rigorous": 108.46604322276285,
+      "rule_s_excluded_at_alpha1_1e-7": false,
+      "product_law_V": 0.20652967124702887,
+      "model_B_mu": 0.6107737047623851,
+      "model_B_mu_2se": [
+        0.4486424092460971,
+        0.7780614504670971
+      ],
+      "model_B_P_decoder_correct": 1.0,
+      "model_B_P_certify_rule_s": {
+        "teygu_template_n1x": 0.0395,
+        "teygu_template_n4x": 0.9985,
+        "double_centred_ideal_n1x": 0.001,
+        "double_centred_ideal_n4x": 0.9985
+      },
+      "certified_under_our_standard": false
+    }
+  ],
+  "self_tests": {
+    "decoder_equivalence": {
+      "random_tables": 5000,
+      "mismatches": 96,
+      "single_cell_mismatches": 0,
+      "max_literal_score_gap_among_mismatches": 4.440892098500626e-16,
+      "interpretation": "mismatches occur only at exact score ties (float-order tie-breaking)"
+    },
+    "lp_bound_validity": {
+      "datasets": 469,
+      "violations": 0,
+      "max_realised_over_bound": 0.40389587041690983,
+      "negative_control_violations": 321
+    },
+    "ideal_decoder_accuracy_n3300": {
+      "1": 1.0,
+      "2": 1.0,
+      "3": 1.0,
+      "4": 1.0,
+      "5": 1.0,
+      "6": 1.0
+    }
+  },
+  "labels": {
+    "fact": "read from TEYGU data/code text",
+    "computed": "rigorous computation from published numbers",
+    "interpretation": "model-based (depolarising fits), keys model_B_*"
+  }
+}
