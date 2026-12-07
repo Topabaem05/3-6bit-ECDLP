@@ -3,3 +3,36 @@ L N=8192 ['K-median', 'K-layered', 'K-median-x1.5', 'K-median-x2', 'K-good'] T=1
   20 chunks done, 61s
   30 chunks done, 111s
   40 chunks done, 175s
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/Users/topamini/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ^^^^^^^^^^^^^^^^^^^
+  File "/Users/topamini/code/양자연구/research/r9_robustness/ldirect_backup/s3_oc.py", line 63, in task
+    np.savez_compressed(tmp, **out)
+  File "/Users/topamini/code/양자연구/.venv/lib/python3.11/site-packages/numpy/lib/_npyio_impl.py", line 753, in savez_compressed
+    _savez(file, args, kwds, True, allow_pickle=allow_pickle)
+  File "/Users/topamini/code/양자연구/.venv/lib/python3.11/site-packages/numpy/lib/_npyio_impl.py", line 779, in _savez
+    zipf = zipfile_factory(file, mode="w", compression=compression)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/topamini/code/양자연구/.venv/lib/python3.11/site-packages/numpy/lib/_npyio_impl.py", line 112, in zipfile_factory
+    return zipfile.ZipFile(file, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/topamini/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/zipfile.py", line 1312, in __init__
+    self.fp = io.open(file, filemode)
+              ^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 28] No space left on device: '/Users/topamini/code/양자연구/research/r9_robustness/ldirect_backup/out/chunks/L_N8192_K-layered_001750.tmp.npz'
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/topamini/code/양자연구/research/r9_robustness/ldirect_backup/s3_oc.py", line 97, in <module>
+    main()
+  File "/Users/topamini/code/양자연구/research/r9_robustness/ldirect_backup/s3_oc.py", line 86, in main
+    for a, st in pool.imap_unordered(task, jobs, chunksize=1):
+  File "/Users/topamini/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/multiprocessing/pool.py", line 873, in next
+    raise value
+OSError: [Errno 28] No space left on device: '/Users/topamini/code/양자연구/research/r9_robustness/ldirect_backup/out/chunks/L_N8192_K-layered_001750.tmp.npz'
+L N=8192 ['K-median', 'K-layered', 'K-median-x1.5', 'K-median-x2', 'K-good'] T=10000: 154 chunks pending

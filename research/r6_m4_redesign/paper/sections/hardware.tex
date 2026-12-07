@@ -1,12 +1,16 @@
-% sections/hardware.tex  (draft v0.3)
+% sections/hardware.tex  (draft v0.4)
+% v0.4: campaign v4.1 (V-eval4; gated \vfo... macros, printed as "criteria met in-model,
+% conditionally" with conditions C1-C7), the Fable 5.2 Max final evaluation of v4.1 (\fbl...),
+% Figures fig10_stress_v41 and fig11_budget; campaign v4.2 results are the placeholder
+% \VFourTwoPending.  The rev-1 M4H record below is kept as a record; MILESTONE_H.md marks it as
+% superseded by v4.1.
 % Milestone M4H for campaign v4 revision 1.  The \MfourH... macros are filled by
 % scripts/make_numbers.py only if the single verifier (verification/v_eval3/results.json), the
 % parallel judge (results_parallel.json) and the final-verdict record of MILESTONE_H.md agree on
 % a final verdict for the same registration; otherwise every \MfourH... macro prints
 % [pending M4H].  Registration facts (\rh...) are read from the frozen registration file
-% w11_campaign_v4/campaign_v4.json and its revision record.  Campaign v4.1 (decision H-D6) is
-% being built and re-verified: its results are the placeholder \rhVFourOnePending and no v4.1
-% output is used.  Simulation only; nothing was run on hardware.
+% w11_campaign_v4/campaign_v4.json and its revision record.  Simulation only; nothing was run on
+% hardware.
 \section{Toward hardware: campaign v4 and milestone M4H}\label{sec:hardware}
 
 \subsection{Why a second milestone}\label{sec:hardware:why}
@@ -172,7 +176,13 @@ H8 & User tools (row-order-preserving export, row-wise record joining, budget ar
 \end{tabular}
 \end{table}
 
-\subsection{Results of milestone M4H}\label{sec:hardware:results}
+\subsection{Results of milestone M4H for revision \MfourHCampaignRev{} (superseded)}\label{sec:hardware:results}
+This subsection keeps the record of the first M4H verdict. Revision \MfourHCampaignRev{} was
+replaced by revision v4.1 before any target data (decision H-D6, Section~\ref{sec:hardware:kf}),
+and the milestone record marks the verdict below as superseded: on the samples of the v4.1
+pipeline verifier, the rev-\MfourHCampaignRev{} rules reported \vfoRevOneFalse{} false
+certifications in \vfoHEightCamp{} simulated campaigns with common-mode key-free noise
+(Section~\ref{sec:hardware:vfourone}), so its H8 evidence does not cover those noise families.
 Two verifications judged campaign v4 revision \MfourHCampaignRev{} (sha256 prefix
 \texttt{\MfourHCampaignShaShort}). The single verifier V-eval3 rewrote the circuit reader, exact
 noisy laws, \ruleS{} v3, the campaign procedure and the Aer circuits with its own code and ran
@@ -291,9 +301,9 @@ the KF circuit leaves one physical qubit of the layout and the coupler to it unu
 key-free dependence that arises there; the blinding rests on role separation only, because
 circuits, laws indexed by file ID and the sealed record lie in the same automatically
 synchronised repository; and the behaviour of the cloud runtime (row order of shot records,
-returned metadata, enforcement of \texttt{max\_execution\_time}) is unverified. A further review
-of the final verdict and of the formulas, requested by the user, had not been done when this
-draft was generated.
+returned metadata, enforcement of \texttt{max\_execution\_time}) is unverified. The final
+evaluation that the user requested was done for the successor revision v4.1
+(Section~\ref{sec:hardware:fable}).
 
 \subsection{Key-free dependence and revision v4.1 (decision H-D6)}\label{sec:hardware:kf}
 The per-key bound of Theorem~\ref{thm:rules} covers classes (i) and (ii). Noise that creates
