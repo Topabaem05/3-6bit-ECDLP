@@ -716,7 +716,9 @@ def main():
 
         # ------------------------------------------------------------------
         # 7. Per-ID delivered circuit hashes + ISA/QPY/referee_sealed hashes check
+        #    plus exhaustive 64-hex token classification on inst_main public files
         # ------------------------------------------------------------------
+        cal_public_pins = {c43["pins"][rel].lower() for rel in c43["calibration"]["circuits"].values()}
         per_id_forbidden = set()
         for row in t_hashes:
             per_id_forbidden.update(row)
@@ -724,10 +726,15 @@ def main():
             per_id_forbidden.update(row)
         per_id_forbidden.add(f_hash)
         # Add ISA/QPY/referee_sealed hashes from both ws_stopped and ws_happy
+        # Separate out the 4 frozen public CALA..CALD delivered QASM pins (which are public in campaign_v4_3.json!)
+        hw_forb_all = set()
         for ws_x in (ws_stopped, ws_happy):
             cfg_x = HW.load_config(ws_x, verify=False)
             for h_val in HW.sigma_dependent_digests(cfg_x, D, ws_x).keys():
-                per_id_forbidden.add(h_val.lower())
+                hw_forb_all.add(h_val.lower())
+        overlap_with_frozen_v43 = hw_forb_all & {h.lower() for h in HEX64.findall(open(V43_PATH).read())}
+        overlap_strictly_cal = (overlap_with_frozen_v43 <= cal_public_pins)
+        per_id_forbidden |= (hw_forb_all - cal_public_pins)
 
         def check_forbidden_against(toks: set[str]) -> int:
             hits = 0
@@ -741,11 +748,40 @@ def main():
             return hits
 
         per_id_hits = {
-            "n_forbidden_per_id_and_private_digests": len(per_id_forbidden),
+            "n_forbidden_reblinded_and_private_digests": len(per_id_forbidden),
+            "hw_sigma_dependent_overlap_with_frozen_v43_count": len(overlap_with_frozen_v43),
+            "hw_sigma_dependent_overlap_strictly_cal_pins": overlap_strictly_cal,
             "inst_public_hits": check_forbidden_against(toks_inst),
             "stopped_return_public_hits": check_forbidden_against(toks_stop),
             "happy_return_public_hits": check_forbidden_against(toks_happy),
             "posctrl_exact_hit": (pos_op_dump in per_id_forbidden),
+        }
+
+        # Exhaustive 64-hex classification of inst_main public files (INSTANCE.json + public/*)
+        frozen_hex64 = {h.lower() for h in HEX64.findall(open(V43_PATH).read())}
+        pub_file_hex64 = {
+            V43_SHA,
+            derived_sha,
+            sha256_file(os.path.join(inst_main, "public", "analyst_view.json")),
+            sha256_file(os.path.join(inst_main, "public", "analyst_allowlist.json")),
+            D["job_b_pub_order"]["registered_ids_sha256"],
+        }
+        rb_blk = D["reblinding"]
+        salted_commit_hex64 = {
+            rb_blk["sigma_commitment_sha256"],
+            rb_blk["psi_commitment_sha256"],
+            rb_blk["operator_manifest_commitment_sha256"],
+            rb_blk["job_b_pub_order_commitment_sha256"],
+        }
+        inst_hex64 = {t for t in toks_inst if len(t) == 64}
+        unclassified_hex64 = sorted(inst_hex64 - frozen_hex64 - pub_file_hex64 - salted_commit_hex64)
+        hex64_classification = {
+            "n_distinct_hex64_in_inst_public": len(inst_hex64),
+            "n_from_frozen_v43": len(inst_hex64 & frozen_hex64),
+            "n_public_derived_file_or_ids": len((inst_hex64 - frozen_hex64) & pub_file_hex64),
+            "n_salted_or_seeded_commitments": len((inst_hex64 - frozen_hex64 - pub_file_hex64) & salted_commit_hex64),
+            "n_unclassified": len(unclassified_hex64),
+            "all_classified": (len(unclassified_hex64) == 0),
         }
 
         enum_groups = enum_out["groups"]
@@ -769,10 +805,12 @@ def main():
             and enum_groups["POSCTRL_sigma_canon"]["by_family"].get("sigma_canon") == 1
         )
         per_id_zero = (
-            per_id_hits["inst_public_hits"] == 0
+            overlap_strictly_cal
+            and per_id_hits["inst_public_hits"] == 0
             and per_id_hits["stopped_return_public_hits"] == 0
             and per_id_hits["happy_return_public_hits"] == 0
             and per_id_hits["posctrl_exact_hit"]
+            and hex64_classification["all_classified"]
         )
 
         res["sigma_enumeration_7257600"] = {
@@ -792,6 +830,7 @@ def main():
             "all_ok": (real_zero and pos_all_unique),
         }
         res["per_id_and_isa_hash_scan"] = per_id_hits
+        res["inst_public_hex64_classification"] = hex64_classification
 
         h2d_ok = (
             all(res["reblind_and_derive_check"][k] for k in (
