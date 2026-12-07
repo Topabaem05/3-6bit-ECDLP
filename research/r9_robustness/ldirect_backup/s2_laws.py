@@ -113,9 +113,8 @@ def main():
                        delivered_n=ms[s][2])
             if des == "L":
                 P0 = laws[f"KF0|{s}"]
-                pl = float(P0.ravel() @ LD.KG.np.asarray(
-                    ((np.arange(256) >> 4)[:, None] == np.array([8, 12, 14, 15])[None, :]).any(1)
-                    & ((np.arange(256) & 15) == 15), float))
+                leak = np.isin(np.arange(256) >> 4, (8, 12, 14, 15)) & ((np.arange(256) & 15) == 15)
+                pl = float(P0.ravel() @ leak.astype(float))
                 row.update(kf0_mi_nats_per_shot=L8.mutual_information(P0), kf0_p00=float(P0.ravel()[0]),
                            kf0_s_leak_prob_per_shot=pl)
             rows[s] = row
