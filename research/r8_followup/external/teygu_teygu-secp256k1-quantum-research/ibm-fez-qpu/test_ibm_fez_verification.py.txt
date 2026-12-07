@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""
+Offline + Conditional Metal GPU Verification Suite for IBM ibm_fez Job dcap29saia7s73ernakg
+Requires ZERO IBM Quantum API keys and ZERO Qiskit installation.
+
+Checks:
+  1. Recorded IBM job metadata (ibm_fez, 156q, 16 x 4,096 = 65,536 live shots)
+  2. Exact cross-check between LIVE_QPU_RESULTS.json and independent VERIFICATION.json
+  3. 12,288-shot empirical phase-error histogram integrity and clean-reset bounds
+  4. Live conditional 256-bit Metal GPU error-resilience check using the empirical ibm_fez histogram
+  5. SHA256.json cryptographic integrity seal & zero clutter
+"""
+
+import hashlib
+import json
+import random
+import sys
+from pathlib import Path
+
+DIR = Path(__file__).resolve().parent
+STAGE8_DIR = DIR.parent / "stage8"
+
+sys.path.insert(0, str(STAGE8_DIR))
+import teygu_stage8_hybrid as s8
+
+
+def test_1_job_metadata():
+    live = json.loads((DIR / "LIVE_QPU_RESULTS.json").read_text(encoding="utf-8"))
+    ver = json.loads((DIR / "VERIFICATION.json").read_text(encoding="utf-8"))
+    assert live["backend"] == "ibm_fez"
+    assert live["backend_qubits"] == 156
+    assert live["job_ids"] == ["dcap29saia7s73ernakg"]
+    assert live["total_live_qpu_shots"] == 65536
+    assert ver["job_verified"] is True and ver["shots"] == 65536
+    print("  [PASS 1/5] IBM ibm_fez metadata verified (Job dcap29saia7s73ernakg, 156q, 65,536 live shots)")
+
+
+def test_2_cross_check_independent_audit():
+    live = json.loads((DIR / "LIVE_QPU_RESULTS.json").read_text(encoding="utf-8"))
+    ver = json.loads((DIR / "VERIFICATION.json").read_text(encoding="utf-8"))
+
+    # Exp 1: 6/6 E(F_13) blind recoveries
+    exp1_rows = live["exp1_live_q_only_ef13_blind"]["rows"]
+    assert len(exp1_rows) == 6
+    assert [r["filtered_pred_d"] for r in exp1_rows] == ver["small_curve_recoveries"]
+    assert all(r["filtered_ok"] for r in exp1_rows)
+
+    # Exp 2: 4 Bhattacharyya distribution fidelities & local Heron CZ ratios
+    exp2_rows = live["exp2_live_stage8_thm11_hybrid_vs_cuccaro"]
+    assert len(exp2_rows) == 4
+    for r, vf in zip(exp2_rows, ver["distribution_fidelities"]):
+        assert abs(r["bhattacharyya_fidelity"] - vf) < 1e-3
+    assert exp2_rows[0]["cz_gates"] == 329 and exp2_rows[1]["cz_gates"] == 122
+    assert abs((329 / 122) - ver["cz_329_over_122"]) < 1e-9
+    rel_gain = (ver["distribution_fidelities"][1] - ver["distribution_fidelities"][0]) / ver["distribution_fidelities"][0]
+    assert abs(rel_gain - ver["relative_fidelity_improvement"]) < 1e-9
+
+    # Exp 3: Matched all-shot & clean-reset (s0=0) peaks for s=10, s=6, s=8
+    exp3_rows = live["exp3_live_stage8_thm9_dynamic_hadamard_reset"]["rows"]
+    assert len(exp3_rows) == 6
+    for r, vr in zip(exp3_rows, ver["phase_peaks"]):
+        assert r["target_slope_s"] == vr["slope"]
+        assert r["stage8_zm_feedforward"] == vr["corrected"]
+        assert abs(r["target_peak_prob_all"] - vr["all_shot_peak"]) < 1e-3
+        assert abs(r["target_peak_prob_s0_clean"] - vr["clean_peak"]) < 1e-3
+
+    print("  [PASS 2/5] Independent VERIFICATION.json cross-check passed (6/6 E(F_13), F_B +16.34 pts/+49.3%, s=10/6/8 peaks)")
+
+
+def test_3_empirical_histogram_integrity():
+    live = json.loads((DIR / "LIVE_QPU_RESULTS.json").read_text(encoding="utf-8"))
+    exp3 = live["exp3_live_stage8_thm9_dynamic_hadamard_reset"]
+    hist = exp3["empirical_qpu_delta_u_hist_all"]
+    total = sum(int(v) for v in hist.values())
+    assert total == 12288, f"Expected 12,288 shots in histogram, got {total}"
+    zero_pct = 100.0 * int(hist["0"]) / total
+    assert abs(zero_pct - exp3["empirical_qpu_exact_zero_pct"]) < 0.05
+    clean_resets = [r["recycled_scratch_clean_pct"] for r in exp3["rows"] if r["stage8_zm_feedforward"]]
+    assert min(clean_resets) > 96.5 and max(clean_resets) < 99.0
+    print(f"  [PASS 3/5] 12,288-shot empirical phase-error histogram verified ({zero_pct:.2f}% exact zero, resets {min(clean_resets):.2f}%-{max(clean_resets):.2f}%)")
+
+
+def test_4_live_conditional_metal_gpu_resilience():
+    live = json.loads((DIR / "LIVE_QPU_RESULTS.json").read_text(encoding="utf-8"))
+    hist = live["exp3_live_stage8_thm9_dynamic_hadamard_reset"]["empirical_qpu_delta_u_hist_all"]
+    pool = []
+    for k_str, cnt in hist.items():
+        pool.extend([int(k_str)] * int(cnt))
+    assert len(pool) == 12288
+
+    rng = random.Random(2026120610)
+    ell = 20
+    two_ell = 1 << ell
+    bridge = s8.Stage8MetalLatticeBridge()
+    babai_hits = 0
+    total_hits = 0
+    n_keys = 10
+    try:
+        for _ in range(n_keys):
+            d_sec = rng.randrange(1, s8.SECP_N)
+            Q_pub = s8.secp_mul(d_sec)
+            shots = []
+            for _ in range(15):
+                k_i = rng.randrange(1, s8.SECP_N)
+                exact_num = (k_i * d_sec) % s8.SECP_N
+                q_int, rem = divmod(exact_num * two_ell, s8.SECP_N)
+                v_born = q_int + s8.sample_fejer_born_offset(rem / s8.SECP_N, rng)
+                du = rng.choice(pool)
+                v_noisy = (v_born + du) % two_ell
+                t_i = (v_noisy * s8.SECP_N + (two_ell >> 1)) // two_ell
+                shots.append((k_i, t_i))
+            res = s8.solve_hnp_lattice_with_metal_gpu(
+                bridge, Q_pub, s8.SECP_N, shots, ell, s8.SECP_N // 2, 1, 7
+            )
+            if res["found"] and res["d"] == d_sec:
+                total_hits += 1
+                if res["babai_direct"]:
+                    babai_hits += 1
+    finally:
+        bridge.close()
+
+    assert total_hits >= 8, f"Expected >= 8/10 Metal GPU recoveries under ibm_fez histogram, got {total_hits}/10"
+    assert total_hits > babai_hits, f"Expected Metal GPU to outperform standalone Babai ({babai_hits} vs {total_hits})"
+    print(f"  [PASS 4/5] Live conditional 256-bit Metal GPU resilience ({n_keys} keys): Babai={babai_hits}/{n_keys} -> Metal GPU={total_hits}/{n_keys}")
+
+
+def test_5_sha256_and_hygiene():
+    for p in DIR.rglob("*"):
+        assert p.name != "__pycache__" and p.suffix != ".pyc" and p.name != ".DS_Store"
+    manifest = json.loads((DIR / "SHA256.json").read_text(encoding="utf-8"))
+    assert len(manifest) >= 5
+    for fname, expected in manifest.items():
+        actual = hashlib.sha256((DIR / fname).read_bytes()).hexdigest()
+        assert actual == expected, f"SHA-256 mismatch for {fname}"
+    print(f"  [PASS 5/5] SHA256.json verified ({len(manifest)}/{len(manifest)} files) and hygiene clean")
+
+
+def main():
+    print("=== TEYGU IBM ibm_fez Live QPU Offline & Metal GPU Verification Suite (5 Tests) ===")
+    test_1_job_metadata()
+    test_2_cross_check_independent_audit()
+    test_3_empirical_histogram_integrity()
+    test_4_live_conditional_metal_gpu_resilience()
+    test_5_sha256_and_hygiene()
+    print("=== ALL 5/5 IBM QPU VERIFICATION TESTS PASSED ===")
+
+
+if __name__ == "__main__":
+    main()
