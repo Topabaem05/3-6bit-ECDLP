@@ -51,7 +51,29 @@ def main():
     margins["r11_delivered_dmsim"] = {st: dict(min_margin=v["min_margin"], argmin_key=v["argmin_key"],
                                                n_negative=v["n_negative_margin"])
                                       for st, v in mg["r11_delivered_dmsim"]["settings"].items()}
+    false_trace = false_final = tables_final = 0
+    kf_final = dict(T=0, alarm=0, kfg=0, indep=0, cert=0)
+    for pth in glob.glob(os.path.join(FS.OUT, "t4_parts", "*.json")):
+        t = FS.loadj(pth)
+        false_trace += sum(int(x.get("false", 0) or 0) for x in t.get("trace", []))
+        for key in ("final", "final_pow2"):
+            for sc, v in t.get(key, {}).items():
+                false_final += v["false_cert_tables"]
+                tables_final += v["T_per_pub"] * (t["r"] - 1)
+                for k in kf_final:
+                    kf_final[k] += v["kf"][k]
+    rc = FS.loadj(os.path.join(FS.OUT, "t4b_recheck.json"))
+    false_recheck = sum(v["false"] for d in rc.values() for v in d["recheck"].values())
+    nom = FS.loadj(os.path.join(FS.OUT, "t4c_nominal.json"))
     out = dict(
+        false_certification_monte_carlo=dict(false_in_search_traces=false_trace, false_in_final_estimates=false_final,
+                                             target_tables_in_final_estimates=tables_final,
+                                             false_in_rechecks=false_recheck, kf_final_tables=kf_final),
+        supplement_nominal_only={k: {kk: v.get(kk) for kk in ("nominal_mode", "nominal_N", "nominal_bracket",
+                                                               "nominal_p_success_x1", "nominal_confirm")}
+                                 for k, v in nom.items()},
+        supplement_any_theta={k: v["any_theta"] for k, v in nom.items()},
+        recheck_fresh_seeds=rc,
         track="F-B frontier under the r = 11 hardware standard (frontier_std)",
         date="2026-12-07",
         scope="simulation only; nothing submitted to IBM; no credentials; no git; assumed noise model (SPEC section 6)",
