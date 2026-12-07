@@ -79,8 +79,7 @@ def main():
                        swap_vs_inverse_key=L.tvd(sw, L.fejer_joint(L.inv_mod(d))))
             (agg["targets"] if info["role"] == "target" else agg["kats"]).append(row)
         by_id[cid] = row
-        print(info["role"], "max TVD vs reference", max(row["tvd_A_ref"], row["tvd_B_ref"], row["tvd_C_ref"]),
-              flush=True)
+        print("file done (per-file numbers only in referee_sealed/)", flush=True)
     rows = agg["targets"] + agg["kats"]
     allrows = rows + [agg["kf"]]
     out = dict(

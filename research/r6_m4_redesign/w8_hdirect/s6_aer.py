@@ -123,7 +123,7 @@ def run(setting, shots):
         T, dt, sb = aer_counts(ops, prm, shots, seed_of(f"{cid}|{setting}|{shots}"))
         assert T.sum() == shots
         np.savez_compressed(f, counts=T, seconds=dt, shot_branching=sb, shots=shots)
-        print(setting, shots, "file done", round(dt, 1), "s", "branching", sb, flush=True)
+        print(setting, shots, "file done, shot branching", sb, flush=True)   # no per-file numbers in logs
 
 
 def summarize():

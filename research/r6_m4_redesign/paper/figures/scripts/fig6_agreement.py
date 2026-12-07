@@ -33,6 +33,12 @@ def main():
     crit = ev.milestone_constants(rec)
     tol = crit["G_dP_tol"]
     summ = g["summary"]
+    oc = rec.json("r6_m4_redesign/w7_campaign/out/s3_oc.json")
+    prow = [r for r in oc["protocol_rows"] if r["scenario"] == "K-median" and r["tag"] == "main"][0]
+    camp_ns = sorted(int(k) for k, v in prow["N_T_hist"].items()
+                     if int(k) > 0 and v / prow["trials"] >= 0.10)   # N_T used in >= 10 % of runs
+    mp = summ["own|K-median"]["min_P_aer"]
+    steep_ns = sorted(int(n) for n, v in mp.items() if 0.1 < v < 0.9)
 
     # ---- collect |dP| per (series, N) -----------------------------------------
     paired = defaultdict(lambda: defaultdict(list))  # series -> N -> [|delta|]
@@ -81,7 +87,6 @@ def main():
     ax.text(2048 * 0.9, tol + 0.0012, f"criterion G tolerance |ΔP| ≤ {tol:g}", fontsize=12,
             color=fl.PALETTE["red_strong"], va="bottom")
     # P(cert) level at each N (own Aer, worst file), to show the steep region
-    mp = summ["own|K-median"]["min_P_aer"]
     for n, v in mp.items():
         ax.text(int(n), -0.0062, f"{v:.2f}", ha="center", va="top", fontsize=11,
                 color=fl.ROLE["L-direct"])
@@ -90,11 +95,14 @@ def main():
     for n, v in mpl.items():
         ax.text(int(n), -0.0062, f"{v:.3f}", ha="center", va="top", fontsize=11,
                 color=fl.PALETTE["blue_secondary"])
-    ax.axvspan(5000, 10000, color=fl.PALETTE["blue_light"], alpha=0.45, lw=0, zorder=0)
-    ax.text(7100, 0.0415, "campaign N\n(K-median)", ha="center", fontsize=11.5,
+    c0, c1 = min(camp_ns) / 1.18, max(camp_ns) * 1.18
+    ax.axvspan(c0, c1, color=fl.PALETTE["blue_light"], alpha=0.45, lw=0, zorder=0)
+    ax.text(np.sqrt(c0 * c1), 0.0415, "campaign N\n(K-median)", ha="center", fontsize=11.5,
             color=fl.ROLE["L-direct"])
-    ax.axvspan(1700, 3700, color=fl.PALETTE["neutral"], alpha=0.35, lw=0, zorder=0)
-    ax.text(2500, 0.0545, "steep region", ha="center", fontsize=11.5, color=fl.PALETTE["grey_2"])
+    s0, s1 = min(steep_ns) / 1.18, max(steep_ns) * 1.18
+    ax.axvspan(s0, s1, color=fl.PALETTE["neutral"], alpha=0.35, lw=0, zorder=0)
+    ax.text(np.sqrt(s0 * s1), 0.0545, "steep region", ha="center", fontsize=11.5,
+            color=fl.PALETTE["grey_2"])
     ax.set_xscale("log", base=2)
     ax.set_xlim(1450, 45000)
     ax.xaxis.set_major_locator(FixedLocator([2048, 3072, 6144, 8192, 16384, 32768]))
@@ -146,7 +154,8 @@ def main():
         "Independent re-simulation (criterion G). (a) Absolute difference in rule-S certification probability "
         "between tables drawn from Aer data and from the exact dmsim law, versus shots per key; lines are the "
         "maximum over the delivered files and faint markers the individual files (sorted, unlabelled). At the "
-        f"campaign N the difference is at most {max(km.get(6144, 0), km.get(8192, 0)):.0e} (paired) and the "
+        f"campaign N ({', '.join(f'{n:,}' for n in camp_ns)}) the difference is at most "
+        f"{max(km.get(n, 0) for n in camp_ns):.0e} (paired) and the "
         f"direct tables certify all keys; in the steep region it reaches {max(dk.values()):.3f} "
         f"(direct tables), inside the tolerance {tol:g}. Numbers under the axis: smallest P(certified) "
         "over files in the own-Aer data. (b) Difference between the signal fraction estimated from Aer samples "

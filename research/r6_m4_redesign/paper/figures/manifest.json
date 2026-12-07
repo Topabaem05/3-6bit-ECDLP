@@ -313,6 +313,80 @@
       "not_made": [
         "End-to-end H-direct campaign with KAT gate (not simulated in M4R; pending M4H)."
       ]
+    },
+    "fig6_agreement": {
+      "script": "r6_m4_redesign/paper/figures/scripts/fig6_agreement.py",
+      "script_sha256": "c41247d3c077dbac967c39cbf607ffdd30d6875fef9d5d2113d7339535b66b66",
+      "figlib_sha256": "04fa5bc8763887873bc0cbba1af704178f73e22c3d74fa37d6e46b11b9bdd3e2",
+      "outputs": [
+        {
+          "path": "r6_m4_redesign/paper/figures/fig6_agreement.png",
+          "sha256": "ac18b8db406582066aafcdcee9324dad19dc4f8df6a7d3d62dcea856d3f44cba"
+        },
+        {
+          "path": "r6_m4_redesign/paper/figures/fig6_agreement.pdf",
+          "sha256": "9a5e56d9227191662608615853124188fa591b8e52600cef3fe2da9ea4960bfc"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "r6_m4_redesign/MILESTONE.md",
+          "sha256": "6884adfb93e3f2b4311eb57fa002e66e0da4729e52378a17da442dbdd8ef6d86",
+          "keys": [
+            "regex:P\\(certified\\) ≥ ([0-9.]+)#g1",
+            "regex:QPU 시간이 ([0-9]+) s의 ([0-9]+)%#g1",
+            "regex:QPU 시간이 ([0-9]+) s의 ([0-9]+)%#g2",
+            "regex:\\|ΔP_cert\\| ≤ ([0-9.]+)#g1",
+            "regex:분석적 상한이 ([0-9.e\\-]+) 이하#g1",
+            "regex:시행 10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)회 이상#g1"
+          ]
+        },
+        {
+          "path": "r6_m4_redesign/verification/v_eval2/out/e9_G.json",
+          "sha256": "2fa442e010d42b7ddf6b44bc52e151cc6033feb342470b06c95d1b119f3abacb",
+          "keys": [
+            "direct/[]/N",
+            "direct/[]/delta",
+            "direct/[]/setting",
+            "rows/[]/d_eta",
+            "rows/[]/eta_star_dmsim",
+            "rows/[]/pcert/16384/delta",
+            "rows/[]/pcert/2048/delta",
+            "rows/[]/pcert/3072/delta",
+            "rows/[]/pcert/32768/delta",
+            "rows/[]/pcert/6144/delta",
+            "rows/[]/pcert/8192/delta",
+            "rows/[]/setting",
+            "rows/[]/shots",
+            "rows/[]/source",
+            "summary/own|K-layered/min_P_aer/16384",
+            "summary/own|K-layered/min_P_aer/32768",
+            "summary/own|K-median/max_abs_d_eta",
+            "summary/own|K-median/min_P_aer/2048",
+            "summary/own|K-median/min_P_aer/3072",
+            "summary/own|K-median/min_P_aer/6144",
+            "summary/own|K-median/min_P_aer/8192",
+            "summary/w6b_all120/max_abs_d_eta"
+          ]
+        },
+        {
+          "path": "r6_m4_redesign/w7_campaign/out/s3_oc.json",
+          "sha256": "cb42d670a95b910b6347d9321857ac0841679e1a192e92e3417e9b6c0512c51c",
+          "keys": [
+            "protocol_rows/[]/N_T_hist/10240",
+            "protocol_rows/[]/N_T_hist/6144",
+            "protocol_rows/[]/N_T_hist/8192",
+            "protocol_rows/[]/scenario",
+            "protocol_rows/[]/tag",
+            "protocol_rows/[]/trials"
+          ]
+        }
+      ],
+      "caption_draft": "Independent re-simulation (criterion G). (a) Absolute difference in rule-S certification probability between tables drawn from Aer data and from the exact dmsim law, versus shots per key; lines are the maximum over the delivered files and faint markers the individual files (sorted, unlabelled). At the campaign N (6,144, 8,192) the difference is at most 1e-04 (paired) and the direct tables certify all keys; in the steep region it reaches 0.041 (direct tables), inside the tolerance 0.05. Numbers under the axis: smallest P(certified) over files in the own-Aer data. (b) Difference between the signal fraction estimated from Aer samples and the projection eta* of the exact law, for all compared files and noise settings. The verifier re-implemented the circuit loader, schedule, readout-error construction and rule S; both simulators share the noise-model definition. Simulation only, assumed noise model.",
+      "notes": [
+        "Per-file values plotted sorted by value; no file IDs or keys read or shown."
+      ],
+      "not_made": []
     }
   },
   "about": {
