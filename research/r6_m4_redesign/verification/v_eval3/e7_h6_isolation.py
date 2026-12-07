@@ -119,9 +119,11 @@ def main():
     opened = [(e[1], e[2]) for e in ev["events"] if e[0] == "open"]
     cls = dict(analyst_dir=set(), stdlib=0, numpy=0, other=set(), research=set(), sealed=set())
     for p, mode in opened:
-        ap = os.path.realpath(p) if p and not p.isdigit() else p
         if not p or p.isdigit():
             continue
+        if p == log:
+            continue                      # the driver's own event log (written after the analysis)
+        ap = os.path.realpath(p if os.path.isabs(p) else os.path.join(ad, p))
         if ap.startswith(os.path.realpath(ad)):
             cls["analyst_dir"].add(os.path.relpath(ap, os.path.realpath(ad)))
         elif "/numpy/" in ap or "numpy" in os.path.basename(ap):

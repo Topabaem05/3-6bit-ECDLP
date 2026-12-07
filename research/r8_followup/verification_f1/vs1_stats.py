@@ -16,7 +16,7 @@ for r in [11, 13, 17, 19, 23, 29, 31]:
     tab[r] = dict(keys=r - 1, ordered_pairs=(r - 1) * (r - 2), alpha1=a1, thr=math.log(1 / a1),
                   thr_increase=math.log(1 / a1) - math.log(1e7), thr_allocB=math.log(29 / 9e-7),
                   per_key_bound=max(1e-7, (r - 2) * a1), campaign_bound_allkeys=(r - 1) * 9e-7,
-                  thr_campaign_1e-6=math.log((r - 1) * (r - 2) / 1e-6),
+                  thr_campaign_1em6=math.log((r - 1) * (r - 2) / 1e-6),
                   self_inverse_keys=[k for k in range(1, r) if (k * k) % r == 1])
 res["alpha_table"] = tab
 
@@ -98,4 +98,4 @@ res["theorem1_boundary_check"] = val
 json.dump(res, open(out_p, "w"), indent=1)
 print(json.dumps({k: v for k, v in res.items() if k != "alpha_table"}, indent=1))
 for r, v in tab.items():
-    print(r, round(v["alpha1"], 12), round(v["thr"], 3), round(v["thr_increase"], 3), round(v["thr_allocB"], 3), v["per_key_bound"], v["campaign_bound_allkeys"], round(v["thr_campaign_1e-6"], 2), v["self_inverse_keys"])
+    print(r, round(v["alpha1"], 12), round(v["thr"], 3), round(v["thr_increase"], 3), round(v["thr_allocB"], 3), v["per_key_bound"], v["campaign_bound_allkeys"], round(v["thr_campaign_1em6"], 2), v["self_inverse_keys"])
