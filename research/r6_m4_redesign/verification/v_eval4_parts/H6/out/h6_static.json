@@ -1,0 +1,844 @@
+{
+ "pins": {
+  "campaign_sha256": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487",
+  "published_sha256": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487",
+  "allowlist_sha256": "cdfc457efc8299c9adeee9c3bc87ddb5a69d1d656d0bcb177f53b88bcfc3965e",
+  "allowlist_eq_registration": true,
+  "members": [
+   {
+    "file": "analyst.py",
+    "source": "w10_tools/analyst/analyst.py",
+    "source_sha256": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+    "allowlist_sha256": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+    "registration_values": 2,
+    "all_equal": true
+   },
+   {
+    "file": "rule_s_v3.py",
+    "source": "w10_tools/analyst/rule_s_v3.py",
+    "source_sha256": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+    "allowlist_sha256": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+    "registration_values": 3,
+    "all_equal": true
+   },
+   {
+    "file": "prereg_rule_s_v3.json",
+    "source": "w10_tools/analyst/prereg_rule_s_v3.json",
+    "source_sha256": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+    "allowlist_sha256": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+    "registration_values": 3,
+    "all_equal": true
+   },
+   {
+    "file": "analyst_view.json",
+    "source": "w11_campaign_v4/analyst_view.json",
+    "source_sha256": "b9c31ea2ad30e9673778e9db13d4559f3386d9aa0e8225b6fbc03981b8bd859f",
+    "allowlist_sha256": "b9c31ea2ad30e9673778e9db13d4559f3386d9aa0e8225b6fbc03981b8bd859f",
+    "registration_values": 2,
+    "all_equal": true
+   },
+   {
+    "file": "kfg_v41.py",
+    "source": "w13_campaign_v4_1/protocol/kfg_v41.py",
+    "source_sha256": "e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4",
+    "allowlist_sha256": "e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4",
+    "registration_values": 2,
+    "all_equal": true
+   },
+   {
+    "file": "analyst_v41.py",
+    "source": "w13_campaign_v4_1/protocol/analyst_v41.py",
+    "source_sha256": "071ae9f79834df9e13ab97980a134a19f7eb40ec31a1725d19842976ab94334c",
+    "allowlist_sha256": "071ae9f79834df9e13ab97980a134a19f7eb40ec31a1725d19842976ab94334c",
+    "registration_values": 3,
+    "all_equal": true
+   }
+  ],
+  "draft_fixed_members_equal": true,
+  "embedded_constants": {
+   "analyst_v41.ANALYST_SHA256 == pin": true,
+   "analyst.RULE_S_V3_SHA256 == pin": true,
+   "analyst.PREREG_V3_SHA256 == pin": true,
+   "rule_s_v3.PREREG_V3_SHA256 == pin": true,
+   "kfg_v41.LAMBDAS == campaign kf_g.lambdas": true,
+   "kfg_v41.ALPHA_KF == campaign alpha_KF": true,
+   "campaign threshold_log_E == ln(1/alpha_KF)": true,
+   "kf_g.split == prereg split": {
+    "prereg_split_field": null,
+    "kf_g_split": [
+     2,
+     8
+    ]
+   }
+  },
+  "per_campaign_members": [
+   "campaign_v4_1.json",
+   "shots_A.json",
+   "shots_B.json"
+  ],
+  "runtime": {
+   "python": ">= 3.11",
+   "third_party": [
+    "numpy (tested 2.4.6)"
+   ],
+   "not_needed": [
+    "scipy",
+    "qiskit",
+    "qiskit-aer",
+    "W2 decoder",
+    "dmsim"
+   ]
+  }
+ },
+ "ast": {
+  "analyst.py": {
+   "sha256": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+   "lines": 396,
+   "imports": [
+    [
+     "__future__ (annotations)",
+     "module"
+    ],
+    [
+     "base64",
+     "module"
+    ],
+    [
+     "hashlib",
+     "module"
+    ],
+    [
+     "importlib.util",
+     "module"
+    ],
+    [
+     "json",
+     "module"
+    ],
+    [
+     "math",
+     "module"
+    ],
+    [
+     "os",
+     "module"
+    ],
+    [
+     "numpy",
+     "module"
+    ],
+    [
+     "argparse",
+     "main"
+    ]
+   ],
+   "calls": {
+    "importlib.util.spec_from_file_location": [
+     [
+      92,
+      "load_rule_module"
+     ]
+    ],
+    "importlib.util.module_from_spec": [
+     [
+      93,
+      "load_rule_module"
+     ]
+    ],
+    "compile": [
+     [
+      94,
+      "load_rule_module"
+     ]
+    ],
+    "exec": [
+     [
+      95,
+      "load_rule_module"
+     ]
+    ],
+    "os.makedirs": [
+     [
+      366,
+      "analyze"
+     ]
+    ],
+    "open": [
+     [
+      49,
+      "sha256_file"
+     ],
+     [
+      70,
+      "_read_json"
+     ],
+     [
+      87,
+      "load_rule_module"
+     ],
+     [
+      373,
+      "analyze"
+     ]
+    ]
+   },
+   "modulo_ops": [],
+   "int_constants": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    8,
+    11,
+    15,
+    16,
+    255,
+    256
+   ],
+   "suspicious_strings": [
+    [
+     1,
+     [
+      "sealed",
+      "dmsim",
+      "referee",
+      "qiskit",
+      "scipy",
+      "decoder"
+     ],
+     "analyst.py -- blind ANALYST module of R6 campaign v4 (track X3, w10_tools/analyst).\n\nPurpose: turn per-shot export files"
+    ],
+    [
+     361,
+     [
+      "sealed",
+      "referee"
+     ],
+     "Blind analysis of one or more jobs.  Writes out_dir/decode_<job>.json for every shot file and returns\n    {job: decode}."
+    ]
+   ],
+   "functions": [
+    "_jdefault",
+    "_read_json",
+    "analyze",
+    "analyze_job",
+    "analyze_table",
+    "cal_check",
+    "cal_patterns",
+    "campaign_jobs",
+    "canonical",
+    "cells_from_b64",
+    "load_rule",
+    "load_rule_module",
+    "main",
+    "order_guard",
+    "pattern_cell",
+    "sha256_bytes",
+    "sha256_file",
+    "verify_inputs",
+    "view_roles",
+    "wilson"
+   ],
+   "sys_env_attrs": []
+  },
+  "rule_s_v3.py": {
+   "sha256": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+   "lines": 523,
+   "imports": [
+    [
+     "__future__ (annotations)",
+     "module"
+    ],
+    [
+     "hashlib",
+     "module"
+    ],
+    [
+     "json",
+     "module"
+    ],
+    [
+     "math",
+     "module"
+    ],
+    [
+     "os",
+     "module"
+    ],
+    [
+     "functools (lru_cache)",
+     "module"
+    ],
+    [
+     "numpy",
+     "module"
+    ]
+   ],
+   "calls": {
+    "open": [
+     [
+      191,
+      "file_sha256"
+     ],
+     [
+      208,
+      "load_prereg"
+     ]
+    ]
+   },
+   "modulo_ops": [
+    [
+     64,
+     "int(d) % r"
+    ],
+    [
+     309,
+     "t % self.split_den"
+    ],
+    [
+     91,
+     "k * j % r"
+    ],
+    [
+     56,
+     "k * d % r"
+    ]
+   ],
+   "int_constants": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    10,
+    11,
+    40
+   ],
+   "suspicious_strings": [
+    [
+     1,
+     [
+      "decoder"
+     ],
+     "rule_s_v3.py -- rule S, pre-registration v3 (R6 / X2, w9_rules3).  E(F_7) Shor-ECDLP, r = 11, (m_a, m_b) = (4, 4).\n\nv3 ="
+    ],
+    [
+     42,
+     [
+      "decoder"
+     ],
+     "F_M(x) = (sin(pi M x) / (M sin(pi x)))^2, period 1, F_M(0) = 1.  (verbatim from W2 decoder.py)"
+    ],
+    [
+     63,
+     [
+      "decoder"
+     ],
+     "Ideal Shor-ECDLP outcome distribution P[u, v | d], shape (2^ma, 2^mb).  (verbatim from W2 decoder.py)"
+    ],
+    [
+     69,
+     [
+      "laws"
+     ],
+     "(10, Ma*Mb) ideal laws P(x | j), x = u * Mb + v."
+    ],
+    [
+     86,
+     [
+      "laws"
+     ],
+     "(10, Ma*Mb) visibility-model laws m^vis_j (d-symmetric: the same Va, Vb for every candidate j)."
+    ],
+    [
+     409,
+     [
+      "laws"
+     ],
+     "_laws"
+    ],
+    [
+     289,
+     [
+      "laws"
+     ],
+     "_laws"
+    ],
+    [
+     401,
+     [
+      "laws"
+     ],
+     "_laws"
+    ]
+   ],
+   "functions": [
+    "__init__",
+    "_background_d0",
+    "_ideal_joint_cached",
+    "_logsumexp",
+    "_resolve",
+    "_xlogx_over_n",
+    "candidate_laws",
+    "canonical_sha256",
+    "component_loglik",
+    "counts_from_cells",
+    "d0_fit",
+    "decide",
+    "decide_batch",
+    "decide_cells",
+    "decide_from_parts",
+    "default_prereg_path",
+    "double_center",
+    "family_matrix",
+    "fejer",
+    "file_sha256",
+    "first_crossing",
+    "growth",
+    "ideal_joint",
+    "ideal_models",
+    "load_prereg",
+    "log_e_indep",
+    "margins",
+    "pair_log_e",
+    "pair_log_e_sequential",
+    "profile_eta",
+    "sample_split",
+    "score",
+    "split_index",
+    "split_sizes",
+    "stage_kernel",
+    "theta_grid",
+    "tie_select",
+    "vis_models",
+    "wilson"
+   ],
+   "sys_env_attrs": []
+  },
+  "kfg_v41.py": {
+   "sha256": "e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4",
+   "lines": 79,
+   "imports": [
+    [
+     "__future__ (annotations)",
+     "module"
+    ],
+    [
+     "math",
+     "module"
+    ],
+    [
+     "numpy",
+     "module"
+    ]
+   ],
+   "calls": {},
+   "modulo_ops": [
+    [
+     43,
+     "np.arange(x.size) % int(den)"
+    ]
+   ],
+   "int_constants": [
+    0,
+    1,
+    2,
+    8,
+    16,
+    128,
+    256
+   ],
+   "suspicious_strings": [
+    [
+     1,
+     [
+      "laws"
+     ],
+     "kfg_v41.py -- KF-G: general-alternative independence e-value on the key-free control (campaign v4.1, H-D6 item 1).\n\nANAL"
+    ]
+   ],
+   "functions": [
+    "_xlx",
+    "kfg_log_e",
+    "kfg_table",
+    "split_counts",
+    "threshold"
+   ],
+   "sys_env_attrs": []
+  },
+  "analyst_v41.py": {
+   "sha256": "071ae9f79834df9e13ab97980a134a19f7eb40ec31a1725d19842976ab94334c",
+   "lines": 139,
+   "imports": [
+    [
+     "__future__ (annotations)",
+     "module"
+    ],
+    [
+     "hashlib",
+     "module"
+    ],
+    [
+     "importlib.util",
+     "module"
+    ],
+    [
+     "json",
+     "module"
+    ],
+    [
+     "os",
+     "module"
+    ],
+    [
+     "argparse",
+     "main"
+    ]
+   ],
+   "calls": {
+    "importlib.util.spec_from_file_location": [
+     [
+      35,
+      "_load"
+     ]
+    ],
+    "importlib.util.module_from_spec": [
+     [
+      36,
+      "_load"
+     ]
+    ],
+    "spec.loader.exec_module": [
+     [
+      37,
+      "_load"
+     ]
+    ],
+    "open": [
+     [
+      27,
+      "_sha256_file"
+     ],
+     [
+      61,
+      "analyze_v41"
+     ],
+     [
+      87,
+      "analyze_v41"
+     ],
+     [
+      116,
+      "analyze_v41"
+     ]
+    ]
+   },
+   "modulo_ops": [],
+   "int_constants": [
+    1
+   ],
+   "suspicious_strings": [
+    [
+     1,
+     [
+      "sealed",
+      "referee"
+     ],
+     "analyst_v41.py -- blind ANALYST entry point of campaign v4.1 (H-D6 item 1: KF-G in the analyst path).\n\nRuns in the analy"
+    ]
+   ],
+   "functions": [
+    "_kfg_cfg",
+    "_load",
+    "_sha256_file",
+    "analyze_v41",
+    "canonical",
+    "kfg_commitment",
+    "main"
+   ],
+   "sys_env_attrs": []
+  }
+ },
+ "json_id_scan": {
+  "analyst_view.json": {
+   "n_found": 1,
+   "kinds": {
+    "dict_holds_id:cal_ids,cal_patterns,design,kat_ids,kat_key_set,kf_id,note,target_ids": 1
+   },
+   "any_id_to_int_1_10": false,
+   "any_id_int_pair": false,
+   "field_sets_holding_ids": [
+    "cal_ids,cal_patterns,design,kat_ids,kat_key_set,kf_id,note,target_ids"
+   ]
+  },
+  "campaign_v4_1.json": {
+   "n_found": 16,
+   "kinds": {
+    "dict_holds_id:id,role,shots": 16
+   },
+   "any_id_to_int_1_10": false,
+   "any_id_int_pair": false,
+   "field_sets_holding_ids": [
+    "id,role,shots"
+   ]
+  },
+  "prereg_rule_s_v3.json": {
+   "n_found": 0,
+   "kinds": {},
+   "any_id_to_int_1_10": false,
+   "any_id_int_pair": false,
+   "field_sets_holding_ids": []
+  }
+ },
+ "forbidden": {
+  "n_forbidden_files": 589,
+  "n_forbidden_distinct_sha": 555,
+  "patterns": [
+   "*dmsim*.py",
+   "compile_*.py",
+   "kf_build*.py",
+   "referee*.py",
+   "operator*.py",
+   "v41sim.py",
+   "v41lib.py",
+   "prejob*.py",
+   "pub_order*.py",
+   "export*.py",
+   "budget*.py",
+   "leakscan*.py",
+   "decoder*.py",
+   "circuit_audit*.py",
+   "isa_audit*.py",
+   "reblind*.py",
+   "physlib*.py",
+   "stresslib*.py",
+   "*mlib*.py",
+   "*clib*.py",
+   "*m2_mc*.py",
+   "hwmodel*.py",
+   "*.qasm",
+   "*.npz",
+   "*laws*.json",
+   "*sealed*.json",
+   "manifest*.json",
+   "aer*.py",
+   "*sim*.py"
+  ],
+  "member_sha_equal_to_forbidden": {
+   "analyst.py": [],
+   "rule_s_v3.py": [],
+   "prereg_rule_s_v3.json": [],
+   "analyst_view.json": [],
+   "kfg_v41.py": [],
+   "analyst_v41.py": []
+  },
+  "n_members_equal_to_forbidden": 0,
+  "function_name_overlap": {
+   "analyst.py": {
+    "campaign_jobs": [
+     "mitigation_mlib.py",
+     "mlib.py"
+    ],
+    "canonical": [
+     "reblind.py"
+    ],
+    "load_rule": [
+     "mitigation_mlib.py",
+     "mlib.py"
+    ],
+    "main": [
+     "budget.py",
+     "budget_hw.py",
+     "kf_gap__mitigation__m2_mc.py",
+     "leakscan.py",
+     "m2_mc.py",
+     "mitigation_m2_mc.py"
+    ],
+    "pattern_cell": [
+     "check_clib.py",
+     "clib.py",
+     "prejob_v41.py"
+    ],
+    "sha256_bytes": [
+     "export_shots.py",
+     "reblind.py"
+    ],
+    "sha256_file": [
+     "check_clib.py",
+     "clib.py",
+     "export_shots.py",
+     "mitigation_mlib.py",
+     "mlib.py",
+     "reblind.py"
+    ],
+    "verify_inputs": [
+     "referee_hw.py"
+    ],
+    "wilson": [
+     "check_clib.py",
+     "clib.py",
+     "mitigation_mlib.py",
+     "mlib.py",
+     "stresslib.py",
+     "v41lib.py"
+    ]
+   },
+   "rule_s_v3.py": {
+    "_ideal_joint_cached": [
+     "decoder.py"
+    ],
+    "decide": [
+     "check_clib.py",
+     "clib.py",
+     "mitigation_mlib.py",
+     "mlib.py"
+    ],
+    "fejer": [
+     "circuit_audit.py",
+     "circuit_audit_w10.py",
+     "decoder.py",
+     "isa_audit.py",
+     "leakscan.py"
+    ],
+    "ideal_joint": [
+     "decoder.py"
+    ],
+    "score": [
+     "check_clib.py",
+     "clib.py"
+    ],
+    "wilson": [
+     "check_clib.py",
+     "clib.py",
+     "mitigation_mlib.py",
+     "mlib.py",
+     "stresslib.py",
+     "v41lib.py"
+    ]
+   },
+   "kfg_v41.py": {
+    "_xlx": [
+     "kf_gap__mitigation__m2_mc.py",
+     "m2_mc.py",
+     "mitigation_m2_mc.py"
+    ],
+    "kfg_log_e": [
+     "check_clib.py",
+     "clib.py"
+    ],
+    "threshold": [
+     "decoder.py"
+    ]
+   },
+   "analyst_v41.py": {
+    "_load": [
+     "budget.py",
+     "referee.py",
+     "referee_v4.py"
+    ],
+    "canonical": [
+     "reblind.py"
+    ],
+    "main": [
+     "budget.py",
+     "budget_hw.py",
+     "kf_gap__mitigation__m2_mc.py",
+     "leakscan.py",
+     "m2_mc.py",
+     "mitigation_m2_mc.py"
+    ]
+   }
+  },
+  "dmsim_files": [
+   "research/r1_qasm_audit/dmsim.py",
+   "research/r1_qasm_audit/verification/rerun/dmsim.py",
+   "research/r6_m4_redesign/w6_ldirect/out/laws_dmsim.npz",
+   "research/r6_m4_redesign/w8_hdirect/out/kf0_laws_dmsim.npz",
+   "research/r6_m4_redesign/w8_hdirect/out/laws_dmsim.npz",
+   "research/r6_m4_redesign/w8_hdirect/out/ldirect_laws_dmsim.npz"
+  ]
+ },
+ "sealed": {
+  "n_sealed_entries": 15,
+  "entries": [
+   {
+    "dir": "w5_campaign/referee_sealed",
+    "name": "sealed_manifest.json",
+    "size": 7630
+   },
+   {
+    "dir": "w6_ldirect/referee_sealed",
+    "name": "s4_laws_referee.json",
+    "size": 59185
+   },
+   {
+    "dir": "w6_ldirect/referee_sealed",
+    "name": "s5_aer_referee.json",
+    "size": 113992
+   },
+   {
+    "dir": "w6_ldirect/referee_sealed",
+    "name": "s7_resources_by_id.json",
+    "size": 3373
+   },
+   {
+    "dir": "w6_ldirect/referee_sealed",
+    "name": "sealed_manifest.json",
+    "size": 69886
+   },
+   {
+    "dir": "w8_hdirect/referee_sealed",
+    "name": "ldirect_sealed_manifest.json",
+    "size": 2554
+   },
+   {
+    "dir": "w8_hdirect/referee_sealed",
+    "name": "s4_noiseless_by_id.json",
+    "size": 10917
+   },
+   {
+    "dir": "w8_hdirect/referee_sealed",
+    "name": "s5_laws_by_id.json",
+    "size": 38762
+   },
+   {
+    "dir": "w8_hdirect/referee_sealed",
+    "name": "s6_aer_by_id.json",
+    "size": 18662
+   },
+   {
+    "dir": "w8_hdirect/referee_sealed",
+    "name": "sealed_manifest.json",
+    "size": 23219
+   },
+   {
+    "dir": "w7_campaign/referee_sim",
+    "name": "sim_truth.json",
+    "size": 834
+   },
+   {
+    "dir": "w7_campaign/referee_sim",
+    "name": "test_sealed_manifest.json",
+    "size": 787
+   },
+   {
+    "dir": "w13_campaign_v4_1/protocol/referee_sealed",
+    "name": ".gitignore",
+    "size": 2
+   },
+   {
+    "dir": "w13_campaign_v4_1/protocol/referee_sealed",
+    "name": "pub_order_seed_DRAFT.json",
+    "size": 452
+   },
+   {
+    "dir": "~/r6_sealed_campaign_v4_1/referee_sealed",
+    "name": "pub_order_seed_v4_1.json",
+    "size": 745
+   }
+  ],
+  "name_or_size_clash_with_members": [],
+  "note": "names and os.stat sizes only; no sealed content was opened"
+ }
+}

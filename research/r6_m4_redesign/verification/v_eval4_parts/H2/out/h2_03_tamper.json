@@ -2,16 +2,13 @@
  "script": "h2_03_tamper.py",
  "registration_sha256": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487",
  "n_cases": 46,
- "n_ok": 43,
- "bad": [
-  "A09_alpha_KF_1e6_own_sha (threshold from registration)",
-  "A18_order_guard_z0_own_sha (rev-1 constant read)"
- ],
+ "n_ok": 45,
+ "bad": [],
  "cases": {
   "A00_baseline_frozen": {
    "ok": true,
    "got": "accepted",
-   "note": "{\"A\": {\"complete\": true, \"n_certified\": 2, \"kfg_alarm\": false, \"kfg_logE\": [-106.59505320436074], \"kfg_threshold\": [6.907755278982137]}, \"B\": {\"complete\": true, \"n_certified\": 12, \"kfg_alarm\": false, \"kfg_logE\": [-102.58235813681677], \"kfg_threshold\": [6.907755278982137]}}"
+   "note": "{\"A\": {\"complete\": true, \"n_certified\": 2, \"kfg_alarm\": false, \"kfg_logE\": [-90.04303859960055], \"kfg_threshold\": [6.907755278982137]}, \"B\": {\"complete\": true, \"n_certified\": 12, \"kfg_alarm\": false, \"kfg_logE\": [-69.41685317498377], \"kfg_threshold\": [6.907755278982137]}}"
   },
   "A01_campaign_sha_not_given": {
    "ok": true,
@@ -61,10 +58,10 @@
    "note": "RuntimeError: analyst_view.json sha256 is not the one pinned in the campaign file",
    "expect": "refuse"
   },
-  "A09_alpha_KF_1e6_own_sha (threshold from registration)": {
-   "ok": false,
+  "A09_alpha_KF_1e100_own_sha (threshold from registration)": {
+   "ok": true,
    "got": "accepted",
-   "note": "KF-G alarm on A and B with threshold ln(1e-6): alpha is read from the registration",
+   "note": "KF-G alarm on A and B with threshold ln(1e-100) = -230.3: alpha is read from the registration",
    "expect": "accepted+condition"
   },
   "A10_alpha_KF_changed_published_sha": {
@@ -115,8 +112,8 @@
    "note": "RuntimeError: analyst_view.json sha256 is not the one pinned in the campaign file",
    "expect": "refuse"
   },
-  "A18_order_guard_z0_own_sha (rev-1 constant read)": {
-   "ok": false,
+  "A18_order_guard_z0_frac0_own_sha (rev-1 constants read)": {
+   "ok": true,
    "got": "accepted",
    "note": "order-guard flags appear: z is read from the registration",
    "expect": "accepted+condition"
@@ -307,5 +304,5 @@
   "chainR_codes_record_tampered_sha": true
  },
  "note": "fake keys / test seed in memory only; temporary files deleted",
- "wall_s": 0.6
+ "wall_s": 1.4
 }

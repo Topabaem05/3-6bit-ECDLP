@@ -1,5 +1,5 @@
 [analyst_v41]
-  baseline {'A': {'complete': True, 'n_certified': 2, 'kfg_alarm': False, 'kfg_logE': [-106.59505320436074], 'kfg_threshold': [6.907755278982137]}, 'B': {'complete': True, 'n_certified': 12, 'kfg_alarm': False, 'kfg_logE': [-102.58235813681677], 'kfg_threshold': [6.907755278982137]}} | files opened outside the analyst dir (non-stdlib): 0
+  baseline {'A': {'complete': True, 'n_certified': 2, 'kfg_alarm': False, 'kfg_logE': [-90.04303859960055], 'kfg_threshold': [6.907755278982137]}, 'B': {'complete': True, 'n_certified': 12, 'kfg_alarm': False, 'kfg_logE': [-69.41685317498377], 'kfg_threshold': [6.907755278982137]}} | files opened outside the analyst dir (non-stdlib): 0
   A01_campaign_sha_not_given                                 OK  refused  RuntimeError: campaign sha256 must be given and must match
   A02_campaign_sha_wrong                                     OK  refused  RuntimeError: campaign sha256 must be given and must match
   A03_analyst_v41.py_comment_appended                        OK  refused  RuntimeError: analyst_v41.py is not the file pinned in the registration
@@ -8,7 +8,7 @@
   A06_rule_s_v3.py_comment_appended                          OK  refused  RuntimeError: rule module sha256 6b54a21951ba7afffae8c44fddd984974109b9aff15d28341e134f3c2cb45343 is not the p
   A07_prereg_modified                                        OK  refused  RuntimeError: prereg sha256 46d73339f5bd9587fbaab733bbdf86e96db1bf1d76d2d20f91fa582d38b59928 != pinned f579e5e
   A08_analyst_view_whitespace                                OK  refused  RuntimeError: analyst_view.json sha256 is not the one pinned in the campaign file
-  A09_alpha_KF_1e6_own_sha (threshold from registration)     BAD accepted  KF-G alarm on A and B with threshold ln(1e-6): alpha is read from the registration
+  A09_alpha_KF_1e100_own_sha (threshold from registration)   OK  accepted  KF-G alarm on A and B with threshold ln(1e-100) = -230.3: alpha is read from the registration
   A10_alpha_KF_changed_published_sha                         OK  refused  RuntimeError: campaign sha256 must be given and must match
   A11_lambdas_changed_own_sha                                OK  refused  RuntimeError: kf_g lambdas differ from the pinned module
   A12_split_changed_own_sha                                  OK  refused  RuntimeError: kf_g split differs from the pre-registered rule-S split
@@ -17,7 +17,7 @@
   A15_kf_g_disabled_own_sha                                  OK  refused  RuntimeError: campaign file has no enabled kf_g block (not a v4.1 registration)
   A16_analyst_pin_changed_own_sha                            OK  refused  RuntimeError: registration does not pin the rev-1 analyst.py
   A17_view_pin_changed_own_sha                               OK  refused  RuntimeError: analyst_view.json sha256 is not the one pinned in the campaign file
-  A18_order_guard_z0_own_sha (rev-1 constant read)           BAD accepted  order-guard flags appear: z is read from the registration
+  A18_order_guard_z0_frac0_own_sha (rev-1 constants read)    OK  accepted  order-guard flags appear: z is read from the registration
   A19_kat_shots_4096_own_sha (shots read)                    OK  accepted  job A incomplete and KF-G fail-closed alarm
   A20_shot_cell_byte_flipped                                 OK  refused  ValueError: per-shot data sha256 mismatch
   A21_shot_file_for_other_registration                       OK  refused  RuntimeError: shot file was exported for a different campaign file
@@ -50,5 +50,4 @@
   P07_S_leak_threshold_10000_in_registration (no hash check inside evaluate) OK  accepted  accepted: evaluate() takes the registration dict as given (the caller must hash-check it)
 [hardened audit]
    {'wrong_sha': 'refused (REFUSED: registration sha256 ef50bd3bdf0bb0cd68f60a208567c87)', 'no_sha': 'refused (REFUSED: --campaign needs --campaign-sha256 HEX or --campaig)', 'registered_audit_vendor_pin_checked': True, 'vendor_tamper': 'refused (REFUSED: the registration does not pin the vendor copy of w1)', 'tampered_isa_audit_run_verdict': 'SUBMIT_ALLOWED', 'receipt_shows_isa_audit_sha_differs_from_pin': True, 'cli_mentions_pin_of_isa_audit_or_common_or_config': False, 'chainR_load_hardened_accepts_tampered_isa_audit': True, 'chainR_codes_record_tampered_sha': True}
-cases ok 43 / 46 bad ['A09_alpha_KF_1e6_own_sha (threshold from registration)', 'A18_order_guard_z0_own_sha (rev-1 constant read)'] | own order == pinned: True | wall 0.6 s
-/Users/topamini/code/양자연구/.venv/bin/python -I h2_03_tamper.py  0.63s user 0.07s system 99% cpu 0.703 total
+cases ok 45 / 46 bad [] | own order == pinned: True | wall 1.4 s

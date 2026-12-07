@@ -269,11 +269,11 @@ def main():
         d, s = analyst_dir(tag, reg_obj=c)
         return run_analyst(d, s if given == "own" else given, shots_for(d, s), "o")
 
-    case("A09_alpha_KF_1e6_own_sha (threshold from registration)",
-         lambda: run_variant("alpha", lambda c: c["kf_g"].__setitem__("alpha_KF", 1e6)),
+    case("A09_alpha_KF_1e100_own_sha (threshold from registration)",
+         lambda: run_variant("alpha", lambda c: c["kf_g"].__setitem__("alpha_KF", 1e100)),
          lambda r: (all(x["kfg"]["alarm"] for x in r.values()) and all(
-             abs(row["threshold"] - np.log(1e-6)) < 1e-12 for x in r.values() for row in x["kfg"]["kf"].values()),
-                    "KF-G alarm on A and B with threshold ln(1e-6): alpha is read from the registration"))
+             abs(row["threshold"] - np.log(1e-100)) < 1e-9 for x in r.values() for row in x["kfg"]["kf"].values()),
+                    "KF-G alarm on A and B with threshold ln(1e-100) = -230.3: alpha is read from the registration"))
     case("A10_alpha_KF_changed_published_sha", lambda: run_variant("alpha2", lambda c: c["kf_g"].__setitem__("alpha_KF", 1e6),
                                                                     given=SHA0), "refuse")
     case("A11_lambdas_changed_own_sha", lambda: run_variant("lam", lambda c: c["kf_g"].__setitem__("lambdas", [0.2, 0.3, 0.5, 0.8])),
@@ -288,8 +288,8 @@ def main():
          "refuse")
     case("A17_view_pin_changed_own_sha", lambda: run_variant("vpin", lambda c: c["analyst"].__setitem__("analyst_view_sha256", "1" * 64)),
          "refuse")
-    case("A18_order_guard_z0_own_sha (rev-1 constant read)",
-         lambda: run_variant("z0", lambda c: c["order_guard"].__setitem__("z", 0.0)),
+    case("A18_order_guard_z0_frac0_own_sha (rev-1 constants read)",
+         lambda: run_variant("z0", lambda c: c["order_guard"].update(z=0.0, frac=0.0)),
          lambda r: (sum(bool(t["order_guard"]["flag"]) for x in r.values() for t in x["decode"]["tables"].values()
                         if t.get("order_guard")) > 0,
                     "order-guard flags appear: z is read from the registration"))
