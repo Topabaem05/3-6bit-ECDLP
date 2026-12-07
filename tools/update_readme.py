@@ -533,8 +533,8 @@ FIG_KO = {
     ),
     "fig6_agreement": (
         "독립 재시뮬레이션: Aer 대 dmsim",
-        "(a) Aer 데이터와 dmsim 정확 법칙에서 얻은 규칙 S 인증 확률의 차이입니다(L-direct). K-median, "
-        "캠페인 N {nCampA}, {nCampB}에서 차이는 각각 {aerMaxdPSixK}, {aerMaxdPEightK}입니다. 가파른 "
+        "(a) Aer 데이터와 dmsim 정확 법칙에서 얻은 규칙 S 인증 확률의 차이입니다(L-direct). 캠페인 "
+        "N = {nCampA}, {nCampB}(K-median)에서 차이는 각각 {aerMaxdPSixK}, {aerMaxdPEightK}입니다. 가파른 "
         "구간에서도 최대 {aerMaxdPSteepDirect}입니다(허용 {critGtol}). (b) 신호 비율 추정의 차이입니다. "
         "\\|Δη\\|는 V-eval2 자체 Aer, K-median에서 최대 {aerMaxdEtaOwn}입니다. 자체 Aer의 K-layered "
         "점은 이 값에 들지 않습니다. W6b 파일 전체에서는 최대 {aerMaxdEtaAllW}입니다. 두 시뮬레이터는 "
@@ -684,7 +684,7 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
     L += [
         "- **원본 패키지 대비 핵심 변화.**",
         t("  - 같은 키(d\\* = {numPackageKey}) 회로의 CZ 수: 원본 {czPackage}개 → L-direct "
-          "{czLdirectRefKey}개(원본의 약 {czReductionFactor}분의 1) → H-direct {czHdirectRefKey}개."),
+          "{czLdirectRefKey}개(원본 수를 약 {czReductionFactor}로 나눈 값) → H-direct {czHdirectRefKey}개."),
         t("  - 원본 회로의 신호 비율 η는 R1의 잡음 설정 {numROneSettings}개 모두에서 {etaPackageMax} "
           "이하였습니다. 이 수준에서는 예산 안에 인증할 수 없었습니다."),
         t("  - 재설계 회로(L-direct)를 K-median 잡음, 키당 {nD}샷으로 시뮬레이션했습니다. 키별 인증 확률 "
@@ -730,15 +730,17 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
                                  "perShotThrOneFiveS", "perShotThrPubFiveS")]
     if ex.get("r5_lo") and all(x is not None for x in thr):
         if float(ex["r5_lo"]) > max(thr):
-            r5 = t(" R5 기록값 {r5_lo}–{r5_hi} ms(출처 미상)는 이 문턱들보다 모두 큽니다.")
+            r5 = t(" R5 기록값(출처 미상)은 {r5_lo}–{r5_hi} ms입니다. 이 값은 위 문턱보다 모두 큽니다.")
         else:
-            r5 = t(" R5 기록값 {r5_lo}–{r5_hi} ms(출처 미상)와 비교하십시오.")
+            r5 = t(" R5 기록값(출처 미상)은 {r5_lo}–{r5_hi} ms입니다.")
     else:
         r5 = ""
     if final:
         hd_row_tail = "KAT 관문을 포함한 끝에서 끝까지 값은 아래 M4H 행에 있습니다."
+        aer_hd = "H-direct의 Aer 비교 결과는 M4H 판정 기록에 있습니다."
     else:
         hd_row_tail = "KAT 관문을 포함한 끝에서 끝까지 성능은 M4H에서 검증합니다."
+        aer_hd = "H-direct는 아직 규칙 S 기준으로 Aer와 비교하지 않았습니다."
     L += [
         "### 핵심 수치",
         "",
@@ -779,11 +781,11 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
           "v3 절차와 L-direct 고정 N 시뮬레이션의 표 {ocTables}개에서도 거짓 인증은 {ocFalseCert}회입니다"
           "(W7). 그림 {fig_campaign}(a)의 합계에는 H-direct 고정 N 표도 들어 있습니다. 상한 수준"
           "({boundPerKey})은 몬테카를로로 확인할 수 없습니다. 그래서 이 수치는 일관성 점검입니다. |"),
-        t("| Aer 대 dmsim 차이 (L-direct, K-median) | 캠페인 N {nCampA}, {nCampB}에서 \\|ΔP(인증)\\| = "
+        t("| Aer 대 dmsim 차이 (L-direct, K-median) | 캠페인 N = {nCampA}, {nCampB}에서 각각 \\|ΔP(인증)\\| = "
           "{aerMaxdPSixK}, {aerMaxdPEightK}. 가파른 구간 최대 {aerMaxdPSteepDirect}(허용 {critGtol}). "
           "\\|Δη\\| 최대 {aerMaxdEtaOwn}(V-eval2 자체 Aer, K-median) | V-eval2가 로더, 규칙 S, Aer 회로를 "
-          "다시 구현했습니다. 두 경로는 같은 잡음 모형 정의를 씁니다. 그래서 구현만 확인합니다. H-direct는 "
-          "규칙 S 기준으로 Aer와 비교하지 않았습니다. |"),
+          "다시 구현했습니다. 두 경로는 같은 잡음 모형 정의를 씁니다. 그래서 구현만 확인합니다. {aer_hd} |",
+          aer_hd=aer_hd),
     ]
     if final:
         L.append(t("| M4H 끝에서 끝까지 (캠페인 v4) | K-median {MfourHPallKmedian}, K-layered "
@@ -837,11 +839,11 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
     lim_link = f"{rp}#{ex.get('rep_lim_anchor', '')}" if ex.get("rep_lim_anchor") else rp
     mh_link = rel(MILESTONE_H)
     if ex.get("dec_pending"):
-        dec_status = "모두 자동승인이고, 사용자의 사후 확인은 아직 없습니다."
+        dec_status = "모두 자동승인입니다. 사용자의 사후 확인은 아직 없습니다."
     else:
         warn("could not confirm the user-confirmation status of the interpretation decisions")
         dec_status = "확인 상태는 MILESTONE.md를 보십시오."
-    dec_strict = t(" 결정 {dec_strict}는 기준보다 더 엄격한 쪽입니다.") if ex.get("dec_strict") else ""
+    dec_strict = t(" 기준보다 더 엄격하게 적용한 것은 결정 {dec_strict}입니다.") if ex.get("dec_strict") else ""
 
     cap20, capmax = num(mac, "capSumAtTwentyK"), num(mac, "capSumAtCap")
     total = num(mac, "critEtotalS")
@@ -865,7 +867,7 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
         blind_tail = "이것은 캠페인 v4의 일입니다."
 
     L += ["### 해석 결정과 한계", "",
-          t("- M4R 판정에는 자동승인 해석 결정 {dec_n}개를 썼습니다. {dec_status} 그중 판정에 실질적인 "
+          t("- M4R 판정에는 해석 결정 {dec_n}개를 썼습니다. {dec_status} 그중 판정에 실질적인 "
             "영향을 줄 수 있는 것은 결정 {dec_subst}입니다.{dec_strict} ([결정 보완 표]({dec_link}))",
             dec_status=dec_status, dec_strict=dec_strict, dec_link=dec_link),
           "- 모든 결과는 가정 잡음 모형의 시뮬레이션입니다. 크로스토크, 누설, 결맞는 오류, 드리프트는 "
