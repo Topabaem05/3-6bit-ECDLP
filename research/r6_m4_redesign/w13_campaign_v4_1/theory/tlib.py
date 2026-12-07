@@ -52,7 +52,7 @@ def mask(s):
 
 
 def dump(obj, path):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     txt = json.dumps(obj, ensure_ascii=False, indent=1, sort_keys=False, default=float)
     if ID_RE.search(txt):
         raise RuntimeError("refusing to write a file-ID-like string to " + path)
