@@ -27,6 +27,8 @@ c1r = [J(f"c1_rand_{i}.json") for i in (0, 1)]
 c2 = {k: J(f"c2_{k}.json") for k in "ABCDE"}
 c2b = J("c2b_confirm_large.json")
 c3 = {f[3:-5]: J(f) for f in sorted(os.listdir(OUT)) if f.startswith("c3_")}
+c3x = J("c3x_X_e01_0.5_pubwin_B_more.json")
+c5b = J("c5b_memory_crossing.json")
 c4 = J("c4_guards.json")
 c5 = {k: J(f"c5_memory_{k}.json") for k in ("KM", "x2")}
 c6 = J("c6_markov.json")
@@ -115,6 +117,24 @@ for k, v in c3.items():
                                      "reported_fc_campaigns_v41", "reported_fc_campaigns_v41_wilson95",
                                      "reported_fc_tables_v42a", "reported_fc_campaigns_v42a", "target_og_alarms",
                                      "kfg_alarms_A", "kfg_alarms_B", "jobB_invalid", "invalid_reasons")}
+if c3x:
+    a, b = c3["X_e01_0.5_pubwin_B"], c3x
+    k = a["reported_fc_campaigns_v41"] + b["reported_fc_campaigns_v41"]
+    n = a["n"] + b["n"]
+    camp["X_e01_0.5_pubwin_B_combined_6000"] = dict(
+        n=n, reported_fc_campaigns_v41=k, rate=k / n, wilson95=None,
+        raw_wrong_tables=a["raw_wrong_tables"] + b["raw_wrong_tables"],
+        reported_fc_tables_v42a=a["reported_fc_tables_v42a"] + b["reported_fc_tables_v42a"])
+    import math
+    z = 1.959963984540054
+    p = k / n
+    den = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / den
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den
+    camp["X_e01_0.5_pubwin_B_combined_6000"]["wilson95"] = [c - h, c + h]
+if c5b:
+    add("reset-failure memory: smallest r with a conditional law outside M_d (bisection)",
+        "producer: negative only at r = 1 (grid 0.01, 0.05, 0.2, 0.5, 1)", c5b, "grid statement only", ["out/c5b_memory_crossing.json"])
 add("campaign v4.1 end-to-end (own simulator)",
     "pubwin e01 0.5/0.6/0.7: reported 10/83/158 per 1,000 (v4.1), 0/2/6 (+rule a); raw 16/132/426; "
     "target-only shot mix: 1,861 -> 0; D1-rows: 0; Job-B shot mix e01 0.5: raw 864, reported 0, KF-G B 1000; "
