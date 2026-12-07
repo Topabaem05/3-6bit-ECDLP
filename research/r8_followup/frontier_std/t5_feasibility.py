@@ -123,9 +123,18 @@ def main():
         else:
             row.update(feasible_h4=False, feasible_billing_1p5=False, feasible_variant_S=False)
             if t["mode"] == "bracket_only":
+                lo = max(t["N_req_bracket"][0], 1024)
+                bl = BU.caps(r, lo, t["base_us"], ma, mb, "P")
                 row.update(N_req_bracket=t["N_req_bracket"], p15_at_h4_limit=t["p15_at_h4_limit"],
                            p10_at_h4_limit=t["p10_at_h4_limit"],
+                           cost_lower_bound_at_bracket_low=dict(
+                               N=lo, base_per_job_s=sum(bl["cost"][j]["base_per_job"] for j in ("PRE", "A", "B")),
+                               pess_per_pub_s=bl["path_pess_per_pub_s"]),
                            reason=f"N needed in ({t['N_req_bracket'][0]}, {t['N_req_bracket'][1]}] > H4 limit {t['n_max']['h4']}")
+            elif t["mode"] == "infeasible_nonpositive_growth":
+                row.update(N_req="inf", min_growth_x1p5=t.get("min_growth_x1.5"),
+                           reason="x1.5: weakest pair test has non-positive expected growth on the registered theta grid "
+                                  "(no N certifies the weakest key)")
             elif t["mode"] == "not_reached":
                 row.update(N_req=t["N_req"], p15_at_h4_limit=t["p15_at_h4_limit"], p10_at_h4_limit=t["p10_at_h4_limit"],
                            reason=f"criterion not reached up to N = {t['N_req']}")
@@ -146,6 +155,21 @@ def main():
             wk = f"d{g['scales']['x1.5']['argmin_growth_key']}"
             row["order_guard_flags_x1.5_T100"] = guard_check(lp, ["KF", wk], row["N"], row["cfg"][0], row["cfg"][1],
                                                              100, row["name"])
+    sup = os.path.join(FS.OUT, "t4c_nominal.json")
+    if os.path.exists(sup):
+        nom = FS.loadj(sup)
+        for row in rows:
+            o = nom.get(row["name"])
+            if o:
+                row["supplement_nominal_only"] = {k: o.get(k) for k in ("nominal_mode", "nominal_N", "nominal_bracket",
+                                                                        "nominal_p_success_x1")}
+                row["supplement_any_theta"] = o["any_theta"]
+    rc = os.path.join(FS.OUT, "t4b_recheck.json")
+    if os.path.exists(rc):
+        rcd = FS.loadj(rc)
+        for row in rows:
+            if row["name"] in rcd:
+                row["recheck_fresh_seeds_T3000"] = rcd[row["name"]]["recheck"]
     out = dict(rows=rows, canary_bound=canary_bound(), note="verdict definitions in t5_feasibility.py docstring")
     # best design per (r, setting) at B_opt
     best = {}
