@@ -91,6 +91,9 @@ def main():
     s6a = J("s6a_proxy_calib.json")
     s6b = J("s6b_proxy_sweep.json")
     meta = J("s6b_meta.json")
+    global alt_rows, m44_rows
+    alt_rows = (J("s6c_stage_alternatives.json") or {}).get("rows", {}) if os.path.exists(os.path.join(HERE, "out", "s6c_stage_alternatives.json")) else {}
+    m44_rows = (J("s6d_m44_sweep.json") or {}).get("rows", {}) if os.path.exists(os.path.join(HERE, "out", "s6d_m44_sweep.json")) else {}
     grid = s6b["grid"]
     out = dict(assumptions=[], blocks={}, rows={}, method_A={}, rho4={})
     # ---------------- block costs
@@ -238,7 +241,7 @@ def main():
                 tot44 = [pts[b]["budget_cz"] for b in B44]
                 dur44 = [pts[b]["dur_us"] * dur_ratio for b in B44]
                 row.setdefault("sweep44", {})[st] = dict(B=B44, n90_worst=n44, total_budget_cz=tot44, duration_us=dur44)
-                for lvl, B in (("opt", blk["B_opt"] * 1.04), ("cons", blk["B_cons"])):
+                for lvl, B in ((("opt", blk["B_opt"] * 1.04), ("cons", blk["B_cons"])) if len(B44) >= 2 else ()):
                     total = 4 + 10 + 22 + 45 + 4 * B
                     nB, extB = loginterp(B, B44, n44) if len(B44) >= 2 else (math.nan, True)
                     MA = out["method_A"][st]
@@ -272,12 +275,12 @@ def main():
     for r in RS:
         row = out["rows"][str(r)]
         b = out["blocks"][str(r)]
-        print(f"r={r} L={row['L']} B_opt={b['B_opt']:.0f} B_cons={b['B_cons']:.0f} Bstar={row['breakeven_B_Hlike_allkeys']}")
-        for des in ("H-direct-like", "L-direct-like"):
+        print(f"r={r} L={row['L']} B_opt={b['B_opt']:.0f} B_cons={b['B_cons']:.0f} Bstar={row['breakeven_B_Hlike_allkeys']} Bstar44={row.get('breakeven_B_Hlike44_allkeys')}")
+        for des in row["designs"]:
             for st in ("K-median", "K-good"):
                 for lvl in ("opt", "cons"):
                     e = row["designs"][des][st][lvl]
-                    print(f"   {des:14s} {st:8s} {lvl:4s} CZ={e['total_cz']:.0f} dur={e['duration_us']:.0f} "
+                    print(f"   {des:20s} {st:8s} {lvl:4s} CZ={e['total_cz']:.0f} dur={e['duration_us']:.0f} "
                           f"N90B={e['n90_methodB']:.0f}{'*' if e['methodB_extrapolated'] else ''} "
                           f"N90A={e['n90_methodA']:.0f}{'*' if e['methodA_extrapolated'] else ''} "
                           f"fitB(all)={e['budget_B_all_keys']['fits']} {e['budget_B_all_keys']['seconds']:.0f}s "
@@ -285,6 +288,7 @@ def main():
 
 
 LCORR = {}
+alt_rows, m44_rows = {}, {}
 
 if __name__ == "__main__":
     main()
