@@ -10,7 +10,8 @@ Phases (each writes out/i3_<phase>.json; no file ID, no key, no ID -> key pairin
   honest  --setting K-median|K-layered|K-median-x1.5 --reps N
           one complete guide run (re-blind -> derive_check -> preflight -> smoke -> backend -> layout -> ISA -> audits ->
           seed check -> probes P1, P1b, P2 -> PRE -> A -> analyst -> gate -> release -> B -> analyst -> verify -> final
-          -> open -> package -> recheck) + N further campaigns from the checkpoint after the pre-job (A .. final) with
+          -> open -> package -> recheck; the referee's export-fidelity re-fetch before gate and final, fix F13)
+          + N further campaigns from the checkpoint after the pre-job (A .. final) with
           fresh law seeds
   suite   the chain rehearsal's failure branches B01..B38 (package rehearsal_v42.py, unchanged) with K-median returns,
           B10 / B15 / B25 re-implemented for the DRAFT's registered usage reads (30), and the integrate branches I01..
@@ -77,7 +78,8 @@ def derive_instance(base, name):
     res = {}
     for mode in ("public", "referee"):
         jp = os.path.join(base, f"{name}_derive_check_{mode}.json")
-        args = [PY, "-I", "-B", chk, "--instance", inst, "--json", jp] + (["--referee"] if mode == "referee" else [])
+        args = [PY, "-I", "-B", chk, "--instance", inst, "--json", jp] + (["--mode", "psi", "--mode", "operator"]
+                                                                          if mode == "referee" else [])
         rr = subprocess.run(args, capture_output=True, text=True)
         d = load(jp)
         res[mode] = dict(exit=rr.returncode, ok=d.get("ok"),
@@ -176,6 +178,8 @@ class E2E(RH.Rehearsal):
         if rec.get("fetch_outcome") != "EXPORTED":
             self.call(st, "s4g_referee.py", "--ws", ws, "final", tag=f"{name} close-out")
             return ws, st, outcome_summary(ws)
+        if tamper_hook:
+            tamper_hook("after_fetch_A", ws, st)
         self.call(st, "s4f_analyst.py", "--ws", ws, "prepare", "--job", "A", tag=f"{name} analyst prepare A")
         self.call(st, "s4f_analyst.py", "--ws", ws, "run", "--job", "A", tag=f"{name} analyst run A")
         if tamper_hook:
@@ -195,6 +199,8 @@ class E2E(RH.Rehearsal):
             self.call(st, "s4g_referee.py", "--ws", ws, "final", *self.pubfiles(ws, ["A"]), tag=f"{name} final")
             return ws, st, outcome_summary(ws)
         self.call(st, "s4e_fetch.py", "--ws", ws, "usage", "--job", "B", tag=f"{name} usage B")
+        if tamper_hook:
+            tamper_hook("after_fetch_B", ws, st)
         self.call(st, "s4f_analyst.py", "--ws", ws, "prepare", "--job", "B", tag=f"{name} analyst prepare B")
         self.call(st, "s4f_analyst.py", "--ws", ws, "run", "--job", "B", tag=f"{name} analyst run B")
         if tamper_hook:
