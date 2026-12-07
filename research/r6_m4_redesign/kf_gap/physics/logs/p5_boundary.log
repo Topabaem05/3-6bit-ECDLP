@@ -8,3 +8,18 @@
 {'name': 'cz 0.001 worst', 'target_key7_after_a': 0.02597486324820577, 'target_key7_end': 0.11737265162134725, 'target_key2_after_a': 0.02597486324820577, 'target_key2_end': 0.11831901423789265, 'KF_after_a': 0.03247128172143339, 'KF_end': 0.15214461419865766}
 {'name': 'cz 0.003 worst', 'target_key7_after_a': 0.07595978664443326, 'target_key7_end': 0.3124356397735154, 'target_key2_after_a': 0.07595978664443326, 'target_key2_end': 0.3146004201823921, 'KF_after_a': 0.0943744155859895, 'KF_end': 0.39079956632973056}
 {'name': 'cz 0.01 worst', 'target_key7_after_a': 0.23192061383784007, 'target_key7_end': 0.713249325370575, 'target_key2_after_a': 0.23192061383784007, 'target_key2_end': 0.7160283033015974, 'KF_after_a': 0.28221899088949, 'KF_end': 0.8093984072603513}
+{'name': 'meas 0.001 worst', 'target_key7_after_a': 0.001975453469214744, 'target_key7_end': 0.003946055594474914, 'target_key2_after_a': 0.001975453469214744, 'target_key2_end': 0.003941508783772636, 'KF_after_a': 0.00019896349406668538, 'KF_end': 0.0014259039800274434}
+{'name': 'meas 0.01 worst', 'target_key7_after_a': 0.01962307211833906, 'target_key7_end': 0.038842051070731694, 'target_key2_after_a': 0.01962307211833906, 'target_key2_end': 0.038795187339872035, 'KF_after_a': 0.001982279811307924, 'KF_end': 0.014159690135070464}
+Traceback (most recent call last):
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/kf_gap/physics/p5_boundary.py", line 110, in <module>
+    main()
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/kf_gap/physics/p5_boundary.py", line 96, in main
+    ce[name] = dict(KF0=carry_eps(kf0, "K-median", ex), target_key7=carry_eps(tgt[7], "K-median", ex))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/kf_gap/physics/p5_boundary.py", line 56, in carry_eps
+    p1 = float(np.real(np.einsum("b...->b", R[tuple(idx)].reshape(B, 16, 16)[:, np.arange(16), np.arange(16)]
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/topamini/code/양자연구/.venv/lib/python3.11/site-packages/numpy/_core/einsumfunc.py", line 1610, in einsum
+    return c_einsum(*operands, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: output has more dimensions than subscripts given in einstein sum, but no '...' ellipsis provided to broadcast the extra dimensions.
