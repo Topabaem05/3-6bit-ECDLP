@@ -63,11 +63,11 @@ def main():
     # ---------------- (a) |dP_cert| vs N ---------------------------------------
     ax = axes[0]
     series = [
-        (("own", "K-median"), "V-eval2 own Aer, paired tables, K-median", fl.ROLE["L-direct"], "o", "-"),
-        ("direct", "V-eval2 own Aer, direct (unresampled) tables, K-median", fl.PALETTE["violet"], "s", "--"),
-        (("w6b", "K-median"), "W6b Aer (producer), K-median", fl.PALETTE["grey_1"], "^", ":"),
-        (("w6b_1e7", "K-median"), "W6b Aer, 10× shots, K-median", fl.PALETTE["teal"], "v", ":"),
-        (("own", "K-layered"), "V-eval2 own Aer, paired tables, K-layered", fl.PALETTE["blue_secondary"], "D", "-"),
+        (("own", "K-median"), "V-eval2 Aer, paired, K-median", fl.ROLE["L-direct"], "o", "-"),
+        ("direct", "V-eval2 Aer, direct tables, K-median", fl.PALETTE["violet"], "s", "--"),
+        (("w6b", "K-median"), "W6b Aer, K-median", fl.PALETTE["grey_1"], "^", ":"),
+        (("w6b_1e7", "K-median"), "W6b Aer 10× shots, K-median", fl.PALETTE["teal"], "v", ":"),
+        (("own", "K-layered"), "V-eval2 Aer, paired, K-layered", fl.PALETTE["blue_secondary"], "D", "-"),
     ]
     jit = {0: -0.06, 1: -0.02, 2: 0.02, 3: 0.06, 4: 0.0}
     maxima = {}
@@ -84,8 +84,8 @@ def main():
         ax.plot(xs, mx, ls, marker=mk, color=col, lw=2.2, ms=8, mec="black", mew=0.8, zorder=4,
                 label=lab)
     ax.axhline(tol, color=fl.PALETTE["red_strong"], lw=2.0, ls="--", zorder=2)
-    ax.text(2048 * 0.9, tol + 0.0012, f"criterion G tolerance |ΔP| ≤ {tol:g}", fontsize=12,
-            color=fl.PALETTE["red_strong"], va="bottom")
+    ax.text(44000, tol + 0.0012, f"criterion G tolerance |ΔP| ≤ {tol:g}", fontsize=12,
+            color=fl.PALETTE["red_strong"], va="bottom", ha="right")
     # P(cert) level at each N (own Aer, worst file), to show the steep region
     for n, v in mp.items():
         ax.text(int(n), -0.0062, f"{v:.2f}", ha="center", va="top", fontsize=11,
@@ -97,7 +97,7 @@ def main():
                 color=fl.PALETTE["blue_secondary"])
     c0, c1 = min(camp_ns) / 1.18, max(camp_ns) * 1.18
     ax.axvspan(c0, c1, color=fl.PALETTE["blue_light"], alpha=0.45, lw=0, zorder=0)
-    ax.text(np.sqrt(c0 * c1), 0.0415, "campaign N\n(K-median)", ha="center", fontsize=11.5,
+    ax.text(np.sqrt(c0 * c1), 0.0545, "campaign N", ha="center", fontsize=11.5,
             color=fl.ROLE["L-direct"])
     s0, s1 = min(steep_ns) / 1.18, max(steep_ns) * 1.18
     ax.axvspan(s0, s1, color=fl.PALETTE["neutral"], alpha=0.35, lw=0, zorder=0)
@@ -112,7 +112,8 @@ def main():
     ax.set_ylim(-0.0005, 0.06)
     ax.set_xlabel("Shots per key N", labelpad=24)
     ax.set_ylabel("|ΔP(certified)|, Aer − dmsim")
-    ax.legend(loc="upper right", fontsize=10.5, bbox_to_anchor=(1.0, 0.93))
+    ax.legend(loc="upper right", fontsize=11, bbox_to_anchor=(1.02, 0.8),
+              title="max over files (line); each file (faint)", title_fontsize=10.5)
     fl.panel_label(ax, "(a)", x=-0.13, y=1.02)
 
     # ---------------- (b) eta agreement ----------------------------------------
@@ -144,8 +145,8 @@ def main():
     ax.legend(loc="upper left", fontsize=11)
     fl.panel_label(ax, "(b)", x=-0.16, y=1.02)
 
-    fl.add_caveat(fig, fl.SIM_CAVEAT + "  Both simulators implement the same noise-model definition; "
-                  "agreement checks the implementation, not the model.", y=-0.1, fontsize=10)
+    fl.add_caveat(fig, fl.SIM_CAVEAT + "\nBoth simulators implement the same noise-model definition; "
+                  "agreement checks the implementation, not the model.", y=-0.14)
     outs = fl.finalize_figure(fig, PAPER / "figures" / NAME, formats=["png", "pdf"], dpi=300)
 
     km = maxima[series[0][1]]
