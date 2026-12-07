@@ -1982,5 +1982,757 @@ def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (see block commen
     build_consistency_v02(nb)
 
 
+# ===========================================================================
+# v0.3 block -- owner: core M4H binding (scripts/make_numbers.py).  Added 2026-12-07.
+# Deciding numbers of the M4H criteria H1-H8 (campaign v4 rev 1), registered as M4H specs (see
+# the core M4H block near the top): read from the single verifier
+# verification/v_eval3/results.json, from the parallel judge results_parallel.json (numbers inside
+# its 'deciding_numbers' strings, by regex) and from V-proof2 verification/v_proof2/results.json
+# (H5 analytic bound; only if its verdict line is "F-analytic-v4: PROVED").  Everything here is
+# filled only from the agreed final verdict; any failed check keeps EVERY M4H macro a placeholder
+# (--m4h auto) or stops the build (--m4h require).  Names start with "MfourH" (parallel judge:
+# "MfourHPar").  No file IDs are read: only counts, maxima and key-labelled summaries.  The
+# single verifier and the parallel judge used different code and sample sizes, so some of their
+# numbers differ (H3 campaigns, H5 null tables, H7 |Delta P|); each is reported under its own
+# name.  Must stay above the __main__ guard.
+# ===========================================================================
+V_PROOF2 = "r6_m4_redesign/verification/v_proof2/results.json"
+_m4h_str = lambda v: tex_escape(str(v))   # noqa: E731
+_m4h_g = lambda v: f"{v:g}"               # noqa: E731
+
+
+def _m4h_par(c, h, pat, gi=1, cast=float):
+    """(value, source) of a number inside the parallel judge's deciding_numbers string of h."""
+    s = c.nb.get(V_EVAL3_PAR, ("criteria", h, "deciding_numbers"))
+    m = re.search(pat, s)
+    if not m:
+        raise ValueError(f"pattern not found in parallel judge {h}: {pat!r}")
+    return (cast(m.group(gi).replace(",", "")),
+            f"{V_EVAL3_PAR} :: criteria > {h} > deciding_numbers :: regex /{pat}/ group {gi}")
+
+
+def _m4h_fracsum(c, *keys):
+    """Sum of 'a/b' strings over the children of a node -> (a_sum, b_sum)."""
+    a = b = 0
+    for k in c.keys(*keys):
+        x, y = _m4h_frac(c.v(*keys, k))
+        a, b = a + x, b + y
+    return a, b
+
+
+# ---- verdict words, campaign identity --------------------------------------
+@m4h_spec("MfourHVerdictWord", "final M4H verdict, lower case for running text", _m4h_str)
+def _m4h_verdict_word(c):
+    return c.cc["verdict"].lower(), "derived: lower case of MfourHVerdict"
+
+
+for _h in M4H_CRITERIA:
+    m4h_spec(mname("MfourH", _h, "Verdict"), f"{_h}: judgement word (single verifier = parallel judge)",
+             _m4h_str)(lambda c, h=_h: c.crit(h))
+
+
+@m4h_spec("MfourHCampaignShaShort", "first 8 hex digits of the sha256 of the judged campaign v4 file",
+          _m4h_str)
+def _m4h_sha(c):
+    s, src = c.leaf("campaign_sha256")
+    m4h_need(s == c.cc["campaign_sha256"], "campaign sha256 = cross-checked sha256")
+    return s[:8], src + " (first 8 hex digits)"
+
+
+@m4h_spec("MfourHCampaignRev", "revision number of the judged campaign v4 registration", f_int)
+def _m4h_rev(c):
+    r, src = c.leaf("campaign_revision", f=V_EVAL3_PAR)
+    m = re.match(r"^rev (\d+)\b", r)
+    m4h_need(m, "campaign_revision starts with 'rev <n>'")
+    return int(m.group(1)), src + r" :: regex /^rev (\d+)/"
+
+
+# ---- H1 delivery ----------------------------------------------------------
+@m4h_spec("MfourHHOneFiles", "H1: delivered H-direct circuit files (10 targets, 2 KATs, KF)", f_int)
+def _m4h_h1_files(c):
+    n, src = c.leaf("H1_blocks", "files")
+    m4h_need(n == c.v("referee_final", "H-direct", "files"), "H1 files = referee files")
+    return n, src
+
+
+@m4h_spec("MfourHHOneGQOps", "H1: G-Q comparisons + mixed G/Q operations in the compiler provenance "
+          "trace, default (a-only) rule, summed over the trace modes", f_int)
+def _m4h_h1_gq(c):
+    modes = [m for m in c.keys("H1_trace", "modes") if m.endswith("/a-only")]
+    m4h_need(len(modes) >= 2, "at least two a-only trace modes")
+    tot = 0
+    for m in modes:
+        cnt = c.v("H1_trace", "modes", m, "counts")
+        tot += sum(cnt[k] for k in ("gq_compare", "mixed_arith") if k in cnt)
+    return tot, (f"derived: sum over {V_EVAL3} :: H1_trace > modes > */a-only > counts > "
+                 f"gq_compare|mixed_arith ({len(modes)} modes)")
+
+
+@m4h_spec("MfourHHOneCanaries", "H1: planted compiler canaries detected (groups x inputs)", f_int)
+def _m4h_h1_can(c):
+    a, b = _m4h_fracsum(c, "H1_trace", "canaries")
+    m4h_need(a == b, "all canaries detected")
+    return a, f"derived: sum of a in {V_EVAL3} :: H1_trace > canaries > * ('a/b')"
+
+
+@m4h_spec("MfourHHOneCanariesTotal", "H1: planted compiler canaries (groups x inputs)", f_int)
+def _m4h_h1_cant(c):
+    return _m4h_fracsum(c, "H1_trace", "canaries")[1], \
+        f"derived: sum of b in {V_EVAL3} :: H1_trace > canaries > * ('a/b')"
+
+
+@m4h_spec("MfourHHOneBlocks", "H1: blocks exact on both unitary paths (own, qiskit Operator)", f_int)
+def _m4h_h1_blocks(c):
+    n, src = c.leaf("H1_blocks", "blocks_checked")
+    m4h_need(c.v("H1_blocks", "path1_pass") == c.v("H1_blocks", "path2_pass") == n, "all blocks pass both paths")
+    m4h_need(c.v("H1_blocks", "a_blocks") + c.v("H1_blocks", "b_blocks") == n, "a + b blocks = blocks")
+    m4h_need(c.v("H1_blocks", "template_problems") == 0, "no template problems")
+    return n, src
+
+
+@m4h_spec("MfourHHOneBlocksA", "H1: a-stage blocks checked", f_int)
+def _m4h_h1_ba(c):
+    return c.leaf("H1_blocks", "a_blocks")
+
+
+@m4h_spec("MfourHHOneBlocksB", "H1: b-stage blocks checked", f_int)
+def _m4h_h1_bb(c):
+    return c.leaf("H1_blocks", "b_blocks")
+
+
+@m4h_spec("MfourHHOneBlockDevA", "H1: max deviation, a-stage blocks (reachable-input columns), both paths",
+          f_sci(1))
+def _m4h_h1_deva(c):
+    return (max(c.v("H1_blocks", "path1_max_dev_a"), c.v("H1_blocks", "path2_max_dev_a")),
+            f"derived: max({V_EVAL3} :: H1_blocks > path1_max_dev_a, path2_max_dev_a)")
+
+
+@m4h_spec("MfourHHOneBlockDevB", "H1: max deviation, b-stage blocks (all 32 basis states), both paths",
+          f_sci(1))
+def _m4h_h1_devb(c):
+    return (max(c.v("H1_blocks", "path1_max_dev_b"), c.v("H1_blocks", "path2_max_dev_b")),
+            f"derived: max({V_EVAL3} :: H1_blocks > path1_max_dev_b, path2_max_dev_b)")
+
+
+@m4h_spec("MfourHHOneQcec", "H1: b-stage blocks shown equivalent by mqt.qcec", f_int)
+def _m4h_h1_qcec(c):
+    n = sum(c.v("H1_blocks", "qcec", k) for k in c.keys("H1_blocks", "qcec"))
+    m4h_need(n == c.v("H1_blocks", "b_blocks"), "qcec equivalences = b blocks")
+    return n, f"derived: sum over {V_EVAL3} :: H1_blocks > qcec > *"
+
+
+@m4h_spec("MfourHHOneMutations", "H1: mutated blocks rejected", f_int)
+def _m4h_h1_mut(c):
+    a, b = _m4h_fracsum(c, "H1_blocks", "mutations")
+    m4h_need(a == b, "all mutations rejected")
+    return a, f"derived: sum of a in {V_EVAL3} :: H1_blocks > mutations > * ('a/b rejected')"
+
+
+@m4h_spec("MfourHHOneMutationsTotal", "H1: mutated blocks tested", f_int)
+def _m4h_h1_mutt(c):
+    return _m4h_fracsum(c, "H1_blocks", "mutations")[1], \
+        f"derived: sum of b in {V_EVAL3} :: H1_blocks > mutations > * ('a/b rejected')"
+
+
+@m4h_spec("MfourHHOneTvdMax", "H1: max noiseless TVD to the ideal law, 13 files, three paths incl. QASM3 re-parse",
+          f_sci(1))
+def _m4h_h1_tvd(c):
+    ks = c.keys("H1_blocks", "noiseless_max_tvd")
+    v = max(c.v("H1_blocks", "noiseless_max_tvd", k) for k in ks)
+    m4h_need(v <= c.have["critCtvd"], "noiseless TVD <= critCtvd")
+    return v, f"derived: max over {V_EVAL3} :: H1_blocks > noiseless_max_tvd > *"
+
+
+@m4h_spec("MfourHHOneRefereeMatch", "H1: files whose own-analysis key and role match the sealed record "
+          "(count only)", f_int)
+def _m4h_h1_ref(c):
+    n, src = c.leaf("referee_final", "H-direct", "key_matches")
+    m4h_need(n == c.v("referee_final", "H-direct", "role_matches") == c.v("referee_final", "H-direct", "files"),
+             "key matches = role matches = files")
+    m4h_need(c.v("referee_final", "H-direct", "sealed_ids_equal_delivered_ids") is True, "sealed IDs = delivered IDs")
+    return n, src
+
+
+@m4h_spec("MfourHHOneKFMutualInfo", "H1: mutual information of the noiseless KF law (nats/shot)", _m4h_g)
+def _m4h_h1_kfmi(c):
+    return c.leaf("H1_blocks", "kf", "mutual_information_noiseless")
+
+
+# ---- H2 registration ------------------------------------------------------
+@m4h_spec("MfourHHTwoPins", "H2: pinned sha256 values that match", f_int)
+def _m4h_h2_pins(c):
+    ok, src = c.leaf("H2", "pins", "ok")
+    m4h_need(ok == c.v("H2", "pins", "n") and len(c.v("H2", "pins", "failed")) == 0, "all pins match")
+    return ok, src
+
+
+@m4h_spec("MfourHHTwoPinsTotal", "H2: pinned sha256 values checked", f_int)
+def _m4h_h2_pinst(c):
+    return c.leaf("H2", "pins", "n")
+
+
+def _m4h_h2_bools(c):
+    vals = [c.v("H2", "checks", k) for k in c.keys("H2", "checks")]
+    vals = [v for v in vals if isinstance(v, bool)]
+    return sum(vals), len(vals)
+
+
+@m4h_spec("MfourHHTwoChecks", "H2: additional registration checks passed (boolean checks)", f_int)
+def _m4h_h2_chk(c):
+    a, b = _m4h_h2_bools(c)
+    m4h_need(a == b, "all boolean registration checks pass")
+    return a, f"derived: count of true booleans in {V_EVAL3} :: H2 > checks > *"
+
+
+@m4h_spec("MfourHHTwoChecksTotal", "H2: additional registration checks (boolean checks)", f_int)
+def _m4h_h2_chkt(c):
+    return _m4h_h2_bools(c)[1], f"derived: count of booleans in {V_EVAL3} :: H2 > checks > *"
+
+
+@m4h_spec("MfourHHTwoTamperRefused", "H2: tampered pinned files (prereg, rule, analyst module, analyst "
+          "view) refused at load time", f_int)
+def _m4h_h2_tamp(c):
+    ks = c.keys("H2", "tamper")
+    pinned = [k for k in ks if not k.startswith(("baseline", "campaign"))]
+    base = [k for k in ks if k.startswith("baseline")]
+    m4h_need(pinned and all(c.v("H2", "tamper", k, "ran") is True for k in base), "baselines run")
+    refused = sum(c.v("H2", "tamper", k, "ran") is False for k in pinned)
+    m4h_need(refused == len(pinned), "every pinned-file tamper refused")
+    return refused, (f"derived: count of ran = false over {V_EVAL3} :: H2 > tamper > * (keys not starting "
+                     f"with 'baseline' or 'campaign'; {len(pinned)} cases)")
+
+
+@m4h_spec("MfourHHTwoRegFiles", "H2: registration and analyst files in the leak search", f_int)
+def _m4h_h2_regf(c):
+    return len(c.v("H2", "registration_leaks", "files")), f"derived: len({V_EVAL3} :: H2 > registration_leaks > files)"
+
+
+@m4h_spec("MfourHHTwoRegLeaks", "H2: leak hits in registration and analyst files", f_int)
+def _m4h_h2_regl(c):
+    return c.leaf("H2", "registration_leaks", "hits")
+
+
+@m4h_spec("MfourHHTwoPublicFiles", "H2: public-side files in the leak search", f_int)
+def _m4h_h2_pubf(c):
+    return c.leaf("H2", "public_leak_search", "files_scanned")
+
+
+@m4h_spec("MfourHHTwoPublicLeaks", "H2: leak hits in public-side files", f_int)
+def _m4h_h2_publ(c):
+    return c.leaf("H2", "public_leak_search", "n_leak_hits")
+
+
+# ---- H3 end-to-end performance --------------------------------------------
+_M4H_H3_MAIN = {"K-median": "hThreeKmedian", "K-layered": "hThreeKlayered", "K-median-x1.5": "hThreeXOnePtFive"}
+
+
+def _m4h_h3_split(c):
+    sc = c.keys("H3", "scenarios")
+    main = [s for s in sc if c.v("H3", "scenarios", s, "threshold") is not None]
+    m4h_need(sorted(main) == sorted(_M4H_H3_MAIN), "main scenarios = the three registered ones")
+    for s in main:
+        m4h_need(abs(c.v("H3", "scenarios", s, "threshold") - c.have[_M4H_H3_MAIN[s]]) < 1e-12,
+                 f"H3 threshold {s} = {_M4H_H3_MAIN[s]}")
+        m4h_need(c.v("H3", "scenarios", s, "meets") is True, f"H3 {s} meets")
+    return main, [s for s in sc if s not in main]
+
+
+@m4h_spec("MfourHHThreeTrials", "H3: simulated campaigns per main scenario", f_int)
+def _m4h_h3_tr(c):
+    main, _ = _m4h_h3_split(c)
+    t = {c.v("H3", "scenarios", s, "trials") for s in main}
+    m4h_need(len(t) == 1, "equal trials in the main scenarios")
+    return t.pop(), f"{V_EVAL3} :: H3 > scenarios > {{{', '.join(main)}}} > trials (equal)"
+
+
+@m4h_spec("MfourHHThreeWilsonLow", "H3: smallest Wilson 95% lower limit of P(success), main scenarios",
+          f_fix(4))
+def _m4h_h3_wl(c):
+    main, _ = _m4h_h3_split(c)
+    return (min(c.v("H3", "scenarios", s, "wilson95", 0) for s in main),
+            f"derived: min over {V_EVAL3} :: H3 > scenarios > (main) > wilson95 > [0]")
+
+
+@m4h_spec("MfourHHThreeTrialsAll", "H3: simulated campaigns, all nine scenarios", f_int)
+def _m4h_h3_tall(c):
+    sc = c.keys("H3", "scenarios")
+    return sum(c.v("H3", "scenarios", s, "trials") for s in sc), \
+        f"derived: sum over {V_EVAL3} :: H3 > scenarios > * > trials"
+
+
+@m4h_spec("MfourHHThreeTrialsReport", "H3: simulated campaigns per report-only scenario", f_int)
+def _m4h_h3_trep(c):
+    _, rep = _m4h_h3_split(c)
+    t = {c.v("H3", "scenarios", s, "trials") for s in rep}
+    m4h_need(len(t) == 1, "equal trials in the report-only scenarios")
+    return t.pop(), f"{V_EVAL3} :: H3 > scenarios > (report-only) > trials (equal)"
+
+
+for _s in ("K-good", "K-slow", "K-mcm3", "K-mcm5", "K-median-x2", "K-median-x2.5"):
+    m4h_spec(mname("MfourHHThreeP", _s), f"H3 (report only): P(success), {_s}", f_fix(4))(
+        lambda c, s=_s: c.leaf("H3", "scenarios", s, "P_success"))
+
+
+# ---- H4 hard budget -------------------------------------------------------
+@m4h_spec("MfourHHFourCapA", "H4: max_execution_time cap of job A (s)", f_int)
+def _m4h_h4_ca(c):
+    a, src = c.leaf("H4", "caps", "A")
+    b = c.v("H4", "caps", "B")
+    m4h_need(c.v("H4", "cap_sums", "A") == a and c.v("H4", "cap_sums", "A->B") == a + b, "cap sums = caps")
+    m4h_need(c.v("H4", "all_cap_sums_le_limit") is True and c.v("H4", "cap_ge_expected_cost_every_job_variant") is True,
+             "cap sums within limit; caps cover every expected cost")
+    return a, src
+
+
+@m4h_spec("MfourHHFourCapB", "H4: max_execution_time cap of job B (s)", f_int)
+def _m4h_h4_cb(c):
+    return c.leaf("H4", "caps", "B")
+
+
+@m4h_spec("MfourHHFourPaths", "H4: allowed job paths", f_int)
+def _m4h_h4_paths(c):
+    return len(c.v("H4", "paths")), f"derived: len({V_EVAL3} :: H4 > paths)"
+
+
+@m4h_spec("MfourHHFourWorstCost", "H4: largest expected QPU cost over paths and the four R5 cost variants (s)",
+          f_fix(1))
+def _m4h_h4_wc(c):
+    ks = c.keys("H4", "path_expected_costs")
+    v = max(c.v("H4", "path_expected_costs", k) for k in ks)
+    m4h_need(v <= c.v("H4", "limit_s"), "worst expected cost <= limit")
+    return v, f"derived: max over {V_EVAL3} :: H4 > path_expected_costs > *"
+
+
+@m4h_spec("MfourHHFourBreakEven", "H4: smallest per-shot cost (ms) at which a job reaches its cap, over "
+          "jobs and cost variants", f_fix(3))
+def _m4h_h4_be(c):
+    v, src = c.leaf("H4", "min_break_even_job_ms")
+    ks = [k for k in c.keys("H4", "break_even_ms_per_shot") if "/job " in k]
+    m4h_need(abs(v - min(c.v("H4", "break_even_ms_per_shot", k) for k in ks)) < 1e-12, "min over job entries")
+    return v, src
+
+
+# ---- H5 false-certification control ---------------------------------------
+@m4h_spec("MfourHHFiveBound", "H5: analytic per-key bound on false certification, whole v4 procedure, "
+          "under assumption C_tau (V-proof2)", f_sci(1))
+def _m4h_h5_bound(c):
+    line = c.nb.get(V_PROOF2, ("verdict", "line"))
+    m4h_need(re.fullmatch(r"\s*F-analytic-v4:\s*PROVED\s*", line or ""), "V-proof2 verdict line is PROVED")
+    v, src = c.leaf("verdict", "per_key_bound_v4", f=V_PROOF2)
+    m4h_need(v <= c.have["critFbound"], "per-key bound <= critFbound")
+    pv, _ = _m4h_par(c, "H5", r"= ([0-9.]+e-\d+) <= 1e-6")
+    m4h_need(abs(pv - v) <= 1e-12, "parallel judge quotes the same per-key bound")
+    return v, src + f" (verdict > line = 'F-analytic-v4: PROVED'; = {V_EVAL3_PAR} :: criteria > H5)"
+
+
+@m4h_spec("MfourHHFiveBoundCampaign", "H5: union bound over the 10 targets of one campaign (V-proof2)",
+          f_sci(1))
+def _m4h_h5_bc(c):
+    return c.leaf("verdict", "campaign_bound_10_targets", f=V_PROOF2)
+
+
+@m4h_spec("MfourHHFiveNullFalseCert", "H5: false certifications in the four null Monte Carlo runs", f_int)
+def _m4h_h5_nfc(c):
+    v, src = c.leaf("H5_nulls", "total_false_cert")
+    m4h_need(v == sum(c.v("H5_nulls", "nulls", k, "false_cert") for k in c.keys("H5_nulls", "nulls")),
+             "total = sum over nulls")
+    return v, src
+
+
+@m4h_spec("MfourHHFiveNullTablesMin", "H5: tables of the smallest of the four null runs", f_int)
+def _m4h_h5_ntm(c):
+    ks = c.keys("H5_nulls", "nulls")
+    m4h_need(len(ks) == 4, "four nulls")
+    v = min(c.v("H5_nulls", "nulls", k, "tables") for k in ks)
+    m4h_need(v >= c.have["hFiveTrials"], "each null >= hFiveTrials tables")
+    return v, f"derived: min over {V_EVAL3} :: H5_nulls > nulls > * > tables"
+
+
+@m4h_spec("MfourHHFiveNullN", "H5: shots per table in the null runs (campaign N)", f_int)
+def _m4h_h5_nn(c):
+    return c.leaf("H5_nulls", "N")
+
+
+@m4h_spec("MfourHHFiveNullWilson", "H5: largest Wilson 95% upper limit of the false-certification rate, "
+          "per null", f_sci(1))
+def _m4h_h5_nw(c):
+    ks = c.keys("H5_nulls", "nulls")
+    return (max(c.v("H5_nulls", "nulls", k, "false_cert_rate_wilson95_upper") for k in ks),
+            f"derived: max over {V_EVAL3} :: H5_nulls > nulls > * > false_cert_rate_wilson95_upper")
+
+
+for _s in ("K-median", "K-layered", "K-median-x1.5"):
+    m4h_spec(mname("MfourHHFiveMargin", _s), f"H5: smallest expected per-shot margin E[f_d - f_j] over "
+             f"targets and wrong keys, {_s} (class (ii) within the model)", f_fix(4))(
+        lambda c, s=_s: c.leaf("H5_margins", "settings", s, "min_target_margin"))
+
+
+@m4h_spec("MfourHHFiveMarginMin", "H5: smallest expected per-shot margin over all nine settings", f_fix(4))
+def _m4h_h5_mm(c):
+    m4h_need(c.v("H5_margins", "all_target_margins_positive") is True, "all target margins positive")
+    ks = c.keys("H5_margins", "settings")
+    v = min(c.v("H5_margins", "settings", k, "min_target_margin") for k in ks)
+    m4h_need(v > 0, "smallest margin positive")
+    return v, f"derived: min over {V_EVAL3} :: H5_margins > settings > * > min_target_margin"
+
+
+@m4h_spec("MfourHHFiveKFMutualInfo", "H5: largest mutual information of the noisy KF law over the nine "
+          "settings (nats/shot)", f_sci(1))
+def _m4h_h5_kfmi(c):
+    ks = c.keys("H5_margins", "settings")
+    return (max(c.v("H5_margins", "settings", k, "kf_mutual_information") for k in ks),
+            f"derived: max over {V_EVAL3} :: H5_margins > settings > * > kf_mutual_information")
+
+
+# ---- H6 analyst isolation -------------------------------------------------
+@m4h_spec("MfourHHSixForbidden", "H6: forbidden modules loaded or import attempts in the analyst run", f_int)
+def _m4h_h6_forb(c):
+    m4h_need(c.v("H6", "run_ok") is True, "analyst run ok")
+    return (len(c.v("H6", "forbidden_modules_loaded")) + len(c.v("H6", "forbidden_import_attempts")),
+            f"derived: len({V_EVAL3} :: H6 > forbidden_modules_loaded) + len(H6 > forbidden_import_attempts)")
+
+
+@m4h_spec("MfourHHSixOutside", "H6: paths opened outside the allow-list, stdlib and numpy (other, "
+          "research/, sealed)", f_int)
+def _m4h_h6_out(c):
+    return (sum(len(c.v("H6", k)) for k in ("other_paths_opened", "research_paths_opened", "sealed_paths_opened")),
+            f"derived: sum of len({V_EVAL3} :: H6 > other|research|sealed_paths_opened)")
+
+
+@m4h_spec("MfourHHSixDecisions", "H6: analyst decisions compared with the verifier's own rule", f_int)
+def _m4h_h6_dec(c):
+    n, src = c.leaf("H6", "decisions_compared")
+    m4h_need(c.v("H6", "decision_or_logEI_differences") == 0, "no decision differences")
+    return n, src
+
+
+@m4h_spec("MfourHHSixDecisionDiffs", "H6: decision or log E_I differences, analyst vs own rule", f_int)
+def _m4h_h6_dd(c):
+    return c.leaf("H6", "decision_or_logEI_differences")
+
+
+# ---- H7 independent re-simulation (own Aer circuits vs own exact laws) ----
+@m4h_spec("MfourHHSevenRuns", "H7: Aer runs (circuits x settings)", f_int)
+def _m4h_h7_runs(c):
+    n, src = c.leaf("H7", "runs")
+    m4h_need(n == len(c.v("H7_runs")), "runs = len(H7_runs)")
+    return n, src
+
+
+@m4h_spec("MfourHHSevenSettings", "H7: noise settings re-simulated", f_int)
+def _m4h_h7_set(c):
+    return len(c.v("H7", "kf")), f"derived: len({V_EVAL3} :: H7 > kf) (one KF entry per setting)"
+
+
+@m4h_spec("MfourHHSevenCircuits", "H7: circuits re-simulated per setting", f_int)
+def _m4h_h7_circ(c):
+    r, s = c.v("H7", "runs"), len(c.v("H7", "kf"))
+    m4h_need(r % s == 0, "runs divisible by settings")
+    return r // s, f"derived: {V_EVAL3} :: H7 > runs / len(H7 > kf)"
+
+
+@m4h_spec("MfourHHSevenShots", "H7: shots per Aer run", f_sci(0))
+def _m4h_h7_shots(c):
+    return c.leaf("H7", "shots_per_run")
+
+
+@m4h_spec("MfourHHSevenSteepPoints", "H7: steep-region points (exact P in the steep range) compared", f_int)
+def _m4h_h7_sp(c):
+    return c.leaf("H7", "n_steep_points")
+
+
+@m4h_spec("MfourHHSevenTables", "H7: simulated tables per point, first run", f_int)
+def _m4h_h7_tab(c):
+    return c.leaf("H7", "tables_per_point")
+
+
+@m4h_spec("MfourHHSevenDPCampaignN", "H7: |Delta P_cert| at the campaign N (all runs)", _m4h_g)
+def _m4h_h7_dpn(c):
+    return c.leaf("H7", "max_abs_dP_N8192")
+
+
+@m4h_spec("MfourHHSevenRecheckPoints", "H7: largest first-run points recomputed with more tables", f_int)
+def _m4h_h7_rp(c):
+    return len(c.v("H7_recheck", "points")), f"derived: len({V_EVAL3} :: H7_recheck > points)"
+
+
+@m4h_spec("MfourHHSevenRecheckTables", "H7: tables per point in the recomputation", f_int)
+def _m4h_h7_rt(c):
+    pts = c.v("H7_recheck", "points")
+    t = {pts[i]["M"] for i in range(len(pts))}
+    m4h_need(len(t) == 1, "equal tables per recomputed point")
+    return t.pop(), f"{V_EVAL3} :: H7_recheck > points > [] > M (equal)"
+
+
+@m4h_spec("MfourHHSevenRecheckDP", "H7: max |Delta P_cert| after recomputing the largest first-run points",
+          f_fix(3))
+def _m4h_h7_rdp(c):
+    v, src = c.leaf("H7_recheck", "max_abs_dP_recheck")
+    pts = c.v("H7_recheck", "points")
+    m4h_need(abs(v - max(abs(pts[i]["dP"]) for i in range(len(pts)))) < 1e-12, "max over points")
+    m4h_need(abs(max(pts[i]["dP_first_run_M2000"] for i in range(len(pts)))
+                 - c.v("H7", "max_abs_dP_steep")) < 1e-12, "recheck includes the largest first-run point")
+    m4h_need(v <= c.have["hSevenP"], "recheck |dP| <= hSevenP")
+    return v, src
+
+
+@m4h_spec("MfourHHSevenPseudoDP", "H7: max |Delta P_cert| of resampled exact laws ('pseudo-Aer', same "
+          "shots) at the recomputed points: finite-shot scale", f_fix(3))
+def _m4h_h7_pdp(c):
+    return c.leaf("H7_recheck", "max_abs_pseudo_dP")
+
+
+@m4h_spec("MfourHHSevenTvdOutside", "H7: Aer runs whose TVD to the exact law exceeds the multinomial 99% "
+          "quantile", f_int)
+def _m4h_h7_tvo(c):
+    return c.leaf("H7", "runs_tvd_above_multinomial_q99")
+
+
+@m4h_spec("MfourHHSevenTvdRatio", "H7: largest TVD / multinomial 99% quantile over the Aer runs", f_fix(3))
+def _m4h_h7_tvr(c):
+    return c.leaf("H7", "max_tvd_ratio_to_q99")
+
+
+@m4h_spec("MfourHHSevenFalseCert", "H7: false certifications in the simulated curves", f_int)
+def _m4h_h7_fc(c):
+    return c.leaf("H7", "false_cert_in_curves")
+
+
+@m4h_spec("MfourHKFAlarms", "KF alarms (certification or independence rejection): H3 campaigns stopped by "
+          "the KF gate plus H7 KF tables (Aer and exact laws)", f_int)
+def _m4h_kf_alarm_n(c):
+    return _m4h_kf_alarms(c)
+
+
+# ---- H8 tools and pipeline errors -----------------------------------------
+@m4h_spec("MfourHHEightRefereeCases", "H8: referee decisions compared (gate, job B, campaign cases)", f_int)
+def _m4h_h8_rc(c):
+    ks = ("gate", "job_b", "campaign")
+    m4h_need(sum(c.v("H8_tools", "referee", f"{k}_mismatches") for k in ks) == 0, "no referee mismatches")
+    return (sum(c.v("H8_tools", "referee", f"{k}_cases") for k in ks),
+            f"derived: sum of {V_EVAL3} :: H8_tools > referee > gate|job_b|campaign_cases")
+
+
+@m4h_spec("MfourHHEightRefereeMismatch", "H8: referee disagreements with the verifier", f_int)
+def _m4h_h8_rm(c):
+    return (sum(c.v("H8_tools", "referee", f"{k}_mismatches") for k in ("gate", "job_b", "campaign")),
+            f"derived: sum of {V_EVAL3} :: H8_tools > referee > *_mismatches")
+
+
+@m4h_spec("MfourHHEightExportRows", "H8: Aer SamplerV2 rows joined row-wise with u = v", f_int)
+def _m4h_h8_ex(c):
+    s, src = c.leaf("H8_tools", "export", "aer_samplerv2_rows_joined_u_equals_v")
+    a, b = _m4h_frac(s)
+    m4h_need(a == b and c.v("H8_tools", "export", "row_order_and_join_exact") is True, "all rows joined")
+    return a, src + " ('a/b', a = b)"
+
+
+def _m4h_h8_ref(c):
+    ks = [k for k in c.keys("H8_tools", "export") if k.startswith("refuse_")]
+    return sum(str(c.v("H8_tools", "export", k)).startswith("refused") for k in ks), len(ks)
+
+
+@m4h_spec("MfourHHEightRefusals", "H8: malformed exports refused", f_int)
+def _m4h_h8_rf(c):
+    a, b = _m4h_h8_ref(c)
+    m4h_need(a == b and b > 0, "every malformed export refused")
+    return a, f"derived: count of 'refused...' over {V_EVAL3} :: H8_tools > export > refuse_*"
+
+
+@m4h_spec("MfourHHEightRefusalsTotal", "H8: malformed exports tested", f_int)
+def _m4h_h8_rft(c):
+    return _m4h_h8_ref(c)[1], f"derived: count of {V_EVAL3} :: H8_tools > export > refuse_*"
+
+
+def _m4h_h8_scen(c):
+    ks = c.keys("H8_pipeline", "summary", "false_cert_valid_registered_defences")
+    m4h_need(all(k in c.v("H8_pipeline", "campaigns") for k in ks), "summary scenarios have campaigns")
+    return ks
+
+
+@m4h_spec("MfourHHEightScenarios", "H8: pipeline-error scenarios under the registered defences (incl. baseline)",
+          f_int)
+def _m4h_h8_sc(c):
+    return len(_m4h_h8_scen(c)), \
+        f"derived: len({V_EVAL3} :: H8_pipeline > summary > false_cert_valid_registered_defences)"
+
+
+@m4h_spec("MfourHHEightCampaigns", "H8: simulated campaigns in those scenarios", f_int)
+def _m4h_h8_ca(c):
+    ks = _m4h_h8_scen(c)
+    return (sum(c.v("H8_pipeline", "campaigns", k, "trials") for k in ks),
+            f"derived: sum over {V_EVAL3} :: H8_pipeline > campaigns > (summary scenarios) > trials")
+
+
+@m4h_spec("MfourHHEightFalseCert", "H8: reported false certifications under the registered defences", f_int)
+def _m4h_h8_fc(c):
+    v, src = c.leaf("H8_pipeline", "summary", "total_false_cert_valid_with_registered_defences")
+    ks = _m4h_h8_scen(c)
+    m4h_need(v == sum(c.v("H8_pipeline", "summary", "false_cert_valid_registered_defences", k) for k in ks),
+             "total = sum over scenarios")
+    return v, src
+
+
+def _m4h_h8_noaudit(c):
+    ks = [k for k in c.keys("H8_pipeline", "campaigns") if k.startswith("STAGE_")]
+    m4h_need(len(ks) == 1, "exactly one stage-error campaign without the audit")
+    return ks[0]
+
+
+@m4h_spec("MfourHHEightNoAuditFalseCert", "H8 (negative control): false certifications from single-target "
+          "stage-constant errors when the delivery audit is skipped", f_int)
+def _m4h_h8_naf(c):
+    v, src = c.leaf("H8_pipeline", "summary", "stage_without_audit_false_cert_valid")
+    m4h_need(v == c.v("H8_pipeline", "campaigns", _m4h_h8_noaudit(c), "false_cert_valid"), "summary = campaign")
+    return v, src
+
+
+@m4h_spec("MfourHHEightNoAuditTrials", "H8 (negative control): simulated campaigns without the delivery audit",
+          f_int)
+def _m4h_h8_nat(c):
+    return c.leaf("H8_pipeline", "campaigns", _m4h_h8_noaudit(c), "trials")
+
+
+@m4h_spec("MfourHHEightDangerous", "H8: dangerous single-target stage-error circuits (K-median), each "
+          "raising the registered delivery-audit alarm", f_int)
+def _m4h_h8_dg(c):
+    return c.leaf("H8_pipeline", "stage_dangerous_Kmedian", "n")
+
+
+@m4h_spec("MfourHHEightCanaryPerms", "H8: non-identity bit permutations checked against the canaries", f_int)
+def _m4h_h8_cp(c):
+    return c.leaf("H8_pipeline", "canary_exact", "nonidentity_permutations")
+
+
+@m4h_spec("MfourHHEightCanaryInvisibleTwo", "H8: permutations invisible to two canaries (CALA, CALB)", f_int)
+def _m4h_h8_c2(c):
+    return c.leaf("H8_pipeline", "canary_exact", "invisible_with_CALA_CALB")
+
+
+@m4h_spec("MfourHHEightCanaryInvisibleFour", "H8: permutations invisible to four canaries (CALA-CALD)", f_int)
+def _m4h_h8_c4(c):
+    return c.leaf("H8_pipeline", "canary_exact", "invisible_with_CALA_to_CALD")
+
+
+def _m4h_isa(c):
+    lv = sorted(c.keys("H8_isa", "levels"), key=int)
+    files = {c.v("H8_isa", "levels", k, "files") for k in lv}
+    m4h_need(len(files) == 1, "equal files per transpile level")
+    return lv, files.pop()
+
+
+@m4h_spec("MfourHHEightIsaFiles", "H8: circuits transpiled per optimisation level", f_int)
+def _m4h_h8_if(c):
+    lv, n = _m4h_isa(c)
+    return n, f"{V_EVAL3} :: H8_isa > levels > * > files (equal over {len(lv)} levels)"
+
+
+@m4h_spec("MfourHHEightIsaMaxSafeLevel", "H8: highest transpile optimisation level up to which every "
+          "circuit keeps its CZ count", f_int)
+def _m4h_h8_ims(c):
+    lv, n = _m4h_isa(c)
+    safe = -1
+    for k in lv:
+        if c.v("H8_isa", "levels", k, "cz_unchanged") != n:
+            break
+        safe = int(k)
+    m4h_need(safe >= 0, "level 0 keeps every CZ count")
+    return safe, f"derived: from {V_EVAL3} :: H8_isa > levels > * > cz_unchanged vs files"
+
+
+@m4h_spec("MfourHHEightIsaCzChanged", "H8: circuits whose CZ count changes at the highest transpile level",
+          f_int)
+def _m4h_h8_icc(c):
+    lv, n = _m4h_isa(c)
+    return n - c.v("H8_isa", "levels", lv[-1], "cz_unchanged"), \
+        f"derived: files - {V_EVAL3} :: H8_isa > levels > {lv[-1]} > cz_unchanged"
+
+
+@m4h_spec("MfourHHEightIsaTopLevel", "H8: highest transpile optimisation level tested", f_int)
+def _m4h_h8_itl(c):
+    lv, _ = _m4h_isa(c)
+    return int(lv[-1]), f"derived: max key of {V_EVAL3} :: H8_isa > levels"
+
+
+# ---- parallel judge (seven criterion verifiers + judge; own code and sample sizes) ----
+@m4h_spec("MfourHParVerdict", "parallel judge: final verdict", _m4h_str)
+def _m4h_par_v(c):
+    c.nb.get(V_EVAL3_PAR, ("verdict",))
+    return c.cc["parallel"], f"{V_EVAL3_PAR} :: verdict (anchored; status final)"
+
+
+@m4h_spec("MfourHParHThreeCampaigns", "parallel judge H3: simulated campaigns in the false-certification count",
+          f_int)
+def _m4h_par_h3c(c):
+    return _m4h_par(c, "H3", r"false certifications (\d[\d,]*) / ([\d,]+) campaigns", 2, int)
+
+
+@m4h_spec("MfourHParHThreeFalseCert", "parallel judge H3: false certifications", f_int)
+def _m4h_par_h3f(c):
+    return _m4h_par(c, "H3", r"false certifications (\d[\d,]*) / ([\d,]+) campaigns", 1, int)
+
+
+@m4h_spec("MfourHParHFourCapSumMax", "parallel judge H4: largest cap sum over paths (s)", f_int)
+def _m4h_par_h4(c):
+    a, src = _m4h_par(c, "H4", r"cap sums (\d+) s, (\d+) s", 1, int)
+    b, _ = _m4h_par(c, "H4", r"cap sums (\d+) s, (\d+) s", 2, int)
+    m4h_need(max(a, b) == c.v("H4", "x3_hard_cap_table", "worst_sum_caps_s"), "same cap sums as V-eval3")
+    return max(a, b), src.replace("group 1", "groups 1, 2 (max)")
+
+
+@m4h_spec("MfourHParHFiveTables", "parallel judge H5: null tables at the campaign N", f_int)
+def _m4h_par_h5t(c):
+    return _m4h_par(c, "H5", r"N_T = [\d,]+: ([\d,]+) tables, (\d[\d,]*) false certifications", 1, int)
+
+
+@m4h_spec("MfourHParHFiveFalseCert", "parallel judge H5: false certifications in the null tables", f_int)
+def _m4h_par_h5f(c):
+    return _m4h_par(c, "H5", r"N_T = [\d,]+: ([\d,]+) tables, (\d[\d,]*) false certifications", 2, int)
+
+
+@m4h_spec("MfourHParHSevenEta", "parallel judge H7: max |eta_hat - eta*| (K-median only)", _m4h_g)
+def _m4h_par_h7e(c):
+    v, src = _m4h_par(c, "H7", r"max \|eta_hat - eta\*\| ([0-9.]+)")
+    m4h_need(v <= c.have["hSevenEta"], "<= hSevenEta")
+    return v, src
+
+
+@m4h_spec("MfourHParHSevenDPPaired", "parallel judge H7: max steep-region |Delta P_cert|, paired comparison "
+          "(K-median only)", f_fix(3))
+def _m4h_par_h7p(c):
+    v, src = _m4h_par(c, "H7", r"max \|dP\| ([0-9.]+) paired / ([0-9.]+) direct", 1)
+    m4h_need(v <= c.have["hSevenP"], "<= hSevenP")
+    return v, src
+
+
+@m4h_spec("MfourHParHSevenDPDirect", "parallel judge H7: max steep-region |Delta P_cert|, direct comparison "
+          "(K-median only)", f_fix(3))
+def _m4h_par_h7d(c):
+    v, src = _m4h_par(c, "H7", r"max \|dP\| ([0-9.]+) paired / ([0-9.]+) direct", 2)
+    m4h_need(v <= c.have["hSevenP"], "<= hSevenP")
+    return v, src
+
+
+@m4h_spec("MfourHParHSevenFiles", "parallel judge H7: circuit files re-simulated", f_int)
+def _m4h_par_h7f(c):
+    return _m4h_par(c, "H7", r"(\d+) files x ([0-9.e]+) shots", 1, int)
+
+
+@m4h_spec("MfourHParHSevenShots", "parallel judge H7: shots per file", f_sci(0))
+def _m4h_par_h7s(c):
+    return _m4h_par(c, "H7", r"(\d+) files x ([0-9.e]+) shots", 2, float)
+
+
+@m4h_spec("MfourHParHEightCampaigns", "parallel judge H8: simulated pipeline-error campaigns under the rev 1 "
+          "procedure", f_int)
+def _m4h_par_h8c(c):
+    return _m4h_par(c, "H8", r"(\d[\d,]*) false certifications / ([\d,]+) campaigns", 2, int)
+
+
+@m4h_spec("MfourHParHEightFalseCert", "parallel judge H8: false certifications in those campaigns", f_int)
+def _m4h_par_h8f(c):
+    return _m4h_par(c, "H8", r"(\d[\d,]*) false certifications / ([\d,]+) campaigns", 1, int)
+
+
 if __name__ == "__main__":
     main()
