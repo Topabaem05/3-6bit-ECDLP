@@ -20,7 +20,7 @@ PAPER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PAPER))
 import evlib as ev  # noqa: E402
 import figlib as fl  # noqa: E402
-from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.patches import Patch  # noqa: E402
 from matplotlib.ticker import FixedLocator, NullFormatter  # noqa: E402
 
 NAME = "fig4_margins"
@@ -50,35 +50,39 @@ def main():
              ("SPEC_default_g", "SPEC default g (not deployed)", fl.ROLE["rule R"], "--", "s")]
 
     fl.apply_publication_style(fl.FigureStyle(font_size=16, axes_linewidth=2))
-    fig, axes = fl.create_subplots(1, 3, figsize=(17.5, 5.6),
-                                   gridspec_kw={"wspace": 0.32, "width_ratios": [1, 1, 1]})
-    lo, hi = -3e-2, 2.5e-1
+    fig, axes = fl.create_subplots(1, 3, figsize=(18.0, 5.8),
+                                   gridspec_kw={"wspace": 0.45, "width_ratios": [1, 1, 1]})
+    lo, hi = -8e-2, 2.5e-1
     extracted = {}
     for ax, (dkey, dlab) in zip(axes[:2], designs):
         rows = list(mg["designs"][dkey])
         f = np.array([r["f"] for r in rows], dtype=float)
+        xi = np.arange(len(f))
         for skey, slab, col, ls, mk in stats:
             y = np.array([r[skey]["margin_min_normalised"] for r in rows], dtype=float)
             nneg = [r[skey]["n_keys_negative"] for r in rows]
             extracted[(dlab, skey)] = (f, y, nneg)
-            ax.plot(f, y, ls, marker=mk, color=col, lw=2.6, ms=7.5, label=slab, zorder=4)
-            for fi, yi, ni in zip(f, y, nneg):
-                if ni > 0:
-                    ax.annotate(f"{ni}", (fi, yi), xytext=(0, -15), textcoords="offset points",
-                                ha="center", va="top", fontsize=11, color=col)
+            ax.plot(xi, y, ls, marker=mk, color=col, lw=2.6, ms=7.5, label=slab, zorder=4)
+            off = (8, 5) if skey == "SPEC_default_g" else (0, -12)
+            for xv, yv, nv in zip(xi, y, nneg):
+                if nv > 0:
+                    ax.annotate(f"{nv}", (xv, yv), xytext=off, textcoords="offset points",
+                                ha="left" if off[0] else "center",
+                                va="bottom" if off[1] > 0 else "top", fontsize=11.5,
+                                color=col, fontweight="bold")
         ax.axhspan(lo, 0, color=fl.PALETTE["red_1"], alpha=0.45, zorder=0, lw=0)
         ax.axhline(0, color="black", lw=2.6, zorder=3)
         setup_symlog(ax, lo, hi)
-        ax.set_xticks(f)
-        ax.set_xticklabels([f"×{v:g}" for v in f])
-        ax.set_xlabel("Noise degradation factor $x_f$ (K-median ×f)")
+        ax.set_xticks(xi)
+        ax.set_xticklabels([f"{v:g}" for v in f])
+        ax.set_xlim(-0.4, len(f) - 0.6)
+        ax.set_xlabel("Degradation factor $x_f$ (K-median ×$x_f$)")
         ax.set_title(dlab, fontsize=15, pad=10)
-        ax.text(0.97, 0.06, "margin < 0: class (ii) fails,\nno false-certification bound",
-                transform=ax.transAxes, ha="right", va="bottom", fontsize=11,
-                color=fl.PALETTE["red_strong"])
     axes[0].set_ylabel("Normalised class-(ii) margin\n"
                        r"$\min_d\,\min_{j\neq d}\,E_Q[f_d-f_j]\;/\;(\max f-\min f)$", fontsize=14)
-    axes[0].legend(loc="upper right", fontsize=11.5)
+    axes[0].legend(handles=axes[0].get_legend_handles_labels()[0] + [
+        Patch(facecolor=fl.PALETTE["red_1"], alpha=0.8, label="margin < 0: no bound")],
+        loc="upper right", fontsize=11.5)
 
     # (c) raw (unnormalised) margin of the frozen statistic -- the value quoted in the text
     ax = axes[2]
@@ -86,27 +90,31 @@ def main():
                                      ("o", "^")):
         rows = list(mg["designs"][dkey])
         f = np.array([r["f"] for r in rows], dtype=float)
+        xi = np.arange(len(f))
         y = np.array([r["frozen"]["margin_min"] for r in rows], dtype=float)
         nneg = [r["frozen"]["n_keys_negative"] for r in rows]
-        ax.plot(f, y, "-", marker=mk, color=col, lw=2.6, ms=7.5, label=dlab, zorder=4)
-        for fi, yi, ni in zip(f, y, nneg):
-            if ni > 0:
-                ax.annotate(f"{ni}", (fi, yi), xytext=(0, -15), textcoords="offset points",
-                            ha="center", va="top", fontsize=11, color=col)
+        ax.plot(xi, y, "-", marker=mk, color=col, lw=2.6, ms=7.5, label=dlab, zorder=4)
+        for xv, yv, nv in zip(xi, y, nneg):
+            if nv > 0:
+                ax.annotate(f"{nv}", (xv, yv), xytext=(0, -12), textcoords="offset points",
+                            ha="center", va="top", fontsize=11.5, color=col, fontweight="bold")
     ax.axhspan(lo, 0, color=fl.PALETTE["red_1"], alpha=0.45, zorder=0, lw=0)
     ax.axhline(0, color="black", lw=2.6, zorder=3)
     setup_symlog(ax, lo, hi)
-    ax.set_xticks(f)
-    ax.set_xticklabels([f"×{v:g}" for v in f])
-    ax.set_xlabel("Noise degradation factor $x_f$ (K-median ×f)")
+    ax.set_xticks(xi)
+    ax.set_xticklabels([f"{v:g}" for v in f])
+    ax.set_xlim(-0.4, len(f) - 0.6)
+    ax.set_xlabel("Degradation factor $x_f$ (K-median ×$x_f$)")
+    ax.text(0.03, 0.2, "margin < 0: law leaves class (ii);\nthe false-certification bound\nno longer applies",
+            transform=ax.transAxes, ha="left", va="center", fontsize=11, color=fl.PALETTE["red_strong"])
     ax.set_ylabel("Raw class-(ii) margin, frozen statistic\n"
                   r"$\min_d\,\min_{j\neq d}\,E_Q[f_d-f_j]$ (unnormalised)", fontsize=14)
     ax.set_title("Frozen statistic, raw scale", fontsize=15, pad=10)
     ax.legend(loc="upper right", fontsize=11.5)
     for a, t in zip(axes, ("(a)", "(b)", "(c)")):
-        fl.panel_label(a, t, x=-0.2, y=1.03)
-    fig.text(0.5, -0.045, "Numbers next to markers: count of keys (of 10) whose margin is negative.  "
-             f"Symmetric-log axis, linear within ±{LINTHRESH:g}.", ha="center", fontsize=12,
+        fl.panel_label(a, t, x=-0.22, y=1.03)
+    fig.text(0.5, -0.045, "Bold numbers: keys (of 10) with negative margin.  Factor axis is categorical.  "
+             f"Symmetric-log y axis, linear within ±{LINTHRESH:g}.", ha="center", fontsize=12,
              color=fl.PALETTE["grey_2"])
     fl.add_caveat(fig, fl.SIM_CAVEAT, y=-0.1)
     outs = fl.finalize_figure(fig, PAPER / "figures" / NAME, formats=["png", "pdf"], dpi=300)
