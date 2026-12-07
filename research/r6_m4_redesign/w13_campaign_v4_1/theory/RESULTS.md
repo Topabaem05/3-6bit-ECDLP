@@ -47,13 +47,12 @@ PUB 순서 무작위화와 사전 보정 job은 이 모의에 없다. 값은 캠
 
 ```
 cd /Users/topamini/code/양자연구/research/r6_m4_redesign/w13_campaign_v4_1/theory
-PY="/Users/topamini/code/양자연구/.venv/bin/python -I -B"
-$PY t0_provenance.py out/t0_provenance.json        # 근거 복사와 sha256 (~1 s)
-$PY t1_kf_law.py out/t1_kf_law.json                # KF 법칙, 근사 곱 법칙 상한 (~1 s)
-OMP_NUM_THREADS=4 $PY t2_kfg.py out/t2_kfg.json 20000   # KF-G 구조·동등성·정확 열거·몬테카를로 (~10 s)
-$PY t3_blocking.py out/t3_blocking.json            # 막기 규칙·슬롯·드리프트 장난감 정확 계산 (~1 s)
-$PY t4_formula_index.py out/t4_formula_index.json FORMULA_INDEX.md
-$PY t9_results.py results.json                     # 종합과 누설 검사
+/Users/topamini/code/양자연구/.venv/bin/python -I -B t0_provenance.py out/t0_provenance.json        # 근거 복사와 sha256 (~1 s)
+/Users/topamini/code/양자연구/.venv/bin/python -I -B t1_kf_law.py out/t1_kf_law.json                # KF 법칙, 근사 곱 법칙 상한 (~1 s)
+OMP_NUM_THREADS=4 /Users/topamini/code/양자연구/.venv/bin/python -I -B t2_kfg.py out/t2_kfg.json 20000   # KF-G 구조·동등성·정확 열거·몬테카를로 (~10 s)
+/Users/topamini/code/양자연구/.venv/bin/python -I -B t3_blocking.py out/t3_blocking.json            # 막기 규칙·슬롯·드리프트 장난감 정확 계산 (~1 s)
+/Users/topamini/code/양자연구/.venv/bin/python -I -B t4_formula_index.py out/t4_formula_index.json FORMULA_INDEX.md
+/Users/topamini/code/양자연구/.venv/bin/python -I -B t9_results.py results.json                     # 종합과 누설 검사
 ```
 
 - 난수 씨앗은 태그 문자열의 sha256이다(`tlib.seed_of`). 모든 단일 실행은 15분보다 훨씬 짧았다.

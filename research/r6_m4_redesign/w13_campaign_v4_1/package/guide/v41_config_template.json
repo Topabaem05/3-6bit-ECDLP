@@ -1,0 +1,47 @@
+{
+ "_note": "TEMPLATE for the hardware run under campaign v4.1 (decision H-D6).  Replace every <...> with the values of the FROZEN v4.1 registration and its re-verification BEFORE any data; then $PY -I $G/s0_preflight.py --ws $WS --config-template <this file>.  If the v4.1 registration pins its own KF-G module or pre-job circuits/thresholds, point v41.kfg.module / v41.calib_prejob.manifest at them (they are hashed and published with RUN_FILES.sha256).",
+ "protocol": "campaign v4.1 (<amendment id>)",
+ "campaign": "<v4.1 registration file, relative to research/r6_m4_redesign>",
+ "campaign_sha256": "<published sha256 of the v4.1 registration>",
+ "revisions": "<revision log of the v4.1 registration, or null>",
+ "manifest": "w8_hdirect/qasm/manifest.json",
+ "manifest_base": "w8_hdirect",
+ "sealed": "w8_hdirect/referee_sealed/sealed_manifest.json",
+ "allowlist": "<v4.1 analyst allow-list>",
+ "modules": {
+  "export_shots": "w10_tools/operator/export_shots.py",
+  "circuit_audit": "w10_tools/referee/circuit_audit.py",
+  "referee_x3": "w10_tools/referee/referee.py",
+  "referee": "<pinned v4.1 referee (or w11_campaign_v4/referee_v4.py if unchanged)>",
+  "budget": "w10_tools/budget/budget.py",
+  "analyst": "w10_tools/analyst/analyst.py",
+  "leakscan": "w10_tools/leakscan.py"
+ },
+ "amendment": {
+  "id": "v4.1",
+  "decision": "MILESTONE_H.md H-D6",
+  "re_verification": "<verification document>"
+ },
+ "v41": {
+  "id": "v4.1 (decision H-D6)",
+  "kfg": {
+   "enabled": true,
+   "alpha_kf": 0.001,
+   "module": "w13_campaign_v4_1/package/guide/ref/kfg_v41.py",
+   "on_gate_job": "STOP",
+   "on_later_job": "INVALID"
+  },
+  "pub_order": {
+   "jobs": [
+    "B"
+   ],
+   "mode": "sealed_runtime"
+  },
+  "calib_prejob": {
+   "required": true,
+   "manifest": "w13_campaign_v4_1/package/guide/calib/calib_manifest.json",
+   "max_age_h": 24
+  }
+ },
+ "_reblinded": "with secrets/reblind.py (U-6) replace campaign/campaign_sha256 by the derived registration, manifest/manifest_base by hw_sealed/<RUN>/operator/operator_manifest.json and its directory, sealed by hw_sealed/<RUN>/referee/sealed_map.json, allowlist by the derived allow-list, revisions by null"
+}

@@ -1,4 +1,10 @@
 """selftest_offline.py -- OFFLINE rehearsal of every guide command (no IBM, no credentials, no qiskit-ibm-runtime).
+w13 package version: also the published run-file list (--public-run-files), the mandatory hardened ISA audit (KF CZ
+deletion that the registered audit misses; a qubit outside the placement), public commitments read back by the
+referee (--public-commitment), and with --config-template ../v41_rehearsal_config.json the v4.1 features:
+calibration pre-job (GO on noiseless Aer; DO_NOT_START on injected sticky 1s / high base error / missing metadata),
+sealed + committed Job B PUB order (submitted shuffled, exported in registered order, opened after the verdict) and
+KF-G (u <- v copy dependence injected into the Job A KF -> gate STOP).
 
 Usage:
   $PY -I selftest_offline.py --ws <scratch dir OUTSIDE the repository> [--out <json>]
@@ -108,9 +114,22 @@ def probe_adversarial(ws):
     return rows
 
 
+def pub_val(ws, name):
+    """What the operator / referee would read back from the PUBLIC record (here: the local publish/ file)."""
+    P = H.ws_paths(ws)
+    if name == "RUN_FILES":
+        return H.sha256_file(os.path.join(P["publish"], "RUN_FILES.sha256"))
+    if name.startswith("ORDER_"):
+        return open(os.path.join(P["publish"], f"PUB_ORDER_{name[6:]}.commitment")).read().split()[0]
+    return open(os.path.join(P["publish"], f"commitment_{name}.txt")).read().split()[3]
+
+
 def tamper_tests(py, ws):
-    """Copy the workspace; (1) edit one ISA file -> audit refuses; (2) remove one CZ from a key-bearing ISA circuit and
-    update the manifest consistently -> audit alarm (exit 1) and submission refused."""
+    """Copies of the workspace after the audits: (1) edit one ISA file -> audit refuses; (2) remove one CZ from a KAT
+    ISA circuit (manifest updated consistently) -> both audits alarm, submission refused; (3) remove one CZ from the KF
+    ISA circuit -> the REGISTERED audit stays clean (product law kept) but the mandatory HARDENED audit alarms ->
+    submission refused; (4) a law-invariant x;x pair on a qubit OUTSIDE the placement in a CAL circuit -> hardened
+    audit placement alarm (E1) -> submission refused."""
     import qiskit.qasm3 as Q3
     from qiskit import qpy
     out = {}
@@ -118,7 +137,10 @@ def tamper_tests(py, ws):
     campaign, _, _ = H.load_campaign(cfg)
     jA = H.job_by_name(campaign, H.first_job(campaign))
     kid = [str(p["id"]) for p in jA["pubs"] if p["role"] == "kat"][0]
-    for case in ("edit_file", "drop_cz"):
+    fid = [str(p["id"]) for p in jA["pubs"] if p["role"] == "kf"][0]
+    cid_cal = [str(p["id"]) for p in jA["pubs"] if p["role"] == "cal"][0]
+    pr = H.sha256_file(os.path.join(H.ws_paths(ws)["publish"], "RUN_FILES.sha256"))
+    for case in ("edit_file", "drop_cz_kat", "drop_cz_kf", "outside_qubit_cal"):
         w2 = ws + "_" + case
         if os.path.exists(w2):
             shutil.rmtree(w2)
@@ -128,42 +150,63 @@ def tamper_tests(py, ws):
             p = os.path.join(P2["operator"], f)
             if os.path.exists(p):
                 os.remove(p)
-        qa = os.path.join(P2["isa"], f"{kid}.qasm")
+        tid = {"edit_file": kid, "drop_cz_kat": kid, "drop_cz_kf": fid, "outside_qubit_cal": cid_cal}[case]
+        qa = os.path.join(P2["isa"], f"{tid}.qasm")
         if case == "edit_file":
             with open(qa, "a") as fh:
                 fh.write("// edited\n")
             out[case] = run(py, "s4c_audit.py", "--ws", w2, "--job", "A", expect=1)
+            shutil.rmtree(w2)
+            continue
+        with open(os.path.join(P2["isa"], f"{tid}.qpy"), "rb") as fh:
+            c = qpy.load(fh)[0]
+        m = c.copy_empty_like()
+        if case == "outside_qubit_cal":
+            emb = set(H.load_json(os.path.join(P2["isa"], "isa_manifest.json"))["placement"])
+            q_out = next(q for q in range(c.num_qubits) if q not in emb)
+            m.x(q_out)
+            m.x(q_out)
+            for ci in c.data:
+                m.append(ci.operation, ci.qubits, ci.clbits)
         else:
-            with open(os.path.join(P2["isa"], f"{kid}.qpy"), "rb") as fh:
-                c = qpy.load(fh)[0]
-            m = c.copy_empty_like()
             done = False
             for ci in c.data:
                 if not done and ci.operation.name == "cz":
                     done = True
                     continue
                 m.append(ci.operation, ci.qubits, ci.clbits)
-            txt = Q3.dumps(m)
-            with open(qa, "w") as fh:
-                fh.write(txt)
-            with open(os.path.join(P2["isa"], f"{kid}.qpy"), "wb") as fh:
-                qpy.dump(m, fh)
-            man_p = os.path.join(P2["isa"], "isa_manifest.json")
-            man = H.load_json(man_p)
-            man["circuits"][kid]["isa_qasm_sha256"] = H.sha256_text(txt)
-            man["circuits"][kid]["qpy_sha256"] = H.sha256_file(os.path.join(P2["isa"], f"{kid}.qpy"))
-            H.dump_json(man, man_p)
-            out[case] = run(py, "s4c_audit.py", "--ws", w2, "--job", "A", expect=1)
-            out[case + "_then_submit"] = run(py, "s4d_submit.py", "--ws", w2, "--job", "A", "--offline", expect=1)
+        txt = Q3.dumps(m)
+        with open(qa, "w") as fh:
+            fh.write(txt)
+        with open(os.path.join(P2["isa"], f"{tid}.qpy"), "wb") as fh:
+            qpy.dump(m, fh)
+        man_p = os.path.join(P2["isa"], "isa_manifest.json")
+        man = H.load_json(man_p)
+        man["circuits"][tid]["isa_qasm_sha256"] = H.sha256_text(txt)
+        man["circuits"][tid]["qpy_sha256"] = H.sha256_file(os.path.join(P2["isa"], f"{tid}.qpy"))
+        H.dump_json(man, man_p)
+        out[case] = run(py, "s4c_audit.py", "--ws", w2, "--job", "A", expect=1)
+        rc = H.load_json(os.path.join(P2["operator"], "audit_receipt_A.json"))
+        out[case]["registered_ok"] = rc["registered"]["ok"]
+        out[case]["hardened_verdict"] = rc["hardened"]["verdict"]
+        out[case]["hardened_failed_checks"] = sorted(rc["hardened"]["failed_checks"])
+        out[case + "_then_submit"] = run(py, "s4d_submit.py", "--ws", w2, "--job", "A", "--offline",
+                                         "--accept-outside-sim-region", "--public-run-files", pr, expect=1)
         shutil.rmtree(w2)
+    out["drop_cz_kf"]["ok"] = out["drop_cz_kf"]["ok"] and out["drop_cz_kf"]["registered_ok"] is True and \
+        out["drop_cz_kf"]["hardened_verdict"] == "DO_NOT_SUBMIT"
+    out["outside_qubit_cal"]["ok"] = out["outside_qubit_cal"]["ok"] and \
+        "E1_qubits" in out["outside_qubit_cal"]["hardened_failed_checks"]
     return out
 
 
 def decode_tamper_tests(py, ws):
-    """After the final verdict: copies of the workspace with (1) a decode whose input campaign hash was edited and
-    (2) a decode whose certification field was edited (commitment no longer recomputes) -> the referee refuses."""
+    """After the final verdict: copies of the workspace with (1) a decode whose input campaign hash was edited,
+    (2) a decode whose certification field was edited (commitment no longer recomputes), (3) the honest decodes but a
+    public commitment value that differs from the local copy -> the referee refuses every time."""
     out = {}
-    for case in ("decode_inputs_edited", "decode_table_edited"):
+    pub = ["--public-commitment", f"A={pub_val(ws, 'A')}", "--public-commitment", f"B={pub_val(ws, 'B')}"]
+    for case in ("decode_inputs_edited", "decode_table_edited", "public_commitment_differs"):
         w2 = ws + "_" + case
         if os.path.exists(w2):
             shutil.rmtree(w2)
@@ -171,16 +214,123 @@ def decode_tamper_tests(py, ws):
         P2 = H.ws_paths(w2)
         p = os.path.join(P2["handoff"], "decode_A.json")
         d = H.load_json(p)
+        args = list(pub)
         if case == "decode_inputs_edited":
             d["inputs"]["campaign_sha256"] = "0" * 64
-        else:
+        elif case == "decode_table_edited":
             t = next(v for v in d["tables"].values() if v.get("role") == "kat")
             t["certified"] = not t["certified"]
+        else:
+            args = ["--public-commitment", "A=" + "1" * 64, "--public-commitment", f"B={pub_val(ws, 'B')}"]
         with open(p, "w") as fh:
             json.dump(d, fh, indent=1, sort_keys=True)
-        out[case] = run(py, "s4g_referee.py", "--ws", w2, "final", "--i-published-the-commitments", expect=1)
+        out[case] = run(py, "s4g_referee.py", "--ws", w2, "final", *args, expect=1)
         shutil.rmtree(w2)
     return out
+
+
+def kfg_gate_test(py, ws):
+    """v4.1 KF-G end to end on a copy after Job A: the KF PUB of shots_A gets a key-free u <- v copy dependence
+    (30 % of the rows), the shot-file hash is re-published, the analyst re-runs (honest commitment of the new data),
+    and the gate must STOP with the KF-G alarm."""
+    import base64
+    import numpy as np
+    w2 = ws + "_kfg"
+    if os.path.exists(w2):
+        shutil.rmtree(w2)
+    shutil.copytree(ws, w2, ignore=shutil.ignore_patterns("analyst_*", "return"))
+    P2 = H.ws_paths(w2)
+    cfg = H.load_config(w2)
+    campaign, _, _ = H.load_campaign(cfg)
+    for f in (os.path.join(P2["handoff"], "decode_A.json"), os.path.join(P2["publish"], "commitment_A.txt"),
+              os.path.join(P2["operator"], "next_cap_B.json")):
+        if os.path.exists(f):
+            os.remove(f)
+    sp = os.path.join(P2["handoff"], "shots_A.json")
+    so = H.load_json(sp)
+    kf_id = [str(p["id"]) for p in H.job_by_name(campaign, "A")["pubs"] if p["role"] == "kf"][0]
+    rng = np.random.default_rng(20261207)
+    for p in so["pubs"]:
+        if p["id"] == kf_id:
+            cells = np.frombuffer(base64.b64decode(p["cells_b64"]), dtype=np.uint8).astype(np.int64)
+            u, v = cells >> 4, cells & 15
+            m = rng.random(len(cells)) < 0.30
+            u = np.where(m, v, u)
+            raw = ((u << 4) | v).astype(np.uint8).tobytes()
+            p["cells_b64"] = base64.b64encode(raw).decode("ascii")
+            p["cells_sha256"] = H.sha256_bytes(raw)
+    with open(sp, "w") as fh:
+        json.dump(so, fh, indent=1)
+    with open(os.path.join(P2["publish"], "shots_A.sha256"), "w") as fh:
+        fh.write(f"{H.sha256_file(sp)}  shots_A.json\n")
+    out = dict(analyst_prepare=run(py, "s4f_analyst.py", "--ws", w2, "prepare", "--job", "A"),
+               analyst_run=run(py, "s4f_analyst.py", "--ws", w2, "run", "--job", "A"))
+    out["gate"] = run(py, "s4g_referee.py", "--ws", w2, "gate", "--public-commitment", f"A={pub_val(w2, 'A')}")
+    g = H.load_json(os.path.join(P2["publish"], "gate_A.json"))
+    nxt = H.load_json(os.path.join(P2["operator"], "next_cap_B.json"))
+    out["kfg_alarm"] = bool((g.get("kfg") or {}).get("alarm"))
+    out["kfg_log_e"] = (g.get("kfg") or {}).get("log_e")
+    out["frozen_gate_action_reasons"] = g.get("gate_reasons")
+    out["next"] = nxt["action"]
+    out["ok"] = out["kfg_alarm"] and nxt["action"] == "STOP" and all(v["ok"] for k, v in out.items()
+                                                                       if isinstance(v, dict))
+    shutil.rmtree(w2)
+    return out
+
+
+def calib_adversarial(ws):
+    """Calibration pre-job analysis on modified copies of the honest offline result (in-process): sticky 1s in KF0,
+    a high base error in CALZ (non-QND-like), sticky 1s in CALT, a missing metadata id -> DO_NOT_START each."""
+    import numpy as np
+    from qiskit.primitives.containers import BitArray, DataBin, PrimitiveResult, SamplerPubResult
+    import s3c_calib as S3C
+    cfg = H.load_config(ws)
+    C = S3C.calib_paths(ws)
+    plan = H.load_json(C["plan"])
+    man, _ = S3C.manifest(cfg)
+    with open(os.path.join(C["dir"], "calib_result_offline.pkl"), "rb") as fh:
+        res = pickle.load(fh)
+    rng = np.random.default_rng(11)
+
+    def rebuild(target, fn, keep_md=True):
+        out = []
+        for cid, pr in zip(plan["ids"], res):
+            A, B = np.asarray(pr.data.ca.array).copy(), np.asarray(pr.data.cb.array).copy()
+            if cid == target:
+                A, B = fn(A, B)
+            md = dict(pr.metadata) if (keep_md or cid != target) else {"shots": pr.metadata.get("shots")}
+            out.append(SamplerPubResult(DataBin(ca=BitArray(A, 4), cb=BitArray(B, 4), shape=()), metadata=md))
+        return PrimitiveResult(out, metadata={})
+
+    def sticky_kf0(A, B):
+        m = rng.random(len(A)) < 0.05
+        A[m, 0] = 8
+        B[m, 0] = 15
+        return A, B
+
+    def high_base(A, B):
+        for col_arr in (A, B):
+            for bit in range(4):
+                m = rng.random(len(col_arr)) < 0.04
+                col_arr[m, 0] ^= np.uint8(1 << bit)
+        return A, B
+
+    def sticky_calt(A, B):
+        m = rng.random(len(A)) < 0.05
+        A[m, 0] = 15                       # ca = 1111 where the pattern has 1010 -> three 1s ending at a 0 position
+        return A, B
+
+    cases = {"honest": (res, "GO"),
+             "KF0_sticky_ones": (rebuild("KF0", sticky_kf0), "DO_NOT_START"),
+             "CALZ_high_base_error": (rebuild("CALZ", high_base), "DO_NOT_START"),
+             "CALT_sticky_ones": (rebuild("CALT", sticky_calt), "DO_NOT_START"),
+             "CALZ_no_metadata": (rebuild("CALZ", lambda A, B: (A, B), keep_md=False), "DO_NOT_START")}
+    rows = {}
+    for name, (r, want) in cases.items():
+        rep = S3C.analyse(plan, man, r, {})
+        rows[name] = dict(verdict=rep["verdict"], expected=want, ok=rep["verdict"] == want,
+                          stops=[k for k, v in (rep.get("checks") or {}).items() if v.get("stop")])
+    return rows
 
 
 def main(argv=None):
@@ -196,46 +346,85 @@ def main(argv=None):
         shutil.rmtree(ws)
     T0 = time.time()
     steps = []
-    inside_repo = os.path.join(H.R6_DEFAULT, "w12_hw_package", "guide", "out", "_ws_must_not_be_created")
+    inside_repo = os.path.join(H.PKG_DEFAULT, "guide", "out", "_ws_must_not_be_created")
     r = run(py, "s0_preflight.py", "--ws", inside_repo, expect=1)
     r["dir_not_created"] = not os.path.exists(inside_repo)
     r["ok"] = r["ok"] and r["dir_not_created"]
     steps.append(dict(name="workspace_inside_repo_refused", **r))
     steps.append(dict(name="preflight", **run(py, "s0_preflight.py", "--ws", ws, *tpl)))
+    cfg = H.load_config(ws)
+    v41 = bool(cfg.get("v41"))
+    rf = pub_val(ws, "RUN_FILES")
     steps.append(dict(name="backend_fake", **run(py, "s2_backend.py", "--ws", ws, "--fake")))
     snap = sorted(f for f in os.listdir(os.path.join(ws, "operator")) if f.startswith("calib_"))[-1]
     steps.append(dict(name="layout", **run(py, "s4a_layout.py", "--ws", ws, "--snapshot",
                                            os.path.join(ws, "operator", snap))))
     steps.append(dict(name="probe_P1_offline", **run(py, "s3_probe.py", "--ws", ws, "offline", "--job", "P1")))
     adv = probe_adversarial(ws)
+    cadv = {}
+    if v41:
+        steps.append(dict(name="calib_prejob_offline_without_public_run_files_refused",
+                          **run(py, "s3c_calib.py", "--ws", ws, "offline", expect=1)))
+        steps.append(dict(name="calib_prejob_offline", **run(py, "s3c_calib.py", "--ws", ws, "offline",
+                                                             "--public-run-files", rf)))
+        steps.append(dict(name="calib_prejob_second_build_refused",
+                          **run(py, "s3c_calib.py", "--ws", ws, "offline", "--public-run-files", rf, expect=1)))
+        cadv = calib_adversarial(ws)
     steps.append(dict(name="prepare_isa_fake", **run(py, "s4b_prepare.py", "--ws", ws, "--fake")))
     steps.append(dict(name="prepare_twice_refused", **run(py, "s4b_prepare.py", "--ws", ws, "--fake", expect=1)))
+    if v41:
+        steps.append(dict(name="pub_order_draw_B", **run(py, "s4p_order.py", "--ws", ws, "draw", "--job", "B")))
+        steps.append(dict(name="pub_order_draw_again_refused",
+                          **run(py, "s4p_order.py", "--ws", ws, "draw", "--job", "B", expect=1)))
     steps.append(dict(name="submit_A_without_audit_refused",
-                      **run(py, "s4d_submit.py", "--ws", ws, "--job", "A", "--offline", expect=1)))
+                      **run(py, "s4d_submit.py", "--ws", ws, "--job", "A", "--offline", "--accept-outside-sim-region",
+                            "--public-run-files", rf, expect=1)))
     steps.append(dict(name="audit_A", **run(py, "s4c_audit.py", "--ws", ws, "--job", "A")))
     tam = tamper_tests(py, ws)
     steps.append(dict(name="submit_A_dry_run", **run(py, "s4d_submit.py", "--ws", ws, "--job", "A")))
     steps.append(dict(name="submit_B_before_gate_refused",
-                      **run(py, "s4d_submit.py", "--ws", ws, "--job", "B", "--offline", expect=1)))
+                      **run(py, "s4d_submit.py", "--ws", ws, "--job", "B", "--offline", "--accept-outside-sim-region",
+                            "--public-run-files", rf, expect=1)))
     steps.append(dict(name="submit_A_outside_sim_region_refused",
-                      **run(py, "s4d_submit.py", "--ws", ws, "--job", "A", "--offline", expect=1)))
+                      **run(py, "s4d_submit.py", "--ws", ws, "--job", "A", "--offline", "--public-run-files", rf,
+                            expect=1)))
+    steps.append(dict(name="submit_A_without_public_run_files_refused",
+                      **run(py, "s4d_submit.py", "--ws", ws, "--job", "A", "--offline", "--accept-outside-sim-region",
+                            expect=1)))
+    steps.append(dict(name="submit_A_wrong_public_run_files_refused",
+                      **run(py, "s4d_submit.py", "--ws", ws, "--job", "A", "--offline", "--accept-outside-sim-region",
+                            "--public-run-files", "0" * 64, expect=1)))
     steps.append(dict(name="submit_A_offline", **run(py, "s4d_submit.py", "--ws", ws, "--job", "A", "--offline",
-                                                     "--accept-outside-sim-region")))
+                                                     "--accept-outside-sim-region", "--public-run-files", rf)))
     steps.append(dict(name="submit_A_again_refused",
-                      **run(py, "s4d_submit.py", "--ws", ws, "--job", "A", "--offline", expect=1)))
+                      **run(py, "s4d_submit.py", "--ws", ws, "--job", "A", "--offline", "--accept-outside-sim-region",
+                            "--public-run-files", rf, expect=1)))
     steps.append(dict(name="fetch_export_A", **run(py, "s4e_fetch.py", "--ws", ws, "--job", "A")))
     steps.append(dict(name="analyst_prepare_A", **run(py, "s4f_analyst.py", "--ws", ws, "prepare", "--job", "A")))
     steps.append(dict(name="analyst_run_A", **run(py, "s4f_analyst.py", "--ws", ws, "run", "--job", "A")))
-    steps.append(dict(name="gate_without_publication_flag_refused",
-                      **run(py, "s4g_referee.py", "--ws", ws, "gate", expect=1)))
-    steps.append(dict(name="gate", **run(py, "s4g_referee.py", "--ws", ws, "gate", "--i-published-the-commitments")))
+    steps.append(dict(name="gate_without_public_commitment_refused",
+                      **run(py, "s4g_referee.py", "--ws", ws, "gate", "--i-published-the-commitments", expect=1)))
+    steps.append(dict(name="gate_wrong_public_commitment_refused",
+                      **run(py, "s4g_referee.py", "--ws", ws, "gate", "--public-commitment", "A=" + "2" * 64,
+                            expect=1)))
+    steps.append(dict(name="gate", **run(py, "s4g_referee.py", "--ws", ws, "gate", "--public-commitment",
+                                         f"A={pub_val(ws, 'A')}")))
+    kfg = kfg_gate_test(py, ws) if v41 else {}
     steps.append(dict(name="audit_B", **run(py, "s4c_audit.py", "--ws", ws, "--job", "B")))
+    ob = ["--public-order-commitment", pub_val(ws, "ORDER_B")] if v41 else []
+    if v41:
+        steps.append(dict(name="submit_B_without_public_order_commitment_refused",
+                          **run(py, "s4d_submit.py", "--ws", ws, "--job", "B", "--offline", "--accept-outside-sim-region",
+                                "--public-run-files", rf, expect=1)))
     steps.append(dict(name="submit_B_offline", **run(py, "s4d_submit.py", "--ws", ws, "--job", "B", "--offline",
-                                                     "--accept-outside-sim-region")))
+                                                     "--accept-outside-sim-region", "--public-run-files", rf, *ob)))
     steps.append(dict(name="fetch_export_B", **run(py, "s4e_fetch.py", "--ws", ws, "--job", "B")))
     steps.append(dict(name="analyst_prepare_B", **run(py, "s4f_analyst.py", "--ws", ws, "prepare", "--job", "B")))
     steps.append(dict(name="analyst_run_B", **run(py, "s4f_analyst.py", "--ws", ws, "run", "--job", "B")))
-    steps.append(dict(name="final", **run(py, "s4g_referee.py", "--ws", ws, "final", "--i-published-the-commitments")))
+    steps.append(dict(name="final", **run(py, "s4g_referee.py", "--ws", ws, "final", "--public-commitment",
+                                          f"A={pub_val(ws, 'A')}", "--public-commitment", f"B={pub_val(ws, 'B')}")))
+    if v41:
+        steps.append(dict(name="pub_order_open_B", **run(py, "s4p_order.py", "--ws", ws, "open", "--job", "B")))
     dtam = decode_tamper_tests(py, ws)
     tam.update(dtam)
     steps.append(dict(name="package", **run(py, "s6_package.py", "--ws", ws)))
@@ -246,14 +435,29 @@ def main(argv=None):
     receipts = {j: H.load_json(os.path.join(P["operator"], f"audit_receipt_{j}.json")) for j in ("A", "B")}
     isa = H.load_json(os.path.join(P["isa"], "isa_manifest.json"))
     probe = H.load_json(os.path.join(P["probe"], "P1_report_offline.json"))["report"]
+    jobB = H.load_json(os.path.join(P["operator"], "job_B.json"))
+    calib = H.load_json(os.path.join(P["operator"], "calib", "calib_report.json")) if v41 else None
     summary = dict(
-        title="guide reference scripts: offline rehearsal (fake heavy-hex backend + qiskit-aer, noiseless)",
+        title="guide reference scripts (w13 package): offline rehearsal (fake heavy-hex backend + qiskit-aer, noiseless)",
         time_utc=H.now_utc(), seconds=round(time.time() - T0, 1), python=sys.version.split()[0],
+        protocol=cfg.get("protocol"), v41=v41,
         script_sha256={f: H.sha256_file(os.path.join(HERE, f)) for f in sorted(os.listdir(HERE)) if f.endswith(".py")},
+        run_files_digest=H.load_json(os.path.join(P["operator"], "preflight.json"))["run_files"]["digest"],
         steps=steps, all_steps_ok=all(s["ok"] for s in steps),
         probe_P1_offline=dict(verdict=probe["verdict"], checks={k: v.get("ok") for k, v in probe["checks"].items()
                                                                   if isinstance(v, dict) and "ok" in v}),
         probe_adversarial=adv, probe_adversarial_ok=all(v["ok"] for v in adv.values()),
+        calib_prejob=None if not v41 else dict(verdict=calib["verdict"], checks={k: dict(value=v["value"],
+                                                                                         stop_if_ge=v["stop_if_ge"])
+                                                                                 for k, v in calib["checks"].items()},
+                                               report_only=calib["report_only"]),
+        calib_adversarial=cadv, calib_adversarial_ok=all(v["ok"] for v in cadv.values()),
+        kfg_gate_test=kfg, kfg_gate_test_ok=(not v41) or kfg.get("ok", False),
+        pub_order=None if not v41 else dict(submitted_in_random_order=jobB.get("ids_submission_order") !=
+                                            jobB.get("ids_registered_order"),
+                                            reordered_for_export=bool(jobB.get("reordered_to_registered_order")),
+                                            opening_published=os.path.exists(os.path.join(P["publish"],
+                                                                                          "PUB_ORDER_B.opening.json"))),
         tamper=tam, tamper_ok=all(v["ok"] for v in tam.values()),
         isa=dict(n=isa["n"], n_bad=isa["n_bad"], optimization_level=isa["optimization_level"],
                  cz_unchanged=sum(r["cz_unchanged"] for r in isa["circuits"].values()),
@@ -262,25 +466,38 @@ def main(argv=None):
                  cz_on_placed_edges=sum(r["cz_on_placed_edges"] for r in isa["circuits"].values()),
                  measure_on_control_only=sum(r["measure_on_control_only"] for r in isa["circuits"].values())),
         audit={j: dict(verdict=r["verdict"], n_keyed=r["n_keyed"], n_cal=r["n_cal"],
-                       max_tvd=r["max_tvd_by_kind_and_role"]) for j, r in receipts.items()},
+                       max_tvd=r["max_tvd_by_kind_and_role"], hardened=dict(verdict=r["hardened"]["verdict"],
+                                                                            n=r["hardened"]["n"],
+                                                                            n_alarm=r["hardened"]["n_alarm"],
+                                                                            by_role=r["hardened"]["by_role"]))
+               for j, r in receipts.items()},
         gate=dict(action=gate["action"], cap_B=gate.get("cap_s"), usage_assumed=gate.get("usage_assumed_s"),
                   reason=gate.get("reason")),
         outcome=dict(outcome=outcome["outcome"], n_certified_correct=outcome["n_certified_correct"],
-                     n_targets=outcome["n_targets"], n_false_reported=outcome["n_false_reported"]),
+                     n_targets=outcome["n_targets"], n_false_reported=outcome["n_false_reported"],
+                     v41=outcome.get("v41")),
         not_shown=["IBM row order", "circuit_metadata echo by IBM Runtime", "usage reporting and granularity",
                    "sub-job count", "max_execution_time minimum/rounding/enforcement", "real-device noise",
-                   "qiskit-ibm-runtime option names (lazy import never executed offline)"])
+                   "qiskit-ibm-runtime option names (lazy import never executed offline)",
+                   "hardware values of the calibration pre-job statistics (noiseless Aer gives the ideal pattern)"])
     summary["ok"] = summary["all_steps_ok"] and summary["probe_adversarial_ok"] and summary["tamper_ok"] and \
-        outcome["outcome"] == "success"
+        summary["calib_adversarial_ok"] and summary["kfg_gate_test_ok"] and outcome["outcome"] == "success" and \
+        all(r["hardened"]["verdict"] == "SUBMIT_ALLOWED" for r in receipts.values()) and \
+        ((not v41) or (calib["verdict"] == "GO" and summary["pub_order"]["opening_published"]))
     if a.out:
         H.dump_json(summary, a.out)
-    H.say(json.dumps(dict(ok=summary["ok"], all_steps_ok=summary["all_steps_ok"],
+    H.say(json.dumps(dict(ok=summary["ok"], all_steps_ok=summary["all_steps_ok"], v41=v41,
                           probe_adversarial_ok=summary["probe_adversarial_ok"], tamper_ok=summary["tamper_ok"],
-                          outcome=summary["outcome"], seconds=summary["seconds"]), indent=1))
-    for s in steps:
-        if not s["ok"]:
-            H.say(f"STEP FAILED: {s['name']}: exit {s['exit']} (expected {s['expected_exit']}) {s['last_line']} "
-                  f"{s['stderr_tail']}")
+                          calib_adversarial_ok=summary["calib_adversarial_ok"],
+                          kfg_gate_test_ok=summary["kfg_gate_test_ok"],
+                          outcome=summary["outcome"]["outcome"], seconds=summary["seconds"]), indent=1))
+    for s_ in steps:
+        if not s_["ok"]:
+            H.say(f"STEP FAILED: {s_['name']}: exit {s_['exit']} (expected {s_['expected_exit']}) {s_['last_line']} "
+                  f"{s_['stderr_tail']}")
+    for k, v in list(tam.items()) + [("kfg", kfg)] + list(cadv.items()):
+        if isinstance(v, dict) and v and not v.get("ok", True):
+            H.say(f"CHECK FAILED: {k}: {json.dumps(v, default=str)[:600]}")
     return 0 if summary["ok"] else 1
 
 
