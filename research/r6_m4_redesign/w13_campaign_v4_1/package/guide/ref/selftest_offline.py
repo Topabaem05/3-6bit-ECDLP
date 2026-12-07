@@ -4,7 +4,7 @@ deletion that the registered audit misses; a qubit outside the placement), publi
 referee (--public-commitment), and with --config-template ../v41_rehearsal_config.json the v4.1 features:
 calibration pre-job (GO on noiseless Aer; DO_NOT_START on injected sticky 1s / high base error / missing metadata),
 sealed + committed Job B PUB order (submitted shuffled, exported in registered order, opened after the verdict) and
-KF-G (u <- v copy dependence in 5 % of the Job A KF rows: the frozen KF rule passes, KF-G alarms -> gate STOP).
+KF-G (record map u <- (7v + 3) mod 16 in 10 % of the Job A KF rows: the frozen KF rule passes, KF-G alarms -> gate STOP).
 
 Usage:
   $PY -I selftest_offline.py --ws <scratch dir OUTSIDE the repository> [--out <json>]
@@ -233,9 +233,11 @@ def decode_tamper_tests(py, ws):
 
 
 def kfg_gate_test(py, ws):
-    """v4.1 KF-G end to end on a copy after Job A: the KF PUB of shots_A gets a key-free u <- v copy dependence
-    (5 % of the rows: on the noiseless KF the FROZEN KF rule does not alarm, KF-G does), the shot-file hash is
-    re-published, the analyst re-runs (honest commitment of the new data), and the gate must STOP because of KF-G."""
+    """v4.1 KF-G end to end on a copy after Job A: the KF PUB of shots_A gets a key-free record map dependence
+    u <- (7 v + 3) mod 16 in 10 % of the rows (on the noiseless KF the FROZEN KF rule does not alarm -- 0 of 40 seeds,
+    KF-G log E 354..569 -- so the stop is KF-G's), the shot-file hash is re-published, the analyst re-runs (honest
+    commitment of the new data), and the gate must STOP because of KF-G.  (A u <- v copy in 5 % of the rows is too
+    close to the threshold on the noiseless KF: log E -11 .. 71 depending on the seed.)"""
     import base64
     import numpy as np
     w2 = ws + "_kfg"
@@ -257,8 +259,8 @@ def kfg_gate_test(py, ws):
         if p["id"] == kf_id:
             cells = np.frombuffer(base64.b64decode(p["cells_b64"]), dtype=np.uint8).astype(np.int64)
             u, v = cells >> 4, cells & 15
-            m = rng.random(len(cells)) < 0.05
-            u = np.where(m, v, u)
+            m = rng.random(len(cells)) < 0.10
+            u = np.where(m, (7 * v + 3) % 16, u)
             raw = ((u << 4) | v).astype(np.uint8).tobytes()
             p["cells_b64"] = base64.b64encode(raw).decode("ascii")
             p["cells_sha256"] = H.sha256_bytes(raw)

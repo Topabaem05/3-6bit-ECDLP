@@ -148,10 +148,12 @@ add("pre-job", "calibration pre-job: circuits = protocol draft (except comments)
 add("PUB order", "Job B PUB order: commitment before data, release after RUN_B only, shuffled submission, registered-"
                  "order export by metadata id, verification at the verdict (mismatch -> INVALID)",
     bool(c4) and all(g(c4, "pub_order").values()) and
-    all(g(c4b, k, "rc") not in (None, 0) for k in ("H9_released_order_edited", "H10_wrong_public_order_commitment")) and
+    g(c4b, "H10_wrong_public_order_commitment", "rc") not in (None, 0) and
+    g(c4b, "H9_released_order_edited_caught_at_verdict", "outcome") == "no-conclusion" and
     g(c4b, "H11_job_B_not_in_committed_order", "outcome") == "no-conclusion",
-    f"dry run {g(c4, 'pub_order')}; edited released order / wrong public commitment -> refused; job record order "
-    f"changed -> final no-conclusion, targets NOT_ANALYZED")
+    f"dry run {g(c4, 'pub_order')}; wrong public order commitment -> submission refused; an edited released order "
+    f"is NOT caught before submission (the operator holds no salt) but the verdict makes Job B INVALID (no "
+    f"conclusion, targets NOT_ANALYZED); job record order changed -> same")
 n_fail = sum(c["status"] == "FAIL" for c in checks)
 overall = ("PACKAGE FIXES: DONE -- the five w12 findings are fixed and re-tested, the hardened ISA audit is mandatory, "
            "the w12 check suite passes on the fixed copies and the v4.1 Aer dry run runs end to end up to submission"

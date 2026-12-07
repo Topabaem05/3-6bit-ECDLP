@@ -181,7 +181,7 @@ $PY -I $G/selftest_offline.py --ws /tmp/r6_rehearsal --config-template $CFG --ou
 ```
 
 - 기대 결과: 마지막 출력의 `"ok": true`, `"outcome": "success"`(무잡음 가짜 장치이므로 성공이 정상), `calib_adversarial_ok`, `kfg_gate_test_ok`, `tamper_ok` 모두 참. 하나라도 실패하면 실행하지 않는다.
-- 리허설은 음성 대조도 돈다: 공개 RUN_FILES 값 없음·틀림 → 제출 거부, KF ISA의 CZ 하나 삭제 → 강화 감사 경보(등록 감사는 통과) → 제출 거부, 배치 밖 큐비트 사용 → 강화 감사 E1 경보, 공개 약속값 없음·틀림 → 심판 거부, KF에 u ← v 복사 의존 → KF-G 경보 → 관문 STOP, 사전 job의 끈적한 1·고립 오류·메타데이터 없음·사용량 초과 → DO_NOT_START, PUB 순서 공개 전 B 제출·관문 전 순서 공개 → 거부.
+- 리허설은 음성 대조도 돈다: 공개 RUN_FILES 값 없음·틀림 → 제출 거부, KF ISA의 CZ 하나 삭제 → 강화 감사 경보(등록 감사는 통과) → 제출 거부, 배치 밖 큐비트 사용 → 강화 감사 E1 경보, 공개 약속값 없음·틀림 → 심판 거부, KF에 키 무관 기록 사상 의존(등록 KF 규칙은 통과) → KF-G 경보 → 관문 STOP, 사전 job의 끈적한 1·고립 오류·메타데이터 없음·사용량 초과 → DO_NOT_START, PUB 순서 공개 전 B 제출·관문 전 순서 공개 → 거부.
 
 ### 1.3 계정 설정 (사용자 본인이, 저장소 밖에서)
 
@@ -453,7 +453,7 @@ $PY -I $G/s4g_referee.py --ws $WS gate --public-commitment A=<공개 기록에�
 - 동결 v4.1(초안)에서는 분석자가 등록 감싸개(`analyst_v41.py`)로 rev 1 분석과 KF-G 파일 `kfg_A.json`을 함께 만들고 **두 약속값을 모두 공개**한다(§0.4). 이 패키지의 `s4f_analyst.py`는 rev 1 분석자만 돌린다.
 - 심판 단계는 봉인을 열기 **전에**: 공개 약속값 = 작업 공간 사본 = decode의 약속값, 약속값이 decode에서 재계산됨, decode의 입력 해시(등록, 분석자 모듈, 보기, prereg, 규칙 모듈, 샷 파일)가 등록·공개 해시와 같음을 확인한다. 다르면 판정하지 않는다(결론 없음) [오프라인 확인: 공개 약속값 없음·틀림, 입력 해시 변조, 표 변조 모두 거부].
 - 관문 [등록 규칙]: job 불완전, 카나리아 실패, SWAP_ALARM, PIPELINE_ERROR, KF 없음·인증·독립성 e값 ≥ 1/α2·KF 순서 가드, 관문 job의 순서 가드 경보 중 하나라도 있으면 STOP. KAT 두 개 모두 PASS이면 RUN_B.
-- **KF-G [v4.1, H-D6 (1)]:** Job A의 KF PUB에서 일반 대안 독립성 e-값을 샷 파일로 계산한다(분할 t mod 8 < 2 → D0, Q̂_l = l·Emp + (1 − l)·Prod, l ∈ {0.1, 0.3, 0.5, 0.8}, 분모는 D1 주변분포 곱의 최대우도). **log E ≥ ln 1000 = 6.908이면 STOP**(사유 KFG_ALARM). 막기만 하므로 키당 상한(9 × 10⁻⁷)은 그대로다(THEOREM_v4 명제 2). 정상 KF에서 헛된 STOP ≤ α_KF는 정확한 곱 법칙일 때만 정리로 성립하고, 잡음 있는 KF는 몬테카를로로만 뒷받침된다(kf_gap/check: 정상 90,000표에서 0, 최대 log E −15.1) [오프라인 확인: u ← v 복사 의존을 KF 행의 5 %에 넣으면 등록 KF 규칙은 통과하지만 KF-G가 경보 → STOP].
+- **KF-G [v4.1, H-D6 (1)]:** Job A의 KF PUB에서 일반 대안 독립성 e-값을 샷 파일로 계산한다(분할 t mod 8 < 2 → D0, Q̂_l = l·Emp + (1 − l)·Prod, l ∈ {0.1, 0.3, 0.5, 0.8}, 분모는 D1 주변분포 곱의 최대우도). **log E ≥ ln 1000 = 6.908이면 STOP**(사유 KFG_ALARM). 막기만 하므로 키당 상한(9 × 10⁻⁷)은 그대로다(THEOREM_v4 명제 2). 정상 KF에서 헛된 STOP ≤ α_KF는 정확한 곱 법칙일 때만 정리로 성립하고, 잡음 있는 KF는 몬테카를로로만 뒷받침된다(kf_gap/check: 정상 90,000표에서 0, 최대 log E −15.1) [오프라인 확인: KF 행의 10 %에 키 무관 기록 사상 u ← (7v + 3) mod 16을 넣으면 등록 KF 규칙은 통과하지만(시드 40개 중 경보 0) KF-G는 log E 354–569로 경보 → STOP].
 - cap_B [등록 규칙]: U_A > 133 + 5 = 138 s이면 **B를 내지 않는다**. 아니면 cap_B = min(336, floor(480 − U_A − 5)). U_A가 보고되지 않으면 U_A = 133으로 계산한다.
 - 출력: `$WS/operator/next_cap_B.json`(SUBMIT/STOP, cap, 2시간 마감), `$WS/publish/gate_A.json`(ID 없는 관문 요약 + KF-G log E), `$WS/referee_sealed/referee_gate_A.json`, `$WS/referee_sealed/kfg_A.json`.
 

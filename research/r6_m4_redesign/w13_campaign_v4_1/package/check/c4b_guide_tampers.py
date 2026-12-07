@@ -248,7 +248,17 @@ opp = os.path.join(ws, "operator", "pub_order_B.json")
 od = json.load(open(opp))
 od["order"][0], od["order"][1] = od["order"][1], od["order"][0]
 json.dump(od, open(opp, "w"), indent=1)
-res["H9_released_order_edited"] = call(ws, *SUBB)
+# the operator holds no salt, so an edited released order cannot be detected before submission; the referee's
+# verification at the verdict must make Job B INVALID (no conclusion), as in the v4.1 draft (job_b_pub_order block)
+h9 = dict(submit_B=call(ws, *SUBB), fetch_B=call(ws, "s4e_fetch.py", "--job", "B"),
+          prepare_B=call(ws, "s4f_analyst.py", "prepare", "--job", "B"), run_B=call(ws, "s4f_analyst.py", "run", "--job", "B"))
+h9["final"] = call(ws, "s4g_referee.py", "final", "--public-commitment", f"A={CA}", "--public-commitment",
+                   f"B={pubv(ws, 'B')}")
+oc9 = json.load(open(os.path.join(ws, "publish", "outcome.json"))) if os.path.exists(
+    os.path.join(ws, "publish", "outcome.json")) else {}
+h9.update(outcome=oc9.get("outcome"), reason=(oc9.get("reason") or "")[:120],
+          targets_not_analyzed=all(r["outcome"] == "NOT_ANALYZED" for r in oc9.get("per_target_sorted_by_key", [{}])))
+res["H9_released_order_edited_caught_at_verdict"] = h9
 ws = fresh("h10")
 reset_job_b(ws)
 call(ws, "s4g_referee.py", "gate", "--public-commitment", f"A={CA}")
@@ -280,14 +290,18 @@ res["H12_final_public_commitment_differs"] = call(ws, "s4g_referee.py", "final",
                                                   "--public-commitment", "B=" + "3" * 64)
 
 # ------------------------------------------------------------------ summary
-special = {"G4_UA_140", "H11_job_B_not_in_committed_order"}
+special = {"G4_UA_140", "H11_job_B_not_in_committed_order", "H9_released_order_edited_caught_at_verdict"}
 ok_g4 = (res["G4_UA_140"]["next_cap_B_action"] == "STOP" and res["G4_UA_140"]["release_order"]["rc"] != 0
          and res["G4_UA_140"]["submit_B"]["rc"] != 0)
 h11 = res["H11_job_B_not_in_committed_order"]
 ok_h11 = h11["final"]["rc"] == 0 and h11["outcome"] == "no-conclusion" and h11["targets_not_analyzed"]
+h9 = res["H9_released_order_edited_caught_at_verdict"]
+ok_h9 = h9["submit_B"]["rc"] == 0 and h9["final"]["rc"] == 0 and h9["outcome"] == "no-conclusion" and \
+    h9["targets_not_analyzed"] and "order" in h9["reason"]
 res["all_refused"] = all(v["rc"] != 0 for k, v in res.items()
                          if k[0] in "GH" and isinstance(v, dict) and "rc" in v and not k.startswith("G5_")
-                         and k not in special and k != "G5_isa_qasm_copy_changed_after_audit") and ok_g4 and ok_h11
+                         and k not in special and k != "G5_isa_qasm_copy_changed_after_audit") and ok_g4 and ok_h11 \
+    and ok_h9
 res["G5_copy_change_accepted_as_expected"] = res["G5_isa_qasm_copy_changed_after_audit"]["rc"] == 0
 res["no_traceback"] = all(not v.get("traceback", False) for k, v in res.items()
                           if k[0] in "GH" and isinstance(v, dict) and "rc" in v)
