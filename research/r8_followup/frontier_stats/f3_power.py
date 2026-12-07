@@ -28,7 +28,6 @@ import json  # noqa: E402
 import math  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
-from multiprocessing import Pool  # noqa: E402
 
 import numpy as np  # noqa: E402
 
@@ -75,8 +74,28 @@ def nested_grid(base, lo, hi, k):
     return g[g >= 8]
 
 
-def stage1(args):
-    design, variant, r = args
+PARTS = os.path.join(HERE, "out", "f3_parts")
+
+
+def part_path(tag):
+    return os.path.join(PARTS, tag.replace("|", "_") + ".json")
+
+
+def min_log_e_chunked(pt, cnt, chunk=250):
+    Lm, LE = [], []
+    for s in range(0, len(cnt), chunk):
+        a, b = pt.min_log_e(cnt[s:s + chunk])
+        Lm.append(a)
+        LE.append(b)
+    return np.concatenate(Lm), np.concatenate(LE)
+
+
+def stage1_key(args):
+    """one (design, variant, r, key d) of stage 1; result written to out/f3_parts (resumable)."""
+    design, variant, r, d = args
+    tag = f"s1|{design}|{variant}|{r}|{d}"
+    if os.path.exists(part_path(tag)):
+        return tag
     t0 = time.time()
     e, Va, Vb, Q = setup(design, variant, r)
     m = len(Va)
@@ -84,40 +103,43 @@ def stage1(args):
     rS = R.RuleSR(r, Va, Vb, stat="vis", indep=False)
     Fr = R.stat_candidate(R.cand_round(r, m, m), r)
     Fm = R.stat_candidate(R.cand_map(R.vis_laws(r, Va, Vb)), r)
-    base = e["summary"]["N90_an_r"]
-    grid = nested_grid(base, 0.05, 14.0, 40)
-    per_key = {}
-    for d in range(1, r):
-        rng = np.random.default_rng(seed(f"f3s1|{design}|{variant}|{r}|{d}"))
-        istar = e["per_key"][d - 1]["weakest_competitor"] - 1
-        cnt = np.zeros((T1, rS.ncell))
-        prev = 0
-        P = {c: [] for c in CRIT1}
-        wrong = {"S_r": 0, "C_round": 0, "C_map": 0}
-        for N in grid:
-            cnt += rng.multinomial(int(N - prev), Q[d - 1], size=T1)
-            prev = N
-            Lm, LE = rS.pt.min_log_e(cnt)
-            others = np.delete(np.arange(r - 1), d - 1)
-            for name, thr in [("S_r", thr_r), ("S_11", THR11)]:
-                ok = (Lm[:, d - 1] >= thr) & ((Lm[:, others] >= thr).sum(1) == 0)
-                P[name].append(float(ok.mean()))
-            wrong["S_r"] += int((Lm[:, others] >= thr_r).any(1).sum())
-            P["S_weak"].append(float((LE[:, d - 1, istar] >= thr_r).mean()))
-            for name, F in [("round", Fr), ("map", Fm)]:
-                h = cnt @ F.T
-                Lc = R.candidate_min_log_e_top2(h)
-                okc = (Lc[:, d - 1] >= thr_r) & ((Lc[:, others] >= thr_r).sum(1) == 0)
-                P[f"C_{name}"].append(float(okc.mean()))
-                wrong[f"C_{name}"] += int((Lc[:, others] >= thr_r).any(1).sum())
-                P[f"U_{name}"].append(float((h[:, d - 1] > h[:, others].max(1)).mean()))
-        per_key[d] = dict(P=P, wrong_passes=wrong, N90={c: n90(grid, P[c]) for c in CRIT1})
-    return dict(design=design, variant=variant, r=r, grid=grid.tolist(), thr_r=thr_r, per_key=per_key,
-                seconds=time.time() - t0)
+    grid = nested_grid(e["summary"]["N90_an_r"], 0.05, 14.0, 40)
+    rng = np.random.default_rng(seed(f"f3s1|{design}|{variant}|{r}|{d}"))
+    istar = e["per_key"][d - 1]["weakest_competitor"] - 1
+    cnt = np.zeros((T1, rS.ncell))
+    prev = 0
+    P = {c: [] for c in CRIT1}
+    wrong = {"S_r": 0, "C_round": 0, "C_map": 0}
+    others = np.delete(np.arange(r - 1), d - 1)
+    for N in grid:
+        cnt += rng.multinomial(int(N - prev), Q[d - 1], size=T1)
+        prev = N
+        Lm, LE = min_log_e_chunked(rS.pt, cnt)
+        for name, thr in [("S_r", thr_r), ("S_11", THR11)]:
+            ok = (Lm[:, d - 1] >= thr) & ((Lm[:, others] >= thr).sum(1) == 0)
+            P[name].append(float(ok.mean()))
+        wrong["S_r"] += int((Lm[:, others] >= thr_r).any(1).sum())
+        P["S_weak"].append(float((LE[:, d - 1, istar] >= thr_r).mean()))
+        for name, F in [("round", Fr), ("map", Fm)]:
+            h = cnt @ F.T
+            Lc = R.candidate_min_log_e_top2(h)
+            okc = (Lc[:, d - 1] >= thr_r) & ((Lc[:, others] >= thr_r).sum(1) == 0)
+            P[f"C_{name}"].append(float(okc.mean()))
+            wrong[f"C_{name}"] += int((Lc[:, others] >= thr_r).any(1).sum())
+            P[f"U_{name}"].append(float((h[:, d - 1] > h[:, others].max(1)).mean()))
+    res = dict(design=design, variant=variant, r=r, d=d, grid=grid.tolist(), thr_r=thr_r, P=P, wrong_passes=wrong,
+               N90={c: n90(grid, P[c]) for c in CRIT1}, seconds=time.time() - t0)
+    tmp = part_path(tag) + ".tmp"
+    json.dump(res, open(tmp, "w"), default=float)
+    os.replace(tmp, part_path(tag))
+    return tag
 
 
 def stage2(args):
     design, variant, r, d, n90_pair = args
+    tag = f"s2|{design}|{variant}|{r}|{d}"
+    if os.path.exists(part_path(tag)):
+        return tag
     t0 = time.time()
     e, Va, Vb, Q = setup(design, variant, r)
     thr_r = math.log(1 / R.alpha_alloc(r)[0])
@@ -136,7 +158,7 @@ def stage2(args):
         c1 += rng.multinomial(n1 - p1, Q[d - 1], size=T2)
         p0, p1 = n0, n1
         full = c0 + c1
-        Lm, _ = rule.pt.min_log_e(full)
+        Lm, _ = min_log_e_chunked(rule.pt, full)
         LI = ind.log_e(c0, c1)
         for name, thr in [("cert_r", thr_r), ("cert_11", THR11)]:
             dec = rule.decide_from_parts(Lm, LI, thr1=thr)
@@ -146,15 +168,46 @@ def stage2(args):
         res["indep"].append(float((LI >= rule.thr2).mean()))
         res["pairs_r"].append(float(((Lm[:, d - 1] >= thr_r) & ((Lm[:, others] >= thr_r).sum(1) == 0)).mean()))
     res["N90"] = {k: n90(grid, res[k]) for k in ["cert_r", "cert_11", "indep", "pairs_r"]}
-    return dict(design=design, variant=variant, r=r, d=d, grid=grid.tolist(), res=res, seconds=time.time() - t0)
+    out = dict(design=design, variant=variant, r=r, d=d, grid=grid.tolist(), res=res, seconds=time.time() - t0)
+    tmp = part_path(tag) + ".tmp"
+    json.dump(out, open(tmp, "w"), default=float)
+    os.replace(tmp, part_path(tag))
+    return tag
+
+
+def run_jobs(fn, jobs):
+    """ProcessPoolExecutor with restart: a killed worker raises BrokenProcessPool instead of hanging; finished
+    jobs are on disk, so the loop simply resubmits the missing ones (at most 5 rounds)."""
+    from concurrent.futures import ProcessPoolExecutor, as_completed
+    from concurrent.futures.process import BrokenProcessPool
+    for attempt in range(5):
+        todo = [j for j in jobs if not os.path.exists(part_path(("s1|" if fn is stage1_key else "s2|") +
+                                                                   "|".join(str(x) for x in j[:4])))]
+        if not todo:
+            return
+        try:
+            with ProcessPoolExecutor(WORKERS) as ex:
+                futs = [ex.submit(fn, j) for j in todo]
+                for f in as_completed(futs):
+                    f.result()
+        except BrokenProcessPool as err:
+            print("worker lost, resubmitting:", err, flush=True)
+    raise RuntimeError("jobs still missing after 5 rounds")
 
 
 def main():
     t0 = time.time()
+    os.makedirs(PARTS, exist_ok=True)
+    configs = [(dz, v, r) for r in sorted(R.PRIMES, reverse=True) for dz in ["H", "L"] for v in ["profile", "uniform"]]
     if MODE == "s1":
-        configs = [(dz, v, r) for r in sorted(R.PRIMES, reverse=True) for dz in ["H", "L"] for v in ["profile", "uniform"]]
-        with Pool(WORKERS) as pool:
-            s1 = pool.map(stage1, configs, chunksize=1)
+        jobs = [(dz, v, r, d) for (dz, v, r) in configs for d in range(1, r)]
+        run_jobs(stage1_key, jobs)
+        s1 = []
+        for dz, v, r in configs:
+            parts = [json.load(open(part_path(f"s1|{dz}|{v}|{r}|{d}"))) for d in range(1, r)]
+            s1.append(dict(design=dz, variant=v, r=r, grid=parts[0]["grid"], thr_r=parts[0]["thr_r"],
+                           per_key={p["d"]: dict(P=p["P"], wrong_passes=p["wrong_passes"], N90=p["N90"]) for p in parts},
+                           seconds=sum(p["seconds"] for p in parts)))
         json.dump(dict(T1=T1, stage1=s1, seconds=time.time() - t0), open(os.path.join(HERE, "out", "f3_stage1.json"), "w"),
                   default=float)
         for res in s1:
@@ -172,8 +225,8 @@ def main():
         for d in keys:
             jobs.append((res["design"], res["variant"], res["r"], d, res["per_key"][d]["N90"]["S_r"][0]))
     jobs.sort(key=lambda j: -j[2])
-    with Pool(WORKERS) as pool:
-        s2 = pool.map(stage2, jobs, chunksize=1)
+    run_jobs(stage2, jobs)
+    s2 = [json.load(open(part_path(f"s2|{j[0]}|{j[1]}|{j[2]}|{j[3]}"))) for j in jobs]
     out = dict(T1=s1["T1"], T2=T2, stage1=s1["stage1"], stage2=s2, seconds_stage1=s1["seconds"],
                seconds_stage2=time.time() - t0)
     json.dump(out, open(os.path.join(HERE, "out", "f3_power.json"), "w"), default=float)
