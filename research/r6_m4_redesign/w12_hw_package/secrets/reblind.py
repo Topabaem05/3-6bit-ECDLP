@@ -189,8 +189,7 @@ def substitute(obj, mapping):
         return dict(items)
     if isinstance(obj, list):
         new = [substitute(x, mapping) for x in obj]
-        if new and all(isinstance(x, str) for x in new) and sum(x in obj for x in mapping) >= 1 and \
-                any(x in mapping for x in obj):
+        if new and all(isinstance(x, str) for x in new) and any(x in mapping for x in obj):
             return sorted(new)
         if new and all(isinstance(x, dict) and "id" in x and "role" in x for x in new) and \
                 any(x.get("id") in mapping for x in obj):
@@ -466,6 +465,8 @@ def verify_public_dir(public_dir, cfg, r6_dir, extra_forbidden_tokens=(), extra_
     if man.get("format") != FORMAT_PUBLIC:
         fails.append("public manifest format")
     scheme = man["id_scheme"]
+    if any(scheme.get(k) != cfg["id_scheme"].get(k, "") for k in ("alphabet", "length", "prefix")):
+        fails.append("published ID scheme differs from the configured one")
     base_reg, base_sha, _ = read_json(os.path.join(r6_dir, cfg["base_registration"]["file"]))
     if base_sha != man["base_registration"]["sha256"] or base_sha != cfg["base_registration"]["sha256"]:
         fails.append("base registration sha256 differs from the public manifest / config")
@@ -685,6 +686,7 @@ def write_new(path, data, mode=0o600):
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
     with os.fdopen(fd, "wb") as fh:
         fh.write(data)
+    os.chmod(path, mode)                                             # explicit: independent of the umask
 
 
 def rel_or_external(path, r6_dir, label):
@@ -924,7 +926,9 @@ def prepare(args):
                                        f"{len(res['extra_failures'])} extra failure(s) in the public files")
                 write_new(os.path.join(staging, "public_scan.json"), dump_bytes(mod.public_summary(res)), 0o644)
         # ------------------------------------------------------------ publish (atomic move out of the sealed tree)
-        os.makedirs(public_root, exist_ok=True)
+        if not os.path.isdir(public_root):
+            os.makedirs(public_root)
+            os.chmod(public_root, 0o755)
         try:
             os.rename(staging, public_run)
         except OSError:
