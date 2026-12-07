@@ -149,10 +149,16 @@ def run_scan(public_dir, new_sealed_path, old_sealed_paths, cfg=None, r6_dir=Non
         name = os.path.relpath(fp, public_dir) if public_dir and fp.startswith(public_dir) else os.path.basename(fp)
         with open(fp, "rb") as fh:
             raw = fh.read()
+        fsha = sha256_bytes(raw)
+        if fsha in digests:
+            extra.append(dict(path=name, type="sealed_file_copy"))
         try:
             text = raw.decode("utf-8")
         except UnicodeDecodeError:
+            extra.append(dict(path=name, type="binary_file"))
             continue
+        if "OPENQASM" in text and fsha not in public_hashes:
+            extra.append(dict(path=name, type="circuit_text"))      # a circuit reveals its key classically (r = 11)
         toks = TOKEN_RE.findall(text) + TOKEN_RE.findall(os.path.basename(fp))
         if set(toks) & old_ids:
             extra.append(dict(path=name, type="old_id_token"))

@@ -579,6 +579,8 @@ def verify_public_dir(public_dir, cfg, r6_dir, extra_forbidden_tokens=(), extra_
                 continue
             if set(TOKEN_RE.findall(text)) & exposed:
                 fails.append(f"{fn}: contains an exposed (registered) ID")
+            if "OPENQASM" in text:
+                fails.append(f"{fn}: circuit text in a public file (a circuit reveals its key classically at r = 11)")
             hx = set(HEX64_RE.findall(text))
             if hx & set(extra_forbidden_hashes):
                 fails.append(f"{fn}: contains a per-ID hash")

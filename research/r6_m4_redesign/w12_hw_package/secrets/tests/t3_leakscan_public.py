@@ -6,7 +6,7 @@
       (2) the ORIGINAL w10_tools/leakscan.py (pinned file, read-only) run as a separate process with both maps,
       (3) reblind.py verify-public (analyst-safe structural checks, no sealed input).
     Expected: zero findings everywhere.
- B  planted leaks (each in its own copy of the public directory): 14 ways of writing ID linkage into public files.
+ B  planted leaks (each in its own copy of the public directory): 15 ways of writing ID linkage into public files.
     Expected: every plant is flagged by at least one detector (reported per detector).
  C  extension point: a config with per_circuit_secrets (frame-seed style) prepares cleanly, the secrets stay sealed,
     and a planted secret is flagged.
@@ -106,6 +106,9 @@ try:
                                                        if e.get("key"))),
         "P13_renamed_circuit_copied_into_public": lambda d: shutil.copy2(
             os.path.join(srun, circ[tg[0]]["qasm_file"]), os.path.join(d, "circuit.qasm")),
+        "P15_circuit_without_id_line": lambda d: open(os.path.join(d, "body.txt"), "w").write("\n".join(
+            ln for ln in open(os.path.join(srun, circ[tg[1]]["qasm_file"])).read().split("\n")
+            if not ln.startswith("// file id"))),
         "P14_job_b_targets_unsorted": lambda d: edit(d, "campaign_v4_reblinded.json", lambda o: [
             j.__setitem__("pubs", [pb for pb in j["pubs"] if pb["role"] == "target"][::-1] +
                           [pb for pb in j["pubs"] if pb["role"] != "target"]) for j in o["jobs"] if j["name"] == "B"]),
