@@ -1046,3 +1046,271 @@ The W7 user checklist (W7 RESULTS §9 item 12) and W6b §2 already define a whit
 *   ***Justification:*** Nit. The re-implementation reviewer asked for more parameters, not fewer (codebase_details-1-11, -2-11). The section is labelled a non-normative, incomplete summary pointing to hash-pinned files, which limits the staleness risk.
 *   ***Proposed Edit:*** None.
 
+## Round 3
+
+- Findings: 29 (Blocker 0, Major 8, Nit 21). Reviewers not run: none.
+- Clean round: No (8 Major before fixes). All findings resolved by PROPOSE FIX.
+
+### [Issue codebase_details-3-1] [`codebase_details`] - Severity: Major
+*   **Affected Scope:** Lines 74-79 (specifically 77) (REPORT_M4_재설계.md, round-3 line numbers) (§0.3 잡음 모형의 의미)
+*   **Discrepancy Description:** Line 77 says T1/T2 relaxation is applied during gates, during idle, and during measurement ('게이트 중, 유휴 중, 측정 중에 모두 적용한다'). The base model that produced every law does not appear to relax the qubit being measured during t_meas. Other qubits waiting during the measurement relax as idle, and that case is already covered by '유휴 중'.
+*   **Rationale:** verification/v_eval/VERIFICATION.md §3.3 lists, as an extra sensitivity outside SPEC, a 'pessimistic variant that ALSO adds relaxation to the measured qubit during the measurement time' ('측정 시간 동안 측정 큐비트에도 이완을 넣은 비관 변형'). That variant changed the law by TVD ~0.003 and eta* by ~-0.002. V-eval §3.1 shows its own DM equals dmsim to 1e-15, so the dmsim base has no measured-qubit relaxation. W4 RESULTS §9 likewise describes idle relaxation as covering waits during measurement and feed-forward. Someone re-implementing from line 77 would add relaxation on the measured qubit and get eta* about 0.002 low. That is more than twice the |d eta| <= 0.0009 agreement the report cites for G (§1, §6.4) and comparable to the class (ii) margins at x2/x2.5 (0.0039/0.0013). This is a behaviourally significant contract that the summary states wrongly, or at best ambiguously.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid. Confirmed in research/r1_qasm_audit/dmsim.py: measure() advances the measured qubit's time without relaxation.
+*   ***Proposed Edit:*** §0.3 relaxation bullet rewritten (gates and idle incl. waiting qubits; not the measured qubit during t_meas; η* −0.002 if applied, V-eval §3.3).
+
+### [Issue comprehension-3-1] [`comprehension`] - Severity: Major
+*   **Affected Scope:** Lines 120, 397 (vs 198) (REPORT_M4_재설계.md, round-3 line numbers) (§1 하드웨어 설계 권고; §7.3 step 2; §4)
+*   **Discrepancy Description:** For H-direct the report only asks the user for a criterion-B decision. Line 120 says 'H-direct ... 기준 B 문구와 맞지 않고 ... 사용자의 기준 B 해석 결정 ... 이 필요하다'. Line 397 says 'H-direct를 고르면 기준 B를 도달 가능 입력으로 넓히는 결정이 필요하고'. But the report's own §4 (line 198) says 'A와 B는 조건부였다' for H-direct. That is because criterion A requires '정책 L-direct 또는 L-conj', and H-direct is a hybrid of R-variant a-stages and L-direct b-stages.
+*   **Rationale:** The A conflict appears in three sources. MILESTONE.md line 29 (1차 판정) says 'A, B: 조건부 ... 위 표의 문구("정책 L-direct 또는 L-conj", "32개 기저상태 모두")와 맞지 않는다'. verification/v_eval/VERIFICATION.md line 13 (A 충족(조건부)) says '추천 정책 H-direct는 ... 혼합입니다. MILESTONE A 문언("L-direct 또는 L-conj")과 글자 그대로 같지는 않습니다'. Steps 1-2 of §7.3 are mandatory user decisions, so the user would be asked about B only. They would not see that picking H-direct also needs criterion A to be reinterpreted (or accepted as non-compliant) before the hardware design counts as meeting the milestone.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid (same as design-3-1).
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue comprehension-3-2] [`comprehension`] - Severity: Major
+*   **Affected Scope:** Lines 146, 204, 120 (REPORT_M4_재설계.md, round-3 line numbers) (§2 판정 기준 table (G); §4 decision table row 1)
+*   **Discrepancy Description:** Criterion G in MILESTONE.md line 17 says to re-simulate '추천 설계' (the recommended design). The report's restatement of G at line 146 drops the words '추천 설계'. Decision 1 (line 204) describes the criterion text as '(판정 대상 미지정)'. Meanwhile the report itself recommends H-direct as the hardware design (line 120), while G was checked under rule S only for L-direct. Reading '추천 설계' as the judged design L-direct is a seventh interpretation that is not disclosed. That contradicts the statement that exactly six decisions depart from the criterion wording (lines 118, 200, 365).
+*   **Rationale:** MILESTONE.md line 17: 'dmsim이 아닌 경로 ... 로 추천 설계를 다시 시뮬레이션하고'. In V-eval2 (VERIFICATION.md §8) G covers only the 12 L-direct files. A fresh reader who sees 'recommended design = H-direct' in §1 and 'G met' in §6.4 cannot tell which design G certifies. The verdict probably would not change: verification/v_eval/VERIFICATION.md line 19 shows the first V-eval passed G for H-direct against W4 rule-R values (|ΔP| <= 0.046). But the report should say so, because it claims to list every departure from the wording.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid (same as design-3-2).
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue comprehension-3-3] [`comprehension`] - Severity: Major
+*   **Affected Scope:** Lines 390-401 (REPORT_M4_재설계.md, round-3 line numbers) (§7.3 후속 작업)
+*   **Discrepancy Description:** The follow-up plan gives an order, owner, cost and duration for each step, but no acceptance or exit criteria. Step 3 says only 'cam페인 v4를 준비하고 독립 검증한다'. It does not say what the verification must show, or, on the H-direct branch, which milestone criteria (A-G, with which reinterpretations) the new delivery has to pass. Step 4 (recompute laws, margins and the eta-hat-to-N_T table from real calibrations) has no rule for what result should stop or redirect the campaign, for example negative margins or a table that returns STOP. Step 5 does not say which hardware outcome counts as a successful benchmark: 10/10 certified, partial certification, STOP, or Job B invalidation.
+*   **Rationale:** Under the Heilmeier standard ('Metrics & Exams: mid-term and final exams'), the simulation phase has a clear final exam (A-G), but the next phase, which the report calls mandatory before hardware, has none. The report already defines the parts needed for such exams: KAT outcomes (line 317), Job B invalid conditions (line 326), and STOP rules (lines 318-324). It never says how these map to success or failure for the hardware benchmark, or how partial results would be reported.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §7.3 gains a pass-criteria column (step 3 independent A–G + (a)–(j); step 4 margins > 0 and no STOP at device η; step 5 mid-term and final exams with outcome reporting).
+
+### [Issue design-3-1] [`design`] - Severity: Major
+*   **Affected Scope:** Lines 120, 397 (cf. 198) (REPORT_M4_재설계.md, round-3 line numbers) (§1 하드웨어 설계 권고; §7.3 step 2)
+*   **Discrepancy Description:** The H-direct recommendation says it needs only a user decision on criterion B ('기준 B 문구와 맞지 않고 ... 사용자의 기준 B 해석 결정과 캠페인 v4 준비가 필요하다'; step 2: '기준 B를 도달 가능 입력으로 넓히는 결정이 필요'). The iteration-1 record shows criterion A also fails its wording for H-direct. H-direct is a hybrid of R-variant a-stages (SPEC §8) and L-direct b-stages, not 'L-direct 또는 L-conj'. The report itself says at line 198 that 'A와 B는 조건부였다', which contradicts lines 120 and 397. The existing H-direct compile path has also not been checked against the narrowed A reading (decision 2). That path is W4 compile_stage_blocks / W5 compile_public, which picks blocks 'by constant point' from a library carrying [k]G names. W6b had to rebuild the L-direct library, keyed by permutation table with point, k and '[k]G' fields removed, to satisfy that reading. Finally, choosing H-direct means the hardware run would use a design that has not reached M4R. None of A-G has been independently verified for H-direct under rule S. W7 §12 evaluated fixed N only, and V-eval2 did not examine H-direct.
+*   **Rationale:** Step 2 asks the user to make the design choice, so its prerequisites need to be complete. Evidence:
+- MILESTONE.md line 29: 'A, B: 조건부 ... 문구("정책 L-direct 또는 L-conj", "32개 기저상태 모두")와 맞지 않는다'.
+- verification/v_eval/VERIFICATION.md line 13: A '충족(조건부) ... 혼합 ... MILESTONE A 문언과 글자 그대로 같지는 않습니다'.
+- w4_eval/RESULTS.md line 26 ('블록은 상수 점으로 고른다').
+- w6_ldirect/RESULTS.md §1 line 41: the library was re-indexed and '[k]G' names were removed to meet the strict reading.
+- w7_campaign/RESULTS.md §11 item 10 and §12: H-direct has fixed-N evaluation only.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid. H-direct also conflicts with criterion A (hybrid policy), needs a table-keyed compiler for decision 2, and has no rule-S A–G verification.
+*   ***Proposed Edit:*** §1 '하드웨어 설계 권고' rewritten as a bullet list incl. 'H-direct는 M4R에 도달한 설계가 아니다'; §7.3 step 2 and 3(h).
+
+### [Issue design-3-2] [`design`] - Severity: Major
+*   **Affected Scope:** Lines 118, 146, 200-209 (row 1), 365 (REPORT_M4_재설계.md, round-3 line numbers) (§2 판정 기준 table (G row); §4 decision table; §7.1)
+*   **Discrepancy Description:** Criterion G in MILESTONE.md names its object: 'dmsim이 아닌 경로 ... 로 **추천 설계**를 다시 시뮬레이션하고'. The report's §2 summary of G drops '추천 설계'. Decision 1's 'criterion text' cell says '(판정 대상 미지정)', which is not true for G. The report also recommends H-direct, not L-direct, as the design for hardware (lines 120, 397). Read literally, with the report's own recommendation, G's object is therefore H-direct. Treating G as applying to the judged design L-direct is an interpretation that the decision list does not include, yet lines 118 and 365 say the decisions are '모두 6개'. Under a literal reading:
+- Iteration-1 V-eval passed an Aer check of H-direct under rule R.
+- Under decision 5's rule-S baseline, no Aer comparison exists for H-direct.
+So the literal reading could leave G not verified, rather than met.
+*   **Rationale:** The report presents the six decisions as the complete list of departures from the criterion text, and §7.3 step 1 asks the user to confirm exactly that list. An omitted reading that concerns which design G applies to is material to whether the milestone was met as written. Evidence:
+- MILESTONE.md line 17: G text.
+- Report line 146: summary without '추천 설계'.
+- Report line 204: '(판정 대상 미지정)'.
+- Report line 120: 'H-direct를 권한다'.
+- verification/v_eval/VERIFICATION.md line 19: H-direct G under rule R.
+- verification/v_eval2/VERIFICATION.md §8: L-direct only.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid. G names '추천 설계'; reading it as L-direct is a 7th decision.
+*   ***Proposed Edit:*** §2 G row restored; decision 7 added to §4 and to MILESTONE.md (normative table); counts updated to 7 in header, §0.2, §1, §7.1, §7.3.
+
+### [Issue design-3-3] [`design`] - Severity: Major
+*   **Affected Scope:** Lines 126, 328, 339, 367-388, 398 (REPORT_M4_재설계.md, round-3 line numbers) (§1 새로 알게 된 것; §6.3; §7.2 한계; §7.3 step 3)
+*   **Discrepancy Description:** §7.2 ('이 판정이 말하지 않는 것') leaves out verification-scope gaps that V-eval2 and W7 declared themselves.
+(a) V-eval2 did not re-verify the KAT pipeline error list (W7 E1-E7) or the canary's detection power. The KAT-only miss of 54/2000 and the canary result ('0회로 줄였다') come from W7 alone. V-eval2 confirmed only that the canary raised zero false alarms.
+(b) The user tools that will run on hardware were not verified end-to-end by any independent party. These are campaign_tools.py: layout, prepare, export_shots, probe_fit, budget_guard, analyze and referee_*. export_shots preserves row order, which class (i) depends on. budget_guard is the spend predictor.
+(c) Layout and prepare were tested only on a synthetic 156-qubit heavy-hex backend, not on the real kingston coupling map or calibrations.
+(d) The measure_2 conversion path, offered in checklist item 5, is untested.
+The report presents (a) as findings in §1 and §6.3. It mentions the tools only as a file pointer (line 339). §7.3 step 3 does not list independent verification of the tools as an item.
+*   **Rationale:** These components are the single point of failure on the hardware path the report recommends, and the source files label them unverified. Evidence:
+- verification/v_eval2/VERIFICATION.md §10, lines 213 and 217: 'measure_2 변환, 실제 kingston 결합 지도와 보정값 ...'; 'KAT 파이프라인 오류 목록(W7 E1–E7)과 카나리아의 오류 검출력, 사용자 도구(campaign_tools.py)의 끝에서 끝까지 동작은 다시 확인하지 않았습니다. 카나리아는 ... 거짓 경보 0만 확인'.
+- w7_campaign/RESULTS.md §8 line 153: synthetic heavy-hex backend, 'kingston 아님'.
+- w7_campaign/RESULTS.md §9 item 5: 'measure_2 ... 여기서 시험하지 못한 경로다'.
+- w7_campaign/RESULTS.md §11 items 5, 7 and 8.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid. KAT error list, canary detection power, campaign_tools.py end-to-end, real kingston layout and measure_2 were not independently verified.
+*   ***Proposed Edit:*** §7.2 item 13; §6.3 attribution note; §7.3 step 3(i), 3(j).
+
+### [Issue zoom_out-3-1] [`zoom_out`] - Severity: Major
+*   **Affected Scope:** Lines 120, 397-398 (also 27, 372-376, 379, 386) (REPORT_M4_재설계.md, round-3 line numbers) (§1 하드웨어 설계 권고; §7.3 steps 2-3)
+*   **Discrepancy Description:** The report recommends H-direct for hardware, but it assumes H-direct must take over L-direct's adaptive KAT-gated protocol. Line 120 says "η̂→N_T 표와 등록 절차가 아직 없다". Step 2 (line 397) says choosing H-direct means "3단계에서 η̂→N_T 표, 캠페인, 납품, 검증을 새로 만든다". The adaptive machinery includes the A' escalation, the η̂→N_T power-law table with sd interpolation, N_T up to 40,960, a budget guard that caps N_T, and B max_execution_time up to 554 s. W7 built it because fixed N failed for L-direct outside K-median (w7_campaign/RESULTS.md §6 line 123: K-layered 8,192 → 0.121, K-slow 5,120 → 0.653, "그래서 KAT 관문형을 쓴다"). For H-direct, W7 §12 (line 206) shows fixed N already reaches P(all 10) = 1.000 at 2,048 (K-median), 4,096 (K-layered), 3,072 (K-slow, K-mcm5) and 8,192 (×1.5). The fixed-N budget at 4,096 is 34.6/72.6/74.5/169.5 s. A fixed N_T = 8,192 campaign has the shot profile of the existing 'A → B(8,192)' path: 143,860 shots, 53.8 s baseline / 205.5 s pessimistic per-PUB (W7 §5). That path breaks 480 s only above 3.27/3.00 ms per shot (W7 §5 line 98), well above R5's recorded 1.03–1.28 ms, compared with 0.821 ms for the current worst path. The report never offers this simpler option.
+*   **Rationale:** This is YAGNI and simplicity. The adaptive protocol was built for L-direct's thin margin (K-median margin 0.0394, ×2 0.0039). Carrying it into the recommended design brings along the very risks the report spends the most space on:
+- §7.2 item 4 (STOP under ×1.5, coupling with billing).
+- §7.2 item 7 (budget threshold of 0.821 ms; max_execution_time above 480 s at large N_T).
+- §7.2 item 10 (A–B drift, since N_T comes from Job A).
+- v4 items 3(c) and 3(d).
+With H-direct's margins (K-median 0.103, ×2 0.021; W7 §12), a fixed-N protocol keeps rule S valid, because N is fixed before any target data (THEOREM §0/정리 3; report §5.2 line 248). It removes the η̂ table, A', the N_T-dependent caps and, if KAT replicas run in the same job as the targets, the A–B gap entirely. Job B already carries KAT replicas and invalidation rules (report line 326). The main loss is automatic scale-up at ×2-level noise (H-direct N99 25,022), where a fixed 8,192 would simply not certify, which is a safe outcome.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid. A fixed-N campaign is the simplest candidate for H-direct.
+*   ***Proposed Edit:*** §1 adds the fixed-N option (N_T = 8,192: 143,860 shots, 53.8 s / 205.5 s; breaks 480 s only above 3.27 / 3.00 ms per shot) and what it gives up; §7.3 step 2 lets v4 choose; §0.2 says the delivered circuits are L-direct.
+
+### [Issue codebase_details-3-2] [`codebase_details`] - Severity: Nit
+*   **Affected Scope:** Lines 76 (REPORT_M4_재설계.md, round-3 line numbers) (§0.3 잡음 모형의 의미)
+*   **Discrepancy Description:** Line 76 says gate errors are 'a depolarizing channel of the additive model' ('가법 모형의 탈분극 채널') but never says what 'additive' means. For example, it does not say whether depolarizing(lambda from e) is applied on top of thermal relaxation during the gate, or whether the relaxation share is subtracted from e.
+*   **Rationale:** SPEC §6 says only 'ADDITIVE model unless stated'. Under the zero-assumption rule a re-implementer has to guess this, and the guess changes the laws. The lambda1 = 2e1 and lambda2 = 4e2/3 conversions are correct (they check against the average-fidelity formulas and V-eval §3.2's (16/15)*1.25 e2), but how depolarizing combines with relaxation is left open.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid. Confirmed in dmsim.py: gate superoperator = relaxation ∘ depolarizing ∘ U, budget_relax = False; rz virtual.
+*   ***Proposed Edit:*** §0.3 gate-error bullet defines 'additive'.
+
+### [Issue codebase_details-3-3] [`codebase_details`] - Severity: Nit
+*   **Affected Scope:** Lines 115 (vs 325, 379) (REPORT_M4_재설계.md, round-3 line numbers) (§1 요약 표, QPU 예산)
+*   **Discrepancy Description:** Line 115 says the registered max_execution_time 'exceeds 480 s when N_T >= 32,768' ('현재 등록값은 N_T ≥ 32,768일 때 480 s를 넘는다'). The registered Job B cap at N_T = 32,768 is 465 s, which is below 480 s. Only the 40,960 cap (554 s) exceeds 480 s on its own. At 32,768, only the cap plus earlier spend exceeds 480 s.
+*   **Rationale:** campaign_v3.json lines 1031-1032 give 465.0 (32,768) and 554.0 (40,960). Line 325 of the report correctly says 'B의 값이 480 s를 넘는 경우가 있다' (true only at 40,960), and §7.2 item 7 handles the 32,768 case by adding A/A' spend. So §1 and §6.3 disagree, and the §1 wording contradicts the frozen registration.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue codebase_details-3-4] [`codebase_details`] - Severity: Nit
+*   **Affected Scope:** Lines 379 (REPORT_M4_재설계.md, round-3 line numbers) (§7.2 항목 7)
+*   **Discrepancy Description:** The figure 'about 500-660 s' combines modelled spend before B (32.3-103.7 s, the A' STOP path) with Job B running to its cap. If the cost model is wrong, the earlier jobs can also run to their own registered caps. The hard ceiling the registered caps actually enforce is 8+15+30+58+45+554 = 710 s.
+*   **Rationale:** campaign_v3.json lines 1015-1032 give the per-job caps. W7 RESULTS §9 item 18 says a job stopped at its cap is billed up to the cap. The conclusion ('480 s를 넘고 600 s도 넘을 수 있다') still holds, but the stated upper end understates the worst case allowed by the controls actually in force.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue codebase_details-3-5] [`codebase_details`] - Severity: Nit
+*   **Affected Scope:** Lines 374 (REPORT_M4_재설계.md, round-3 line numbers) (§7.2 항목 4)
+*   **Discrepancy Description:** The x1.5 STOP breakdown gives 79.7 % (A' KAT not certified) and 19.4 % (table STOP), which sums to 99.1 %. The source also lists 0.9 % STOP from the cap.
+*   **Rationale:** w7_campaign/RESULTS.md line 119: 'A'에서 KAT 미인증 79.7 %, 표 STOP 19.4 %, 상한 0.9 %'. A reader cannot account for the missing 0.9 %, and the cap is one of the levers §7.3 step 3 proposes to change.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §7.2 item 4 adds the 0.9 % cap STOP.
+
+### [Issue codebase_details-3-6] [`codebase_details`] - Severity: Nit
+*   **Affected Scope:** Lines 220 (REPORT_M4_재설계.md, round-3 line numbers) (§5.1 규칙)
+*   **Discrepancy Description:** The split index t is described as 'shot index t (0-based, acquisition order)' ('획득 순서'). The registered rule defines t as the BitArray row index in PubResult order, and the report itself (§7.2 item 6) and W7 §3 say it is unverified whether that equals acquisition order.
+*   **Rationale:** campaign_v3.json certification.split.rule: 'BitArray row index t (0-based, row order of the PubResult)'. A re-implementer who reads 'acquisition order' might try to reorder rows, which the registration forbids (W7 checklist item 11: keep row order).
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §5.1 split index is the PubResult BitArray row index, order kept; equality with acquisition order unverified.
+
+### [Issue codebase_details-3-7] [`codebase_details`] - Severity: Nit
+*   **Affected Scope:** Lines 357 (REPORT_M4_재설계.md, round-3 line numbers) (§6.5 오케스트레이터 재확인)
+*   **Discrepancy Description:** The product-null comparison with V-eval2 is not like-for-like, and the recheck is not reproducible from the text. orch_recheck's product null uses only the K-median marginal products of the 10 target laws (2,000 each). V-eval2's 8,192 product null used 20 laws (K-median + K-layered). The report also omits the seed (20261207) and that keys were identified by minimum TVD to the ideal law, cross-checked 12/12 against V-eval2.
+*   **Rationale:** orch_recheck.py lines 21, 18-20, 50-55. verification/v_eval2/VERIFICATION.md §7.2 table: '주변분포 곱(K-median 법칙 10개 + K-layered 법칙 10개)'. Setting the max log E_I values side by side (-18.7 vs -15.5) implies the same null family.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §6.5 states the product-null composition, the V-eval2 difference, the seed and the TVD key identification.
+
+### [Issue codebase_details-3-8] [`codebase_details`] - Severity: Nit
+*   **Affected Scope:** Lines 208, 365 (REPORT_M4_재설계.md, round-3 line numbers) (§4 결정 표 5번, §7.1)
+*   **Discrepancy Description:** Rows 3, 4 and 6 answer the column 'does the literal reading change the verdict?' ('문구대로 읽으면 판정이 바뀌는가') directly. Row 5 does not. It only reports the first V-eval comparisons. §7.1 then says only decisions 2 and 3 matter materially. Under the literal reading of G for the judged design (L-direct), the rule-R Aer-vs-W4 P(cert) comparison covers 1 of 10 keys (key 4), and its first run was out of tolerance (-0.109 at N=4,096).
+*   **Rationale:** verification/v_eval/VERIFICATION.md §3.2 rows 'L-direct T5 (4,4), 키 4, 1차/반복'. MILESTONE.md decision-5 row. The user needs a clear answer for each decision to carry out §7.3 step 1. The likely answer is 'no', because the Aer laws for all 12 files match dmsim within multinomial noise (W6b §6.2, V-eval2 §8.2), but the report should say that and say why.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Decision 5 row answers the column ('아마 아니다' with reason and the key-4-only caveat) in both §4 and MILESTONE.md.
+
+### [Issue comprehension-3-10] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 142, 175, 276, 318, 383 (REPORT_M4_재설계.md, round-3 line numbers) (§2 table (C); §3.4; §6.1; §6.3; §7.2)
+*   **Discrepancy Description:** Several compressed or undefined terms. (1) The C row says '키 10개 무잡음 TVD ≤ 1e-12' without saying what the noiseless distribution is compared with; MILESTONE says noiseless record distribution vs ideal distribution. (2) 'gap' in rule R (line 175) is never defined; W2 defines it as Λ_(1) − Λ_(2), the best minus second-best profile log-likelihood ratio. (3) 'ops' (lines 276, 383) is a project artefact (the gate-operation list format, SPEC §3) and is not defined. (4) '경보' (line 318) is not mapped to SWAP_ALARM / PIPELINE_ERROR, which are defined one line earlier.
+*   **Rationale:** Each is a project-specific term a fresh reader cannot resolve from the report. W2 RESULTS line 43 defines gap; SPEC.md lines 58 and 62 define ops; the W7 checklist treats 'canary 실패, SWAP_ALARM, PIPELINE_ERROR' as the STOP set.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** C row wording, rule R gap defined, 'ops' glossary row, 경보 = SWAP_ALARM or PIPELINE_ERROR.
+
+### [Issue comprehension-3-4] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 115 (vs 325, 379) (REPORT_M4_재설계.md, round-3 line numbers) (§1 요약 table, QPU 예산 row)
+*   **Discrepancy Description:** The summary says '현재 등록값은 N_T ≥ 32,768일 때 480 s를 넘는다'. But the registered Job B max_execution_time is 465 s at N_T = 32,768 and 554 s at 40,960. The per-job value therefore exceeds 480 s only at 40,960, as line 325 correctly says ('B의 값이 480 s를 넘는 경우가 있다'). The summary is only correct if the earlier jobs' spend is added to the Job B cap (465 + 20.1 s > 480), which is the reasoning in line 379, but line 115 does not say that.
+*   **Rationale:** w7_campaign/campaign_v3.json max_execution_time_s_job_B_by_N_T has "32768": 465.0 and "40960": 554.0; w7_campaign/RESULTS.md line 100 matches. A reader checking §6.3 against §1 sees 465 < 480 and an apparent contradiction in the summary's budget-safety statement.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue comprehension-3-5] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 386 (REPORT_M4_재설계.md, round-3 line numbers) (§7.2 항목 10 (KAT와 표적 사이의 드리프트))
+*   **Discrepancy Description:** The validity justification '타당성은 영향을 받지 않는다(쌍 검정은 샷마다 다른 법칙을 허용한다)' covers only the class-(ii) pair tests. Class-(i) protection comes from the independence test, which needs i.i.d. shots (§5.2 line 249, §7.2 item 6). The real reason drift between A and B does not affect validity is that N_T depends only on KAT data, which THEOREM.md §3 보충 allows. A reader could wrongly conclude that drift in general is harmless. Also, '표가 고르는 8,192' holds only in 85 % of runs. With N_T = 6,144 (10 %, line 332) the same eta^-2 estimate gives only about 15 % tolerance (sqrt(4,467/6,144) ≈ 0.85), not 26 %.
+*   **Rationale:** THEOREM.md lines 101 and 104: N may be set from KAT data, but non-identical product-law shots are not covered. W7 RESULTS line 108: N_T is 6,144 in 10 % of runs.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §7.2 item 10 validity reason changed (N_T from KAT data only, THEOREM §3 보충; drift inside Job B is uncovered).
+
+### [Issue comprehension-3-6] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 357, 384, 398 (REPORT_M4_재설계.md, round-3 line numbers) (§6.5; §7.2 항목 9; §7.3)
+*   **Discrepancy Description:** The blinding roles are never defined. '심판 쪽 자료' (line 357) is the only use of '심판' (referee), and the report never says what a referee does. The report also never says that the sealed-mapping holder, the person who runs referee_kat/referee_targets, and the analyst are different roles. Line 384 says blinding holds only if a separate analyst exists, but §7.3 gives no owner for that role and no user decision on whether one will exist.
+*   **Rationale:** The objective (line 23) promises '블라인드로' recovery. The role split is only described in w7_campaign/RESULTS.md §2 and §9 items 12-14 (analyst runs analyze and publishes a commitment; referee applies the sealed manifest). A fresh reader cannot follow line 357 or tell who must exist for the campaign to count as blind.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Glossary row for 실행자 / 분석자 / 심판; step 1 decision on a separate analyst.
+
+### [Issue comprehension-3-7] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 357 (REPORT_M4_재설계.md, round-3 line numbers) (§6.5 오케스트레이터 재확인)
+*   **Discrepancy Description:** The orchestrator's product-of-marginals null is compared with V-eval2's as if they were the same null ('V-eval2는 같은 N에서 각 100,000회로 0 / 0, 최대 log E_I −2.56 / −15.5'). They use different law sets: the orchestrator re-check used the 10 K-median laws, while V-eval2 used 10 K-median laws plus 10 K-layered laws.
+*   **Rationale:** verification/orch_recheck/orch_recheck.py lines 50-52 loop over labels[:10] using only '|K-median'. verification/v_eval2/VERIFICATION.md line 161 says '주변분포 곱(K-median 법칙 10개 + K-layered 법칙 10개)'.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue comprehension-3-8] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 115, 351 (REPORT_M4_재설계.md, round-3 line numbers) (§1 QPU 예산; §6.4 E row)
+*   **Discrepancy Description:** The '보정 샷 20,680' figure cannot be rebuilt from the §6.3 job table. That table gives calibration shots only for A (2 × 8,192) and B (2 × 2,048), totalling 20,480, and lists P1-P3 only as usage probes. The extra 200 shots are P3's CALA/CALB × 100.
+*   **Rationale:** verification/v_eval2/VERIFICATION.md line 142: '보정 샷: P3 200, A 16,384, B 4,096'. w7_campaign/RESULTS.md line 44: P3 runs LK1, LK2, CALA, CALB × 100.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §6.3 P1–P3 row notes CALA/CALB × 100 in P3; §6.4 E row gives 20,680 = 200 + 16,384 + 4,096.
+
+### [Issue comprehension-3-9] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 120 (REPORT_M4_재설계.md, round-3 line numbers) (§1 하드웨어 설계 권고)
+*   **Discrepancy Description:** '모든 설정에서 여유가 크다(K-median 0.103 대 0.0394)' compares unnormalised margins computed with two different frozen statistics. Each design has its own Va/Vb, so f_j differs between designs, and the absolute numbers are not on a common scale.
+*   **Rationale:** w6_rigorous/prereg_rule_s.json has separate H-direct and L-direct visibilities. In w6_rigorous/RESULTS.md §5.2 the normalised margins are 0.0500 vs 0.0235 (ratio ≈ 2.1), against 2.6 for the unnormalised values. The direction holds; the size does not carry over.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §1 states margins are per-design statistics and gives the normalised pair 0.050 vs 0.0235.
+
+### [Issue design-3-4] [`design`] - Severity: Nit
+*   **Affected Scope:** Lines 115 vs 325, 379 (REPORT_M4_재설계.md, round-3 line numbers) (§1 QPU 예산 row; §6.3)
+*   **Discrepancy Description:** The summary says '현재 등록값은 N_T ≥ 32,768일 때 480 s를 넘는다'. campaign_v3.json registers max_execution_time_s_job_B_by_N_T['32768'] = 465.0, which is below 480 s. Only 40,960 (554 s) exceeds 480 s on its own, which §6.3 line 325 states correctly. The 32,768 case exceeds 480 s only cumulatively, once spend from earlier jobs is added (465 + 20.1 or 32.3 s), as §7.2 item 7 explains.
+*   **Rationale:** The headline table disagrees with the evidence file and with the report's own §6.3. Evidence: w7_campaign/campaign_v3.json lines 1022-1033; w7_campaign/RESULTS.md §5 line 100.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §1 budget row: B alone exceeds 480 s only at 40,960 (554 s); 32,768 only with earlier spend.
+
+### [Issue design-3-5] [`design`] - Severity: Nit
+*   **Affected Scope:** Lines 379 (REPORT_M4_재설계.md, round-3 line numbers) (§7.2 item 7)
+*   **Discrepancy Description:** The exposure figure 'A'까지 쓴 32.3–103.7 s를 더하면 ... 총 약 500–660 s' adds Job B's cap to the modelled spend before Job B (base to pessimistic per-PUB). The scenario, however, is a misprediction. In that case the earlier jobs can also exceed the model, and they are bounded only by their own registered caps: P1 8 + P2 15 + P3 30 + A 58 + A' 45 = 156 s. The worst cumulative spend under the registered caps is therefore 156 + 554 = 710 s, not about 660 s.
+*   **Rationale:** The figure understates the exposure that the v4 max_execution_time change is meant to remove. Evidence: w7_campaign/campaign_v3.json lines 1015-1021 (pre-B caps) and line 1032 (B cap at 40,960).
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §7.2 item 7 gives both the modelled range (500–660 s) and the cap-sum bound (710 s).
+
+### [Issue design-3-6] [`design`] - Severity: Nit
+*   **Affected Scope:** Lines 386 (REPORT_M4_재설계.md, round-3 line numbers) (§7.2 item 10)
+*   **Discrepancy Description:** 'K-median에서 표가 고르는 8,192는 N99 4,467보다 커서 η가 약 26 % 떨어져도 검정력 0.99를 유지한다' covers only the 85 % of K-median runs that land on 8,192. In about 10 % of runs the table picks 6,144, which tolerates only about a 15 % drop in η (sqrt(4467/6144) = 0.853). Also, N99 is the worst key's per-key 0.99, not P(all 10 certified).
+*   **Rationale:** The drift margin is overstated for a non-trivial share of runs. Evidence: w7_campaign/RESULTS.md §6 (N_T 6,144 10 %); w6_rigorous/RESULTS.md §5.1 (N99 4,467 is worst-key per-key).
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §7.2 item 10: 26 % for the 85 % of runs at 8,192, 15 % for the 10 % at 6,144; 0.99 is worst-key per-key power.
+
+### [Issue design-3-7] [`design`] - Severity: Nit
+*   **Affected Scope:** Lines 390-401 (REPORT_M4_재설계.md, round-3 line numbers) (§7.3 후속 작업)
+*   **Discrepancy Description:** The forward plan gives order, owner, cost and duration, but no explicit final exam for the hardware phase. It does not say what result counts as success or as a partial or negative result, for example 10/10 certified versus k/10, a Job B TARGETS_INVALID, or a STOP after A or A'. It also does not say how each outcome will be reported. Job A works as an implicit mid-term exam (the KAT gate), but it is not named as one.
+*   **Rationale:** Under the Heilmeier standard ('Metrics & Exams: mid-term and final exams'), a fresh reader should be able to tell how the next phase will be judged. Simulation criteria A-G cover only the current scope. w7_campaign/RESULTS.md §9 item 15 gives reporting rules, but no success criterion.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Same edit (step 5).
+
+### [Issue zoom_out-3-2] [`zoom_out`] - Severity: Nit
+*   **Affected Scope:** Lines 115, 325, 379 (REPORT_M4_재설계.md, round-3 line numbers) (§1 QPU 예산 row; §6.3; §7.2 item 7)
+*   **Discrepancy Description:** Line 115 says "현재 등록값은 N_T ≥ 32,768일 때 480 s를 넘는다". campaign_v3.json `max_execution_time_s_job_B_by_N_T` gives 32,768 → 465 s and 40,960 → 554 s. B's own registered cap exceeds 480 s only at 40,960. The 32,768 threshold holds only after adding modelled spend before B (20.1–103.7 s), which is what §7.2 item 7 does. Line 379's 'about 500–660 s' also uses modelled spend before B, but the scenario is 'the prediction is wrong'. In that case the earlier jobs can run to their own caps (P1 8 + P2 15 + P3 30 + A 58 + A' 45 = 156 s). The cap totals then exceed 480 s from N_T = 20,480 with A' (156 + 331 = 487) or 24,576 without A' (111 + 376 = 487), and the upper total is about 710 s (156 + 554), not 660 s.
+*   **Rationale:** The summary row does not match the evidence file. It also understates the range of N_T where the only real spending stop fails to hold the budget. The decision is unaffected because v4 item 3(c) replaces the caps anyway (settled), so this is accuracy only.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Same edit; cap-sum upper bound 710 s.
+
+### [Issue zoom_out-3-3] [`zoom_out`] - Severity: Nit
+*   **Affected Scope:** Lines 202-209 (REPORT_M4_재설계.md, round-3 line numbers) (§4 해석 결정 표)
+*   **Discrepancy Description:** The six interpretation decisions appear twice, here and in MILESTONE.md '결정 보완' (lines 61–68), and the copies differ. Report row 2 allows only "Q 점과 곡선 점의 라벨 조회". MILESTONE row 2 also allows "라이브러리 열쇠 조회" and adds the '엄격하게 → 좁혀 읽는다' correction. The verdict did rely on library-key lookups keyed by Q-derived stage tables (V-eval2 VERIFICATION §2: "라이브러리 조회 8(G 4, Q 4)"; report §6.4 line 347 and §6.1 line 275).
+*   **Rationale:** §7.3 step 1 (line 396) asks the user to confirm "§4 표의 해석 결정 6개". That is the gating decision before hardware, and the user would be confirming a version that leaves out one permission the verdict used. A normative table kept in two places has already drifted.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid; the copies had drifted.
+*   ***Proposed Edit:*** MILESTONE.md declared the normative table; report row 2 now includes library-key lookups; rows 5 and 7 synced.
+
+### [Issue zoom_out-3-4] [`zoom_out`] - Severity: Nit
+*   **Affected Scope:** Lines 398 (step 3a) vs 381-385 (REPORT_M4_재설계.md, round-3 line numbers) (§7.3 step 3(a); §7.2 item 9)
+*   **Discrepancy Description:** Re-blinding (new file IDs, sealed mapping, analyst allow-list procedure) is listed as a required pre-hardware step ('실행 전 필수: 예'). But §7.2 item 9 itself says three things:
+- Blinding holds only if there is a separate analyst.
+- If the user is both executor and analyst, the campaign is not blind.
+- Rule S is mechanical, so the verdict does not change if the analyst knows the key ('블라인드는 2차 안전장치다').
+*   **Rationale:** This is YAGNI. If no separate analyst exists, the re-blinding work in 3(a) produces no blinding at all, so its 'mandatory' status should depend on a decision that has not been asked yet. This does not dispute the settled deferral of re-blinding to v4. It only questions making it unconditional.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §7.3 step 1 adds the 'separate analyst?' decision; step 3(a) is conditional on it.
+
