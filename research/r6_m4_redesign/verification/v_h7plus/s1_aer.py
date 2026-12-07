@@ -1,0 +1,57 @@
+"""s1_aer -- Aer shot counts of the 13 delivered H-direct circuits x {K-median, K-layered, K-median-x1.5}
+(own Aer circuits: h7lib.schedule + h7lib.aer_circuit, ancilla-coin readout, density_matrix + shot branching).
+Chunked and resumable: one file per chunk, out/aer/<setting>/<label>/c<k>.npy = 256 record counts (bit i = clbit i).
+Labels are role + key (decoded in memory); no file ID is written anywhere.
+Seeds: hplib.aer_seed(config index, chunk) -- [seed, seed + shots) ranges never overlap (Aer per-shot seed = seed + i).
+Usage: python -I s1_aer.py M_K-median,M_K-layered,M_x1.5 chunk threads [labels-filter]
+"""
+import os
+import sys
+import time
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hplib as L  # noqa: E402
+
+H = L.H
+
+
+def main():
+    Ms = [int(float(x)) for x in sys.argv[1].split(",")]
+    chunk = int(float(sys.argv[2]))
+    threads = int(sys.argv[3])
+    filt = sys.argv[4].split(",") if len(sys.argv) > 4 else None
+    Mset = dict(zip(L.H7_SETTINGS, Ms))
+    cfgs = L.config_list()
+    t0 = time.time()
+    done_shots = 0
+    for i, (s, lab) in enumerate(cfgs):
+        if filt and lab not in filt and s not in filt:
+            continue
+        M = Mset[s]
+        nch = (M + chunk - 1) // chunk
+        d = os.path.join(L.OUT, "aer", s, lab)
+        os.makedirs(d, exist_ok=True)
+        todo = [k for k in range(nch) if not os.path.exists(os.path.join(d, f"c{k:04d}.npy"))]
+        if not todo:
+            continue
+        prm = L.SETTINGS[s]
+        ev, _ = H.schedule(L.by_label()[lab]["ops"], prm)
+        qc = H.aer_circuit(ev, prm, readout="coin")
+        for k in todo:
+            n = min(chunk, M - k * chunk)
+            ta = time.time()
+            cnt = L.run_aer_counts(qc, n, L.aer_seed(i, k), threads=threads)
+            assert cnt.sum() == n
+            tmp = os.path.join(d, f"c{k:04d}.tmp.npy")
+            np.save(tmp, cnt)
+            os.replace(tmp, os.path.join(d, f"c{k:04d}.npy"))
+            done_shots += n
+            print(f"{s} {lab} chunk {k + 1}/{nch} {n} shots {time.time() - ta:.1f}s total {time.time() - t0:.0f}s",
+                  flush=True)
+    print(f"s1 done: {done_shots} new shots in {time.time() - t0:.0f}s", flush=True)
+
+
+if __name__ == "__main__":
+    main()
