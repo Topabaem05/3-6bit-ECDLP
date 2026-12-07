@@ -161,6 +161,13 @@ class World:
         elif f[0] == "exact":
             name = {"target": f"d{ident}", "kat": f"d{ident}", "kf": "KF", "cal": str(ident)}[role]
             Q = exact_law(f[1], name, self.setting, f[2])
+        elif f[0] == "phys":                        # kf_gap/physics exact laws (K-median); CAL: base law
+            if "phys" not in _EX:
+                _EX["phys"] = np.load(os.path.join(L.R6, "kf_gap", "physics", "out", "p2_leak_laws.npz"))
+            if role == "cal":
+                Q = P
+            else:
+                Q = norm(_EX["phys"][f"{f[1]}|" + ("KF" if role == "kf" else f"key{ident}")])
         else:
             raise ValueError(f)
         self._c[k] = Q

@@ -132,6 +132,13 @@ def scen_noncommon(ctx):
     return S
 
 
+def scen_physics(ctx):
+    """pre-job bypassed / not catching: leakage beyond the registered region (class (ii) broken in kf_gap/physics)."""
+    return [(f"phys_{v}_prejob_bypassed", "K-median", 500, dict(fam=("phys", v)))
+            for v in ("leak_cz_def|pL=0.001", "leak_cz_worst|pL=0.003", "leak_cz_worst|pL=0.01",
+                      "leak_cz_worst|pL=0.015", "leak_cz_def|pL=0.015")]
+
+
 def scen_honest(ctx):
     return [("honest", s, T, {}) for s, T in (("K-median", 1000), ("K-layered", 1000), ("K-median-x1.5", 1000),
                                               ("K-good", 300), ("K-slow", 300), ("K-mcm3", 300), ("K-mcm5", 300),
@@ -167,7 +174,8 @@ def main():
         elif GROUP.startswith("stress2"):
             S = scen_stress2(ctx, GROUP)
         else:
-            S = dict(stress1=scen_stress1, noncommon=scen_noncommon, honest=scen_honest)[GROUP](ctx)
+            S = dict(stress1=scen_stress1, noncommon=scen_noncommon, honest=scen_honest,
+                     physics=scen_physics)[GROUP](ctx)
         for name, setting, T, kw in S:
             r = run(ctx, name, setting, T, seed_tag=kw.get("order_mode", "random"), **kw)
             rows.append(r)
