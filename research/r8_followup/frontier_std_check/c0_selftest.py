@@ -134,10 +134,10 @@ for (r, m) in ((13, 4), (17, 4)):
     fcR = FR.RuleSg(r, m, m, Va, Vb)
     Pid = np.array([G.ideal_law(d, r, m, m).ravel() for d in range(1, r)])
     nc = Pid.shape[1]
-    T = 300
-    N = 4096
+    T = 600
+    N = 2048
     n0, n1 = G.RuleG.sizes(N)
-    Qs = [0.25 * Pid[rng.integers(0, r - 1)] + 0.75 / nc for _ in range(T)]
+    Qs = [(e := rng.uniform(0.05, 0.4)) * Pid[rng.integers(0, r - 1)] + (1 - e) / nc for _ in range(T)]
     d0 = np.array([rng.multinomial(n0, q) for q in Qs])
     d1 = np.array([rng.multinomial(n1, q) for q in Qs])
     full = d0 + d1
