@@ -329,6 +329,7 @@ SETTINGS = {
 }
 SETTINGS["K-layered"] = dict(SETTINGS["K-median"], e2=3.35e-3)
 SETTINGS["K-mcm3"] = dict(SETTINGS["K-median"], e_ro=3e-2)
+SETTINGS["K-mcm5"] = dict(SETTINGS["K-median"], e_ro=5e-2)
 SETTINGS["K-slow"] = dict(SETTINGS["K-median"], t_meas=1.6e-6, t_ff=2.0e-6)
 SETTINGS["K-good"] = dict(e2=1.0e-3, e1=2.0e-4, e_ro=1.0e-2, T1=300e-6, T2=200e-6, t2q=68e-9, t1q=32e-9,
                           t_meas=0.6e-6, t_ff=0.6e-6)
