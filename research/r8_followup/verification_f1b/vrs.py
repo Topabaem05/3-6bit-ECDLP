@@ -51,9 +51,8 @@ class RuleS:
                 f = double_centre(f, A, B)
         self.f = np.asarray(f, dtype=float)
         K = self.K
-        # b_ji and log(1 + theta Y_ji(x)) tables: shape (K, K, 12, C)
+        # b_ji = max_x (f_i - f_j); log(1 + theta Y_ji(x)) is evaluated lazily on observed cells
         self.b = np.full((K, K), np.nan)
-        self.L = np.zeros((K, K, len(THETAS), self.C))
         for j in range(K):
             for i in range(K):
                 if i == j:
@@ -61,9 +60,6 @@ class RuleS:
                 b = float(np.max(self.f[i] - self.f[j]))
                 assert b > 0, (j, i, b)
                 self.b[j, i] = b
-                Y = (self.f[j] - self.f[i]) / b
-                assert Y.min() >= -1 - 1e-12
-                self.L[j, i] = np.log1p(np.outer(THETAS, Y))
         if ref_marg is None:
             M3 = self.m.reshape(K, A, B)
             ref_marg = (M3.sum(axis=2).mean(axis=0), M3.sum(axis=1).mean(axis=0))
@@ -73,9 +69,17 @@ class RuleS:
     def pair_log_e(self, counts):
         """counts: (C,) -> (K, K) log E_ji (diagonal +inf)."""
         c = np.asarray(counts, dtype=float)
-        S = np.einsum("jikc,c->jik", self.L, c) + LOGW  # (K,K,12)
-        out = logsumexp(S, axis=2)
-        np.fill_diagonal(out, np.inf)
+        idx = np.nonzero(c)[0]
+        cv = c[idx]
+        fx = self.f[:, idx]                                   # (K, n_obs)
+        K = self.K
+        out = np.full((K, K), np.inf)
+        for j in range(K):
+            Y = (fx[j][None, :] - fx) / np.where(np.isnan(self.b[j]), 1.0, self.b[j])[:, None]   # (K, n_obs)
+            S = np.einsum("kix,x->ik", np.log1p(THETAS[:, None, None] * Y[None, :, :]), cv) + LOGW   # (K, 12)
+            row = logsumexp(S, axis=1)
+            row[j] = np.inf
+            out[j] = row
         return out
 
     # ---------------- independence e-value

@@ -82,20 +82,24 @@ def part_B():
             fS = R.stat_vis(r, Va, Vb)
             c = R.cand_round(r, m, m)
             fC = R.stat_candidate(c, r)
+            fM = R.stat_candidate(R.cand_map(P, "none"), r)
             rows = []
             for eta in ETAS:
                 et = e["eta"] if eta is None else eta
                 Q = R.model_laws(r, Va, Vb, et)
-                mS, mC = [], []
+                mS, mC, mM = [], [], []
                 for d in range(1, r):
                     ES = fS @ Q[d - 1]
                     EC = fC @ Q[d - 1]
+                    EM = fM @ Q[d - 1]
                     mS.append(float((ES[d - 1] - np.delete(ES, d - 1)).min()))
                     mC.append(float((EC[d - 1] - np.delete(EC, d - 1)).min()))
+                    mM.append(float((EM[d - 1] - np.delete(EM, d - 1)).min()))
                 rows.append(dict(eta=et, S_min_margin=min(mS), S_neg_keys=int(sum(x < 0 for x in mS)),
-                                 C_min_margin=min(mC), C_neg_keys=int(sum(x < 0 for x in mC))))
+                                 C_min_margin=min(mC), C_neg_keys=int(sum(x < 0 for x in mC)),
+                                 Cmap_min_margin=min(mM), Cmap_neg_keys=int(sum(x <= 0 for x in mM))))
             out[f"{dz}|{r}"] = rows
-            print("B", dz, r, [(round(x["eta"], 3), x["S_neg_keys"], x["C_neg_keys"]) for x in rows])
+            print("B", dz, r, [(round(x["eta"], 3), x["S_neg_keys"], x["C_neg_keys"], x["Cmap_neg_keys"]) for x in rows])
     return out
 
 
