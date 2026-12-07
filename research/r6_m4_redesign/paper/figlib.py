@@ -94,10 +94,16 @@ SIM_CAVEAT = (
 
 _SUPPORTED_FORMATS = {"pdf", "svg", "eps", "png", "jpg", "jpeg", "tif", "tiff"}
 
-# Delivered blind file IDs of this project are 'L' + two digits for targets and 'LK' + one
-# digit for KAT copies.  No figure may show them (they would link files to keys).  Written so the pattern source itself does
-# not contain such a token.
-FILE_ID_RE = re.compile(r"\b(L0[1-9]|L1[0]|LK[12])\b")
+# Delivered blind file IDs: the static M4R families ('L' + two digits for targets, 'LK' + one
+# digit for KAT copies, 'T' + two digits in campaign v2) plus every ID listed in the delivery
+# directories, including the running M4H deliveries (evlib.delivered_file_ids; audit v0.1 m18).
+# No figure may show them (they would link files to keys).  Written so the pattern source itself
+# does not contain such a token.
+import sys as _sys  # noqa: E402
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+import evlib as _ev  # noqa: E402
+
+FILE_ID_RE = _ev.id_token_regex(r"L0[1-9]|L1[0]|LK[12]|T0[1-9]|T1[0]")
 
 
 def figure_text(fig) -> str:

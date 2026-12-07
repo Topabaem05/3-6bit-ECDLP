@@ -8,7 +8,8 @@ Also writes paper/numbers_manifest.json (macro -> value, source, keys, sha256).
 M4H placeholders: macros for the running milestone M4H default to
 \\textbf{[pending M4H]}.  With --m4h auto (default) they are filled only if
 research/r6_m4_redesign/verification/v_eval3/results.json exists AND contains a
-final verdict (see m4h_final_verdict()); partial outputs are never used.
+final verdict: an explicit final 'status' and a bare REACHED / NOT REACHED verdict (see
+m4h_final_verdict()); partial outputs are never used.
 --m4h off keeps all placeholders; --m4h require fails if no final verdict.
 
 Privacy: no file-ID -> key mapping and no per-key data in file-ID order are read
@@ -159,7 +160,12 @@ class Numbers:
 # M4H
 # ---------------------------------------------------------------------------
 
-M4H_FINAL = re.compile(r"(NOT[ _]REACHED|REACHED|미도달|도달)", re.I)
+# Audit v0.1 m18: a verdict counts as final only if (1) the file carries an explicit status that
+# is one of M4H_FINAL_STATUS (a missing status is NOT final) and (2) the verdict string is a bare
+# final verdict, optionally prefixed by "M4H" (anchored, so an interim "H1-H3 reached" does not
+# match).
+M4H_FINAL = re.compile(r"^\s*(?:M4H\s*[:=-]?\s*)?(NOT[ _]REACHED|REACHED|미도달|도달)\s*[.!]?\s*$", re.I)
+M4H_FINAL_STATUS = {"final", "complete", "completed", "done", "closed"}
 M4H_NONFINAL_STATUS = {"running", "partial", "in_progress", "in progress", "draft", "pending"}
 
 # Placeholder macros and candidate key paths inside v_eval3/results.json.  The
@@ -189,9 +195,13 @@ M4H_MACROS = [
 
 
 def m4h_final_verdict(data: dict):
-    """Return the verdict string if `data` carries a FINAL M4H verdict, else None."""
-    status = str(data.get("status", "final")).strip().lower()
-    if status in M4H_NONFINAL_STATUS:
+    """Return the verdict string if `data` carries a FINAL M4H verdict, else None.
+
+    Final means: an explicit 'status' in M4H_FINAL_STATUS and a verdict string that matches the
+    anchored M4H_FINAL pattern at one of the candidate paths of MfourHVerdict (audit v0.1 m18).
+    """
+    status = str(data.get("status", "")).strip().lower()
+    if status not in M4H_FINAL_STATUS:
         return None
     for path in M4H_MACROS[0][2]:
         cur = data
@@ -216,6 +226,10 @@ def add_m4h(nb: Numbers, mode: str) -> dict:
         raw = json.loads((ev.RESEARCH / V_EVAL3).read_text(encoding="utf-8"))
         if m4h_final_verdict(raw) is not None:
             data = raw
+        else:
+            print(f"WARNING: {V_EVAL3} exists but carries no final verdict (needs status in "
+                  f"{sorted(M4H_FINAL_STATUS)} and a bare REACHED/NOT REACHED verdict); "
+                  f"M4H placeholders kept")
     if mode == "require" and data is None:
         raise SystemExit(f"--m4h require: no final verdict in {V_EVAL3}")
     if data is not None:
