@@ -1,36 +1,56 @@
-% sections/backmatter.tex
+% sections/backmatter.tex  (v0.2: consistent research/-relative paths, M4H directories listed as
+% running, literature and prior-art files, files that must not reach an analyst or a public archive)
 \section*{Acknowledgments}
 The computations, analysis, figures and drafting of this work were carried out with AI agents
 (Claude) under the author's direction. Producer and verifier roles were separate agent sessions
 with separate code, but all used the same underlying model; no human or external party has
-reviewed the certification theorem (\path{w6_rigorous/THEOREM.md}) or the verdicts. The figure
-style follows the conventions of figures4papers by Chen Liu (CC BY-NC 4.0); the plotting helpers
-are an independent implementation and no upstream code was copied. Nothing was submitted to any
-quantum-computing service.
+reviewed the certification theorem (\path{r6_m4_redesign/w6_rigorous/THEOREM.md}) or the verdicts.
+The adversarial audit of draft v0.1 (\path{r6_m4_redesign/paper/AUDIT_v0.1.md}) was also done by an
+agent session of the same model family and is not a human review. The figure style follows the
+conventions of figures4papers by Chen Liu (CC BY-NC 4.0); the plotting helpers are an independent
+implementation and no upstream code was copied. Nothing was submitted to any quantum-computing
+service.
 
 \section*{Data and code availability}
-All code, evidence files and reports are in the project repository; paths below are relative to
-its \path{research/} directory. A public archive with a persistent identifier will be added
+All code, evidence files and reports are in the project repository. Every path below is relative
+to its \path{research/} directory. A public archive with a persistent identifier will be added
 before submission \todo{archive}.
 \begin{itemize}
-\item Specification and milestones: \path{r6_m4_redesign/SPEC.md}, \path{SPEC_v4.md},
-  \path{MILESTONE.md}, \path{MILESTONE_H.md}; internal report (Korean):
-  \path{r6_m4_redesign/REPORT_M4_*.md}.
-\item Original-circuit audit and exact simulator: \path{r1_qasm_audit/} (\path{dmsim.py}).
-\item Block synthesis: \path{r6_m4_redesign/w1a_direct/}, \path{w1b_conj/}, \path{w1c_reachable/};
-  first-iteration decoder and \ruleR: \path{w2_decoder/}; assembly and noise evaluation:
-  \path{w4_eval/}; campaign v2: \path{w5_campaign/}.
-\item \ruleS{} (theorem, pre-registration, implementation, power, margins): \path{w6_rigorous/};
-  key-free table-keyed delivery: \path{w6_ldirect/}; campaign v3: \path{w7_campaign/}.
-\item Verification: \path{verification/v_synth/}, \path{v_eval/}, \path{v_proof/},
-  \path{v_eval2/}; milestone M4H (running): \path{w8_hdirect/}, \path{w9_rules3/},
-  \path{w10_tools/}, \path{verification/v_proof2/}, \path{v_eval3/}.
-\item Literature survey with verified DOIs: \path{r7_literature/} (\litDoiVerified{} of
-  \litCount{} entries verified).
-\item This paper: \path{r6_m4_redesign/paper/} (\path{numbers.tex} with a source key path for every
-  macro, \path{numbers_manifest.json}, \path{figures/manifest.json}).
+\item Specification, milestones and internal report (Korean): \path{r6_m4_redesign/SPEC.md},
+  \path{r6_m4_redesign/SPEC_v4.md}, \path{r6_m4_redesign/MILESTONE.md},
+  \path{r6_m4_redesign/MILESTONE_H.md}, \path{r6_m4_redesign/REPORT_M4_*.md}; hashes of the
+  evidence at the M4R verdict: \path{r6_m4_redesign/HASHES_2026-12-07.sha256}.
+\item Public device data, noise-setting sources and the QPU-time model: \path{r5_context/}.
+\item Original-circuit audit and exact simulator: \path{r1_qasm_audit/}
+  (\path{r1_qasm_audit/dmsim.py}).
+\item Block synthesis: \path{r6_m4_redesign/w1a_direct/}, \path{r6_m4_redesign/w1b_conj/},
+  \path{r6_m4_redesign/w1c_reachable/}; first-iteration decoder and \ruleR:
+  \path{r6_m4_redesign/w2_decoder/}; assembly and noise evaluation: \path{r6_m4_redesign/w4_eval/};
+  campaign v2 and the degradation scenarios: \path{r6_m4_redesign/w5_campaign/}.
+\item \RuleS{} (theorem, pre-registration, implementation, power, margins):
+  \path{r6_m4_redesign/w6_rigorous/}; key-free table-keyed delivery of \Ldirect:
+  \path{r6_m4_redesign/w6_ldirect/}; campaign v3: \path{r6_m4_redesign/w7_campaign/}.
+\item Verification of milestone M4R: \path{r6_m4_redesign/verification/v_synth/},
+  \path{r6_m4_redesign/verification/v_eval/}, \path{r6_m4_redesign/verification/v_proof/},
+  \path{r6_m4_redesign/verification/v_eval2/}, \path{r6_m4_redesign/verification/orch_recheck/}.
+\item Milestone M4H (running; nothing in these directories is reported as a result here):
+  \path{r6_m4_redesign/w8_hdirect/}, \path{r6_m4_redesign/w9_rules3/},
+  \path{r6_m4_redesign/w10_tools/}, \path{r6_m4_redesign/w11_campaign_v4/},
+  \path{r6_m4_redesign/verification/v_proof2/}, \path{r6_m4_redesign/verification/v_eval3_parts/};
+  the final verdict is expected in \path{r6_m4_redesign/verification/v_eval3/results.json}.
+\item Literature survey and prior-art check: \path{r7_literature/LITERATURE.md};
+  \path{r7_literature/refs.json} (\litDoiVerified{} of \litCount{} entries DOI-verified; only
+  verified entries are cited); \path{r7_literature/PRIOR_ART_CHECK.md}; \path{r7_literature/prior_art/}
+  (recomputed noise pass rates of published success criteria).
+\item This paper: \path{r6_m4_redesign/paper/}, containing \path{numbers.tex} (a source key path for
+  every macro), \path{numbers_manifest.json}, \path{figures/manifest.json} and \path{AUDIT_v0.1.md}.
 \end{itemize}
-The sealed referee directories map file IDs to keys, and so, as discussed in
-Section~\ref{sec:limits}, do several verifier outputs, logs, a review record and the v3
-registration file; the current file IDs are therefore treated as exposed, and a hardware campaign
-must use new IDs and give the analyst allow-listed files only.
+Some files link file IDs to keys and must be given neither to an analyst nor to a public archive in
+their present form: the sealed referee directories (\path{r6_m4_redesign/w5_campaign/referee_sealed/},
+\path{r6_m4_redesign/w6_ldirect/referee_sealed/}, \path{r6_m4_redesign/w7_campaign/referee_sim/}, and
+in the running M4H tracks \path{r6_m4_redesign/w8_hdirect/referee_sealed/} and
+\path{r6_m4_redesign/w11_campaign_v4/referee_sealed/}) and, as discussed in
+Section~\ref{sec:limits}, several verifier outputs, result files, logs and scripts, a review record
+and the registered campaign-v3 file. The current file IDs are therefore treated as exposed; a hardware campaign must use new IDs
+and give the analyst allow-listed files only. The paper directory itself records key paths and
+aggregates only, with no file-ID to key mapping.

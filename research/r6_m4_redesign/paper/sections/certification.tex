@@ -3,18 +3,22 @@
 
 The first iteration used \ruleR, a profile-likelihood rule whose false-certification bound rests
 on an asymptotic (Vuong-type) approximation. Its null calibration was clean
-(\ruleRNullFalse{} false certifications in \ruleRNullTrials{} trials), but an asymptotic bound
-does not meet a criterion that asks for an analytic finite-sample bound of \critFbound{} per key,
-which cannot be checked by Monte Carlo either. \RuleS{} replaces it. The normative definition is
-the frozen pre-registration file (sha256 \texttt{\shaPreregShort}), its implementation, and the
-full statement and proof in the repository (\path{w6_rigorous/THEOREM.md}); this section is a
-summary.
+(\ruleRNullFalse{} false certifications in \ruleRNullTrials{} trials), but the first verdict
+judged criterion F not met: the criterion asks for an analytic upper bound of \critFbound{} on
+the per-key false-certification probability, and the verdict, following our specification, did
+not accept a bound that holds only asymptotically. ``Finite-sample'' is therefore our reading of
+``analytic'', not the wording of the criterion. A bound at this level cannot be checked by Monte
+Carlo either. \RuleS{} replaces \ruleR. The normative definition is the frozen pre-registration
+file v2 (sha256 \texttt{\shaPreregShort}), its implementation \path{w6_rigorous/rule_s.py}, and
+the full statement and proof in \path{w6_rigorous/THEOREM.md}; this section is a summary.
 
 \subsection{Definitions}
 
 Shots $x_1,x_2,\dots$ are cells of $\mathcal{X}=\{0,\dots,M_a-1\}\times\{0,\dots,M_b-1\}$ in
-acquisition (row) order, $\mathcal{F}_t=\sigma(x_1,\dots,x_t,\mathcal{F}_0)$, and $\mathcal{F}_0$
-holds everything fixed independently of the target data (the pre-registration, KAT data).
+the row order of the result records (whether this order equals the acquisition order on
+hardware was not checked; Remark~\ref{rem:uncovered}(c)),
+$\mathcal{F}_t=\sigma(x_1,\dots,x_t,\mathcal{F}_0)$, and $\mathcal{F}_0$ holds everything fixed
+independently of the target data (the pre-registration, KAT data).
 
 \begin{definition}[\RuleS]\label{def:rules}
 \begin{enumerate}
@@ -25,12 +29,15 @@ holds everything fixed independently of the target data (the pre-registration, K
   $\theta_1,\dots,\theta_K\in[0,1)$ and weights $w_k\ge0$, $\sum_k w_k=1$,
   \[E^{ji}_n=\sum_{k=1}^{K}w_k\prod_{t\le n}\bigl(1+\theta_k\,Y_{ji}(x_t)\bigr).\]
 \item \emph{Independence e-value.} A split fixed before the data,
-  $S_0=\{t: t\bmod \mathrm{den}<\mathrm{num}\}$, divides the $N$ shots into $D_0$ and $D_1$. With
+  $S_0=\{t: (t-1)\bmod \mathrm{den}<\mathrm{num}\}$ (row index $t-1$ counted from zero, as in the
+  implementation), divides the $N$ shots into $D_0$ and $D_1$. With
   laws $\hat Q_c>0$ that depend only on $D_0$ and $\mathcal{F}_0$, fixed weights $w'_c$, and the
   empirical marginals $\hat p_a,\hat p_b$ of $D_1$,
   \[E_I=\sum_c w'_c\,\frac{\prod_{t\in D_1}\hat Q_c(x_t)}{\prod_{t\in D_1}\hat p_a(u_t)\,\hat p_b(v_t)}.\]
 \item \emph{Decision.} Let $A_j=\{E^{ji}_N\ge1/\alpha_1\ \forall i\neq j\}$. Certify $j$ if and
-  only if $A_j$ holds, no other $A_k$ holds, and $E_I\ge1/\alpha_2$.
+  only if $A_j$ holds, no other $A_k$ holds, and $E_I\ge1/\alpha_2$. The point estimate
+  $\hat d=\arg\max_j\min_{i\neq j}\log E^{ji}_N$ (smaller key on ties) is reported whether or not
+  a key is certified; it plays no part in the decision or the bound.
 \end{enumerate}
 \end{definition}
 
@@ -43,13 +50,16 @@ m^{\mathrm{vis}}_j(u,v)=\frac1r\sum_{k=0}^{r-1}A_{V_a}(u\mid k/r)\,A_{V_b}(v\mid
 which reduces to~\eqref{eq:ideal} for $V\equiv1$. The visibilities were fitted to simulated
 \Kmedian{} laws of each design and are the same for every candidate key
 (Table~\ref{tab:frozen}). The grid has $K=\thetaGridK$ geometric points from \thetaGridLo{} to
-\thetaGridHi{} with equal weights. The split is $\mathrm{num}/\mathrm{den}=\splitNum/\splitDen$ of
-the PubResult row index. The independence numerator mixes, with equal weights, two components
-fitted on $D_0$ by profile maximum likelihood over (key, $\hat\eta\in[0,1]$): one with a uniform
-background and one with the product of the $D_0$ marginals (smoothed with \indepPseudo{}
-pseudo-counts towards the ideal marginals); each is floored as
-$\hat Q_c=\indepOneMinusEps\,[\hat\eta\,m^{\mathrm{vis}}+(1-\hat\eta)\,\mathrm{background}]+\indepEps/\numCells$.
+\thetaGridHi{} with equal weights. The split uses $\mathrm{num}=\splitNum$ and
+$\mathrm{den}=\splitDen$ on the zero-based row index of the result records. The independence
+numerator mixes, with equal weights, two components, each fitted on $D_0$ by profile maximum
+likelihood over a key $\hat d_0$ and a continuous $\hat\eta\in[0,1]$: one with a uniform background
+and one with the product of the $D_0$ marginals (smoothed with \indepPseudo{} pseudo-counts
+towards the ideal marginals) as background; each is floored as
+$\hat Q_c=\indepOneMinusEps\,[\hat\eta\,m^{\mathrm{vis}}_{\hat d_0}+(1-\hat\eta)\,\mathrm{background}]+\indepEps/\numCells$.
 Finally $\alpha_1=\alphaOne$ and $\alpha_2=\alphaTwo$, i.e.\ thresholds of \logThreshold{} nats.
+Pre-registration v2 does not say how an exact tie between keys in the $D_0$ fit is broken; the
+arg-max of the implementation is the de facto rule (Section~\ref{sec:cert:prereg}).
 
 \subsection{Guarantee}
 

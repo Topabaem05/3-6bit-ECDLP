@@ -252,50 +252,48 @@ def block_unitary(ops):
 
 # ------------------------------------------------------------------ noiseless dynamic-circuit simulator
 def sim_noiseless(ops):
-    """exact branch simulation; returns probs over the 256 records (bit i = ca[i], bit 4+i = cb[i])."""
-    br = {0: np.eye(32, dtype=complex)[:, :1].copy()}
+    """exact branch simulation; returns probs over the 256 records (bit i = ca[i], bit 4+i = cb[i]).
+    Branch states are the columns of a (32, n_branches) matrix (unnormalised; |column|^2 = branch probability)."""
+    S = np.zeros((32, 1), dtype=complex)
+    S[0, 0] = 1.0
+    rec = np.zeros(1, dtype=np.int64)
     mbits = set()
 
-    def apply_gate(psi, op):
+    def apply_gate(M, op):
         if op[0] == "cz":
-            return _cz_sign(op[1], op[2])[:, None] * psi
-        return _apply_1q_rows(psi, gate2x2(op), op[1])
+            return _cz_sign(op[1], op[2])[:, None] * M
+        return _apply_1q_rows(M, gate2x2(op), op[1])
 
     for op in ops:
         k = op[0]
         if k in ("rz", "sx", "x", "cz"):
-            for r in br:
-                br[r] = apply_gate(br[r], op)
+            S = apply_gate(S, op)
         elif k == "measure":
             q, b = op[1], bitpos(op[2])
             if b in mbits:
                 raise ValueError("bit measured twice")
             mbits.add(b)
-            nb = {}
             m1 = ((IDX >> q) & 1).astype(bool)
-            for r, psi in br.items():
-                p0 = psi.copy()
-                p0[m1] = 0
-                p1 = psi.copy()
-                p1[~m1] = 0
-                if np.vdot(p0, p0).real > 1e-300:
-                    nb[r] = p0
-                if np.vdot(p1, p1).real > 1e-300:
-                    nb[r | (1 << b)] = p1
-            br = nb
+            S0 = S.copy()
+            S0[m1, :] = 0
+            S1 = S.copy()
+            S1[~m1, :] = 0
+            S = np.concatenate([S0, S1], axis=1)
+            rec = np.concatenate([rec, rec | (1 << b)])
         elif k == "if":
             b = bitpos(op[1])
             if b not in mbits:
                 raise ValueError("condition on unmeasured bit")
-            for r in br:
-                if (r >> b) & 1:
-                    for o in op[2]:
-                        br[r] = apply_gate(br[r], o)
+            m = ((rec >> b) & 1).astype(bool)
+            if m.any():
+                sub = S[:, m]
+                for o in op[2]:
+                    sub = apply_gate(sub, o)
+                S[:, m] = sub
         else:
             raise ValueError(op)
     p = np.zeros(256)
-    for r, psi in br.items():
-        p[r] += float(np.vdot(psi, psi).real)
+    np.add.at(p, rec, np.real((S.conj() * S).sum(0)))
     return p
 
 
