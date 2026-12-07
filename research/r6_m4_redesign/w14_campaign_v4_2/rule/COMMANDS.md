@@ -19,7 +19,9 @@ OMP_NUM_THREADS=1 $PY r2_sim.py stress 13 > logs/r2_stress.log   # out/r2_stress
 $PY r8_fragment.py                                          # campaign_v4_2_rule_fragment.json
 
 # 4. 끝 스냅샷, 누설 검사, 결과 수집
-$PY r0_snapshot.py end                                      # logs/upstream_snapshot_end.json
+$PY r0_snapshot.py convert start                            # (한 번) 첫 판의 원시 sha256을 요약값 형식으로 바꿈: 누설 검사기가
+                                                            #   ID 이름 QASM 파일의 원시 sha256을 봉인 속성으로 보았기 때문
+$PY r0_snapshot.py end                                      # logs/upstream_snapshot_end.json (요약값 형식)
 $PY r9_results.py                                           # results.json, out/r9_leakscan.json
 ```
 
