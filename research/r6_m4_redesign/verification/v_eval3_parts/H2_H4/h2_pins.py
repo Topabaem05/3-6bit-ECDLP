@@ -137,9 +137,9 @@ def main():
                       if PR["rule"]["independence"].get(k) != V2["rule"].get("independence", {}).get(k))
     pv = PR["provenance"]
     chk(rows, "prereg.provenance.rule_s_py_sha256", "w6_rigorous/rule_s.py", pv["rule_s_py_sha256"], "prereg.provenance")
-    chk(rows, "prereg.provenance.s1_visfit_sha256", "w6_rigorous/s1_visfit.py", pv["s1_visfit_sha256"], "prereg.provenance")
-    chk(rows, "prereg.provenance.s2_prereg_sha256", "w6_rigorous/s2_prereg.py", pv["s2_prereg_sha256"], "prereg.provenance")
-    chk(rows, "prereg.provenance.s2b_round2_sha256", "w6_rigorous/s2b_prereg_round2.py", pv["s2b_round2_sha256"],
+    chk(rows, "prereg.provenance.s1_visfit_sha256", "w6_rigorous/out/s1_visfit.json", pv["s1_visfit_sha256"], "prereg.provenance")
+    chk(rows, "prereg.provenance.s2_prereg_sha256", "w6_rigorous/out/s2_prereg.json", pv["s2_prereg_sha256"], "prereg.provenance")
+    chk(rows, "prereg.provenance.s2b_round2_sha256", "w6_rigorous/out/s2b_prereg_round2.json", pv["s2b_round2_sha256"],
         "prereg.provenance")
     am = PR["amendment"]
     chk(rows, "prereg.amendment.s5c_stress_sha256", "w6_rigorous/out/s5c_stress.json", am["s5c_stress_sha256"],
