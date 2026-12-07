@@ -20,7 +20,7 @@ cd $G/ref && $P -I selftest_offline.py --ws $S/ws_selftest --out $G/out/selftest
 cd $G/ref && $P -I selftest_stub_runtime.py --ws $S/ws_stub --stub $S/stub_runtime --out $G/out/selftest_stub_runtime.json > $G/logs/selftest_stub_runtime.log 2>&1
 
 # 4) 결과 요약과 누설 검사 (고정 leakscan.py, 봉인 대응표는 입력으로만)
-cd $G && $P -I ref/../s9_results.py
+cd $G && $P -I s9_results.py
 ```
 
 - 2)와 3)은 봉인 대응표(`w8_hdirect/referee_sealed/sealed_manifest.json`)를 감사·심판 단계에서 메모리로 읽는다. ID–키 출력은 스크래치 작업 공간의 `referee_sealed/`에만 쓰인다. `out/*.json`에는 ID도 키도 없다.
