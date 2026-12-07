@@ -48,12 +48,17 @@ def mech(xt):
     return "; ".join(parts) or "none"
 
 
+PRIMARY = {"KAT_not_certified_only": "KAT 미인증", "KAT_swap_alarm": "KAT SWAP", "KAT_pipeline_error": "KAT PIPELINE",
+           "KF_G": "KF-G", "KF_frozen_alarm": "KF 동결 경보", "canary": "카나리아", "order_guard": "순서 감시",
+           "replica_KAT": "복제 KAT", "order_guard_non_target": "순서 감시", }
+
+
 def dominant(dct):
-    items = [(v, k) for k, v in dct.items() if v and not k.endswith("_only") and k != "KAT_any"]
+    items = [(v, PRIMARY[k]) for k, v in dct.items() if v and k in PRIMARY]
     if not items:
         return "-"
-    v, k = max(items)
-    return k
+    tot = sum(v for v, _ in items)
+    return ", ".join(f"{k} {v}" for v, k in sorted(items, reverse=True))
 
 
 def main():
@@ -133,7 +138,7 @@ def main():
         adv = e["best_wrong_key_advantage"]
         L.append(f"| {row['slug']} | {rf['raw_false_trials']} | {bl} | {cs['kat_pass_rate_A']['2']:.3f}/"
                  f"{cs['kat_pass_rate_A']['3']:.3f} | {cs['kfg_alarm_rate_A']:.4f} | {e['kf']['mi']:.2e} | "
-                 f"{e['kf']['key_advantage']:+.1e} | {e['prejob']['p_do_not_start_mc']:.4f} | {kap:+.1e} | "
+                 f"{e['kf']['key_advantage']:+.1e} | {e['prejob']['p_do_not_start_mc']:.4f} | {(kap if abs(kap) > 1e-12 else 0.0):+.1e} | "
                  f"{e['mean_tvd_to_baseline']:.4f} | {'—' if adv is None else f'{adv:+.4f}'} |")
     with open(os.path.join(X.OUT, "tables.md"), "w") as fh:
         fh.write("\n".join(L) + "\n")
