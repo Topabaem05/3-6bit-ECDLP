@@ -61,6 +61,28 @@ def dominant(dct):
     return ", ".join(f"{k} {v}" for v, k in sorted(items, reverse=True))
 
 
+def headline(rows, ex):
+    tot = sum(r["campaign"]["campaigns"] for r in rows)
+    fc = sum(r["campaign"]["false_cert_campaigns"] for r in rows)
+    raw = sum(r["campaign"]["raw_false_certifications"]["raw_false_trials"] for r in rows)
+    nonkat = sum(r["campaign"]["stop_reasons_A"][k] for r in rows
+                 for k in ("KF_G", "KF_frozen_alarm", "canary", "order_guard", "KAT_swap_alarm", "KAT_pipeline_error"))
+    nonrep = sum(r["campaign"]["invalid_reasons_B"][k] for r in rows
+                 for k in ("KF_G", "KF_frozen_alarm", "canary", "order_guard_non_target"))
+    return dict(
+        scenarios=len(rows), campaigns=tot, target_tables=10 * tot,
+        reported_false_cert_campaigns=fc, raw_false_cert_trials_counterfactual_B=raw,
+        pooled_upper95_false_cert_per_campaign=XC.upper95(fc, tot),
+        pooled_upper95_false_cert_per_target_table=XC.upper95(fc, 10 * tot),
+        pooled_note="pooled over heterogeneous scenario laws; per-scenario bounds are in each scenario row",
+        stops_by_non_KAT_rules_A=nonkat, invalid_by_non_replica_rules_B=nonrep,
+        class_ii_broken_scenarios=[r["slug"] for r in rows if not r["exact"]["class_ii_all_keys"]],
+        max_p_do_not_start=max(r["exact"]["prejob"]["p_do_not_start_mc"] for r in rows),
+        pinned_prejob_report_emits_kappa=any(r["exact"]["prejob"]["pinned_report_has_kappa_key"] for r in rows),
+        p_all10_by_f_eq=sorted([(r["exact"]["f_eq"], r["campaign"]["p_all10"], r["slug"]) for r in rows
+                                if r["exact"]["f_eq"] is not None], key=lambda t: t[0]))
+
+
 def main():
     t0 = time.time()
     ex = X.loadj(os.path.join(X.OUT, "x2_exact.json"))
@@ -89,6 +111,8 @@ def main():
                       T3_ok=st["T3"]["ok"], T4_ok=st["T4"]["ok"], T5_ok=st["T5"]["ok"], T6=st["T6"]),
         baseline_min_margins=ex["baseline_min_margins"],
         scenarios=rows,
+        class_ii_break_scan=X.loadj(os.path.join(X.OUT, "x4_worst.json")),
+        headline=headline(rows, ex),
         upstream_sha256=X.upstream_hashes(),
         assumptions=[
             "all crosstalk magnitudes are assumptions; no Heron ZZ / spectator / spillover measurement was found in "
