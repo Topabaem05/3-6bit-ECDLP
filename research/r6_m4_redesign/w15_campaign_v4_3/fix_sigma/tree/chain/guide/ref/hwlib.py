@@ -806,6 +806,8 @@ def submit_job(ws, cfg, campaign, job, sampler, pubs, tags, plan_record):
                   plan_record=plan_record,
                   previous_void_intents=(prev or {}).get("previous_void_intents", []) + ([prev] if prev else []))
     dump_json(intent, ip)
+    if job == targets_job(campaign):        # w15 FIXER sigma S4: the target circuits (with their IDs) leave the operator
+        instance_record(cfg, ws, "targets_job_submission_intent", job=job, nonce=nonce)    # side -> instance burned
     event(ws, "submit_intent", job=job, nonce=nonce)
     try:
         rjob = sampler.run(pubs)
@@ -1161,15 +1163,114 @@ def load_psi_checked(cfg, campaign):
     return _canonical_rehearsal_map(cfg, campaign, ("kat", "kf"))
 
 
-def load_sigma_checked(cfg, campaign, ws):
-    """REFEREE FINAL VERDICT ONLY.  The SIGMA seal {"circuits": {target ID: {role, key}}}; refuses unless the decode
-    commitments are public (their files exist in publish/) for every job with data and no final verdict exists yet."""
+def targets_job(campaign):
+    """Name of the registered job that carries the target PUBs (v4.x: B)."""
+    t = [j["name"] for j in campaign["jobs"] if j.get("kind") == "targets" or
+         any(p.get("role") == "target" for p in j["pubs"])]
+    return t[0] if t else None
+
+
+def verdict_due(campaign, ws):
+    """w15 FIXER sigma S3: a verdict on the targets is due iff the targets job has exported AND analysed data in this
+    workspace (handoff/decode_<T>.json and handoff/shots_<T>.json).  Only then may the SIGMA seal be opened (by
+    s4g_referee.py final).  An attempt that stopped before (probe / pre-job DO_NOT_START, audit alarm, gate STOP, rule
+    U2 / H, Job B window, cut / failed / refused Job A or B, ...) is closed out with the SIGMA seal CLOSED."""
+    t = targets_job(campaign)
     P = ws_paths(ws)
+    return bool(t) and os.path.exists(os.path.join(P["handoff"], f"decode_{t}.json")) and \
+        os.path.exists(os.path.join(P["handoff"], f"shots_{t}.json"))
+
+
+# ---------------------------------------------------------------------------- instance use ledger (w15 FIXER sigma S4)
+# Instance reuse rule (THEOREM_v4_2 B4 requirements 3, 6, 12): an instance is BURNED as soon as
+#   (a) its SIGMA seal was opened (hwlib.load_sigma_checked: recorded BEFORE the seal is read), or
+#   (b) sigma-dependent material left the operator side: the submission intent of the targets job (its circuits carry
+#       the target IDs to IBM; recorded BEFORE sampler.run), or the user publishes / hands over operator_side/ or
+#       referee_sealed/ of a return package, an ISA / circuit file or any other per-ID file (recorded by the user with
+#       `s6_package.py --ws $WS --record-burn "<what left>"`).
+# A burned instance is never used for a new attempt: s0_preflight refuses a NEW workspace on it; the next attempt needs a
+# NEW re-blind (reblind_v4x.py prepare).  An attempt that stopped before (a) and (b) leaves the instance reusable; its
+# close-out and its return package do not open the SIGMA seal and carry no unsalted sigma-dependent value.
+INSTANCE_LEDGER = "USE_LEDGER.jsonl"
+BURN_KINDS = ("sigma_seal_opened", "targets_job_submission_intent", "user_recorded_release")
+
+
+def instance_ledger_path(instance_dir):
+    return os.path.join(instance_dir, INSTANCE_LEDGER)
+
+
+def instance_record(cfg, ws, kind, **kw):
+    """Append one line (no ID, no key) to $INST/USE_LEDGER.jsonl (instance runs only; mode 0600).  Burn kinds are
+    written BEFORE the action they record (fail safe)."""
+    inst = cfg.get("instance")
+    if not inst:
+        return None
+    p = instance_ledger_path(inst)
+    rec = dict(time_utc=now_utc(), kind=kind, burn=kind in BURN_KINDS, ws=ws, attempt_id=cfg.get("attempt_id"),
+               campaign_sha256=cfg.get("campaign_sha256"), **kw)
+    fd = os.open(p, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+    with os.fdopen(fd, "a") as fh:
+        fh.write(json.dumps(rec, sort_keys=True, default=str) + "\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+    if ws:
+        event(ws, "instance_" + kind, burn=rec["burn"], **kw)
+    return rec
+
+
+def instance_uses(instance_dir):
+    p = instance_ledger_path(instance_dir)
+    if not os.path.exists(p):
+        return []
+    with open(p) as fh:
+        return [json.loads(x) for x in fh if x.strip()]
+
+
+def instance_burn_reasons(instance_dir, campaign_sha256=None, prior_ws=()):
+    """Burn records of an instance: its USE_LEDGER.jsonl plus (defense in depth) the event logs / job records of the
+    given earlier workspaces of the SAME derived registration (an instance's derived sha256 is unique: salted
+    commitments).  Returns a list of short reasons (no ID, no key); empty = reusable."""
+    out = [f"{u['kind']} ({u.get('time_utc')}, attempt {u.get('attempt_id')})" for u in instance_uses(instance_dir)
+           if u.get("burn")]
+    for d in prior_ws:
+        try:
+            pc = load_json(os.path.join(d, "run_config.json"))
+        except Exception:
+            continue
+        if campaign_sha256 is None or pc.get("campaign_sha256") != campaign_sha256:
+            continue
+        ev = events(d)
+        if any(e.get("step") in ("sigma_seal_opened", "instance_sigma_seal_opened",
+                                 "instance_targets_job_submission_intent", "instance_user_recorded_release")
+               for e in ev):
+            out.append(f"earlier workspace {d}: SIGMA opened or sigma-dependent material released (event log)")
+        try:
+            camp = load_json(rp(pc, pc["campaign"]))
+            t = targets_job(camp)
+        except Exception:
+            t = "B"
+        if t and (os.path.exists(intent_path(d, t)) or os.path.exists(record_path(d, t))):
+            out.append(f"earlier workspace {d}: job {t} submission intent / record exists")
+        if os.path.exists(os.path.join(d, "referee_sealed", "opened_map.json")):
+            out.append(f"earlier workspace {d}: opened SIGMA map exists")
+    return out
+
+
+def load_sigma_checked(cfg, campaign, ws):
+    """REFEREE FINAL VERDICT ONLY.  The SIGMA seal {"circuits": {target ID: {role, key}}}; refuses unless a verdict on
+    the targets is due (w15 FIXER sigma S3: the targets job has exported and analysed data), the decode commitments are
+    public (their files exist in publish/) for every job with data and no final verdict exists yet.  Burns the instance
+    (USE_LEDGER.jsonl) BEFORE the seal is read."""
+    P = ws_paths(ws)
+    if not verdict_due(campaign, ws):
+        raise SystemExit("REFUSED: no verdict is due (the targets job has no exported and analysed data): the SIGMA "
+                         "seal stays closed (close-out / package of a stopped attempt never open it)")
     for j in campaign["jobs"]:
         if os.path.exists(os.path.join(P["handoff"], f"decode_{j['name']}.json")) and \
                 not os.path.exists(os.path.join(P["publish"], f"commitments_{j['name']}.txt")):
             raise SystemExit(f"REFUSED: the SIGMA seal opens only after the decode commitments of job {j['name']} are "
                              "public")
+    instance_record(cfg, ws, "sigma_seal_opened")
     event(ws, "sigma_seal_opened")
     if campaign.get("reblinding"):
         m = _open_commitment(cfg, campaign, "sigma")
