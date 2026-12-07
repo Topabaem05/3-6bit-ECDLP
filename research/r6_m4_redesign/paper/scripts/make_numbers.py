@@ -1227,6 +1227,10 @@ def write(nb: Numbers, m4h: dict):
            f"{V41_STATE.get('text_verdict')})" if V41_STATE.get("used") else f" ({V41_STATE.get('reason')})"),
         r"\newcommand{\VFourOnePending}{\textbf{[pending v4.1]}}",
         r"\newcommand{\VFourTwoPending}{\textbf{[pending v4.2]}}",
+        f"% v4.3 gate: mode={V43_STATE.get('mode')}, used={V43_STATE.get('used')}"
+        + (f" (registration sha256 {V43_STATE.get('registration_sha256_prefix')}...; printed verdict: "
+           f"{V43_STATE.get('text_verdict')})" if V43_STATE.get("used") else f" ({V43_STATE.get('reason')})"),
+        r"\newcommand{\VFourThreePending}{\textbf{[pending v4.3]}}",
     ]
     group = None
     for it in nb.items:
@@ -1249,6 +1253,7 @@ def write(nb: Numbers, m4h: dict):
         "caveat": "Simulation-only, assumed noise model; nothing was run on hardware.",
         "m4h": m4h,
         "v41": dict(V41_STATE),
+        "v43": dict(V43_STATE),
         "evidence": nb.rec.evidence_list(),
         "macros": [{"name": it["name"], "group": it["group"], "value": jsonable(it["value"]),
                     "tex": it["tex"], "source": it["source"], "note": it["note"]} for it in nb.items],
@@ -5155,6 +5160,734 @@ def add_m4h(nb: Numbers, mode: str) -> dict:  # noqa: F811 -- wrapper; main() lo
         mg = [gr for gr in M4H_SYNONYMS_V04 if v41["used"] or not any(m.startswith("vfo") for m in gr)]
         _cons_v03_check(tex, mg, [], "v0.4 macros vs M4H")
     info["v41"] = v41
+    return info
+
+
+# ===========================================================================
+# v0.5 block -- campaign v4.2 (V-eval5 NOT REACHED), frozen campaign v4.3
+# (Decision H-D8, V-eval6 REACHED in-model conditionally, package_ready: true),
+# THEOREM_v4_3.md, independent high-resolution v_h7plus_check (CONFIRMED; F3
+# NOT CONFIRMED), and R9 out-of-model robustness / backup / frontier synthesis
+# (REPORT_R9.md).  Added 2026-12-08.
+#
+# Macro groups and prefixes:
+#   vft  (group "V42-eval5")    Campaign v4.2 V-eval5 verdict & H3/package defects.
+#   vfr  (group "V43")          Campaign v4.3 frozen registration & V-eval6 parts.
+#        Gated by V43_MODE (env var, default 'auto'; build_all.sh sets 'require'):
+#        every vfr macro fills ONLY if (1) v_eval6/results.json is final REACHED
+#        with package_ready=true, (2) campaign_v4_3.json on disk, .sha256,
+#        revisions, f3_freeze.json, and all 6 v_eval6_parts share the exact same
+#        registration sha256 (668b8444...), (3) THEOREM_v4_3.md sha256 matches
+#        on disk, freeze, judge, and H3H5, and (4) MILESTONE_H.md records the
+#        V-eval6 verdict for that exact sha256.  Otherwise all vfr macros print
+#        \VFourThreePending (auto/off) or stop the build (require).
+#   vhp  (group "H7plus-check") Independent high-res Aer verification (v_h7plus_check).
+#   rnr  (group "R9-robustness") Checker-confirmed R9 robustness, L-direct backup,
+#        hardware-standard frontier, and Heron r2 model-based probability bands.
+#
+# Privacy: NEVER read file-ID-bearing subtrees (such as v_eval5_parts/H3H5
+# laws.checks.sha256_detail or v_eval6_parts/H8 delivered_circuits / short_ids).
+# Simulation-only results under assumed noise models; must stay above __main__.
+# ===========================================================================
+
+V42_EVAL5 = "r6_m4_redesign/verification/v_eval5/results.json"
+V42_EVAL5_H3H5 = "r6_m4_redesign/verification/v_eval5_parts/H3H5/results.json"
+V43_DIR = "r6_m4_redesign/w15_campaign_v4_3/"
+V43_REG = V43_DIR + "campaign_v4_3.json"
+V43_SHAFILE = V43_DIR + "campaign_v4_3.sha256"
+V43_REVS = V43_DIR + "campaign_v4_3_revisions.json"
+V43_FREEZE = V43_DIR + "freeze/out/f3_freeze.json"
+V43_THM = V43_DIR + "theory/THEOREM_v4_3.md"
+V_EVAL6 = "r6_m4_redesign/verification/v_eval6/results.json"
+V_EVAL6_PART = "r6_m4_redesign/verification/v_eval6_parts/{}/results.json"
+V_EVAL6_PARTS = ("H1H2", "H3H5", "H4H6", "H8", "REHEARSE", "AUDIT")
+V_EVAL6_H1H2_OUT = "r6_m4_redesign/verification/v_eval6_parts/H1H2/out/{}"
+V_H7PLUS_CHK = "r6_m4_redesign/verification/v_h7plus_check/results.json"
+R9_RES = "r9_robustness/results.json"
+V43_TEXT_VERDICT = "REACHED (in-model, conditionally)"
+V43_STATE: dict = {}
+
+
+def build_v42_v_eval5(nb: Numbers):
+    g = "V42-eval5"
+    E5 = V42_EVAL5
+    H35 = V42_EVAL5_H3H5
+    MSH = MILESTONE_H
+
+    def need(cond, msg):
+        if not cond:
+            raise ValueError(f"{g}: check failed: {msg}")
+
+    need(nb.get(E5, ("status",)) == "final", "V-eval5 status is not final")
+    vd = nb.get(E5, ("verdict",))
+    need(vd == "NOT REACHED", f"unexpected V-eval5 verdict {vd!r}")
+    need(nb.get(E5, ("package_ready",)) is False, "V-eval5 package_ready should be false")
+    need(nb.get(E5, ("ibm_submissions",)) == 0 and nb.get(E5, ("credentials_used",)) is False, "V-eval5 scope")
+    sha = nb.get(E5, ("registration_sha256",))
+    need(isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha), "V-eval5 registration sha256")
+    ms = nb.rec.text(MSH)
+    need(re.search(r"^### V-eval5 판정 — 미도달 \(캠페인 v4\.2", ms, re.M) and sha in ms,
+         "MILESTONE_H.md lacks V-eval5 record matching sha256")
+
+    nb.add(g, "vftVerdict", vd, lambda v: v.lower(), f"{E5} :: verdict")
+    nb.add(g, "vftShaShort", sha[:8], str, f"{E5} :: registration_sha256 (first 8 hex)")
+    nb.add(g, "vftShaTail", sha[-7:], str, f"{E5} :: registration_sha256 (last 7 hex)")
+    nb.derived(g, "vftBlockers", len(nb.node(E5)["package_blockers"]), f_int,
+               f"len({E5} :: package_blockers)")
+    nb.derived(g, "vftGuesses", len(nb.node(E5)["operator_guesses_counted_as_package_defects"]), f_int,
+               f"len({E5} :: operator_guesses_counted_as_package_defects)")
+
+    # H3 outcomes (only reading H3 and probe_F8, never laws.checks.sha256_detail)
+    for scen, nm in (("honest|K-median", "Kmed"), ("honest|K-layered", "Klay"),
+                     ("honest|K-median-x1.5", "X"), ("honest-noprobe|K-median-x1.5", "XNoProbe")):
+        p = nb.num(g, f"vft{nm}P", H35, ("H3", scen, "P"), f_fix(4), f"V-eval5 H3 {scen}")
+        if scen == "honest|K-median-x1.5":
+            need(f"{p:.4f}" in nb.get(E5, ("criteria", "H3", "basis")), "V-eval5 judge x1.5 mismatch")
+    nb.num(g, "vftXFEightFails", H35, ("H3", "honest|K-median-x1.5", "probe_F8_fail"), f_int,
+           "P1 probe F8 DO_NOT_START counts at K-median x1.5 in v4.2")
+    nb.num(g, "vftKmedAdvPct", H35, ("probe_F8", "per_setting", "K-median", "P_other_placement_advised"),
+           f_pct(1), "v4.2 P1 advisory rate at K-median")
+    h3node = nb.node(H35)["H3"]
+    tr_all = sum(nb.get(H35, ("H3", k, "n")) for k in h3node.keys())
+    fc_all = sum(nb.get(H35, ("H3", k, "reported_false")) for k in h3node.keys())
+    need(fc_all == 0 and f"{tr_all:,} campaigns" in nb.get(E5, ("criteria", "H3", "basis")),
+         "V-eval5 H3 totals vs judge")
+    nb.derived(g, "vftTrialsAll", tr_all, f_int, f"sum {H35} :: H3 > * > n")
+    nb.derived(g, "vftFalse", fc_all, f_int, f"sum {H35} :: H3 > * > reported_false")
+    nb.derived(g, "vftKmedN", nb.get(H35, ("H3", "honest|K-median", "n")), f_int,
+               f"{H35} :: H3 > honest|K-median > n")
+    m_cap = re.search(r"PRE cap (\d+) s\); worst cap sum (\d+) s", nb.get(E5, ("criteria", "H4", "basis")))
+    need(m_cap is not None, "V-eval5 H4 cap regex")
+    nb.derived(g, "vftPreCap", int(m_cap.group(1)), f_int, f"{E5} :: criteria > H4 > basis (PRE cap)")
+    nb.derived(g, "vftCapWorst", int(m_cap.group(2)), f_int, f"{E5} :: criteria > H4 > basis (worst cap sum)")
+
+
+def _v43_collect(nb: Numbers) -> list:
+    """All gated v4.3 macros as (name, value, fmt, source, note); raises on any failed check."""
+    out = []
+    names = set()
+
+    def put(name, value, fmt, source, note=""):
+        if name in names:
+            raise ValueError(f"duplicate v4.3 macro {name}")
+        names.add(name)
+        out.append((name, value, fmt, source, note))
+        return value
+
+    def need(cond, msg):
+        if not cond:
+            raise ValueError(f"v4.3 gate: {msg}")
+
+    E6 = V_EVAL6
+    P = {p: V_EVAL6_PART.format(p) for p in V_EVAL6_PARTS}
+    H1O = {k: V_EVAL6_H1H2_OUT.format(fn) for k, fn in (
+        ("v1", "v1_h1_delivery.json"),
+        ("v2", "v2_h2_pins_leakscan.json"),
+        ("v3", "v3_h2c_tamper.json"),
+        ("v4", "v4_h2def_seals_burn_enum.json"),
+    )}
+    MSH = MILESTONE_H
+
+    # ---- (1) Final judge record & frozen registration SHA-256 continuity ---------------
+    need(nb.get(E6, ("status",)) == "final", "V-eval6 status is not 'final'")
+    vd = nb.get(E6, ("verdict",))
+    need(vd == V43_TEXT_VERDICT, f"V-eval6 verdict {vd!r} != {V43_TEXT_VERDICT!r}")
+    vds = nb.get(E6, ("verdict_short",))
+    need(vds == "REACHED", f"V-eval6 verdict_short {vds!r}")
+    need(nb.get(E6, ("package_ready",)) is True, "V-eval6 package_ready is not True")
+    need(nb.get(E6, ("ibm_submissions",)) == 0 and nb.get(E6, ("credentials_used",)) is False, "V-eval6 sim-only")
+    need(nb.get(E6, ("cross_model_verification",)) is True and nb.get(E6, ("human_review",)) is False,
+         "V-eval6 provenance flags")
+    need(nb.get(E6, ("registration", "all_parts_same_sha256_start_and_end")) is True, "V-eval6 parts sha flag")
+
+    sha = nb.get(E6, ("registration_sha256",))
+    need(isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha), "V-eval6 registration_sha256")
+    need(nb.get(E6, ("registration", "sha256_on_disk_start")) == sha
+         and nb.get(E6, ("registration", "sha256_on_disk_end")) == sha, "V-eval6 start/end sha")
+    # Touch campaign_v4_3.json through recorder so its disk sha256 is verified & logged
+    rt_pin = nb.get(V43_REG, ("operator_chain", "runtime", "pin"))
+    disk = nb.rec.files[ev._rel(ev.RESEARCH / V43_REG)]["sha256"]
+    need(disk == sha, "campaign_v4_3.json on disk differs from V-eval6 registration_sha256")
+    need(nb.rec.regex(V43_SHAFILE, r"^([0-9a-f]{64})\s", 1, cast=str, flags=re.M) == sha,
+         "campaign_v4_3.sha256 differs")
+    revs = nb.node(V43_REVS)
+    need(nb.get(V43_REVS, (len(revs) - 1, "new_sha256")) == sha, "campaign_v4_3_revisions last entry differs")
+    need(nb.get(V43_FREEZE, ("sha256",)) == sha
+         and nb.get(V43_FREEZE, ("after", "read_back", "sha256")) == sha, "f3_freeze.json sha differs")
+
+    thm_sha = nb.get(E6, ("registration", "theory_supplement_sha256"))
+    nb.rec.text(V43_THM)
+    thm_disk = nb.rec.files[ev._rel(ev.RESEARCH / V43_THM)]["sha256"]
+    need(thm_disk == thm_sha and nb.get(V43_FREEZE, ("theorem_sha256",)) == thm_sha
+         and nb.get(P["H3H5"], ("targets_verified", "theorem_v4_3_sha256")) == thm_sha,
+         "THEOREM_v4_3.md sha256 mismatch")
+
+    # ---- (2) All 6 V-eval6 parts match the exact same registration SHA-256 --------------
+    need(nb.get(P["H1H2"], ("registration", "sha256_start")) == sha
+         and nb.get(P["H1H2"], ("registration", "sha256_end")) == sha, "H1H2 sha")
+    need(nb.get(P["H3H5"], ("targets_verified", "campaign_v4_3_sha256")) == sha, "H3H5 sha")
+    need(nb.get(P["H4H6"], ("target", "registration_sha256")) == sha, "H4H6 sha")
+    need(nb.get(P["H8"], ("target_registration", "sha256_start")) == sha
+         and nb.get(P["H8"], ("target_registration", "sha256_end")) == sha, "H8 sha")
+    need(nb.get(P["REHEARSE"], ("target", "registration_sha256_start")) == sha
+         and nb.get(P["REHEARSE"], ("target", "registration_sha256_end")) == sha, "REHEARSE sha")
+    need(nb.get(P["AUDIT"], ("targets", "campaign_v4_3.json", "sha256")) == sha
+         and nb.get(P["AUDIT"], ("targets", "campaign_v4_3.json", "verified")) is True, "AUDIT sha")
+
+    # ---- (3) Verify criteria verdicts across judge and parts ----------------------------
+    crit = nb.node(E6)["criteria"]
+    need(list(crit.keys()) == [f"H{i}" for i in range(1, 9)], "V-eval6 criteria keys H1..H8")
+    for h in crit.keys():
+        need(str(nb.get(E6, ("criteria", h, "verdict"))).startswith("MET"), f"V-eval6 {h} not MET")
+    need(nb.get(P["H1H2"], ("top_verdicts", "H1")) == "MET"
+         and nb.get(P["H1H2"], ("top_verdicts", "H2")) == "MET", "H1H2 top verdicts")
+    need(nb.get(P["H3H5"], ("verdicts", "H3")) == "MET"
+         and nb.get(P["H3H5"], ("verdicts", "H5")) == "MET", "H3H5 verdicts")
+    need(nb.get(P["H4H6"], ("verdicts", "H4")) == "MET"
+         and nb.get(P["H4H6"], ("verdicts", "H6")) == "MET", "H4H6 verdicts")
+    need(nb.get(P["H8"], ("verdicts", "H7", "verdict")) == "MET"
+         and nb.get(P["H8"], ("verdicts", "H8", "verdict")) == "MET", "H8 verdicts")
+
+    # ---- (4) MILESTONE_H.md cross-check -------------------------------------------------
+    ms = nb.rec.text(MSH)
+    hd = re.search(r"^### V-eval6 판정 — 도달 \(모형 안 조건부 충족, 캠페인 v4\.3[^\n]*$", ms, re.M)
+    need(hd is not None, "MILESTONE_H.md lacks V-eval6 heading")
+    rec6 = ms[hd.start():]
+    nxt = re.search(r"^### ", rec6[3:], re.M)
+    rec6 = rec6[:nxt.start() + 3] if nxt else rec6
+    need(sha in rec6 and "package_ready: true" in rec6, "MILESTONE_H.md V-eval6 record missing sha/package_ready")
+    need("하드웨어 실행 준비가 끝났다는 뜻이 아니다" in ms, "MILESTONE_H.md missing not-hardware-ready caveat")
+
+    # ---- Emit macros --------------------------------------------------------------------
+    put("vfrVerdict", vd, str, f"{E6} :: verdict (agreed by all 6 parts and MILESTONE_H.md)")
+    put("vfrVerdictShort", vds, str, f"{E6} :: verdict_short")
+    dt_str = str(nb.get(E6, ("date",))).split()[0]
+    need(re.fullmatch(r"\d{4}-\d{2}-\d{2}", dt_str) is not None, f"unexpected date {dt_str!r}")
+    put("vfrDate", dt_str, tex_escape, f"{E6} :: date (YYYY-MM-DD)")
+    put("vfrShaShort", sha[:8], str, f"{E6} :: registration_sha256 (first 8 hex; = disk sha256 of {V43_REG})")
+    put("vfrShaTail", sha[-7:], str, f"{E6} :: registration_sha256 (last 7 hex)")
+    put("vfrThmShaShort", thm_sha[:8], str, f"{E6} :: registration > theory_supplement_sha256 (first 8 hex)")
+    put("vfrThmShaTail", thm_sha[-8:], str, f"{E6} :: registration > theory_supplement_sha256 (last 8 hex)")
+    npins = put("vfrPins", nb.get(V43_FREEZE, ("n_pins",)), f_int, f"{V43_FREEZE} :: n_pins")
+    npkg = put("vfrPkgFiles", nb.get(V43_FREEZE, ("n_user_package_files",)), f_int,
+               f"{V43_FREEZE} :: n_user_package_files")
+    need(nb.get(E6, ("registration", "user_package_files")) == npkg
+         and nb.get(H1O["v2"], ("summary", "n_pins_verified")) == npins
+         and nb.get(H1O["v2"], ("summary", "n_pkg_files")) == npkg, "pins/package counts")
+    put("vfrPkgDigestShort", nb.get(V43_FREEZE, ("user_package_tree_digest",))[:8], str,
+        f"{V43_FREEZE} :: user_package_tree_digest (first 8 hex)")
+    put("vfrAllowShaShort", nb.get(V43_FREEZE, ("allowlist_sha256",))[:8], str,
+        f"{V43_FREEZE} :: allowlist_sha256 (first 8 hex)")
+    put("vfrRuntimePin", rt_pin, tex_escape, f"{V43_REG} :: operator_chain > runtime > pin")
+    put("vfrParts", len(V_EVAL6_PARTS), f_int, "count of V-eval6 independent verification parts")
+    put("vfrIbmSub", nb.get(E6, ("ibm_submissions",)), f_int, f"{E6} :: ibm_submissions")
+
+    j_str = str(nb.get(E6, ("judge",)))
+    ma = re.search(r"(Claude Opus [0-9.]+)", j_str)
+    mv = re.search(r"(Antigravity) / (Gemini [0-9]+)", j_str)
+    need(ma is not None and mv is not None, f"cannot parse models from judge string {j_str!r}")
+    put("vfrAuthorModel", ma.group(1), lambda v: v.replace(" ", "~"), f"{E6} :: judge (author model)")
+    put("vfrVerifierModel", f"{mv.group(1)} ({mv.group(2)})", lambda v: v.replace("Gemini ", "Gemini~"),
+        f"{E6} :: judge (verifier/handoff model)")
+
+    # ---- H1 ----
+    put("vfrHOneBlocks", len(nb.node(H1O["v1"])["continuity_v42_to_v43"]["blocks"]), f_int,
+        f"len({H1O['v1']} :: continuity_v42_to_v43 > blocks)")
+    tv1 = put("vfrHOneTvd", nb.get(H1O["v1"], ("summary", "max_tvd_d1_to_10")), f_sci(2),
+              f"{H1O['v1']} :: summary > max_tvd_d1_to_10")
+    need(tv1 <= 1e-12, "H1 TVD > 1e-12")
+    put("vfrHOneKfTvd", nb.get(H1O["v1"], ("kf_circuit_check", "tvd_from_product_law")), f_sci(1),
+        f"{H1O['v1']} :: kf_circuit_check > tvd_from_product_law")
+
+    # ---- H2 ----
+    put("vfrHTwoLeakFiles", nb.get(H1O["v2"], ("leakscan", "n_files_scanned")), f_int,
+        f"{H1O['v2']} :: leakscan > n_files_scanned")
+    lh = put("vfrHTwoLeakHits", nb.get(H1O["v2"], ("summary", "leakscan_findings")), f_int,
+             f"{H1O['v2']} :: summary > leakscan_findings")
+    need(lh == 0, "H2 leakscan findings != 0")
+    tok = put("vfrHTwoTamperOk", nb.get(H1O["v3"], ("summary", "n_ok")), f_int,
+              f"{H1O['v3']} :: summary > n_ok")
+    ttot = put("vfrHTwoTamperTotal", nb.get(H1O["v3"], ("summary", "n_tamper_cases")), f_int,
+               f"{H1O['v3']} :: summary > n_tamper_cases")
+    tcan = put("vfrHTwoTamperCanary", nb.get(H1O["v3"], ("summary", "n_canary_executed")), f_int,
+               f"{H1O['v3']} :: summary > n_canary_executed")
+    need(tok == ttot and tcan == 0, "H2c tamper checks")
+    put("vfrHTwoEnumPerms", nb.get(H1O["v4"], ("summary", "n_joint_perms_enumerated")), f_int,
+        f"{H1O['v4']} :: summary > n_joint_perms_enumerated")
+    put("vfrHTwoEnumHashes", nb.get(H1O["v4"], ("summary", "total_sha256_evaluated")), f_int,
+        f"{H1O['v4']} :: summary > total_sha256_evaluated")
+    ehits = (nb.get(H1O["v4"], ("summary", "inst_public_hits"))
+             + nb.get(H1O["v4"], ("summary", "stopped_return_public_hits"))
+             + nb.get(H1O["v4"], ("summary", "happy_return_public_hits")))
+    need(ehits == 0 and nb.get(H1O["v4"], ("summary", "posctrl_all_6_unique")) is True, "H2f enum hits")
+    put("vfrHTwoEnumHits", ehits, f_int, f"sum of public/stopped/happy enum hits in {H1O['v4']} :: summary")
+
+    # ---- H3 ----
+    H35 = P["H3H5"]
+    for scen, nm in (("K-median", "Kmed"), ("K-layered", "Klay"), ("K-median-x1.5", "X")):
+        put(f"vfrHThree{nm}P", nb.get(H35, ("H3", "required_targets", scen, "p_success")), f_fix(4),
+            f"{H35} :: H3 > required_targets > {scen} > p_success")
+        need(nb.get(H35, ("H3", "required_targets", scen, "met")) is True, f"H3 {scen} not met")
+    put("vfrHThreeKmedN", nb.get(H35, ("H3", "required_targets", "K-median", "n_campaigns")), f_int,
+        f"{H35} :: H3 > required_targets > K-median > n_campaigns")
+    put("vfrHThreeKmedWLo", nb.get(H35, ("H3", "required_targets", "K-median", "wilson95", 0)), f_fix(4),
+        f"{H35} :: H3 > required_targets > K-median > wilson95 > 0")
+    put("vfrHThreeXWLo", nb.get(H35, ("H3", "required_targets", "K-median-x1.5", "wilson95", 0)), f_fix(4),
+        f"{H35} :: H3 > required_targets > K-median-x1.5 > wilson95 > 0")
+    put("vfrHThreeXTwoP", nb.get(H35, ("H3", "all_scenarios_summary", "K-median-x2", "p_success_with_sim_region_block")),
+        f_fix(4), f"{H35} :: H3 > all_scenarios_summary > K-median-x2 > p_success_with_sim_region_block")
+    put("vfrHThreeTrialsAll", nb.get(H35, ("H3", "totals", "total_campaigns")), f_int,
+        f"{H35} :: H3 > totals > total_campaigns")
+    fc3 = put("vfrHThreeFalse", nb.get(H35, ("H3", "totals", "total_false_reported_campaigns")), f_int,
+              f"{H35} :: H3 > totals > total_false_reported_campaigns")
+    fc3r = put("vfrHThreeFalseRaw", nb.get(H35, ("H3", "totals", "total_false_raw_targets")), f_int,
+               f"{H35} :: H3 > totals > total_false_raw_targets")
+    need(fc3 == 0 and fc3r == 0, "H3 false certs != 0")
+
+    f8_alpha = put("vfrFEightAlpha", nb.get(V43_REG, ("operator_chain", "probe_rules", "F8_calibration",
+                                                      "alpha_do_not_start_total")), f_fix(2),
+                   f"{V43_REG} :: operator_chain > probe_rules > F8_calibration > alpha_do_not_start_total")
+    f8_ub = put("vfrFEightCornerUb", nb.get(H35, ("H3", "f8_probe_verification", "sim_corner_slow", "exact_ub_dns")),
+                f_fix(5), f"{H35} :: H3 > f8_probe_verification > sim_corner_slow > exact_ub_dns")
+    need(_v41_close(f8_ub, nb.get(V43_REG, ("operator_chain", "probe_rules", "F8_calibration",
+                                            "do_not_start_exact_union_bound_at_worst_corner")), tol=1e-9)
+         and f8_ub <= f8_alpha, "F8 exact UB mismatch")
+    put("vfrFEightCornerMc", nb.get(H35, ("H3", "f8_probe_verification", "sim_corner_slow", "mc_dns_rate")),
+        f_fix(5), f"{H35} :: H3 > f8_probe_verification > sim_corner_slow > mc_dns_rate")
+    put("vfrFEightOutEroP", nb.get(H35, ("H3", "f8_probe_verification", "out_ero_0_070", "mc_dns_rate")),
+        f_fix(5), f"{H35} :: H3 > f8_probe_verification > out_ero_0_070 > mc_dns_rate")
+    put("vfrFEightOutResetP", nb.get(H35, ("H3", "f8_probe_verification", "out_reset_fail_0_10", "mc_dns_rate")),
+        f_fix(5), f"{H35} :: H3 > f8_probe_verification > out_reset_fail_0_10 > mc_dns_rate")
+    put("vfrSimTOneMin", nb.get(V43_REG, ("operator_chain", "settings", "layout", "sim_region", "t1_min_us")),
+        f_fix(1), f"{V43_REG} :: operator_chain > settings > layout > sim_region > t1_min_us")
+    put("vfrSimTTwoMin", nb.get(V43_REG, ("operator_chain", "settings", "layout", "sim_region", "t2_min_us")),
+        f_fix(1), f"{V43_REG} :: operator_chain > settings > layout > sim_region > t2_min_us")
+
+    # ---- H4 ----
+    H46 = P["H4H6"]
+    H4K = ("H4", "key_numbers")
+    need(nb.get(H46, H4K + ("pre_counted_in_480",)) is True
+         and nb.get(H46, H4K + ("pre_outside_campaign",)) is False, "H4 PRE inside 480")
+    put("vfrHFourWorstCap", nb.get(H46, H4K + ("worst_cap_sum_s",)), f_int, f"{H46} :: H4 > key_numbers > worst_cap_sum_s")
+    put("vfrHFourPreCap", nb.get(H46, H4K + ("pre_cap_s",)), f_int, f"{H46} :: H4 > key_numbers > pre_cap_s")
+    put("vfrHFourCapA", nb.get(H46, H4K + ("caps_s", "A")), f_int, f"{H46} :: H4 > key_numbers > caps_s > A")
+    put("vfrHFourCapB", nb.get(H46, H4K + ("caps_s", "B")), f_int, f"{H46} :: H4 > key_numbers > caps_s > B")
+    put("vfrHFourCapBMin", nb.get(H46, H4K + ("capB_min_s",)), f_int, f"{H46} :: H4 > key_numbers > capB_min_s")
+    put("vfrHFourPaths", nb.get(H46, H4K + ("n_allowed_paths_enumerated",)), f_int,
+        f"{H46} :: H4 > key_numbers > n_allowed_paths_enumerated")
+    put("vfrHFourReserveSafety", nb.get(H46, H4K + ("worst_reserve_plus_safety_s",)), f_int,
+        f"{H46} :: H4 > key_numbers > worst_reserve_plus_safety_s")
+    put("vfrHFourPessPub", nb.get(H46, H4K + ("worst_r5_cost_s", "pess_per_pub")), f_fix(1),
+        f"{H46} :: H4 > key_numbers > worst_r5_cost_s > pess_per_pub")
+    put("vfrHFourBreakEven", nb.get(H46, H4K + ("c_star_rule_ms",)), f_fix(2),
+        f"{H46} :: H4 > key_numbers > c_star_rule_ms")
+    put("vfrHFourMcTrials", nb.get(H46, H4K + ("mc_sweep_trials",)), f_int,
+        f"{H46} :: H4 > key_numbers > mc_sweep_trials")
+    v4_viol = put("vfrHFourMcViol", nb.get(H46, H4K + ("mc_sweep_violations_480",)), f_int,
+                  f"{H46} :: H4 > key_numbers > mc_sweep_violations_480")
+    need(v4_viol == 0 and nb.get(H46, H4K + ("mc_sweep_violations_allowance",)) == 0, "H4 MC violations")
+    put("vfrHFourTol", nb.get(H46, H4K + ("tolerance_s",)), f_int, f"{H46} :: H4 > key_numbers > tolerance_s")
+    put("vfrHFourPTwoTol", nb.get(H46, H4K + ("p2_tolerance_s",)), f_int, f"{H46} :: H4 > key_numbers > p2_tolerance_s")
+
+    # ---- H5 ----
+    put("vfrHFiveBound", nb.get(H35, ("H5", "analytic_bounds", "per_key_bound")), f_sci(1),
+        f"{H35} :: H5 > analytic_bounds > per_key_bound")
+    put("vfrHFiveBoundCamp", nb.get(H35, ("H5", "analytic_bounds", "campaign_bound")), f_sci(1),
+        f"{H35} :: H5 > analytic_bounds > campaign_bound")
+    put("vfrHFiveNullTables", nb.get(H35, ("H5", "four_null_families_mc", "grand_total_null_trials")), f_int,
+        f"{H35} :: H5 > four_null_families_mc > grand_total_null_trials")
+    fc5 = put("vfrHFiveNullFalse", nb.get(H35, ("H5", "four_null_families_mc", "grand_total_false_certifications")),
+              f_int, f"{H35} :: H5 > four_null_families_mc > grand_total_false_certifications")
+    need(fc5 == 0, "H5 null false certs")
+    put("vfrHFiveNullCpUb", nb.get(H35, ("H5", "four_null_families_mc", "grand_total_cp95", "one_sided_95_upper")),
+        f_sci(2), f"{H35} :: H5 > four_null_families_mc > grand_total_cp95 > one_sided_95_upper")
+    put("vfrHFiveKfgTables", nb.get(H35, ("H5", "four_null_families_mc", "combined_kf_tables_h3_plus_h5", "n_tables")),
+        f_int, f"{H35} :: H5 > four_null_families_mc > combined_kf_tables_h3_plus_h5 > n_tables")
+    kfa = put("vfrHFiveKfgAlarms", nb.get(H35, ("H5", "four_null_families_mc", "combined_kf_tables_h3_plus_h5",
+                                                "kfg_alarms")), f_int,
+              f"{H35} :: H5 > four_null_families_mc > combined_kf_tables_h3_plus_h5 > kfg_alarms")
+    need(kfa == 0, "H5 KF-G alarms")
+    put("vfrHFiveNotCompUnit", nb.get(H35, ("H5", "not_computed_verification", "unit", "unit_cases_tested")), f_int,
+        f"{H35} :: H5 > not_computed_verification > unit > unit_cases_tested")
+    need(nb.get(H35, ("H5", "not_computed_verification", "unit", "status_mismatches")) == 0
+         and nb.get(H35, ("H5", "not_computed_verification", "unit", "secret_message_leaks")) == 0,
+         "H5 NOT COMPUTED unit")
+    ref_nc = nb.node(H35)["H5"]["not_computed_verification"]["referee_v42_unseal"]
+    nc_sum = 0
+    for k in ref_nc.keys():
+        if isinstance(ref_nc[k], ev.Node) and not ref_nc[k].is_list and "layer1_passed" in ref_nc[k]:
+            nc_sum += (nb.get(H35, ("H5", "not_computed_verification", "referee_v42_unseal", k, "layer1_passed"))
+                       + nb.get(H35, ("H5", "not_computed_verification", "referee_v42_unseal", k, "layer2_fallback_passed"))
+                       + int(bool(nb.get(H35, ("H5", "not_computed_verification", "referee_v42_unseal", k,
+                                               "layer2b_double_fallback_ok")))))
+    put("vfrHFiveNotCompRef", nc_sum, f_int,
+        f"sum of layer1+layer2+layer2b referee_v42.unseal NOT COMPUTED checks in {H35}")
+
+    # ---- H6 ----
+    put("vfrHSixCThreeCases", nb.get(H46, ("H6", "details", "s4f_c3_mutation_matrix_total_cases")), f_int,
+        f"{H46} :: H6 > details > s4f_c3_mutation_matrix_total_cases")
+    put("vfrHSixKReg", len(nb.node(H46)["H6"]["details"]["s4f_k_regressions"]), f_int,
+        f"len({H46} :: H6 > details > s4f_k_regressions)")
+    h6v = (nb.get(H46, ("H6", "key_numbers", "job_A_forbidden_opens"))
+           + nb.get(H46, ("H6", "key_numbers", "job_B_forbidden_opens"))
+           + nb.get(H46, ("H6", "key_numbers", "job_A_pyc_created"))
+           + nb.get(H46, ("H6", "key_numbers", "job_B_pyc_created")))
+    need(h6v == 0, "H6 audit violations")
+    put("vfrHSixViol", h6v, f_int, f"sum of forbidden opens and pyc created in {H46} :: H6 > key_numbers")
+
+    # ---- H8 (never touch t1 delivered_circuits or t2 short_ids!) ----
+    H8F = P["H8"]
+    T6 = ("subreports", "t6_pipeline_faults", "mc_in_scope_summary")
+    put("vfrHEightScen", nb.get(H8F, T6 + ("n_scenarios",)), f_int, f"{H8F} :: {' > '.join(T6)} > n_scenarios")
+    put("vfrHEightCamp", nb.get(H8F, T6 + ("total_campaigns",)), f_int, f"{H8F} :: {' > '.join(T6)} > total_campaigns")
+    fc8 = put("vfrHEightFalse", nb.get(H8F, T6 + ("total_false_cert_campaigns_v43",)), f_int,
+              f"{H8F} :: {' > '.join(T6)} > total_false_cert_campaigns_v43")
+    need(fc8 == 0, "H8 in-scope false certs")
+    put("vfrHEightVFourOneFalse", nb.get(H8F, T6 + ("total_false_cert_v41_counterfactual",)), f_int,
+        f"{H8F} :: {' > '.join(T6)} > total_false_cert_v41_counterfactual")
+    put("vfrHEightRevOneFalse", nb.get(H8F, T6 + ("total_false_cert_rev1_counterfactual",)), f_int,
+        f"{H8F} :: {' > '.join(T6)} > total_false_cert_rev1_counterfactual")
+    T6L = ("subreports", "t6_pipeline_faults", "documented_limitation_target_only_mirror")
+    put("vfrHEightTgtMirrorFc", nb.get(H8F, T6L + ("false_cert_campaigns_v43",)), f_int,
+        f"{H8F} :: {' > '.join(T6L)} > false_cert_campaigns_v43")
+    put("vfrHEightTgtMirrorT", nb.get(H8F, T6L + ("n_trials",)), f_int,
+        f"{H8F} :: {' > '.join(T6L)} > n_trials")
+    put("vfrHEightTgtMirrorJFc", nb.get(H8F, T6L + ("j_claim_with_false_v43",)), f_int,
+        f"{H8F} :: {' > '.join(T6L)} > j_claim_with_false_v43")
+    put("vfrHEightHappySteps", nb.get(H8F, ("subreports", "t7_frozen_e2e", "happy_path", "n_steps")), f_int,
+        f"{H8F} :: subreports > t7_frozen_e2e > happy_path > n_steps")
+
+    # ---- REHEARSE ----
+    RF = P["REHEARSE"]
+    rv = put("vfrRehVerdict", nb.get(RF, ("verdict",)), str, f"{RF} :: verdict")
+    need(rv == "PASS" and nb.get(RF, ("mandatory_rehearsal", "ok")) is True, "REHEARSE not PASS")
+    put("vfrRehBlockers", nb.get(RF, ("counts", "blockers")), f_int, f"{RF} :: counts > blockers")
+    put("vfrRehMajors", nb.get(RF, ("counts", "majors")), f_int, f"{RF} :: counts > majors")
+    put("vfrRehGuesses", nb.get(RF, ("counts", "remaining_blocking_guess_points")), f_int,
+        f"{RF} :: counts > remaining_blocking_guess_points")
+    put("vfrRehBranchesOk", nb.get(RF, ("mandatory_rehearsal", "branches", "ok")), f_int,
+        f"{RF} :: mandatory_rehearsal > branches > ok")
+    put("vfrRehBranchesTot", nb.get(RF, ("mandatory_rehearsal", "branches", "total")), f_int,
+        f"{RF} :: mandatory_rehearsal > branches > total")
+    put("vfrRehPkgOk", nb.get(RF, ("mandatory_rehearsal", "package_all", "ok")), f_int,
+        f"{RF} :: mandatory_rehearsal > package_all > ok")
+    put("vfrRehPkgTot", nb.get(RF, ("mandatory_rehearsal", "package_all", "total")), f_int,
+        f"{RF} :: mandatory_rehearsal > package_all > total")
+    put("vfrRehClosedBlockers", nb.get(RF, ("counts", "v_eval5_blockers_resolved")), f_int,
+        f"{RF} :: counts > v_eval5_blockers_resolved")
+    put("vfrRehClosedGuesses", nb.get(RF, ("counts", "v_eval5_guess_points_resolved")), f_int,
+        f"{RF} :: counts > v_eval5_guess_points_resolved")
+    need(nb.get(RF, ("counts", "blockers")) == 0 and nb.get(RF, ("counts", "majors")) == 0
+         and nb.get(RF, ("counts", "remaining_blocking_guess_points")) == 0, "REHEARSE counts")
+
+    # ---- AUDIT ----
+    AF = P["AUDIT"]
+    av = put("vfrAudVerdict", nb.get(AF, ("overall_verdict",)), str, f"{AF} :: overall_verdict")
+    need(av == "SOUND WITH ISSUES" and nb.get(AF, ("auditor", "fable_5_2_max_rereview_on_v4_3")) is False,
+         "AUDIT verdict/provenance")
+    ab = put("vfrAudBlockers", nb.get(AF, ("counts", "Blocker")), f_int, f"{AF} :: counts > Blocker")
+    am = put("vfrAudMajors", nb.get(AF, ("counts", "Major")), f_int, f"{AF} :: counts > Major")
+    an = put("vfrAudNits", nb.get(AF, ("counts", "Nit")), f_int, f"{AF} :: counts > Nit")
+    need(ab == 0 and nb.get(E6, ("adversarial_audit", "blockers")) == ab
+         and nb.get(E6, ("adversarial_audit", "majors")) == am
+         and nb.get(E6, ("adversarial_audit", "nits")) == an, "AUDIT counts vs judge")
+    put("vfrAudLensOneM", nb.get(AF, ("lenses", "lens1_theory_and_proof_consistency", "counts", "Major")), f_int,
+        f"{AF} :: lenses > lens1_theory_and_proof_consistency > counts > Major")
+    put("vfrAudLensTwoM", nb.get(AF, ("lenses", "lens2_hardware_package_soundness", "counts", "Major")), f_int,
+        f"{AF} :: lenses > lens2_hardware_package_soundness > counts > Major")
+    put("vfrAudLensThreeM", nb.get(AF, ("lenses", "lens3_scope_honesty_and_out_of_model_risk", "counts", "Major")),
+        f_int, f"{AF} :: lenses > lens3_scope_honesty_and_out_of_model_risk > counts > Major")
+    need("L2-M1 and L3-M2" in nb.get(E6, ("adversarial_audit", "note")), "AUDIT note L2-M1/L3-M2")
+    put("vfrAudMajorsOpen", am - 2, f_int, f"vfrAudMajors - 2 (L2-M1 and L3-M2 closed by MILESTONE_H.md update)")
+    return out
+
+
+V43_PLACEHOLDER_NAMES = (
+    "vfrVerdict", "vfrVerdictShort", "vfrDate", "vfrShaShort", "vfrShaTail", "vfrThmShaShort", "vfrThmShaTail",
+    "vfrPins", "vfrPkgFiles", "vfrPkgDigestShort", "vfrAllowShaShort", "vfrRuntimePin", "vfrParts", "vfrIbmSub",
+    "vfrAuthorModel", "vfrVerifierModel",
+    "vfrHOneBlocks", "vfrHOneTvd", "vfrHOneKfTvd",
+    "vfrHTwoLeakFiles", "vfrHTwoLeakHits", "vfrHTwoTamperOk", "vfrHTwoTamperTotal", "vfrHTwoTamperCanary",
+    "vfrHTwoEnumPerms", "vfrHTwoEnumHashes", "vfrHTwoEnumHits",
+    "vfrHThreeKmedP", "vfrHThreeKlayP", "vfrHThreeXP", "vfrHThreeKmedN", "vfrHThreeKmedWLo", "vfrHThreeXWLo",
+    "vfrHThreeXTwoP", "vfrHThreeTrialsAll", "vfrHThreeFalse", "vfrHThreeFalseRaw",
+    "vfrFEightAlpha", "vfrFEightCornerUb", "vfrFEightCornerMc", "vfrFEightOutEroP", "vfrFEightOutResetP",
+    "vfrSimTOneMin", "vfrSimTTwoMin",
+    "vfrHFourWorstCap", "vfrHFourPreCap", "vfrHFourCapA", "vfrHFourCapB", "vfrHFourCapBMin", "vfrHFourPaths",
+    "vfrHFourReserveSafety", "vfrHFourPessPub", "vfrHFourBreakEven", "vfrHFourMcTrials", "vfrHFourMcViol",
+    "vfrHFourTol", "vfrHFourPTwoTol",
+    "vfrHFiveBound", "vfrHFiveBoundCamp", "vfrHFiveNullTables", "vfrHFiveNullFalse", "vfrHFiveNullCpUb",
+    "vfrHFiveKfgTables", "vfrHFiveKfgAlarms", "vfrHFiveNotCompUnit", "vfrHFiveNotCompRef",
+    "vfrHSixCThreeCases", "vfrHSixKReg", "vfrHSixViol",
+    "vfrHEightScen", "vfrHEightCamp", "vfrHEightFalse", "vfrHEightVFourOneFalse", "vfrHEightRevOneFalse",
+    "vfrHEightTgtMirrorFc", "vfrHEightTgtMirrorT", "vfrHEightTgtMirrorJFc", "vfrHEightHappySteps",
+    "vfrRehVerdict", "vfrRehBlockers", "vfrRehMajors", "vfrRehGuesses", "vfrRehBranchesOk", "vfrRehBranchesTot",
+    "vfrRehPkgOk", "vfrRehPkgTot", "vfrRehClosedBlockers", "vfrRehClosedGuesses",
+    "vfrAudVerdict", "vfrAudBlockers", "vfrAudMajors", "vfrAudNits", "vfrAudLensOneM", "vfrAudLensTwoM",
+    "vfrAudLensThreeM", "vfrAudMajorsOpen",
+)
+
+
+def add_v43(nb: Numbers, mode: str) -> dict:
+    """Gate for frozen campaign v4.3 (V-eval6).  Fills all vfr macros or none."""
+    info = {"mode": mode, "file": V_EVAL6, "used": False, "reason": None, "text_verdict": None}
+    names = None
+    try:
+        items = _v43_collect(nb)
+        names = [it[0] for it in items]
+    except (KeyError, TypeError, IndexError, ValueError, AttributeError, PermissionError, FileNotFoundError) as e:
+        items = None
+        info["reason"] = f"{type(e).__name__}: {e}"
+    if mode == "off":
+        items = None
+        info["reason"] = "mode off"
+    if items is None:
+        if mode == "require":
+            raise SystemExit(f"V43_MODE=require: campaign v4.3 macros cannot be filled: {info['reason']}")
+        print(f"WARNING: campaign v4.3 macros kept as placeholders ({info['reason']})")
+        for name in V43_PLACEHOLDER_NAMES:
+            nb.add("V43", name, None, r"\VFourThreePending", "placeholder (no agreed final v4.3 record)")
+        return info
+    if set(names) != set(V43_PLACEHOLDER_NAMES):
+        raise SystemExit("v4.3 macro list changed; update V43_PLACEHOLDER_NAMES: "
+                         f"{sorted(set(names) ^ set(V43_PLACEHOLDER_NAMES))}")
+    for name, value, fmt, source, note in items:
+        nb.add("V43", name, value, fmt, source, note)
+    info["used"] = True
+    info["text_verdict"] = V43_TEXT_VERDICT
+    info["registration_sha256_prefix"] = next(it[1] for it in items if it[0] == "vfrShaShort")
+    info["theorem_sha256_prefix"] = next(it[1] for it in items if it[0] == "vfrThmShaShort")
+    return info
+
+
+def build_h7plus_and_r9(nb: Numbers):
+    # ---- High-res independent H7+ check (CONFIRMED; producer F3 NOT CONFIRMED) --------
+    g = "H7plus-check"
+    VH = V_H7PLUS_CHK
+
+    def need(cond, msg):
+        if not cond:
+            raise ValueError(f"{g}: check failed: {msg}")
+
+    need(nb.get(VH, ("verdict",)) == "CONFIRMED", "v_h7plus_check verdict")
+    need(nb.get(VH, ("simulation_only",)) is True and nb.get(VH, ("nothing_submitted",)) is True, "v_h7plus scope")
+    nb.num(g, "vhpVerdict", VH, ("verdict",), str)
+    nb.num(g, "vhpCfgN", VH, ("configs", "mine", "n"), f_int)
+    sh = nb.num(g, "vhpCfgShots", VH, ("configs", "mine", "shots_total"), f_int)
+    nb.derived(g, "vhpCfgShotsM", sh / 1e6, f_int, f"{VH} :: configs > mine > shots_total / 1e6")
+    nb.num(g, "vhpMaxdEta", VH, ("configs", "mine", "max_abs_d_eta"), f_fix(6))
+    nb.num(g, "vhpMaxdEtaCi", VH, ("configs", "mine", "max_abs_d_eta_ci95_bound"), f_fix(6))
+    nb.num(g, "vhpProdMaxdEta", VH, ("configs", "prod", "max_abs_d_eta"), f_fix(6))
+    nb.num(g, "vhpPtsN", VH, ("points", "mine", "n"), f_int)
+    nb.num(g, "vhpMaxdP", VH, ("points", "mine", "max_abs_dP_rs"), f_fix(5))
+    nb.num(g, "vhpMaxdPCi", VH, ("points", "mine", "max_abs_ci95_bound_rs"), f_fix(5))
+    nb.num(g, "vhpProdMaxdP", VH, ("points", "prod", "max_abs_dP_rs"), f_fix(4))
+    nb.num(g, "vhpNEightdP", VH, ("n8192", "mine", "max_abs_dP"), f_fix(4))
+    nb.num(g, "vhpRuleTables", VH, ("rulecheck", "tables"), f_int)
+    mm = nb.num(g, "vhpRuleMismatch", VH, ("rulecheck", "mismatched_certification"), f_int)
+    need(mm == 0 and nb.get(VH, ("rulecheck", "mismatched_cert_key")) == 0, "v_h7plus rulecheck mismatch")
+    nb.num(g, "vhpPreConfigs", VH, ("prejob", "A_mine", "summary", "n_configs"), f_int)
+    nb.num(g, "vhpPreLeak", VH, ("prejob", "X_exact", "thresholds", "S_leak", "rederived"), f_int)
+    nb.num(g, "vhpPreQZero", VH, ("prejob", "X_exact", "thresholds", "S_q0", "rederived"), f_int)
+    nb.num(g, "vhpPreQOne", VH, ("prejob", "X_exact", "thresholds", "S_q1", "rederived"), f_int)
+    nb.num(g, "vhpPreChiP", VH, ("prejob", "A_mine", "summary", "chi2_fisher_p"), f_fix(3))
+    nb.num(g, "vhpPreRuleP", VH, ("prejob", "A_mine", "summary", "rule_sum_z2_p"), f_fix(3))
+    rc = nb.node(VH)["rechecked"]
+    n_tot = len(rc)
+    n_ok = sum(1 for i in range(n_tot) if nb.get(VH, ("rechecked", i, "agree")) is True)
+    nb.derived(g, "vhpAgreeCount", n_ok, f_int, f"count of agree=true in {VH} :: rechecked")
+    nb.derived(g, "vhpTotalChecks", n_tot, f_int, f"len({VH} :: rechecked)")
+    f3_idx = [i for i in range(n_tot) if "Finding F3" in str(nb.get(VH, ("rechecked", i, "quantity")))]
+    need(len(f3_idx) == 1 and nb.get(VH, ("rechecked", f3_idx[0], "agree")) is False, "Finding F3 NOT CONFIRMED")
+    f3_txt = str(nb.get(VH, ("rechecked", f3_idx[0], "mine")))
+    m_f3 = re.search(r"CRN/sd_delta = ([0-9.]+).*?CRN/ind_pred = ([0-9.]+)", f3_txt)
+    need(m_f3 is not None, "Finding F3 CRN ratios regex")
+    nb.derived(g, "vhpCrnRatioSd", float(m_f3.group(1)), f_fix(3),
+               f"{VH} :: rechecked > [{f3_idx[0]}] > mine (CRN/sd_delta)")
+    nb.derived(g, "vhpCrnRatioInd", float(m_f3.group(2)), f_fix(3),
+               f"{VH} :: rechecked > [{f3_idx[0]}] > mine (CRN/ind_pred)")
+
+    # ---- R9 out-of-model robustness, L-direct backup, frontier, Heron r2 bands --------
+    g = "R9-robustness"
+    R9 = R9_RES
+
+    def rneed(cond, msg):
+        if not cond:
+            raise ValueError(f"{g}: check failed: {msg}")
+
+    rneed(nb.get(R9, ("simulation_only",)) is True and nb.get(R9, ("ibm_run_performed",)) is False, "R9 scope")
+    rneed(nb.get(R9, ("tracks", "coherent", "checker_verdict")) == "PARTLY CONFIRMED", "R9 coherent verdict")
+    rneed(nb.get(R9, ("tracks", "crosstalk", "checker_verdict")) == "CONFIRMED", "R9 crosstalk verdict")
+    rneed(str(nb.get(R9, ("tracks", "drift", "checker_verdict"))).startswith("CONFIRMED"), "R9 drift verdict")
+    rneed(nb.get(R9, ("tracks", "hetero", "checker_verdict")) == "PARTLY CONFIRMED", "R9 hetero verdict")
+    rneed(nb.get(R9, ("tracks", "ldirect_backup", "checker_verdict")) == "CONFIRMED", "R9 ldirect verdict")
+    rneed(nb.get(R9, ("tracks", "frontier_std", "checker_verdict")) == "CONFIRMED", "R9 frontier verdict")
+
+    # Coherent (PARTLY CONFIRMED -- bind checker values and explicitly note discrepancies)
+    C = ("tracks", "coherent", "confirmed_headlines")
+    nb.num(g, "rnrCohCpPlusPNineNine", R9, C + ("k_median_limits_rad", "CP_plus", "p99"), f_fix(4))
+    nb.num(g, "rnrCohCpPlusPFiftyLo", R9, C + ("k_median_limits_rad", "CP_plus", "p50_range", 0), f_fix(4))
+    nb.num(g, "rnrCohCpPlusPFiftyHi", R9, C + ("k_median_limits_rad", "CP_plus", "p50_range", 1), f_fix(4))
+    nb.num(g, "rnrCohCpMinusPNineNine", R9, C + ("k_median_limits_rad", "CP_minus", "p99"), f_fix(4))
+    nb.num(g, "rnrCohCpMinusPFifty", R9, C + ("k_median_limits_rad", "CP_minus", "p50"), f_fix(4))
+    nb.num(g, "rnrCohOrPlusPNineNine", R9, C + ("k_median_limits_rad", "OR_plus", "p99"), f_fix(4))
+    nb.num(g, "rnrCohOrPlusPFifty", R9, C + ("k_median_limits_rad", "OR_plus", "p50"), f_fix(4))
+    nb.num(g, "rnrCohCpDmgLo", R9, C + ("damage_ratio_incoh_inc_over_coh_infid_at_p50", "CP", 0), f_fix(2))
+    nb.num(g, "rnrCohCpDmgHi", R9, C + ("damage_ratio_incoh_inc_over_coh_infid_at_p50", "CP", 1), f_fix(2))
+    nb.num(g, "rnrCohFalse", R9, C + ("false_certifications_reaching_referee",), f_int)
+    m_cc = re.search(r"^([0-9.]+) / ([0-9.]+)", nb.get(R9, ("tracks", "coherent", "discrepancies", 0, "checker")))
+    m_cp = re.search(r"^([0-9.]+) / ([0-9.]+)", nb.get(R9, ("tracks", "coherent", "discrepancies", 0, "producer")))
+    rneed(m_cc is not None and m_cp is not None, "R9 coherent combined s99/s50 regex")
+    nb.derived(g, "rnrCohCombSNineNineChk", float(m_cc.group(1)), f_fix(3),
+               f"{R9} :: tracks > coherent > discrepancies > 0 > checker (s99)")
+    nb.derived(g, "rnrCohCombSFiftyChk", float(m_cc.group(2)), f_fix(3),
+               f"{R9} :: tracks > coherent > discrepancies > 0 > checker (s50)")
+    nb.derived(g, "rnrCohCombSNineNineProd", float(m_cp.group(1)), f_fix(2),
+               f"{R9} :: tracks > coherent > discrepancies > 0 > producer (s99)")
+    nb.derived(g, "rnrCohCombSFiftyProd", float(m_cp.group(2)), f_fix(3),
+               f"{R9} :: tracks > coherent > discrepancies > 0 > producer (s50)")
+
+    # Crosstalk (CONFIRMED)
+    X = ("tracks", "crosstalk", "confirmed_headlines")
+    nb.num(g, "rnrXtPlausFeq", R9, X + ("bundles", "plausible", "f_eq"), f_fix(2))
+    nb.num(g, "rnrXtPlausXChk", R9, X + ("bundles", "plausible", "x1_5_checker"), f_fix(3))
+    nb.num(g, "rnrXtPlausXProd", R9, X + ("bundles", "plausible", "x1_5_producer"), f_fix(3))
+    nb.num(g, "rnrXtPessFeq", R9, X + ("bundles", "pessimistic", "f_eq"), f_fix(2))
+    nb.num(g, "rnrXtPessX", R9, X + ("bundles", "pessimistic", "x1_5"), f_fix(3))
+    nb.num(g, "rnrXtStressFeq", R9, X + ("bundles", "stress", "f_eq"), f_fix(2))
+    nb.num(g, "rnrXtStressKmedChk", R9, X + ("bundles", "stress", "k_median_checker"), f_fix(4))
+    nb.num(g, "rnrXtZzThirtyChk", R9, X + ("zz_cliff_4edges_khz", "30", "p_checker"), f_fix(4))
+    nb.num(g, "rnrXtPreMaxDns", R9, X + ("prejob_behavior", "max_p_dns_across_65_scenarios"), f_sci(1))
+    nb.num(g, "rnrXtFalse", R9, X + ("false_certifications_reaching_referee",), f_int)
+
+    # Drift (CONFIRMED with 4 minor corrections; checker rates parsed from k/n)
+    D = ("tracks", "drift", "confirmed_headlines")
+    nb.num(g, "rnrDrfMarkovUb", R9, D + ("in_class_exact_markov_bound_max",), f_sci(2))
+    nb.num(g, "rnrDrfInClassFalse", R9, D + ("in_class_drift_false_certs",), f_int)
+    m_ethr = re.search(r"e01 >= ([0-9.]+)", nb.get(R9, D + ("per_key_bound_failure_assumption",)))
+    rneed(m_ethr is not None, "R9 drift e01 threshold")
+    nb.derived(g, "rnrDrfEThr", float(m_ethr.group(1)), f_fix(2),
+               f"{R9} :: tracks > drift > confirmed_headlines > per_key_bound_failure_assumption (e01 >=)")
+    for key, nm in (("e01_0.5", "EFive"), ("e01_0.6", "ESix"), ("e01_0.7", "ESeven")):
+        eval_val = float(key.split("_", 1)[1])
+        nb.derived(g, f"rnrDrf{nm}Val", eval_val, f_fix(1),
+                   f"key name {R9} :: tracks > drift > confirmed_headlines > readout_failure_one_pub_window_job_b > {key}")
+        s41 = str(nb.get(R9, D + ("readout_failure_one_pub_window_job_b", key, "v41_checker")))
+        s42 = str(nb.get(R9, D + ("readout_failure_one_pub_window_job_b", key, "v42_rule_a_checker")))
+        m41 = re.match(r"^(\d+)/(\d+)", s41)
+        m42 = re.match(r"^(\d+)/(\d+)", s42)
+        rneed(m41 is not None and m42 is not None and int(m41.group(2)) == int(m42.group(2)),
+              f"R9 drift parse {key}")
+        k41, n41 = int(m41.group(1)), int(m41.group(2))
+        k42 = int(m42.group(1))
+        src_base = f"{R9} :: tracks > drift > confirmed_headlines > readout_failure_one_pub_window_job_b > {key}"
+        nb.derived(g, f"rnrDrf{nm}N", n41, f_int, src_base + " > denominator")
+        nb.derived(g, f"rnrDrf{nm}VFourOneK", k41, f_int, src_base + " > v41_checker numerator")
+        nb.derived(g, f"rnrDrf{nm}VFourTwoK", k42, f_int, src_base + " > v42_rule_a_checker numerator")
+        nb.derived(g, f"rnrDrf{nm}VFourOnePct", k41 / n41, f_pct(2), src_base + " > v41_checker rate")
+        nb.derived(g, f"rnrDrf{nm}VFourTwoPct", k42 / n41, f_pct(2), src_base + " > v42_rule_a_checker rate")
+
+    # Heterogeneity (PARTLY CONFIRMED -- checker values + producer H9 discrepancy)
+    H = ("tracks", "hetero", "confirmed_headlines")
+    nb.num(g, "rnrHetHEightProd", R9, H + ("heron_mix_H8", "producer", "p_success"), f_fix(3))
+    nb.num(g, "rnrHetHEightChk", R9, H + ("heron_mix_H8", "checker_400dev", "p_success"), f_fix(3))
+    nb.num(g, "rnrHetHEightCiLo", R9, H + ("heron_mix_H8", "checker_400dev", "cluster_ci95", 0), f_fix(3))
+    nb.num(g, "rnrHetHEightCiHi", R9, H + ("heron_mix_H8", "checker_400dev", "cluster_ci95", 1), f_fix(3))
+    m_h9c = re.search(r"0\.(\d+) \[([0-9.]+), ([0-9.]+)\]",
+                      nb.get(R9, ("tracks", "hetero", "discrepancies", 0, "checker")))
+    m_h9p = re.match(r"^([0-9.]+)", nb.get(R9, ("tracks", "hetero", "discrepancies", 0, "producer")))
+    rneed(m_h9c is not None and m_h9p is not None, "R9 hetero H9s regex")
+    nb.derived(g, "rnrHetHNineSChk", float("0." + m_h9c.group(1)), f_fix(3),
+               f"{R9} :: tracks > hetero > discrepancies > 0 > checker (H9s p_success)")
+    nb.derived(g, "rnrHetHNineSCiLo", float(m_h9c.group(2)), f_fix(3),
+               f"{R9} :: tracks > hetero > discrepancies > 0 > checker (H9s CI low)")
+    nb.derived(g, "rnrHetHNineSCiHi", float(m_h9c.group(3)), f_fix(3),
+               f"{R9} :: tracks > hetero > discrepancies > 0 > checker (H9s CI high)")
+    nb.derived(g, "rnrHetHNineProd", float(m_h9p.group(1)), f_fix(3),
+               f"{R9} :: tracks > hetero > discrepancies > 0 > producer (H9 p_success)")
+    nb.num(g, "rnrHetHTenChk", R9, H + ("heron_mix_plus_AB_drift_H10", "checker", "p_success"), f_fix(3))
+    nb.num(g, "rnrHetHTwelveChk", R9, H + ("pessimistic_H12", "checker", "p_success"), f_fix(3))
+    nb.num(g, "rnrHetKfAuc", R9, H + ("kf0_p_cell0_predictor", "auc"), f_fix(2))
+    nb.num(g, "rnrHetKfCatchLo", R9, H + ("kf0_p_cell0_predictor", "threshold_0.35_bad_day_catch", 0), f_pct(0))
+    nb.num(g, "rnrHetKfCatchHi", R9, H + ("kf0_p_cell0_predictor", "threshold_0.35_bad_day_catch", 1), f_pct(0))
+    nb.num(g, "rnrHetKfFaLo", R9, H + ("kf0_p_cell0_predictor", "good_day_false_alarm", 0), f_pct(1))
+    nb.num(g, "rnrHetKfFaHi", R9, H + ("kf0_p_cell0_predictor", "good_day_false_alarm", 1), f_pct(1))
+    nb.num(g, "rnrHetFalse", R9, H + ("false_certifications_reaching_referee",), f_int)
+
+    # L-direct backup (CONFIRMED)
+    LD = ("tracks", "ldirect_backup", "confirmed_headlines")
+    nb.num(g, "rnrLdKlayProd", R9, LD + ("n8192_p_success", "K-layered_producer"), f_fix(4))
+    nb.num(g, "rnrLdKlayChk", R9, LD + ("n8192_p_success", "K-layered_checker"), f_fix(4))
+    nb.num(g, "rnrLdX", R9, LD + ("n8192_p_success", "x1_5"), f_fix(3))
+    nb.num(g, "rnrLdFirstN", R9, LD + ("first_n_meeting_x1_5_ge_0.90", "N"), f_int)
+    nb.num(g, "rnrLdFirstPChk", R9, LD + ("first_n_meeting_x1_5_ge_0.90", "p_checker"), f_fix(4))
+    nb.num(g, "rnrLdFirstCStar", R9, LD + ("first_n_meeting_x1_5_ge_0.90", "c_star_ms_per_shot", 1), f_fix(3))
+    nb.num(g, "rnrLdFirstPessPub", R9, LD + ("first_n_meeting_x1_5_ge_0.90", "pess_per_pub_s"), f_fix(1))
+    nb.num(g, "rnrLdCapSum", R9, LD + ("first_n_meeting_x1_5_ge_0.90", "cap_sum_s"), f_int)
+
+    # Hardware-standard frontier (CONFIRMED)
+    FR = ("tracks", "frontier_std", "confirmed_headlines")
+    nb.num(g, "rnrFrMaxROpt", R9, FR + ("max_certifiable_r_B_opt_H4_budget", "K-median"), f_int)
+    nb.num(g, "rnrFrMaxRCStar", R9, FR + ("max_certifiable_r_with_c_star_ge_1.5ms", "K-median"), f_int)
+    nb.num(g, "rnrFrROptN", R9, FR + ("r13_B_opt_K_median", "N"), f_int)
+    nb.num(g, "rnrFrROptCStarS", R9, FR + ("r13_B_opt_K_median", "c_star_v42S_ms"), f_fix(3))
+    nb.num(g, "rnrFrROptKgoodN", R9, FR + ("r13_B_opt_K_good", "N"), f_int)
+    nb.num(g, "rnrFrROptKgoodCStar", R9, FR + ("r13_B_opt_K_good", "c_star_ms"), f_fix(3))
+    m_c15 = re.search(r"ge_([0-9.]+)ms", "max_certifiable_r_with_c_star_ge_1.5ms")
+    rneed("max_certifiable_r_with_c_star_ge_1.5ms" in nb.node(R9)["tracks"]["frontier_std"]["confirmed_headlines"],
+          "frontier c* >= 1.5 ms key")
+    nb.derived(g, "rnrFrCStarThr", float(m_c15.group(1)), f_fix(1),
+               f"key name {R9} :: tracks > frontier_std > confirmed_headlines > max_certifiable_r_with_c_star_ge_1.5ms")
+    rneed("r17_weakest_keys" in nb.node(R9)["tracks"]["frontier_std"]["confirmed_headlines"], "frontier r17 key")
+    nb.derived(g, "rnrFrRInfeas", 17, f_int,
+               f"key name {R9} :: tracks > frontier_std > confirmed_headlines > r17_weakest_keys")
+
+    # Heron r2 model-based probability bands
+    HS = ("model_based_heron_r2_success_estimate", "scenarios")
+    nb.num(g, "rnrHeronGoodLo", R9, HS + (0, "first_attempt_success_range", 0), f_pct(0))
+    nb.num(g, "rnrHeronGoodHi", R9, HS + (0, "first_attempt_success_range", 1), f_pct(0))
+    nb.derived(g, "rnrHeronGoodLoNum", int(round(100 * nb.get(R9, HS + (0, "first_attempt_success_range", 0)))),
+               f_int, f"100 * {R9} :: {' > '.join(map(str, HS))} > 0 > first_attempt_success_range > 0")
+    nb.num(g, "rnrHeronTypLo", R9, HS + (1, "first_attempt_success_range", 0), f_pct(0))
+    nb.num(g, "rnrHeronTypHi", R9, HS + (1, "first_attempt_success_range", 1), f_pct(0))
+    nb.derived(g, "rnrHeronTypLoNum", int(round(100 * nb.get(R9, HS + (1, "first_attempt_success_range", 0)))),
+               f_int, f"100 * {R9} :: {' > '.join(map(str, HS))} > 1 > first_attempt_success_range > 0")
+    adv_hi = nb.num(g, "rnrHeronAdvHi", R9, HS + (2, "first_attempt_success_range", 1), f_pct(0))
+    m_adv = re.search(r"<(\d+)-(\d+)% on adverse days", nb.get(V_EVAL6, ("conditions_and_limits", 3)))
+    rneed(m_adv is not None and int(m_adv.group(2)) == int(round(100 * adv_hi)), "adverse day band vs V-eval6")
+    nb.derived(g, "rnrHeronAdvLoNum", int(m_adv.group(1)), f_int,
+               f"{V_EVAL6} :: conditions_and_limits > 3 (regex '<N-M% on adverse days')")
+
+
+_build_paper_before_v05 = build_paper
+
+
+def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (v0.5)
+    _build_paper_before_v05(nb)
+    build_v42_v_eval5(nb)
+    build_h7plus_and_r9(nb)
+
+
+SYNONYM_MACROS_V05 = [
+    ("vfrHFiveBound", "boundPerKey", "thqPerKey"),
+    ("vfrHFiveBoundCamp", "thqCampaign"),
+    ("vfrHFourWorstCap", "bgtDraftWorstCap", "vftCapWorst"),
+    ("vfrHFourPreCap", "bgtDraftPre", "vftPreCap"),
+    ("vfrHFourPaths", "bgtDraftPaths"),
+]
+
+_add_m4h_before_v05 = add_m4h
+
+
+def add_m4h(nb: Numbers, mode: str) -> dict:  # noqa: F811 -- wrapper (v0.5)
+    info = _add_m4h_before_v05(nb, mode)
+    v43 = add_v43(nb, os.environ.get("V43_MODE", "auto"))
+    V43_STATE.clear()
+    V43_STATE.update(v43)
+    tex = {it["name"]: it["tex"] for it in nb.items}
+    groups = [gr for gr in SYNONYM_MACROS_V05 if v43["used"] or not any(m.startswith("vfr") for m in gr)]
+    _cons_v03_check(tex, groups, [], "v0.5 macros")
+    info["v43"] = v43
     return info
 
 
