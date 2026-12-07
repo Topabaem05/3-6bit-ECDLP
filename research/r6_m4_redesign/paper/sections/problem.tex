@@ -1,0 +1,61 @@
+% sections/problem.tex
+\section{Problem setup}\label{sec:problem}
+
+\paragraph{Group and keys.}
+The curve $E\colon y^2=x^3+\numCurveA x+\numCurveB$ over $\mathbb{F}_{\numFieldP}$ has
+$\#E=r=\numGroupOrder$ points including the point at infinity $O$; $r$ is prime, so every
+non-identity point generates. We fix $G=(\numGx,\numGy)$ and, for each key
+$d\in\{1,\dots,\numKeys\}$, the public point $Q=[d]G$. A campaign must recover each of the
+\numKeys{} keys from the measurement records of a circuit built from $(E,G,Q)$; the original
+package targeted only $d^\ast=\numPackageKey$.
+
+\paragraph{Labels.}
+Points are encoded in a \numRegBits-qubit register by lexicographic labels: $O\mapsto0$ and the
+other points, sorted by $(x,y)$, $\mapsto1,\dots,r-1$. The remaining \numUnusedLabels{} of the
+\numLabels{} register states are never populated in the ideal circuit; a block may permute them
+among themselves (``completion'').
+
+\paragraph{Circuit template.}
+We use semiclassical phase estimation with one recycled control
+qubit~\citep{MoscaEkert1999,Beauregard2003} and $(m_a,m_b)=\cfg$ stages
+(Fig.~\ref{fig:concept}a). Register $a$ uses the constants
+$[2^{m_a-1}]G,\dots,[2]G,G$ in that order, register $b$ the constants $[2^{m_b-1}]Q,\dots,Q$.
+Stage $s$ of a register applies H to the control, the controlled translation
+$|c\rangle|\ell\rangle\mapsto|c\rangle|\pi_C^{\,c}(\ell)\rangle$ with
+$\pi_C(\ell)=\mathrm{label}(P_\ell+C)$, a phase correction
+$R_z(-\pi/2^{s-t})$ on the control for every earlier bit $t$ of the same register that was
+measured as one, H, a mid-circuit measurement and a reset of the control conditioned on the
+measured bit. A shot yields an $(m_a+m_b)$-bit record $(u,v)$ with
+$u=\sum_i \mathrm{ca}[i]\,2^i$ and $v=\sum_i \mathrm{cb}[i]\,2^i$ (least significant bit first);
+we index the \numCells{} cells by $x=2^{m_b}u+v$.
+
+\paragraph{Ideal law.}
+With $M_a=2^{m_a}$, $M_b=2^{m_b}$ and the Fej\'er kernel
+$F_M(\phi)=\bigl(\sin(\pi M\phi)/(M\sin\pi\phi)\bigr)^2$, the ideal record law is
+\begin{equation}\label{eq:ideal}
+P(u,v\mid d)=\frac{1}{r}\sum_{k=0}^{r-1}F_{M_a}\!\Bigl(\frac{k}{r}-\frac{u}{M_a}\Bigr)\,
+F_{M_b}\!\Bigl(\frac{kd}{r}-\frac{v}{M_b}\Bigr).
+\end{equation}
+Both single-register marginals of~\eqref{eq:ideal} are independent of $d$ (summing a Fej\'er
+kernel over its grid gives one, and $k\mapsto kd$ permutes the residues modulo $r$); the key is
+carried only by the
+\emph{dependence} between $u$ and $v$. Two consequences shape everything below. First, a law
+under which $u$ and $v$ are independent carries no information about the key, so a
+certification rule must test $u$--$v$ dependence. Second, for $m_a=m_b$ the swap
+$(u,v)\mapsto(v,u)$ maps the law of key $d$ to the law of key $d^{-1}\bmod r$, so a pipeline
+that exchanges the two registers produces data that are statistically indistinguishable from
+an honest run with key $d^{-1}$; only known-answer tests (KATs) with keys $k\neq k^{-1}$,
+i.e.\ $k\notin\{1,r-1\}$, can expose it. We use the KAT keys \katKeyA{} and \katKeyB.
+
+\paragraph{Layouts.}
+Blocks act on \numPhysQubits{} physical qubits: the control and the \numRegBits{} register
+qubits. The \TFive{} layout is the T-shaped subgraph used by the package (control at the hub);
+\PathFive{} is a linear chain. A ``placement'' assigns the register bits to the \numRegBits{}
+non-control qubits (\numPlacements{} choices). Only the native gates $R_z$, $\sqrt{X}$, $X$ and
+CZ on layout edges are used; $R_z$ is virtual.
+
+\paragraph{What is certified.}
+For one target circuit the analyst receives $N$ shot records and must either certify one key or
+certify nothing. A false certification is the certification of a key other than the one the
+circuit was built for. The analyst never sees $Q$; the rule uses only the records, $r$ and
+$(m_a,m_b)$.
