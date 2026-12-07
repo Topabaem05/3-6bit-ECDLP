@@ -151,7 +151,9 @@ def family_summary(rows, zero_row):
 
 
 def main():
-    rows = [row_of(C.loadj(f)) for f in sorted(glob.glob(os.path.join(C.OUT, "points", "*.json")))]
+    recs = [C.loadj(f) for f in sorted(glob.glob(os.path.join(C.OUT, "points", "*.json")))]
+    pilot = [r["tag"] for r in recs if r["trials"] < 2000]        # coarse pilot points (200 campaigns): not reported
+    rows = [row_of(r) for r in recs if r["trials"] >= 2000]
     by = {r["tag"]: r for r in rows}
     out = dict(meta=dict(date="2026-12-07", campaign_sha256=C.CAMPAIGN_SHA, upstream_sha256=C.UPSTREAM,
                          note="simulation only; nothing submitted; all noise values are assumptions"))
@@ -223,6 +225,7 @@ def main():
                          campaigns_at_those_points=sum(r["trials"] for r in coh if r["diag"]["wrong_key_growth_max"] > 0),
                          false_cert_tables_at_those_points=sum(r["false_cert_tables_reported"] for r in coh
                                                                if r["diag"]["wrong_key_growth_max"] > 0))
+    out["pilot_points_excluded_lt_2000_campaigns"] = pilot
     out["all_points"] = rows
     C.dumpj(out, os.path.join(HERE, "results.json"))
     print("points", len(rows), "coherent campaigns", ncamp, "reported FC", nfc)
