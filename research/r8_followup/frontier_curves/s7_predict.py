@@ -131,6 +131,26 @@ def main():
     cal = [x for x in s6a["rows"] if x["design"] == "H-direct" and x["setting"] == "K-median"]
     dur_ratio = 42.4 / float(np.mean([x["dur_proxy_kfit_us"] for x in cal]))
     out["duration_ratio_real_over_proxy_r11"] = dur_ratio
+    # ---------------- r = 11 consistency of the proxy sweep and L-direct correction
+    chk = {}
+    for st in ("K-median", "K-good"):
+        Bs = grid["4"]
+        n90s, tot = [], []
+        for B in Bs:
+            v = s6b["rows"].get(f"11|{st}|{B}")
+            n = v["n90_worst"] if v else None
+            n90s.append(math.inf if (n is None or not math.isfinite(float(n))) else float(n))
+            kk = [q for q in meta if q.startswith(f"11|{st}|{B}|")]
+            tot.append(meta[kk[0]]["budget_cz"])
+        nH330, _ = loginterp(330.0, tot, n90s)
+        nH522, _ = loginterp(522.0, tot, n90s)
+        realH = 1046.0 if st == "K-median" else 413.0
+        realL = 3370.0 if st == "K-median" else 843.0
+        LCORR[st] = realL / nH522
+        chk[st] = dict(sweep_N90_at_330=nH330, real_Hdirect_N90=realH, sweep_N90_at_522=nH522,
+                       real_Ldirect_N90=realL, Ldirect_correction=LCORR[st])
+    out["r11_sweep_consistency"] = chk
+    print("r11 consistency", chk)
     # ---------------- per r
     for r in RS:
         L = (r - 1).bit_length()
