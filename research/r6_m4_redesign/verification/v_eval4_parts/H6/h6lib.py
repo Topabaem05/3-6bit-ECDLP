@@ -397,7 +397,14 @@ def analyse_log(log, adir, harness, cwd, out_dir, entry_name="analyst_v41.py"):
                                  "sqlite3.", "marshal.load", "pickle.find_class", "mmap.")):
             if e["ev"] in ("os.putenv", "os.unsetenv") and any("OPENBLAS" in str(a) for a in e.get("args", [])):
                 continue
+            if e["ev"] == "marshal.loads" and (e.get("frames") or [""])[0].startswith("<frozen importlib._bootstrap_external>"):
+                continue
             viol.append(("forbidden_event", e["ev"], e.get("args")))
+        elif e["ev"] == "os.mkdir":
+            p = (e.get("args") or [None])[0]
+            pp = p if (isinstance(p, str) and os.path.isabs(p)) else os.path.join(cwd, str(p))
+            if nfc(os.path.realpath(pp)) != out_abs:
+                viol.append(("mkdir_not_out_dir", p))
         elif e["ev"] == "ctypes.dlopen":
             a = e.get("args", [None])[0]
             if a not in (None, "None"):
@@ -408,12 +415,14 @@ def analyse_log(log, adir, harness, cwd, out_dir, entry_name="analyst_v41.py"):
     for fn, name, cnt in log["calls"]:
         if fn.startswith("<"):
             cat = "frozen_or_string"
+        elif os.path.basename(fn) == "_virtualenv.py" and _under(nfc(os.path.realpath(fn)), roots["site"]):
+            cat = "venv_import_hook"
         else:
             cat = classify_path(fn, cwd, adir, harness, roots)
         call_cats[cat] = call_cats.get(cat, 0) + cnt
         if cat == "analyst_dir":
             calls_by_file.setdefault(os.path.basename(fn), set()).add(name)
-        elif cat not in ("stdlib", "numpy", "harness", "frozen_or_string", "python_base"):
+        elif cat not in ("stdlib", "numpy", "harness", "frozen_or_string", "python_base", "venv_import_hook"):
             viol.append(("function_outside_allowed_roots", cat, fn, name))
     # modules
     start = set(log["startup_modules"])
@@ -448,16 +457,19 @@ def analyse_log(log, adir, harness, cwd, out_dir, entry_name="analyst_v41.py"):
 
 
 def classify_dyld(stderr_text, roots, adir):
+    """dyld image paths printed by DYLD_PRINT_LIBRARIES ("dyld[pid]: /path")."""
     cats = {}
     bad = []
+    other_msgs = 0
     for line in stderr_text.splitlines():
-        if not line.startswith("dyld[") or "<" not in line and ":" not in line:
+        if not line.startswith("dyld["):
             continue
-        p = line.split("]", 1)[1].strip().lstrip(":").strip()
-        if p.startswith("<") and ">" in p:
-            p = p.split(">", 1)[1].strip()
-        rp = nfc(os.path.realpath(p)) if os.path.isabs(p) else p
-        if rp.startswith(("/usr/lib/", "/System/")):
+        p = line.split("]", 1)[1].lstrip(":").strip()
+        if not p.startswith("/"):
+            other_msgs += 1
+            continue
+        rp = nfc(os.path.realpath(p))
+        if rp.startswith(("/usr/lib/", "/System/")) or p.startswith(("/usr/lib/", "/System/")):
             c = "system"
         elif _under(rp, roots["numpy"]):
             c = "numpy"
@@ -467,6 +479,7 @@ def classify_dyld(stderr_text, roots, adir):
             c = "other"
             bad.append(rp)
         cats[c] = cats.get(c, 0) + 1
+    cats["non_image_messages"] = other_msgs
     return cats, bad
 
 

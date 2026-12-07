@@ -1,20 +1,32 @@
-Traceback (most recent call last):
-  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/verification/v_eval4_parts/H4/h4_compare.py", line 249, in <module>
-    main(sys.argv)
-  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/verification/v_eval4_parts/H4/h4_compare.py", line 143, in main
-    r = HW.next_job_cap(pc_obj, "B", {"A": ua})
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w13_campaign_v4_1/package/tools/budget/budget_hw.py", line 163, in next_job_cap
-    prm = rolling_params(campaign, factor, reserve_s, overrun_tolerance_s)
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w13_campaign_v4_1/package/tools/budget/budget_hw.py", line 74, in rolling_params
-    am = AM.budget_overrides(campaign)
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w13_campaign_v4_1/package/tools/common/amendment.py", line 113, in budget_overrides
-    am = amendment_config(campaign)
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w13_campaign_v4_1/package/tools/common/amendment.py", line 62, in amendment_config
-    _check_keys(am, _TOP, "amendment")
-  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w13_campaign_v4_1/package/tools/common/amendment.py", line 54, in _check_keys
-    raise AmendmentError(f"unknown key(s) in {where}: {sorted(bad)}")
-w12_common_amendment.AmendmentError: unknown key(s) in amendment: ['decision', 'fragment', 'items']
+{
+ "C1_p6_sha_equals_design_screen_pin": true,
+ "C1_all_numbers_agree_to_1ms": true,
+ "C1_hard_budget_ok_both": true,
+ "C2_paths_equal": true,
+ "C2_worst_cap_sum_equal_and_ok": true,
+ "C2_job_costs_equal_1e-9": true,
+ "C2_path_costs_equal_1e-9": true,
+ "C2_break_even_equal_1e-6ms": true,
+ "C2_frozen_rolling_cap_equals_sentence": true,
+ "C3_hw_tool_runs_on_frozen_v41": false,
+ "C3_hw_cap_never_above_sentence": true,
+ "C3_hw_never_fewer_stops": true,
+ "C3_hw_worst_total_le_480": true,
+ "C3_fix1_cap_above_registered_stops": true,
+ "C3_fix1_threshold_uses_submitted_cap": true,
+ "C3_before_A_cap_133": true,
+ "C3_usage_window_479": true,
+ "C4_clean_starts": true,
+ "C4_over_cap_plus_5_dns": true,
+ "C4_remaining_below_479_dns": true,
+ "C4_usage_not_reported_dns": true,
+ "C4_cut_pub_dns": true,
+ "C5_cut_A_stops": true,
+ "C5_cut_B_invalid": true,
+ "C5_control_complete_runs": true
+}
+C3 {"grid": "U_A 0..160 s step 0.25 (641 points)", "cap_above_sentence": [], "n_cap_above_sentence": 0, "n_fewer_stops_than_sentence": 0, "n_extra_stops": 0, "extra_stops_sample": [], "stop_range": [138.25, 160.0], "worst_U_A_plus_cap_B_s": 474.0, "usage_window_check_before_A": {"478.9": false, "479.0": true, "509.0": true}}
+C3 fix1 {'submitted_cap_above_registered': {'stop': True, 'reasons': ['SUBMITTED_CAP_ABOVE_REGISTERED:A']}, 'submitted_100_used_106': {'stop': True, 'reasons': ['CAP_NOT_HONOURED:A']}, 'submitted_100_used_104': {'stop': False, 'reasons': [], 'cap_s': 336}, 'before_A': {'stop': False, 'cap_s': 133, 'worst_total_if_submitted_s': 469.0}}
+C4 {'clean_usage_24.45_remaining_560': {'verdict': 'START', 'reasons': []}, 'clean_usage_35.0_remaining_560': {'verdict': 'START', 'reasons': []}, 'clean_usage_35.01_remaining_560': {'verdict': 'DO_NOT_START', 'reasons': ['P5_CAP_NOT_HONOURED']}, 'clean_usage_20_remaining_478.9': {'verdict': 'DO_NOT_START', 'reasons': ['P5_USAGE_WINDOW']}, 'clean_usage_not_reported': {'verdict': 'DO_NOT_START', 'reasons': ['P5_USAGE_NOT_REPORTED']}, 'cut_KF0_half_shots': {'verdict': 'DO_NOT_START', 'reasons': ['P0_SHOTS_MISMATCH']}}
+C5 {'action': 'STOP', 'alarm': False, 'reasons': ['INCOMPLETE_OR_MALFORMED_JOB'], 'kat': {'W8EB4Y': 'PASS', 'W8UABV': 'PASS'}} {'validity': 'INVALID', 'reasons': ['INCOMPLETE_OR_MALFORMED_JOB'], 'warnings': []}
+failed: ['C3_hw_tool_runs_on_frozen_v41'] end sha ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487

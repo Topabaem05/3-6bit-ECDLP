@@ -22,6 +22,8 @@ _SKIP = {"sys._getframe", "object.__getattr__", "object.__setattr__", "object.__
 
 def _short(a):
     try:
+        if isinstance(a, (bytes, bytearray, memoryview)) and len(a) > 300:
+            return "<bytes len=%d>" % len(a)
         if isinstance(a, (str, bytes, int, float, bool)) or a is None:
             r = a if not isinstance(a, bytes) else a.decode("utf-8", "replace")
             if isinstance(r, str) and len(r) > 400:

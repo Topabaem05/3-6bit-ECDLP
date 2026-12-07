@@ -129,7 +129,7 @@ def main(argv):
     ck["C2_worst_cap_sum_equal_and_ok"] = close(mine["worst_cap_sum_s"], hc["worst_sum_caps_s"]) and hc["ok"]
     ck["C2_job_costs_equal_1e-9"] = cost_diff <= 1e-9
     ck["C2_path_costs_equal_1e-9"] = pdiff <= 1e-9
-    ck["C2_break_even_equal_1e-9"] = max(bediff.values()) <= 1e-9
+    ck["C2_break_even_equal_1e-6ms"] = max(bediff.values()) <= 1e-6   # mine is rounded to 1e-6 ms
     ck["C2_frozen_rolling_cap_equals_sentence"] = all(v["pinned_cap"] == v["my_cap_sentence"] for v in nj.values())
 
     # ------------------------------------------------------------------ C3 hardened budget_hw.py (fix 1)
@@ -137,6 +137,30 @@ def main(argv):
     hw_pin = reg["hardware_package"]["fix_files_sha256"]["1"][hw_rel]
     HW = load_pinned(hw_rel, hw_pin, "h4cmp_budget_hw")
     pc_obj = HW.P.load_campaign(reg_path, exp_sha)
+    # (a) the frozen registration as it is
+    try:
+        HW.next_job_cap(pc_obj, "B", {"A": 60.0})
+        dt["C3_on_frozen_registration"] = dict(runs=True)
+    except Exception as e:                                  # record, do not hide
+        dt["C3_on_frozen_registration"] = dict(runs=False, error=f"{type(e).__name__}: {e}",
+                                               amendment_keys=sorted(reg["amendment"]),
+                                               package_amendment_schema_keys=sorted(HW.AM._TOP))
+    ck["C3_hw_tool_runs_on_frozen_v41"] = dt["C3_on_frozen_registration"]["runs"]
+    # (b) DIAGNOSTIC: the same registration with the amendment block reduced to the package schema keys (a copy in
+    #     this directory, clearly named; NOT a registration).  Tests the budget logic of the hardened tool on the v4.1
+    #     jobs and caps.
+    diag_dir = os.path.join(HERE, "out", "diag")
+    os.makedirs(diag_dir, exist_ok=True)
+    red = json.loads(raw)
+    red["amendment"] = {k: v for k, v in red["amendment"].items() if k in HW.AM._TOP}
+    red_path = os.path.join(diag_dir, "DIAGNOSTIC_NOT_A_REGISTRATION_v4_1_amendment_schema_reduced.json")
+    with open(red_path, "w") as fh:
+        json.dump(red, fh, indent=1)
+    red_sha = sha_file(red_path)
+    dt["C3_diag_copy"] = dict(path=os.path.relpath(red_path, HERE), sha256=red_sha,
+                              removed_amendment_keys=sorted(set(reg["amendment"]) - set(HW.AM._TOP)),
+                              amendment_config=HW.AM.amendment_config(red))
+    pc_obj = HW.P.load_campaign(red_path, red_sha)
     grid = [k / 4 for k in range(0, 4 * 160 + 1)]          # U_A = 0 .. 160 s in 0.25 s steps
     viol, mism, worst_tot, stop_set = [], [], 0.0, []
     for ua in grid:
