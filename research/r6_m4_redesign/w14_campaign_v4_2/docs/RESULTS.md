@@ -24,11 +24,11 @@
 
 | 파일 | 종류 | sha256 |
 |:--|:--|:--|
-| `research/r8_followup/REPORT_F1.md` | 고침 | 전 `3a03c9f1…6b2ed94` → 후 `21c2da3c…f5d06c4` |
+| `research/r8_followup/REPORT_F1.md` | 고침 | 전 `3a03c9f1…6b2ed94` → 후 `0876807a…110b9af` |
 | `research/r6_m4_redesign/REPORT_M4_재설계.md` | 고침 | 전 `64207610…146f498` → 후 `e67a559d…605aed` |
 | `docs/ADDENDUM_THEOREM_v3.md` | 새 문서 | `results.json` 참조 |
 | `docs/DIFF_LOG.md` | 변경 기록 | `results.json` 참조 |
-| `docs/diffs/REPORT_F1.diff`, `docs/diffs/REPORT_M4.diff` | 통합 diff (6, 5 덩어리) | `5af7c6eb…`, `dc2a1f3c…` |
+| `docs/diffs/REPORT_F1.diff`, `docs/diffs/REPORT_M4.diff` | 통합 diff (6, 5 덩어리) | `e25909a0…`, `927c5a87…` |
 | `docs/orig/REPORT_F1.md.orig`, `docs/orig/REPORT_M4_재설계.md.orig`, `docs/orig/REPORT_M4_table_row3_cell.orig.txt`, `docs/orig/SHA256_PRE.txt` | 원문 사본과 출처 해시 | 같음 |
 | `docs/check_docs.py`, `docs/out/check_docs.json` | 자기 점검 스크립트와 결과 | `results.json` 참조 |
 | `docs/tools/edit_cell.py` | §7.3 표 칸 교체에 쓴 스크립트(정확히 1회 일치를 확인하고 바꿈) | `ee5b7c4a…` |
@@ -60,7 +60,7 @@
 ## 4. 오케스트레이터에게 넘기는 것
 
 1. **`research/r8_followup/MILESTONE_F.md` 29행에 같은 거짓 문장이 남아 있다**(R3-07). 지시받은 편집 대상이 아니어서 고치지 않았다. 제안 문구:
-   > - 결론: 어느 주장도 우리 기준(주장당 거짓 인증 ≤ 10⁻⁶)으로 인증되지 않는다. IBM 하드웨어 샷 데이터가 공개된 Tippeconnic과 geoAlpine에서는 참 키 방향의 신호가 검출되지 않았다. TEYGU의 회로별 요약값은 무작위화 p = 1/720 ≈ 1.39 × 10⁻³ 수준에서 출력이 컴파일된 Q에 의존한다는 증거다(공개 코드의 CSPRNG 키 섞기가 실제 실행에 쓰였다는 가정 아래). counts가 없어 인증할 수 없다. Lelli는 샷 데이터가 없어 판정할 수 없다.
+   > - 결론: 어느 주장도 우리 기준(주장당 거짓 인증 ≤ 10⁻⁶)으로 인증되지 않는다. IBM 하드웨어 출력 데이터(counts 또는 샷별 BitArray)가 공개된 Tippeconnic과 geoAlpine에서는 참 키 방향의 신호가 검출되지 않았다. TEYGU의 회로별 요약값은 무작위화 p = 1/720 ≈ 1.39 × 10⁻³ 수준에서 출력이 컴파일된 Q에 의존한다는 증거다(공개 코드의 CSPRNG 키 섞기가 실제 실행에 쓰였다는 가정 아래). counts가 없어 인증할 수 없다. Lelli는 샷 데이터가 없어 판정할 수 없다.
 2. REPORT_M4 상자와 REPORT_F1은 v4.2를 "준비 중"으로 적었다. v4.2가 동결되면 두 문서의 해당 문장(REPORT_M4 3–12행 상자, REPORT_F1 §4 표 1행·§5 항목 6)에 등록 sha256을 넣어야 한다.
 3. REPORT_F1 §3.4와 REPORT_M4 상자는 H-D7 (3)의 무작위화 통계량을 "10개 모두 정답이면 1/10!"로만 적었다. 부분 결과의 정의와 등록 문구는 v4.2 등록을 따라 맞춰야 한다.
 

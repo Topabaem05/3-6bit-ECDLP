@@ -152,6 +152,12 @@ def main():
                 and st["status"]["T00"] == "BLOCKED_DUPLICATE" and st["status"]["T04"] == "FALSE_CERTIFICATION")
     st2 = R.target_statuses_v42(cert_of(ident), cert_of(ident))
     unit.append(st2["outcome"] == "success" and st2["randomisation"]["p"] == f"1/{NF}")
+    dec = {"tables": {"T00": dict(status="ANALYZED", certified=True, cert_key=4),
+                      "T01": dict(status="ANALYZED", certified=False, cert_key=0),
+                      "T02": dict(status="MISSING", certified=False, cert_key=0),
+                      "K00": dict(status="ANALYZED", certified=True, cert_key=2)}}
+    ck = R.certified_keys_from_decode(dec, ["T00", "T01", "T02", "T03"])
+    unit.append(ck == {"T00": 4, "T01": None, "T02": None, "T03": None})
     out["rule_a_unit"] = dict(n=len(unit), all_ok=all(unit))
     # vectorised identity + lemmas
     T = 200000
@@ -199,6 +205,10 @@ def main():
         lambda: R.perm_pvalue({**cert_of(ident), "T09": 12}, cert_of(ident)),
         lambda: R.perm_pvalue(cert_of(ident), {**cert_of(ident), "T09": 0}),
         lambda: R.hit_counts_rook({"T00": 1}),
+        lambda: R.perm_pvalue(cert_of(ident), {k: v + 1 for k, v in cert_of(ident).items()}, R.KEY_SET_R11),
+        lambda: R.certified_keys_from_decode({"tables": {"T00": dict(status="ANALYZED", certified=True,
+                                                                      cert_key=0)}}, ["T00"]),
+        lambda: R.certified_keys_from_decode({}, ["T00"]),
     ]
     raised = 0
     for f in bad_inputs:

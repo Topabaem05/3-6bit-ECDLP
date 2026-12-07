@@ -180,11 +180,14 @@ def null_counts(cert, key_set=KEY_SET_R11):
     return a
 
 
-def perm_pvalue(cert, true_map):
-    """Rule (b).  cert: map after rule (a); true_map: sealed bijection.  Returns dict(M_obs, r_certified,
-    multiplicities_sorted, null_counts (N_0..N_n), tail_count, n_factorial, p (Fraction as 'num/den'), p_float,
-    log10_p).  Pure function; prints nothing."""
-    tm, key_set = _check_bijection(true_map, list(cert.keys()) if isinstance(cert, dict) else [])
+def perm_pvalue(cert, true_map, key_set=None):
+    """Rule (b).  cert: map after rule (a); true_map: sealed bijection (onto key_set when given).  Returns dict(M_obs,
+    r_certified, multiplicities_sorted, null_counts (N_0..N_n), tail_count, n_factorial, p (Fraction as 'num/den'),
+    p_float, log10_p).  Pure function; prints nothing."""
+    tm, ks = _check_bijection(true_map, list(cert.keys()) if isinstance(cert, dict) else [])
+    if key_set is not None and tuple(sorted(key_set)) != ks:
+        raise ValueError("true_map is not a bijection onto the registered key set")
+    key_set = ks
     c = _check_cert(cert, key_set)
     n = len(key_set)
     M = sum(1 for cid, k in c.items() if k and k == tm[cid])
@@ -233,4 +236,27 @@ def target_statuses_v42(cert_v41, true_map, key_set=KEY_SET_R11):
         outcome = "no-conclusion"
     return dict(blocked=b, status=st, n_correct=n_ok, n_false=n_fl, n_blocked=b["n_blocked"], n_false_removed=fr,
                 n_correct_removed=cr, duplicate_flag=bool(b["n_blocked"]), outcome=outcome,
-                randomisation=perm_pvalue(b["cert"], tm))
+                randomisation=perm_pvalue(b["cert"], tm, key_set))
+
+
+def certified_keys_from_decode(decode, target_ids):
+    """Target ID -> certified key (None when the table is not ANALYZED or not certified) from an analyst decode dict
+    (the pinned analyst's decode_<job>.json, already loaded and checked by the caller).  'certified' there already
+    includes the order guard and the incomplete-job rule.  Fails closed on a malformed entry."""
+    tabs = decode.get("tables") if isinstance(decode, dict) else None
+    if not isinstance(tabs, dict):
+        raise ValueError("decode has no tables")
+    out = {}
+    for cid in target_ids:
+        t = tabs.get(cid)
+        if not isinstance(t, dict):
+            out[cid] = None
+            continue
+        if t.get("status") == "ANALYZED" and t.get("certified") is True:
+            k = t.get("cert_key")
+            if isinstance(k, bool) or not isinstance(k, int) or k == 0:
+                raise ValueError("certified table without a valid cert_key")
+            out[cid] = k
+        else:
+            out[cid] = None
+    return out
