@@ -1,0 +1,3603 @@
+{
+ "format": "r6-rehearsal-v42/1",
+ "time_utc": "2026-12-07T12:55:50Z",
+ "python": "3.11.16",
+ "instance": false,
+ "registration_sha256": "fe014bf0e67ab271c0895c43bd7bfb4b6e7667edef668e8775e552d18f1a0ea3",
+ "phase": "all",
+ "happy": {
+  "steps_ok": true,
+  "n_steps": 56,
+  "result": {
+   "outcome": "success",
+   "n_certified_correct": 10,
+   "n_false_reported": 0,
+   "randomisation": {
+    "M_obs": 10,
+    "log10_p": -6.559763032876794,
+    "n_factorial": 3628800,
+    "p": "1/3628800",
+    "p_float": 2.755731922398589e-07,
+    "r_certified": 10,
+    "tail_count": 1
+   },
+   "duplicate": {
+    "duplicate_keys": [],
+    "flag": false,
+    "n_blocked": 0,
+    "n_correct_removed": 0,
+    "n_false_removed": 0
+   },
+   "c1": {
+    "A": {
+     "ok": true,
+     "reasons": []
+    },
+    "B": {
+     "ok": true,
+     "reasons": []
+    }
+   },
+   "ledger": {
+    "R_start": 600.0,
+    "R_start_time_utc": "2026-12-07T12:58:12Z",
+    "entries": [
+     {
+      "cap_s": 21,
+      "duplicate": false,
+      "job": "P1",
+      "job_id": "stub-P1-0",
+      "submit_time_utc": "2026-12-07T12:58:12Z",
+      "usage_s": 4.2,
+      "usage_status": "complete"
+     },
+     {
+      "cap_s": 10,
+      "duplicate": false,
+      "job": "P1b",
+      "job_id": "stub-P1b-1",
+      "submit_time_utc": "2026-12-07T12:58:12Z",
+      "usage_s": 3.1,
+      "usage_status": "complete"
+     },
+     {
+      "cap_s": 3,
+      "duplicate": false,
+      "job": "P2",
+      "job_id": "stub-P2-2",
+      "submit_time_utc": "2026-12-07T12:58:13Z",
+      "usage_s": 3.3,
+      "usage_status": "complete"
+     },
+     {
+      "cap_s": 35,
+      "duplicate": false,
+      "job": "PRE",
+      "job_id": "stub-PRE-3",
+      "submit_time_utc": "2026-12-07T12:58:16Z",
+      "usage_s": 9.5,
+      "usage_status": "complete"
+     },
+     {
+      "cap_s": 111,
+      "duplicate": false,
+      "job": "A",
+      "job_id": "stub-A-4",
+      "submit_time_utc": "2026-12-07T12:58:20Z",
+      "usage_s": 26.0,
+      "usage_status": "complete"
+     },
+     {
+      "cap_s": 278,
+      "duplicate": false,
+      "job": "B",
+      "job_id": "stub-B-5",
+      "submit_time_utc": "2026-12-07T12:58:35Z",
+      "usage_s": 61.0,
+      "usage_status": "complete"
+     }
+    ],
+    "format": "r6-hw-ledger/1"
+   },
+   "leakscan": true
+  }
+ },
+ "branches": {
+  "B01_preflight_inside_repo_refused": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 0.0
+  },
+  "B02_preflight_wrong_sha_nothing_written": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 0.0
+  },
+  "B03_preflight_changed_config_refused": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 0.3
+  },
+  "B04_run_config_edit_detected": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 0.0
+  },
+  "B05_C2_hardened_audit_hash_at_load": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 0.0,
+   "tampered_refused": true,
+   "clean_loads": true
+  },
+  "B06_api_smoke_detects_052": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 0.2,
+   "failed": [
+    "registered_shot_lists_local",
+    "sampler_is_server_side"
+   ]
+  },
+  "B07_rehearsal_cannot_submit_to_real_runtime": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 0.0
+  },
+  "B08_wrong_public_run_files_refused": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 0.0
+  },
+  "B09_probe_fail_closeout": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 4.0,
+   "outcome": "no-conclusion",
+   "reason": "probe P1: DO_NOT_START ['F3_metadata_echo', 'F4_pinned_export'] continue",
+   "failed": [
+    "F3_metadata_echo",
+    "F4_pinned_export"
+   ]
+  },
+  "B10_P1_usage_never_reported": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 0.9,
+   "stop": "probe P1: DO_NOT_START ['F9_usage'] P1_USAGE_NOT_REPORTED"
+  },
+  "B11_P2_cap_not_honoured": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 1.3,
+   "stop": "probe P2: DO_NOT_START ['F12_cap_enforced'] P2_F12_CAP_NOT_HONOURED"
+  },
+  "B12_optional_probe_refused_reconcile_skip": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 4.7,
+   "ledger": [
+    [
+     "P1",
+     4.2
+    ],
+    [
+     "P1b",
+     3.1
+    ],
+    [
+     "P2",
+     0.0
+    ],
+    [
+     "PRE",
+     null
+    ]
+   ]
+  },
+  "B13_remaining_by_name_and_dashboard": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 0.5
+  },
+  "B14_prejob_leakage_DNS": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 0.7,
+   "reasons": [
+    "P2_LEAKAGE"
+   ],
+   "evaluators_agree": true
+  },
+  "B15_prejob_usage_never_DNS": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 1.1,
+   "reasons": [
+    "P5_USAGE_NOT_REPORTED"
+   ],
+   "evaluators_agree": true
+  },
+  "B16_prejob_usage_nan_DNS": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 0.7,
+   "reasons": [
+    "P5_USAGE_NOT_REPORTED"
+   ],
+   "evaluators_agree": true
+  },
+  "B17_prejob_verdict_expired": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 0.2
+  },
+  "B18_audit_alarm_blocks_submission": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 15.2
+  },
+  "B19_ambiguous_after_accept_adopted": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 3.1,
+   "n_ibm_jobs_A": 1
+  },
+  "B20_not_accepted_void_retry": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 3.2,
+   "n_ibm_jobs_A": 1
+  },
+  "B21_duplicate_submission_earliest_adopted": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 3.1,
+   "decision": "ADOPTED_EARLIEST_DUPLICATES_PRESENT"
+  },
+  "B23_job_cut_by_cap_closeout": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 3.2,
+   "reason": "job A: NO_DATA_CUT_BY_CAP -> no conclusion"
+  },
+  "B24_UA_above_cap_B_not_submitted": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 3.9,
+   "reason": "rule U2 after A: CAP_NOT_HONOURED -> B is not submitted (no conclusion)"
+  },
+  "B25_UA_unreported_counted_cap_plus_tol": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 3.9,
+   "cap_B": 278,
+   "counted_A": 116.0
+  },
+  "B26_C3_analyst_directory": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 0.2
+  },
+  "B27_C1_decode_changed_after_publication": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 0.3,
+   "c1": {
+    "A": {
+     "ok": true,
+     "reasons": []
+    },
+    "B": {
+     "ok": false,
+     "reasons": [
+      "DECODE_INTEGRITY_COMMITMENT_RECOMPUTE",
+      "DECODE_INTEGRITY_NOT_THE_PUBLIC_COMMITMENT"
+     ]
+    }
+   },
+   "reason": "job B: decode integrity failed (C1): DECODE_INTEGRITY_COMMITMENT_RECOMPUTE,DECODE_INTEGRITY_NOT_THE_PUBLIC_COMMITMENT"
+  },
+  "B27b_C1_wrong_public_commitment": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 0.2,
+   "reason": "job B: decode integrity failed (C1): DECODE_INTEGRITY_NOT_THE_PUBLIC_COMMITMENT"
+  },
+  "B28_seed_missing_invalidates_B": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 0.3,
+   "reason": "job B invalidated: PUB_ORDER_SEAL_MISSING"
+  },
+  "B29_wrong_submission_order_invalidates_B": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 17.9,
+   "reason": "job B invalidated: PUB_ORDER_MISMATCH"
+  },
+  "B30_duplicate_key_block_and_randomisation": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 17.9,
+   "outcome": "partial",
+   "n_correct": 8,
+   "duplicate": {
+    "flag": true,
+    "n_blocked": 2,
+    "n_false_removed": 1,
+    "n_correct_removed": 1
+   },
+   "randomisation": {
+    "M_obs": 8,
+    "r_certified": 8,
+    "p": "1/1814400",
+    "p_float": 5.511463844797178e-07
+   },
+   "dupblock_written_before_unseal": true
+  },
+  "B31_job_B_window_expired": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 0.4
+  },
+  "B32_rehearsal_ws_deletion_guard": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 0.0,
+   "real_job": "holds a job record of a REAL IBM job",
+   "non_rehearsal": "holds a NON-rehearsal run configuration",
+   "repo": "not strictly inside --base"
+  },
+  "B34_same_window_retry_refused_by_rule_H": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 1.0,
+   "prior_counted_s": 20.1
+  },
+  "B37_prepare_retry_level0_needs_new_audit": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 39.8
+  },
+  "B38_derive_check_negative_controls": {
+   "ok": true,
+   "checks_ok": true,
+   "steps_ok": true,
+   "seconds": 0.0,
+   "skipped": "no instance in this run"
+  }
+ },
+ "steps": [
+  {
+   "tag": "preflight",
+   "script": "s0_preflight.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "--rehearsal",
+    "--campaign",
+    "<path>",
+    "--campaign-sha256",
+    "fe014bf0e67ab271c0895c43bd7bfb4b6e7667edef668e8775e552d18f1a0ea3",
+    "--seed-file",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.3,
+   "last": "PREFLIGHT OK  ->  <scratch>/runD/ws/happy/operator/preflight.json  sha256 f324312959a86bdb7e524d8d50c8e14b732aee973675ca78984ff2eaf23a001a"
+  },
+  {
+   "tag": "readback RUN_FILES.sha256",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  next steps take: --public-run-files d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+  },
+  {
+   "tag": "api_smoke offline",
+   "script": "api_smoke.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "offline"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.3,
+   "last": "API SMOKE (offline): PASS  -> operator/api_smoke_offline.json sha256 2094f25a42169dedba1d0abf6c5448834ee0d1a163096c728103a06c288b8001"
+  },
+  {
+   "tag": "api_smoke account",
+   "script": "api_smoke.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "account"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "API SMOKE (account): PASS  -> operator/api_smoke_account.json sha256 58f72d43a62d76c7ebe0eb03e5395fe5e2f4460223a7e31fc442f1d7bf89cdce"
+  },
+  {
+   "tag": null,
+   "script": "s2_backend.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "--list"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "-> backends_2026-12-07T125551Z.json sha256 be7036f376779abc24c84395766a01d03e78bca8c8cbbf3e53ed6186acb26a5c"
+  },
+  {
+   "tag": null,
+   "script": "s2_backend.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "--backend",
+    "ibm_kingston"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "BACKEND CHECK OK -> backend_ibm_kingston_2026-12-07T125551Z.json sha256 4c68f965f39db55a5ecdb15c8f7335cd5c8272efd6111ba08e41d1cc8ad70684"
+  },
+  {
+   "tag": null,
+   "script": "s4a_layout.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "--snapshot",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 22.2,
+   "last": "-> <scratch>/runD/ws/happy/operator/layout_choice.json sha256 c8aa98da4776227e4b21df16d63144d22edd48693609fe584023c5558d2e1e06"
+  },
+  {
+   "tag": null,
+   "script": "s4b_prepare.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "--backend",
+    "ibm_kingston"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 21.9,
+   "last": "PREPARE OK (next: referee audit s4c_audit.py --job <first job>)"
+  },
+  {
+   "tag": null,
+   "script": "s4c_audit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "--job",
+    "A"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 15.3,
+   "last": "receipt -> audit_receipt_A.json sha256 3329520494031e20848fe3c6e79410c1a9089c8fa9ed0b7de909743c04034357  (full rows only in referee_sealed/)"
+  },
+  {
+   "tag": null,
+   "script": "s4c_audit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "--job",
+    "B"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 79.8,
+   "last": "receipt -> audit_receipt_B.json sha256 3279ed4060dc669582d7d6a89c63f3f8e357531f824362f50846e5feffa0db3b  (full rows only in referee_sealed/)"
+  },
+  {
+   "tag": null,
+   "script": "s4p_order.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "check"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "BACKUP (referee): copy the sealed seed file to a second offline place you control (not the repository, not a synced folder); if it is lost before the final verdict, Job B is INVALID"
+  },
+  {
+   "tag": null,
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "declare",
+    "--set",
+    "P1,P1b,P2"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "PUBLISH NOW: publish/probe_declaration.json (sha256 2cf711ad5ab9c11b32c6dee1201f76bc267fadd917744d813dfa7f6cac11ff8c) before the first probe"
+  },
+  {
+   "tag": null,
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "build",
+    "--job",
+    "P1",
+    "--backend",
+    "ibm_kingston"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.5,
+   "last": "probe P1 built on ibm_kingston qubit 38: [{'id': 'PRB_ALIGN', 'shots': 2048}, {'id': 'PRB_PAT', 'shots': 512}, {'id': 'PRB_PATC', 'shots': 1024}] cap 21 s"
+  },
+  {
+   "tag": null,
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "build",
+    "--job",
+    "P1b",
+    "--backend",
+    "ibm_kingston"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.3,
+   "last": "probe P1b built on ibm_kingston qubit 38: [{'id': 'PRB_MEMORY', 'shots': 2048}] cap 10 s"
+  },
+  {
+   "tag": null,
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "build",
+    "--job",
+    "P2",
+    "--backend",
+    "ibm_kingston"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.3,
+   "last": "probe P2 built on ibm_kingston qubit 38: [{'id': 'PRB_ALIGN', 'shots': 16384}] cap 3 s"
+  },
+  {
+   "tag": null,
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "P1",
+    "--backend",
+    "ibm_kingston",
+    "--confirm",
+    "P1",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "probe P1 submitted: job id stub-P1-0  -> <scratch>/runD/ws/happy/operator/job_P1.json"
+  },
+  {
+   "tag": "P1 queued -> wait",
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch",
+    "--job",
+    "P1"
+   ],
+   "exit": 3,
+   "expected": 3,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "probe P1: QUEUED -> PENDING: wait and run fetch again (not a result, not a stop)"
+  },
+  {
+   "tag": "P1 usage pending -> wait",
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch",
+    "--job",
+    "P1"
+   ],
+   "exit": 4,
+   "expected": 4,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "PROBE P1: waiting for the usage report (read 1/3): run `usage --job P1` again in 1 s; no decision yet"
+  },
+  {
+   "tag": "P1 usage complete -> PASS",
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "usage",
+    "--job",
+    "P1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "PROBE P1: PASS  failed=[]  budget after: continue  (report sha256 7f8569187aca38520c262b5daa884320093f2d8442247121653ae82247319636)"
+  },
+  {
+   "tag": null,
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "P1b",
+    "--backend",
+    "ibm_kingston",
+    "--confirm",
+    "P1b",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "probe P1b submitted: job id stub-P1b-1  -> <scratch>/runD/ws/happy/operator/job_P1b.json"
+  },
+  {
+   "tag": "P1b fetch",
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch",
+    "--job",
+    "P1b"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "PROBE P1b: PASS  failed=[]  budget after: continue  (report sha256 e29aead6427cc01625b08e7683b570f6b4bf277d2520930e52c5fa67e59cf8a5)"
+  },
+  {
+   "tag": null,
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "P2",
+    "--backend",
+    "ibm_kingston",
+    "--confirm",
+    "P2",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "probe P2 submitted: job id stub-P2-2  -> <scratch>/runD/ws/happy/operator/job_P2.json"
+  },
+  {
+   "tag": "P2 fetch",
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch",
+    "--job",
+    "P2"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "PROBE P2: PASS  failed=[]  budget after: continue  (report sha256 1bc3ea5c22aa87bd1b440e6a6b3d3e21bfc13c4360fd2a20226e54413d31e309)"
+  },
+  {
+   "tag": null,
+   "script": "s3c_calib.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "build",
+    "--backend",
+    "ibm_kingston"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.8,
+   "last": "PRE built on ibm_kingston placement [2, 38, 26, 1, 37] level 1: 4 PUBs, structure checks True; next: s4c_audit.py --job PRE (referee)"
+  },
+  {
+   "tag": null,
+   "script": "s4c_audit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "--job",
+    "PRE"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 2.1,
+   "last": "receipt -> audit_receipt_PRE.json sha256 fd3a686e447c12c822483cbe7a30785308e5d17629503a79f2e3c8afbe157a60  (full rows only in referee_sealed/)"
+  },
+  {
+   "tag": null,
+   "script": "s3c_calib.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--backend",
+    "ibm_kingston",
+    "--confirm",
+    "PRE",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.3,
+   "last": "PRE submitted: job id stub-PRE-3"
+  },
+  {
+   "tag": "PRE usage pending",
+   "script": "s3c_calib.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch"
+   ],
+   "exit": 4,
+   "expected": 4,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "PRE DONE; usage not complete yet (read 1/3): run `usage` again in 1 s; then `evaluate`"
+  },
+  {
+   "tag": "PRE evaluate refused while usage pending",
+   "script": "s3c_calib.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "evaluate"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "REFUSED: usage still pending; re-read it with `usage` (no verdict without usage)"
+  },
+  {
+   "tag": null,
+   "script": "s3c_calib.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "usage"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "PRE DONE; usage 9.5 s (complete); next: evaluate"
+  },
+  {
+   "tag": "PRE evaluate -> START",
+   "script": "s3c_calib.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "evaluate"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.1,
+   "last": "PRE VERDICT: START []  (evaluators agree True; report sha256 17605d487763dee05fd1cad033529f58e9c8016efd96c12e866fdec8a1838419; publish publish/calib_report.json and publish/shots_PRE.sha256 before Job A)"
+  },
+  {
+   "tag": null,
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "plan",
+    "--job",
+    "A"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "DRY RUN only (cap 111 s). To submit: submit --job A --confirm A --public-run-files HEX"
+  },
+  {
+   "tag": null,
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "A",
+    "--confirm",
+    "A",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 2.8,
+   "last": "SUBMITTED job A: IBM job id stub-A-4 (record sha256 437578d4a9d3bb296dbcb9c614755e485c786f0e3178283b85cac8fd126e447c); next: s4e_fetch.py --job A"
+  },
+  {
+   "tag": "A queued -> wait",
+   "script": "s4e_fetch.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch",
+    "--job",
+    "A"
+   ],
+   "exit": 3,
+   "expected": 3,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "job A: QUEUED -> PENDING: wait and run fetch again (this is not a result)"
+  },
+  {
+   "tag": null,
+   "script": "s4e_fetch.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch",
+    "--job",
+    "A"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "shots_A.json sha256 0619ee6d59200b19d8e32cafb33959af8df75a6c6b7032ca10217a2757d9d8f8 (publish; hand the file to the analyst)"
+  },
+  {
+   "tag": null,
+   "script": "s4f_analyst.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "prepare",
+    "--job",
+    "A"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "command (inside that directory): python -I -B analyst_v41.py --shots shots_A.json --view analyst_view.json --campaign campaign_v4_2_REHEARSAL.json --campaign-sha256 fe014bf0e67ab271c0895c43bd7bfb4b6e7667edef668e8775e552d18f1a0ea3 --prereg prereg_rule_s_v3.json --out out"
+  },
+  {
+   "tag": null,
+   "script": "s4f_analyst.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "run",
+    "--job",
+    "A"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.1,
+   "last": "PUBLISH NOW: publish/commitments_A.txt  (decode be4cfb1de9dca773f43ef6f9a686959abcfea322bb4e1db85adca5546a65cdb9, KF-G f80f0e35d69835c2ebfa5285f41def7595b66d93315d7b0681e26b93ed482737); flags complete=True canary_ok=True kf_alarm=False kfg_alarm=False"
+  },
+  {
+   "tag": "gate without public values refused",
+   "script": "s4g_referee.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "gate"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "REFUSED: the public decode / KF-G commitments and shot-file sha256 of job A are required (download them back from the public place; --public-file)"
+  },
+  {
+   "tag": "readback commitments_A.txt",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/happy/readback/commitments_A.txt"
+  },
+  {
+   "tag": "readback shots_A.sha256",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/happy/readback/shots_A.sha256"
+  },
+  {
+   "tag": null,
+   "script": "s4g_referee.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "gate",
+    "--public-file",
+    "<path>",
+    "--public-file",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.1,
+   "last": "-> next_cap_B.json sha256 40f5445919733cad94e86f0cbb4da2b44817d56ae25b2cf74535b1a7782625fd; publish publish/gate_A.json"
+  },
+  {
+   "tag": null,
+   "script": "s4p_order.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "release"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "PUB ORDER of job B released to the operator (17 PUBs; identity False)"
+  },
+  {
+   "tag": null,
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "B",
+    "--confirm",
+    "B",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 14.6,
+   "last": "SUBMITTED job B: IBM job id stub-B-5 (record sha256 80203b83db9b9526c8cd21c8f2574913295854e3b73a813f439b6942315bc56f); next: s4e_fetch.py --job B"
+  },
+  {
+   "tag": null,
+   "script": "s4e_fetch.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch",
+    "--job",
+    "B"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.3,
+   "last": "shots_B.json sha256 e89ec7fc6cb6cfb2259c284e13a73a21b6572544605b936c6b12e55329736b31 (publish; hand the file to the analyst)"
+  },
+  {
+   "tag": null,
+   "script": "s4f_analyst.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "prepare",
+    "--job",
+    "B"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "command (inside that directory): python -I -B analyst_v41.py --shots shots_B.json --view analyst_view.json --campaign campaign_v4_2_REHEARSAL.json --campaign-sha256 fe014bf0e67ab271c0895c43bd7bfb4b6e7667edef668e8775e552d18f1a0ea3 --prereg prereg_rule_s_v3.json --out out"
+  },
+  {
+   "tag": null,
+   "script": "s4f_analyst.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "run",
+    "--job",
+    "B"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.1,
+   "last": "PUBLISH NOW: publish/commitments_B.txt  (decode 0816a0178e83fd03ba24a9169ab0bdbeeb65ff9f88ca5bda4004cd0737da8396, KF-G 563d59b2c8a1987397f83770e7acf3fa733eda52de46ab36746a98403b7f6581); flags complete=True canary_ok=True kf_alarm=False kfg_alarm=False"
+  },
+  {
+   "tag": null,
+   "script": "s4p_order.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "verify"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "PUB ORDER verify: {'ok': True, 'reasons': []}"
+  },
+  {
+   "tag": "readback commitments_A.txt",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/happy/readback/commitments_A.txt"
+  },
+  {
+   "tag": "readback shots_A.sha256",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/happy/readback/shots_A.sha256"
+  },
+  {
+   "tag": "readback commitments_B.txt",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/happy/readback/commitments_B.txt"
+  },
+  {
+   "tag": "readback shots_B.sha256",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/happy/readback/shots_B.sha256"
+  },
+  {
+   "tag": null,
+   "script": "s4g_referee.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "final",
+    "--public-file",
+    "<path>",
+    "--public-file",
+    "<path>",
+    "--public-file",
+    "<path>",
+    "--public-file",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.1,
+   "last": "certified correct 10/10, false certifications reported 0, duplicate block {'flag': False, 'n_blocked': 0, 'duplicate_keys': [], 'n_false_removed': 0, 'n_correct_removed': 0}, randomisation (10, '1/3628800')  -> publish/outcome.json sha256 c6ce35ce06929232279d34ffe4567fc659f6eeef207b36d58ae0147428d00e2e"
+  },
+  {
+   "tag": null,
+   "script": "s4p_order.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "open"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "PUB ORDER of job B opened (publish publish/PUB_ORDER_B.opening.json): {'ok': True, 'reasons': []}"
+  },
+  {
+   "tag": "s6 refuses a credential-like file",
+   "script": "s6_package.py",
+   "args": [
+    "--ws",
+    "<path>"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.1,
+   "last": "REFUSED: possible credential/account data in: <scratch>/runD/ws/happy/operator/note_token.json (\"(api_?key|token|password|secret)\"\\s*:)  -> delete that file from $WS (it must not exist there), re-run; rotate the API key if it was ever written (guide 6.3)"
+  },
+  {
+   "tag": null,
+   "script": "s6_package.py",
+   "args": [
+    "--ws",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "package <scratch>/runD/ws/happy/return: 124 files; leakscan exit 0 (clean)"
+  },
+  {
+   "tag": null,
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "list"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "then: $PY -I $G/s5_publish.py --ws $WS readback --downloaded $WS/readback/<file>"
+  },
+  {
+   "tag": "recheck at the end",
+   "script": "s0_preflight.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "--recheck"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "RECHECK OK: configuration and 56 run files equal the preflight record"
+  },
+  {
+   "tag": "preflight inside repo",
+   "script": "s0_preflight.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "--rehearsal",
+    "--campaign",
+    "<path>",
+    "--campaign-sha256",
+    "fe014bf0e67ab271c0895c43bd7bfb4b6e7667edef668e8775e552d18f1a0ea3",
+    "--seed-file",
+    "<path>"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "REFUSED: /Users/topamini/code/\uc591\uc790\uc5f0\uad6c/research/r6_m4_redesign/w14_campaign_v4_2/package/_rehearsal_ws_must_not_exist is inside the research repository (tools/autosync.sh pushes it); /Users/topamini/code/\uc591\uc790\uc5f0\uad6c/research/r6_m4_redesign/w14_campaign_v4_2/package/_rehearsal_ws_must_not_exist is inside a git work tree (/Users/topamini/code/\uc591\uc790\uc5f0\uad6c)"
+  },
+  {
+   "tag": "wrong registration sha",
+   "script": "s0_preflight.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "--rehearsal",
+    "--campaign",
+    "<path>",
+    "--campaign-sha256",
+    "0000000000000000000000000000000000000000000000000000000000000000",
+    "--seed-file",
+    "<path>"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "REFUSED: registration sha256 fe014bf0e67ab271c0895c43bd7bfb4b6e7667edef668e8775e552d18f1a0ea3 != expected 0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "tag": "different configuration",
+   "script": "s0_preflight.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "--rehearsal",
+    "--campaign",
+    "<path>",
+    "--campaign-sha256",
+    "fe014bf0e67ab271c0895c43bd7bfb4b6e7667edef668e8775e552d18f1a0ea3",
+    "--seed-file",
+    "<path>",
+    "--account-name",
+    "other"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.3,
+   "last": "REFUSED: this workspace already holds a DIFFERENT configuration; a changed configuration needs a new workspace (one workspace = one attempt; guide 1.4)"
+  },
+  {
+   "tag": "edited run_config refused",
+   "script": "s4p_order.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "check"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "REFUSED: 1 run file(s) differ from the preflight / published list: WS:run_config.json"
+  },
+  {
+   "tag": "0.52-like runtime -> FAIL",
+   "script": "api_smoke.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "offline"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "API SMOKE (offline): FAIL  -> operator/api_smoke_offline.json sha256 6bd86e42e8a2a260bb13eb010ddac4f11f3e11917747f4b69d1c7888e717e256"
+  },
+  {
+   "tag": "rehearsal ws, real-looking runtime",
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "P1",
+    "--backend",
+    "ibm_kingston",
+    "--confirm",
+    "P1",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "REFUSED: this is a REHEARSAL workspace; it submits only to the chain's stub runtime"
+  },
+  {
+   "tag": "wrong public RUN_FILES",
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "P1",
+    "--backend",
+    "ibm_kingston",
+    "--confirm",
+    "P1",
+    "--public-run-files",
+    "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "REFUSED: the published RUN_FILES.sha256 differs from the local one"
+  },
+  {
+   "tag": null,
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "P1",
+    "--backend",
+    "ibm_kingston",
+    "--confirm",
+    "P1",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.3,
+   "last": "probe P1 submitted: job id stub-P1-0  -> <scratch>/runD/ws/b09/operator/job_P1.json"
+  },
+  {
+   "tag": "P1 metadata missing -> DNS",
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch",
+    "--job",
+    "P1"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "PROBE P1: DO_NOT_START  failed=['F3_metadata_echo', 'F4_pinned_export']  budget after: continue  (report sha256 552c3bacfa1290608b5eea65c0b4f82078cfff65a4c89cda7746d5f0fb0e419f)"
+  },
+  {
+   "tag": null,
+   "script": "s3c_calib.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "build",
+    "--backend",
+    "ibm_kingston"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 1.0,
+   "last": "PRE built on ibm_kingston placement [2, 38, 26, 1, 37] level 1: 4 PUBs, structure checks True; next: s4c_audit.py --job PRE (referee)"
+  },
+  {
+   "tag": null,
+   "script": "s4c_audit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "--job",
+    "PRE"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 2.2,
+   "last": "receipt -> audit_receipt_PRE.json sha256 62f1c392cb09abb84ad1ebf6d46355340805182b487ba0ab067516bcc737fd45  (full rows only in referee_sealed/)"
+  },
+  {
+   "tag": "PRE refused after stop",
+   "script": "s3c_calib.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--backend",
+    "ibm_kingston",
+    "--confirm",
+    "PRE",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "REFUSED: this attempt has stopped (probe P1: DO_NOT_START ['F3_metadata_echo', 'F4_pinned_export'] continue); close it out"
+  },
+  {
+   "tag": "close-out without commitments",
+   "script": "s4g_referee.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "final"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "CLOSE-OUT: no-conclusion (probe P1: DO_NOT_START ['F3_metadata_echo', 'F4_pinned_export'] continue)  -> publish/outcome.json sha256 53ed284f5814d1714f765fb05bde64b86a69933cd6cda86cdd32def9496d261f"
+  },
+  {
+   "tag": "package of a closed-out attempt",
+   "script": "s6_package.py",
+   "args": [
+    "--ws",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.1,
+   "last": "package <scratch>/runD/ws/b09/return: 77 files; leakscan exit 0 (clean)"
+  },
+  {
+   "tag": null,
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "P1",
+    "--backend",
+    "ibm_kingston",
+    "--confirm",
+    "P1",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.3,
+   "last": "probe P1 submitted: job id stub-P1-0  -> <scratch>/runD/ws/b10/operator/job_P1.json"
+  },
+  {
+   "tag": "P1 usage pending 1",
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch",
+    "--job",
+    "P1"
+   ],
+   "exit": 4,
+   "expected": 4,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "PROBE P1: waiting for the usage report (read 1/3): run `usage --job P1` again in 1 s; no decision yet"
+  },
+  {
+   "tag": "P1 usage pending 2",
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "usage",
+    "--job",
+    "P1"
+   ],
+   "exit": 4,
+   "expected": 4,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "PROBE P1: waiting for the usage report (read 2/3): run `usage --job P1` again in 1 s; no decision yet"
+  },
+  {
+   "tag": "P1 usage never -> DNS",
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "usage",
+    "--job",
+    "P1"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "PROBE P1: DO_NOT_START  failed=['F9_usage']  budget after: P1_USAGE_NOT_REPORTED  (report sha256 289c71231976be32cf65506a34b773c548521df15551b5fd2e899b6445c0d1ac)"
+  },
+  {
+   "tag": null,
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "P1",
+    "--backend",
+    "ibm_kingston",
+    "--confirm",
+    "P1",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "probe P1 submitted: job id stub-P1-0  -> <scratch>/runD/ws/b11/operator/job_P1.json"
+  },
+  {
+   "tag": "P1",
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch",
+    "--job",
+    "P1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "PROBE P1: PASS  failed=[]  budget after: continue  (report sha256 45eba74f0f647166393aab17899bcf39d13915e30142193a098dde51673769ed)"
+  },
+  {
+   "tag": null,
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "P1b",
+    "--backend",
+    "ibm_kingston",
+    "--confirm",
+    "P1b",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "probe P1b submitted: job id stub-P1b-1  -> <scratch>/runD/ws/b11/operator/job_P1b.json"
+  },
+  {
+   "tag": "P1b",
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch",
+    "--job",
+    "P1b"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "PROBE P1b: PASS  failed=[]  budget after: continue  (report sha256 514363c351957c14bd8aa90da3418910f0b24052765d77a20067f5787a57ec36)"
+  },
+  {
+   "tag": null,
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "P2",
+    "--backend",
+    "ibm_kingston",
+    "--confirm",
+    "P2",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.3,
+   "last": "probe P2 submitted: job id stub-P2-2  -> <scratch>/runD/ws/b11/operator/job_P2.json"
+  },
+  {
+   "tag": "P2",
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch",
+    "--job",
+    "P2"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "PROBE P2: DO_NOT_START  failed=['F12_cap_enforced']  budget after: P2_F12_CAP_NOT_HONOURED  (report sha256 aa42f412fd100baba7e0b1faeb6613eb7f0fa9e023f87f20b515619d47da44a9)"
+  },
+  {
+   "tag": null,
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "P1",
+    "--backend",
+    "ibm_kingston",
+    "--confirm",
+    "P1",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "probe P1 submitted: job id stub-P1-0  -> <scratch>/runD/ws/b12/operator/job_P1.json"
+  },
+  {
+   "tag": null,
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch",
+    "--job",
+    "P1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "PROBE P1: PASS  failed=[]  budget after: continue  (report sha256 78c470e5183d4697b67a2b45125e17174e1d09f548ef6b8d43988784970dac95)"
+  },
+  {
+   "tag": null,
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "P1b",
+    "--backend",
+    "ibm_kingston",
+    "--confirm",
+    "P1b",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.3,
+   "last": "probe P1b submitted: job id stub-P1b-1  -> <scratch>/runD/ws/b12/operator/job_P1b.json"
+  },
+  {
+   "tag": null,
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch",
+    "--job",
+    "P1b"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "PROBE P1b: PASS  failed=[]  budget after: continue  (report sha256 abed3e23715b0da124dfa7b7a06351f4f8369261fc99aa9754460c466216adf0)"
+  },
+  {
+   "tag": "P2 refused (cap minimum)",
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "P2",
+    "--backend",
+    "ibm_kingston",
+    "--confirm",
+    "P2",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "SUBMISSION OF P2 AMBIGUOUS (ValueError). Do NOT run submit again. Run `reconcile --job P2`: it lists IBM jobs with tags ['r6v42', 'reg-fe014bf0e67ab271', 'job-P2', 'att-b3d79e80fcd2'] and adopts an existing one."
+  },
+  {
+   "tag": "second submit refused (intent)",
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "P2",
+    "--backend",
+    "ibm_kingston",
+    "--confirm",
+    "P2",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "REFUSED: an earlier submission of P2 may have reached IBM (intent state ambiguous). Run `... reconcile --job P2` (lists IBM jobs by tag; adopts an existing one)"
+  },
+  {
+   "tag": "reconcile: none, dashboard?",
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "reconcile",
+    "--job",
+    "P2"
+   ],
+   "exit": 2,
+   "expected": 2,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "RECONCILE P2: NONE_FOUND_CHECK_DASHBOARD  found 0  adopted None"
+  },
+  {
+   "tag": "void",
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "reconcile",
+    "--job",
+    "P2",
+    "--dashboard-shows-none"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "RECONCILE P2: VOID_RETRY_ALLOWED  found 0  adopted None"
+  },
+  {
+   "tag": "skip optional P2",
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "skip",
+    "--job",
+    "P2"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "probe P2 skipped (0 s; recorded and published)"
+  },
+  {
+   "tag": null,
+   "script": "s3c_calib.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "build",
+    "--backend",
+    "ibm_kingston"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.9,
+   "last": "PRE built on ibm_kingston placement [2, 38, 26, 1, 37] level 1: 4 PUBs, structure checks True; next: s4c_audit.py --job PRE (referee)"
+  },
+  {
+   "tag": null,
+   "script": "s4c_audit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "--job",
+    "PRE"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 2.2,
+   "last": "receipt -> audit_receipt_PRE.json sha256 d3d365cc98a9fd5dda4eabe7d954f6f44e05e25555a9361d1850bb6e9949085a  (full rows only in referee_sealed/)"
+  },
+  {
+   "tag": "PRE allowed after skip",
+   "script": "s3c_calib.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--backend",
+    "ibm_kingston",
+    "--confirm",
+    "PRE",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.3,
+   "last": "PRE submitted: job id stub-PRE-2"
+  },
+  {
+   "tag": "no time field, no dashboard",
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "P1",
+    "--backend",
+    "ibm_kingston",
+    "--confirm",
+    "P1",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "REFUSED by the registered budget rules: REMAINING_NOT_GIVEN ({'submit': False, 'cap_s': None, 'reason': 'REMAINING_NOT_GIVEN'}) -> do not start"
+  },
+  {
+   "tag": "dashboard value given",
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "P1",
+    "--backend",
+    "ibm_kingston",
+    "--confirm",
+    "P1",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1",
+    "--remaining-s",
+    "600"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "probe P1 submitted: job id stub-P1-0  -> <scratch>/runD/ws/b13/operator/job_P1.json"
+  },
+  {
+   "tag": null,
+   "script": "s3c_calib.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--backend",
+    "ibm_kingston",
+    "--confirm",
+    "PRE",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.3,
+   "last": "PRE submitted: job id stub-PRE-3"
+  },
+  {
+   "tag": "PRE fetch",
+   "script": "s3c_calib.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch"
+   ],
+   "exit": 0,
+   "expected": null,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "PRE DONE; usage 9.5 s (complete); next: evaluate"
+  },
+  {
+   "tag": "PRE -> DNS",
+   "script": "s3c_calib.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "evaluate"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.1,
+   "last": "PRE VERDICT: DO_NOT_START ['P2_LEAKAGE']  (evaluators agree True; report sha256 81b93dd87e10ef4af7b52a67b6d1dde3fa3e3a0791be7ab05c49d285ea935f1d; publish publish/calib_report.json and publish/shots_PRE.sha256 before Job A)"
+  },
+  {
+   "tag": "A refused after DNS",
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "plan",
+    "--job",
+    "A"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "REFUSED: this attempt has stopped (pre-job DO_NOT_START: P2_LEAKAGE); close it out (s4g final)"
+  },
+  {
+   "tag": "close-out",
+   "script": "s4g_referee.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "final"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "CLOSE-OUT: no-conclusion (pre-job DO_NOT_START: P2_LEAKAGE)  -> publish/outcome.json sha256 5d405e9c64de148763a560c88bb7bdb89b1d05f12878b0f25d7350d5a9aac1d6"
+  },
+  {
+   "tag": null,
+   "script": "s3c_calib.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--backend",
+    "ibm_kingston",
+    "--confirm",
+    "PRE",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.3,
+   "last": "PRE submitted: job id stub-PRE-3"
+  },
+  {
+   "tag": "PRE fetch",
+   "script": "s3c_calib.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch"
+   ],
+   "exit": 4,
+   "expected": null,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "PRE DONE; usage not complete yet (read 1/3): run `usage` again in 1 s; then `evaluate`"
+  },
+  {
+   "tag": "PRE usage re-read",
+   "script": "s3c_calib.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "usage"
+   ],
+   "exit": 4,
+   "expected": null,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "PRE DONE; usage not complete yet (read 2/3): run `usage` again in 1 s; then `evaluate`"
+  },
+  {
+   "tag": "PRE usage re-read",
+   "script": "s3c_calib.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "usage"
+   ],
+   "exit": 0,
+   "expected": null,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "PRE DONE; usage None s (pending); next: evaluate"
+  },
+  {
+   "tag": "PRE -> DNS",
+   "script": "s3c_calib.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "evaluate"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.1,
+   "last": "PRE VERDICT: DO_NOT_START ['P5_USAGE_NOT_REPORTED']  (evaluators agree True; report sha256 979e4266775f461c89d9e4e2d1ecc7d4814cb55ad6fb0950515317b9a3663759; publish publish/calib_report.json and publish/shots_PRE.sha256 before Job A)"
+  },
+  {
+   "tag": "A refused after DNS",
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "plan",
+    "--job",
+    "A"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "REFUSED: this attempt has stopped (pre-job DO_NOT_START: P5_USAGE_NOT_REPORTED); close it out (s4g final)"
+  },
+  {
+   "tag": "close-out",
+   "script": "s4g_referee.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "final"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "CLOSE-OUT: no-conclusion (pre-job DO_NOT_START: P5_USAGE_NOT_REPORTED)  -> publish/outcome.json sha256 52b8780ca4edff17172aa78e3510d6a9aba05e032105321422ecfe3a01fb6028"
+  },
+  {
+   "tag": null,
+   "script": "s3c_calib.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--backend",
+    "ibm_kingston",
+    "--confirm",
+    "PRE",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.3,
+   "last": "PRE submitted: job id stub-PRE-3"
+  },
+  {
+   "tag": "PRE fetch",
+   "script": "s3c_calib.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch"
+   ],
+   "exit": 0,
+   "expected": null,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "PRE DONE; usage None s (complete); next: evaluate"
+  },
+  {
+   "tag": "PRE -> DNS",
+   "script": "s3c_calib.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "evaluate"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.1,
+   "last": "PRE VERDICT: DO_NOT_START ['P5_USAGE_NOT_REPORTED']  (evaluators agree True; report sha256 3f32fe616aa83b28dc7fe45852fddf59b5cfbd76da4a7251cc3de71af036b444; publish publish/calib_report.json and publish/shots_PRE.sha256 before Job A)"
+  },
+  {
+   "tag": "A refused after DNS",
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "plan",
+    "--job",
+    "A"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "REFUSED: this attempt has stopped (pre-job DO_NOT_START: P5_USAGE_NOT_REPORTED); close it out (s4g final)"
+  },
+  {
+   "tag": "close-out",
+   "script": "s4g_referee.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "final"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "CLOSE-OUT: no-conclusion (pre-job DO_NOT_START: P5_USAGE_NOT_REPORTED)  -> publish/outcome.json sha256 3499696bbe1ebe14cf1c771345db867b41c3bf53069f1bc5fae03895119a7ef6"
+  },
+  {
+   "tag": "expired pre-job verdict",
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "A",
+    "--confirm",
+    "A",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "REFUSED: the pre-job verdict is 3.01 h old (registered max 2.0 h): the attempt ends (guide 4.11)"
+  },
+  {
+   "tag": "KF CZ removed -> audit alarm",
+   "script": "s4c_audit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "--job",
+    "A"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 14.4,
+   "last": "receipt -> audit_receipt_A.json sha256 2cc49f97e064d70ac50bc6734934568c5defdf963afd881d67e9503bf56f6048  (full rows only in referee_sealed/)"
+  },
+  {
+   "tag": "A refused",
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "plan",
+    "--job",
+    "A"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "REFUSED: this attempt has stopped (audit alarm before A: CIRCUIT_KEY_MISMATCH {'C1_cz_count': 1, 'C2_cz_sequence': 1, 'S_instrument': 1}); close it out (s4g final)"
+  },
+  {
+   "tag": "A ambiguous",
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "A",
+    "--confirm",
+    "A",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 2.8,
+   "last": "SUBMISSION OF A AMBIGUOUS (TimeoutError). Do NOT run submit again. Run `reconcile --job A`: it lists IBM jobs with tags ['r6v42', 'reg-fe014bf0e67ab271', 'job-A', 'att-b3d79e80fcd2'] and adopts an existing one."
+  },
+  {
+   "tag": "resubmit refused",
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "A",
+    "--confirm",
+    "A",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "REFUSED: an earlier submission of A may have reached IBM (intent state ambiguous). Run `... reconcile --job A` (lists IBM jobs by tag; adopts an existing one)"
+  },
+  {
+   "tag": "reconcile -> adopt",
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "reconcile",
+    "--job",
+    "A"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "RECONCILE A: ADOPTED found 1 adopted stub-A-4 duplicates []"
+  },
+  {
+   "tag": "fetch adopted job",
+   "script": "s4e_fetch.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch",
+    "--job",
+    "A"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "shots_A.json sha256 0619ee6d59200b19d8e32cafb33959af8df75a6c6b7032ca10217a2757d9d8f8 (publish; hand the file to the analyst)"
+  },
+  {
+   "tag": "A not accepted",
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "A",
+    "--confirm",
+    "A",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.3,
+   "last": "SUBMISSION OF A AMBIGUOUS (ConnectionError). Do NOT run submit again. Run `reconcile --job A`: it lists IBM jobs with tags ['r6v42', 'reg-fe014bf0e67ab271', 'job-A', 'att-b3d79e80fcd2'] and adopts an existing one."
+  },
+  {
+   "tag": "none found",
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "reconcile",
+    "--job",
+    "A"
+   ],
+   "exit": 2,
+   "expected": 2,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "RECONCILE A: NONE_FOUND_CHECK_DASHBOARD found 0 adopted None duplicates None"
+  },
+  {
+   "tag": "void",
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "reconcile",
+    "--job",
+    "A",
+    "--dashboard-shows-none"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "RECONCILE A: VOID_RETRY_ALLOWED found 0 adopted None duplicates None"
+  },
+  {
+   "tag": "retry allowed",
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "A",
+    "--confirm",
+    "A",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 2.9,
+   "last": "SUBMITTED job A: IBM job id stub-A-4 (record sha256 16aff0157e6cf98f003853c81af49f40e8c2141a75d8dd57256e87a5a8c6c059); next: s4e_fetch.py --job A"
+  },
+  {
+   "tag": "A duplicated + error",
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "A",
+    "--confirm",
+    "A",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 3.0,
+   "last": "SUBMISSION OF A AMBIGUOUS (TimeoutError). Do NOT run submit again. Run `reconcile --job A`: it lists IBM jobs with tags ['r6v42', 'reg-fe014bf0e67ab271', 'job-A', 'att-b3d79e80fcd2'] and adopts an existing one."
+  },
+  {
+   "tag": "adopt earliest",
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "reconcile",
+    "--job",
+    "A",
+    "--cancel-duplicates"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "RECONCILE A: ADOPTED_EARLIEST_DUPLICATES_PRESENT found 2 adopted stub-A-4 duplicates ['stub-A-5']"
+  },
+  {
+   "tag": null,
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "A",
+    "--confirm",
+    "A",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 3.1,
+   "last": "SUBMITTED job A: IBM job id stub-A-4 (record sha256 b20ee8a0c0a24e7aab1b732fac31f276dfdb425adea76aff85c36142d0bac085); next: s4e_fetch.py --job A"
+  },
+  {
+   "tag": "A cut by the cap",
+   "script": "s4e_fetch.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch",
+    "--job",
+    "A"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "job A: CUT_BY_CAP NO_DATA_CUT_BY_CAP; usage 111.4 s (complete, read 1/3; final True); budget after: continue"
+  },
+  {
+   "tag": "close-out",
+   "script": "s4g_referee.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "final"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "CLOSE-OUT: no-conclusion (job A: NO_DATA_CUT_BY_CAP -> no conclusion)  -> publish/outcome.json sha256 53b97d33118d440f8346fdb7ba63c990d37bb3cf9432ebba16d7a94419328b55"
+  },
+  {
+   "tag": null,
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "A",
+    "--confirm",
+    "A",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 3.3,
+   "last": "SUBMITTED job A: IBM job id stub-A-4 (record sha256 d1da8985985874f3fa5ea4012dcebe9d1e4cea858f6d1dd48ca846b368529edf); next: s4e_fetch.py --job A"
+  },
+  {
+   "tag": null,
+   "script": "s4e_fetch.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch",
+    "--job",
+    "A"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.3,
+   "last": "shots_A.json sha256 0619ee6d59200b19d8e32cafb33959af8df75a6c6b7032ca10217a2757d9d8f8 (publish; hand the file to the analyst)"
+  },
+  {
+   "tag": null,
+   "script": "s4f_analyst.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "prepare",
+    "--job",
+    "A"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "command (inside that directory): python -I -B analyst_v41.py --shots shots_A.json --view analyst_view.json --campaign campaign_v4_2_REHEARSAL.json --campaign-sha256 fe014bf0e67ab271c0895c43bd7bfb4b6e7667edef668e8775e552d18f1a0ea3 --prereg prereg_rule_s_v3.json --out out"
+  },
+  {
+   "tag": null,
+   "script": "s4f_analyst.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "run",
+    "--job",
+    "A"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.1,
+   "last": "PUBLISH NOW: publish/commitments_A.txt  (decode be4cfb1de9dca773f43ef6f9a686959abcfea322bb4e1db85adca5546a65cdb9, KF-G f80f0e35d69835c2ebfa5285f41def7595b66d93315d7b0681e26b93ed482737); flags complete=True canary_ok=True kf_alarm=False kfg_alarm=False"
+  },
+  {
+   "tag": "readback commitments_A.txt",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/b24/readback/commitments_A.txt"
+  },
+  {
+   "tag": "readback shots_A.sha256",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/b24/readback/shots_A.sha256"
+  },
+  {
+   "tag": null,
+   "script": "s4g_referee.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "gate",
+    "--public-file",
+    "<path>",
+    "--public-file",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.1,
+   "last": "-> next_cap_B.json sha256 d930541f711f7e0fda393d576ebf6d62ee2d99ff95acbf807c931f36aa6f16b0; publish publish/gate_A.json"
+  },
+  {
+   "tag": null,
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "A",
+    "--confirm",
+    "A",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 3.2,
+   "last": "SUBMITTED job A: IBM job id stub-A-4 (record sha256 171156e4ca468ccad9ac58144ce1e8821293d2d12cd0ba101458411ad256c29a); next: s4e_fetch.py --job A"
+  },
+  {
+   "tag": null,
+   "script": "s4e_fetch.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch",
+    "--job",
+    "A"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "re-read the usage with `usage --job A` in 1 s (the gate needs it)"
+  },
+  {
+   "tag": "A usage re-read",
+   "script": "s4e_fetch.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "usage",
+    "--job",
+    "A"
+   ],
+   "exit": 0,
+   "expected": null,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "re-read the usage with `usage --job A` in 1 s (the gate needs it)"
+  },
+  {
+   "tag": "A usage re-read",
+   "script": "s4e_fetch.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "usage",
+    "--job",
+    "A"
+   ],
+   "exit": 0,
+   "expected": null,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "shots_A.json sha256 0619ee6d59200b19d8e32cafb33959af8df75a6c6b7032ca10217a2757d9d8f8 (publish; hand the file to the analyst)"
+  },
+  {
+   "tag": null,
+   "script": "s4f_analyst.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "prepare",
+    "--job",
+    "A"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "command (inside that directory): python -I -B analyst_v41.py --shots shots_A.json --view analyst_view.json --campaign campaign_v4_2_REHEARSAL.json --campaign-sha256 fe014bf0e67ab271c0895c43bd7bfb4b6e7667edef668e8775e552d18f1a0ea3 --prereg prereg_rule_s_v3.json --out out"
+  },
+  {
+   "tag": null,
+   "script": "s4f_analyst.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "run",
+    "--job",
+    "A"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.1,
+   "last": "PUBLISH NOW: publish/commitments_A.txt  (decode be4cfb1de9dca773f43ef6f9a686959abcfea322bb4e1db85adca5546a65cdb9, KF-G f80f0e35d69835c2ebfa5285f41def7595b66d93315d7b0681e26b93ed482737); flags complete=True canary_ok=True kf_alarm=False kfg_alarm=False"
+  },
+  {
+   "tag": "readback commitments_A.txt",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/b25/readback/commitments_A.txt"
+  },
+  {
+   "tag": "readback shots_A.sha256",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/b25/readback/shots_A.sha256"
+  },
+  {
+   "tag": null,
+   "script": "s4g_referee.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "gate",
+    "--public-file",
+    "<path>",
+    "--public-file",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.1,
+   "last": "-> next_cap_B.json sha256 fdaa3c2e5774195ae2522f29dd8c9c0a3d542c24ee34f0861c866ef912923990; publish publish/gate_A.json"
+  },
+  {
+   "tag": null,
+   "script": "s4f_analyst.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "prepare",
+    "--job",
+    "A"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "command (inside that directory): python -I -B analyst_v41.py --shots shots_A.json --view analyst_view.json --campaign campaign_v4_2_REHEARSAL.json --campaign-sha256 fe014bf0e67ab271c0895c43bd7bfb4b6e7667edef668e8775e552d18f1a0ea3 --prereg prereg_rule_s_v3.json --out out"
+  },
+  {
+   "tag": "planted .pyc refused",
+   "script": "s4f_analyst.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "run",
+    "--job",
+    "A"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "REFUSED (C3, before the run): ['bytecode __pycache__', 'bytecode __pycache__/analyst.cpython-311.pyc', 'directory __pycache__']"
+  },
+  {
+   "tag": "extra file refused",
+   "script": "s4f_analyst.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "run",
+    "--job",
+    "A"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "REFUSED (C3, before the run): ['unexpected file extra.json']"
+  },
+  {
+   "tag": "changed member refused",
+   "script": "s4f_analyst.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "run",
+    "--job",
+    "A"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "REFUSED (C3, before the run): ['kfg_v41.py differs from its registered / published sha256']"
+  },
+  {
+   "tag": "readback commitments_A.txt",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/b27/readback/commitments_A.txt"
+  },
+  {
+   "tag": "readback shots_A.sha256",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/b27/readback/shots_A.sha256"
+  },
+  {
+   "tag": "readback commitments_B.txt",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/b27/readback/commitments_B.txt"
+  },
+  {
+   "tag": "readback shots_B.sha256",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/b27/readback/shots_B.sha256"
+  },
+  {
+   "tag": "final b27",
+   "script": "s4g_referee.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "final",
+    "--public-file",
+    "<path>",
+    "--public-file",
+    "<path>",
+    "--public-file",
+    "<path>",
+    "--public-file",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.1,
+   "last": "certified correct 0/None, false certifications reported 0, duplicate block None, randomisation None  -> publish/outcome.json sha256 7669c0cbf2f4685dc37271a69606cdc9a400ec393f7fa4076088657580c2e772"
+  },
+  {
+   "tag": "readback commitments_A.txt",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/b27b/readback/commitments_A.txt"
+  },
+  {
+   "tag": "readback shots_A.sha256",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/b27b/readback/shots_A.sha256"
+  },
+  {
+   "tag": "final with a wrong public commitment",
+   "script": "s4g_referee.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "final",
+    "--public-file",
+    "<path>",
+    "--public-file",
+    "<path>",
+    "--public-hex",
+    "shots_B=e89ec7fc6cb6cfb2259c284e13a73a21b6572544605b936c6b12e55329736b31",
+    "--public-hex",
+    "decode_B=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "--public-hex",
+    "kfg_B=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.1,
+   "last": "certified correct 0/None, false certifications reported 0, duplicate block None, randomisation None  -> publish/outcome.json sha256 6351bd944652ca3ccaef1fa3631d1b8caab07b207ca963998d1b43061d2ff510"
+  },
+  {
+   "tag": "readback commitments_A.txt",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/b28/readback/commitments_A.txt"
+  },
+  {
+   "tag": "readback shots_A.sha256",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/b28/readback/shots_A.sha256"
+  },
+  {
+   "tag": "readback commitments_B.txt",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/b28/readback/commitments_B.txt"
+  },
+  {
+   "tag": "readback shots_B.sha256",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/b28/readback/shots_B.sha256"
+  },
+  {
+   "tag": "final, seed missing",
+   "script": "s4g_referee.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "final",
+    "--public-file",
+    "<path>",
+    "--public-file",
+    "<path>",
+    "--public-file",
+    "<path>",
+    "--public-file",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.1,
+   "last": "certified correct 10/10, false certifications reported 0, duplicate block None, randomisation None  -> publish/outcome.json sha256 4b2b95225e7c36a1204bc984ba93edc94f859a6c750dde7a2f8f81fa8f4f00b9"
+  },
+  {
+   "tag": null,
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "B",
+    "--confirm",
+    "B",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 17.0,
+   "last": "SUBMITTED job B: IBM job id stub-B-5 (record sha256 4b9e788b061dfab782532e98e9939fa5ff559d9c5b9116664c40e8453bcf9713); next: s4e_fetch.py --job B"
+  },
+  {
+   "tag": null,
+   "script": "s4e_fetch.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch",
+    "--job",
+    "B"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.4,
+   "last": "shots_B.json sha256 471f103f3f3b88c61ca527a6045b4fa5fa4865d52333130087f591c637369c09 (publish; hand the file to the analyst)"
+  },
+  {
+   "tag": null,
+   "script": "s4f_analyst.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "prepare",
+    "--job",
+    "B"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "command (inside that directory): python -I -B analyst_v41.py --shots shots_B.json --view analyst_view.json --campaign campaign_v4_2_REHEARSAL.json --campaign-sha256 fe014bf0e67ab271c0895c43bd7bfb4b6e7667edef668e8775e552d18f1a0ea3 --prereg prereg_rule_s_v3.json --out out"
+  },
+  {
+   "tag": null,
+   "script": "s4f_analyst.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "run",
+    "--job",
+    "B"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.1,
+   "last": "PUBLISH NOW: publish/commitments_B.txt  (decode 9499fe0eb504bc54217c72afef9b81affefe3a8a7bd1f3949220139ee6274b6b, KF-G b5be62b94a0437342113180838ef169880d02e7318d04d657528084be3298aa3); flags complete=True canary_ok=True kf_alarm=False kfg_alarm=False"
+  },
+  {
+   "tag": "order verify fails",
+   "script": "s4p_order.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "verify"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "PUB ORDER verify: {'ok': False, 'reasons': ['PUB_ORDER_MISMATCH']}"
+  },
+  {
+   "tag": "readback commitments_A.txt",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/b29/readback/commitments_A.txt"
+  },
+  {
+   "tag": "readback shots_A.sha256",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/b29/readback/shots_A.sha256"
+  },
+  {
+   "tag": "readback commitments_B.txt",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/b29/readback/commitments_B.txt"
+  },
+  {
+   "tag": "readback shots_B.sha256",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/b29/readback/shots_B.sha256"
+  },
+  {
+   "tag": null,
+   "script": "s4g_referee.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "final",
+    "--public-file",
+    "<path>",
+    "--public-file",
+    "<path>",
+    "--public-file",
+    "<path>",
+    "--public-file",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.1,
+   "last": "certified correct 10/10, false certifications reported 0, duplicate block None, randomisation None  -> publish/outcome.json sha256 df58bef5d799c6a9c0102b1666ca729eab4c550e21fc0e2cb5db451a7d05ca40"
+  },
+  {
+   "tag": null,
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "B",
+    "--confirm",
+    "B",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 17.1,
+   "last": "SUBMITTED job B: IBM job id stub-B-5 (record sha256 d5c2fd66df3fa78f6cf4e3dcecb3c464585e085a24a234dfaf9e64f3d3568894); next: s4e_fetch.py --job B"
+  },
+  {
+   "tag": null,
+   "script": "s4e_fetch.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "fetch",
+    "--job",
+    "B"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.3,
+   "last": "shots_B.json sha256 f2e66ca649b2f988c29aae4b06f02dd9df4cc0214a9c935c6c50a51316875610 (publish; hand the file to the analyst)"
+  },
+  {
+   "tag": null,
+   "script": "s4f_analyst.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "prepare",
+    "--job",
+    "B"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "command (inside that directory): python -I -B analyst_v41.py --shots shots_B.json --view analyst_view.json --campaign campaign_v4_2_REHEARSAL.json --campaign-sha256 fe014bf0e67ab271c0895c43bd7bfb4b6e7667edef668e8775e552d18f1a0ea3 --prereg prereg_rule_s_v3.json --out out"
+  },
+  {
+   "tag": null,
+   "script": "s4f_analyst.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "run",
+    "--job",
+    "B"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.1,
+   "last": "PUBLISH NOW: publish/commitments_B.txt  (decode 8c77a5c6e3b1508ee403a3378146789fbe22ffb356f4e38ac67dafaf10d647f1, KF-G b65395ecb9981eca8e1a88780f8bbee4a235b475c23c3fd7190a2bb8584ff792); flags complete=True canary_ok=True kf_alarm=False kfg_alarm=False"
+  },
+  {
+   "tag": "readback commitments_A.txt",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/b30/readback/commitments_A.txt"
+  },
+  {
+   "tag": "readback shots_A.sha256",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/b30/readback/shots_A.sha256"
+  },
+  {
+   "tag": "readback commitments_B.txt",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/b30/readback/commitments_B.txt"
+  },
+  {
+   "tag": "readback shots_B.sha256",
+   "script": "s5_publish.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "readback",
+    "--downloaded",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "  referee steps take: --public-file <scratch>/runD/ws/b30/readback/shots_B.sha256"
+  },
+  {
+   "tag": null,
+   "script": "s4g_referee.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "final",
+    "--public-file",
+    "<path>",
+    "--public-file",
+    "<path>",
+    "--public-file",
+    "<path>",
+    "--public-file",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.1,
+   "last": "certified correct 8/10, false certifications reported 0, duplicate block {'flag': True, 'n_blocked': 2, 'duplicate_keys': [3], 'n_false_removed': 1, 'n_correct_removed': 1}, randomisation (8, '1/1814400')  -> publish/outcome.json sha256 34b34654cfdaaf2346b5cac61f5c0e4ac569c76df59ea9d5452739e77e6e1b10"
+  },
+  {
+   "tag": "B after the window",
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "B",
+    "--confirm",
+    "B",
+    "--public-run-files",
+    "d48ec762d49fba38bea1e03ad9700e307f66c494f04700ca8a1993084c3a6ba1"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.4,
+   "last": "REFUSED: more than the registered window after Job A's results: Job B is not submitted (no conclusion; guide 4.11)"
+  },
+  {
+   "tag": "preflight",
+   "script": "s0_preflight.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "--rehearsal",
+    "--campaign",
+    "<path>",
+    "--campaign-sha256",
+    "fe014bf0e67ab271c0895c43bd7bfb4b6e7667edef668e8775e552d18f1a0ea3",
+    "--seed-file",
+    "<path>",
+    "--prior-attempt-ws",
+    "<path>"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.4,
+   "last": "PREFLIGHT OK  ->  <scratch>/runD/ws/b34/operator/preflight.json  sha256 bc97acf4e22240585fb66f4ff013012e342de2a2afd1f5794f5dd586f03c17d0"
+  },
+  {
+   "tag": null,
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "declare",
+    "--set",
+    "P1,P1b,P2"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.0,
+   "last": "PUBLISH NOW: publish/probe_declaration.json (sha256 e8d99e42004257e3bb9e74f766191516da1ab512396b656b9e322239e8e21ac1) before the first probe"
+  },
+  {
+   "tag": null,
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "build",
+    "--job",
+    "P1",
+    "--backend",
+    "ibm_kingston"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.3,
+   "last": "probe P1 built on ibm_kingston qubit 38: [{'id': 'PRB_ALIGN', 'shots': 2048}, {'id': 'PRB_PAT', 'shots': 512}, {'id': 'PRB_PATC', 'shots': 1024}] cap 21 s"
+  },
+  {
+   "tag": "same-window repeat refused",
+   "script": "s3_probe.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "submit",
+    "--job",
+    "P1",
+    "--backend",
+    "ibm_kingston",
+    "--confirm",
+    "P1",
+    "--public-run-files",
+    "b4e1c0c20a2004a3f2bcd5c4cfb3443707e6531a9a351a25a38f6d650cdd2340"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.2,
+   "last": "REFUSED by the registered budget rules: HARD_BUDGET ({'submit': False, 'cap_s': 21, 'reason': 'HARD_BUDGET', 'R': 600.0, 'S_L': 20.1}) -> do not start"
+  },
+  {
+   "tag": "re-prepare at level 0 before A",
+   "script": "s4b_prepare.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "--backend",
+    "ibm_kingston",
+    "--force",
+    "--level",
+    "0"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 22.7,
+   "last": "PREPARE OK (next: referee audit s4c_audit.py --job <first job>)"
+  },
+  {
+   "tag": "old receipt no longer covers",
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "plan",
+    "--job",
+    "A"
+   ],
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "seconds": 0.4,
+   "last": "REFUSED: the audit receipt does not cover exactly these ISA circuits with BOTH audits clean"
+  },
+  {
+   "tag": "audit again",
+   "script": "s4c_audit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "--job",
+    "A"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 16.5,
+   "last": "receipt -> audit_receipt_A.json sha256 e352d703545604703d6887f5772e551a284f9c05762987f9a68df89cbd2cbd8e  (full rows only in referee_sealed/)"
+  },
+  {
+   "tag": "plan ok",
+   "script": "s4d_submit.py",
+   "args": [
+    "--ws",
+    "<path>",
+    "plan",
+    "--job",
+    "A"
+   ],
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "seconds": 0.3,
+   "last": "DRY RUN only (cap 111 s). To submit: submit --job A --confirm A --public-run-files HEX"
+  }
+ ],
+ "seconds": 294.6,
+ "ok": true
+}

@@ -1,0 +1,270 @@
+{
+ "part": "chain",
+ "milestone": "M4H",
+ "decision": "H-D7 items 1, 4, 5 (and the chain wiring of items 2, 3)",
+ "date": "2026-12-07",
+ "scope": "simulation only; nothing submitted to IBM; no credential; no IBM account call; no git",
+ "base_registration": {
+  "file": "w13_campaign_v4_1/campaign_v4_1.json",
+  "sha256": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487"
+ },
+ "fable_review": {
+  "verdict": "FINAL EVAL: NOT SOUND: the operator guide and its reference scripts are not aligned to the frozen v4.1 registration (run-time PUB-order draw, rev-1 analyst and referee path, own pre-job evaluator, wit",
+  "n_findings": 21,
+  "severities": {
+   "Blocker": 2,
+   "Major": 13,
+   "Nit": 6
+  },
+  "disposition": [
+   {
+    "severity": "Blocker",
+    "finding": "chain R not aligned (order draw, rev-1 analyst/referee, own pre-job evaluator, config)",
+    "status": "fixed",
+    "evidence": "s4p_order check/release (registered seed + pub_order_v41, no draw); s4d/s4e use operator_v41.submission_pubs / reorder_to_registered / submission_record; s4f runs analyst_v41 (decode + KF-G file, both commitments in commitments_<job>.txt); s4g -> protocol42/referee_v42 -> referee_v41.Ctx / gate_decision_v41 / campaign_referee_v41; s3c verdict = prejob_v41.evaluate with the package evaluator as refusing cross-check; no config template (built from the registration); rehearsal B-branches + happy path on the v4.2 rehearsal registration and on a re-blinded instance; registration text in draft/campaign_v4_2_chain_fragment.json"
+   },
+   {
+    "severity": "Blocker",
+    "finding": "re-verification and H-D6 item (5) open; registration status",
+    "status": "outside this part",
+    "evidence": "the v4.2 freeze, its re-verification and the theory document belong to other parts / the main session / the user; guide and checklist require the frozen v4.2 registration and a re-blinded instance; the scripts refuse a registration without the v4.x blocks and a hardware workspace without an instance"
+   },
+   {
+    "severity": "Major",
+    "finding": "s0_preflight writes run_config before validating; CFG ambiguous",
+    "status": "fixed",
+    "evidence": "validate-then-write, nothing written on refusal (B02), different configuration refused (B03), no template"
+   },
+   {
+    "severity": "Major",
+    "finding": "run_config.json not hashed; decision values editable",
+    "status": "fixed",
+    "evidence": "WS:run_config.json in RUN_FILES.sha256, re-verified at every step (B04); decision values from the registration (operator_chain.settings, budget, kf_g, calibration_prejob)"
+   },
+   {
+    "severity": "Major",
+    "finding": "retries after pre-data failures not executable",
+    "status": "fixed",
+    "evidence": "attempt = workspace; guide section 9 table; s3c build --level / --rebuild; s4b --force --level 0 + new audit (B37); prior-attempt window accounting (B34); every attempt closed out and published"
+   },
+   {
+    "severity": "Major",
+    "finding": "one-shot pre-job fetch; usage / remaining missing",
+    "status": "fixed",
+    "evidence": "fetch / usage / evaluate split (happy path, B15, B16); P1 usage reported is a hard precondition (F9, B10); --remaining-s always accepted, min(service, dashboard) used (B13)"
+   },
+   {
+    "severity": "Major",
+    "finding": "unreported U_A labelled as registered; remaining_usage picks the last 'remaining' key",
+    "status": "fixed",
+    "evidence": "U1 rule of the PART caps fragment (counted as cap + tolerance; B25); remaining read by name, *_ru never as seconds (stub returns both; B13)"
+   },
+   {
+    "severity": "Major",
+    "finding": "F11-F13 criteria outside the package; 30 s cap missing in client check",
+    "status": "fixed",
+    "evidence": "guide 4.3 table with registered numbers; F9 ratio and rep_delay limits computed from the registration (budget_v42.f9_ratio_max / rep_delay_max_s); s2_backend builds a sampler for every registered cap incl. PRE"
+   },
+   {
+    "severity": "Major",
+    "finding": "duplicate submission; queued job reported as no conclusion",
+    "status": "fixed",
+    "evidence": "intent record before sampler.run, reconcile by tags (B19 adopt, B20 void + retry, B21 earliest of duplicates + cancel); status-first fetch (exit 3 while queued; happy path)"
+   },
+   {
+    "severity": "Major",
+    "finding": "no close-out without commitments",
+    "status": "fixed",
+    "evidence": "s4g final without data -> outcome.json no-conclusion (B09, B14, B23)"
+   },
+   {
+    "severity": "Major",
+    "finding": "KF0 audited as cal without referee receipt",
+    "status": "fixed",
+    "evidence": "s4c_audit --job PRE: KF0 role kf (registered audit product law + hardened), CAL-type circuits; receipt required by s3c submit"
+   },
+   {
+    "severity": "Major",
+    "finding": "re-blinding unusable for v4.1; sealed map in the repository",
+    "status": "fixed",
+    "evidence": "secrets/reblind_v4x.py + REBLIND_V4X_RULE.json + derive_check.py (t2 on the frozen v4.1 registration, B38); preflight refuses hardware without an instance and sealed material inside the repository"
+   },
+   {
+    "severity": "Major",
+    "finding": "publication channel undefined",
+    "status": "fixed",
+    "evidence": "two concrete options (public gist / public repository of the user's choice), table of artefacts and moments, s5_publish readback (download + sha256) feeding --public-run-files / --public-file"
+   },
+   {
+    "severity": "Major",
+    "finding": "rehearsal deletes --ws without asking",
+    "status": "fixed",
+    "evidence": "rehearsal_v42.safe_to_delete (B32)"
+   },
+   {
+    "severity": "Major",
+    "finding": "qiskit-ibm-runtime unpinned; API names from memory",
+    "status": "fixed",
+    "evidence": "pin 0.51.0 (PART api M01); api_smoke.py offline/account (B06 detects a 0.52-like runtime); usage / remaining readers per API facts M02/M03; runtime_check refuses another version"
+   },
+   {
+    "severity": "Nit",
+    "finding": "stale statements (item 5, chain T, KFG_ALARM, principle 4, tag, draft tags)",
+    "status": "fixed",
+    "evidence": "guide rewritten; reasons come from referee_v41 (KF_G_*); tags r6v42 / reg- / job- / att-"
+   },
+   {
+    "severity": "Nit",
+    "finding": "references without path",
+    "status": "fixed",
+    "evidence": "paths given relative to research/r6_m4_redesign"
+   },
+   {
+    "severity": "Nit",
+    "finding": "sealed-material wording; decode exception; IBM job IDs",
+    "status": "fixed",
+    "evidence": "principles 6-7; s6_package decode exception; submission_B.json (with job id) is published by design"
+   },
+   {
+    "severity": "Nit",
+    "finding": "separate analyst hand-back / separate referee",
+    "status": "fixed",
+    "evidence": "s4f pack / record; roles by directory on one machine"
+   },
+   {
+    "severity": "Nit",
+    "finding": "order: prepare + audits before the pre-job",
+    "status": "fixed",
+    "evidence": "guide section 3 before 4-5"
+   },
+   {
+    "severity": "Nit",
+    "finding": "set_as_default, account cleanup, credential remedy, /tmp rehearsal copies",
+    "status": "fixed",
+    "evidence": "guide 1.3 (no set_as_default), 10.2, s6 remedy text (tested in the happy path), 10.3"
+   }
+  ]
+ },
+ "conditions": {
+  "C1": "protocol42/referee_v42.check_decode (recompute with registration sha + inputs + public record + reproduction by the pinned analyst); B27, B27b",
+  "C2": "hwlib.load_hardened: every listed hardened-audit file vs its pin at load, exec / parse from verified bytes; B05",
+  "C3": "s4f_analyst.c3_check before and after the run; B26",
+  "C4": "reblind_v4x + derive_check; hardware preflight requires an instance outside the repository",
+  "C5": "protocol42/budget_v42 accepts v4.1 and v4.2 shapes, U1 for missing / NaN usage; prejob remaining validated; chain aligned (t1, rehearsal)"
+ },
+ "rehearsal": {
+  "plain": {
+   "ok": true,
+   "seconds": 294.6,
+   "instance": false,
+   "happy_outcome": "success",
+   "n_steps": 188,
+   "steps_ok": true,
+   "n_branches": 35,
+   "branches_failed": [],
+   "randomisation": {
+    "M_obs": 10,
+    "log10_p": -6.559763032876794,
+    "n_factorial": 3628800,
+    "p": "1/3628800",
+    "p_float": 2.755731922398589e-07,
+    "r_certified": 10,
+    "tail_count": 1
+   }
+  },
+  "instance": {
+   "ok": true,
+   "seconds": 278.1,
+   "instance": true,
+   "happy_outcome": "success",
+   "n_steps": 188,
+   "steps_ok": true,
+   "n_branches": 35,
+   "branches_failed": [],
+   "randomisation": {
+    "M_obs": 10,
+    "log10_p": -6.559763032876794,
+    "n_factorial": 3628800,
+    "p": "1/3628800",
+    "p_float": 2.755731922398589e-07,
+    "r_certified": 10,
+    "tail_count": 1
+   }
+  }
+ },
+ "budget_crosscheck": {
+  "ok": true,
+  "totals": {
+   "cases": 20000,
+   "before_diff": 0,
+   "after_decision_diff": 0,
+   "after_label_only_diff": 866
+  },
+  "c5_ok": true,
+  "rep_delay_max_ms": 1.6006978794642859,
+  "rep_delay_binding": "B",
+  "f9_ratio_max": 1.4313791283918613,
+  "f9_binding": "PRE"
+ },
+ "reblind_frozen_v41": {
+  "format": "r6-w14-chain-t2/1",
+  "registration": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487",
+  "prepare_exit": 0,
+  "n_reblinded": {
+   "target": 10,
+   "kat": 2,
+   "kf": 1
+  },
+  "derive_check_public": {
+   "exit": 0,
+   "last": "DERIVE CHECK (public): PASS"
+  },
+  "derive_check_referee": {
+   "exit": 0,
+   "last": "DERIVE CHECK (referee): PASS"
+  },
+  "modes": {
+   "referee_sealed": "0o700",
+   "operator": "0o700",
+   "sealed_files": [
+    "0o600"
+   ]
+  },
+  "inside_repository_refused": true,
+  "wrong_registration_sha_refused": true,
+  "tampered_shots_detected": true,
+  "sigma_uniformity": {
+   "repeats": 1000,
+   "cells": 100,
+   "expected_per_cell": 100.0,
+   "chi2": 106.34000000000006,
+   "null_mean": 90.23773999999983,
+   "p_value_vs_simulated_null": 0.12293853073463268,
+   "note": "key x sorted-position counts over repeated derivations (no ID stored); the null law of Pearson's statistic for uniform permutations is simulated (2,000 sets); E = 90 under uniformity"
+  },
+  "throwaway_deleted": true,
+  "ok": true
+ },
+ "interfaces": {
+  "rule_v42_extras": "perm_pvalue(cert, true_map, key_set=None) and dup_key_block(cert, key_set) as delivered by PART rule (the task text named perm_pvalue(cert, n_keys=10)); the referee calls target_statuses_v42(cert, true_map) which applies both",
+  "caps": "budget_v42 reads the PART caps fragment shape (caps, jobs, capB_min_s, order, tolerance_s, p2_tolerance_s); no cap is hard-coded (v4.1 probe caps 20/10/3 only as the fallback for a registration without registered probes)"
+ },
+ "runtime_pin": "qiskit-ibm-runtime==0.51.0",
+ "files_sha256": {
+  "guide/OPERATOR_GUIDE_KO.md": "954553af188af1d0672e863f46a163e181fdd1887c94657ddb164036e751b23c",
+  "guide/CHECKLIST_KO.md": "41647fcfeab7dc72916bd6cc01782d05c56b944be89b8470822b64faa8b95fd3",
+  "guide/ref/hwlib.py": "df68cf4e3193e18d9974780e088d5e3134d5020db4f5e7e0767e49da50225438",
+  "protocol42/budget_v42.py": "a4d6b47ee3a1d788c0562f089defed8cc8ff8e8f462ba06366031262ba958823",
+  "protocol42/referee_v42.py": "5babaddf8fc069858ac55fbe1e7ef49bbb02ce46a6616a88d09422f02528a106",
+  "secrets/reblind_v4x.py": "5a939ec44cc6e329fa284dc77162fd53390f1e5cac96b5fda0870e12ee0235cb",
+  "secrets/derive_check.py": "37b96211a7ee07e3e708cfeeab4ca3dc291f66cbefb14503bf79037140a048ca",
+  "secrets/REBLIND_V4X_RULE.json": "380ca6bea865b45119dfaf990c1e470d22a984b6dfdc5df7b4f6f824f03cb791",
+  "draft/campaign_v4_2_chain_fragment.json": "cf7c0ce71c341c7ab0cd5a6dfb617eff8f5f3581106b7f4b2bdcd03692f6b548",
+  "guide/ref/rehearsal_v42.py": "0ac5aba5d0ef26f6a163ac57797449d5f40b97c203373e0e2d84d090a71093a4",
+  "guide/ref/api_smoke.py": "84561dd7e07471d3c7a99cf7d0e92f9eb14a9d37fb7a0c06da9f76ca0e619f5e",
+  "guide/probe_circuits/probe_manifest.json": "e589f2385dceddd6073f5d8315ff171d15d9eb59c40f6910189b6ebaa49a453b"
+ },
+ "refused_tool_calls": [],
+ "theorem_v4_1_written": false,
+ "ok": true
+}
