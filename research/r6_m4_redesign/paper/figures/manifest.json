@@ -207,6 +207,112 @@
         "Minimum over the 10 keys; counts of negative keys from n_keys_negative."
       ],
       "not_made": []
+    },
+    "fig5_campaign": {
+      "script": "r6_m4_redesign/paper/figures/scripts/fig5_campaign.py",
+      "script_sha256": "eea9d963aba3c8681d20871160675908ad5dfc20e6acfa24e1ae4c8c6eb75d59",
+      "figlib_sha256": "04fa5bc8763887873bc0cbba1af704178f73e22c3d74fa37d6e46b11b9bdd3e2",
+      "outputs": [
+        {
+          "path": "r6_m4_redesign/paper/figures/fig5_campaign.png",
+          "sha256": "20c92cee66ef21107e44b0dbc3dbba47daf9c23d087baca48b01a0a81b77244b"
+        },
+        {
+          "path": "r6_m4_redesign/paper/figures/fig5_campaign.pdf",
+          "sha256": "9c9f1424e6ddfae089c6dc69de2ba464536d945f983f20231ea6faf6da2e26e2"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "r6_m4_redesign/MILESTONE.md",
+          "sha256": "6884adfb93e3f2b4311eb57fa002e66e0da4729e52378a17da442dbdd8ef6d86",
+          "keys": [
+            "regex:P\\(certified\\) ≥ ([0-9.]+)#g1",
+            "regex:QPU 시간이 ([0-9]+) s의 ([0-9]+)%#g1",
+            "regex:QPU 시간이 ([0-9]+) s의 ([0-9]+)%#g2",
+            "regex:\\|ΔP_cert\\| ≤ ([0-9.]+)#g1",
+            "regex:분석적 상한이 ([0-9.e\\-]+) 이하#g1",
+            "regex:시행 10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)회 이상#g1"
+          ]
+        },
+        {
+          "path": "r6_m4_redesign/MILESTONE_H.md",
+          "sha256": "48607842365685aabc01eb2d2f519728a22b063c5ab9f61e31f8c460cdd53c0f",
+          "keys": [
+            "regex:고정 N_T = ([0-9,]+)#g1"
+          ]
+        },
+        {
+          "path": "r6_m4_redesign/w7_campaign/out/s2_budget.json",
+          "sha256": "b25f64723660b0301edc64843f39cd5a53bbd6238395283ba969fb7512d62857",
+          "keys": [
+            "paths/[]/allowed",
+            "paths/[]/base_one",
+            "paths/[]/base_per_pub",
+            "paths/[]/pess_one",
+            "paths/[]/pess_per_pub",
+            "paths/[]/shots",
+            "per_shot_cost_threshold/rows/worst allowed (A, A', B at cap)/per_shot_ms_one_subjob_2s",
+            "per_shot_cost_threshold/rows/worst allowed (A, A', B at cap)/per_shot_ms_per_pub_2s",
+            "worst_allowed/base_one",
+            "worst_allowed/path",
+            "worst_allowed/pess_per_pub",
+            "worst_allowed/shots"
+          ]
+        },
+        {
+          "path": "r6_m4_redesign/w7_campaign/out/s3_oc.json",
+          "sha256": "cb42d670a95b910b6347d9321857ac0841679e1a192e92e3417e9b6c0512c51c",
+          "keys": [
+            "false_certifications_total",
+            "fixed_rows/[]/N",
+            "fixed_rows/[]/p_all10",
+            "fixed_rows/[]/scenario",
+            "fixed_rows/[]/trials",
+            "protocol_rows/[]/p_all10",
+            "protocol_rows/[]/p_all10_wilson/[]",
+            "protocol_rows/[]/scenario",
+            "protocol_rows/[]/tag",
+            "protocol_rows/[]/trials",
+            "tables_total"
+          ]
+        },
+        {
+          "path": "r6_m4_redesign/w7_campaign/out/s5_hdirect.json",
+          "sha256": "94e59e3737eba78efabc5eb60206906a5ea9af5fce8e534d21b6e3e6eab02873",
+          "keys": [
+            "budget_fixed_N/2048/base_one",
+            "budget_fixed_N/2048/base_per_pub",
+            "budget_fixed_N/2048/pess_one",
+            "budget_fixed_N/2048/pess_per_pub",
+            "budget_fixed_N/2048/shots",
+            "budget_fixed_N/4096/base_one",
+            "budget_fixed_N/4096/base_per_pub",
+            "budget_fixed_N/4096/pess_one",
+            "budget_fixed_N/4096/pess_per_pub",
+            "budget_fixed_N/4096/shots",
+            "budget_fixed_N/8192/base_one",
+            "budget_fixed_N/8192/base_per_pub",
+            "budget_fixed_N/8192/pess_one",
+            "budget_fixed_N/8192/pess_per_pub",
+            "budget_fixed_N/8192/shots",
+            "false_cert_total",
+            "rows/[]/N",
+            "rows/[]/p_all10",
+            "rows/[]/scenario",
+            "rows/[]/trials",
+            "tables_total"
+          ]
+        }
+      ],
+      "caption_draft": "Campaign operating characteristic and budget (W7, simulated on exact laws). (a) Probability that all 10 target keys are certified, per noise scenario, for the registered L-direct adaptive campaign v3 (KAT gate, N_T rule and budget cap included; 10,000 simulated campaigns per scenario), for L-direct with fixed N per key, and for H-direct with the fixed N_T registered for campaign v4 (N = 8,192); the fixed-N rows simulate the targets only, without the KAT gate. The adaptive campaign stops without certifying (no false certification) at x1.5 and above, mainly because the KAT escalation does not certify. (b) Modelled QPU seconds for each campaign path versus total shots, under four variants of the R5 usage model; the dashed line is the 480 s limit of criterion E. All allowed paths stay below the limit (worst: 188.6 s base, 473.3 s pessimistic per PUB). Registered per-job max_execution_time caps are not shown and can exceed the limit (see text). Simulation only; assumed noise and QPU-time models.",
+      "notes": [
+        "Only p_all10, p_all10_wilson and path totals are read; p_by_key (file-ID order) and per-file durations are not accessed.",
+        "Wilson intervals for fixed-N rows are computed from p_all10 x trials."
+      ],
+      "not_made": [
+        "End-to-end H-direct campaign with KAT gate (not simulated in M4R; pending M4H)."
+      ]
     }
   },
   "about": {
