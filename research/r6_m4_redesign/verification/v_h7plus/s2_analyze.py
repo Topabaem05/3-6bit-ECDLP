@@ -15,7 +15,7 @@ Job kinds (each writes one JSON under out/s2/, skipped when present -> resumable
           (c) direct: min(20,000, M // N) non-overlapping tables from a random permutation of the M Aer shots
               (exact i.i.d. N-shot tables of the Aer law) vs the 20,000 dmsim tables: Newcombe 95 % CI, Fisher p;
           the producer rule (w9 rule_s_v3.py, b1f699dd...) is applied side by side to the direct tables.
-Usage: python -I s2_analyze.py T R workers [kinds=config,point] [points_file=out/points.json]
+Usage: python -I s2_analyze.py T R workers [kinds=config,point] [points_file|-] [settings]
 """
 import glob
 import importlib.util
@@ -235,13 +235,15 @@ def run(job):
 def main():
     T, R, nw = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
     kinds = sys.argv[4].split(",") if len(sys.argv) > 4 else ["config", "point"]
-    pts_file = sys.argv[5] if len(sys.argv) > 5 else os.path.join(L.OUT, "points.json")
+    pts_file = sys.argv[5] if len(sys.argv) > 5 and sys.argv[5] != "-" else os.path.join(L.OUT, "points.json")
+    sets = sys.argv[6].split(",") if len(sys.argv) > 6 else L.H7_SETTINGS
     jobs = []
     if "config" in kinds:
-        jobs += [("config", (s, lab, T)) for s, lab in L.config_list()]
+        jobs += [("config", (s, lab, T)) for s, lab in L.config_list() if s in sets]
     if "point" in kinds:
         pts = json.load(open(pts_file))["points"]
-        jobs += [("point", (p["setting"], p["label"], int(p["N"]), T, R, p["set"])) for p in pts]
+        jobs += [("point", (p["setting"], p["label"], int(p["N"]), T, R, p["set"])) for p in pts
+                 if p["setting"] in sets]
     L.delivered()
     t0 = time.time()
     with Pool(nw) as pool:
