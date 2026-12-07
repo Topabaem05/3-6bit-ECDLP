@@ -9,9 +9,10 @@ bound" therefore reduces, inside a noise family, to "does the family leave M_d a
 
 Parts (each writes out/d1_<part>.json; resumable by part):
   families : one-parameter scans of the SPEC model and of per-qubit TLS-type T1 drops, readout asymmetry, gate error
-  random   : log-uniform random search over the incoherent hyper-box (per-qubit T1 / T2, e1, e2, e01, e10, t_meas,
-             t_ff), 2 x 1,000 points (chunks), seed fixed
-  refine   : random-perturbation hill climb (minimise the worst margin) from the 6 worst random points
+  random   : log-uniform random search over incoherent boxes (per-qubit T1 / T2, e1, e2, e01, e10, t_meas, t_ff):
+             random_wide_0, random_plausible_0, random_tls_0 (1,000 points each, seed fixed; boxes in random_prm)
+  refine   : random-perturbation hill climb (minimise the worst margin) from the 6 worst plausible / tls points,
+             kept inside the plausible box (plus the one TLS qubit)
   detuning : coherent Z detuning of one qubit (OUTSIDE the SPEC model: TLS frequency jumps), K-median otherwise
 Margin = min_{j != d} E_P[f_d - f_j] with the frozen rule-S-v3 statistic f (raw units, as THEOREM_v4_2 / V-proof2).
 Run: OMP_NUM_THREADS=1 python -I -B d1_margins.py <part>      (2 worker processes)
@@ -98,23 +99,44 @@ def run_families():
     return dict(points=out, summary=summ, n_points=len(flat))
 
 
-def random_prm(rng):
+def random_prm(rng, box="wide"):
+    """Random incoherent noise point.  Boxes (ASSUMPTIONS):
+      wide       per-qubit T1 2-400 us, T2 1 us-2T1, e1 1e-4-1e-2, e2 5e-4-5e-2, e01 1e-3-0.2, e10 1e-3-0.5,
+                 t_meas 0.5-2 us, t_ff 0.5-2.5 us (log-uniform; mostly far outside any calibrated device)
+      plausible  per-qubit T1 60-400 us, T2 40 us-min(300 us, 2 T1), e1 1e-4-1e-3, e2 1e-3-1e-2,
+                 e01 0.003-0.05, e10 0.005-0.1, t_meas 0.5-1.6 us, t_ff 0.5-2.0 us (drift of up to ~x3-x4
+                 around K-median, every qubit independently)
+      tls        'plausible' plus ONE uniformly chosen qubit with T1 1-20 us (T2 <= 2 T1); if it is the control,
+                 e10 gets the coupled readout term of d2_extreme.tls_control"""
     lu = lambda a, b: float(math.exp(rng.uniform(math.log(a), math.log(b))))  # noqa: E731
-    T1q = {q: lu(2 * US, 400 * US) for q in range(5)}
-    T2q = {q: lu(1 * US, 2 * T1q[q]) for q in range(5)}
-    return dict(D.BASE, e1=lu(1e-4, 1e-2), e2=lu(5e-4, 5e-2), e_ro=0.015, e01=lu(1e-3, 0.2), e10=lu(1e-3, 0.5),
-                T1=D.BASE["T1"], T2=D.BASE["T2"], T1q=T1q, T2q=T2q, t_meas=rng.uniform(0.5, 2.0) * US,
-                t_ff=rng.uniform(0.5, 2.5) * US)
+    if box == "wide":
+        T1q = {q: lu(2 * US, 400 * US) for q in range(5)}
+        T2q = {q: lu(1 * US, 2 * T1q[q]) for q in range(5)}
+        return dict(D.BASE, e1=lu(1e-4, 1e-2), e2=lu(5e-4, 5e-2), e_ro=0.015, e01=lu(1e-3, 0.2),
+                    e10=lu(1e-3, 0.5), T1q=T1q, T2q=T2q, t_meas=rng.uniform(0.5, 2.0) * US,
+                    t_ff=rng.uniform(0.5, 2.5) * US)
+    T1q = {q: lu(60 * US, 400 * US) for q in range(5)}
+    T2q = {q: lu(40 * US, min(300 * US, 2 * T1q[q])) for q in range(5)}
+    prm = dict(D.BASE, e1=lu(1e-4, 1e-3), e2=lu(1e-3, 1e-2), e_ro=0.015, e01=lu(0.003, 0.05), e10=lu(0.005, 0.1),
+               T1q=T1q, T2q=T2q, t_meas=rng.uniform(0.5, 1.6) * US, t_ff=rng.uniform(0.5, 2.0) * US)
+    if box == "tls":
+        q = int(rng.integers(0, 5))
+        t1 = lu(1 * US, 20 * US)
+        prm["T1q"][q] = t1
+        prm["T2q"][q] = min(prm["T2q"][q], 2 * t1)
+        if q == 1:
+            prm["e10"] = min(0.99, prm["e10"] + (1 - prm["e10"]) * (math.exp(-0.3e-6 / 265e-6) - math.exp(-0.3e-6 / t1)))
+    return prm
 
 
-def run_random(n=1000, chunk=0):
-    rng = np.random.default_rng(D.seed_of(f"d1-random-{chunk}"))
-    prms = [random_prm(rng) for _ in range(n)]
+def run_random(n=1000, chunk=0, box="wide"):
+    rng = np.random.default_rng(D.seed_of(f"d1-random-{chunk}" if box == "wide" else f"d1-random-{box}-{chunk}"))
+    prms = [random_prm(rng, box) for _ in range(n)]
     laws = D.law_grid(prms, TARGETS, procs=2)
-    pts = [summarise_point(f"rand{chunk}-{i}", p, L) for i, (p, L) in enumerate(zip(prms, laws))]
+    pts = [summarise_point(f"rand-{box}{chunk}-{i}", p, L) for i, (p, L) in enumerate(zip(prms, laws))]
     mm = np.array([r["min_margin"] for r in pts])
     worst = sorted(pts, key=lambda r: r["min_margin"])[:10]
-    return dict(n=n, chunk=chunk, min_margin=float(mm.min()), n_negative=int((mm < 0).sum()),
+    return dict(n=n, chunk=chunk, box=box, min_margin=float(mm.min()), n_negative=int((mm < 0).sum()),
                 quantiles=dict(zip(["0", "0.01", "0.1", "0.5"], np.quantile(mm, [0, 0.01, 0.1, 0.5]).tolist())),
                 worst10=worst, all_min_margins=mm.tolist())
 
@@ -140,7 +162,7 @@ def _restore(prm_pub):
 
 def run_refine(rounds=12, pop=16):
     starts = []
-    for ch in (0, 1):
+    for ch in ("plausible_0", "tls_0"):
         path = os.path.join(D.OUT, f"d1_random_{ch}.json")
         if os.path.exists(path):
             starts += D.loadj(path)["worst10"]
@@ -198,15 +220,14 @@ def main():
     if part == "families":
         res = run_families()
     elif part.startswith("random"):
-        ch = int(part.split("_")[1]) if "_" in part else 0
-        res = run_random(1000, ch)
-        part = f"random_{ch}"
+        _, box, ch = part.split("_")          # random_<wide|plausible|tls>_<chunk>
+        res = run_random(1000, int(ch), box)
     elif part == "refine":
         res = run_refine()
     elif part == "detuning":
         res = run_detuning()
     else:
-        raise SystemExit("part: families | random_0 | random_1 | refine | detuning")
+        raise SystemExit("part: families | random_<wide|plausible|tls>_<k> | refine | detuning")
     res["seconds"] = time.time() - t0
     D.dumpj(res, os.path.join(D.OUT, f"d1_{part}.json"))
     if "summary" in res:

@@ -47,6 +47,8 @@ draft.
 | `fig7_nulls` | null tests: max log E_I and max wrong-key pair log E vs threshold | v_eval2 e8_F, w6_rigorous s6_nulls_N{5120,16384,32768} |
 | `fig8_reeval` | re-evaluation of public small-key claims (follow-up F1, part F-A): (a) pass rates of each claim's own success criterion without key information, against our per-claim standard and the rule-S bound; (b) permutation p-values of tests for key information in the public data | r8_followup verification_f1, verification_f1b (verifiers), reeval_{tippeconnic,lelli,teygu,geoalpine} (producers) |
 | `fig9_kfgap` | key-free dependence stress of the frozen campaign v4 rev 1: (a) common-mode copy, (b) constructed record map, (c) noise on target circuits only; gate options incl. KF-G and the frame check (not adopted) | kf_gap mitigation m3_combine, kf_gap check (c1, c3), v_proof2 (campaign bound) |
+| `fig10_stress_v41` | key-free stress families under the frozen v4 rev 1 rules and under campaign v4.1 (KF-G and random Job B order): share of campaigns with a reported false certification per stress point, Wilson 95 % intervals, rule S alone as grey ticks; (a) same map on every PUB, (b) slot-bound noise, (c) target-only positive control | w13_campaign_v4_1 protocol results (stress; producer), v_eval4 results (H8 totals, caption note only) |
+| `fig11_budget` | hard QPU budget per allowed path: cap sums of v4.1 (pre-job outside and counted) and of the DRAFT v4.2 caps (variant S, not registered or verified), 480 s and 600 s lines | v_eval4_parts H4 results, w14_campaign_v4_2 caps (results, budget fragment DRAFT) |
 
 ## Privacy rules applied
 
@@ -58,9 +60,10 @@ draft.
 
 ## Not made / limitations
 
-- No figure shows the end-to-end M4H results of campaign v4 rev 1; they are in Table
-  `tab:m4hres` (hardware.tex) and Table `tab:m4hnum` (appendix), filled from the gated
-  `\MfourH...` macros. Campaign v4.1 (decision H-D6) is being re-verified and is not shown.
+- No figure shows the end-to-end M4H results of campaign v4 rev 1 or v4.1; they are in Tables
+  `tab:m4hres`, `tab:vfourone` (hardware.tex) and `tab:m4hnum` (appendix), filled from the gated
+  `\MfourH...` and `\vfo...` macros. Fig. 10 shows the producer's stress simulation of v4.1 (not the
+  verifier's); Fig. 11 shows DRAFT v4.2 caps; campaign v4.2 results are not shown.
 - Fig. 3 and Fig. 5a use the first-iteration H-direct circuits; the table-keyed compilation of
   M4H reproduces their gate lists (producer w8_hdirect), but the end-to-end v4 procedure (KAT
   gate, KF, canaries) is not drawn.

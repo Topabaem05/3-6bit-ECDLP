@@ -1,4 +1,4 @@
-# Paper: pre-registered, finitely certified benchmarking method for semiclassical Shor-ECDLP circuits on E(F_7), blind by design (draft v0.3)
+# Paper: pre-registered, finitely certified benchmarking method for semiclassical Shor-ECDLP circuits on E(F_7), blind by design (draft v0.4)
 
 English LaTeX draft of the R6 / M4 redesign results. **All results are simulation-only under an
 assumed noise model; nothing was run on quantum hardware.** The circuits are hardware benchmarks,
@@ -6,10 +6,13 @@ not cryptanalysis (building the oracle enumerates the 11-point group). Computati
 drafting were done with AI agents (Claude) under the author's direction; the rule-S theorem has
 not been reviewed by a human expert. Author placeholder: "Anonymous Author(s)".
 
-Status of draft v0.3 (2026-12-07): milestone M4H is reached for campaign v4 revision 1 (three
-agreeing records, see "Updating" below); the re-evaluation of public small-key claims (follow-up
-F1) and the key-free dependence study are integrated; campaign v4.1 (decision H-D6) is being
-re-verified and its results are placeholders (`[pending v4.1]`). See `CHANGELOG.md`.
+Status of draft v0.4 (2026-12-07): campaign v4.1 met the M4H criteria in the assumed noise model,
+**conditionally** (judge V-eval4; conditions C1-C7 not enforced by the frozen code), and is reported
+as "criteria met in-model, conditionally"; the M4H verdict for campaign v4 revision 1 is kept as a
+record and marked superseded. The Fable 5.2 Max final evaluation of v4.1 (hardware package NOT
+SOUND; being fixed in campaign v4.2) and the theory document of v4.1/v4.2 (statement level, status
+"under verification" read from `status/theory_v4_2.json`) are integrated. Campaign v4.2 results are
+placeholders (`[pending v4.2]`). See `CHANGELOG.md`.
 
 ## Layout
 
@@ -20,13 +23,14 @@ re-verified and its results are placeholders (`[pending v4.1]`). See `CHANGELOG.
 | `numbers.tex` | **generated** `\newcommand` macros, one per number, each with its evidence file and key path |
 | `numbers_manifest.json` | **generated** macro -> value, source, evidence sha256 |
 | `references.bib` | **curated** since v0.2: refs.json entries (DOI-verified) with venue strings split into fields, plus the self-published sources of the `r7_literature/PRIOR_ART_CHECK.md` citation table; checked by `make_bib.py` |
-| `figures/` | fig1-fig9 (PDF + PNG), `manifest.json` (figure -> script -> evidence sha256 -> caption draft), `scripts/` |
+| `figures/` | fig1-fig11 (PDF + PNG), `manifest.json` (figure -> script -> evidence sha256 -> caption draft), `scripts/` |
 | `figlib.py`, `evlib.py` | figure style helpers (after figures4papers, CC BY-NC 4.0) and evidence recorder |
 | `scripts/make_numbers.py` | writes `numbers.tex` from evidence files (`build()` figure numbers, `build_paper()` text numbers chained through per-section blocks at the end of the file, `add_m4h()` gated M4H numbers) and stops the build if macros of different sections for the same quantity disagree |
 | `scripts/make_bib.py` | checks `references.bib` (default; never rewrites it): refs.json keys DOI-verified with matching DOI/year, other keys in the PRIOR_ART_CHECK.md citation table with matching DOI/URL, no stale entries. `--regenerate-from-refs` rewrites it from refs.json and refuses if that would drop entries |
 | `scripts/check_outputs.py` | figures exist, evidence hashes unchanged, leak scan, no Type 3 fonts, macro syntax |
 | `scripts/check_tex.py` | static LaTeX checks (see below) |
-| `scripts/build_all.sh` | runs all of the above (v0.3 default `M4H_MODE=require`, and the filled M4H verdict must equal `M4H_TEXT_VERDICT`, default REACHED) |
+| `scripts/build_all.sh` | runs all of the above (defaults `M4H_MODE=require` and, since v0.4, `V41_MODE=require`; the filled M4H verdict must equal `M4H_TEXT_VERDICT`, default REACHED, and the filled v4.1 verdict `V41_TEXT_VERDICT`, default "criteria met in-model, conditionally") |
+| `status/theory_v4_2.json` | verification status of `w14_campaign_v4_2/theory/THEOREM_v4_2.md`, printed by `\thqStatus` (see "Updating" item 4) |
 | `scripts/build_pdf.sh` | compiles the PDF only if an offline engine/cache exists; never downloads |
 
 ## Build
@@ -95,20 +99,31 @@ plainnat, url, hyperref), are ASCII-only, and pass `scripts/check_tex.py`. On a 
    mode (the v0.3 default); this replaces the v0.2 rule of audit item m18, under which a missing
    `status` was never final. `build_all.sh` also fails if the filled verdict differs from
    `M4H_TEXT_VERDICT` (REACHED), because the prose states that every criterion was met.
-3. **Campaign v4.1 (being re-verified).** Its results print as `[pending v4.1]` through the
-   placeholder macros `icVFourOnePending`, `lcVFourOnePending`, `rhVFourOnePending` and
-   `apxVFourOnePending`; `w13_campaign_v4_1/` and `verification/v_eval4/` are not read. When v4.1
-   has a final, independently verified verdict: bind it by a cross-check of the same kind as
-   `m4h_crosscheck()` (verifier record, milestone record, registration sha256), replace the four
-   placeholders by gated macros, rewrite the v4.1 paragraphs (abstract, introduction, hardware
-   `sec:hardware:kf`, limitations `sec:limits:vfourone`, appendix `app:kfgap`, conclusion) and
-   add a CHANGELOG entry. If v4.1 replaces v4 rev 1 as the registration to run, the M4H prose
-   must say which registration the verdict covers.
-4. **New literature**: add the entry to `references.bib` by hand, and first either add it to
+3. **Campaign v4.1 (v0.4: criteria met in-model, conditionally).** The `\vfo...` macros are filled
+   only if `add_v41()` in `make_numbers.py` passes: `../verification/v_eval4/results.json` is final
+   with verdict REACHED, eight MET judgements (H7 carried over) and conditions C1..Cn; its
+   registration sha256 equals `campaign_v4_1.json` on disk, `campaign_v4_1.sha256`, the revision
+   record, the freeze record and the start/end sha256 of every criterion verifier
+   (`../verification/v_eval4_parts/H*/results.json`, each MET); `../MILESTONE_H.md` has the record
+   "### V-eval4 판정 — 기준 충족, 조건부" with that sha256 and every condition, the status banner,
+   and the rev-1 record marked "v4.1로 대체됨"; and the judge's deciding strings agree with the
+   criterion verifiers' numbers. Otherwise every `\vfo...` macro prints `[pending v4.1]`
+   (`V41_MODE=auto`) or the build stops (`require`, default). The printed verdict is
+   "criteria met in-model, conditionally", not the judge's word REACHED. Tested on 11 planted
+   failures (isolated, by patching reads; all or none filled). When v4.2 has a final verified
+   verdict, bind it the same way and replace `\VFourTwoPending`.
+4. **Theory document of v4.1/v4.2.** `\thq...` macros state its results (regex on
+   `THEOREM_v4_2.md` plus exact recomputation). `\thqStatus` is read from
+   `status/theory_v4_2.json`; allowed `status` values: `under_verification` (default),
+   `verified`, `verified_with_corrections` (both need `document_sha256` equal to the file on disk and
+   a non-empty `evidence` list of verification records relative to `research/`), and
+   `failed_verification` (stops the build until the theory paragraphs in `certification.tex` and
+   `hardware.tex` are rewritten). Tested on 7 status cases.
+5. **New literature**: add the entry to `references.bib` by hand, and first either add it to
    `r7_literature/refs.json` with `doi_verified: true` (verified against Crossref/DataCite) or, for
    a self-published source, to the citation table of `r7_literature/PRIOR_ART_CHECK.md` (section 6)
    with the URL or DOI that was checked; `make_bib.py` refuses anything else.
-5. **Open items in the text** are marked `\todo{...}` (red); remove them before submission.
+6. **Open items in the text** are marked `\todo{...}` (red); remove them before submission.
 
 ## Checks performed by `check_tex.py`
 
