@@ -29,7 +29,7 @@
 | `draft/make_rehearsal_registration.py` | v4.1 + caps + rule + chain 조각을 합친 **예행연습 등록**(저장소 밖에만 씀, 새 시드) |
 | `check42/` | 시험 스크립트와 출력(`out/`): t1 예산 교차 확인, t2 재블라인드, 예행연습 요약 2개, t8 누설 검사 |
 | `results.json`, `COMMANDS.md`, `PROVENANCE_COPY_W14.json`, `PROVENANCE_W14.json` | 기록 |
-| `w13_records/` | w13 패키지 루트 기록과 대체된 스크립트(`selftest_offline.py`, `selftest_stub_runtime.py`, 패키지 `kfg_v41.py`, v41 설정 템플릿) |
+| `w13_records/` | w13 패키지 루트 기록, w13 안내서 기록(`guide_records/`), 쓰지 않는 w13 보정 회로 사본(`guide_calib_unused/`; 등록 회로는 `w13_campaign_v4_1/protocol/circuits/`), 대체된 스크립트(`selftest_offline.py`, `selftest_stub_runtime.py`, 패키지 `kfg_v41.py`, v41 설정 템플릿) |
 
 `audit_tests/`, `tools/`, `secrets/`(옛 reblind), `check/`는 w13 바이트 복사본 그대로다. 강화 감사는 등록이 고정한 w13 경로에서 불러온다(바이트 동일).
 
