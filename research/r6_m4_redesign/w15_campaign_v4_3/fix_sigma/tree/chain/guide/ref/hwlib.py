@@ -330,17 +330,24 @@ def budget_rules(cfg, campaign, ws):
 
 
 # ============================================================================================ circuits
+def manifest_commitment_now(cfg):
+    """SALTED commitment of the operator manifest's CURRENT bytes (operator-side salt; w15 FIXER sigma S1).  Equals the
+    registered reblinding.operator_manifest_commitment_sha256 iff the manifest is unchanged.  This is the only form in
+    which the manifest ever enters a run record: its plain sha256 is an unsalted function of sigma (THEOREM_v4_2 B4
+    requirement 6; V-eval5 H2-f)."""
+    sec = load_json(rp(cfg, cfg["manifest_secret"]))
+    with open(rp(cfg, cfg["manifest"]), "rb") as fh:
+        raw = fh.read()
+    return sha256_bytes(sec["tag"].encode() + bytes.fromhex(sec["salt_hex"]) + raw)
+
+
 def manifest_ok(cfg):
     """The operator manifest equals its registration binding: for a re-blinded instance the SALTED commitment
     reblinding.operator_manifest_commitment_sha256 opened with the operator-side salt (w14 PART integrate fix F8: no
     plain sha256 of the manifest exists in any public file); otherwise the registration pin of the w8 manifest."""
     mp = rp(cfg, cfg["manifest"])
     if cfg.get("manifest_commitment_sha256"):
-        sec = load_json(rp(cfg, cfg["manifest_secret"]))
-        with open(mp, "rb") as fh:
-            raw = fh.read()
-        return sha256_bytes(sec["tag"].encode() + bytes.fromhex(sec["salt_hex"]) + raw) == \
-            cfg["manifest_commitment_sha256"]
+        return manifest_commitment_now(cfg) == cfg["manifest_commitment_sha256"]
     return sha256_file(mp) == cfg["manifest_sha256"]
 
 
@@ -958,7 +965,8 @@ def prior_window_usage(cfg, BV, R):
 
 
 # ============================================================================================ run-file inventory
-INVENTORY_FORMAT = "r6-hw-run-files/2"
+INVENTORY_FORMAT = "r6-hw-run-files/3"          # /3 (w15 FIXER sigma S1): public form only
+MANIFEST_PUBLIC_KEY = "INSTANCE:operator manifest (salted commitment)"
 
 
 def inventory_files(cfg, campaign):
@@ -989,7 +997,23 @@ def inventory_files(cfg, campaign):
 
 
 def inventory(cfg, campaign, ws):
-    inv = {rel: sha256_file(rp(cfg, rel)) for rel in inventory_files(cfg, campaign)}
+    """The run-file inventory, PUBLIC FORM ONLY (w15 FIXER sigma S1; V-eval5 H2-f).  Keys: paths relative to r6_dir,
+    'INSTANCE:<basename>' for an instance's public files (analyst view, allow-list; their sha256 are in the derived
+    registration), 'INSTANCE:operator manifest (salted commitment)' for an instance's operator manifest and
+    'WS:run_config.json'.  The operator manifest enters ONLY as the salted commitment of its CURRENT bytes
+    (manifest_commitment_now; equal to the registered value iff unchanged), never as its plain sha256: that value is an
+    unsalted function of sigma (THEOREM_v4_2 B4 requirement 6) and v4.2 wrote it into operator/preflight.json, which
+    the return package publishes (sigma recoverable by enumerating the 10! x 2! assignments).  The same public form is
+    what operator/preflight.json records, what load_config re-verifies and what RUN_FILES.sha256 publishes; no
+    unsalted sigma-dependent value (and no digest over one) is ever computed for a run record."""
+    inv = {}
+    for rel in inventory_files(cfg, campaign):
+        if cfg.get("manifest_commitment_sha256") and rel == cfg["manifest"]:
+            inv[MANIFEST_PUBLIC_KEY] = manifest_commitment_now(cfg)
+        elif os.path.isabs(rel):
+            inv["INSTANCE:" + os.path.basename(rel)] = sha256_file(rel)
+        else:
+            inv[rel] = sha256_file(rp(cfg, rel))
     inv["WS:run_config.json"] = sha256_file(os.path.join(ws, "run_config.json"))
     return inv
 
@@ -999,32 +1023,22 @@ def inventory_digest(inv):
 
 
 def public_inventory(cfg, inv):
-    """The PUBLIC form of the run-file inventory (w14 PART integrate fix F8): an instance's operator manifest is listed
-    by its SALTED registration commitment, never by its plain sha256 (a plain hash of the per-ID circuit hashes is an
-    unkeyed function of sigma: THEOREM_v4_2 B4 requirement 6).  The full inventory stays in operator/preflight.json."""
-    out = {}
-    for k, v in inv.items():
-        if cfg.get("manifest_commitment_sha256") and k == cfg["manifest"]:
-            out["INSTANCE:operator manifest (salted commitment)"] = cfg["manifest_commitment_sha256"]
-        elif os.path.isabs(k):
-            out["INSTANCE:" + os.path.basename(k)] = v
-        else:
-            out[k] = v
-    return out
+    """Kept for callers of v4.2: the inventory is already in public form (S1); returned unchanged."""
+    return dict(inv)
 
 
 def write_run_files(ws, cfg, campaign):
     inv = inventory(cfg, campaign, ws)
-    pinv = public_inventory(cfg, inv)
     lines = [f"# R6 hardware run files ({INVENTORY_FORMAT}); publish BEFORE any data (guide 0.3)",
              f"# chain: {CHAIN}; attempt {cfg['attempt_id']}; rehearsal={cfg.get('rehearsal')}",
-             f"# run-file set digest (public form): {inventory_digest(pinv)}",
+             f"# run-file set digest (public form): {inventory_digest(inv)}",
              f"{cfg['campaign_sha256']}  REGISTRATION {os.path.basename(cfg['campaign'])}"]
-    lines += [f"{v}  {k}" for k, v in sorted(pinv.items())]
+    lines += [f"{v}  {k}" for k, v in sorted(inv.items())]
     p = os.path.join(ws_paths(ws)["publish"], "RUN_FILES.sha256")
     with open(p, "w") as fh:
         fh.write("\n".join(lines) + "\n")
-    return dict(sha256=inv, digest=inventory_digest(inv), publish_file=p, publish_file_sha256=sha256_file(p))
+    return dict(form="public", sha256=inv, digest=inventory_digest(inv), publish_file=p,
+                publish_file_sha256=sha256_file(p))
 
 
 def load_config(ws, verify=True):
