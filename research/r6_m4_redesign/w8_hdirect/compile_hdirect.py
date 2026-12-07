@@ -183,18 +183,18 @@ def lookup_b(lib, table):
     return {pk: (FULL, e) for pk, e in lib["entries"][tk][FULL].items()}
 
 
-def choose_placement(ent_a, ent_b, rule="a-only"):
-    """Public function of the stage tables (through the library entries they key)."""
+def choose_placement(entries, rule="a-only"):
+    """Public function of the stage tables (through the library entries they key).  rule 'a-only' receives the
+    4 a-stage entries only; rule 'total' (comparison) receives all 8."""
+    if rule not in ("a-only", "total"):
+        raise ValueError(rule)
     common = None
-    for e in ent_a + ent_b:
+    for e in entries:
         common = set(e) if common is None else common & set(e)
     cands = []
     for pk in common:
-        use = ent_a if rule == "a-only" else ent_a + ent_b
-        cost = (sum(e[pk][1]["cz"] for e in use), sum(e[pk][1]["cz_depth"] for e in use))
+        cost = (sum(e[pk][1]["cz"] for e in entries), sum(e[pk][1]["cz_depth"] for e in entries))
         cands.append((cost, tuple(int(q) for q in pk.split(",")), pk))
-    if rule not in ("a-only", "total"):
-        raise ValueError(rule)
     cands.sort()
     return cands[0]
 
@@ -238,7 +238,13 @@ def compile_public(p, a, b, G, Q, placement_rule="a-only"):
     lib = load_library()
     ent_a = [lookup_a(lib, t, D) for t, D in zip(tables_a, doms)]
     ent_b = [lookup_b(lib, t) for t in tables_b]
-    cost, assign, pk = choose_placement(ent_a, ent_b, placement_rule)
+    if placement_rule == "a-only":
+        cost, assign, pk = choose_placement(ent_a, "a-only")
+    else:
+        cost, assign, pk = choose_placement(ent_a + ent_b, placement_rule)
+    for e in ent_b:
+        if pk not in e:
+            raise KeyError("no b-stage block for the chosen placement " + pk)
     stages, blocks = [], []
     for s, (t, e) in enumerate(zip(tables_a + tables_b, ent_a + ent_b)):
         dk, blk = e[pk]

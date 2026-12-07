@@ -7,7 +7,8 @@ Tags: 'G', 'Q' (roles of the two public inputs) and 'curve' (points enumerated f
 domain sets and library keys.
 Two instrumentation modes:
   V  (as V-eval2 e1): library VALUES are untagged; violation = a comparison between a G-carrying and a Q-carrying
-     value, or an arithmetic / EC / string operation whose result carries both G and Q.
+     value, an arithmetic / EC / string operation whose result carries both G and Q, or a library lookup path that
+     uses a G-carrying key and a Q-carrying key (e.g. a Q table under a G domain key).
   S  (strict, new): additionally (i) every library value inherits the tags of the key it was looked up with
      (CZ counts, depths, placements' entries), and (ii) every call of a compiler function whose arguments
      (deep scan) carry both G and Q is a violation ("mixed call").
@@ -145,7 +146,8 @@ class TStr(str):
 
 
 class TagDict(dict):
-    """Library sub-dict; in strict mode its values inherit the tags of the key used to reach it."""
+    """Library sub-dict carrying the tags of the keys used to reach it ('path tags'): a lookup whose key and path
+    carry G and Q respectively is a violation in both modes; in strict mode its int values inherit the path tags."""
 
     def __init__(self, d, tags):
         super().__init__(d)
@@ -153,19 +155,19 @@ class TagDict(dict):
 
     def _wrap(self, v, key_tags=frozenset()):
         t = self.tags | key_tags
-        if not MODE["strict"] or not t:
-            return v
         if isinstance(v, dict):
-            return TagDict(v, t)
-        if isinstance(v, int) and not isinstance(v, bool):
-            return TInt(v, t)
+            return TagDict(v, t)                 # path tags are tracked in both modes
+        if MODE["strict"] and t and isinstance(v, int) and not isinstance(v, bool):
+            return TInt(v, t)                    # strict mode: library values inherit the key tags
         return v
 
     def __getitem__(s, k):
+        check_mix(s.tags | tags_of(k), "library path")
         LOG.append(("lib_get", tuple(sorted(tags_of(k)))))
         return s._wrap(dict.__getitem__(s, k), tags_of(k))
 
     def __contains__(s, k):
+        check_mix(s.tags | tags_of(k), "library path")
         LOG.append(("lib_contains", tuple(sorted(tags_of(k)))))
         return dict.__contains__(s, k)
 
