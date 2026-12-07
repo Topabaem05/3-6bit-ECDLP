@@ -2,7 +2,8 @@
 19-bit t=14, 22-bit t=12, IBM ibm_fez, ripple oracle).
 
 Usage:
-  python -I g3b_large_keyaligned.py <external_repo_dir> <out_json> [n_perm] [n_other_keys]
+  python -I g3b_large_keyaligned.py <external_repo_dir> <out_json> [n_perm] [n_other_keys] [labels,comma,separated]
+  (the 22-bit run was computed in parallel chunks by g3c_large22_parallel.py with the same statistic)
 
 Statistic (fixed before computing): S_d = mean over shots of M^2 * Pw_d(u, v), where
 Pw_d(u, v) = (1/n) sum_{c in W(u)} F_M(c/n - u/M) F_M(c d/n - v/M) is the noiseless
@@ -64,9 +65,11 @@ class Scorer:
         return tot * M * M / n / len(v)
 
 
-def main(repo, out, n_perm=100, n_other=100):
+def main(repo, out, n_perm=100, n_other=100, labels=None):
     res = {"n_perm": n_perm, "n_other_keys": n_other, "runs": {}}
     for i, (lab, rel, n, d, t, ptw) in enumerate(RUNS):
+        if labels and lab not in labels:
+            continue
         _, counts = L.load_counts(os.path.join(repo, rel))
         u, v, _ = L.expand_shots(counts, t, ptw)
         sc = Scorer(u, n, t)
@@ -90,4 +93,5 @@ def main(repo, out, n_perm=100, n_other=100):
 
 if __name__ == "__main__":
     a = sys.argv
-    main(a[1], a[2], int(a[3]) if len(a) > 3 else 100, int(a[4]) if len(a) > 4 else 100)
+    main(a[1], a[2], int(a[3]) if len(a) > 3 else 100, int(a[4]) if len(a) > 4 else 100,
+         a[5].split(",") if len(a) > 5 else None)
