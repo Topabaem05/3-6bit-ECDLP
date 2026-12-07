@@ -344,13 +344,17 @@ def dm_law(ops, prm, pess=False):
 
 
 # ------------------------------------------------------------------ qiskit-aer circuit (own construction)
-def aer_circuit2(ops, prm, noise=True):
+def aer_circuit2(ops, prm, noise=True, coin="quantum"):
     """6 qubits: local 0..4 + ancilla 5 (readout coin).  Registers: 'rec' (8 bits, record), 'flip' (8 bits, coin).
-    Readout error: coin c ~ Bernoulli(e_ro) from ry on the ancilla; if c: X(q); measure q -> rec; if c: X(q).
+    Readout error, coin c ~ Bernoulli(e_ro) on the ancilla:
+      coin="classical": ry + measure the ancilla -> flip[b]; if (flip[b]) X(q); measure q -> rec[b]; if (flip[b]) X(q)
+      coin="quantum":   reset; ry; full dephasing (Z with prob 1/2) -> mixed coin; CX(coin -> q); measure q -> rec[b];
+                        CX(coin -> q)   (one branch split per measurement instead of two)
     => the record is the true outcome XOR c, and the post-measurement state is the TRUE outcome (SPEC semantics).
-    All noise is explicit qiskit-aer instructions at MY schedule positions; coin and its two X are noiseless."""
+    All noise is explicit qiskit-aer instructions at MY schedule positions; coin, its X / CX and dephasing are
+    noiseless helper operations (no NoiseModel, no ReadoutError)."""
     from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister
-    from qiskit_aer.noise import depolarizing_error, thermal_relaxation_error
+    from qiskit_aer.noise import depolarizing_error, pauli_error, thermal_relaxation_error
     qr = QuantumRegister(6, "q")
     rec = ClassicalRegister(8, "rec")
     flip = ClassicalRegister(8, "flip")
@@ -376,6 +380,7 @@ def aer_circuit2(ops, prm, noise=True):
             c.x(op[1])
 
     th = 2.0 * math.asin(math.sqrt(prm["e_ro"]))
+    deph = pauli_error([("Z", 0.5), ("I", 0.5)])
     for e in ev:
         k = e[0]
         if k == "g1":
@@ -394,7 +399,14 @@ def aer_circuit2(ops, prm, noise=True):
                 qc.append(rl(e[2]), [e[1]])
         elif k == "meas":
             q, b = e[1], e[2]
-            if noise and prm["e_ro"] > 0:
+            if noise and prm["e_ro"] > 0 and coin == "quantum":
+                qc.reset(5)
+                qc.ry(th, 5)
+                qc.append(deph, [5])
+                qc.cx(5, q)
+                qc.measure(q, rec[b])
+                qc.cx(5, q)
+            elif noise and prm["e_ro"] > 0:
                 qc.reset(5)
                 qc.ry(th, 5)
                 qc.measure(5, flip[b])
