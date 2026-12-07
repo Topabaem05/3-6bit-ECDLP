@@ -100,7 +100,7 @@ def part_B():
 
 
 def exp_needed(K, alpha=1e-6):
-    return int(math.ceil(math.log(1 / alpha) / math.log(K)))
+    return int(math.ceil(math.log(1 / alpha) / math.log(K) - 1e-9))     # smallest T with K^T >= 1/alpha
 
 
 def part_C():

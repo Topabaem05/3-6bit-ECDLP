@@ -226,6 +226,44 @@ def main():
                 if math.isfinite(n) and N99_OVER_N90 * n <= ntm:
                     Bstar = float(b)
             row.setdefault("breakeven_B_Hlike_allkeys", {})[st] = dict(B_star=Bstar, NTmax=ntm, beyond_grid=(Bstar is not None and Bstar > max(Bs)))
+            # ---- (4,4) alternative for L = 5 (s6c + s6d)
+            if L == 5:
+                pts = {}
+                for src in (alt_rows, m44_rows):
+                    for kk, v in src.items():
+                        if kk.startswith(f"{r}|4,4|{st}|"):
+                            pts[v["B"]] = v
+                B44 = sorted(pts)
+                n44 = [math.inf if not math.isfinite(float(pts[b]["n90_worst"])) else float(pts[b]["n90_worst"]) for b in B44]
+                tot44 = [pts[b]["budget_cz"] for b in B44]
+                dur44 = [pts[b]["dur_us"] * dur_ratio for b in B44]
+                row.setdefault("sweep44", {})[st] = dict(B=B44, n90_worst=n44, total_budget_cz=tot44, duration_us=dur44)
+                for lvl, B in (("opt", blk["B_opt"] * 1.04), ("cons", blk["B_cons"])):
+                    total = 4 + 10 + 22 + 45 + 4 * B
+                    nB, extB = loginterp(B, B44, n44) if len(B44) >= 2 else (math.nan, True)
+                    MA = out["method_A"][st]
+                    nA_R, extA = loginterp(total, MA["cz"], MA["n90_ruleR"])
+                    nA = nA_R * MA["rho_S_over_R"] if math.isfinite(nA_R) else math.inf
+                    dur = float(np.interp(total, tot44, dur44)) if total <= max(tot44) else \
+                        dur44[-1] + (dur44[-1] - dur44[-2]) / (tot44[-1] - tot44[-2]) * (total - tot44[-1])
+                    ent = dict(B=B, total_cz=total, duration_us=dur, n90_methodB=nB, methodB_extrapolated=extB,
+                               n90_methodA=nA, methodA_extrapolated=extA, ma=4, mb=4)
+                    for nt_name, nt in (("all_keys", r - 1), ("10_keys", min(10, r - 1))):
+                        ent[f"budget_B_{nt_name}"] = budget(r, nB, dur, nt)
+                        ent[f"budget_B_{nt_name}_pess"] = budget(r, nB, dur, nt, pess=True)
+                        ent[f"budget_A_{nt_name}"] = budget(r, nA, dur, nt)
+                        ent[f"NTmax_{nt_name}"] = nt_max(r, dur, nt)
+                        ent[f"NTmax_{nt_name}_pess"] = nt_max(r, dur, nt, pess=True)
+                    row["designs"].setdefault("H-direct-like-(4,4)", {}).setdefault(st, {})[lvl] = ent
+                if len(B44) >= 2:
+                    ntm44 = nt_max(r, float(np.mean(dur44)), r - 1)
+                    Bs44 = None
+                    for b in np.linspace(min(B44), max(B44) * 1.5, 400):
+                        n, _ = loginterp(b, B44, n44)
+                        if math.isfinite(n) and N99_OVER_N90 * n <= ntm44:
+                            Bs44 = float(b)
+                    row.setdefault("breakeven_B_Hlike44_allkeys", {})[st] = dict(B_star=Bs44, NTmax=ntm44,
+                                                                                beyond_grid=(Bs44 is not None and Bs44 > max(B44)))
         out["rows"][str(r)] = row
     with open(os.path.join(HERE, "out", "s7_predict.json"), "w") as fh:
         json.dump(out, fh, indent=1, default=float)
