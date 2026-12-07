@@ -468,7 +468,7 @@ def main() -> int:
         "returned": BV.before(R, p1_plan, "B", [("P1", 21, 5.0), ("PRE", 35, 10.0), ("A", 200, 30.0)], 0.0, 600.0, 555.0),
         "refused_above_registered": BV.before(R, p1_plan, "B", [("P1", 21, 5.0), ("PRE", 35, 10.0), ("A", 200, 30.0)], 0.0, 600.0, 555.0)["submit"] is False,
     }
-    # Check invalid submitted_cap = NaN / inf with usage=None in before()!
+    # Check invalid submitted_cap = NaN / inf / negative with usage=None in before() for BOTH B and non-B (A)!
     for sc_label, sc_val in [("nan", float("nan")), ("pos_inf", float("inf")), ("neg_100", -100.0)]:
         try:
             cu_val = BV.counted_usage(R["jobs"]["A"], sc_val, None)
@@ -481,16 +481,38 @@ def main() -> int:
         except Exception as exc:
             hn_str = f"RAISED:{type(exc).__name__}:{exc}"
         try:
-            bf_val = BV.before(R, p1_plan, "B", [("P1", 21, 5.0), ("PRE", 35, 10.0), ("A", sc_val, None)], 0.0, 600.0, 600.0)
-            bf_str = bf_val
+            bf_B = BV.before(R, p1_plan, "B", [("P1", 21, 5.0), ("PRE", 35, 10.0), ("A", sc_val, None)], 0.0, 600.0, 600.0)
         except Exception as exc:
-            bf_str = f"RAISED:{type(exc).__name__}:{exc}"
+            bf_B = f"RAISED:{type(exc).__name__}:{exc}"
+        try:
+            bf_A = BV.before(R, p1_plan, "A", [("P1", sc_val, None), ("PRE", 35, 10.0)], 0.0, 600.0, 600.0)
+        except Exception as exc:
+            bf_A = f"RAISED:{type(exc).__name__}:{exc}"
         adv_submitted_cap[f"invalid_submitted_cap_{sc_label}"] = {
             "counted_usage_when_usage_None": cu_str,
             "honoured_when_usage_500": hn_str,
-            "before_B_when_A_usage_None": bf_str,
+            "before_B_when_A_usage_None": bf_B,
+            "before_A_when_P1_usage_None": bf_A,
         }
     edge_tests["adversarial_submitted_cap_on_budget_v42"] = adv_submitted_cap
+
+    # Also cross-check legacy Chain T w13_campaign_v4_1/package/tools/budget/budget_hw.py (referenced by hardware_package.fix_files_sha256["1"], NOT in USER_PACKAGE)
+    bhw_rel = "w13_campaign_v4_1/package/tools/budget/budget_hw.py"
+    bhw_path = os.path.join(R6_DIR, bhw_rel)
+    bhw_sha = sha256_file(bhw_path)
+    BHW = load_mod(bhw_path, "verify_budget_hw_legacy")
+    pin_camp = BHW.P.load_campaign(REG_PATH, EXPECTED_REG_SHA256)
+    legacy_cap200_u150 = BHW.next_job_cap(pin_camp, "B", {"A": 150.0}, submitted_caps={"A": 200})
+    legacy_cap200_u30 = BHW.next_job_cap(pin_camp, "B", {"A": 30.0}, submitted_caps={"A": 200})
+    edge_tests["legacy_chain_T_budget_hw_comparison"] = {
+        "file": bhw_rel,
+        "sha256": bhw_sha,
+        "matches_fix_files_sha256_1": bhw_sha == reg["hardware_package"]["fix_files_sha256"]["1"][bhw_rel],
+        "in_USER_PACKAGE": False,
+        "in_registration_pins": bhw_rel in reg["pins"],
+        "A_cap200_U150": {"stop": legacy_cap200_u150["stop"], "reasons": legacy_cap200_u150["reasons"]},
+        "A_cap200_U30": {"stop": legacy_cap200_u30["stop"], "reasons": legacy_cap200_u30["reasons"]},
+    }
 
     # Also test derived limits (rep_delay_max_s, f9_ratio_max)
     rd_max = BV.rep_delay_max_s(reg, R)

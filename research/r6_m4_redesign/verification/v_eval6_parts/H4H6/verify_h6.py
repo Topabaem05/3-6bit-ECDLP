@@ -223,9 +223,10 @@ def run_audited_analyst(job_name: str, isolated_dir: str, pyc_dir: str, reg_sha:
     }
 
 
-def classify_audit(audit: dict, isolated_dir: str) -> dict:
+def classify_audit(audit: dict, isolated_dir: str, pyc_dir: str) -> dict:
     """Classify every import, new module, open, scandir, listdir, subprocess, and socket event."""
     iso_real = os.path.realpath(isolated_dir)
+    pyc_real = os.path.realpath(pyc_dir)
     repo_real = os.path.realpath(REPO_ROOT)
     r6_real = os.path.realpath(R6_DIR)
     venv_real = os.path.realpath(os.path.join(REPO_ROOT, ".venv"))
@@ -235,7 +236,6 @@ def classify_audit(audit: dict, isolated_dir: str) -> dict:
         p = sysconfig.get_path(key)
         if p:
             stdlib_dirs.add(os.path.realpath(p))
-    # Also include base_prefix / prefix python dirs (for framework Python on macOS)
     for pref in {sys.prefix, sys.base_prefix, sys.exec_prefix, sys.base_exec_prefix}:
         if pref:
             stdlib_dirs.add(os.path.realpath(pref))
@@ -250,29 +250,38 @@ def classify_audit(audit: dict, isolated_dir: str) -> dict:
         "w15_campaign", "kf_gap", "verification", "operator", "credentials", ".qiskit",
     )
 
-    # 1. Import closure (events + sys.modules)
+    # 1. Import closure: separate actually loaded modules (new_modules) vs failed speculative import attempts
     import_events = [e["args"][0] for e in audit["events"] if e["event"] == "import"]
-    all_imported_roots = set()
-    non_allowed_imports = []
-    for modname in sorted(set(import_events) | set(audit["new_modules"].keys())):
+    loaded_modules = audit["new_modules"]
+    loaded_roots = sorted({m.split(".")[0] for m in loaded_modules})
+    non_allowed_loaded = []
+    failed_speculative_imports = []
+
+    for modname in sorted(set(import_events) | set(loaded_modules.keys())):
         root = modname.split(".")[0]
-        all_imported_roots.add(root)
-        mfile = audit["new_modules"].get(modname)
+        if modname not in loaded_modules:
+            failed_speculative_imports.append(modname)
+            if any(s in modname.lower() for s in forbidden_mod_substrings):
+                non_allowed_loaded.append({"module": modname, "file": None, "forbidden_match": True, "loaded": False})
+            continue
+        mfile = loaded_modules.get(modname)
         mfile_real = os.path.realpath(mfile) if isinstance(mfile, str) and os.path.exists(mfile) else None
         is_stdlib = root in stdlib_names or (mfile_real is not None and any(mfile_real.startswith(d + os.sep) for d in stdlib_dirs) and not mfile_real.startswith(venv_real + os.sep))
         is_numpy = (root == "numpy") or (mfile_real is not None and "/site-packages/numpy" in mfile_real)
         is_allowlisted = (modname in allow_mod_names) and (mfile_real is None or mfile_real.startswith(iso_real + os.sep))
-        # Special stdlib internals (e.g. _frozen_importlib, _sitebuiltins, etc.)
         is_builtin_internal = root.startswith("_") and (mfile_real is None or not mfile_real.startswith(venv_real + os.sep))
         if not (is_stdlib or is_numpy or is_allowlisted or is_builtin_internal):
-            non_allowed_imports.append({"module": modname, "file": mfile})
+            non_allowed_loaded.append({"module": modname, "file": mfile, "loaded": True})
         if any(s in modname.lower() for s in forbidden_mod_substrings):
-            non_allowed_imports.append({"module": modname, "file": mfile, "forbidden_match": True})
+            non_allowed_loaded.append({"module": modname, "file": mfile, "forbidden_match": True, "loaded": True})
 
     # 2. Open / scandir / listdir closure
     fs_events = [e for e in audit["events"] if e["event"] in ("open", "os.scandir", "os.listdir")]
     isolated_opens = []
-    runtime_opens = []
+    pyc_prefix_probes = []
+    venv_opens = []
+    venv_non_numpy_opens = []
+    stdlib_os_opens = []
     repo_non_venv_opens = []
     forbidden_opens = []
     other_opens = []
@@ -282,8 +291,7 @@ def classify_audit(audit: dict, isolated_dir: str) -> dict:
         raw_p = e["args"][0] if e["args"] else None
         mode = e["args"][1] if (ev == "open" and len(e["args"]) > 1) else None
         if isinstance(raw_p, int):
-            # file descriptor open (e.g. fdopen)
-            runtime_opens.append({"event": ev, "path": f"<fd:{raw_p}>", "mode": mode})
+            stdlib_os_opens.append({"event": ev, "path": f"<fd:{raw_p}>", "mode": mode})
             continue
         if raw_p is None:
             continue
@@ -293,23 +301,30 @@ def classify_audit(audit: dict, isolated_dir: str) -> dict:
 
         if real_p == iso_real or real_p.startswith(iso_real + os.sep):
             isolated_opens.append(rec)
-        elif real_p.startswith(venv_real + os.sep):
-            # Check that inside .venv, ONLY numpy / python runtime (no qiskit, scipy, etc.) is touched!
-            rel_venv = os.path.relpath(real_p, venv_real).lower()
-            if any(bad in rel_venv for bad in ("qiskit", "scipy", "dmsim")):
-                forbidden_opens.append(rec)
+        elif real_p == pyc_real or real_p.startswith(pyc_real + os.sep):
+            # Read-only lookup into empty -X pycache_prefix directory (proves no source-adjacent .pyc read)
+            if mode and any(c in str(mode) for c in ("w", "a", "x", "+")):
+                forbidden_opens.append(dict(rec, reason="write_to_pycache_prefix"))
             else:
-                runtime_opens.append(rec)
+                pyc_prefix_probes.append(rec)
+        elif real_p.startswith(venv_real + os.sep):
+            rel_venv = os.path.relpath(real_p, venv_real)
+            venv_opens.append(rel_venv)
+            low_rv = rel_venv.lower()
+            if any(bad in low_rv for bad in ("qiskit", "scipy", "dmsim")):
+                forbidden_opens.append(rec)
+            elif not (rel_venv.startswith("lib/python3.11/site-packages/numpy") or rel_venv in ("lib/python3.11/site-packages", "lib/python3.11", "pyvenv.cfg") or rel_venv.endswith(".pth")):
+                venv_non_numpy_opens.append(rel_venv)
         elif real_p == repo_real or real_p.startswith(repo_real + os.sep) or real_p.startswith(r6_real + os.sep):
             repo_non_venv_opens.append(rec)
             forbidden_opens.append(rec)
         elif any(real_p == d or real_p.startswith(d + os.sep) for d in stdlib_dirs) or real_p.startswith(("/usr/", "/System/", "/Library/", "/etc/", "/private/etc/", "/dev/")):
-            runtime_opens.append(rec)
+            stdlib_os_opens.append(rec)
         else:
             other_opens.append(rec)
 
-        # Independent substring check across non-isolated paths
-        if not (real_p == iso_real or real_p.startswith(iso_real + os.sep)):
+        # Independent substring check across non-isolated, non-pyc-prefix paths
+        if not (real_p == iso_real or real_p.startswith(iso_real + os.sep) or real_p == pyc_real or real_p.startswith(pyc_real + os.sep)):
             low = real_p.lower()
             if any(s in low for s in forbidden_path_substrings):
                 if rec not in forbidden_opens:
@@ -325,21 +340,26 @@ def classify_audit(audit: dict, isolated_dir: str) -> dict:
     return {
         "n_total_audit_events": len(audit["events"]),
         "n_import_events": len(import_events),
-        "n_new_modules": len(audit["new_modules"]),
-        "imported_top_level_roots": sorted(all_imported_roots),
-        "non_allowed_imports": non_allowed_imports,
+        "n_loaded_modules": len(loaded_modules),
+        "loaded_top_level_roots": loaded_roots,
+        "failed_speculative_imports": sorted(set(failed_speculative_imports)),
+        "non_allowed_loaded_imports": non_allowed_loaded,
         "n_fs_events": len(fs_events),
         "isolated_dir_opens": isolated_opens,
-        "n_runtime_opens": len(runtime_opens),
+        "n_pycache_prefix_read_probes": len(pyc_prefix_probes),
+        "n_venv_opens": len(venv_opens),
+        "venv_non_numpy_opens": sorted(set(venv_non_numpy_opens)),
+        "n_stdlib_os_opens": len(stdlib_os_opens),
         "repo_non_venv_opens": repo_non_venv_opens,
         "forbidden_opens": forbidden_opens,
         "other_opens": other_opens,
         "subprocess_or_network_events": proc_net_events,
-        "import_closure_clean": len(non_allowed_imports) == 0,
+        "import_closure_clean": len(non_allowed_loaded) == 0,
         "open_closure_clean": (
             len(repo_non_venv_opens) == 0
             and len(forbidden_opens) == 0
             and len(other_opens) == 0
+            and len(venv_non_numpy_opens) == 0
             and len(proc_net_events) == 0
         ),
     }
@@ -464,7 +484,7 @@ def main() -> int:
             dec = json.load(open(os.path.join(iso_dir, "out", f"decode_{jname}.json"))) if f"decode_{jname}.json" in out_files else None
             kfg = json.load(open(os.path.join(iso_dir, "out", f"kfg_{jname}.json"))) if f"kfg_{jname}.json" in out_files else None
 
-            audit_summary = classify_audit(run_res["audit"], iso_dir) if run_res["audit"] else None
+            audit_summary = classify_audit(run_res["audit"], iso_dir, pyc_sub) if run_res["audit"] else None
 
             # Validate decode & kfg content
             dec_ok = False
@@ -842,9 +862,10 @@ def main() -> int:
             ir = isolated_runs[j]
             ac = ir["audit_closure"]
             print(f"  Job {j} isolated run ok: {ir['ok']} (exit={ir['exit_code']}, cli_exit={ir['cli_direct_exit_code']}, cert={ir['n_tables_certified']}, imports_clean={ac['import_closure_clean']}, opens_clean={ac['open_closure_clean']}, pyc={len(ir['pyc_in_isolated_dir'])}/{len(ir['pyc_in_pycache_prefix'])})")
-            print(f"    imported roots: {ac['imported_top_level_roots']}")
+            print(f"    loaded roots: {ac['loaded_top_level_roots']}")
+            print(f"    failed speculative imports: {ac['failed_speculative_imports']}")
             print(f"    isolated opens ({len(ac['isolated_dir_opens'])}): {[os.path.basename(x['real']) for x in ac['isolated_dir_opens']]}")
-            print(f"    repo_non_venv_opens={len(ac['repo_non_venv_opens'])}, forbidden_opens={len(ac['forbidden_opens'])}, other_opens={len(ac['other_opens'])}, proc_net={len(ac['subprocess_or_network_events'])}")
+            print(f"    pycache_prefix_probes={ac['n_pycache_prefix_read_probes']}, venv_opens={ac['n_venv_opens']}, venv_non_numpy={ac['venv_non_numpy_opens']}, repo_non_venv={len(ac['repo_non_venv_opens'])}, forbidden={len(ac['forbidden_opens'])}, other={len(ac['other_opens'])}, proc_net={len(ac['subprocess_or_network_events'])}")
         print("  s4f_analyst clean prepare/pack/run/record ok:", c3_clean["ok"])
         print(f"  s4f_analyst C3 mutation matrix ({report['s4f_c3_mutation_matrix_total_cases']} cases) all refused:", all_c3_matrix_ok)
         print(f"  s4f_analyst K25/K26/extra regressions ({len(k_regressions)} cases) all refused:", all_k_ok)
