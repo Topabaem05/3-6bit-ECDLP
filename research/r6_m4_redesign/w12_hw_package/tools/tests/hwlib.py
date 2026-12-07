@@ -435,7 +435,7 @@ def run_hardened_chain(fx, get_results, work, hooks=None):
             stage = f"referee:{name}"
             if J[name]["kind"] == "gate":
                 v = RFH.campaign_referee(dict(decode_paths), fx["sealed"], campaign, dict(shot_paths), man,
-                                         _merge_commitments(coms), [json.load(open(p)) for p in pres])
+                                         list(coms), [json.load(open(p)) for p in pres])
                 act = v["trail"][-1].get("action")
                 name = next_job(campaign, name, act) if act and act != "STOP" else None
             else:
@@ -444,7 +444,7 @@ def run_hardened_chain(fx, get_results, work, hooks=None):
         if "before_final_referee" in hooks:
             hooks["before_final_referee"](decode_paths, shot_paths, man, coms)
         v = RFH.campaign_referee(dict(decode_paths), fx["sealed"], campaign, dict(shot_paths), man,
-                                 _merge_commitments(coms), [json.load(open(p)) for p in pres])
+                                 list(coms), [json.load(open(p)) for p in pres])
         return dict(verdict=v, refused=False, stage=None, shots=shot_paths, decodes=decode_paths, manifest=man)
     except (EXH.ExportRefused, P.PinError, RA.PreflightRefused, RFH.RefereeInputError) as e:
         probs = getattr(e, "problems", None) or [type(e).__name__]
@@ -452,20 +452,6 @@ def run_hardened_chain(fx, get_results, work, hooks=None):
                                  n_false_raw=0, n_certified_correct=0),
                     refused=True, stage=stage, error_type=type(e).__name__, problems=probs, shots=shot_paths,
                     decodes=decode_paths, manifest=man)
-
-
-def _merge_commitments(paths):
-    out = None
-    for p in paths:
-        c = json.load(open(p))
-        if out is None:
-            out = dict(c, commitments=dict(c["commitments"]))
-        else:
-            for j, v in c["commitments"].items():
-                if out["commitments"].get(j, v) != v:
-                    raise RFH.RefereeInputError(["PUBLISHED_COMMITMENTS_CONFLICT"])
-                out["commitments"][j] = v
-    return out
 
 
 def same_decisions(vf, vh):

@@ -298,6 +298,25 @@ def _apply_frames(v, decodes, campaign, keys, frame_sets, cfg):
 
 
 # ============================================================================================ verdict
+def merge_commitments(published):
+    """One published-commitments file (path/dict) or a list of them (one per analyst run).  The same job with two
+    different commitments is refused."""
+    items = published if isinstance(published, (list, tuple)) else [published]
+    out = None
+    for it in items:
+        c = _obj(it)[0]
+        if out is None:
+            out = dict(c, commitments=dict(c.get("commitments") or {}))
+            continue
+        if c.get("format") != out.get("format") or c.get("campaign_sha256") != out.get("campaign_sha256"):
+            raise RefereeInputError(["PUBLISHED_COMMITMENTS_FORMAT_OR_CAMPAIGN"])
+        for j, v in (c.get("commitments") or {}).items():
+            if out["commitments"].get(j, v) != v:
+                raise RefereeInputError(["PUBLISHED_COMMITMENTS_CONFLICT"])
+            out["commitments"][j] = v
+    return out or {}
+
+
 def campaign_referee(decodes, sealed, campaign, shot_files, manifest, published_commitments,
                      preflight_records=None, frozen_dir=None):
     """Hardened campaign verdict.  decodes/shot_files: {job: path|dict|bytes}; manifest, published_commitments:
@@ -306,7 +325,7 @@ def campaign_referee(decodes, sealed, campaign, shot_files, manifest, published_
     P.require_pinned(campaign)
     decs = {j: _obj(d)[0] for j, d in decodes.items()}
     man = _obj(manifest)[0]
-    com = _obj(published_commitments)[0]
+    com = merge_commitments(published_commitments)
     pre = [_obj(r)[0] for r in (preflight_records or [])]
     rep = verify_inputs(campaign, decs, shot_files, man, com, pre)       # BEFORE the sealed map is opened
     shots = rep.pop("_shots")
@@ -364,7 +383,8 @@ def main(argv=None):
     ap.add_argument("--decode", nargs="+", required=True)
     ap.add_argument("--shots", nargs="+", required=True)
     ap.add_argument("--manifest", required=True)
-    ap.add_argument("--commitments", required=True, help="published commitments file (written by run_analyst.py)")
+    ap.add_argument("--commitments", nargs="+", required=True,
+                    help="published commitments file(s) (written by run_analyst.py, one per analyst run)")
     ap.add_argument("--preflight-record", nargs="*", default=[])
     ap.add_argument("--out", required=True, help="verdict JSON path; must lie under a referee_sealed/ directory")
     ap.add_argument("--frozen-dir", default=None)
