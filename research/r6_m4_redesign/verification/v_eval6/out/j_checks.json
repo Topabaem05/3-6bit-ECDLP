@@ -1,0 +1,171 @@
+{
+ "checked_at_utc": "2026-12-07T20:42:50Z",
+ "j1_registration_and_pins": {
+  "registration": "w15_campaign_v4_3/campaign_v4_3.json",
+  "sha256": "668b8444aa1ed8e2acc5078b9cdb19bd6738a88a9ead205f667c228e5935fb48",
+  "n_pins": 76,
+  "bad_pins": 0,
+  "n_user_package_files": 36,
+  "user_package_tree_digest": "2a839499f49d9335f9d6924be61d46dceedd4bf0f09759e05030ec2fe51e40ff",
+  "theorem_v4_3_sha256": "3763be907a6ed16ca7de5ffd26fec84348abf7394b11bdd4d256af9d2c11fcb0",
+  "v4_2_untouched": true
+ },
+ "j2_budget": {
+  "worst_path": [
+   "P1",
+   "P1b",
+   "P2",
+   "PRE",
+   "A",
+   "B"
+  ],
+  "worst_cap_sum_s": 458,
+  "worst_reserve_plus_safety_s": 479.0,
+  "limit_s": 480.0,
+  "prejob_counted_in_480": true
+ },
+ "j3_parts": {
+  "H1H2": {
+   "results_json": "verification/v_eval6_parts/H1H2/results.json",
+   "results_json_sha256": "9f3e7509ac7991a78eecf1ab00119e36a2c826fd87eb59b078622bfd4f042a8a",
+   "results_md": "verification/v_eval6_parts/H1H2/RESULTS.md",
+   "results_md_sha256": "a5e0ee2ca34bb8e9f9ef168184d469f7c7ddd760444555efe62b50c38630c305",
+   "top_verdict": [
+    {
+     "criterion": "H1 (Delivery & Circuit Pin Continuity)",
+     "verdict": "MET",
+     "deciding_numbers": "v4.3 vs v4.2 continuity 17/17 delivery blocks & pins identical (A 7 PUBs, B 17 PUBs, 4 pre-job, 4 probe, 4 canary, w8 compiler/library/manifest); 13/13 w8 manifest circuits match SHA-256, exact-once ID line, and QASM3 parse; independent fresh compile d=1..10 via pinned compile_hdirect.py + QASM3 re-parse + exact 5-qubit branch statevector sim gives max TVD = 1.7707e-15 <= 1e-12 (10/10); label-invariant bijection 10/10 targets and 2/2 KATs without reading referee_sealed/; KF exact product law TVD = 0.0 <= 1e-12 (330 CZ); 4/4 canaries exact point mass; 4/4 pre-job circuits exact expected_cell (KF0 330 CZ); 4/4 probe circuits clean QASM3 parse and noiseless check"
+    },
+    {
+     "criterion": "H2-a (Frozen Registration, Single Package Pins & Leakscan)",
+     "verdict": "MET",
+     "deciding_numbers": "campaign_v4_3.json SHA-256 668b8444... == campaign_v4_3.sha256; 76/76 pins match disk SHA-256 (0 missing, 0 mismatch) + 71/71 extra file claims (design_screens/fragments/fix_files/theory/draft) match; recomputed Job B IDs digest, rule_canonical_sha256, and freeze seed commitment match; USER_PACKAGE has exactly 36 regular files (0 symlinks, 0 .pyc/.pyo, 0 __pycache__, 36/36 pinned, exact tree_digest 2a839499...); theory.supplement THEOREM_v4_3.md (3763be90...) and analyst_allowlist_v4_3.json (d865c36b...) match; v4.2 campaign_v4_2.json (6a727dda...) and THEOREM_v4_2.md (68c9b361...) untouched; check_user_package.py PASS on v4.3 (--show, empty pycache_prefix) and REFUSES v4.2 registration, stale w14_campaign_v4_2/package (vs v4.3 & v4.2), wrong SHA-256, missing/non-empty pycache_prefix; pinned leakscan.py over registration + allowlist + revisions + THEOREM_v4_3.md + USER_PACKAGE (40 files): 0 findings (exit 0)"
+    },
+    {
+     "criterion": "H2-b (Decision Constants Read from Registration)",
+     "verdict": "MET",
+     "deciding_numbers": "budget_v42.rules follows limit/cap A/tolerance/capB_min mutations and refuses inconsistent A cap, NaN limit, PRE cap mismatch (3/3); hwlib.window_days follows 28->21 mutation; hwlib.settings returns registration block; s3_probe.probe_constants follows F8 count mutation (41->42) and refuses NaN; 8/8 internal repeated constants consistent"
+    },
+    {
+     "criterion": "H2-c (Bytecode .pyc & Tamper Resistance on Frozen v4.3)",
+     "verdict": "MET",
+     "deciding_numbers": "Attack-harness positive controls: timestamp & unchecked_hash forged .pyc BOTH execute canary under unguarded python -I -B (2/2); on frozen v4.3 mirror in /tmp/v43_eval6_h1h2_tamper/: 36/36 tamper cases handled securely and 0 canaries executed (forged timestamp & unchecked_hash .pyc on hwlib, s3_probe, s4c_audit, referee_v42, budget_v42, rule_v42_extras, verified_run, loose .pyc -> 100% REFUSED; forged .pyc on isa_audit.py ignored by C2 verified-byte exec; symlink replacement -> REFUSED; modified REBLIND_V4X_RULE.json -> REFUSED by preflight/reblind/derive_check/circuit_bound_keys; modified isa_audit.py -> REFUSED by preflight/s4c_audit/load_hardened; extra files in USER_PACKAGE -> REFUSED; $WS/__pycache__ & nested analyst __pycache__ -> REFUSED)"
+    },
+    {
+     "criterion": "H2-d (PSI/SIGMA Seal Separation & Instance Burn/Reuse Rules)",
+     "verdict": "MET",
+     "deciding_numbers": "reblind_v4x prepare against frozen v4.3 + derive_check public & psi+operator (with referee_sigma/* chmod 000) PASS, seal modes 0600/0700; full stopped attempt (preflight->backend->layout->prepare A/B->audit A/B->P1->PRE->Job A->refetch->gate RUN_B->close-out final->s6_package) completed with referee_sigma/* chmod 000 throughout: outcome=no-conclusion, sigma_seal=closed, opened_map=false, verdict_due=false, hygiene_findings=0, leakscan_exit=0, instance_burned=false, S1/S2/S5 clean; unburned instance reused by s0_preflight --prior-attempt-ws (exit 0); happy path passed all steps before final with SIGMA chmod 000; Job B submission intent burned USE_LEDGER.jsonl (mode 0600, 0 IDs) and s0_preflight refused new attempt; locked final hit PermissionError ONLY at SIGMA read AFTER dupblock_B published & sigma_seal_opened burn recorded; unlocked final -> success 10/10, 0 false, p=1/3628800, s6 hygiene_findings=0, leakscan_exit=0; post-SIGMA preflight refused (both ledger & defense-in-depth --prior-attempt-ws without ledger); independent --record-burn burned instance and caused s0_preflight refusal"
+    },
+    {
+     "criterion": "H2-e / H2-f (Full 7,257,600 Sigma-Enumeration & Return-Package Hygiene)",
+     "verdict": "MET",
+     "deciding_numbers": "Independent 2-thread C++ CommonCrypto SHA-256 enumerator evaluated all 10!*2! = 7,257,600 joint permutations x 5 families + 3,628,800 target perms x 2 families = 43,545,600 SHA-256 digests (19.84 s), full 64-hex and >=12-hex prefix matching: instance public files (5 files, 174 hex tokens) = 0 hits; stopped-attempt publishable return package (41 files, 324 hex tokens) = 0 hits; happy-path publishable return package (51 files, 522 hex tokens) = 0 hits; all 6 synthetic unsalted positive controls (op_dump, op_dump_prefix16, op_canon, v42_inv_digest, sigma_dump, sigma_canon) = exact 1/1 unique recovery each; per-ID & private ISA/QPY/referee_sealed digest scan (156 private/re-blinded digests) = 0 hits across all 3 real public groups; 157/157 distinct 64-hex tokens in instance public files classified (148 frozen v4.3, 5 public derived, 4 salted/seeded commitments, 0 unclassified)"
+    }
+   ]
+  },
+  "H3H5": {
+   "results_json": "verification/v_eval6_parts/H3H5/results.json",
+   "results_json_sha256": "77ce20b6750b416fceabb01a3ebaef72a5e686ce8de760fd248322a0c13699a4",
+   "results_md": "verification/v_eval6_parts/H3H5/RESULTS.md",
+   "results_md_sha256": "fc4cca81626260418629ff15a11e82354f9b4db6b46a4da66af896503a90e46b",
+   "top_verdict": {
+    "H3": "MET",
+    "H5": "MET",
+    "H5_scope_note": "H5 analytic bound (<= 9.0e-7/key, <= 9.0e-6/campaign) holds under (C_tau) and (INT); randomisation bound (<= 2/10!) holds under (U_sigma) and (H_C); delivered noisy KF null (d_tau != 1) and KF-G honest false-STOP rate are supported by Monte Carlo only (THEOREM_v4_3 §A1.4, §A4.4)."
+   }
+  },
+  "H4H6": {
+   "results_json": "verification/v_eval6_parts/H4H6/results.json",
+   "results_json_sha256": "35ac201ba2a8719c98d1b80fc62a0da2a4dced67f9060eec65de52039f2fc80d",
+   "results_md": "verification/v_eval6_parts/H4H6/RESULTS.md",
+   "results_md_sha256": "9e96cb17e815c71aa319038d16c9109c8aece74d5798944a38fede6fe2a8278e",
+   "top_verdict": {
+    "H4": "MET",
+    "H6": "MET"
+   }
+  },
+  "H8": {
+   "results_json": "verification/v_eval6_parts/H8/results.json",
+   "results_json_sha256": "b764e95c9f36bc6f64624028427e2ae804eb2ebfc1cbe3e086fbdb1de8fdd21d",
+   "results_md": "verification/v_eval6_parts/H8/RESULTS.md",
+   "results_md_sha256": "97fefd77c0b3652ab33e23ed674c90acdc19f40ae047518b13dba4c3915f38bf",
+   "top_verdict": {
+    "H7": {
+     "verdict": "MET",
+     "mode": "carry-forward via SHA-256 pin continuity + re-blind body invariance",
+     "basis": "All 13 delivered H-direct/KF circuits (10 targets + 2 KAT + 1 KF), 4 calibration canaries (CALA..CALD), 4 calibration pre-job circuits (KF0/CALZ/CALT/CALZXT + thresholds 92/193/192), and 6 shared decision/compiler modules in frozen campaign_v4_3.json (668b8444...) are SHA-256 identical to campaign_v4_1.json and verification/v_h7plus_check/results.json (CONFIRMED: 39 configs max |delta eta| = 0.000472 <= 0.005, 58 steep points max |delta P| = 0.01435 <= 0.05, N=8192 |delta P| = 0.0000, pre-job exact 92/193/192). Re-blinding via pinned reblind_v4x.py preserves 13/13 circuit bodies byte-identically except the // file id line."
+    },
+    "H8": {
+     "verdict": "MET",
+     "scope_note": "All registered tool, integrity, export-fidelity, hardened ISA audit, P1 probe F8, pipeline-fault (28,000 in-scope MC campaigns + 22 E2E decision-path tests -> 0 false certifications), p=NOT COMPUTED fallback, and frozen v4.3 end-to-end happy/stopped chain checks PASSED. Known out-of-C_tau limitation (target-only mirror/vneg noise, documented in MILESTONE_H.md & campaign_v4_3.json) reproduced separately: 440/500 false-cert campaigns, 0/500 joint claims J (p <= 1e-6) with false certification.",
+     "subchecks": [
+      {
+       "id": "H8-1_export_shots",
+       "verdict": "MET",
+       "summary": "checks 4/4 (row order, ca/cb pairing, Aer PRB_ALIGN, order_guard on grouped/sorted rows), refusals 12/12"
+      },
+      {
+       "id": "H8-2_c1_decode_integrity",
+       "verdict": "MET",
+       "summary": "C1 12/12 (valid A/B pass + modified commitment, post-publish d_hat tamper, forged republished d_hat caught by reproduction, shots/reg/rule hash mismatch, missing pub commitment, forged/missing KF-G -> all refused, 0 false certs)"
+      },
+      {
+       "id": "H8-3_f13_export_fidelity",
+       "verdict": "MET",
+       "summary": "F13 CLI 6/6, API 6/6 (gate/final refuse before refetch without writing or opening SIGMA; matching refetch passes; 1-bit shot flip in A -> gate STOP, in B -> INVALID no-conclusion)"
+      },
+      {
+       "id": "H8-4_hardened_isa_audit_and_c2",
+       "verdict": "MET",
+       "summary": "clean PRE/A/B 3/3 (SUBMIT_ALLOWED + S2 receipt hygiene), fault injections 12/12 (DO_NOT_SUBMIT / REFUSED incl. 3 caught only by hardening: KF/KF0 CZ drop, foreign qubit), C2 load_hardened 10/10"
+      },
+      {
+       "id": "H8-5_p1_probe_f8",
+       "verdict": "MET",
+       "summary": "offline Aer 2/2 (P1/P1b PASS), exact DO_NOT_START boundaries 6/6 (thr->PASS, thr+1->DO_NOT_START on all 6 stats), advisory boundaries 6/6, fail-closed extra 3/3"
+      },
+      {
+       "id": "H8-6_pipeline_faults_and_p_fallback",
+       "verdict": "MET",
+       "summary": "8-bit canary perm proof 0/40,319 missed; E2E decision-path faults 22/22; MC 28,000 in-scope campaigns -> 0 false certs (vs 2649 v4.1 / 3189 rev1 counterfactual); p=NOT COMPUTED fallback 40/40 (rule_v42_extras) + 8/8 (referee_v42.unseal)"
+      },
+      {
+       "id": "H8-7_frozen_e2e_happy_and_stopped",
+       "verdict": "MET",
+       "summary": "check_user_package R5 enforced + 36/36 OK; derive_check public/psi/operator + readback-instance OK; happy s0->s6 48/48 steps (success 10/10, 0 false, p=1/3628800, 0 hygiene/leakscan findings, burned instance refused); stopped fault chain (Gate STOP CANARY_FAILURE, SIGMA chmod 000 closed, 0 findings, reusable->record-burn refused)"
+      }
+     ]
+    }
+   }
+  },
+  "REHEARSE": {
+   "results_json": "verification/v_eval6_parts/REHEARSE/results.json",
+   "results_json_sha256": "221da328c00783882d22f5b9ccba7c19c83bd08b61b698be7d6ddcd6df906f6a",
+   "results_md": "verification/v_eval6_parts/REHEARSE/RESULTS.md",
+   "results_md_sha256": "ffe3e5746895af1c2d5961a5b051a8f6a2531d1d6cc267256d7fb14b5082da3b",
+   "top_verdict": "PASS"
+  },
+  "AUDIT": {
+   "results_json": "verification/v_eval6_parts/AUDIT/results.json",
+   "results_json_sha256": "ad568d69acc79219238c43356ec11779bf0d3cec932ff2d0523bdb9fa78f8460",
+   "results_md": "verification/v_eval6_parts/AUDIT/RESULTS.md",
+   "results_md_sha256": "05c36a3f5225f4ed57e6a2896fd87e1fe0563b0348e43c22800ffa66014e58b6",
+   "top_verdict": "SOUND WITH ISSUES"
+  }
+ },
+ "j3_extra": {
+  "v_h7plus_check": {
+   "file": "verification/v_h7plus_check/results.json",
+   "sha256": "f1e53c0d449a28de0beb8ce6b33be8e31d1d5c20bf4a0dc377b9d906839488a3"
+  },
+  "r9_robustness": {
+   "file": "research/r9_robustness/results.json",
+   "sha256": "68edc44dbf7c8a5f53ee511f94733df5f251a352748962ad07f804a547af34f7"
+  },
+  "v_eval6_pre": {
+   "file": "verification/v_eval6_pre/results.json",
+   "sha256": "5f71d55c52e2d2f9908e067d45555086a8429d3274ab8a220517fdb5865533b9"
+  }
+ },
+ "j4_bytecode_clean": true
+}
