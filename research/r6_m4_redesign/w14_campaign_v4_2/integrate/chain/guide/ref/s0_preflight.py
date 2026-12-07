@@ -270,6 +270,9 @@ def prior_attempts(cfg, campaign, BV, R, dirs):
     out = []
     for d in dirs:
         d = _abs(d)
+        if not os.path.exists(os.path.join(d, "run_config.json")):           # integrate fix F15: clean refusal
+            raise SystemExit(f"REFUSED: --prior-attempt-ws {d} holds no run_config.json (not an attempt workspace); "
+                             "nothing written")
         pc = H.load_json(os.path.join(d, "run_config.json"))
         if pc.get("base_registration_sha256") != cfg["base_registration_sha256"]:
             raise SystemExit(f"REFUSED: {d} belongs to another registration")

@@ -195,7 +195,7 @@ def job_point(arg):
     dec = L.crn_decisions([law, emp] + pseudo, N, T, L.seed_of(f"s2crn|{s}|{lab}|{N}"), key=key, infl=True)
     okL, okE = dec[0]["ok"], dec[1]["ok"]
     PL, PE = float(okL.mean()), float(okE.mean())
-    sd_delta, vraw, vnoise = L.delta_sd(law, dec[0]["infl_A"], dec[0]["infl_B"], T, M)
+    sd_delta, vraw, vnoise = L.delta_sd(law, dec[0]["infl_A"], dec[0]["infl_B"], T, M, N, PL)
     se_tab = L.paired_se(okE, okL)
     from scipy.stats import fisher_exact, norm
     se_tot = math.sqrt(sd_delta ** 2 + se_tab ** 2)

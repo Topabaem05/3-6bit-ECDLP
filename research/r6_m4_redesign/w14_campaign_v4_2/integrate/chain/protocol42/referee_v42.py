@@ -292,8 +292,10 @@ def unseal(ctx, pre, decodes, kfgs, shot_paths, psi_map, open_sigma, sealed_orde
     if second in bad and tr and tr[-1].get("job") == first:
         # A said RUN_B but B's decode failed C1 or its export fidelity (F13): B INVALID, no verdict on B
         why = ",".join(bad[second]["reasons"])
-        kind = "export fidelity (F13)" if any(x.startswith("EXPORT_FIDELITY") for x in bad[second]["reasons"]) \
-            else "decode integrity (C1)"
+        kinds = [k for k, pfx in (("decode integrity (C1)", "DECODE_INTEGRITY"), ("export fidelity (F13)",
+                                                                                   "EXPORT_FIDELITY"))
+                 if any(x.startswith(pfx) for x in bad[second]["reasons"])]
+        kind = " and ".join(kinds) or "decode integrity (C1)"
         out = dict(_no_conclusion(f"job {second} INVALID: {kind} failed: {why}", trail=tr + [dict(
             job=second, kind="targets", validity="INVALID", reasons=bad[second]["reasons"])]), c1=pre["c1"],
             export=pre.get("export"), v41_outcome=res.get("v41_outcome"), psi_phase=psi_phase)

@@ -60,14 +60,15 @@
    "source": "w14_campaign_v4_2/package/guide/ref/s0_preflight.py",
    "source_sha256": "2451f0d5622088b98360d8951fb96ca7e401e2c3eb7af1138293be1e66060cd7",
    "source_still_equal_to_copy_record": true,
-   "copy_sha256": "f9eaf74338656982e89cc7ab32413483d494702bbc4e776e2e41371f65c0b69b",
+   "copy_sha256": "28eee00be0ebe692e2092d45a296ea3c8b19bad1649947fe8194455bb7fdcb34",
    "diff": "out/i2_diffs/guide__ref__s0_preflight.py.diff",
    "fixes": [
     "F1",
     "F2",
     "F6",
     "F8",
-    "F9"
+    "F9",
+    "F15"
    ]
   },
   {
@@ -131,13 +132,14 @@
    "source": "w14_campaign_v4_2/package/protocol42/referee_v42.py",
    "source_sha256": "5babaddf8fc069858ac55fbe1e7ef49bbb02ce46a6616a88d09422f02528a106",
    "source_still_equal_to_copy_record": true,
-   "copy_sha256": "647ebc31cc771111a076b75674c008644c8e7a6f34a76b9b3191484fcfb60863",
+   "copy_sha256": "a38256e469c82552d3e4ef7278473737d0083d2e355e6fe744ad257fc2b1b6ca",
    "diff": "out/i2_diffs/protocol42__referee_v42.py.diff",
    "fixes": [
     "F9",
     "F10",
     "F11",
-    "F13"
+    "F13",
+    "F15"
    ]
   },
   {
@@ -394,6 +396,17 @@
    "fix": "theory.supplement = THEOREM_v4_2.md + sha256 + status; item_5 resolved; theory.assumption in the (A0.19)-(A0.23) form (old text kept as assumption_v4_1_text); randomisation_null; amendment h_d6 item 5.",
    "found_by": "orchestrator item 6",
    "test": "out/i1_build.json; i5 guide-number check"
+  },
+  {
+   "id": "F15",
+   "files": [
+    "protocol42/referee_v42.py",
+    "guide/ref/s0_preflight.py"
+   ],
+   "mismatch": "Found by the first full run on DRAFT revision 2 (discovery run, 78 of 82 branches ok): (a) a Job B that failed C1 AND had no re-fetch record was reported as 'export fidelity (F13) failed' only, hiding the C1 failure in the reason text (rehearsal B27b expects 'C1'); (b) s0_preflight crashed with FileNotFoundError (fail-closed, nothing written) when --prior-attempt-ws named a directory without run_config.json.",
+   "fix": "(a) the INVALID reason names every failed kind ('decode integrity (C1) and export fidelity (F13)'); (b) a clean REFUSED message before anything is written.",
+   "found_by": "discovery run on DRAFT c91c9e1b (suite B27b; B34 run in a chunk without the prior attempt b14)",
+   "test": "suite B27b, B34 (final run)"
   }
  ],
  "unexplained_changes": []

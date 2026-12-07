@@ -88,7 +88,7 @@
      st = H.settings(campaign)
      v = versions()
      if not cfg["rehearsal"]:
-@@ -186,6 +201,71 @@
+@@ -186,10 +201,78 @@
      return P, BV, R
  
  
@@ -160,7 +160,14 @@
  def prior_attempts(cfg, campaign, BV, R, dirs):
      out = []
      for d in dirs:
-@@ -197,7 +277,7 @@
+         d = _abs(d)
++        if not os.path.exists(os.path.join(d, "run_config.json")):           # integrate fix F15: clean refusal
++            raise SystemExit(f"REFUSED: --prior-attempt-ws {d} holds no run_config.json (not an attempt workspace); "
++                             "nothing written")
+         pc = H.load_json(os.path.join(d, "run_config.json"))
+         if pc.get("base_registration_sha256") != cfg["base_registration_sha256"]:
+             raise SystemExit(f"REFUSED: {d} belongs to another registration")
+@@ -197,7 +280,7 @@
          led = H.load_json(lp) if os.path.exists(lp) else dict(entries=[])
          cnt, n = 0.0, 0
          for e in led["entries"]:

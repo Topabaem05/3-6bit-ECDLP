@@ -258,10 +258,11 @@ def crn_decisions(laws, N, T, seed, key=None, chunk=2000, kfg=False, infl=False)
     return out
 
 
-def delta_sd(law, A, B, T, M):
+def delta_sd(law, A, B, T, M, N, P):
     """Delta-method SD of P(certify; empirical law of M multinomial shots) around P(certify; law).
-    g_x = E[ok n_x] / L_x (estimated A_x / (T L_x)); Var = (sum L g^2 - (sum L g)^2) / M, minus the estimation noise
-    sum_x L_x Var(g_hat_x), Var(g_hat_x) = (B_x / T - (A_x / T)^2) / (T L_x^2)."""
+    g_x = E[ok n_x] / L_x, estimated by A_x / (T L_x); Var = (sum L g^2 - (sum L g)^2) / M.  Unbiased plug-in:
+    E[sum L g_hat^2] = sum L g^2 + sum_x L_x Var(g_hat_x), Var(g_hat_x) = (B_x / T - (A_x / T)^2) / (T L_x^2);
+    sum L g_hat = N P_hat, so E[(sum L g_hat)^2] = (N P)^2 + N^2 P (1 - P) / T."""
     L_ = np.asarray(law, float)
     m = L_ > 0
     g = np.zeros(256)
@@ -269,59 +270,5 @@ def delta_sd(law, A, B, T, M):
     raw = float((L_ * g * g).sum() - (L_ * g).sum() ** 2)
     vg = np.zeros(256)
     vg[m] = (B[m] / T - (A[m] / T) ** 2) / (T * L_[m] ** 2)
-    noise = float((L_ * vg).sum())
+    noise = float((L_ * vg).sum()) - N * N * P * (1 - P) / T
     return math.sqrt(max(raw - noise, 0.0) / M), raw, noise
-
-
-def direct_decisions(cells_perm, N, T, key=None, chunk=2000, kfg=False):
-    """T non-overlapping tables of N consecutive cells of an already randomly permuted shot array."""
-    R = rule()
-    K = kfg_module() if kfg else None
-    X = cells_perm[: T * N].reshape(T, N)
-    acc = dict(cert_key=[], indep=[], LI=[], kfg=[])
-    for i in range(0, T, chunk):
-        full, d0, d1 = R.counts_from_cells_batch(X[i:i + chunk])
-        d = R.decide(full, d0, d1)
-        acc["cert_key"].append(d["cert_key"])
-        acc["indep"].append(d["indep"])
-        acc["LI"].append(d["LI"])
-        if kfg:
-            acc["kfg"].append(K.kfg_log_e(d0, d1))
-    r = dict(cert_key=np.concatenate(acc["cert_key"]), indep=np.concatenate(acc["indep"]),
-             LI=np.concatenate(acc["LI"]))
-    if kfg:
-        r["kfg_logE"] = np.concatenate(acc["kfg"])
-    if key is not None:
-        r["ok"] = r["cert_key"] == key
-        r["false"] = (r["cert_key"] != 0) & (r["cert_key"] != key)
-    return r
-
-
-_KFG = None
-KFG_SHA = None
-
-
-def kfg_module():
-    """Pinned KF-G module of campaign v4.1 (imported read-only; sha256 checked against the registration pins)."""
-    global _KFG, KFG_SHA
-    if _KFG is None:
-        import importlib.util
-        p = os.path.join(W13, "protocol", "kfg_v41.py")
-        camp = json.load(open(os.path.join(W13, "campaign_v4_1.json")))
-        pin = camp["pins"].get("w13_campaign_v4_1/protocol/kfg_v41.py")
-        KFG_SHA = sha256_file(p)
-        if pin is not None and pin != KFG_SHA:
-            raise RuntimeError("kfg_v41.py sha256 differs from the registration pin")
-        spec = importlib.util.spec_from_file_location("kfg_v41_pinned", p)
-        m = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(m)
-        _KFG = m
-    return _KFG
-
-
-def expand_perm(cells_counts, rng):
-    """Random permutation of the multiset of shots given by a 256-cell count vector (equivalent to shuffling the
-    Aer shot list: an i.i.d. sequence is exchangeable)."""
-    arr = np.repeat(np.arange(256, dtype=np.uint8), np.asarray(cells_counts, np.int64))
-    rng.shuffle(arr)
-    return arr

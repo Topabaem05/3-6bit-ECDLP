@@ -172,6 +172,16 @@ FIXES = [
              "(A0.19)-(A0.23) form (old text kept as assumption_v4_1_text); randomisation_null; amendment h_d6 item 5.",
          found_by="orchestrator item 6",
          test="out/i1_build.json; i5 guide-number check"),
+    dict(id="F15", files=["protocol42/referee_v42.py", "guide/ref/s0_preflight.py"],
+         mismatch="Found by the first full run on DRAFT revision 2 (discovery run, 78 of 82 branches ok): (a) a Job B "
+                  "that failed C1 AND had no re-fetch record was reported as 'export fidelity (F13) failed' only, "
+                  "hiding the C1 failure in the reason text (rehearsal B27b expects 'C1'); (b) s0_preflight crashed "
+                  "with FileNotFoundError (fail-closed, nothing written) when --prior-attempt-ws named a directory "
+                  "without run_config.json.",
+         fix="(a) the INVALID reason names every failed kind ('decode integrity (C1) and export fidelity (F13)'); "
+             "(b) a clean REFUSED message before anything is written.",
+         found_by="discovery run on DRAFT c91c9e1b (suite B27b; B34 run in a chunk without the prior attempt b14)",
+         test="suite B27b, B34 (final run)"),
 ]
 
 

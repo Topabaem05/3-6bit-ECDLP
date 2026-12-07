@@ -80,7 +80,7 @@
  
  
  def _no_conclusion(reason, trail=None, **kw):
-@@ -181,40 +221,94 @@
+@@ -181,40 +221,96 @@
                  n_false_raw=0, n_certified_correct=0, **kw)
  
  
@@ -175,8 +175,10 @@
 +    if second in bad and tr and tr[-1].get("job") == first:
 +        # A said RUN_B but B's decode failed C1 or its export fidelity (F13): B INVALID, no verdict on B
 +        why = ",".join(bad[second]["reasons"])
-+        kind = "export fidelity (F13)" if any(x.startswith("EXPORT_FIDELITY") for x in bad[second]["reasons"]) \
-+            else "decode integrity (C1)"
++        kinds = [k for k, pfx in (("decode integrity (C1)", "DECODE_INTEGRITY"), ("export fidelity (F13)",
++                                                                                   "EXPORT_FIDELITY"))
++                 if any(x.startswith(pfx) for x in bad[second]["reasons"])]
++        kind = " and ".join(kinds) or "decode integrity (C1)"
 +        out = dict(_no_conclusion(f"job {second} INVALID: {kind} failed: {why}", trail=tr + [dict(
 +            job=second, kind="targets", validity="INVALID", reasons=bad[second]["reasons"])]), c1=pre["c1"],
 +            export=pre.get("export"), v41_outcome=res.get("v41_outcome"), psi_phase=psi_phase)
@@ -197,7 +199,7 @@
          st = ctx.RX.target_statuses_v42(cert, true_map)
          if not ctx.dup_enabled:
              raise RuntimeError("randomisation without duplicate block is not a registered combination")
-@@ -224,12 +318,19 @@
+@@ -224,12 +320,19 @@
              rows[t] = dict(r0, outcome=st["status"][t], cert_key_v41=r0.get("cert_key"),
                             cert_key=st["blocked"]["cert"][t])
          rand = st["randomisation"] if ctx.rand_enabled else None
@@ -218,7 +220,7 @@
                     n_false_reported=st["n_false"], n_false_raw=res.get("n_false_raw"),
                     duplicate=dict(flag=st["duplicate_flag"], n_blocked=st["n_blocked"],
                                    duplicate_keys=st["blocked"]["duplicate_keys"],
-@@ -249,10 +350,13 @@
+@@ -249,10 +352,13 @@
      by_key.sort(key=lambda r: r["key"])
      trail = [{k: v for k, v in t.items() if k != "kat"} for t in res.get("trail", [])]
      rand = res.get("randomisation")
