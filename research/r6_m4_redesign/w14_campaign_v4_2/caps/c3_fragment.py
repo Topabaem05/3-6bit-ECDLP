@@ -97,7 +97,7 @@ def main():
                    with_minimum_B_cap_ms=O["selection"]["B_worst_rolled_c_star_ms"] if choice == "S" else
                    V["selection"]["B_worst_rolled_c_star_ms"]),
             reason=("S meets the 1.5 ms test (binding 1.683 ms, Job B; 1.648 ms at the minimum B cap 274 s), which is "
-                    ">= 1.29 x the top of the R5 record 1.03-1.28 ms per shot (source unknown, and an all-in rate; the "
+                    "1.287 x the top of the R5 record 1.03-1.28 ms per shot (source unknown, and an all-in rate; the "
                     "break-even here adds 5 s per PUB on top).  S needs no carve-out: every QPU second of an attempt, "
                     "probes included, is inside the 480 s, so the worst attempt total is 480 s against the 600 s "
                     "allowance (P: 525 s).  P keeps more per-shot margin (binding 1.831 ms, PRE) but counts the probes "

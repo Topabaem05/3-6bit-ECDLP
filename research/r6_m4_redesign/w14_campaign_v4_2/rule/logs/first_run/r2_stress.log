@@ -1,0 +1,40 @@
+copy eps=0.20                                              K-median       T   4000 rep      0 FC41     0 FC42     0 strict     0 rawF  20058->     0 succ 0=0 dup 0 same True w13 True P(p<=1e-6) None
+mirror eps=0.20                                            K-median       T   4000 rep      0 FC41     0 FC42     0 strict     0 rawF  20064->     0 succ 0=0 dup 0 same True w13 True P(p<=1e-6) None
+copy eps=0.10 (risk window)                                K-layered      T   4000 rep      0 FC41     0 FC42     0 strict     0 rawF      0->     0 succ 0=0 dup 0 same True w13 True P(p<=1e-6) None
+mirror eps=0.10 (risk window)                              K-layered      T   4000 rep      0 FC41     0 FC42     0 strict     0 rawF      0->     0 succ 0=0 dup 0 same True w13 True P(p<=1e-6) None
+carry_record_all eps=0.40                                  K-median       T   4000 rep      0 FC41     0 FC42     0 strict     0 rawF      0->     0 succ 0=0 dup 0 same True w13 True P(p<=1e-6) None
+carry_ff_all eps=0.40                                      K-median       T   2000 rep      0 FC41     0 FC42     0 strict     0 rawF      0->     0 succ 0=0 dup 0 same True w13 True P(p<=1e-6) None
+carry_ff_all eps=0.45 (risk window)                        K-good         T   2000 rep      0 FC41     0 FC42     0 strict     0 rawF      0->     0 succ 0=0 dup 0 same True w13 True P(p<=1e-6) None
+reset_fail_all eps=0.50                                    K-median       T   2000 rep      0 FC41     0 FC42     0 strict     0 rawF      0->     0 succ 0=0 dup 0 same True w13 True P(p<=1e-6) None
+reset_fail_cross eps=0.50                                  K-median       T   2000 rep    119 FC41     0 FC42     0 strict     0 rawF      0->     0 succ 119=119 dup 0 same True w13 True P(p<=1e-6) 1.0
+map:2,8 eps=0.45 (rev-1 worst with canaries)               K-median       T  10000 rep      0 FC41     0 FC42     0 strict     0 rawF     14->     0 succ 0=0 dup 0 same True w13 True P(p<=1e-6) None
+map:2,8 eps=0.50                                           K-median       T   4000 rep      0 FC41     0 FC42     0 strict     0 rawF     30->     0 succ 0=0 dup 0 same True w13 True P(p<=1e-6) None
+mul10 eps=0.4725 (rev-1 worst)                             K-good         T  20000 rep      0 FC41     0 FC42     0 strict     0 rawF   5538->     0 succ 0=0 dup 0 same True w13 True P(p<=1e-6) None
+mul10 eps=0.3725                                           K-median       T  10000 rep      0 FC41     0 FC42     0 strict     0 rawF    964->     0 succ 0=0 dup 0 same True w13 True P(p<=1e-6) None
+mul10 eps=0.3075                                           K-layered      T   4000 rep      0 FC41     0 FC42     0 strict     0 rawF    107->     0 succ 0=0 dup 0 same True w13 True P(p<=1e-6) None
+positive control: copy eps=0.20 on targets only            K-median       T   1000 rep   1000 FC41  1000 FC42     0 strict     0 rawF   5003->     0 succ 0=0 dup 1000 same True w13 True P(p<=1e-6) 0.0
+slot: copy eps=0.20 on Job B slots 0-9                     K-median       T   4000 rep    201 FC41   199 FC42     0 strict     0 rawF  11718->     0 succ 0=0 dup 199 same True w13 True P(p<=1e-6) 0.0
+slot: copy eps=0.20 on Job B slots 0-4                     K-median       T   4000 rep   1297 FC41  1180 FC42     0 strict     0 rawF   5774->     0 succ 2=2 dup 1180 same True w13 True P(p<=1e-6) 0.05397070161912105
+slot: mul10 eps=0.4725 on Job B slots 0-9                  K-good         T   4000 rep    674 FC41   111 FC42     0 strict     0 rawF    631->     0 succ 0=0 dup 111 same True w13 True P(p<=1e-6) 0.0
+T: copy eps=0.10                                           K-median       T   2000 rep   2000 FC41     0 FC42     0 strict     0 rawF      0->     0 succ 267=267 dup 0 same True w13 None P(p<=1e-6) 0.933
+T: copy eps=0.15                                           K-median       T   2000 rep   2000 FC41     0 FC42     0 strict     0 rawF      0->     0 succ 0=0 dup 0 same True w13 None P(p<=1e-6) 0.0
+T: copy eps=0.30                                           K-median       T   2000 rep   2000 FC41  2000 FC42     0 strict     0 rawF  18000->     0 succ 0=0 dup 2000 same True w13 None P(p<=1e-6) 0.0
+T: copy eps=0.20                                           K-layered      T   2000 rep   2000 FC41  2000 FC42     0 strict     0 rawF  18000->     0 succ 0=0 dup 2000 same True w13 None P(p<=1e-6) 0.0
+T: mirror eps=0.20                                         K-median       T   2000 rep   2000 FC41  2000 FC42     0 strict     0 rawF  10011->     0 succ 0=0 dup 2000 same True w13 None P(p<=1e-6) 0.0
+T: mirror eps=0.30                                         K-median       T   2000 rep   2000 FC41  2000 FC42     0 strict     0 rawF  18000->     0 succ 0=0 dup 2000 same True w13 None P(p<=1e-6) 0.0
+T: mul10 eps=0.3725                                        K-median       T   2000 rep   2000 FC41   175 FC42     0 strict     0 rawF    181->     0 succ 0=0 dup 175 same True w13 None P(p<=1e-6) 0.0
+T: mul10 eps=0.4725                                        K-good         T   2000 rep   2000 FC41   532 FC42     0 strict     0 rawF    560->     0 succ 0=0 dup 532 same True w13 None P(p<=1e-6) 0.0
+T: map:2,8 eps=0.45                                        K-median       T   2000 rep   2000 FC41     3 FC42     0 strict     0 rawF      3->     0 succ 0=0 dup 3 same True w13 None P(p<=1e-6) 0.0
+T: carry_record_all eps=0.40                               K-median       T   2000 rep   2000 FC41     0 FC42     0 strict     0 rawF      0->     0 succ 0=0 dup 0 same True w13 None P(p<=1e-6) 0.0
+T: carry_ff_all eps=0.40                                   K-median       T   2000 rep   2000 FC41     0 FC42     0 strict     0 rawF      0->     0 succ 0=0 dup 0 same True w13 None P(p<=1e-6) 0.0
+T: reset_fail_all eps=0.50                                 K-median       T   2000 rep   2000 FC41     0 FC42     0 strict     0 rawF      0->     0 succ 0=0 dup 0 same True w13 None P(p<=1e-6) 0.0
+slot: copy eps=0.30 on Job B slots 0-9                     K-median       T   4000 rep    202 FC41   202 FC42     0 strict     0 rawF  21200->     0 succ 0=0 dup 202 same True w13 None P(p<=1e-6) 0.0
+slot: copy eps=0.20 on Job B slots 0-9                     K-layered      T   4000 rep    208 FC41   208 FC42     0 strict     0 rawF  21138->     0 succ 0=0 dup 208 same True w13 None P(p<=1e-6) 0.0
+wrong-key law d -> d%10+1 (targets only)                   K-median       T   2000 rep   2000 FC41  2000 FC42  2000 strict  2000 rawF  20000-> 20000 succ 0=0 dup 0 same True w13 None P(p<=1e-6) 0.0
+C2: v <- -v on circuits with key not in {2,3}, eps=0.62    K-median       T   4000 rep   4000 FC41  3280 FC42  2816 strict  1763 rawF   6029->  4357 succ 0=0 dup 1517 same True w13 None P(p<=1e-6) 0.0
+H0-const: every target = circuit of key 1                  K-median       T   2000 rep   2000 FC41  2000 FC42     0 strict     0 rawF  18000->     0 succ 0=0 dup 2000 same True w13 None P(p<=1e-6) 0.0
+H0-const: every target = circuit of key 2 (KAT key)        K-median       T   2000 rep   2000 FC41  2000 FC42     0 strict     0 rawF  18000->     0 succ 0=0 dup 2000 same True w13 None P(p<=1e-6) 0.0
+H0-const: every target = circuit of key 6                  K-median       T   2000 rep   2000 FC41  2000 FC42     0 strict     0 rawF  18000->     0 succ 0=0 dup 2000 same True w13 None P(p<=1e-6) 0.0
+H0-const: every target = KF circuit                        K-median       T   2000 rep   2000 FC41     0 FC42     0 strict     0 rawF      0->     0 succ 0=0 dup 0 same True w13 None P(p<=1e-6) 0.0
+sec 339.0
+OMP_NUM_THREADS=1 /Users/topamini/code/양자연구/.venv/bin/python -I   4064.09s user 30.86s system 1207% cpu 5:39.04 total
