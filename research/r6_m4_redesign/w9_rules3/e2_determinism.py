@@ -120,7 +120,12 @@ def main():
     allowed = {os.path.realpath(os.path.join(iso_mod, "rule_s_v3.py")),
                os.path.realpath(os.path.join(iso_mod, "prereg_rule_s_v3.json")),
                os.path.realpath(tables), os.path.realpath(p)}
-    audit["opened_not_allowed"] = [q for q in audit["opened_outside_python_numpy"] if os.path.realpath(q) not in allowed]
+    pyc_dir = os.path.realpath(os.path.join(iso_mod, "__pycache__"))
+    audit["opened_not_allowed"] = [q for q in audit["opened_outside_python_numpy"] if os.path.realpath(q) not in allowed
+                                   and not (os.path.dirname(os.path.realpath(q)) == pyc_dir
+                                            and os.path.basename(q).startswith("rule_s_v3."))]
+    audit["note_pyc"] = ("an attempted read of the module's own bytecode cache (__pycache__/rule_s_v3.*.pyc) is allowed; "
+                         "with python -B no cache file is written (module_dir_listing_after)")
     # strip absolute scratch paths from the public record (keep only basenames)
     audit["opened_outside_python_numpy"] = [os.path.basename(q) for q in audit["opened_outside_python_numpy"]]
     audit["opened_not_allowed"] = [os.path.basename(q) for q in audit["opened_not_allowed"]]

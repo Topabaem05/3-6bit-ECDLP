@@ -57,12 +57,14 @@ def main():
         stdlib = set(sys.stdlib_module_names)
         tops = sorted({m.split(".")[0] for m in EVENTS["import"]})
         nonstd = [m for m in tops if m not in stdlib and not m.startswith("_")]
+        loaded = sorted({m.split(".")[0] for m in sys.modules})
+        nonstd_loaded = [m for m in loaded if m not in stdlib and not m.startswith("_")]
         numpy_dir = os.path.dirname(os.path.dirname(np.__file__))
         py_prefix = os.path.realpath(sys.base_prefix)
         opened = sorted(set(EVENTS["open"]))
         other = [p for p in opened if not os.path.realpath(p).startswith(os.path.realpath(numpy_dir))
                  and not os.path.realpath(p).startswith(py_prefix)]
-        audit = dict(nonstdlib_top_modules=nonstd, n_import_events=len(EVENTS["import"]), opened_outside_python_numpy=other,
+        audit = dict(nonstdlib_top_modules=nonstd_loaded, nonstdlib_import_attempts=nonstd, n_import_events=len(EVENTS["import"]), opened_outside_python_numpy=other,
                      rule_module_file=os.path.join(mod_dir, "rule_s_v3.py"), cwd=os.getcwd(),
                      sys_path=list(sys.path), scipy_imported="scipy" in sys.modules)
         with open(sys.argv[sys.argv.index("--audit") + 1], "w") as fh:
