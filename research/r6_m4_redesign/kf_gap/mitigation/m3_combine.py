@@ -148,6 +148,8 @@ def evaluate(cfg, circ, kf, inv, fam, eps, setting, lower=False):
             alarm[d] = 0.0
         elif cfg["frames"] == "inv":
             I = inv.get((fam, eps, setting, 8192))
+            if I is None and fam == "none":
+                I = circ.get((fam, eps, setting, 8192))     # honest: swapped-order record law modelled as key d^-1 law
             if I is None:
                 return None
             Pi = I["P"][INV[d]]
