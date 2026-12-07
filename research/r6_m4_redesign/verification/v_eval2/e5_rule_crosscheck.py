@@ -83,6 +83,9 @@ def main():
                                       n_gt_1e6=int((dLI_w6 > 1e-6).sum())),
                logEI_diff_vs_vproof=dict(max=float(dLI_vp.max()), p999=float(np.quantile(dLI_vp, 0.999)),
                                          n_gt_1e6=int((dLI_vp > 1e-6).sum())))
+    Nt = full.sum(1)
+    res["logEI_diff_vs_w6a"]["N_of_tables_gt_1e6"] = sorted({int(x) for x in Nt[dLI_w6 > 1e-6]})
+    res["logEI_diff_vs_vproof"]["N_of_tables_gt_1e6"] = sorted({int(x) for x in Nt[dLI_vp > 1e-6]})
     worst = np.argsort(-dLI_w6)[:5]
     res["largest_logEI_diffs"] = [dict(table=names[i], N=int(full[i].sum()), mine=float(a["log_EI"][i]),
                                        w6a=float(b["log_EI"][i]), vproof=float(c["log_EI"][i])) for i in worst]
