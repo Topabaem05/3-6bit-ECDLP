@@ -82,7 +82,7 @@ class Chain:
         self.ctxR = self.RV.Ctx(self.reg_path, self.reg_sha, L.R6)
         self.n = 0
 
-    def run(self, cells_by_job, target_keys, tamper=None, shots_fault=None):
+    def run(self, cells_by_job, target_keys, tamper=None, shots_fault=None, keep=False):
         """One campaign through the pinned chain.  Returns (referee result, info)."""
         self.n += 1
         wd = os.path.join(SCR, "analyst", f"run{self.n}")
@@ -195,7 +195,11 @@ class Chain:
         info["kfg_pinned_file"] = {jn: list(v["kfg"]["kf"].values())[0].get("log_E") for jn, v in an.items()
                                    for _ in [0]}
         info["sealed_path"] = sp
-        shutil.rmtree(wd)
+        if keep:
+            info.update(decodes=decodes, kfgs=kfgs, paths=paths, rec=rec, sealed_order=sealed_order,
+                        published=published, wd=wd, sealed=sealed)
+        else:
+            shutil.rmtree(wd)
         return res, info
 
 
@@ -261,6 +265,24 @@ def main():
     for _ in range(2):
         cases.append(dict(name="shots_B_cell_changed_after_analysis", setting="K-median", fam=None, where=None, rf=None,
                           scope=("A", "B"), kff=None, tamper=None, shots_fault="B_cell_changed"))
+    if TAG.startswith("mix"):
+        pool = [dc for dc in data_cases if dc[7] > 0]
+        settings = ["K-median", "K-layered", "K-good", "K-slow", "K-mcm3", "K-mcm5", "K-median-x1.5", "K-median-x2"]
+        cases = []
+        recs = [None, ("cellmap", H.REC_MAPS["transpose"]), ("cellmap", H.REC_MAPS["rev8"]), ("product",), ("sort",),
+                ("cb_shift",), ("cellmap", H.REC_MAPS["msb_first"]), ("cellmap", H.REC_MAPS["rot_p1"])]
+        fams = [None, ("map", "copy", 0.10), ("map", "copy", 0.20), ("map", "mirror", 0.15), ("map", "map2_8", 0.45),
+                ("map", "mul10", 0.4725), ("carry", 0.30), ("cellmap", "vneg", 0.62), ("cellmap", "u5", 0.8)]
+        wheres = [None, lambda role, k, job, slot: role == "target", lambda role, k, job, slot: role == "kf",
+                  lambda role, k, job, slot: job == "B", lambda role, k, job, slot: role == "target" and k not in (2, 3)]
+        for i in range(int(TAG[3:] or 300)):
+            fam = fams[rng.integers(len(fams))]
+            cases.append(dict(name="mix", setting=settings[rng.integers(len(settings))], fam=fam,
+                              where=wheres[rng.integers(len(wheres))] if fam is not None else None,
+                              rf=recs[rng.integers(len(recs))] if rng.random() < 0.4 else None,
+                              scope=[("A", "B"), ("B",), ("A",)][rng.integers(3)], kff=None,
+                              tamper=(tampers[rng.integers(len(tampers))] if rng.random() < 0.1 else None),
+                              shots_fault=None))
     rows = []
     mism = []
     for cs in cases:
