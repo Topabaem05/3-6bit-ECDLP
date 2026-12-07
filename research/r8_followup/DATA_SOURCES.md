@@ -286,3 +286,20 @@
 - RE-TEYGU 데이터: 새로 받지 않았다. `external/teygu_teygu-secp256k1-quantum-research/`의 6개 파일 sha256을 다시 계산해 위 RE-TEYGU 표와 같음을 확인했다.
 - RE-GEO 데이터: 새로 받지 않았다. `external/geoAlpine_ai-quantum-cryptanalysis/`의 151개 파일(4,464,652 B)의 크기와 sha256을 위 RE-GEO 표와 대조해 모두 같음을 확인했다.
 - 메타데이터 조회만 함(파일 받지 않음): `gh api repos/geoAlpine/ai-quantum-cryptanalysis/commits/main` (HEAD = 5bfcf78…, 2026-06-11T04:20:02Z), `gh api …/compare/8403a8e…5bfcf78` (ahead 2, behind 0, 바뀐 파일 README.md 하나), `https://zenodo.org/api/records/20636287` (개념 DOI 10.5281/zenodo.20636286, 판 DOI 10.5281/zenodo.20636287, 판 v1.0-framework, 파일은 코드 zip 1,940,212 B 하나).
+
+## V-F1 (독립 재분석: RE-T, RE-L 검증, FR-C·FR-S 점검) — 2026-12-07
+
+- 받은 이: V-F1 트랙(Claude 에이전트). 디렉터리 `verification_f1/`. **디스크에 새로 저장한 외부 파일은 없다.** 외부 코드는 실행하지 않았다.
+- 기존 파일 대조: 이 트랙이 쓴 `external/` 파일 33개(Tippeconnic 계수 JSON·결과 JSON·대조 실행 JSON 6개·experiment73/76 HTML·arXiv PDF, Lelli README·brief·input_curves·로그 14개)의 sha256을 다시 계산해 위 RE-T·RE-L 표와 모두 같음을 확인했다(`verification_f1/` 작업 기록).
+- 화면에서 텍스트로만 읽은 파일(GitHub contents API 출력을 표준 출력으로 읽음, 디스크 저장·실행 없음; git blob SHA로 고정):
+
+| 파일 | 저장소@커밋 | 크기(B) | git blob SHA | 읽은 이유 | 읽은 시각(UTC) |
+|:--|:--|--:|:--|:--|:--|
+| experiment78.html | SteveTipp/Qwork.github.io@854f5391eb083e2f3df0a50e99cf9e68e3b30d8b | 42602 | 5c4c92d7c1f961a9b5547d544dbafc4f3e512d0a | RE-T가 인용한 5비트 대조 실행 6개의 회로 설명 확인(이 파일은 RE-T 표에 기록되어 있지 않다) | 2026-12-07T06:3xZ |
+| projecteleven.py | GiancarloLelli/quantum@7925f6ec5b57f185d865eae71ea356c31965e8ad | 19903 | eac9f042b885bd37ff8c778af5947ea6b93165f6 | 추출 절차, 레지스터 배치, 인용 행 번호 확인 | 2026-12-07T06:3xZ |
+| ripple_carry_shor.py | 같음 | 9076 | 4c5467c04dfb7c7df53b4bda351ce87b901b92e4 | 상수 적재(CMA_c), 측정 배치 확인 | 같음 |
+| google_semiclassical.py | 같음 | 7625 | bccb04e74087d4e5c4ff5f4b3c4a85ee7971d07a | 반고전 저장 순서, 추출 위임 확인 | 같음 |
+| quantum_oracle.py | 같음 | 16357 | bb879bed87d70f8965c20aef92ba265be794325f | 좌표 부호화의 decode(id 비트 → O), 349행 확인 | 같음 |
+| quantum_arithmetic.py | 같음 | 36920 | 78d97da526de7c01c87b27687b78ecf3fb86ae1c | permutation 전략의 측정 배치와 추출 위임(grep만) | 같음 |
+
+- 메타데이터 조회만 함(파일 받지 않음): `gh api repos/GiancarloLelli/quantum/commits?per_page=100` (main의 커밋 16개, HEAD = 7925f6ec…, 2026-04-05T07:29:39Z), 각 커밋의 `git/trees/<sha>?recursive=1` 파일 경로 목록(16개 커밋 전체에서 경로 29개; 비트열·counts·job 결과 파일 없음).

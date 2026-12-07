@@ -1,5 +1,5 @@
 # Orchestrator spot re-check for M4H (same-code, different-seed): rule S v3 on delivered H-direct laws at N = 8,192.
-# Keys identified by minimum TVD to the ideal law; the KF circuit by mutual information < 1e-4 (no sealed file opened). Only aggregates are written.
+# Keys identified by minimum TVD to the ideal law; the KF circuit by mutual information < 1e-4; calibration circuits (max cell > 0.5) are skipped (no sealed file opened). Only aggregates are written.
 import sys, json, numpy as np
 R = '/Users/topamini/code/양자연구/research/r6_m4_redesign'
 sys.path.insert(0, R + '/w9_rules3'); sys.path.insert(0, R + '/w2_decoder')
@@ -28,6 +28,8 @@ for sc in ['K-median', 'K-layered', 'K-median-x1.5', 'K-median-x2']:
         full, d0, d1 = S.sample_split(Q, 8192, 1000, rng, rs.split_num, rs.split_den)
         r = rs.decide_batch(full, d0, d1, return_pairs=False)
         ck = np.asarray(r['cert_key'])
+        if Q.max() > 0.5:   # calibration/canary circuits (near-deterministic pattern): not part of the key check
+            continue
         if mutual_info(Q) < 1e-4:   # KF (product law, no key information): count any certification
             kf_cert += int((ck != 0).sum()); kf_ei = max(kf_ei, float(np.max(r['log_EI']))); continue
         pmin = min(pmin, float((ck == d).mean())); falses += int(((ck != 0) & (ck != d)).sum())
