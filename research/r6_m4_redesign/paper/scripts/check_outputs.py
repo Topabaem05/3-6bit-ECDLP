@@ -9,6 +9,8 @@
    figlib.finalize_figure, which scans an in-memory SVG with text kept as text;
    PDF text with embedded TrueType fonts is glyph-encoded and cannot be grepped.)
 3. PDFs embed TrueType (Type 42) fonts, not Type 3.
+4. numbers.tex: every \\newcommand has a letters-only, unique name and balanced braces
+   (a static check; no LaTeX engine is needed).
 Exit status 1 on any failure.
 """
 from __future__ import annotations
@@ -62,13 +64,33 @@ def main() -> int:
         raw = pdf.read_bytes()
         if b"/Subtype /Type3" in raw:
             fails.append(f"{pdf.name}: Type 3 fonts present")
+    names = set()
+    nmacro = 0
+    for ln in (PAPER / "numbers.tex").read_text(encoding="utf-8").splitlines():
+        if not ln.startswith("\\newcommand"):
+            continue
+        nmacro += 1
+        m = re.match(r"\\newcommand\{\\([A-Za-z]+)\}\{(.*)\}$", ln)
+        if not m:
+            fails.append(f"numbers.tex: malformed line {ln[:60]!r}")
+            continue
+        if m.group(1) in names:
+            fails.append(f"numbers.tex: duplicate macro {m.group(1)}")
+        names.add(m.group(1))
+        depth = 0
+        for ch in m.group(2).replace("\\{", "").replace("\\}", ""):
+            depth += (ch == "{") - (ch == "}")
+            if depth < 0:
+                break
+        if depth != 0:
+            fails.append(f"numbers.tex: unbalanced braces in {m.group(1)}")
     if fails:
         print("CHECK FAILED:")
         for f in fails:
             print("  -", f)
         return 1
     print(f"check ok: {len(figs)} figures, evidence hashes match, no file-ID tokens in text outputs, "
-          "no Type 3 fonts (figure text audited at build time)")
+          f"no Type 3 fonts (figure text audited at build time), {nmacro} macros well-formed")
     return 0
 
 
