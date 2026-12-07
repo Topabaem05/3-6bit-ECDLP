@@ -80,11 +80,18 @@ def main():
         if fam != "otherkey":
             tot["false_cert_reported_wilson95_hi"] = wilson_hi(tot["reported_false"], max(1, tot["reported_target_tables"]))
         # p-value super-uniformity under this family (exact H0 for otherkey: C' independent of sigma)
-        levels = [1 / n10, 2 / n10, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 0.05, 0.1, 0.25, 0.5, 1.0]
+        from fractions import Fraction
+        levels = [Fraction(1, n10), Fraction(2, n10), Fraction(1, 10 ** 6), Fraction(1, 10 ** 5), Fraction(1, 10 ** 4),
+                  Fraction(1, 10 ** 3), Fraction(1, 100), Fraction(1, 20), Fraction(1, 10), Fraction(1, 4),
+                  Fraction(1, 2), Fraction(1)]
         n = len(allp)
-        tot["p_le_alpha"] = {f"{a:.6g}": dict(count=int(sum(1 for r, m, num in allp if num <= a * n10)),
-                                              freq=(sum(1 for r, m, num in allp if num <= a * n10) / n) if n else None)
-                             for a in levels}
+        tot["p_le_alpha"] = {f"{float(a):.6g}": dict(count=int(sum(1 for r, m, num in allp if num <= a * n10)),
+                                                     freq=(sum(1 for r, m, num in allp if num <= a * n10) / n) if n
+                                                     else None) for a in levels}
+        rm = {}
+        for r, m, num in allp:
+            rm[f"r={r},M={m}"] = rm.get(f"r={r},M={m}", 0) + 1
+        tot["r_M_counts"] = rm
         out[fam] = dict(total=tot, per_setting=per_s)
     res = dict(script="s4_h5_nulls.py", campaigns_per_setting_per_family=n_per, chain_variant="-noprobe",
                seconds=round(time.time() - t0, 1), registration_sha256_start=sha0,

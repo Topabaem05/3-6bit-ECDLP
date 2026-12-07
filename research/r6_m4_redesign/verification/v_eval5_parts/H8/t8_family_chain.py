@@ -114,6 +114,7 @@ def one(spec, idx):
     os.makedirs(d)
     ws, stub = os.path.join(d, "ws"), os.path.join(d, "stub")
     SC.copy_ckpt(os.path.join(src, "ws"), os.path.join(src, "stub"), ws, stub)
+    shutil.copyfile(os.path.join(HERE, "faults.py"), os.path.join(stub, "qiskit_ibm_runtime", "_faults.py"))  # current maps
     ctl = dict(setting=spec["setting"], family=spec["family"], scope=spec["scope"], seed=1000 + idx, pending_reads={})
     if "slots" in spec:
         ctl["slots"] = spec["slots"]

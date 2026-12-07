@@ -86,8 +86,10 @@ def main():
     pv = agg.pop("pvals_r_M_tailnum")
     n10 = math.factorial(10)
     # p-value distribution summary under this family
-    levels = [1 / n10, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 0.05, 0.1, 0.5]
-    pdist = {f"{a:.6g}": int(sum(1 for r, m, num in pv if num <= a * n10)) for a in levels}
+    from fractions import Fraction
+    levels = [Fraction(1, n10), Fraction(2, n10), Fraction(1, 10 ** 6), Fraction(1, 10 ** 5), Fraction(1, 10 ** 4),
+              Fraction(1, 10 ** 3), Fraction(1, 100), Fraction(1, 20), Fraction(1, 10), Fraction(1, 2)]
+    pdist = {f"{float(a):.6g}": int(sum(1 for r, m, num in pv if num <= a * n10)) for a in levels}
     rm = {}
     for r, m, num in pv:
         k = f"r={r},M={m}"
