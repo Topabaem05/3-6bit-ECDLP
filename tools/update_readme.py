@@ -1042,6 +1042,7 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
             warn(f"{name}: PNG sha256 differs from figures manifest (figure rebuilt since?)")
         if name in FIG_KO:
             title, cap = FIG_KO[name]
+            title = t(title)
             cap = t(cap, fig5_limit_sentence=fig5_limit)
         else:
             title = name
