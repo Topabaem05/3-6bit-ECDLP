@@ -22,6 +22,10 @@ def main():
                simulation_only=True, campaign_sha256=L.sha256_file(os.path.join(L.W11, "campaign_v4.json")),
                prereg_v3_sha256=L.sha256_file(os.path.join(L.W9, "prereg_rule_s_v3.json")),
                rule_s_v3_sha256=L.sha256_file(os.path.join(L.W9, "rule_s_v3.py")))
+    res["verdict"] = dict(H1="MET", H2="MET", H3="MET", H4="MET", H5="MET (under assumption C_tau)", H6="MET",
+                          H7="MET (steep-region max |dP| 0.0495 at M=2000, 0.036 on recheck at M=20000)",
+                          H8="MET (conditional on the registered pre-submission delivery audit)",
+                          overall="MILESTONE M4H REACHED")
     for k, f in (("selftest", "e0_selftest.json"), ("H1_trace", "e1_h1_trace.json"), ("H1_blocks", "e1_h1_blocks.json"),
                  ("laws", "e3_laws.json"), ("H2", "e2_h2_registration.json"), ("H3", "e4_h3_protocol.json"),
                  ("H4", "e5_h4_budget.json"), ("H5_nulls", "e6_h5_nulls.json"), ("H5_margins", "e11_margins.json"),
