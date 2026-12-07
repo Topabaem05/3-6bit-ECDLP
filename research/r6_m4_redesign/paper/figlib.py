@@ -19,7 +19,9 @@ assumed noise model; nothing was run on quantum hardware.
 """
 from __future__ import annotations
 
+import io
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable, Sequence
@@ -91,6 +93,26 @@ SIM_CAVEAT = (
 )
 
 _SUPPORTED_FORMATS = {"pdf", "svg", "eps", "png", "jpg", "jpeg", "tif", "tiff"}
+
+# Delivered blind file IDs of this project are 'L' + two digits for targets and 'LK' + one
+# digit for KAT copies.  No figure may show them (they would link files to keys).  Written so the pattern source itself does
+# not contain such a token.
+FILE_ID_RE = re.compile(r"\b(L0[1-9]|L1[0]|LK[12])\b")
+
+
+def figure_text(fig) -> str:
+    """All text of a figure, from an in-memory SVG rendered with text kept as text."""
+    buf = io.StringIO()
+    with matplotlib.rc_context({"svg.fonttype": "none"}):
+        fig.savefig(buf, format="svg")
+    return re.sub(r"<[^>]+>", " ", buf.getvalue())
+
+
+def audit_figure_text(fig, pattern: re.Pattern = FILE_ID_RE) -> None:
+    """Raise ValueError if any text in the figure matches `pattern`."""
+    hits = sorted(set(pattern.findall(figure_text(fig))))
+    if hits:
+        raise ValueError(f"figure text contains forbidden tokens: {hits}")
 
 
 # ---------------------------------------------------------------------------
@@ -176,12 +198,13 @@ def add_caveat(fig, text: str = SIM_CAVEAT, y: float = 0.0, fontsize: float | No
 
 def finalize_figure(fig, out_path, formats: Sequence[str] | None = None, dpi: int = 300,
                     close: bool = True, pad: float = 0.05, tight_layout: bool = False,
-                    tight_pad: float = 1.0, **kwargs) -> list[Path]:
+                    tight_pad: float = 1.0, audit: bool = True, **kwargs) -> list[Path]:
     """Save `fig` to one or more formats; returns the list of written paths.
 
     If `formats` is None the suffix of `out_path` is used, otherwise
     pdf/svg/eps.  Parent directories are created.  Metadata dates are removed
-    so repeated builds give stable files.
+    so repeated builds give stable files.  With audit=True (default) the figure
+    text is scanned for blind file-ID tokens before anything is written.
     """
     out = Path(out_path)
     if formats is None:
@@ -194,6 +217,8 @@ def finalize_figure(fig, out_path, formats: Sequence[str] | None = None, dpi: in
     stem.parent.mkdir(parents=True, exist_ok=True)
     if tight_layout:
         fig.tight_layout(pad=tight_pad)
+    if audit:
+        audit_figure_text(fig)
     written: list[Path] = []
     for fmt in formats:
         p = stem.with_suffix("." + fmt)
@@ -396,7 +421,8 @@ def fmt_int(n: float) -> str:
 
 
 __all__ = [
-    "PALETTE", "DEFAULT_COLORS", "ROLE", "SIM_CAVEAT", "FigureStyle", "apply_publication_style",
+    "PALETTE", "DEFAULT_COLORS", "ROLE", "SIM_CAVEAT", "FILE_ID_RE", "figure_text", "audit_figure_text",
+    "FigureStyle", "apply_publication_style",
     "create_subplots", "finalize_figure", "add_caveat", "make_grouped_bar", "annotate_bars",
     "make_trend", "make_heatmap", "make_scatter", "wilson_interval", "panel_label", "fmt_int",
 ]

@@ -62,10 +62,30 @@ def _check_against_bitstrings(ba, vals):
 
 
 def _pub_list(result):
+    if hasattr(result, "data") and hasattr(result, "metadata") and not hasattr(result, "__len__"):
+        return [result]                                   # a single SamplerPubResult
     try:
         return list(result)
     except TypeError:
         raise TypeError("result must be iterable over PUB results (PrimitiveResult or a list)")
+
+
+def prepare_pubs(campaign_path, job, circuits_by_id):
+    """Registered PUB list of `job` as SamplerV2 tuples (circuit, None, shots) in the registered order.  Each circuit
+    is copied and gets metadata {"id": ID}, so that export_shots can verify the PUB/ID pairing from
+    pub_result.metadata["circuit_metadata"] (returned by qiskit-aer; IBM Runtime behaviour not verified here).
+    Returns (pubs, ids)."""
+    with open(campaign_path) as fh:
+        c = json.load(fh)
+    pubs, ids = [], []
+    for cid, shots, _role in registered_pubs(c, job):
+        qc = circuits_by_id[cid].copy()
+        md = dict(qc.metadata or {})
+        md["id"] = cid
+        qc.metadata = md
+        pubs.append((qc, None, int(shots)))
+        ids.append(cid)
+    return pubs, ids
 
 
 def registered_pubs(campaign, job):
@@ -123,9 +143,7 @@ def export_shots(result, ids, path, job, campaign_path=None, reg_a="ca", reg_b="
             raise ValueError(f"PUB {idx}: circuit metadata id {mid!r} != expected ID (results mis-paired)")
         if mid is None and require_metadata_id:
             raise ValueError(f"PUB {idx}: no circuit metadata id to verify the pairing")
-        if reg is not None and int(len(a)) != reg[idx][1]:
-            # keep the data (the analyst marks the job INCOMPLETE), but say so
-            pass
+        # a shot count different from the registration is kept as is: the analyst marks the job INCOMPLETE
         cells = (a << mb) | b
         raw = cells.astype(np.uint8).tobytes()
         out["pubs"].append(dict(index=idx, id=cid, n=int(len(cells)), cells_b64=base64.b64encode(raw).decode("ascii"),
