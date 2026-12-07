@@ -64,15 +64,15 @@ def main(argv=None):
     reg, campaign = H.verify_registration(cfg)
     v41_problems = []
     if cfg.get("v41"):
-        v = cfg["v41"]
+        vb = cfg["v41"]
         for key in ("kfg", "pub_order", "calib_prejob"):
-            if key not in v:
+            if key not in vb:
                 v41_problems.append(f"v41 block lacks {key}")
-        if v.get("kfg", {}).get("enabled") and not os.path.exists(H.rp(cfg, v["kfg"]["module"])):
+        if vb.get("kfg", {}).get("enabled") and not os.path.exists(H.rp(cfg, vb["kfg"]["module"])):
             v41_problems.append("KF-G module missing")
-        if v.get("calib_prejob", {}).get("manifest") and not os.path.exists(H.rp(cfg, v["calib_prejob"]["manifest"])):
+        if vb.get("calib_prejob", {}).get("manifest") and not os.path.exists(H.rp(cfg, vb["calib_prejob"]["manifest"])):
             v41_problems.append("calibration pre-job manifest missing")
-        for j in v.get("pub_order", {}).get("jobs", []):
+        for j in vb.get("pub_order", {}).get("jobs", []):
             if j not in [x["name"] for x in campaign["jobs"]] or j == H.first_job(campaign):
                 v41_problems.append(f"PUB-order job {j} is not a registered later job")
     run_files = H.write_run_files(ws, cfg, reg["campaign_sha256"], cfg["campaign"]) if not v41_problems else None

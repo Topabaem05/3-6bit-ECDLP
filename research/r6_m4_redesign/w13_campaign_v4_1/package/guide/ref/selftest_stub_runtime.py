@@ -131,8 +131,10 @@ def main(argv=None):
     ap.add_argument("--ws", required=True)
     ap.add_argument("--stub", required=True)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--config-template", default=None, help="e.g. ../v41_rehearsal_config.json (v4.1 features)")
     a = ap.parse_args(argv)
     ws, stub = os.path.abspath(a.ws), os.path.abspath(a.stub)
+    tpl = ["--config-template", os.path.abspath(a.config_template)] if a.config_template else []
     for d in (ws, stub):
         if os.path.exists(d):
             shutil.rmtree(d)
@@ -158,7 +160,17 @@ def main(argv=None):
         return row
 
     B = "generic"   # any name: the stub returns the same fake backend
-    run("preflight", "s0_preflight.py", "--ws", ws)
+    run("preflight", "s0_preflight.py", "--ws", ws, *tpl)
+    v41 = bool(H.load_config(ws).get("v41"))
+
+    def pv(name):                  # value the operator / referee reads back from the PUBLIC record (local copy here)
+        P_ = H.ws_paths(ws)
+        if name == "RUN_FILES":
+            return H.sha256_file(os.path.join(P_["publish"], "RUN_FILES.sha256"))
+        if name.startswith("ORDER_"):
+            return open(os.path.join(P_["publish"], f"PUB_ORDER_{name[6:]}.commitment")).read().split()[0]
+        return open(os.path.join(P_["publish"], f"commitment_{name}.txt")).read().split()[3]
+    rf = pv("RUN_FILES")
     run("backend_list", "s2_backend.py", "--ws", ws, "--list")
     run("backend_check", "s2_backend.py", "--ws", ws, "--backend", B)
     P = H.ws_paths(ws)
@@ -174,18 +186,27 @@ def main(argv=None):
     run("probe_build_P2", "s3_probe.py", "--ws", ws, "build", "--job", "P2", "--backend", B)
     run("probe_submit_P2_cap_below_stub_minimum", "s3_probe.py", "--ws", ws, "submit", "--job", "P2", "--backend", B,
         "--confirm", "P2", expect=1)
+    if v41:
+        run("calib_build", "s3c_calib.py", "--ws", ws, "build", "--backend", B)
+        run("calib_submit_without_confirm_refused", "s3c_calib.py", "--ws", ws, "submit", "--backend", B,
+            "--public-run-files", rf, expect=1)
+        run("calib_submit", "s3c_calib.py", "--ws", ws, "submit", "--backend", B, "--confirm", "CAL",
+            "--public-run-files", rf)
+        run("calib_fetch", "s3c_calib.py", "--ws", ws, "fetch")
     run("prepare", "s4b_prepare.py", "--ws", ws, "--backend", B)
+    if v41:
+        run("pub_order_draw_B", "s4p_order.py", "--ws", ws, "draw", "--job", "B")
     run("audit_A", "s4c_audit.py", "--ws", ws, "--job", "A")
     run("audit_B_early", "s4c_audit.py", "--ws", ws, "--job", "B")
     run("submit_A_dry", "s4d_submit.py", "--ws", ws, "--job", "A")
     run("submit_A_without_confirm_refused", "s4d_submit.py", "--ws", ws, "--job", "A", "--submit",
         "--accept-outside-sim-region", expect=1)
     run("submit_A", "s4d_submit.py", "--ws", ws, "--job", "A", "--submit", "--confirm", "A",
-        "--accept-outside-sim-region")
+        "--accept-outside-sim-region", "--public-run-files", rf)
     run("fetch_A", "s4e_fetch.py", "--ws", ws, "--job", "A")
     run("analyst_prepare_A", "s4f_analyst.py", "--ws", ws, "prepare", "--job", "A")
     run("analyst_run_A", "s4f_analyst.py", "--ws", ws, "run", "--job", "A")
-    run("gate", "s4g_referee.py", "--ws", ws, "gate", "--i-published-the-commitments")
+    run("gate", "s4g_referee.py", "--ws", ws, "gate", "--public-commitment", f"A={pv('A')}")
     gate = H.load_json(os.path.join(P["operator"], "next_cap_B.json"))
     # registered B-block rule on a copy: usage of A above cap_A + margin -> STOP, and B cannot be submitted
     w2 = ws + "_overrun"
@@ -195,17 +216,21 @@ def main(argv=None):
     jr = H.load_json(os.path.join(w2, "operator", "job_A.json"))
     jr["usage_s"] = 140
     H.dump_json(jr, os.path.join(w2, "operator", "job_A.json"))
-    run("gate_overrun", "s4g_referee.py", "--ws", w2, "gate", "--i-published-the-commitments")
+    run("gate_overrun", "s4g_referee.py", "--ws", w2, "gate", "--public-commitment", f"A={pv('A')}")
     over = H.load_json(os.path.join(w2, "operator", "next_cap_B.json"))
+    ob = ["--public-order-commitment", pv("ORDER_B")] if v41 else []
     run("submit_B_after_overrun_refused", "s4d_submit.py", "--ws", w2, "--job", "B", "--submit", "--confirm", "B",
-        "--accept-outside-sim-region", expect=1)
+        "--accept-outside-sim-region", "--public-run-files", rf, *ob, expect=1)
     shutil.rmtree(w2)
     run("submit_B", "s4d_submit.py", "--ws", ws, "--job", "B", "--submit", "--confirm", "B",
-        "--accept-outside-sim-region")
+        "--accept-outside-sim-region", "--public-run-files", rf, *ob)
     run("fetch_B", "s4e_fetch.py", "--ws", ws, "--job", "B")
     run("analyst_prepare_B", "s4f_analyst.py", "--ws", ws, "prepare", "--job", "B")
     run("analyst_run_B", "s4f_analyst.py", "--ws", ws, "run", "--job", "B")
-    run("final", "s4g_referee.py", "--ws", ws, "final", "--i-published-the-commitments")
+    run("final", "s4g_referee.py", "--ws", ws, "final", "--public-commitment", f"A={pv('A')}",
+        "--public-commitment", f"B={pv('B')}")
+    if v41:
+        run("pub_order_open_B", "s4p_order.py", "--ws", ws, "open", "--job", "B")
     run("package", "s6_package.py", "--ws", ws)
     probe = H.load_json(os.path.join(P["probe"], "P1_report.json"))["report"]
     p2 = H.load_json(os.path.join(P["probe"], "P2_record.json"))
@@ -235,7 +260,8 @@ def main(argv=None):
         gate_overrun=dict(action=over["action"], reason=over.get("reason")),
         outcome=dict(outcome=outcome["outcome"], n_certified_correct=outcome["n_certified_correct"],
                      n_false_reported=outcome["n_false_reported"]),
-        instance_crn_written_anywhere=crn_found,
+        instance_crn_written_anywhere=crn_found, v41=v41,
+        calib_prejob=(H.load_json(os.path.join(P["operator"], "calib", "calib_report.json"))["verdict"] if v41 else None),
         cannot_show="that the real qiskit-ibm-runtime has these names/semantics, IBM row order, metadata echo, usage, "
                     "sub-jobs, max_execution_time minimum and enforcement")
     summary["ok"] = summary["all_steps_ok"] and probe["verdict"] == "PASS" and gate["action"] == "SUBMIT" and \
