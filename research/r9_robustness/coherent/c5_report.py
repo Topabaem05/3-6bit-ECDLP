@@ -29,9 +29,10 @@ def sci(x):
 
 
 def stop(r):
-    if r["p_success"] >= 0.995 and not r["dominant_stop"]:
+    if not r["dominant_stop"]:
         return "—"
-    return "; ".join(f"{LAB[k]} {p:.2f}" for k, p in r["dominant_stop"][:2]) or "—"
+    T = r["trials"]
+    return "; ".join(f"{LAB[k]} {round(p * T)}" for k, p in r["dominant_stop"][:2])
 
 
 def pre(r):
@@ -59,7 +60,7 @@ def eq(r):
 
 
 HDR = ("| {p} | 등가 불충실도 | 사전 job | P(RUN_B) | P(B 유효∧RUN_B) | **P(성공)** [95 % CP] | P(START∧성공) | "
-       "E[정답 인증] | 거짓 인증/캠페인 (95 % 상한) | 주된 차단(비율) | class-(ii) 여유 min | 틀린 키 성장>0 키 수 |\n"
+       "E[정답 인증] | 거짓 인증/캠페인 (95 % 상한) | 주된 차단(캠페인 수) | class-(ii) 여유 min | 틀린 키 성장>0 키 수 |\n"
        "|--:|:--|:--|--:|--:|--:|--:|--:|:--|:--|--:|--:|")
 
 
@@ -120,7 +121,7 @@ def main():
                 for r in F["rows"]:
                     L.append(row(r, f"{r['value']:+.3f}"))
                 s = F["summary"]
-                L.append(f"\n|{sym[kind]}| 0.99 지점 {f4(s['x99'])}, 0.90 지점 {f4(s['x90'])}, 50 % 지점 {f4(s['x50'])}, "
+                L.append(f"\n절댓값 {sym[kind]}: 0.99 지점 {f4(s['x99'])}, 0.90 지점 {f4(s['x90'])}, 50 % 지점 {f4(s['x50'])}, "
                          f"성공 0이 시작되는 격자값 {s['first_grid_value_success_0']}, 사전 job DNS 50 % 지점 "
                          f"{f4(s['prejob_x50'])}, 보고된 거짓 인증 {s['false_cert_reported_total']} / "
                          f"{s['campaigns_total']} 캠페인, 반사실 Job B 원시 거짓 인증 {s['raw_false_counterfactual_total']}.\n")
