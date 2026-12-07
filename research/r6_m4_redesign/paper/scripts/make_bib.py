@@ -1,16 +1,30 @@
-"""make_bib.py -- write paper/references.bib from research/r7_literature/refs.json.
+"""make_bib.py -- verify paper/references.bib against the literature track (default), or
+regenerate it from research/r7_literature/refs.json (--regenerate-from-refs).
 
-Only entries that are actually cited in main.tex / sections/*.tex are written, and every cited
-key must exist in refs.json with doi_verified == true (journal DOIs checked against Crossref,
-arXiv DOIs against DataCite in the literature track).  The script fails otherwise, so an
-unverified reference cannot enter the paper.  Bibliographic data (authors, title, venue string,
-year, DOI) are copied from refs.json; non-ASCII characters are converted to LaTeX escapes so the
-.bib file is plain ASCII.
+Since draft v0.2 references.bib is curated: venue strings are split into journal/volume/
+number/pages fields (audit v0.1, item m14), and eleven sources checked in
+r7_literature/PRIOR_ART_CHECK.md (section 6, "verified only") are cited that are not in
+refs.json.  Regenerating from refs.json would drop those entries and undo the field split,
+so the default mode only CHECKS the file and never writes it:
 
-Usage: .venv/bin/python -I paper/scripts/make_bib.py
+  1. every key cited in main.tex / sections/*.tex has an entry in references.bib, and every
+     entry is cited (no stale entries);
+  2. a key that is in refs.json must have doi_verified == true there, and the DOI and year in
+     references.bib must equal the refs.json values;
+  3. a key that is not in refs.json must be a row key of the citation table in section 6 of
+     PRIOR_ART_CHECK.md, must carry a url or doi, and that DOI (or the URL without its scheme)
+     must occur in PRIOR_ART_CHECK.md, so the entry points at the source that was checked;
+  4. references.bib is ASCII-only.
+The script fails (exit 1) otherwise, so an unverified reference cannot enter the paper.
+
+--regenerate-from-refs keeps the v0.1 behaviour (write references.bib from cited refs.json
+entries, venue strings in one field) and refuses if any cited key is not in refs.json.
+
+Usage: .venv/bin/python -I paper/scripts/make_bib.py [--regenerate-from-refs]
 """
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -20,6 +34,7 @@ from pathlib import Path
 PAPER = Path(__file__).resolve().parents[1]
 RESEARCH = PAPER.parents[1]
 REFS = RESEARCH / "r7_literature" / "refs.json"
+PRIOR = RESEARCH / "r7_literature" / "PRIOR_ART_CHECK.md"
 OUT = PAPER / "references.bib"
 
 ACCENTS = {"\u0301": "'", "\u0300": "`", "\u0308": '"', "\u0302": "^", "\u0303": "~",
@@ -62,6 +77,91 @@ def cited_keys() -> list[str]:
     return keys
 
 
+def parse_bib(text: str) -> dict[str, dict[str, str]]:
+    """Minimal BibTeX reader: entry type, key and top-level 'field = {value}' pairs."""
+    entries: dict[str, dict[str, str]] = {}
+    for m in re.finditer(r"^@(\w+)\{([^,\s]+),", text, flags=re.M):
+        kind, key = m.group(1).lower(), m.group(2)
+        i, depth = m.end(), 1          # the '{' after '@kind' is open
+        while i < len(text) and depth:
+            depth += (text[i] == "{") - (text[i] == "}")
+            i += 1
+        body = text[m.end():i - 1]
+        fields = {"_type": kind}
+        for fm in re.finditer(r"(\w+)\s*=\s*\{", body):
+            j, d = fm.end(), 1
+            while j < len(body) and d:
+                d += (body[j] == "{") - (body[j] == "}")
+                j += 1
+            fields.setdefault(fm.group(1).lower(), body[fm.end():j - 1])
+        if key in entries:
+            raise SystemExit(f"make_bib: duplicate bib key {key}")
+        entries[key] = fields
+    return entries
+
+
+def prior_art_keys(text: str) -> set[str]:
+    """Row keys of the citation table in section 6 of PRIOR_ART_CHECK.md."""
+    m = re.search(r"^## 6\..*?(?=^## |\Z)", text, flags=re.M | re.S)
+    if not m:
+        raise SystemExit("make_bib: section 6 (citation table) not found in PRIOR_ART_CHECK.md")
+    return set(re.findall(r"^\| ([A-Za-z][A-Za-z0-9]+)(?: \([^|]*\))? \|", m.group(0), flags=re.M))
+
+
+def check() -> int:
+    refs = {r["key"]: r for r in json.loads(REFS.read_text(encoding="utf-8"))}
+    raw = OUT.read_bytes()
+    fails: list[str] = []
+    try:
+        raw.decode("ascii")
+    except UnicodeDecodeError as e:
+        fails.append(f"references.bib: non-ASCII byte at {e.start}")
+    bib = parse_bib(raw.decode("utf-8", errors="replace"))
+    prior_txt = PRIOR.read_text(encoding="utf-8")
+    prior_keys = prior_art_keys(prior_txt)
+    keys = cited_keys()
+    for k in keys:
+        if k not in bib:
+            fails.append(f"cited key {k} has no entry in references.bib")
+    for k in sorted(set(bib) - set(keys)):
+        fails.append(f"references.bib entry {k} is not cited (stale)")
+    n_refs = n_prior = 0
+    for k in keys:
+        if k not in bib:
+            continue
+        e = bib[k]
+        doi = e.get("doi", "").strip()
+        if k in refs:
+            r = refs[k]
+            n_refs += 1
+            if not r.get("doi_verified"):
+                fails.append(f"{k}: doi_verified is not true in refs.json")
+            if (r.get("doi") or "").lower() != doi.lower():
+                fails.append(f"{k}: DOI {doi!r} differs from refs.json {r.get('doi')!r}")
+            if str(r.get("year")) != e.get("year", "").strip():
+                fails.append(f"{k}: year {e.get('year')!r} differs from refs.json {r.get('year')!r}")
+        else:
+            n_prior += 1
+            if k not in prior_keys:
+                fails.append(f"{k}: neither in refs.json nor in the PRIOR_ART_CHECK.md citation table")
+                continue
+            url = re.sub(r"^https?://", "", e.get("url", "").strip())
+            if not doi and not url:
+                fails.append(f"{k}: needs a doi or url")
+            if doi and doi.lower() not in prior_txt.lower():
+                fails.append(f"{k}: DOI {doi} does not occur in PRIOR_ART_CHECK.md")
+            if not doi and url and url not in prior_txt:
+                fails.append(f"{k}: URL {url} does not occur in PRIOR_ART_CHECK.md")
+    if fails:
+        print("make_bib (check): FAILED")
+        for f in fails:
+            print("  -", f)
+        return 1
+    print(f"make_bib (check): references.bib ok ({len(keys)} cited entries: {n_refs} DOI-verified in "
+          f"refs.json, {n_prior} from the PRIOR_ART_CHECK.md citation table; no stale entries)")
+    return 0
+
+
 def entry(r: dict) -> str:
     venue = r["venue"]
     authors = " and ".join(to_ascii(a) for a in r["authors"])
@@ -82,21 +182,30 @@ def entry(r: dict) -> str:
     return f"@{kind}{{{r['key']},\n{body}\n}}\n"
 
 
-def main() -> int:
+def regenerate() -> int:
     refs = {r["key"]: r for r in json.loads(REFS.read_text(encoding="utf-8"))}
     keys = cited_keys()
     bad = [k for k in keys if k not in refs]
     unver = [k for k in keys if k in refs and not refs[k].get("doi_verified")]
     if bad or unver:
-        print("make_bib: FAILED; unknown keys:", bad, "; unverified keys:", unver)
+        print("make_bib --regenerate-from-refs: REFUSED; cited keys not in refs.json (would be dropped):",
+              bad, "; unverified keys:", unver)
         return 1
-    lines = ["% references.bib -- GENERATED by paper/scripts/make_bib.py from r7_literature/refs.json;",
-             "% do not edit by hand.  Only cited entries with doi_verified == true are included.", ""]
+    lines = ["% references.bib -- GENERATED by paper/scripts/make_bib.py --regenerate-from-refs from",
+             "% r7_literature/refs.json.  Only cited entries with doi_verified == true are included.", ""]
     for k in keys:
         lines.append(entry(refs[k]))
     OUT.write_text("\n".join(lines), encoding="ascii")
     print(f"wrote {OUT} ({len(keys)} cited entries, all DOI-verified in refs.json)")
     return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--regenerate-from-refs", action="store_true",
+                    help="overwrite references.bib from refs.json (v0.1 behaviour; undoes the field split)")
+    a = ap.parse_args()
+    return regenerate() if a.regenerate_from_refs else check()
 
 
 if __name__ == "__main__":
