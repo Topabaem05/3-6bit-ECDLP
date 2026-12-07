@@ -29,6 +29,9 @@ CONFIGS = {
     "F2_8192_alarm": dict(kats=(2, 3), kfg=None, frames=2, Nf=8192, alarm=True),
     "F2_4096_alarm+KFG": dict(kats=(2, 3), kfg=1e-3, frames=2, Nf=4096, alarm=True),
     "F2_8192_alarm+KFG": dict(kats=(2, 3), kfg=1e-3, frames=2, Nf=8192, alarm=True),
+    "v4_noKAT": dict(kats=(), kfg=None, frames=1, Nf=8192, alarm=False),
+    "solo_KFG_a1e-3": dict(kats=(), kfg=1e-3, frames=1, Nf=8192, alarm=False),
+    "solo_F2_8192_alarm": dict(kats=(), kfg=None, frames=2, Nf=8192, alarm=True, kf=False),
 }
 
 
@@ -43,6 +46,8 @@ def run(rs, S, cfg, fam, eps, setting, T, rng):
         return rs.decide_batch(full, d0, d1, return_pairs=False)["cert_key"]
 
     def kf_alarm():
+        if not cfg.get("kf", True):
+            return np.zeros(T, bool)
         full, d0, d1 = M.sample(kfl, 8192, T, rng, S)
         r = rs.decide_batch(full, d0, d1, return_pairs=False)
         a = (r["cert_key"] != 0) | (r["log_EI"] >= rs.thr2)

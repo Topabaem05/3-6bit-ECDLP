@@ -19,18 +19,22 @@ def load(name):
 
 
 def main(out):
-    m0, m1, m3, m4 = load("m0_selftest.json"), load("m1_exact.json"), load("m3_combine.json"), load("m4_direct.json")
-    hon = load("m2_honest.json")
+    import glob
+    from m3_combine import load_all
+    m0, m1, m3 = load("m0_selftest.json"), load("m1_exact.json"), load("m3_combine.json")
+    m4 = {"results": [r for p in sorted(glob.glob(os.path.join(M.OUT, "m4_direct_*.json")))
+                      for r in json.load(open(p))["results"]]}
+    _, kf, _ = load_all()
     kf_honest = {}
-    if hon:
-        for v in hon["results"].values():
-            if v["kind"] == "kf":
-                T = v["T"]
-                kf_honest[f"{v['setting']}|N{v['N']}"] = dict(
-                    T=T, frozen_alarm=v["counts"]["frozen_alarm"] / T,
-                    ruleEI_ge={a: c / T for a, c in v["counts"]["ruleEI_ge"].items()},
-                    kfg_ge={a: c / T for a, c in v["counts"]["kfg_ge"].items()},
-                    ruleEI_quantiles_50_99_100=v["ruleEI_q"], kfg_quantiles_50_99_100=v["kfg_q"])
+    for (fam, eps, setting, N), v in sorted(kf.items()):
+        if fam != "none":
+            continue
+        T = v["T"]
+        kf_honest[f"{setting}|N{N}"] = dict(
+            T=T, frozen_alarm=v["counts"]["frozen_alarm"] / T,
+            ruleEI_ge={a: c / T for a, c in v["counts"]["ruleEI_ge"].items()},
+            kfg_ge={a: c / T for a, c in v["counts"]["kfg_ge"].items()},
+            upper95_if_zero=M.upper95_zero(T))
     res = dict(
         track="r6_m4_redesign/kf_gap/mitigation",
         date="2026-12-07",
