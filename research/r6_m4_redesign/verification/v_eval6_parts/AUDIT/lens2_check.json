@@ -1,0 +1,1758 @@
+{
+  "tree_hygiene": {
+    "n_files": 36,
+    "symlinks": [],
+    "bytecode": [],
+    "special": [],
+    "unpinned": [],
+    "reblind_rule_format": "r6-reblind-v4x-rule/2",
+    "has_v1_reblind_tool": false
+  },
+  "check_user_package": {
+    "exit_code": 0,
+    "package_ok_in_stdout": true,
+    "pycache_prefix_empty_after": true,
+    "stderr": ""
+  },
+  "r6env_syntax": {
+    "bash_rc": 0,
+    "zsh_rc": 0
+  },
+  "budget_and_constants": {
+    "rep_delay_max_s": {
+      "max_s": 0.0016006978794642858,
+      "binding_job": "B",
+      "per_job_s": {
+        "PRE": 0.0017876046875,
+        "A": 0.0016264988636363637,
+        "B": 0.0016006978794642858
+      }
+    },
+    "rep_delay_max_ms": 1.6007,
+    "f9_ratio_max": {
+      "max_ratio": 1.4313791283918613,
+      "binding_job": "PRE",
+      "per_job": {
+        "PRE": 1.4313791283918613,
+        "A": 1.8424928488702776,
+        "B": 1.8318015852405645
+      }
+    },
+    "min_remaining_matches_reg": true,
+    "budget_table_reg_values": {
+      "P1": {
+        "n_pubs": 3,
+        "shots": 3584,
+        "cap_s": 21,
+        "reserve_s": 21,
+        "pess_per_pub_s": 16.9,
+        "be_ms": 1.674
+      },
+      "P1b": {
+        "n_pubs": 1,
+        "shots": 2048,
+        "cap_s": 10,
+        "reserve_s": 10,
+        "pess_per_pub_s": 6.09,
+        "be_ms": 2.441
+      },
+      "P2": {
+        "n_pubs": 1,
+        "shots": 16384,
+        "cap_s": 3,
+        "reserve_s": 14,
+        "pess_per_pub_s": 13.68,
+        "be_ms": -0.122
+      },
+      "PRE": {
+        "n_pubs": 4,
+        "shots": 8192,
+        "cap_s": 35,
+        "reserve_s": 35,
+        "pess_per_pub_s": 24.45,
+        "be_ms": 1.831
+      },
+      "A": {
+        "n_pubs": 7,
+        "shots": 45056,
+        "cap_s": 111,
+        "reserve_s": 111,
+        "pess_per_pub_s": 60.24,
+        "be_ms": 1.687
+      },
+      "B": {
+        "n_pubs": 17,
+        "shots": 114688,
+        "cap_s": 278,
+        "reserve_s": 278,
+        "pess_per_pub_s": 151.76,
+        "be_ms": 1.683
+      }
+    },
+    "sim_region_reg": {
+      "cz_error_max": 0.00335,
+      "readout_error_max": 0.05,
+      "t1_min_us": 176.6,
+      "t2_min_us": 90.6,
+      "sq_error_max": 0.000375
+    },
+    "layout_filters_reg": {
+      "cz_error_max": 0.005,
+      "readout_error_max_control": 0.03,
+      "t1_min_us": 100.0,
+      "t2_min_us": 50.0,
+      "outside_sim_region": "do_not_run"
+    },
+    "usage_reg": {
+      "read_interval_s": 60,
+      "max_reads": 30
+    },
+    "runtime_reg": {
+      "package": "qiskit-ibm-runtime",
+      "pin": "0.51.0",
+      "sampler_module": "qiskit_ibm_runtime.sampler",
+      "qiskit": "2.6.3",
+      "qiskit_aer": "0.18.4",
+      "qiskit_qasm3_import": "0.6.0",
+      "numpy": "2.4.6",
+      "python": "3.11"
+    },
+    "milestone_has_v43_freeze_sha": false,
+    "stale_num_checks": {
+      "OPERATOR_GUIDE_KO.md": {
+        "176.7": [],
+        "90.7": [],
+        "T1_177": [],
+        "T2_91": [],
+        "old_A_cap_133": [],
+        "old_B_cap_336": [],
+        "old_P1_cap_20": [],
+        "old_PRE_cap_30": [],
+        "rep_delay_1_60": [
+          {
+            "line": 349,
+            "text": "- **백엔드 점검:** operational, `if_else`, CZ, T5 배치 수, 기본 rep_delay ≤ 등록 한도(v4.2 값 1.60 ms; 이보다 크면 비관 모형에서 B가 cap에 끊김 → 시작 안 함), 모든 등록 cap으로 sampler 생성."
+          }
+        ],
+        "176.6": [
+          {
+            "line": 9,
+            "text": "- **숫자.** 캡, 허용 오차, α_KF, 시간 창, 샘플러 옵션, 배치 필터, 시뮬레이션 영역(v4.3: T1 ≥ 176.6 µs, T2 ≥ 90.6 µs), 프로브 F8 정확 계수 문턱은 모두 **등록에서** 온다. 스크립트에는 숫자를 고정하지 않았다. 이 안내서 표의 숫자는 v"
+          },
+          {
+            "line": 67,
+            "text": "| 3 | **프로브 F8 정확 계수 문턱 & 시뮬레이션 영역 내림:** `s3_probe.py` F8이 `PRB_PAT`+`PRB_PATC` 6개 정확 계수(`first_1/0`, `pooled_0/1`, `fresh_0/1`)를 정확 합성곱 모서리 문턱(α = 0.01)과 대조하고,"
+          },
+          {
+            "line": 350,
+            "text": "- **배치 [등록 규칙]:** 등록 필터(`--show`의 `layout`: CZ ≤ 5e-3, 제어 판독 ≤ 3e-2, T1 ≥ 100 µs, T2 ≥ 50 µs)를 통과하고 **시뮬레이션 영역 안**(`layout.sim_region`: CZ ≤ 3.35e-3, 판독 ≤ 5e-2,"
+          }
+        ],
+        "90.6": [
+          {
+            "line": 9,
+            "text": "- **숫자.** 캡, 허용 오차, α_KF, 시간 창, 샘플러 옵션, 배치 필터, 시뮬레이션 영역(v4.3: T1 ≥ 176.6 µs, T2 ≥ 90.6 µs), 프로브 F8 정확 계수 문턱은 모두 **등록에서** 온다. 스크립트에는 숫자를 고정하지 않았다. 이 안내서 표의 숫자는 v"
+          },
+          {
+            "line": 67,
+            "text": "| 3 | **프로브 F8 정확 계수 문턱 & 시뮬레이션 영역 내림:** `s3_probe.py` F8이 `PRB_PAT`+`PRB_PATC` 6개 정확 계수(`first_1/0`, `pooled_0/1`, `fresh_0/1`)를 정확 합성곱 모서리 문턱(α = 0.01)과 대조하고,"
+          },
+          {
+            "line": 350,
+            "text": "- **배치 [등록 규칙]:** 등록 필터(`--show`의 `layout`: CZ ≤ 5e-3, 제어 판독 ≤ 3e-2, T1 ≥ 100 µs, T2 ≥ 50 µs)를 통과하고 **시뮬레이션 영역 안**(`layout.sim_region`: CZ ≤ 3.35e-3, 판독 ≤ 5e-2,"
+          }
+        ],
+        "max_reads_30": [
+          {
+            "line": 70,
+            "text": "| 6 | 필수 예행연습이 등록 `max_reads`(30)까지 읽고(B10·B15·B25), 관문 `SUBMIT` 확인, `refetch` 분기(B39–B41) + 인스턴스 재사용·소각 분기(B42) + 모든 분기 `package_all`(SIGMA chmod 000) 검증, 예외 시"
+          },
+          {
+            "line": 252,
+            "text": "- 걸리는 시간: 이 기계에서 약 10분(사용량 미보고 분기 B10·B15·B25가 등록 상한 `max_reads`(30)까지 다시 읽는다. 예행연습은 읽기 사이에 기다리지 않는다)."
+          },
+          {
+            "line": 383,
+            "text": "for i in $(seq 1 30); do r6py $G/s3_probe.py --ws $WS usage --job P1; rc=$?; [ $rc -ne 4 ] && break; sleep 60; done; echo \"exit $rc\""
+          },
+          {
+            "line": 398,
+            "text": "| F5 행 맞춤, F6 순서 가드, F7 비트 규약 | u = v ≥ 문턱(0.5), 경보 없음, PAT 30 / PATC 225 | 시작 안 함 |"
+          },
+          {
+            "line": 419,
+            "text": "for i in $(seq 1 30); do r6py $G/s3c_calib.py --ws $WS usage; rc=$?; [ $rc -ne 4 ] && break; sleep 60; done; echo \"exit $rc\""
+          },
+          {
+            "line": 424,
+            "text": "- 사용량이 집계될 때까지 evaluate는 거부한다(\"usage still pending\"). 등록된 횟수(30)만큼 읽어도 보고되지 않으면 evaluate가 DO_NOT_START(P5_USAGE_NOT_REPORTED)를 낸다 [스텁 확인]."
+          },
+          {
+            "line": 459,
+            "text": "for i in $(seq 1 30); do out=$(r6py $G/s4e_fetch.py --ws $WS usage --job A); echo \"$out\"; echo \"$out\" | grep -q \"final True\" && break; sleep 60; done"
+          }
+        ],
+        "MILESTONE_H_v43_freeze": [
+          {
+            "line": 184,
+            "text": "#   MILESTONE_H.md의 v4.3 동결 기록(동결 단계가 적은 sha256)과도 같은지 눈으로 확인한다"
+          }
+        ],
+        "v4.2_tag_r6v42": [
+          {
+            "line": 127,
+            "text": "**(2) 사전 점검 뒤 — 시도의 파일** (시도마다 gist 하나 또는 디렉터리 하나; 이름은 `r6py $G/s5_publish.py --ws $WS list`가 출력하는 `r6-v42-<attempt id>`. 접두어 \"v42\"는 체인 이름이며 v4.3 시도에도 그대로다):"
+          },
+          {
+            "line": 439,
+            "text": "#   NONE_FOUND_CHECK_DASHBOARD     -> [사용자만] IBM 대시보드에서 태그 r6v42 / job-<J> 의 job이 없는지 직접 확인한 뒤:"
+          }
+        ],
+        "v4.2_baseline_label": [
+          {
+            "line": 349,
+            "text": "- **백엔드 점검:** operational, `if_else`, CZ, T5 배치 수, 기본 rep_delay ≤ 등록 한도(v4.2 값 1.60 ms; 이보다 크면 비관 모형에서 B가 cap에 끊김 → 시작 안 함), 모든 등록 cap으로 sampler 생성."
+          },
+          {
+            "line": 366,
+            "text": "선언을 공개한 뒤 바꿀 수 없다. 첫 job 전 필요한 남은 허용량(v4.2 값; 정본은 `--show`의 `required_remaining_s`, 스크립트도 출력):"
+          },
+          {
+            "line": 492,
+            "text": "- 관문 = 내보내기 충실도 → C1(decode 재계산·입력·공개값·재현) → 등록 관문(rev 1 + KF-G, **PSI 봉인만**) → U_A 규칙 U2 → 규칙 H로 `cap_B' = min(278, floor(480 − S_L − 5))`, `cap_B' ≥ 274`(v4.2"
+          },
+          {
+            "line": 568,
+            "text": "## 8. 예산 (v4.2 값; 정본은 `--show`, 스크립트는 등록에서 읽음)"
+          }
+        ]
+      },
+      "CHECKLIST_KO.md": {
+        "176.7": [],
+        "90.7": [],
+        "T1_177": [],
+        "T2_91": [],
+        "old_A_cap_133": [],
+        "old_B_cap_336": [],
+        "old_P1_cap_20": [],
+        "old_PRE_cap_30": [],
+        "rep_delay_1_60": [],
+        "176.6": [
+          {
+            "line": 29,
+            "text": "- [ ] `s4a_layout.py --snapshot $WS/operator/calib_${BK}_<UTC>.json` exit 0 (필터 통과, 시뮬레이션 영역 안: T1 ≥ 176.6 µs, T2 ≥ 90.6 µs 등; 아니면 그날 실행 안 함)"
+          }
+        ],
+        "90.6": [
+          {
+            "line": 29,
+            "text": "- [ ] `s4a_layout.py --snapshot $WS/operator/calib_${BK}_<UTC>.json` exit 0 (필터 통과, 시뮬레이션 영역 안: T1 ≥ 176.6 µs, T2 ≥ 90.6 µs 등; 아니면 그날 실행 안 함)"
+          }
+        ],
+        "max_reads_30": [],
+        "MILESTONE_H_v43_freeze": [
+          {
+            "line": 7,
+            "text": "- [ ] `cat $REG_SHA_FILE` = `shasum -a 256 $REG` = MILESTONE_H.md의 v4.3 동결 기록 → `export REG_SHA=<값>` (§0.6)"
+          }
+        ],
+        "v4.2_tag_r6v42": [],
+        "v4.2_baseline_label": []
+      }
+    }
+  },
+  "cli_and_scripts": {
+    "n_cli_checked": 18,
+    "bootstrap_missing": [],
+    "all_py_in_pkg": [
+      "guide/probe_circuits/make_probe_qasm.py",
+      "guide/ref/api_smoke.py",
+      "guide/ref/hwlib.py",
+      "guide/ref/rehearsal_v42.py",
+      "guide/ref/s0_preflight.py",
+      "guide/ref/s2_backend.py",
+      "guide/ref/s3_probe.py",
+      "guide/ref/s3c_calib.py",
+      "guide/ref/s4a_layout.py",
+      "guide/ref/s4b_prepare.py",
+      "guide/ref/s4c_audit.py",
+      "guide/ref/s4d_submit.py",
+      "guide/ref/s4e_fetch.py",
+      "guide/ref/s4f_analyst.py",
+      "guide/ref/s4g_referee.py",
+      "guide/ref/s4p_order.py",
+      "guide/ref/s5_publish.py",
+      "guide/ref/s6_package.py",
+      "guide/ref/stub_runtime_src.py",
+      "guide/ref/verified_run.py",
+      "protocol42/budget_v42.py",
+      "protocol42/referee_v42.py",
+      "rule/rule_v42_extras.py",
+      "secrets/derive_check.py",
+      "secrets/reblind_v4x.py",
+      "tools/check_user_package.py"
+    ],
+    "n_guide_cmds_checked": 94,
+    "failed_guide_cmds": [],
+    "all_guide_cmds": [
+      {
+        "line": 121,
+        "script": "s5_publish.py",
+        "rest": "readback-instance --instance $INST --downloaded \"$RB0/$f\"",
+        "used_flags": [
+          "--instance",
+          "--downloaded"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "readback-instance",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 144,
+        "script": "s5_publish.py",
+        "rest": "--ws $WS readback --downloaded $WS/readback/<파일>",
+        "used_flags": [
+          "--ws",
+          "--downloaded"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "readback",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 146,
+        "script": "s5_publish.py",
+        "rest": "--ws $WS list",
+        "used_flags": [
+          "--ws"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "list",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 186,
+        "script": "check_user_package.py",
+        "rest": "--registration $REG --registration-sha256 $REG_SHA --show",
+        "used_flags": [
+          "--registration",
+          "--registration-sha256",
+          "--show"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 246,
+        "script": "reblind_v4x.py",
+        "rest": "prepare --registration $REG --registration-sha256 $REG_SHA --out $RH/inst",
+        "used_flags": [
+          "--registration",
+          "--registration-sha256",
+          "--out"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "prepare",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 248,
+        "script": "rehearsal_v42.py",
+        "rest": "--base $RH/run --registration $REG --registration-sha256 $REG_SHA --instance $RH/inst --phase all --out $RH/rehearsal.js",
+        "used_flags": [
+          "--base",
+          "--registration",
+          "--registration-sha256",
+          "--instance",
+          "--phase",
+          "--out"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 260,
+        "script": "api_smoke.py",
+        "rest": "--ws $WS offline",
+        "used_flags": [
+          "--ws"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "offline",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 266,
+        "script": "api_smoke.py",
+        "rest": "--ws $WS account --backend $BK",
+        "used_flags": [
+          "--ws",
+          "--backend"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "account",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 277,
+        "script": "rehearsal_v42.py",
+        "rest": "--base $RH/manual --registration $REG --registration-sha256 $REG_SHA --phase stubenv",
+        "used_flags": [
+          "--base",
+          "--registration",
+          "--registration-sha256",
+          "--phase"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 279,
+        "script": "s0_preflight.py",
+        "rest": "--ws $RH/manual_ws --rehearsal --instance $RH/inst --campaign-sha256 <$RH/inst의 파생 sha256>",
+        "used_flags": [
+          "--ws",
+          "--rehearsal",
+          "--instance",
+          "--campaign-sha256"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 302,
+        "script": "s0_preflight.py",
+        "rest": "--ws $WS --instance $INST --campaign-sha256 $INST_SHA --account-name r6-open [--prior-attempt-ws <같은 등록의 앞선 $WS> ...]",
+        "used_flags": [
+          "--ws",
+          "--instance",
+          "--campaign-sha256",
+          "--account-name",
+          "--prior-attempt-ws"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 319,
+        "script": "reblind_v4x.py",
+        "rest": "prepare --registration $REG --registration-sha256 $REG_SHA --out $INST",
+        "used_flags": [
+          "--registration",
+          "--registration-sha256",
+          "--out"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "prepare",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 321,
+        "script": "derive_check.py",
+        "rest": "--instance $INST --mode public",
+        "used_flags": [
+          "--instance",
+          "--mode"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 322,
+        "script": "derive_check.py",
+        "rest": "--instance $INST --mode psi --mode operator",
+        "used_flags": [
+          "--instance",
+          "--mode",
+          "--mode"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 340,
+        "script": "s2_backend.py",
+        "rest": "--ws $WS --list",
+        "used_flags": [
+          "--ws",
+          "--list"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 341,
+        "script": "s2_backend.py",
+        "rest": "--ws $WS --backend $BK",
+        "used_flags": [
+          "--ws",
+          "--backend"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 342,
+        "script": "s4a_layout.py",
+        "rest": "--ws $WS --snapshot <위 출력의 snapshot 경로>",
+        "used_flags": [
+          "--ws",
+          "--snapshot"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 343,
+        "script": "s4b_prepare.py",
+        "rest": "--ws $WS --backend $BK",
+        "used_flags": [
+          "--ws",
+          "--backend"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 344,
+        "script": "s4c_audit.py",
+        "rest": "--ws $WS --job A",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 345,
+        "script": "s4c_audit.py",
+        "rest": "--ws $WS --job B",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 346,
+        "script": "s4p_order.py",
+        "rest": "--ws $WS check",
+        "used_flags": [
+          "--ws"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "check",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 363,
+        "script": "s3_probe.py",
+        "rest": "--ws $WS declare --set P1,P1b,P2",
+        "used_flags": [
+          "--ws",
+          "--set"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "declare",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 378,
+        "script": "s3_probe.py",
+        "rest": "--ws $WS build  --job P1 --backend $BK",
+        "used_flags": [
+          "--ws",
+          "--job",
+          "--backend"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "build",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 379,
+        "script": "s3_probe.py",
+        "rest": "--ws $WS submit --job P1 --backend $BK --confirm P1 --public-run-files $RF [--remaining-s <대시보드>]",
+        "used_flags": [
+          "--ws",
+          "--job",
+          "--backend",
+          "--confirm",
+          "--public-run-files",
+          "--remaining-s"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "submit",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 380,
+        "script": "s3_probe.py",
+        "rest": "--ws $WS fetch  --job P1",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "fetch",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 383,
+        "script": "s3_probe.py",
+        "rest": "--ws $WS usage --job P1",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "usage",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 415,
+        "script": "s3c_calib.py",
+        "rest": "--ws $WS build --backend $BK [--level 0]",
+        "used_flags": [
+          "--ws",
+          "--backend",
+          "--level"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "build",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 416,
+        "script": "s4c_audit.py",
+        "rest": "--ws $WS --job PRE",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 417,
+        "script": "s3c_calib.py",
+        "rest": "--ws $WS submit --backend $BK --confirm PRE --public-run-files $RF [--remaining-s <대시보드>]",
+        "used_flags": [
+          "--ws",
+          "--backend",
+          "--confirm",
+          "--public-run-files",
+          "--remaining-s"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "submit",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 418,
+        "script": "s3c_calib.py",
+        "rest": "--ws $WS fetch",
+        "used_flags": [
+          "--ws"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "fetch",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 419,
+        "script": "s3c_calib.py",
+        "rest": "--ws $WS usage",
+        "used_flags": [
+          "--ws"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "usage",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 420,
+        "script": "s3c_calib.py",
+        "rest": "--ws $WS evaluate [--remaining-after-s <대시보드>]",
+        "used_flags": [
+          "--ws",
+          "--remaining-after-s"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "evaluate",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 455,
+        "script": "s4d_submit.py",
+        "rest": "--ws $WS plan   --job A",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "plan",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 456,
+        "script": "s4d_submit.py",
+        "rest": "--ws $WS submit --job A --confirm A --public-run-files $RF [--remaining-s <대시보드>]",
+        "used_flags": [
+          "--ws",
+          "--job",
+          "--confirm",
+          "--public-run-files",
+          "--remaining-s"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "submit",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 457,
+        "script": "s4e_fetch.py",
+        "rest": "--ws $WS fetch  --job A",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "fetch",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 459,
+        "script": "s4e_fetch.py",
+        "rest": "--ws $WS usage --job A)",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "usage",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 469,
+        "script": "s4f_analyst.py",
+        "rest": "--ws $WS prepare --job A",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "prepare",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 470,
+        "script": "s4f_analyst.py",
+        "rest": "--ws $WS run     --job A",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "run",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 481,
+        "script": "s4g_referee.py",
+        "rest": "--ws $WS refetch --job A --public-file $WS/readback/shots_A.sha256",
+        "used_flags": [
+          "--ws",
+          "--job",
+          "--public-file"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "refetch",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 484,
+        "script": "s4g_referee.py",
+        "rest": "--ws $WS gate --public-file $WS/readback/commitments_A.txt --public-file $WS/readback/shots_A.sha256",
+        "used_flags": [
+          "--ws",
+          "--public-file",
+          "--public-file"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "gate",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 486,
+        "script": "s4p_order.py",
+        "rest": "--ws $WS release",
+        "used_flags": [
+          "--ws"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "release",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 520,
+        "script": "s4c_audit.py",
+        "rest": "--ws $WS --job B",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 521,
+        "script": "s4d_submit.py",
+        "rest": "--ws $WS submit --job B --confirm B --public-run-files $RF [--remaining-s <대시보드>]",
+        "used_flags": [
+          "--ws",
+          "--job",
+          "--confirm",
+          "--public-run-files",
+          "--remaining-s"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "submit",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 522,
+        "script": "s4e_fetch.py",
+        "rest": "--ws $WS fetch --job B",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "fetch",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 531,
+        "script": "s4f_analyst.py",
+        "rest": "--ws $WS prepare --job B",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "prepare",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 531,
+        "script": "s4f_analyst.py",
+        "rest": "--ws $WS run --job B",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "run",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 539,
+        "script": "s4p_order.py",
+        "rest": "--ws $WS verify",
+        "used_flags": [
+          "--ws"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "verify",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 540,
+        "script": "s4g_referee.py",
+        "rest": "--ws $WS refetch --job B --public-file $WS/readback/shots_B.sha256",
+        "used_flags": [
+          "--ws",
+          "--job",
+          "--public-file"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "refetch",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 541,
+        "script": "s4g_referee.py",
+        "rest": "--ws $WS final --public-file $WS/readback/commitments_A.txt --public-file $WS/readback/shots_A.sha256 --public-file $WS/",
+        "used_flags": [
+          "--ws",
+          "--public-file",
+          "--public-file",
+          "--public-file",
+          "--public-file"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "final",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 544,
+        "script": "s4p_order.py",
+        "rest": "--ws $WS open",
+        "used_flags": [
+          "--ws"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "open",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 615,
+        "script": "s4g_referee.py",
+        "rest": "--ws $WS final",
+        "used_flags": [
+          "--ws"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "final",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 616,
+        "script": "s6_package.py",
+        "rest": "--ws $WS",
+        "used_flags": [
+          "--ws"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 629,
+        "script": "s6_package.py",
+        "rest": "--ws $WS",
+        "used_flags": [
+          "--ws"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 666,
+        "script": "check_user_package.py",
+        "rest": "--registration $REG --registration-sha256 $REG_SHA --show",
+        "used_flags": [
+          "--registration",
+          "--registration-sha256",
+          "--show"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 668,
+        "script": "reblind_v4x.py",
+        "rest": "prepare --registration $REG --registration-sha256 $REG_SHA --out $RH/inst",
+        "used_flags": [
+          "--registration",
+          "--registration-sha256",
+          "--out"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "prepare",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 669,
+        "script": "rehearsal_v42.py",
+        "rest": "--base $RH/run --registration $REG --registration-sha256 $REG_SHA --instance $RH/inst --phase all --out $RH/rehearsal.js",
+        "used_flags": [
+          "--base",
+          "--registration",
+          "--registration-sha256",
+          "--instance",
+          "--phase",
+          "--out"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 672,
+        "script": "reblind_v4x.py",
+        "rest": "prepare --registration $REG --registration-sha256 $REG_SHA --out $INST",
+        "used_flags": [
+          "--registration",
+          "--registration-sha256",
+          "--out"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "prepare",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 673,
+        "script": "derive_check.py",
+        "rest": "--instance $INST --mode public",
+        "used_flags": [
+          "--instance",
+          "--mode"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 673,
+        "script": "derive_check.py",
+        "rest": "--instance $INST --mode psi --mode operator",
+        "used_flags": [
+          "--instance",
+          "--mode",
+          "--mode"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 675,
+        "script": "s5_publish.py",
+        "rest": "readback-instance --instance $INST --downloaded $RB0/<파일>",
+        "used_flags": [
+          "--instance",
+          "--downloaded"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "readback-instance",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 678,
+        "script": "s0_preflight.py",
+        "rest": "--ws $WS --instance $INST --campaign-sha256 $INST_SHA --account-name r6-open [--prior-attempt-ws ...]",
+        "used_flags": [
+          "--ws",
+          "--instance",
+          "--campaign-sha256",
+          "--account-name",
+          "--prior-attempt-ws"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 680,
+        "script": "api_smoke.py",
+        "rest": "--ws $WS offline",
+        "used_flags": [
+          "--ws"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "offline",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 682,
+        "script": "api_smoke.py",
+        "rest": "--ws $WS account --backend $BK",
+        "used_flags": [
+          "--ws",
+          "--backend"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "account",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 684,
+        "script": "s2_backend.py",
+        "rest": "--ws $WS --backend $BK",
+        "used_flags": [
+          "--ws",
+          "--backend"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 685,
+        "script": "s4a_layout.py",
+        "rest": "--ws $WS --snapshot $WS/operator/calib_${BK}_<UTC>.json",
+        "used_flags": [
+          "--ws",
+          "--snapshot"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 686,
+        "script": "s4b_prepare.py",
+        "rest": "--ws $WS --backend $BK",
+        "used_flags": [
+          "--ws",
+          "--backend"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 687,
+        "script": "s4c_audit.py",
+        "rest": "--ws $WS --job A",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 687,
+        "script": "s4c_audit.py",
+        "rest": "--ws $WS --job B",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 688,
+        "script": "s4p_order.py",
+        "rest": "--ws $WS check",
+        "used_flags": [
+          "--ws"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "check",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 690,
+        "script": "s3_probe.py",
+        "rest": "--ws $WS declare --set P1,P1b,P2",
+        "used_flags": [
+          "--ws",
+          "--set"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "declare",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 691,
+        "script": "s3_probe.py",
+        "rest": "--ws $WS build --job P1 --backend $BK",
+        "used_flags": [
+          "--ws",
+          "--job",
+          "--backend"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "build",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 692,
+        "script": "s3_probe.py",
+        "rest": "--ws $WS submit --job P1 --backend $BK --confirm P1 --public-run-files $RF",
+        "used_flags": [
+          "--ws",
+          "--job",
+          "--backend",
+          "--confirm",
+          "--public-run-files"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "submit",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 693,
+        "script": "s3_probe.py",
+        "rest": "--ws $WS fetch --job P1",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "fetch",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 696,
+        "script": "s3c_calib.py",
+        "rest": "--ws $WS build --backend $BK",
+        "used_flags": [
+          "--ws",
+          "--backend"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "build",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 697,
+        "script": "s4c_audit.py",
+        "rest": "--ws $WS --job PRE",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 698,
+        "script": "s3c_calib.py",
+        "rest": "--ws $WS submit --backend $BK --confirm PRE --public-run-files $RF",
+        "used_flags": [
+          "--ws",
+          "--backend",
+          "--confirm",
+          "--public-run-files"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "submit",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 699,
+        "script": "s3c_calib.py",
+        "rest": "--ws $WS fetch",
+        "used_flags": [
+          "--ws"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "fetch",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 700,
+        "script": "s3c_calib.py",
+        "rest": "--ws $WS evaluate",
+        "used_flags": [
+          "--ws"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "evaluate",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 702,
+        "script": "s4d_submit.py",
+        "rest": "--ws $WS submit --job A --confirm A --public-run-files $RF",
+        "used_flags": [
+          "--ws",
+          "--job",
+          "--confirm",
+          "--public-run-files"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "submit",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 703,
+        "script": "s4e_fetch.py",
+        "rest": "--ws $WS fetch --job A",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "fetch",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 704,
+        "script": "s4f_analyst.py",
+        "rest": "--ws $WS prepare --job A",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "prepare",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 704,
+        "script": "s4f_analyst.py",
+        "rest": "--ws $WS run --job A",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "run",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 706,
+        "script": "s4g_referee.py",
+        "rest": "--ws $WS refetch --job A --public-file $WS/readback/shots_A.sha256",
+        "used_flags": [
+          "--ws",
+          "--job",
+          "--public-file"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "refetch",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 707,
+        "script": "s4g_referee.py",
+        "rest": "--ws $WS gate --public-file $WS/readback/commitments_A.txt --public-file $WS/readback/shots_A.sha256",
+        "used_flags": [
+          "--ws",
+          "--public-file",
+          "--public-file"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "gate",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 708,
+        "script": "s4p_order.py",
+        "rest": "--ws $WS release",
+        "used_flags": [
+          "--ws"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "release",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 710,
+        "script": "s4d_submit.py",
+        "rest": "--ws $WS submit --job B --confirm B --public-run-files $RF",
+        "used_flags": [
+          "--ws",
+          "--job",
+          "--confirm",
+          "--public-run-files"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "submit",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 711,
+        "script": "s4e_fetch.py",
+        "rest": "--ws $WS fetch --job B",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "fetch",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 712,
+        "script": "s4f_analyst.py",
+        "rest": "--ws $WS prepare --job B",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "prepare",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 712,
+        "script": "s4f_analyst.py",
+        "rest": "--ws $WS run --job B",
+        "used_flags": [
+          "--ws",
+          "--job"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "run",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 714,
+        "script": "s4p_order.py",
+        "rest": "--ws $WS verify",
+        "used_flags": [
+          "--ws"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "verify",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 715,
+        "script": "s4g_referee.py",
+        "rest": "--ws $WS refetch --job B --public-file $WS/readback/shots_B.sha256",
+        "used_flags": [
+          "--ws",
+          "--job",
+          "--public-file"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "refetch",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 716,
+        "script": "s4g_referee.py",
+        "rest": "--ws $WS final --public-file $WS/readback/commitments_A.txt --public-file $WS/readback/shots_A.sha256 --public-file $WS/",
+        "used_flags": [
+          "--ws",
+          "--public-file",
+          "--public-file",
+          "--public-file",
+          "--public-file"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "final",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 718,
+        "script": "s4p_order.py",
+        "rest": "--ws $WS open",
+        "used_flags": [
+          "--ws"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": "open",
+        "subcmd_ok": true,
+        "ok": true
+      },
+      {
+        "line": 719,
+        "script": "s6_package.py",
+        "rest": "--ws $WS",
+        "used_flags": [
+          "--ws"
+        ],
+        "unknown_flags": [],
+        "found_subcmd": null,
+        "subcmd_ok": true,
+        "ok": true
+      }
+    ],
+    "hwlib_stale_lines": [
+      {
+        "line": 1,
+        "text": "\"\"\"hwlib.py -- shared helpers of chain R for a v4.x registration (w14_campaign_v4_2/package/guide/ref; v4.2 rewrite of"
+      },
+      {
+        "line": 68,
+        "text": "CHAIN = \"chain R v4.2 (w14 PART chain)\""
+      },
+      {
+        "line": 89,
+        "text": "\"probe_circuits\": {\"dir\": \"w14_campaign_v4_2/package/guide/probe_circuits\", \"manifest\": \"probe_manifest.json\","
+      },
+      {
+        "line": 1049,
+        "text": "lines = [f\"# R6 hardware run files ({INVENTORY_FORMAT}); publish BEFORE any data (guide 0.3)\","
+      }
+    ],
+    "script_guide_refs": [
+      {
+        "file": "guide/ref/api_smoke.py",
+        "line": 13,
+        "ref": "guide section 3",
+        "text": "usage fields of a real job, row order, metadata echo by the server: probe P1 measures those (guide section 3)."
+      },
+      {
+        "file": "guide/ref/hwlib.py",
+        "line": 721,
+        "ref": "guide section 1.1",
+        "text": "raise SystemExit(\"qiskit-ibm-runtime is not installed in this Python (operator venv, guide section 1.1)\")"
+      },
+      {
+        "file": "guide/ref/hwlib.py",
+        "line": 1049,
+        "ref": "guide 0.3",
+        "text": "lines = [f\"# R6 hardware run files ({INVENTORY_FORMAT}); publish BEFORE any data (guide 0.3)\","
+      },
+      {
+        "file": "guide/ref/rehearsal_v42.py",
+        "line": 3,
+        "ref": "guide section 4.11",
+        "text": "rehearsal instance, plus every failure branch of guide section 4.11.  Nothing is submitted to IBM; no credential."
+      },
+      {
+        "file": "guide/ref/rehearsal_v42.py",
+        "line": 988,
+        "ref": "guide 1.2 (d)",
+        "text": "\"\"\"--phase stubenv (guide 1.2 (d), V-eval5 REHEARSE M1 / G3 / G4 + H-D8 item 2): a stub runtime for a MANUAL walk"
+      },
+      {
+        "file": "guide/ref/rehearsal_v42.py",
+        "line": 1000,
+        "ref": "guide 10.3",
+        "text": "H.say(\"a rehearsal workspace submits only to this stub; delete $RH when done (guide 10.3)\")"
+      },
+      {
+        "file": "guide/ref/s0_preflight.py",
+        "line": 7,
+        "ref": "guide 1.2",
+        "text": "Rehearsal only (submits only to the stub runtime; guide 1.2; the stub is put on sys.path by rehearsal_v42.py or by"
+      },
+      {
+        "file": "guide/ref/s0_preflight.py",
+        "line": 217,
+        "ref": "guide 1.1",
+        "text": "f\"package: a hardware workspace needs the real qiskit-ibm-runtime {rt['pin']} (guide 1.1); a \""
+      },
+      {
+        "file": "guide/ref/s0_preflight.py",
+        "line": 218,
+        "ref": "guide 1.2 (d)",
+        "text": "\"stub walk needs --rehearsal (guide 1.2 (d))\")"
+      },
+      {
+        "file": "guide/ref/s0_preflight.py",
+        "line": 221,
+        "ref": "guide 1.1",
+        "text": "f\"pin {rt['pin']} in the operating venv (guide 1.1)\")"
+      },
+      {
+        "file": "guide/ref/s0_preflight.py",
+        "line": 223,
+        "ref": "guide 1.1",
+        "text": "P.append(f\"qiskit-ibm-runtime {got} installed != registered pin {rt['pin']} (guide 1.1)\")"
+      },
+      {
+        "file": "guide/ref/s0_preflight.py",
+        "line": 367,
+        "ref": "guide section 2",
+        "text": "\"(reblind_v4x.py prepare, guide section 2) and a new $WS\")"
+      },
+      {
+        "file": "guide/ref/s0_preflight.py",
+        "line": 374,
+        "ref": "guide 1.4",
+        "text": "\"needs a new workspace (one workspace = one attempt; guide 1.4)\")"
+      },
+      {
+        "file": "guide/ref/s2_backend.py",
+        "line": 3,
+        "ref": "guide 1.3",
+        "text": "Usage (operator venv with the PINNED qiskit-ibm-runtime; account saved by the user, guide 1.3; no job is created):"
+      },
+      {
+        "file": "guide/ref/s4a_layout.py",
+        "line": 8,
+        "ref": "guide 4.1",
+        "text": "fail the operator filters (CZ error, control readout, T1/T2; guide 4.1), ranks the rest by a heuristic infidelity"
+      },
+      {
+        "file": "guide/ref/s4b_prepare.py",
+        "line": 148,
+        "ref": "guide 4.11",
+        "text": "\"audit again; guide 4.11)\")"
+      },
+      {
+        "file": "guide/ref/s4d_submit.py",
+        "line": 102,
+        "ref": "guide 4.11",
+        "text": "f\"{win['prejob_verdict_max_age']} h): the attempt ends (guide 4.11)\")"
+      },
+      {
+        "file": "guide/ref/s4d_submit.py",
+        "line": 118,
+        "ref": "guide 4.11",
+        "text": "\"(no conclusion; guide 4.11)\")"
+      },
+      {
+        "file": "guide/ref/s4g_referee.py",
+        "line": 20,
+        "ref": "guide 0.3",
+        "text": "Values come from the PUBLIC copies (files downloaded back from the public place, guide 0.3); --public-hex"
+      },
+      {
+        "file": "guide/ref/s4g_referee.py",
+        "line": 38,
+        "ref": "guide section 2",
+        "text": "written, and outcome.json records \"sigma_seal\": \"closed\".  The instance stays reusable (guide section 2)."
+      },
+      {
+        "file": "guide/ref/s4g_referee.py",
+        "line": 124,
+        "ref": "guide 6.3",
+        "text": "f\"guide 6.3) of job(s) {', '.join(miss)} has not been run.  Run first: {cmds}\")"
+      },
+      {
+        "file": "guide/ref/s4g_referee.py",
+        "line": 264,
+        "ref": "guide section 6.4",
+        "text": "H.say(\"   (the meaning of each reason and what to do next: guide section 6.4, table 'GATE STOP')\")"
+      },
+      {
+        "file": "guide/ref/s5_publish.py",
+        "line": 1,
+        "ref": "guide section 0.3",
+        "text": "\"\"\"s5_publish.py -- publication helper (guide section 0.3): what to publish when, staging, and READ-BACK verification."
+      },
+      {
+        "file": "guide/ref/s6_package.py",
+        "line": 17,
+        "ref": "guide 6.3",
+        "text": "ever written into $WS, rotate it in the IBM Cloud console (guide 6.3)."
+      },
+      {
+        "file": "guide/ref/s6_package.py",
+        "line": 23,
+        "ref": "guide section 2",
+        "text": "it over) BURNS the instance: record it with `--record-burn \"<what>\"` (guide section 2)."
+      },
+      {
+        "file": "guide/ref/s6_package.py",
+        "line": 149,
+        "ref": "guide 6.3",
+        "text": "\"was ever written (guide 6.3)\")"
+      },
+      {
+        "file": "guide/ref/s6_package.py",
+        "line": 209,
+        "ref": "guide section 2",
+        "text": "\"not burned -- reusable for a new attempt (guide section 2); keep operator_side/ and \""
+      }
+    ],
+    "s4g_submission_B_reads": [
+      {
+        "line": 154,
+        "text": "sub = H.load_json(os.path.join(P[\"publish\"], f\"submission_{job}.json\"))"
+      },
+      {
+        "line": 322,
+        "text": "sp = os.path.join(P[\"publish\"], f\"submission_{campaign['job_b_pub_order']['job']}.json\")"
+      }
+    ]
+  }
+}
