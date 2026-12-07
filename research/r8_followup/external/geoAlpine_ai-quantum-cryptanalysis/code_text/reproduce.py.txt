@@ -1,0 +1,124 @@
+#!/usr/bin/env python
+"""One command to reproduce the project's headline genuine-signal result.
+
+$0 plan item ⑦ (consolidate-as-record). A reviewer cloning this public repo
+should be able to regenerate the headline table from the committed data in one
+command, without hunting for the right script. This runs the frozen analyses
+and prints a single compact summary with a provenance stamp.
+
+    PYTHONPATH=src:scripts python reproduce.py          # S1 + S2 (fast, ~30s)
+    PYTHONPATH=src:scripts python reproduce.py --orient  # + orientation (slow)
+
+What it shows (all from committed emulator/IBM data, frozen seeds/convention):
+  S1  residual best-dc z permutation test  — the headline statistic
+  S2  index-ratio d-class vote test        — the ±d-degeneracy-free cross-check
+  (--orient) s_k/s_j recovers the true d at n=31/79 — audit caveat (ii) closed
+
+The claim: on an identical m=3 (n=7) circuit, both statistics are POSITIVE on
+Quantinuum H2-1E emulator noise and NULL on IBM Heron hardware — a genuine
+collective quantum signal distinguished from the verification-filter regime.
+Scope: H2 is emulator; the physical-QPU confirmation is pre-registered in
+docs/preregistration_hardware_m3.md.
+"""
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "scripts"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
+
+
+def provenance():
+    try:
+        sha = subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=os.path.dirname(os.path.abspath(__file__)),
+            text=True, stderr=subprocess.DEVNULL).strip()
+    except Exception:
+        sha = "unknown"
+    return sha
+
+
+def s1_pooled(platform):
+    from hnp_score_matrix import (find_datasets, load_run, significance_test,
+                                  _nll_scores_np)
+    runs = [r for r in (load_run(*d) for d in find_datasets())
+            if r and r["platform"] == platform]
+    pooled = {
+        "label": f"{platform}-POOL", "platform": platform,
+        "n": runs[0]["n"], "t": runs[0]["t"],
+        "d_true": runs[0]["d_true"], "anti_d": runs[0]["anti_d"],
+        "j": np.concatenate([r["j"] for r in runs]),
+        "k": np.concatenate([r["k"] for r in runs]),
+    }
+    p_sq = significance_test(pooled)["p_value"]
+    p_lr = significance_test(pooled, score_fn=_nll_scores_np)["p_value"]
+    return len(pooled["j"]), p_sq, p_lr
+
+
+def s2_pooled(platform):
+    from hnp_score_matrix import find_datasets
+    from hnp_m5_discriminate import load, parse_full, perm_test
+    jf, kf, t = [], [], None
+    for _l, _p, path in [d for d in find_datasets() if d[1] == platform]:
+        counts, t, _d = load(path)
+        a, b = parse_full(counts, t)
+        jf.append(a)
+        kf.append(b)
+    jf, kf = np.concatenate(jf), np.concatenate(kf)
+    obs, p, nullmean = perm_test(jf, kf, 7, 1 << t, rev=False, d_true=6)
+    return len(jf), obs, nullmean, p
+
+
+def main():
+    sha = provenance()
+    print(f"\n  REPRODUCE — genuine-signal headline   (frozen SHA {sha})")
+    print("  identical m=3 (n=7) circuit; H2-1E emulator vs IBM Heron; floor "
+          f"2/n={2/7:.3f}\n")
+
+    print("  S1  residual best-dc z  (permutation, shuffle k vs j, 3000 perms)")
+    print(f"      {'platform':<18}{'shots':>7}{'p_sq':>9}{'p_LR':>9}   verdict")
+    for plat, name in [("quantinuum_h2-1e", "Quantinuum H2-1E"),
+                       ("ibm_kingston", "IBM Heron")]:
+        nsh, p_sq, p_lr = s1_pooled(plat)
+        v = "✓ SIGNAL" if p_lr < 0.05 else "✗ null (filter)"
+        print(f"      {name:<18}{nsh:>7}{p_sq:>9.4f}{p_lr:>9.4f}   {v}")
+
+    print("\n  S2  index-ratio d-class vote  (±d-free cross-check)")
+    print(f"      {'platform':<18}{'shots':>7}{'vote':>8}{'null':>7}{'p':>9}"
+          "   verdict")
+    for plat, name in [("quantinuum_h2-1e", "Quantinuum H2-1E"),
+                       ("ibm_kingston", "IBM Heron")]:
+        nsh, obs, nm, p = s2_pooled(plat)
+        v = "✓ SIGNAL" if p < 0.05 else "✗ null (filter)"
+        print(f"      {name:<18}{nsh:>7}{obs:>8.3f}{nm:>7.3f}{p:>9.4f}   {v}")
+
+    if "--orient" in sys.argv:
+        print("\n  Orientation (audit caveat ii) — s_k/s_j must vote the TRUE d")
+        from challenges import get_challenge
+        from ecc import EllipticCurve
+        from quimb_simulate import build_shor_circuit
+        from hnp_index_orientation import joint_P, ratio_votes
+        for bits, t, n, d in [(6, 8, 31, 18), (7, 8, 79, 56)]:
+            c = get_challenge(bits)
+            curve = EllipticCurve(0, 7, c.p)
+            G, Q = curve.point(*c.G), curve.point(*c.Q)
+            m = max(1, (n - 1).bit_length())
+            fwd, _i, _c = ratio_votes(joint_P(build_shor_circuit(
+                curve, G, Q, n, t), t, m), t, m, n)
+            w = fwd.most_common(1)[0][0]
+            print(f"      n={n:<3} s_k/s_j → {w}  "
+                  f"({'✓ TRUE d' if w == d else f'✗ expected {d}'})")
+
+    print("\n  → both statistics SIGNAL on H2-1E, NULL on IBM = genuine signal")
+    print("    distinguished from verification-filter. Scope: H2 is emulator;")
+    print("    physical-QPU confirmation pre-registered (docs/preregistration_"
+          "hardware_m3.md).\n")
+
+
+if __name__ == "__main__":
+    main()

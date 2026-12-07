@@ -1,0 +1,23 @@
+# NOTE: this is m=7 (n=79, d_true=56), NOT m=5 — the banner string "m=5 NOISY"
+# is a hardcoded label in hnp_m5_noisy_quimb.py; the actual run is bits=7, t=7,
+# n=79 (sampling-based quimb trajectory). Floor 2/n = 2/79 ≈ 0.025.
+# Result: the index-ratio noisy discriminator EXTENDS THE LADDER TO m=7 — vote
+# decays 0.795→0.538→0.154→0.000→0.026(floor) as per-layer p rises; significant
+# (p=0.0007) for p≤0.01, collapses to the floor (n.s.) for p≥0.03; cliff between
+# p=0.01 and 0.03. ($0, simulation, coarse per-layer depolarizing model.)
+# Reproduce: PYTHONPATH=src:scripts python scripts/hnp_m5_noisy_quimb.py 7 7 40
+#
+m=5 NOISY index-ratio discrimination (n=79, d_true=56, t=7, 40 shots/p, uniform≈0.025)
+  per-qubit per-layer Pauli prob p as the noise knob
+
+        p  dclass   null    p_val  signal?
+  --------------------------------------------
+    0.000   0.795  0.047   0.0007  ✓
+    0.003   0.538  0.041   0.0007  ✓
+    0.010   0.154  0.022   0.0007  ✓
+    0.030   0.000  0.024   1.0000  ·
+    0.080   0.026  0.026   0.6382  ·
+
+  READ: decay toward the uniform floor as p rises = genuine m=5
+  noisy discriminator (ladder extends). Stays significant at high p =
+  artifact. Always null = signal too fragile to survive m=5 noise.
