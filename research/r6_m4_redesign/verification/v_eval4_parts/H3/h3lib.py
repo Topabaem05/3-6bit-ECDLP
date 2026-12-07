@@ -507,7 +507,7 @@ class RuleS:
     @staticmethod
     def profile(c0, Bg, Pm):
         """max over eta in [0,1] of sum_x c0 log(Bg + eta (Pm_j - Bg)) for every key j: (eta, ll) of shape (M, 10).
-        Own solver: endpoint tests, 14 bisection steps on the decreasing score, then 8 bracketed Newton steps."""
+        Own solver: endpoint tests, 26 bisection steps on the decreasing score, then 10 bracketed Newton steps."""
         M = c0.shape[0]
         D = Pm[None, :, :] - Bg[:, None, :]                 # (M, 10, 256)
         c = c0[:, None, :]
@@ -518,13 +518,13 @@ class RuleS:
 
         lo, hi = np.zeros((M, 10)), np.ones((M, 10))
         g0, g1 = g(lo), g(hi)
-        for _ in range(14):
+        for _ in range(26):
             mid = 0.5 * (lo + hi)
             gm = g(mid)
             lo = np.where(gm > 0, mid, lo)
             hi = np.where(gm > 0, hi, mid)
         eta = 0.5 * (lo + hi)
-        for _ in range(8):
+        for _ in range(10):
             den = B + eta[:, :, None] * D
             r = D / den
             gg = (c * r).sum(2)
