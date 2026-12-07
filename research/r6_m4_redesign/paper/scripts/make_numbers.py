@@ -2734,5 +2734,180 @@ def _m4h_par_h8f(c):
     return _m4h_par(c, "H8", r"(\d[\d,]*) false certifications / ([\d,]+) campaigns", 1, int)
 
 
+# ===========================================================================
+# v0.3 block -- owner: sections/abstract.tex, sections/introduction.tex,
+# sections/conclusion.tex.  Added 2026-12-07.  Prefix "ic" (as in the v0.2 block), group
+# "intro-v0.3".  Sources:
+# (1) follow-up F1, re-evaluation of public small-key claims: r8_followup/reeval_*/results.json
+#     and, where producer and verifier differ, the verifier's value from
+#     r8_followup/verification_f1/results.json (REPORT_F1.md uses the same rule).  Only facts
+#     about the public claims are read; nothing about our own keys or file IDs.
+# (2) generalised rule S (r8_followup/frontier_stats/results.json): largest prime group order of
+#     the alpha allocation; its per-key bound is asserted equal to \boundPerKey for every r.
+# (3) key-free dependence (r6_m4_redesign/kf_gap/check/results.json): the positive-control row
+#     with key-free copy noise on target circuits only, under v4 + KF-G (the gates of v4.1;
+#     decision H-D6 in MILESTONE_H.md adopted KF-G and did not adopt the frame check).
+# (4) a placeholder for campaign v4.1 (being built in w13_campaign_v4_1 and re-verified in
+#     verification/v_eval4); no v4.1 output is read.
+# M4H numbers in these sections come from the gated MfourH* macros of the core M4H binding.
+# Chained onto build_paper(); must stay above the __main__ guard.
+# ===========================================================================
+
+def build_intro_v03(nb: Numbers):
+    g = "intro-v0.3"
+    have = {it["name"]: it["value"] for it in nb.items}
+    RT = "r8_followup/reeval_tippeconnic/results.json"
+    RL = "r8_followup/reeval_lelli/results.json"
+    RY = "r8_followup/reeval_teygu/results.json"
+    RG = "r8_followup/reeval_geoalpine/results.json"
+    VF1 = "r8_followup/verification_f1/results.json"
+    REP = "r8_followup/REPORT_F1.md"
+    FS = "r8_followup/frontier_stats/results.json"
+    KFC = "r6_m4_redesign/kf_gap/check/results.json"
+    MSH = "r6_m4_redesign/MILESTONE_H.md"
+
+    def need(cond, msg):
+        if not cond:
+            raise ValueError(f"{g}: check failed: {msg}")
+
+    # -- verification status of the re-evaluation (V-F1 verdict words) --
+    for tr in ("RE-T", "RE-L", "FR-S"):
+        need(nb.get(VF1, ("verdicts", tr)) == "CONFIRMED", f"V-F1 verdict {tr} is CONFIRMED")
+
+    # -- Tippeconnic: two claims (5-bit preprint, 6-bit web page) --
+    tkeys = sorted(nb.node(RT)["verdict"].keys())
+    need(len(tkeys) == 2 and all(re.fullmatch(r"\d+bit", k) for k in tkeys), "two '<n>bit' claims")
+    bits = sorted(int(k[:-3]) for k in tkeys)
+    zero_probs = []
+    for b in bits:
+        k = f"{b}bit"
+        need(nb.get(RT, ("problem_reconstruction", k, "ORDER")) == 2 ** b, f"{k}: group order 2^bits")
+        need(isinstance(nb.get(RT, ("problem_reconstruction", k, "discrete_log_encoded_by_oracle")), int),
+             f"{k}: the oracle constant encodes a discrete logarithm")
+        need(nb.get(RT, ("verdict", k, "key_information_detected")) is False, f"{k}: no key information")
+        need(all(x is None for x in nb.get(RT, ("verdict", k, "any_key_certified"))), f"{k}: no key certified")
+        pk = [x for x in nb.node(RT)["verdict"][k].keys() if x.startswith("ideal_prob")]
+        need(len(pk) == 1, f"{k}: one ideal-probability field")
+        zero_probs.append(nb.get(RT, ("verdict", k, pk[0])))
+        need(nb.get(VF1, ("RE-T", "ideal_law", k, "P_decode_to_claimed")) < 1e-20,
+             f"{k}: V-F1 noiseless probability of decoding to the claimed key is zero")
+        pp = nb.get(VF1, ("RE-T", "tests", k, "perm_p"))
+        need(abs(pp - nb.get(RT, (k, "independence", "p_perm"))) < 0.01, f"{k}: producer and verifier p agree")
+    need(max(zero_probs) == 0.0, "noiseless probability of the claimed key under the authors' decoding is 0")
+    nb.derived(g, "icTippBitsLo", bits[0], f_int,
+               f"parsed from key names {RT} :: verdict > {{{', '.join(tkeys)}}} (2^bits = problem_reconstruction > * > ORDER)")
+    nb.derived(g, "icTippBitsHi", bits[1], f_int, f"as icTippBitsLo, larger claim")
+    nb.derived(g, "icTippClaimedIdealProb", int(max(zero_probs)), f_int,
+               f"max over {RT} :: verdict > * > ideal_prob_* (noiseless probability of the claimed key under the "
+               f"authors' decoding; V-F1 {VF1} :: RE-T > ideal_law > * > P_decode_to_claimed < 1e-20)")
+    for b, nm in ((bits[0], "Lo"), (bits[1], "Hi")):
+        k = f"{b}bit"
+        nb.num(g, f"icTippIndepP{nm}", VF1, ("RE-T", "tests", k, "perm_p"), f_fix(3),
+               f"V-F1 permutation independence p-value of the recorded data, Tippeconnic {b}-bit")
+        nb.num(g, f"icTippEtaUp{nm}", VF1, ("RE-T", "tests", k, "eta_up95_compiled"), f_fix(4),
+               f"V-F1 95% upper limit of the signal fraction, Tippeconnic {b}-bit")
+
+    # -- Lelli: index-encoded constants (circuit constant = index of Q = d), no shot data --
+    need(nb.get(RL, ("data_availability", "per_shot_data_published")) is False, "Lelli: no per-shot data")
+    ch = nb.node(RL)["challenges"]
+    need(len(ch) > 0 and all(ch[c]["index_of_Q_in_enum_G"] == ch[c]["d_published"] for c in ch.keys()),
+         "Lelli: the index of Q in the enumeration of <G> equals d for every challenge")
+    nb.rec.regex(REP, r"(색인 부호화 전략\(dense, permutation, semiclassical, ripple\): 예\.)", 1, cast=str)
+
+    # -- TEYGU: Q-only oracle, no raw counts, no key certifiable --
+    need(nb.get(RY, ("code_findings", "circuit_uses_d_or_index")) is False, "TEYGU: circuit uses Q only")
+    need(nb.get(RY, ("data_availability", "raw_counts_published")) is False, "TEYGU: no raw counts")
+    nkeys = len(nb.get(RY, ("problem", "keys")))
+    nb.derived(g, "icTeyguKeys", nkeys, f_int, f"len({RY} :: problem > keys)")
+    nb.derived(g, "icTeyguCertified", len(nb.get(RY, ("d_certified_keys_under_our_standard",))), f_int,
+               f"len({RY} :: d_certified_keys_under_our_standard)")
+    jk = f"joint_randomisation_p_{nkeys}of{nkeys}"
+    pj = nb.num(g, "icTeyguJointP", RY, ("b_per_key", jk), f_sci(1),
+                "smallest distribution-free p-value for all keys jointly from the public information")
+    need(abs(pj - 1 / math.factorial(nkeys)) < 1e-12, "TEYGU joint p = 1/keys!")
+    tgt = nb.num(g, "icReevalTarget", RY, ("b_per_key", "per_claim_target"), f_sci(0),
+                 "F1 standard: pre-fixed test with false-certification probability at most this per claim")
+    sup = nb.rec.regex(REP, r"주장당 거짓 인증 확률 ≤ 10⁻([⁰¹²³⁴⁵⁶⁷⁸⁹]+)", 1, cast=str)
+    need(abs(10.0 ** -int(sup.translate(ev._SUP)) - tgt) < 1e-15, "REPORT_F1 states the same standard")
+    need(pj > tgt, "TEYGU joint p exceeds the standard")
+
+    # -- geoAlpine (Aoki): constants 2^i d in every run; reported tests reproduced; no full-width cert --
+    s = nb.node(RG)["summary"]
+    need(s["circuit_constants_contain_d_all_runs"] is True, "geoAlpine: constants contain d in all runs")
+    need(s["upstream_numbers_reproduced_at_reported_precision"] is True, "geoAlpine: reported tests reproduced")
+    need(len(s["certified_A_fullwidth"]) == 0, "geoAlpine: no certification in the pre-fixed analysis A")
+    runs = nb.node(RG)["runs"]
+    for k in s["certified_B_index_posthoc"].keys():
+        rr = [k] if k in runs else list(nb.get(RG, ("rule_s_B_index_pooled", k, "runs")))
+        need(all(str(runs[r]["platform"]).startswith("emulator") for r in rr),
+             f"geoAlpine: post-hoc certification {k} only on emulator data")
+    need(nb.get(RG, ("rule_s_B_index_pooled", "IBM-kingston-m3", "decision_product_EI", "certified")) is False,
+         "geoAlpine: no certification on the pooled IBM hardware runs")
+
+    # -- counts: claims, sources, claims whose circuit constants come from the discrete log --
+    n_claims = len(bits) + 3
+    sec = nb.rec.text(REP).split("### 2.1", 1)[1].split("### 2.2", 1)[0]
+    rows = re.findall(r"^\| \*\*([^*]+)\*\*", sec, flags=re.M)
+    need(len(rows) == n_claims, f"REPORT_F1 section 2.1 has {n_claims} claim rows (found {rows})")
+    need(len({r.split()[0] for r in rows}) == 4, "four sources in REPORT_F1 section 2.1")
+    nb.derived(g, "icReevalClaims", n_claims, f_int,
+               f"{len(bits)} Tippeconnic claims ({RT} :: verdict) + Lelli + TEYGU + geoAlpine; "
+               f"= claim rows of {REP} section 2.1")
+    nb.derived(g, "icReevalSources", 4, f_int,
+               f"result files {RT}, {RL}, {RY}, {RG}; = distinct sources in {REP} section 2.1")
+    const_d = len(bits) + 1 + 1 + (1 if nb.get(RY, ("code_findings", "circuit_uses_d_or_index")) else 0)
+    nb.derived(g, "icReevalConstD", const_d, f_int,
+               f"Tippeconnic claims with an integer discrete_log_encoded_by_oracle ({RT}) + Lelli index-encoded "
+               f"strategies ({RL} :: challenges > * index_of_Q_in_enum_G = d_published; {REP} regex) + geoAlpine "
+               f"({RG} :: summary > circuit_constants_contain_d_all_runs) + TEYGU ({RY} :: code_findings > "
+               f"circuit_uses_d_or_index = false)")
+
+    # -- generalised rule S (frontier track): same per-key bound for every prime r of the allocation --
+    rs = []
+    for i in range(len(nb.node(FS)["alpha_allocation"])):
+        r = nb.get(FS, ("alpha_allocation", i, "r"))
+        bnd = nb.get(FS, ("alpha_allocation", i, "A_per_key_bound"))
+        need(abs(bnd - have["boundPerKey"]) <= 1e-12, f"r = {r}: per-key bound equals boundPerKey")
+        rs.append(int(r))
+    need(min(rs) == int(have["numGroupOrder"]), "allocation starts at our group order")
+    nb.derived(g, "icFrRMax", max(rs), f_int,
+               f"max over {FS} :: alpha_allocation > [] > r (A_per_key_bound = boundPerKey for every r)")
+
+    # -- key-free copy noise on target circuits only: v4 + KF-G (v4.1 gates) vs. frame check --
+    c1 = nb.node(KFC)["c1_protocol"]
+    tk = [k for k in c1.keys() if k.endswith("|targets_only")]
+    need(len(tk) == 1, "one targets-only row in the kf_gap check")
+    tk = tk[0]
+    parts = tk.split("|")
+    need(parts[0] == "K-median", "targets-only row uses K-median")
+    T = nb.num(g, "icKfTargetOnlyCampaigns", KFC, ("c1_protocol", tk, "T"), f_int,
+               "simulated campaigns, key-free copy noise on target circuits only (constructed law)")
+    fc = nb.num(g, "icKfTargetOnlyFalseCert", KFC, ("c1_protocol", tk, "configs", "v4+KFG", "fc"), f_int,
+                "campaigns ending in a false certification under v4 + KF-G")
+    need(nb.get(KFC, ("c1_protocol", tk, "configs", "v4", "fc")) == fc, "v4 alone gives the same count")
+    need(fc == T, "every campaign ends in a false certification (text says 'every')")
+    need(nb.get(KFC, ("c1_protocol", tk, "configs", "recommended", "fc")) == 0, "frame check blocks it")
+    need(nb.get(KFC, ("c1_protocol", tk, "defence_fire", "FRAME_ALARM")) > 0, "frame alarm fires")
+    for dname in ("KAT_A", "KF_A", "KFG_A", "CAN_A"):
+        need(nb.get(KFC, ("c1_protocol", tk, "defence_fire", dname)) == 0, f"{dname} never fires")
+    nb.derived(g, "icKfTargetOnlyEps", float(parts[2]), lambda v: f"{v:g}",
+               f"parsed from key name {KFC} :: c1_protocol > {tk} (copy strength epsilon)")
+    nb.rec.regex(MSH, r"\*\*채택:\*\* \(1\) (KF-G)", 1, cast=str)
+    nb.rec.regex(MSH, r"\*\*채택하지 않음:\*\* (프레임 일관성)", 1, cast=str)
+
+    # -- campaign v4.1: being built and re-verified; placeholder only --
+    nb.add(g, "icVFourOnePending", None, r"\textbf{[pending v4.1]}",
+           "placeholder (campaign v4.1 is being built in r6_m4_redesign/w13_campaign_v4_1 and re-verified in "
+           "verification/v_eval4; to be filled only from a final v4.1 verdict; no partial output used)")
+
+
+_build_paper_before_intro_v03 = build_paper
+
+
+def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (see block comment above)
+    _build_paper_before_intro_v03(nb)
+    build_intro_v03(nb)
+
+
 if __name__ == "__main__":
     main()

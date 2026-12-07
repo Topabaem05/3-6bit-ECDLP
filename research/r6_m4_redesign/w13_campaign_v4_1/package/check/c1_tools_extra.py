@@ -1,4 +1,5 @@
-"""c1_tools_extra.py -- check PART: additional tamper / negative-path cases for the hardened tools (w12 tools part).
+"""c1_tools_extra.py -- w13 package check (copy of w12 check c1 + w13 fix-1 cases): additional tamper / negative-path
+cases for the hardened tools (package tools part).
 
 Run:  python -I -B c1_tools_extra.py <tools_dir> <out_json>
   <tools_dir>: the tools part (or a byte-identical mirror of it; the script records the code digest it ran).
@@ -529,11 +530,29 @@ try:
     case("E2_budget_registered_cap_rule_with_operator_cap_above_registration",
          e["E2_control_registered_cap_UA150"]["stop"] and e["E2_submitted_cap_above_registered_UA150"]["stop"],
          **{k: v for k, v in e.items() if k.startswith("E2_")})
+    # w13 fix 1: a submitted cap above the registered cap is refused even when U_A is small; record_usage refuses it
+    e3 = {}
+    for lab, sub, ua in (("above_UA30", 134, 30.0), ("above_UA150", 200, 150.0), ("equal_UA137", 133, 137.0),
+                         ("lower_UA106", 100, 106.0), ("lower_UA104", 100, 104.0), ("float_equal_UA30", 133.0, 30.0)):
+        r = BUH.next_job_cap(real, "B", {"A": ua}, submitted_caps={"A": sub})
+        e3[f"E3_{lab}"] = dict(stop=r["stop"], cap=r["cap_s"], reasons=r["reasons"])
+    for lab, sub in (("bool", True), ("string", "133"), ("nan", float("nan")), ("zero", 0)):
+        try:
+            BUH.next_job_cap(real, "B", {"A": 30.0}, submitted_caps={"A": sub})
+            e3[f"E3_bad_{lab}"] = dict(refused=False)
+        except (ValueError, TypeError) as ex:
+            e3[f"E3_bad_{lab}"] = dict(refused=True, msg=str(ex)[:60])
+    ok3 = (e3["E3_above_UA30"]["stop"] and "SUBMITTED_CAP_ABOVE_REGISTERED:A" in e3["E3_above_UA30"]["reasons"]
+           and e3["E3_above_UA150"]["stop"] and not e3["E3_equal_UA137"]["stop"] and e3["E3_lower_UA106"]["stop"]
+           and not e3["E3_lower_UA104"]["stop"] and not e3["E3_float_equal_UA30"]["stop"]
+           and all(e3[f"E3_bad_{k}"]["refused"] for k in ("bool", "string", "nan", "zero")))
+    case("E3_w13_fix1_submitted_cap_above_registered_refused", ok3, **e3)
     res["nits"] = dict(E1_bool_or_numeric_string_usage_accepted=not (e["E1_usage_bool"]["refused"]
                                                                        and e["E1_usage_string"]["refused"]))
     res["e_notes"] = dict(E2="FINDING if E2_submitted_cap_above_registered_UA150.stop is False: a job submitted with "
                              "a cap ABOVE the registered cap moves the 'cap not honoured' threshold; the registered "
-                             "rule (U_A > cap_A + 5 s -> no B) uses the registered cap_A = 133 s",
+                             "rule (U_A > cap_A + 5 s -> no B) uses the registered cap_A = 133 s (w12 finding; "
+                             "w13 fix 1 makes it STOP with SUBMITTED_CAP_ABOVE_REGISTERED)",
                           E1_string="a numeric string usage is accepted if not refused")
 
     # ================================================================== F. pinning extras

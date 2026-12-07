@@ -1217,6 +1217,46 @@
 % derived: numRegBits + 1 (point register plus one recycled control qubit)
 \newcommand{\bgOurQubits}{5}
 
+% ---- intro-v0.3 --------------------------------------------------
+% derived: parsed from key names r8_followup/reeval_tippeconnic/results.json :: verdict > {5bit, 6bit} (2^bits = problem_reconstruction > * > ORDER)
+\newcommand{\icTippBitsLo}{5}
+% derived: as icTippBitsLo, larger claim
+\newcommand{\icTippBitsHi}{6}
+% derived: max over r8_followup/reeval_tippeconnic/results.json :: verdict > * > ideal_prob_* (noiseless probability of the claimed key under the authors' decoding; V-F1 r8_followup/verification_f1/results.json :: RE-T > ideal_law > * > P_decode_to_claimed < 1e-20)
+\newcommand{\icTippClaimedIdealProb}{0}
+% r8_followup/verification_f1/results.json :: RE-T > tests > 5bit > perm_p  [V-F1 permutation independence p-value of the recorded data, Tippeconnic 5-bit]
+\newcommand{\icTippIndepPLo}{0.696}
+% r8_followup/verification_f1/results.json :: RE-T > tests > 5bit > eta_up95_compiled  [V-F1 95% upper limit of the signal fraction, Tippeconnic 5-bit]
+\newcommand{\icTippEtaUpLo}{0.0030}
+% r8_followup/verification_f1/results.json :: RE-T > tests > 6bit > perm_p  [V-F1 permutation independence p-value of the recorded data, Tippeconnic 6-bit]
+\newcommand{\icTippIndepPHi}{0.942}
+% r8_followup/verification_f1/results.json :: RE-T > tests > 6bit > eta_up95_compiled  [V-F1 95% upper limit of the signal fraction, Tippeconnic 6-bit]
+\newcommand{\icTippEtaUpHi}{0.0015}
+% derived: len(r8_followup/reeval_teygu/results.json :: problem > keys)
+\newcommand{\icTeyguKeys}{6}
+% derived: len(r8_followup/reeval_teygu/results.json :: d_certified_keys_under_our_standard)
+\newcommand{\icTeyguCertified}{0}
+% r8_followup/reeval_teygu/results.json :: b_per_key > joint_randomisation_p_6of6  [smallest distribution-free p-value for all keys jointly from the public information]
+\newcommand{\icTeyguJointP}{\ensuremath{1.4\times10^{-3}}}
+% r8_followup/reeval_teygu/results.json :: b_per_key > per_claim_target  [F1 standard: pre-fixed test with false-certification probability at most this per claim]
+\newcommand{\icReevalTarget}{\ensuremath{10^{-6}}}
+% derived: 2 Tippeconnic claims (r8_followup/reeval_tippeconnic/results.json :: verdict) + Lelli + TEYGU + geoAlpine; = claim rows of r8_followup/REPORT_F1.md section 2.1
+\newcommand{\icReevalClaims}{5}
+% derived: result files r8_followup/reeval_tippeconnic/results.json, r8_followup/reeval_lelli/results.json, r8_followup/reeval_teygu/results.json, r8_followup/reeval_geoalpine/results.json; = distinct sources in r8_followup/REPORT_F1.md section 2.1
+\newcommand{\icReevalSources}{4}
+% derived: Tippeconnic claims with an integer discrete_log_encoded_by_oracle (r8_followup/reeval_tippeconnic/results.json) + Lelli index-encoded strategies (r8_followup/reeval_lelli/results.json :: challenges > * index_of_Q_in_enum_G = d_published; r8_followup/REPORT_F1.md regex) + geoAlpine (r8_followup/reeval_geoalpine/results.json :: summary > circuit_constants_contain_d_all_runs) + TEYGU (r8_followup/reeval_teygu/results.json :: code_findings > circuit_uses_d_or_index = false)
+\newcommand{\icReevalConstD}{4}
+% derived: max over r8_followup/frontier_stats/results.json :: alpha_allocation > [] > r (A_per_key_bound = boundPerKey for every r)
+\newcommand{\icFrRMax}{31}
+% r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|N1_copy|0.2|targets_only > T  [simulated campaigns, key-free copy noise on target circuits only (constructed law)]
+\newcommand{\icKfTargetOnlyCampaigns}{1{,}000}
+% r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|N1_copy|0.2|targets_only > configs > v4+KFG > fc  [campaigns ending in a false certification under v4 + KF-G]
+\newcommand{\icKfTargetOnlyFalseCert}{1{,}000}
+% derived: parsed from key name r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|N1_copy|0.2|targets_only (copy strength epsilon)
+\newcommand{\icKfTargetOnlyEps}{0.2}
+% placeholder (campaign v4.1 is being built in r6_m4_redesign/w13_campaign_v4_1 and re-verified in verification/v_eval4; to be filled only from a final v4.1 verdict; no partial output used)
+\newcommand{\icVFourOnePending}{\textbf{[pending v4.1]}}
+
 % ---- M4H ---------------------------------------------------------
 % r6_m4_redesign/verification/v_eval3/results.json :: verdict > overall (anchored); = r6_m4_redesign/verification/v_eval3/results_parallel.json :: verdict; = r6_m4_redesign/MILESTONE_H.md :: 판정 기록 > 최종 판정  [final M4H verdict (V-eval3 = parallel judge = MILESTONE_H.md final record)]
 \newcommand{\MfourHVerdict}{REACHED}

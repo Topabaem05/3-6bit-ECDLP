@@ -218,6 +218,20 @@ def load_manifest(manifest_path, campaign):
     return m, P.sha256_bytes(raw)
 
 
+def _check_submitted_cap(campaign, job, max_execution_time_s):
+    """w13 fix (check RESULTS 3-1): a submitted cap must be a positive number <= the registered cap of the job."""
+    if max_execution_time_s is None:
+        return None
+    if isinstance(max_execution_time_s, (bool, str)):
+        raise ExportRefused("the submitted cap must be a number of seconds")
+    cap_sub = float(max_execution_time_s)
+    reg_cap = next((int(j["max_execution_time_s"]) for j in campaign["jobs"] if j["name"] == job), None)
+    if not (cap_sub > 0 and cap_sub < 1e6) or reg_cap is None or cap_sub > reg_cap:
+        raise ExportRefused(f"submitted cap {max_execution_time_s} of job {job} is not a positive number <= the "
+                            f"registered cap {reg_cap} s (SUBMITTED_CAP_ABOVE_REGISTERED)")
+    return cap_sub
+
+
 def record_export(manifest_path, campaign, job, shot_path, shot_sha, reg, metadata_ok, max_execution_time_s=None,
                   extra=None, frozen_dir=None):
     if os.path.exists(manifest_path):
@@ -227,6 +241,7 @@ def record_export(manifest_path, campaign, job, shot_path, shot_sha, reg, metada
                  note="operator-side record; per-job shot-file sha256 checked by the referee against the decodes")
     if job in m["jobs"]:
         raise ExportRefused(f"job {job} is already recorded in the operator manifest (refusing a second export)")
+    _check_submitted_cap(campaign, job, max_execution_time_s)          # w13 fix (check RESULTS 3-1)
     m["jobs"][job] = dict(shot_file=os.path.basename(shot_path), shot_file_sha256=shot_sha,
                           pubs=[dict(id=cid, shots=n) for cid, n, _ in reg],
                           metadata_ids_verified=bool(metadata_ok),
@@ -246,16 +261,7 @@ def record_usage(manifest_path, campaign, job, usage_s, max_execution_time_s=Non
     u = float(usage_s)
     if not (u >= 0.0 and u < 1e6):
         raise ExportRefused("usage must be a finite non-negative number of seconds")
-    cap_sub = None
-    if max_execution_time_s is not None:
-        # w13 fix (check RESULTS 3-1): refuse a submitted cap above the registered cap of the job
-        if isinstance(max_execution_time_s, (bool, str)):
-            raise ExportRefused("the submitted cap must be a number of seconds")
-        cap_sub = float(max_execution_time_s)
-        reg_cap = next((int(j["max_execution_time_s"]) for j in campaign["jobs"] if j["name"] == job), None)
-        if not (cap_sub > 0 and cap_sub < 1e6) or reg_cap is None or cap_sub > reg_cap:
-            raise ExportRefused(f"submitted cap {max_execution_time_s} of job {job} is not a positive number <= the "
-                                f"registered cap {reg_cap} s (SUBMITTED_CAP_ABOVE_REGISTERED)")
+    cap_sub = _check_submitted_cap(campaign, job, max_execution_time_s)   # w13 fix (check RESULTS 3-1)
     m["jobs"][job]["usage_s"] = u
     if cap_sub is not None:
         m["jobs"][job]["max_execution_time_s"] = int(cap_sub)
