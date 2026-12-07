@@ -7,7 +7,9 @@ Usage:
 For every circuit ID of every registered job (targets, KATs, KF, CALA..CALD; v4.1: whatever the amended campaign lists):
   delivered QASM (sha256 = operator manifest / pin) -> qiskit.qasm3.loads -> transpile(backend, initial_layout =
   T5 placement from layout_choice.json, optimization_level 0 or 1 ONLY, qubits_initially_zero=False) -> checks:
-  CZ count unchanged, only the 5 placed physical qubits used, registers ca[4] and cb[4] kept by name
+  CZ count unchanged, only the 5 placed physical qubits used, registers ca[4] and cb[4] kept by name, and (hardening,
+  audit_tests F1/F4) only native names rz/sx/x/cz/measure/if_else/barrier (no `id`, no fractional gates: the
+  registered audit cannot parse them), CZ only on the 4 placed T5 edges, measurements only on the control qubit
   -> OpenQASM 3 text (what the referee audits) + QPY (what is submitted; QASM3 of the QPY circuit must hash to the
   same sha256).
 Writes OPERATOR-SIDE files only: $WS/operator/isa/<ID>.qasm, <ID>.qpy and $WS/operator/isa/isa_manifest.json
@@ -20,6 +22,36 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hwlib as H  # noqa: E402
+
+
+ALLOWED_OPS = {"rz", "sx", "x", "cz", "measure", "if_else", "barrier"}
+
+
+def structure_check(circ, emb, cfg):
+    """Hardening (blocks only; audit_tests F1/F4 recommendations): only native names (no `id`, no fractional gates,
+    which the registered audit cannot parse), CZ only on the 4 placed T5 edges, measurements only on the control."""
+    m = dict(zip(cfg["local_qubits"], emb))
+    edges = {tuple(sorted((m[u], m[v]))) for u, v in cfg["local_edges"]}
+    ctrl = m[cfg["control_local"]]
+    bad_ops, bad_cz, bad_meas = set(), 0, 0
+
+    def walk(c, qmap):
+        nonlocal bad_cz, bad_meas
+        for ci in c.data:
+            qs = [qmap[c.find_bit(q).index] for q in ci.qubits]
+            name = ci.operation.name
+            if name not in ALLOWED_OPS:
+                bad_ops.add(name)
+            if name == "cz" and tuple(sorted(qs)) not in edges:
+                bad_cz += 1
+            if name == "measure" and qs[0] != ctrl:
+                bad_meas += 1
+            for blk in getattr(ci.operation, "blocks", ()) or ():
+                walk(blk, {i: qs[i] for i in range(len(qs))})
+
+    walk(circ, {i: i for i in range(circ.num_qubits)})
+    return dict(ops_native=not bad_ops, non_native_ops=sorted(bad_ops), cz_on_placed_edges=bad_cz == 0,
+                measure_on_control_only=bad_meas == 0)
 
 
 def main(argv=None):
@@ -76,10 +108,13 @@ def main(argv=None):
         with open(b_path, "rb") as fh:
             back = qpy.load(fh)[0]
         same = Q3.dumps(back) == isa_text
-        ok = (cz0 == cz1) and set(used_phys) <= set(emb) and regs.get("ca") == 4 and regs.get("cb") == 4 and same
+        st = structure_check(t, emb, cfg)
+        ok = (cz0 == cz1) and set(used_phys) <= set(emb) and regs.get("ca") == 4 and regs.get("cb") == 4 and same \
+            and st["ops_native"] and st["cz_on_placed_edges"] and st["measure_on_control_only"]
         rows[cid] = dict(isa_qasm_sha256=H.sha256_text(isa_text), qpy_sha256=H.sha256_file(b_path),
                          delivered_sha256=H.sha256_text(txt), cz_unchanged=cz0 == cz1, qubits_in_placement=set(used_phys) <= set(emb),
-                         registers_ok=regs.get("ca") == 4 and regs.get("cb") == 4, qpy_roundtrip_same_qasm=same, ok=ok)
+                         registers_ok=regs.get("ca") == 4 and regs.get("cb") == 4, qpy_roundtrip_same_qasm=same, ok=ok,
+                         **st)
         if not ok:
             bad.append(cid)
     set_digest = H.sha256_text("\n".join(sorted(r["isa_qasm_sha256"] for r in rows.values())))
@@ -91,7 +126,10 @@ def main(argv=None):
     H.say(f"ISA circuits: {len(rows)} prepared on {backend.name} placement {emb} level {level}; "
           f"CZ unchanged {sum(r['cz_unchanged'] for r in rows.values())}/{len(rows)}, "
           f"in placement {sum(r['qubits_in_placement'] for r in rows.values())}/{len(rows)}, "
-          f"QPY==QASM {sum(r['qpy_roundtrip_same_qasm'] for r in rows.values())}/{len(rows)}")
+          f"QPY==QASM {sum(r['qpy_roundtrip_same_qasm'] for r in rows.values())}/{len(rows)}, "
+          f"native ops {sum(r['ops_native'] for r in rows.values())}/{len(rows)}, "
+          f"CZ on placed edges {sum(r['cz_on_placed_edges'] for r in rows.values())}/{len(rows)}, "
+          f"measure on control {sum(r['measure_on_control_only'] for r in rows.values())}/{len(rows)}")
     H.say(f"ISA set digest {set_digest}  ->  {man_path} sha256 {sha}")
     if bad:
         H.say(f"PREPARE FAILED for {len(bad)} circuit(s): do not submit")
