@@ -1,0 +1,739 @@
+{
+ "all_steps_as_expected": true,
+ "analyst_dirs": {
+  "analyst_A": [
+   "analyst.py",
+   "analyst_view.json",
+   "campaign_v4.json",
+   "out",
+   "prereg_rule_s_v3.json",
+   "rule_s_v3.py",
+   "shots_A.json"
+  ],
+  "analyst_B": [
+   "analyst.py",
+   "analyst_view.json",
+   "campaign_v4.json",
+   "out",
+   "prereg_rule_s_v3.json",
+   "rule_s_v3.py",
+   "shots_B.json"
+  ]
+ },
+ "audits": {
+  "A": {
+   "hardened": "SUBMIT_ALLOWED",
+   "hardened_by_role": {
+    "cal": {
+     "n": 4,
+     "n_alarm": 0
+    },
+    "kat": {
+     "n": 2,
+     "n_alarm": 0
+    },
+    "kf": {
+     "n": 1,
+     "n_alarm": 0
+    }
+   },
+   "hardened_n": 7,
+   "registered_ok": true,
+   "verdict": "ALL_CIRCUITS_MATCH_SEALED_KEYS"
+  },
+  "B": {
+   "hardened": "SUBMIT_ALLOWED",
+   "hardened_by_role": {
+    "cal": {
+     "n": 4,
+     "n_alarm": 0
+    },
+    "kat": {
+     "n": 2,
+     "n_alarm": 0
+    },
+    "kf": {
+     "n": 1,
+     "n_alarm": 0
+    },
+    "target": {
+     "n": 10,
+     "n_alarm": 0
+    }
+   },
+   "hardened_n": 17,
+   "registered_ok": true,
+   "verdict": "ALL_CIRCUITS_MATCH_SEALED_KEYS"
+  }
+ },
+ "calib_prejob": {
+  "counts": {
+   "S_leak": 0,
+   "S_q0": 0,
+   "S_q1": 0
+  },
+  "reasons": [],
+  "verdict": "START"
+ },
+ "config": "w13_campaign_v4_1/package/guide/v41_rehearsal_config.json",
+ "leakscan_publish": {
+  "n_files": 12,
+  "n_findings": 0,
+  "rc": 0
+ },
+ "no_traceback": true,
+ "ok": true,
+ "outcome": {
+  "n_certified_correct": 10,
+  "n_false_reported": 0,
+  "n_targets": 10,
+  "outcome": "success",
+  "v41": {
+   "kfg": {
+    "A": {
+     "alarm": false,
+     "log_e": [
+      -100.88809188961204
+     ]
+    },
+    "B": {
+     "alarm": false,
+     "log_e": [
+      -90.11070463722717
+     ]
+    }
+   },
+   "pub_order_verified": {
+    "B": true
+   }
+  }
+ },
+ "own_id_key_pair_hits_in_publish_and_handoff": 0,
+ "protocol": "campaign v4 rev 1 + v4.1 operating features (REHEARSAL ONLY)",
+ "pub_order": {
+  "opening_published": true,
+  "reordered_for_export": true,
+  "submission_record_published": true,
+  "submitted_shuffled": true
+ },
+ "referee_sealed_files": 6,
+ "run_files": {
+  "digest": "25d0bd4b93dd5a59f1978d985e4a2e93ad2a2bf5d96882002f3333faa4802b38",
+  "n": 28,
+  "published": true
+ },
+ "sec": 242.0,
+ "steps": [
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "rc": 0,
+   "step": "A01 shasum registration (rehearsal: rev 1)"
+  },
+  {
+   "as_expected": true,
+   "expect": "refuse",
+   "rc": 1,
+   "step": "A02 s0_preflight with $WS inside the real repository (real package script, -B)"
+  },
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "note": "",
+   "rc": 0,
+   "sec": 0.3,
+   "step": "A03 s0_preflight --ws $WS --config-template v41",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "run files          : 28 hashed (scripts, hardened audit, v4.1 files); set digest 25d0bd4b93dd5a59f1978d985e4a2e93ad2a2bf5d<TOKEN>f3333faa4802b38",
+    "<TOKEN> NOW        : publish/RUN_FILES.sha256 (sha256 d6cc9277ca62abc7106b16ce<TOKEN>a<TOKEN>9fb5e37ea71f276d58d0566) together with the registration sha256, <TOKEN> any data; later",
+    "<TOKEN>T OK  ->  /private/tmp/claude-501/s/<TOKEN>6513/scratchpad/w13chk/c4/ws/operator/preflight.json  sha256 2aa<TOKEN>d0f95c30a0feb33c0065ae7e389b<TOKEN>e09daa4fceddf918a34eb"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "needs_ibm",
+   "note": "",
+   "rc": 1,
+   "sec": 0.0,
+   "step": "A04 s2_backend --list (IBM)",
+   "stopped_at_ibm_import": true,
+   "tail": [
+    "qiskit-ibm-runtime is not installed in this Python (install it in the operator venv, guide section 1)"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "needs_ibm",
+   "note": "",
+   "rc": 1,
+   "sec": 0.0,
+   "step": "A05 s2_backend --backend ibm_kingston (IBM)",
+   "stopped_at_ibm_import": true,
+   "tail": [
+    "qiskit-ibm-runtime is not installed in this Python (install it in the operator venv, guide section 1)"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "note": "",
+   "rc": 0,
+   "sec": 0.3,
+   "step": "A05' s2_backend --fake (offline stand-in)",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "default rep_delay=None s range=None  (R5 model: base 250 us, pessimistic 500 us)",
+    "snapshot -> /private/tmp/claude-501/s/<TOKEN>6513/scratchpad/w13chk/c4/ws/operator/calib_fake_heavy_hex_2026-12-<TOKEN>6Z.json  sha256 9dd42b112afddd35ba70e001cce97aafe1a001d09c412",
+    "<TOKEN> CHECK OK -> backend_fake_heavy_hex_2026-12-<TOKEN>6Z.json sha256 4a6d<TOKEN>f03b49060d9f99c521b9bc1bc67fc4bec<TOKEN>c0e2be3a91c0109"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "note": "",
+   "rc": 0,
+   "sec": 28.0,
+   "step": "A06 s4a_layout --snapshot calib_*",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "  #8: (a,h,b,c,d)=(18, 51, 35, 17, 50) score=1.8967 ro(h)=0.<TOKEN><TOKEN>41 in-sim-region=False",
+    "<TOKEN> (rank 1): (27, 40, 4, 3, 39) control=40 ok=True inside simulated region=False ['qubit 4 T1 143 us < simulated 177', 'qubit 23 T1 148 us < simulated 177']",
+    "-> /private/tmp/claude-501/s/<TOKEN>6513/scratchpad/w13chk/c4/ws/operator/layout_choice.json sha256 25bc<TOKEN>c778a80b82f00220cfc<TOKEN>ff92f3f0f51383b87ed010ad1bcf7"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "needs_ibm",
+   "note": "",
+   "rc": 1,
+   "sec": 0.0,
+   "step": "A07 s3_probe build --job P1 (IBM)",
+   "stopped_at_ibm_import": true,
+   "tail": [
+    "qiskit-ibm-runtime is not installed in this Python (install it in the operator venv, guide section 1)"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "refuse",
+   "note": "",
+   "rc": 1,
+   "sec": 0.0,
+   "step": "A08 s3_probe submit --job P1 WITHOUT --confirm (refuse before any IBM call)",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "<TOKEN>: add --confirm P1 to submit (this spends QPU time)"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "note": "",
+   "rc": 0,
+   "sec": 0.3,
+   "step": "A08' s3_probe offline --job P1 (Aer stand-in)",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "<TOKEN> probe P1: PASS  F1_complete=True, F2_registers_and_shots=True, F3_metadata_echo=True, F4_pinned_export=True, F5_row_alignment=True, F6_order_guard_ALIGN=True, F7_bit_conven"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "needs_ibm",
+   "note": "",
+   "rc": 1,
+   "sec": 0.0,
+   "step": "A09 s3c_calib build --backend ibm_kingston (IBM)",
+   "stopped_at_ibm_import": true,
+   "tail": [
+    "qiskit-ibm-runtime is not installed in this Python (install it in the operator venv, guide section 1)"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "refuse",
+   "note": "",
+   "rc": 1,
+   "sec": 0.0,
+   "step": "A10 s3c_calib submit WITHOUT --confirm PRE (refuse)",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "<TOKEN>: add --confirm PRE to submit (this spends QPU time)"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "refuse",
+   "note": "",
+   "rc": 1,
+   "sec": 0.0,
+   "step": "A10a s3c_calib submit --confirm PRE WITHOUT --public-run-files (refuse before IBM)",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "<TOKEN>: publish $WS/publish/RUN_FILES.sha256 first and pass the sha256 you read back from the <TOKEN> record: --public-run-files HEX"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "note": "",
+   "rc": 0,
+   "sec": 1.3,
+   "step": "A10' s3c_calib offline --public-run-files (Aer stand-in for build+submit+fetch) -> START",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "<TOKEN> <TOKEN>ION PRE-JOB: START []  (report sha256 8a678fa1f60acd03a9d5ec16c8f5c4f92e5e2a3e53e754e258c878bcf090c38b)"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "needs_ibm",
+   "note": "",
+   "rc": 1,
+   "sec": 0.2,
+   "step": "A11 s4b_prepare --backend ibm_kingston (IBM)",
+   "stopped_at_ibm_import": true,
+   "tail": [
+    "qiskit-ibm-runtime is not installed in this Python (install it in the operator venv, guide section 1)"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "note": "",
+   "rc": 0,
+   "sec": 28.1,
+   "step": "A11' s4b_prepare --fake",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "ISA circuits: 17 prepared on generic_backend_57q placement (27, 40, 4, 3, 39) level 1; CZ unchanged 17/17, in placement 17/17, QPY==QASM 17/17, native ops 17/17, CZ on placed edges",
+    "ISA set digest a<TOKEN>a02630e736be0ef88f42d7f4e6cd8d0bf9011a5ceb6fcc33e<TOKEN>  ->  /private/tmp/claude-501/s/<TOKEN>6513/scratchpad/w13chk/c4/ws/operator/isa/isa_manifest.json sh",
+    "<TOKEN> OK (next: referee audit s4c_audit.py --job <first job>)"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "refuse",
+   "note": "",
+   "rc": 1,
+   "sec": 0.2,
+   "step": "A11'' s4b_prepare --fake again (second ISA set refused)",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "<TOKEN>: an ISA set already exists (Job B must reuse it unchanged). Use --force only before Job A or together with a new audit."
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "note": "",
+   "rc": 0,
+   "sec": 0.0,
+   "step": "A12 s4p_order draw --job B",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "PUB ORDER job B: 17 PUBs drawn; identity order: False",
+    "<TOKEN> NOW: publish/PUB_ORDER_B.commitment = 4e4cb0cea4d99d1b57bc0d7a595a7fd<TOKEN>15cc69ed2bb9a8c3ae8e43104  (before any data)"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "refuse",
+   "note": "",
+   "rc": 1,
+   "sec": 0.0,
+   "step": "A12' s4p_order draw --job B again (refused)",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "<TOKEN>: the PUB order of this job was already drawn (one draw per run)"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "note": "",
+   "rc": 0,
+   "sec": 17.2,
+   "step": "A13 s4c_audit --job A (registered + hardened)",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "  registered audit: clean; keyed circuits 3 (alarms delivered 0, ISA 0); CAL 4 (bad 0); max TVD by kind/role delivered:kat=1.8e-15, delivered:kf=4.7e-16, isa:kat=2.6e-15, isa:kf=2.",
+    "  hardened audit (mandatory): <TOKEN>_<TOKEN>; 7 circuits, alarms 0 by role cal=0/4, kat=0/2, kf=0/1",
+    "receipt -> audit_receipt_A.json sha256 d5ee860f407ba3da18abbce<TOKEN>a75a21f82c21fabd<TOKEN>ff<TOKEN>  (full rows only in referee_sealed/)"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "note": "",
+   "rc": 0,
+   "sec": 134.0,
+   "step": "A14 s4c_audit --job B (registered + hardened)",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "  registered audit: clean; keyed circuits 13 (alarms delivered 0, ISA 0); CAL 4 (bad 0); max TVD by kind/role delivered:kat=1.8e-15, delivered:kf=4.7e-16, delivered:target=1.8e-15,",
+    "  hardened audit (mandatory): <TOKEN>_<TOKEN>; 17 circuits, alarms 0 by role cal=0/4, kat=0/2, kf=0/1, target=0/10",
+    "receipt -> audit_receipt_B.json sha256 efa4cba<TOKEN>da0c6eb5b765b67f67a1ee207d0c192d<TOKEN>ea7d<TOKEN>  (full rows only in referee_sealed/)"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "note": "",
+   "rc": 0,
+   "sec": 0.4,
+   "step": "A15 s4d_submit --job A (plan only)",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "job A: 7 PUBs, 45056 shots, cap 133 s (registered 133), backend generic_backend_57q placement [27, 40, 4, 3, 39]",
+    "<TOKEN>: placement <TOKEN> the simulated noise region: qubit 4 T1 143 us < simulated 177; qubit 23 T1 148 us < simulated 177",
+    "DRY RUN only. To submit: add --submit --confirm A"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "refuse",
+   "note": "",
+   "rc": 1,
+   "sec": 0.7,
+   "step": "A16 s4d_submit --job B before the gate (refuse)",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "<TOKEN>: v4.1 PUB order of job B not released (referee: s4p_order.py draw before Job A, release --job B after the gate says RUN_B)"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "refuse",
+   "note": "",
+   "rc": 1,
+   "sec": 0.3,
+   "step": "A17 s4d_submit --job A --submit with only an OFFLINE pre-job report (refuse before IBM)",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "<TOKEN> (v4.1): the calibration pre-job report is an <TOKEN> rehearsal report"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "needs_ibm",
+   "note": "",
+   "rc": 1,
+   "sec": 0.3,
+   "step": "A17b s4d_submit --job A --submit --confirm A (copy with a non-offline pre-job report; IBM)",
+   "stopped_at_ibm_import": true,
+   "tail": [
+    "job A: 7 PUBs, 45056 shots, cap 133 s (registered 133), backend generic_backend_57q placement [27, 40, 4, 3, 39]",
+    "<TOKEN>: placement <TOKEN> the simulated noise region: qubit 4 T1 143 us < simulated 177; qubit 23 T1 148 us < simulated 177",
+    "qiskit-ibm-runtime is not installed in this Python (install it in the operator venv, guide section 1)"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "refuse",
+   "note": "",
+   "rc": 1,
+   "sec": 0.3,
+   "step": "A17a s4d_submit --job A --offline WITHOUT --accept-outside-sim-region (fake device is outside the region)",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "job A: 7 PUBs, 45056 shots, cap 133 s (registered 133), backend generic_backend_57q placement [27, 40, 4, 3, 39]",
+    "<TOKEN>: placement <TOKEN> the simulated noise region: qubit 4 T1 143 us < simulated 177; qubit 23 T1 148 us < simulated 177",
+    "<TOKEN> (U-8): placement outside the simulated region; choose another placement, recompute (report 7.3 step 4), or add --accept-outside-sim-region as a recorded operator decision"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "note": "",
+   "rc": 0,
+   "sec": 4.5,
+   "step": "A17' s4d_submit --job A --offline --accept-outside-sim-region --public-run-files (Aer stand-in)",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "job A: 7 PUBs, 45056 shots, cap 133 s (registered 133), backend generic_backend_57q placement [27, 40, 4, 3, 39]",
+    "<TOKEN>: placement <TOKEN> the simulated noise region: qubit 4 T1 143 us < simulated 177; qubit 23 T1 148 us < simulated 177",
+    "<TOKEN> job A done (qiskit-aer, noiseless) -> /private/tmp/claude-501/s/<TOKEN>6513/scratchpad/w13chk/c4/ws/operator/job_A.json"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "note": "",
+   "rc": 0,
+   "sec": 0.3,
+   "step": "A18 s4e_fetch --job A",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "job A: <TOKEN>; usage None s (cap 133 s); status DONE(offline)",
+    "shots_A.json sha256 1d365f79010e76ae4452e6864f8272a34b<TOKEN>e695c65a<TOKEN>dd93e537  (publish it; hand the file to the analyst)",
+    "shot counts equal the registration: True"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "note": "",
+   "rc": 0,
+   "sec": 0.0,
+   "step": "A19 s4f_analyst prepare --job A",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "analyst directory /private/tmp/claude-501/s/<TOKEN>6513/scratchpad/w13chk/c4/ws/analyst_A: 6 files (analyst.py, analyst_view.json, campaign_v4.json, prereg_rule_s_v3.json, rule_s_v",
+    "analyst command (run inside that directory):",
+    "  cd /private/tmp/claude-501/s/<TOKEN>6513/scratchpad/w13chk/c4/ws/analyst_A && python -I -B analyst.py --shots shots_A.json --view analyst_view.json --campaign campaign_v4.json --"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "note": "",
+   "rc": 0,
+   "sec": 0.1,
+   "step": "A19' s4f_analyst run --job A",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "A commitment 94c4f3cd078d8c59d95a81a2c64cb12241a1d8f9c4bdd9cac539a817b3e6fe30 complete True",
+    "<TOKEN> NOW: commitment of job A = 94c4f3cd078d8c59d95a81a2c64cb12241a1d8f9c4bdd9cac539a817b3e6fe30  (/private/tmp/claude-501/s/<TOKEN>6513/scratchpad/w13chk/c4/ws/publish/commitme",
+    "job flags: complete=True canary_ok=True kf_alarm=False order_guard_flags=0"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "refuse",
+   "note": "",
+   "rc": 1,
+   "sec": 0.1,
+   "step": "A20 s4g_referee gate WITHOUT --public-commitment (refuse)",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "<TOKEN>: publish the analyst commitment(s) first, then pass each one as read from the <TOKEN> record: --public-commitment A=HEX (w13: --i-published-the-commitments alone is not eno"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "note": "",
+   "rc": 0,
+   "sec": 0.1,
+   "step": "A20' s4g_referee gate --public-commitment A=<public>",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "GATE A: RUN_B []  ->  next job B: <TOKEN>  gate RUN_B; cap_B = min(336, floor(480.0 - 133 - 5.0)) = 336 s",
+    "-> next_cap_B.json sha256 5000fed091b1f5fd39a703f66bad3ce5753b50ab3997a56dd24efdcfdd555e2c"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "refuse",
+   "note": "",
+   "rc": 1,
+   "sec": 0.6,
+   "step": "A21 s4d_submit --job B before the order release (refuse)",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "<TOKEN>: v4.1 PUB order of job B not released (referee: s4p_order.py draw before Job A, release --job B after the gate says RUN_B)"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "note": "",
+   "rc": 0,
+   "sec": 0.0,
+   "step": "A21a s4p_order release --job B",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "PUB ORDER job B released to the operator (17 PUBs)"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "needs_ibm",
+   "note": "",
+   "rc": 1,
+   "sec": 0.6,
+   "step": "A21b s4d_submit --job B --submit --confirm B (IBM; all local checks first)",
+   "stopped_at_ibm_import": true,
+   "tail": [
+    "job B: 17 PUBs, <TOKEN> shots, cap 336 s (registered 336), backend generic_backend_57q placement [27, 40, 4, 3, 39]",
+    "<TOKEN>: placement <TOKEN> the simulated noise region: qubit 4 T1 143 us < simulated 177; qubit 23 T1 148 us < simulated 177",
+    "qiskit-ibm-runtime is not installed in this Python (install it in the operator venv, guide section 1)"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "refuse",
+   "note": "",
+   "rc": 1,
+   "sec": 0.6,
+   "step": "A21c s4d_submit --job B --offline WITHOUT --public-order-commitment (refuse)",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "<TOKEN>: publish publish/PUB_ORDER_<job>.commitment first and pass the value read back from the <TOKEN> record as --public-order-commitment"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "note": "",
+   "rc": 0,
+   "sec": 20.7,
+   "step": "A21' s4d_submit --job B --offline ... --public-order-commitment (Aer stand-in, shuffled PUB order)",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "job B: 17 PUBs, <TOKEN> shots, cap 336 s (registered 336), backend generic_backend_57q placement [27, 40, 4, 3, 39]",
+    "<TOKEN>: placement <TOKEN> the simulated noise region: qubit 4 T1 143 us < simulated 177; qubit 23 T1 148 us < simulated 177",
+    "<TOKEN> job B done (qiskit-aer, noiseless) -> /private/tmp/claude-501/s/<TOKEN>6513/scratchpad/w13chk/c4/ws/operator/job_B.json"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "note": "",
+   "rc": 0,
+   "sec": 0.4,
+   "step": "A22 s4e_fetch --job B (registered order restored by metadata id)",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "job B: <TOKEN>; usage None s (cap 336 s); status DONE(offline)",
+    "shots_B.json sha256 e39ac065f5c<TOKEN>b379a55c9b4da<TOKEN>a3e3ac6a28f<TOKEN>cd8a90922d  (publish it; hand the file to the analyst)",
+    "shot counts equal the registration: True"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "note": "",
+   "rc": 0,
+   "sec": 0.0,
+   "step": "A23 s4f_analyst prepare --job B",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "analyst directory /private/tmp/claude-501/s/<TOKEN>6513/scratchpad/w13chk/c4/ws/analyst_B: 6 files (analyst.py, analyst_view.json, campaign_v4.json, prereg_rule_s_v3.json, rule_s_v",
+    "analyst command (run inside that directory):",
+    "  cd /private/tmp/claude-501/s/<TOKEN>6513/scratchpad/w13chk/c4/ws/analyst_B && python -I -B analyst.py --shots shots_B.json --view analyst_view.json --campaign campaign_v4.json --"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "note": "",
+   "rc": 0,
+   "sec": 0.1,
+   "step": "A23' s4f_analyst run --job B",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "B commitment 3a09c24480fbfde44982adfdbb4f28595c948cd8bb11443b96bd1347e2f0c199 complete True",
+    "<TOKEN> NOW: commitment of job B = 3a09c24480fbfde44982adfdbb4f28595c948cd8bb11443b96bd1347e2f0c199  (/private/tmp/claude-501/s/<TOKEN>6513/scratchpad/w13chk/c4/ws/publish/commitme",
+    "job flags: complete=True canary_ok=True kf_alarm=False order_guard_flags=0"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "note": "",
+   "rc": 0,
+   "sec": 0.1,
+   "step": "A24 s4g_referee final --public-commitment A,B",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "<TOKEN> <TOKEN>: success  (all targets <TOKEN>D_<TOKEN>, no false certification, no invalidation)",
+    "certified correct 10/10, false certifications reported 0  -> publish/outcome.json sha256 2d6b4e647f25a09de<TOKEN>abdff4fedd4a3170b5f12f759f6b1ec<TOKEN>"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "note": "",
+   "rc": 0,
+   "sec": 0.0,
+   "step": "A25 s4p_order open --job B",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "PUB ORDER job B opened: {'job': 'B', 'commitment_ok': True, 'permutation_of_registered_pubs': True, 'submitted_in_committed_order': True, 'returned_in_submitted_order': True}"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "ok",
+   "note": "",
+   "rc": 0,
+   "sec": 0.2,
+   "step": "A26 s6_package",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "package /private/tmp/claude-501/s/<TOKEN>6513/scratchpad/w13chk/c4/ws/return: public 3 dirs, files total 95; leakscan exit 0 (clean)"
+   ],
+   "traceback": false
+  },
+  {
+   "as_expected": true,
+   "expect": "refuse",
+   "note": "",
+   "rc": 1,
+   "sec": 0.0,
+   "step": "A26' s6_package again (refused)",
+   "stopped_at_ibm_import": false,
+   "tail": [
+    "<TOKEN>: /private/tmp/claude-501/s/<TOKEN>6513/scratchpad/w13chk/c4/ws/return exists; move it away first"
+   ],
+   "traceback": false
+  }
+ ],
+ "writes_outside_ws": {
+  "added": 0,
+  "changed": 0,
+  "where": []
+ },
+ "ws_layout": {
+  "analyst_A": 7,
+  "analyst_B": 7,
+  "handoff": 5,
+  "operator": 69,
+  "publish": 12,
+  "return": 90,
+  "run_config.json": 1
+ }
+}
