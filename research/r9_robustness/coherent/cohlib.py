@@ -242,6 +242,15 @@ def noise_of(base):
     """base: 'none' (pure coherent) or a SPEC setting name of w8lib.SETTINGS (K-median, K-median-x1.5, ...)."""
     if base == "none":
         return dmsim.Noise(**ZERO)
+    if ":" in base:                                         # '<setting>:k=v,k=v' single-parameter overrides
+        name, mods = base.split(":", 1)
+        nz = noise_of(name)
+        for kv in mods.split(","):
+            k, v = kv.split("=")
+            if k not in ("e1", "e2", "e_ro"):
+                raise ValueError(base)
+            setattr(nz, k, float(v))
+        return nz
     if base in W8L.SETTINGS:
         return W8L.dm_noise(base)
     if base.startswith("K-median-x"):                      # same rule as w8lib: e1, e2, e_ro x f (e_ro <= 0.5), T / f

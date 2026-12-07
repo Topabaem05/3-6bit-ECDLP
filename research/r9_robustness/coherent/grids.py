@@ -29,3 +29,8 @@ for s in (1, -1):
     no += [dict(base="none", kind="CP", phi=s * p) for p in (0.05, 0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.2)]
     no += [dict(base="none", kind="RB", theta=s * t) for t in (0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 1.0)]
 w("g_none.json", no)
+# matched incoherent controls: ONE incoherent parameter raised, the rest K-median (for the per-infidelity comparison)
+mt = [dict(base=f"K-median:e2={v:g}") for v in (3e-3, 3.5e-3, 4e-3, 4.5e-3, 5e-3, 6e-3)]
+mt += [dict(base=f"K-median:e1={v:g}") for v in (1e-3, 2e-3, 4e-3, 8e-3)]
+mt += [dict(base=f"K-median:e_ro={v:g}") for v in (0.05, 0.07, 0.1, 0.13, 0.16)]
+w("g_matched.json", mt)
