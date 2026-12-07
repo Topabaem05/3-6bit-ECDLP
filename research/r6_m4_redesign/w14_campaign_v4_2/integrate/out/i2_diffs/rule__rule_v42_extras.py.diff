@@ -1,0 +1,127 @@
+--- w14_campaign_v4_2/rule/rule_v42_extras.py
++++ w14_campaign_v4_2/integrate/rule/rule_v42_extras.py
+@@ -1,6 +1,13 @@
+ """rule_v42_extras.py -- campaign v4.2 (decision H-D7 item 3): two zero-cost referee rules on the Job B target claims.
+ 
+ Standard library only.  Nothing here reads a file, submits anything, or needs credentials.
++
++Version 2 (w14 PART integrate copy, fixes F10 / F11; source w14_campaign_v4_2/rule/rule_v42_extras.py v1 sha256
++62f4793d...72843fe): (i) target_statuses_v42 computes the per-target statuses, the duplicate block and the outcome
++FIRST and only then the p-value; a failure of the p computation (the two exact methods disagree or do not sum to n!)
++is recorded as p = "NOT COMPUTED" and never aborts the verdict (THEOREM_v4_2 section B3 item 3); (ii) a 'partial'
++outcome with a duplicate block is labelled "partial (DUPLICATE_KEY)" (THEOREM_v4_2 section B1); (iii) the null
++hypothesis is stated on the projected decision inputs Z_dec (THEOREM_v4_2 (B2.15)).
+ 
+ (a) Duplicate-key blocking  -- dup_key_block(cert)
+     Input: the certified keys of the TARGET PUBs of one valid Job B (target ID -> certified key, or None / 0 when rule S
+@@ -26,12 +33,18 @@
+       2. permanent: per(A(x)) = sum_h N_h x^h for A[i][k] = x if cert[i] == k else 1, by Ryser's formula over integer
+          polynomials.
+     (Full enumeration of the 10! bijections is the third check, run in the self-test r1_selftest.py.)
+-    Validity: if, conditional on the non-target sealed information S0, (R) sigma is uniform over the n! bijections and
+-    (H0) the joint law of all campaign data D does not depend on sigma, then P(p <= alpha | S0) <= alpha for every
+-    alpha, also conditional on any reporting event that is a function of (D, S0) (gate RUN_B, Job B VALID).  No class
+-    (i)/(ii) assumption is used.  10/10 correct gives p = 1/10! (about 2.76e-7).
+-    It does NOT give per-key guarantees: under key-dependent signal plus key-independent dependence H0 is false and p
+-    can be small while some certified keys are false.  It is void if sigma is not uniform or leaked (RULE_V42_NOTE.md).
++    Validity (THEOREM_v4_2 Theorem B2): if (U_sigma) sigma is uniform over the n! bijections and (H_C) the
++    certification after rule (a) and the reporting bit are independent of sigma, then P(p <= alpha | Rep) <= alpha for
++    every alpha (exact at attainable levels).  (H_C) follows from the null (H_sigma) -- the law of the PROJECTED
++    decision inputs Z_dec (records the decision path reads before unsealing, with the registration's reblinding block
++    and every registration-derived digest replaced by placeholders; submission record = IDs and IBM job id only) does
++    not depend on sigma -- together with (FIX) (the decision functions are the registered code and never read sigma).
++    No class (i)/(ii) assumption is used.  10/10 correct gives p = 1/10! (about 2.76e-7).
++    It does NOT give per-key guarantees: under key-dependent signal plus key-independent dependence the null is false
++    and p can be small while some certified keys are false.  p <= 1e-6 holds iff no certification is false AFTER rule
++    (a) and at least 8 remain; when it coincides with a duplicate block, exactly one false and one correct
++    certification were removed by rule (a) (THEOREM_v4_2 Corollary B2.2).  It is void if sigma is not uniform or
++    leaked (RULE_V42_NOTE.md, THEOREM_v4_2 section B4).
+ """
+ from __future__ import annotations
+ 
+@@ -40,10 +53,13 @@
+ from itertools import combinations
+ 
+ MODULE = "rule_v42_extras"
+-MODULE_VERSION = "1"
+-DOMAIN = "r6-campaign-v4.2|rule|dup-key-block+randomisation-p|v1"
++MODULE_VERSION = "2"
++DOMAIN = "r6-campaign-v4.2|rule|dup-key-block+randomisation-p|v2"
+ KEY_SET_R11 = tuple(range(1, 11))
+ STATUS = ("CERTIFIED_CORRECT", "FALSE_CERTIFICATION", "NOT_CERTIFIED", "BLOCKED_DUPLICATE")
++NOT_COMPUTED = "NOT COMPUTED"
++PARTIAL_DUP = "partial (DUPLICATE_KEY)"
++OUTCOMES = ("success", "failure-false-certification", "partial", PARTIAL_DUP, "no-conclusion")
+ 
+ 
+ # ============================================================================================ helpers
+@@ -200,14 +216,38 @@
+                 p_float=float(p), log10_p=math.log10(float(p)))
+ 
+ 
++def perm_pvalue_or_not_computed(cert, true_map, key_set=None):
++    """Rule (b) for the referee: perm_pvalue, but a failure of the exact computation (the two methods disagree or the
++    counts do not sum to n!) is returned as p = "NOT COMPUTED" (no claim) instead of an exception (THEOREM_v4_2 B3
++    item 3).  Malformed inputs still raise (they would have stopped the statuses before)."""
++    tm, ks = _check_bijection(true_map, list(cert.keys()) if isinstance(cert, dict) else [])
++    if key_set is not None and tuple(sorted(key_set)) != ks:
++        raise ValueError("true_map is not a bijection onto the registered key set")
++    c = _check_cert(cert, ks)
++    try:
++        out = perm_pvalue(c, tm, ks)
++        out["computed"] = True
++        return out
++    except (ValueError, ArithmeticError) as exc:
++        return dict(computed=False, p=NOT_COMPUTED, p_float=None, log10_p=None, tail_count=None,
++                    n_factorial=math.factorial(len(ks)), null_counts=None,
++                    M_obs=sum(1 for cid, k in c.items() if k and k == tm[cid]),
++                    r_certified=sum(1 for k in c.values() if k),
++                    multiplicities_sorted=sorted((m for m in multiplicities(c, ks) if m), reverse=True),
++                    error=f"{type(exc).__name__}: {exc}"[:200],
++                    note="statistic NOT COMPUTED (fail closed, no claim); statuses and outcome are unaffected")
++
++
+ # ============================================================================================ referee convenience
+ def target_statuses_v42(cert_v41, true_map, key_set=KEY_SET_R11):
+     """Per-target status after rule (a), for ONE valid Job B (to be called by the referee after unsealing).
+     Returns dict(blocked=<dup_key_block result>, status={ID: STATUS}, n_correct, n_false, n_blocked,
+-    n_false_removed, n_correct_removed, outcome, randomisation=<perm_pvalue>).
++    n_false_removed, n_correct_removed, outcome, outcome_base, flags, randomisation=<perm_pvalue_or_not_computed>).
+     outcome (valid Job B): success (10 correct, none false) / failure-false-certification (>= 1 false) /
+-    partial (1..n-1 correct, none false) / no-conclusion (no certification left).  Kept IN MEMORY by the caller:
+-    the status map pairs IDs with correctness and must only be written where the registration allows."""
++    partial (1..n-1 correct, none false; labelled "partial (DUPLICATE_KEY)" when rule (a) blocked >= 1 target) /
++    no-conclusion (no certification left).  The statuses, the duplicate block and the outcome are computed BEFORE the
++    p-value; a failure of the p computation gives p = "NOT COMPUTED" and changes none of them (v2).  Kept IN MEMORY by
++    the caller: the status map pairs IDs with correctness and must only be written where the registration allows."""
+     b = dup_key_block(cert_v41, key_set)
+     tm, _ = _check_bijection(true_map, list(b["cert"].keys()))
+     c_in = _check_cert(cert_v41, key_set)
+@@ -227,16 +267,20 @@
+     cr = sum(1 for cid in b["blocked"] if c_in[cid] == tm[cid])
+     n = len(key_set)
+     if n_fl:
+-        outcome = "failure-false-certification"
++        base = "failure-false-certification"
+     elif n_ok == n:
+-        outcome = "success"
++        base = "success"
+     elif n_ok:
+-        outcome = "partial"
++        base = "partial"
+     else:
+-        outcome = "no-conclusion"
+-    return dict(blocked=b, status=st, n_correct=n_ok, n_false=n_fl, n_blocked=b["n_blocked"], n_false_removed=fr,
+-                n_correct_removed=cr, duplicate_flag=bool(b["n_blocked"]), outcome=outcome,
+-                randomisation=perm_pvalue(b["cert"], tm, key_set))
++        base = "no-conclusion"
++    dup = bool(b["n_blocked"])
++    outcome = PARTIAL_DUP if (base == "partial" and dup) else base
++    res = dict(blocked=b, status=st, n_correct=n_ok, n_false=n_fl, n_blocked=b["n_blocked"], n_false_removed=fr,
++               n_correct_removed=cr, duplicate_flag=dup, outcome=outcome, outcome_base=base,
++               flags=(["DUPLICATE_KEY"] if dup else []))
++    res["randomisation"] = perm_pvalue_or_not_computed(b["cert"], tm, key_set)   # LAST: never changes the above
++    return res
+ 
+ 
+ def certified_keys_from_decode(decode, target_ids):

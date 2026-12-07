@@ -1,6 +1,53 @@
 --- w14_campaign_v4_2/package/guide/ref/hwlib.py
 +++ w14_campaign_v4_2/integrate/chain/guide/ref/hwlib.py
-@@ -956,6 +956,10 @@
+@@ -140,6 +140,17 @@
+     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) and x >= 0
+ 
+ 
++def window_days(campaign):
++    """Length of the rolling allowance window of rule H's window accounting: budget.allowance_window_days of the
++    registration (w14 PART integrate fix F6); WINDOW_DAYS only for a registration without it (v4.1 shape)."""
++    v = ((campaign or {}).get("budget") or {}).get("allowance_window_days")
++    if v is None:
++        return WINDOW_DAYS
++    if not valid_number(v) or int(v) != v or v <= 0:
++        raise SystemExit("REFUSED: registration budget.allowance_window_days is not a positive integer")
++    return int(v)
++
++
+ def event(ws, step, **kw):
+     """Append one line to $WS/operator/events.jsonl (the attempt's record of steps and stop reasons; no key)."""
+     p = os.path.join(ws, "operator", "events.jsonl")
+@@ -319,11 +330,25 @@
+ 
+ 
+ # ============================================================================================ circuits
++def manifest_ok(cfg):
++    """The operator manifest equals its registration binding: for a re-blinded instance the SALTED commitment
++    reblinding.operator_manifest_commitment_sha256 opened with the operator-side salt (w14 PART integrate fix F8: no
++    plain sha256 of the manifest exists in any public file); otherwise the registration pin of the w8 manifest."""
++    mp = rp(cfg, cfg["manifest"])
++    if cfg.get("manifest_commitment_sha256"):
++        sec = load_json(rp(cfg, cfg["manifest_secret"]))
++        with open(mp, "rb") as fh:
++            raw = fh.read()
++        return sha256_bytes(sec["tag"].encode() + bytes.fromhex(sec["salt_hex"]) + raw) == \
++            cfg["manifest_commitment_sha256"]
++    return sha256_file(mp) == cfg["manifest_sha256"]
++
++
+ def manifest_circuits(cfg):
+-    """Operator-side {id: (absolute qasm path, sha256, role)} from the delivery manifest (sha256-checked)."""
++    """Operator-side {id: (absolute qasm path, sha256, role)} from the delivery manifest (registration-bound)."""
+     mp = rp(cfg, cfg["manifest"])
+-    if sha256_file(mp) != cfg["manifest_sha256"]:
+-        raise SystemExit("REFUSED: the operator circuit manifest differs from its registered sha256")
++    if not manifest_ok(cfg):
++        raise SystemExit("REFUSED: the operator circuit manifest differs from its registration binding")
+     man = load_json(mp)
+     base = rp(cfg, cfg["manifest_base"])
+     return {str(c["id"]): (os.path.join(base, c["file"]), c["sha256"], c.get("role")) for c in man["circuits"]}
+@@ -956,6 +981,10 @@
      out |= {p["circuit"] for p in campaign["calibration_prejob"]["pubs"]}
      for k in ("analyst_view", "allowlist", "manifest"):
          out.add(cfg[k])
@@ -11,3 +58,158 @@
      return sorted(out)
  
  
+@@ -969,13 +998,29 @@
+     return sha256_text("".join(f"{k}:{v}\n" for k, v in sorted(inv.items())))
+ 
+ 
++def public_inventory(cfg, inv):
++    """The PUBLIC form of the run-file inventory (w14 PART integrate fix F8): an instance's operator manifest is listed
++    by its SALTED registration commitment, never by its plain sha256 (a plain hash of the per-ID circuit hashes is an
++    unkeyed function of sigma: THEOREM_v4_2 B4 requirement 6).  The full inventory stays in operator/preflight.json."""
++    out = {}
++    for k, v in inv.items():
++        if cfg.get("manifest_commitment_sha256") and k == cfg["manifest"]:
++            out["INSTANCE:operator manifest (salted commitment)"] = cfg["manifest_commitment_sha256"]
++        elif os.path.isabs(k):
++            out["INSTANCE:" + os.path.basename(k)] = v
++        else:
++            out[k] = v
++    return out
++
++
+ def write_run_files(ws, cfg, campaign):
+     inv = inventory(cfg, campaign, ws)
++    pinv = public_inventory(cfg, inv)
+     lines = [f"# R6 hardware run files ({INVENTORY_FORMAT}); publish BEFORE any data (guide 0.3)",
+              f"# chain: {CHAIN}; attempt {cfg['attempt_id']}; rehearsal={cfg.get('rehearsal')}",
+-             f"# run-file set digest: {inventory_digest(inv)}",
++             f"# run-file set digest (public form): {inventory_digest(pinv)}",
+              f"{cfg['campaign_sha256']}  REGISTRATION {os.path.basename(cfg['campaign'])}"]
+-    lines += [f"{v}  {k if not os.path.isabs(k) else 'INSTANCE:' + os.path.basename(k)}" for k, v in sorted(inv.items())]
++    lines += [f"{v}  {k}" for k, v in sorted(pinv.items())]
+     p = os.path.join(ws_paths(ws)["publish"], "RUN_FILES.sha256")
+     with open(p, "w") as fh:
+         fh.write("\n".join(lines) + "\n")
+@@ -1064,20 +1109,108 @@
+ 
+ 
+ # ============================================================================================ sealed material (referee)
+-def load_sealed_checked(cfg, campaign):
+-    """REFEREE ONLY.  The sealed map; for a re-blinded instance its commitment (registration block 'reblinding') is
+-    verified with the sealed salt before use."""
+-    path = rp(cfg, cfg["sealed_map"])
+-    rb = campaign.get("reblinding")
+-    if rb:
+-        sec = load_json(rp(cfg, cfg["sealed_secret"]))
+-        with open(path, "rb") as fh:
+-            smap = json.loads(fh.read().decode("utf-8"))
+-        tag = rb["commitment_scheme"]["tag"].encode()
+-        com = sha256_bytes(tag + bytes.fromhex(sec["salt_hex"]) + canonical(smap))
+-        if com != rb["sealed_map_commitment_sha256"]:
+-            raise SystemExit("REFUSED: the sealed map does not open the registered commitment")
+-    return path
++# w14 PART integrate fix F9 (THEOREM_v4_2 section B4 requirement 12 (i); orchestrator item 2): TWO seals.
++#   PSI   = S0: KAT IDs -> key, KF ID -> none (+ the Job B order seed, cfg["pub_order_seed"]); read by the gate, Job B
++#           validity, the audits and the order tools BEFORE any data.
++#   SIGMA = target IDs -> key; opened ONLY by s4g_referee.py final, after the decode commitments and the duplicate-key
++#           block are public (load_sigma_checked refuses otherwise).
++# A canonical (non-instance) REHEARSAL registration has one exposed map (w8): its non-target part is PSI, its target
++# part SIGMA (rehearsal only; hardware needs an instance).
++def _open_commitment(cfg, campaign, which):
++    rb = campaign["reblinding"]
++    m = load_json(rp(cfg, cfg[f"{which}_map"]))
++    sec = load_json(rp(cfg, cfg[f"{which}_secret"]))
++    tag = rb["commitment_scheme"]["tags"][which]
++    if sec.get("tag") not in (None, tag):
++        raise SystemExit(f"REFUSED: the {which.upper()} seal secret carries another tag")
++    com = sha256_bytes(tag.encode() + bytes.fromhex(sec["salt_hex"]) + canonical(m))
++    if com != rb[f"{which}_commitment_sha256"]:
++        raise SystemExit(f"REFUSED: the {which.upper()} seal does not open its registered commitment")
++    return m
++
++
++def _canonical_rehearsal_map(cfg, campaign, roles):
++    RF = load_module(cfg, campaign, "referee_x3")
++    full = RF.load_sealed(rp(cfg, cfg["sealed_map"]))
++    reg = {str(p["id"]): p["role"] for j in campaign["jobs"] for p in j["pubs"]}
++    return {"circuits": {cid: dict(role=v["role"] or reg.get(cid), key=v["key"]) for cid, v in full.items()
++                         if (v["role"] or reg.get(cid)) in roles and cid in reg}}
++
++
++def load_psi_checked(cfg, campaign):
++    """REFEREE / AUDIT.  The PSI seal {"circuits": {KAT / KF ID: {role, key}}} as a dict (never a target)."""
++    if campaign.get("reblinding"):
++        m = _open_commitment(cfg, campaign, "psi")
++        if any(v.get("role") == "target" for v in m["circuits"].values()):
++            raise SystemExit("REFUSED: the PSI seal holds a target entry")
++        return {"circuits": m["circuits"]}
++    return _canonical_rehearsal_map(cfg, campaign, ("kat", "kf"))
++
++
++def load_sigma_checked(cfg, campaign, ws):
++    """REFEREE FINAL VERDICT ONLY.  The SIGMA seal {"circuits": {target ID: {role, key}}}; refuses unless the decode
++    commitments are public (their files exist in publish/) for every job with data and no final verdict exists yet."""
++    P = ws_paths(ws)
++    for j in campaign["jobs"]:
++        if os.path.exists(os.path.join(P["handoff"], f"decode_{j['name']}.json")) and \
++                not os.path.exists(os.path.join(P["publish"], f"commitments_{j['name']}.txt")):
++            raise SystemExit(f"REFUSED: the SIGMA seal opens only after the decode commitments of job {j['name']} are "
++                             "public")
++    event(ws, "sigma_seal_opened")
++    if campaign.get("reblinding"):
++        m = _open_commitment(cfg, campaign, "sigma")
++        if any(v.get("role") != "target" for v in m["circuits"].values()):
++            raise SystemExit("REFUSED: the SIGMA seal holds a non-target entry")
++        return {"circuits": m["circuits"]}
++    return _canonical_rehearsal_map(cfg, campaign, ("target",))
++
++
++def merged_map(psi, sigma):
++    out = dict(psi["circuits"])
++    for k, v in sigma["circuits"].items():
++        if k in out:
++            raise SystemExit("REFUSED: an ID is in both seals")
++        out[k] = v
++    return {"circuits": out}
++
++
++def circuit_bound_keys(cfg, campaign, ids):
++    """LABEL-INVARIANT binding used by the audits (fix F9): ID -> key of the EXPOSED base circuit (v4.1 delivery, w8)
++    of the same role whose text equals the ID's delivered circuit except its '// file id:' line.  It reads no seal of
++    the instance (the base map is the exposed w8 map, read through the pinned referee).  Values: int key, None (KF) or
++    'NO_MATCH'.  Kept in memory: the caller never writes a target ID -> key pairing before the final verdict."""
++    RF = load_module(cfg, campaign, "referee_x3")
++    base_map = rp(cfg, "w8_hdirect/referee_sealed/sealed_manifest.json")
++    rd = campaign.get("reblind_derivation") or {}
++    if rd.get("rule_file"):
++        rule = load_json(rp(cfg, rd["rule_file"]))
++        base_map = rp(cfg, rule["inputs"]["source_sealed_map"]["file"])
++        if sha256_file(base_map) != rule["inputs"]["source_sealed_map"]["sha256"]:
++            raise SystemExit("REFUSED: the exposed base map differs from the derivation rule's sha256")
++    old = RF.load_sealed(base_map)
++    man_rel = "w8_hdirect/qasm/manifest.json"
++    if sha256_file(rp(cfg, man_rel)) != campaign["pins"][man_rel]:
++        raise SystemExit("REFUSED: the base operator manifest differs from its pin")
++    man = load_json(rp(cfg, man_rel))
++    import re as _re
++    rx = _re.compile(r"(?m)^// file id: [A-Za-z0-9]+$")
++    base = {}
++    for c in man["circuits"]:
++        if c["id"] not in old:
++            continue
++        with open(rp(cfg, os.path.join("w8_hdirect", c["file"])), "rb") as fh:
++            raw = fh.read()
++        if sha256_bytes(raw) != c["sha256"]:
++            raise SystemExit("REFUSED: a base circuit differs from the base manifest")
++        base.setdefault((old[c["id"]]["role"] or c.get("role"), rx.sub("", raw.decode("utf-8"))), []).append(
++            old[c["id"]]["key"])
++    roles = {str(p["id"]): p["role"] for j in campaign["jobs"] for p in j["pubs"]}
++    out = {}
++    for cid in ids:
++        t = read_delivered(cfg, campaign, cid)
++        hits = base.get((roles[cid], rx.sub("", t)), [])
++        out[cid] = hits[0] if len(hits) == 1 and t.count(f"// file id: {cid}") == 1 else "NO_MATCH"
++    return out
+ 
+ 
+ def load_seed_block(cfg, campaign, BPO=None):

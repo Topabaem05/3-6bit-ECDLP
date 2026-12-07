@@ -1,0 +1,107 @@
+--- w14_campaign_v4_2/rule/r1_selftest.py
++++ w14_campaign_v4_2/integrate/rule/r1_selftest.py
+@@ -14,7 +14,14 @@
+      removed in every row, (L3) n_false never increases, nothing is added, (L4) a fully correct row is unchanged and the
+      success event is identical, (L5) rows without a duplicate are unchanged.
+   5. Validation: malformed inputs raise ValueError.
+-Output: out/r1_selftest.json.  Run: python -I -B r1_selftest.py
++  7. (v2, w14 PART integrate fixes F10 / F11) NOT COMPUTED path: with the exact computation forced to fail, the
++     statuses, the duplicate block and the outcome are unchanged and p = "NOT COMPUTED"; 'partial (DUPLICATE_KEY)'
++     label; J and DUPLICATE_KEY (THEOREM_v4_2 Corollary B2.2): every certification vector with >= 8 correct coordinates
++     under sigma = identity (4,601 vectors) is enumerated; every J-and-DUP vector has r = 8, one blocked pair, one false
++     and one correct certification removed, p = 2/10! and the label 'partial (DUPLICATE_KEY)'.
++Integrate copy: the module is the v2 copy next to this file; sim42 is imported READ-ONLY from the ORIGINAL PART rule
++directory (w14_campaign_v4_2/rule, bytecode off); output integrate/out/r1_selftest_v2.json.
++Run: python -I -B rule/r1_selftest.py
+ """
+ import json
+ import math
+@@ -26,6 +33,8 @@
+ sys.dont_write_bytecode = True
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ sys.path.insert(0, HERE)
++ORIG_RULE = os.path.join(os.path.dirname(os.path.dirname(HERE)), "rule")       # w14_campaign_v4_2/rule (read-only)
++sys.path.append(ORIG_RULE)
+ import numpy as np  # noqa: E402
+ 
+ import rule_v42_extras as R  # noqa: E402
+@@ -235,20 +244,76 @@
+     out["post_block_table"] = dict(rows=tab, p_le_1e6_iff_no_false_and_r_ge_8=equiv,
+                                    min_p_given_a_false_certification=f"{min_p_false.numerator}/{min_p_false.denominator}",
+                                    min_p_given_a_false_certification_float=float(min_p_false))
+-    out["all_ok"] = bool(out["post_block_table"]["p_le_1e6_iff_no_false_and_r_ge_8"] and out["classes"]["all_three_methods_equal"] and out["random_labelled"]["mismatches"] == 0
++    # ---------------------------------------------------------------- 7 v2: NOT COMPUTED path, label, J and DUP
++    import itertools
++    v2 = {}
++    dupc = cert_of(ident)
++    dupc["T09"] = 9                                       # targets 8, 9 (0-based) certified with key 9: J and DUP
++    a = R.target_statuses_v42(dupc, cert_of(ident))
++    v2["J_and_DUP_example"] = dict(outcome=a["outcome"], outcome_base=a["outcome_base"], flags=a["flags"],
++                                   n_false_removed=a["n_false_removed"], n_correct_removed=a["n_correct_removed"],
++                                   p=a["randomisation"]["p"])
++    orig_nc = R.null_counts
++
++    def broken(*_a, **_k):
++        raise ValueError("rook-polynomial and permanent counts differ (fail closed)")
++    same = True
++    for c_ in (dupc, cert_of(ident), cert_of(sw), cert_of(c8), cert_of(np.zeros(N, int))):
++        good = R.target_statuses_v42(c_, cert_of(ident))
++        R.null_counts = broken
++        try:
++            bad_ = R.target_statuses_v42(c_, cert_of(ident))
++        finally:
++            R.null_counts = orig_nc
++        keep = ("status", "n_correct", "n_false", "n_blocked", "n_false_removed", "n_correct_removed", "outcome",
++                "outcome_base", "flags", "duplicate_flag")
++        same &= all(good[k] == bad_[k] for k in keep) and bad_["randomisation"]["p"] == R.NOT_COMPUTED and \
++            bad_["randomisation"]["computed"] is False and good["randomisation"]["computed"] is True
++    v2["not_computed_keeps_statuses_and_outcome"] = bool(same)
++    jd, j_all, bad_jd = 0, 0, 0
++    lab_ok = True
++    for nc in range(0, 3):                                 # number of incorrect coordinates (>= 8 correct)
++        for pos in itertools.combinations(range(N), nc):
++            choices = [[v for v in range(0, N + 1) if v != i + 1] for i in pos]
++            for vals in itertools.product(*choices):
++                c_ = ident.copy()
++                for i, v in zip(pos, vals):
++                    c_[i] = v
++                st_ = R.target_statuses_v42(cert_of(c_), cert_of(ident))
++                pf = Fraction(st_["randomisation"]["p"])
++                J = pf <= Fraction(1, 10 ** 6)
++                j_all += int(J)
++                if J and st_["duplicate_flag"]:
++                    jd += 1
++                    if not (st_["n_blocked"] == 2 and st_["n_false_removed"] == 1 and st_["n_correct_removed"] == 1
++                            and st_["blocked"]["n_certified_out"] == 8 and pf == Fraction(2, NF)
++                            and st_["outcome"] == R.PARTIAL_DUP and st_["n_false"] == 0):
++                        bad_jd += 1
++                if st_["outcome_base"] == "partial":
++                    lab_ok &= st_["outcome"] == (R.PARTIAL_DUP if st_["duplicate_flag"] else "partial")
++                else:
++                    lab_ok &= st_["outcome"] == st_["outcome_base"]
++    v2["enumeration_ge8_correct"] = dict(n_vectors=sum(math.comb(N, k) * N ** k for k in range(3)), n_J=j_all,
++                                         n_J_and_DUP=jd, J_and_DUP_violating_B2_23=bad_jd, labels_ok=bool(lab_ok))
++    v2["all_ok"] = bool(v2["J_and_DUP_example"]["outcome"] == R.PARTIAL_DUP and
++                        v2["J_and_DUP_example"]["p"] == "1/1814400" and v2["not_computed_keeps_statuses_and_outcome"]
++                        and bad_jd == 0 and jd > 0 and lab_ok)
++    out["v2_checks"] = v2
++    out["all_ok"] = bool(out["v2_checks"]["all_ok"] and out["post_block_table"]["p_le_1e6_iff_no_false_and_r_ge_8"] and out["classes"]["all_three_methods_equal"] and out["random_labelled"]["mismatches"] == 0
+                          and out["known_values"]["all_ok"] and out["rule_a_unit"]["all_ok"]
+                          and out["rule_a_vectorised"]["mismatches"] == 0
+                          and all(v for k, v in out["rule_a_vectorised"].items() if k.startswith("L"))
+                          and raised == len(bad_inputs))
+     out["module_sha256"] = sim42.sha256_file(os.path.join(HERE, "rule_v42_extras.py"))
+     out["sec"] = round(time.time() - t0, 1)
+-    with open(os.path.join(HERE, "out", "r1_selftest.json"), "w") as fh:
++    out["sim42_imported_from"] = os.path.relpath(sim42.__file__, os.path.dirname(os.path.dirname(HERE)))
++    with open(os.path.join(os.path.dirname(HERE), "out", "r1_selftest_v2.json"), "w") as fh:
+         json.dump(out, fh, indent=1)
+     print("classes", out["classes"]["n_classes"], out["classes"]["all_three_methods_equal"], "| random", bad,
+           "| known", out["known_values"]["all_ok"], kv, "| unit", out["rule_a_unit"], "| vec",
+           {k: v for k, v in out["rule_a_vectorised"].items()}, "| validation", raised, "/", len(bad_inputs),
+           "| 1e-6 reading", equiv, "min p with a false", out["post_block_table"]["min_p_given_a_false_certification"],
+-          "| ALL", out["all_ok"], "| sec", out["sec"])
++          "| v2", out["v2_checks"], "| ALL", out["all_ok"], "| sec", out["sec"])
+ 
+ 
+ if __name__ == "__main__":

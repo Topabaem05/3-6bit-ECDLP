@@ -1,0 +1,15 @@
+--- w14_campaign_v4_2/package/guide/ref/s6_package.py
++++ w14_campaign_v4_2/integrate/chain/guide/ref/s6_package.py
+@@ -94,7 +94,11 @@
+     targets = [os.path.join(dp, f) for dp, _dn, fs in os.walk(pub) for f in fs
+                if not f.startswith(("decode_", "kfg_", "dupblock_"))]
+     out_json = os.path.join(R, "leakscan_public.json")
+-    r = subprocess.run([a.python, "-I", LS, "--sealed", H.load_sealed_checked(cfg, campaign), *targets, "--json",
++    opened = os.path.join(P["sealed"], "opened_map.json")             # fix F9: written by the final verdict
++    if not os.path.exists(opened):
++        H.dump_json(dict(H.merged_map(H.load_psi_checked(cfg, campaign), H.load_sigma_checked(cfg, campaign, ws)),
++                         side="REFEREE ONLY (opened after the final verdict / close-out)"), opened)
++    r = subprocess.run([a.python, "-I", LS, "--sealed", opened, *targets, "--json",
+                         out_json, "--rel-to", R], capture_output=True, text=True)
+     sums = []
+     for dp, _dn, fs in os.walk(R):
