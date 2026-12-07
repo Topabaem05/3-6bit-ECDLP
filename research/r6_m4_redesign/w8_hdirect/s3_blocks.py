@@ -8,7 +8,8 @@ Expected behaviour (referee side, key read from referee_sealed/; own EC arithmet
                   global phase; other columns unconstrained.
 Path 1: own unitary (w8lib.full_unitary: product of dense kron-built gate matrices), column check.
 Path 2: mqt.qcec 3.12 (construction and alternating checkers run separately; simulation / ZX off; no permutation
-        elision), against an own reference circuit built from multi-controlled-X transpositions (verified classically
+        elision; with ancillary qubits qcec's alternating checker falls back to the construction checker -- qcec
+        prints a warning -- so for a-stage blocks both entries are construction-checker results), against an own reference circuit built from multi-controlled-X transpositions (verified classically
         on all 32 basis states before use):
           b-stage: block  vs  REF(full 32-state permutation; completion of 11..15 = the one stored with the library
                    block, i.e. the CLAIMED completion), full-space equivalence;
@@ -261,26 +262,41 @@ def main():
             continue
         Q = tuple(info["Q"])
         consts = L.v_stage_points(Q)
-        placements = set()
         file_ok = True
+        # placement of the file = the placements that make ALL 8 blocks exact (b-blocks fix it uniquely; the a0
+        # block alone, exact on 2 columns only, is compatible with several placements)
+        p1s = []
+        for s, st in enumerate(stages):
+            p1s.append(path1(st["ops"], st["stage"], L.v_table(consts[s]), doms[s] if s < 4 else None))
+        common = set(map(tuple, p1s[0]["passing"]))
+        for p in p1s[1:]:
+            common &= set(map(tuple, p["passing"]))
+        placements = set(common)
+        file_rq = list(list(common)[0]) if len(common) == 1 else None
         for s, st in enumerate(stages):
             stage = st["stage"]
             table = L.v_table(consts[s])
             dom = doms[s] if s < 4 else None
-            p1 = path1(st["ops"], stage, table, dom)
+            p1 = p1s[s]
             sha = L.sha256_bytes(json.dumps(L.ops_json(st["ops"])).encode())
             claim = [c for c in COMP_BY_SHA.get(sha, [])]
-            rq = p1["passing"][0] if len(p1["passing"]) == 1 else None
+            rq = file_rq
+            if rq is not None:
+                U_ = L.full_unitary(st["ops"])
+                if stage.startswith("a"):
+                    p1 = dict(p1, dev=L.check_domain(U_, table, dom, L.CONTROL, rq)["max_abs_dev"])
+                else:
+                    t0_, t1_ = L.extract_completion(U_, L.CONTROL, rq)
+                    p1 = dict(p1, dev=L.check_full(U_, table, t0_[11:], t1_[11:], L.CONTROL, rq)["max_abs_dev"])
             if stage.startswith("b"):
                 ent = [c for c in claim if c[1] == "full"]
                 e = ent[0][3] if ent else None
                 q2 = path2_b(st["ops"], table, e["completion_c0"], e["completion_c1"], rq) if (e and rq) else {}
             else:
                 q2 = path2_a(st["ops"], table, dom, rq) if rq else {}
-            ok = bool(len(p1["passing"]) == 1 and p1["native"] and p1["edges"] and qcec_ok(q2) and q2)
+            ok = bool(rq is not None and list(rq) in p1["passing"] and p1["native"] and p1["edges"] and q2
+                      and qcec_ok(q2))
             file_ok &= ok
-            if rq:
-                placements.add(tuple(rq))
             worst[stage[0]] = max(worst[stage[0]], p1["dev"] or 1.0)
             rows.append(dict(role=info["role"], stage=stage, n_passing_placements=len(p1["passing"]),
                              own_dev=p1["dev"], qcec=q2, both_paths_ok=ok, cz=L.cz_count(st["ops"]),
@@ -357,7 +373,10 @@ def main():
         template_problems=template_problems,
         max_own_dev_a_domain=worst["a"], max_own_dev_b_full=worst["b"],
         qcec_results_count={str(k): v for k, v in _count([tuple(sorted(r["qcec"].items())) for r in blk_rows]).items()},
-        placement_inference_unique=all(r["n_passing_placements"] == 1 for r in blk_rows),
+        placement_inference_unique_per_file=all(r["placement_unique_and_equal_compiler"] for r in rows
+                                                if r.get("file_summary")),
+        blocks_with_several_compatible_placements=sorted({(r["stage"], r["n_passing_placements"]) for r in blk_rows
+                                                          if r["n_passing_placements"] != 1}),
         mutations=dict(n=len(mut_rows), rejected_by_both=sum(1 for r in mut_rows if r["rejected_by_both"]),
                        own_rejected=sum(1 for r in mut_rows if r["own_rejected"]),
                        qcec_rejected=sum(1 for r in mut_rows if r["qcec_rejected"]),
@@ -374,7 +393,7 @@ def main():
     L.dumpj(out, os.path.join(HERE, "out", "s3_blocks.json"))
     print({k: out[k] for k in ("n_blocks", "blocks_both_paths_ok", "files_all_ok", "template_problems",
                                "max_own_dev_a_domain", "max_own_dev_b_full", "qcec_results_count",
-                               "placement_inference_unique")})
+                               "placement_inference_unique_per_file", "blocks_with_several_compatible_placements")})
     print("mutations", out["mutations"], "positive", out["positive_controls"]["n"],
           out["positive_controls"]["as_expected"], "kf", {k: out["kf_blocks"][k] for k in ("n", "own_ok", "qcec_ok")},
           "sec", round(out["seconds"], 1))
