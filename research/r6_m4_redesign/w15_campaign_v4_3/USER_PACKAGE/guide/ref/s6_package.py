@@ -33,6 +33,11 @@ w15 FIXER sigma (V-eval5 H2-f; THEOREM_v4_2 B4 requirements 3, 6, 12):
     burn state, scan results.  Exit 0 only if both scans are clean and the SIGMA seal was opened only with a verdict due.
 Usage (record a release of private material; writes nothing else):  $PY -I s6_package.py --ws $WS --record-burn "<what>"
 """
+# v4.3 (H-D8 item 2): run only verified bytes
+if __name__ == "__main__" and "__r6_verified__" not in globals():
+    import os as _os, sys as _sys
+    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
+        _os.path.abspath(__file__)), "verified_run.py"), _os.path.abspath(__file__)] + _sys.argv[1:])
 import argparse
 import json
 import os
@@ -157,8 +162,8 @@ def main(argv=None):
     out_json = os.path.join(R, "leakscan_public.json")
     smap, map_kind, tmp = scan_map(cfg, campaign, ws, P)              # never opens the SIGMA seal (S3)
     try:
-        r = subprocess.run([a.python, "-I", "-B", LS, "--sealed", smap, *targets, "--json",
-                            out_json, "--rel-to", R], capture_output=True, text=True)
+        r = subprocess.run(H.launcher_cmd(cfg, a.python, LS) + ["--sealed", smap, *targets, "--json",   # v4.3: verified
+                            out_json, "--rel-to", R], capture_output=True, text=True)                   # bytes (H-D8 2)
     finally:
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)

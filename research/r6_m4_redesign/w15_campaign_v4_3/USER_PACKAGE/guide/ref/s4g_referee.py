@@ -13,7 +13,10 @@ refetch (EXPORT FIDELITY, w14 PART integrate fix F13; THEOREM_v4_2 (INT-E), sect
        session re-fetches the IBM job by the ibm_job_id recorded at submission (status first), re-exports it with the
        pinned exporter (Job B: re-ordered by circuit-metadata ID through the pinned operator_v41, against the PUBLIC
        submission record) into referee_check/ and compares its sha256 with the PUBLISHED shot-file sha256 ->
-       publish/refetch_<job>.json (ID-free).  A missing record or a mismatch: job A -> gate STOP; job B -> INVALID.
+       publish/refetch_<job>.json (ID-free).  A failed re-fetch or a mismatch: job A -> gate STOP; job B -> INVALID.
+       v4.3 (H-D8 item 4; V-eval5 B3 / G6): `gate` and `final` REFUSE to run (exit 1, nothing recorded, the attempt is
+       not stopped) while the re-fetch record of a job with data is missing -- the order is refetch -> gate / final;
+       a refetch always writes its record (match or not), so it can never block a verdict.
 Values come from the PUBLIC copies (files downloaded back from the public place, guide 0.3); --public-hex
 decode_A=HEX / kfg_A=HEX / shots_A=HEX is the manual alternative.  Local publish/ copies are never used as the
 public value.
@@ -34,6 +37,11 @@ final: C1 for every job with data -> duplicate-key block from the public decode 
        analysed data" and reads no target entry; a trail that reaches the targets job fails closed), no opened map is
        written, and outcome.json records "sigma_seal": "closed".  The instance stays reusable (guide section 2).
 """
+# v4.3 (H-D8 item 2): run only verified bytes
+if __name__ == "__main__" and "__r6_verified__" not in globals():
+    import os as _os, sys as _sys
+    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
+        _os.path.abspath(__file__)), "verified_run.py"), _os.path.abspath(__file__)] + _sys.argv[1:])
 import argparse
 import math
 import os
@@ -101,6 +109,19 @@ def refetch_path(ws, job):
 def load_refetch(ws, job):
     p = refetch_path(ws, job)
     return H.load_json(p) if os.path.exists(p) else None
+
+
+def require_refetch(ctx, ws, jobs):
+    """v4.3 (V-eval5 REHEARSE B3, G6): the export-fidelity re-fetch must PRECEDE the gate / final verdict.  Without its
+    record the step is refused BEFORE anything is written (no STOP event, no verdict), with the exact command."""
+    if not getattr(ctx, "export_required", False):
+        return
+    miss = [j for j in jobs if load_refetch(ws, j) is None]
+    if miss:
+        cmds = "; ".join(f"r6py $G/s4g_referee.py --ws $WS refetch --job {j} --public-file $WS/readback/shots_{j}.sha256"
+                         for j in miss)
+        raise SystemExit(f"REFUSED (nothing written; the attempt continues): the referee's re-fetch (export fidelity, "
+                         f"guide 6.3) of job(s) {', '.join(miss)} has not been run.  Run first: {cmds}")
 
 
 def refetch(ws, cfg, campaign, job, pub):
@@ -185,6 +206,7 @@ def main(argv=None):
         if not jrec.get("usage_final"):
             raise SystemExit(f"job {first}'s usage is not final yet: s4e_fetch.py usage --job {first} (then gate again)")
         RV, ctx = ctx42(cfg, campaign, ws)
+        require_refetch(ctx, ws, [first])                               # v4.3: refetch before the gate
         psi = H.load_psi_checked(cfg, campaign)                         # fix F9: PSI seal only
         rA = load_refetch(ws, first) if ctx.export_required else None    # fix F13: export fidelity of A
         g = RV.gate(ctx, d["decode"], d["kfg"], d["shot_path"], psi, dict(decode=pub[first]["decode"],
@@ -238,6 +260,8 @@ def main(argv=None):
         if nxt["action"] != "SUBMIT":
             H.event(ws, "attempt_stop", job=first, reason=nxt["reason"])
         H.say(f"GATE {first}: {g['action']} {g['reasons']} -> next job {second}: {nxt['action']}  {nxt.get('reason')}")
+        if nxt["action"] != "SUBMIT":
+            H.say("   (the meaning of each reason and what to do next: guide section 6.4, table 'GATE STOP')")
         H.say(f"-> next_cap_{second}.json sha256 {sha}; publish publish/gate_{first}.json")
         return 0
     # ---------------------------------------------------------------------------------------------- final
@@ -260,6 +284,7 @@ def main(argv=None):
         H.say(f"CLOSE-OUT: no-conclusion ({reason})  -> publish/outcome.json sha256 {sha}")
         return 0
     RV, ctx = ctx42(cfg, campaign, ws)
+    require_refetch(ctx, ws, sorted(data))                             # v4.3: refetch before the final verdict
     decodes = {j: v["decode"] for j, v in data.items()}
     kfgs = {j: v["kfg"] for j, v in data.items()}
     shots = {j: v["shot_path"] for j, v in data.items()}
@@ -319,7 +344,7 @@ def main(argv=None):
     H.say(f"CAMPAIGN OUTCOME: {res['outcome']}  ({res.get('reason')})")
     H.say(f"certified correct {res.get('n_certified_correct')}/{res.get('n_targets')}, false certifications reported "
           f"{res.get('n_false_reported')}, duplicate block {summ.get('duplicate')}, randomisation "
-          f"{None if not rnd else (rnd['M_obs'], rnd['p'])}  -> publish/outcome.json sha256 {sha}")
+          f"{None if not rnd else (rnd.get('M_obs'), rnd.get('p'))}  -> publish/outcome.json sha256 {sha}")
     _ = math
     return 0
 
