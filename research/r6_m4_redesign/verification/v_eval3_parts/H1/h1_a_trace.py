@@ -512,7 +512,7 @@ def main():
         [json.loads(c) for c in counts_seen],
         suspicious_function_names=sorted(n for (f, n) in calls_union
                                          if any(s in n.lower() for s in ("dlog", "log_g", "scalar", "ec_mul",
-                                                                        "solve", "discrete")))))
+                                                                        "solve", "discrete"))))
 
     # ---------------- T2 canaries
     T2 = {}

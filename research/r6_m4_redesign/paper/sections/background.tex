@@ -1,6 +1,15 @@
-% sections/background.tex
-% Only references whose DOI (or arXiv DOI) is marked verified in research/r7_literature/refs.json
-% are cited; scripts/make_bib.py enforces this when it writes references.bib.
+% sections/background.tex  (draft v0.2)
+% Citation policy.  Journal, proceedings and arXiv items have a DOI or arXiv record verified in
+% research/r7_literature/refs.json or research/r7_literature/PRIOR_ART_CHECK.md.  Self-published
+% repositories, web pages and the blog post are cited only for what PRIOR_ART_CHECK.md records as
+% checked against the primary source (access date in references.bib).  The unverified refs.json
+% entry GutmannNeuhaus2025 is not cited.  Items read only as abstract or metadata are cited only
+% for what the abstract or title states.
+% Numbers.  Every number is a macro from numbers.tex.  The related-work numbers come from the
+% "background-v0.2" block of scripts/make_numbers.py, which reads PRIOR_ART_CHECK.md,
+% LITERATURE.md and prior_art/noise_baselines.json.  Outputs of follow-up F1 are not used.
+% Tone.  Statements about other work report what its paper, code or data show; our own
+% computations and interpretations are labelled as such.
 \section{Background and related work}\label{sec:background}
 
 \paragraph{Semiclassical QFT and qubit recycling.}
@@ -8,61 +17,253 @@ Griffiths and Niu showed that a QFT followed by measurement can be replaced by s
 single-qubit measurements whose bases depend on earlier outcomes~\citep{GriffithsNiu1996}.
 Mosca and Ekert cast order finding and discrete logarithms as eigenvalue estimation and noted
 that one control qubit, measured and re-prepared, suffices~\citep{MoscaEkert1999}; Kitaev's
-phase estimation and its iterative variants are the same idea~\citep{Kitaev1995,Dobsicek2007}.
-Parker and Plenio showed that Shor's algorithm works with a single pure qubit and a mixed work
-register~\citep{ParkerPlenio2000}, and Beauregard's ``one controlling-qubit trick'' is the
-standard H--controlled-$U$--rotations--H--measure--reset pattern~\citep{Beauregard2003} that our
-stages follow. Experiments include photonic qubit recycling for a small order-finding instance, with post-selection and a
-work register labelled with knowledge of the answer~\citep{MartinLopez2012}, a small ion-trap
-factoring demonstration with semiclassical QFT and feed-forward, whose first multiplication was
-simplified because its input is a single known state~\citep{Monz2016}, iterative phase
-estimation of simple known unitaries with IBM dynamic circuits~\citep{Corcoles2021}, and
-dynamic-circuit QFT and long-range entanglement on IBM devices~\citep{Baumer2024QFT,Baumer2024LRE}.
-None of these reports a blind, finitely certified recovery of a discrete logarithm.
+phase-estimation approach~\citep{Kitaev1995} and iterative phase estimation with a single
+ancilla~\citep{Dobsicek2007} rest on the same idea. Parker and Plenio showed that Shor's
+algorithm works with a single pure qubit and a mixed work register~\citep{ParkerPlenio2000}, and
+Beauregard's ``one controlling-qubit trick'' is the standard H--controlled-$U$--rotations--H--%
+measure--reset pattern~\citep{Beauregard2003} that our stages follow. Experiments include
+photonic qubit recycling for order finding with $N=\bgMLN$ and $x=\bgMLx$, which used
+post-selection instead of feed-forward and a single work qutrit that labels only the states
+reachable for that $N$ and $x$~\citep{MartinLopez2012}; an ion-trap factoring of $N=\bgMonzN$ in
+Kitaev's scheme, with semiclassical QFT, feed-forward and qubit recycling, whose first
+multiplication was simplified because its input is a single known state~\citep{Monz2016};
+iterative phase estimation of known phases with dynamic circuits on \bgCorcolesQubits{}
+transmons of an IBM processor~\citep{Corcoles2021}; and dynamic-circuit QFT and long-range
+entanglement on IBM devices~\citep{Baumer2024QFT,Baumer2024LRE}. These experiments address
+factoring, phase estimation or circuit primitives, not elliptic-curve discrete logarithms
+(Table~\ref{tab:related}).
 
 \paragraph{ECDLP resource estimates.}
 Shor's algorithm solves discrete logarithms in polynomial time~\citep{Shor1997}. Proos and
-Zalka gave the first detailed ECDLP circuits~\citep{ProosZalka2003}; Roetteler et al.\ and
-H\"aner et al.\ produced fault-tolerant resource estimates for controlled point
-addition~\citep{RNSL2017,HJNRS2020}; Litinski, Chevignard et al., Luo et al.\ and Babbush et al.\
-revisited cost, qubit count and space--time trade-offs~\citep{Litinski2023,CFS2026,Luo2026,Babbush2026}.
-Eker\aa{} analysed the success probability and post-processing of semiclassical variants and of
-short and general discrete logarithms~\citep{Ekera2019Revisit,EkeraHastad2017,Ekera2020DCC,Ekera2021JMC}.
-Our circuits sit at the opposite extreme: a group of order \numGroupOrder, where the oracle is a
-table lookup and the interesting quantity is the noise a dynamic circuit can tolerate.
+Zalka gave detailed ECDLP circuits~\citep{ProosZalka2003}; Roetteler et al.\ and H\"aner et al.\
+produced fault-tolerant resource estimates for controlled point addition~\citep{RNSL2017,HJNRS2020};
+Litinski, Chevignard et al., Luo et al.\ and Babbush et al.\ revisited cost, qubit count and
+space--time trade-offs~\citep{Litinski2023,CFS2026,Luo2026,Babbush2026}. Eker\aa{} revisited
+Shor's algorithm for general discrete logarithms in a form that can be implemented with the
+semiclassical QFT and a recycled control qubit~\citep{Ekera2019Revisit}. Eker\aa{} and H\aa{}stad
+gave an algorithm for short discrete logarithms with a trade-off between the number of runs and
+the quantum cost per run~\citep{EkeraHastad2017}; Eker\aa{} later gave improved post-processing
+for it~\citep{Ekera2020DCC} and extended the trade-off to general discrete logarithms and
+orders~\citep{Ekera2021JMC}. Our circuits sit at the opposite extreme: a group of order
+\numGroupOrder, where the oracle is a table lookup and the interesting quantity is the noise a
+dynamic circuit can tolerate.
 
-\paragraph{Compiled Shor and its critique.}
-Smolin, Smith and Vargo showed that, with knowledge of the factors, ``Shor'' circuits can be
-reduced to almost nothing, so such demonstrations say little about the
-algorithm~\citep{Smolin2013}; compiled demonstrations include~\citep{Lanyon2007,Amico2019,SkosanaTame2021}.
-Recent preprints report small elliptic-curve or Shor experiments on IBM hardware and discuss
-practical obstacles~\citep{Tippeconnic2025,Bagourd2025}. We adopt the critique as a design rule:
-the compiler never computes or compares the key, the structure-exposing \Lmerged{} variant is
-excluded from every verdict, and we state that any lookup oracle at this size requires group
-enumeration.
+\paragraph{Compiled demonstrations and index encodings.}
+Smolin, Smith and Vargo showed that, with knowledge of the factors, a base of period two can be
+chosen so that a ``Shor'' circuit shrinks to a few gates; such demonstrations say little about
+the algorithm, and the relevant measure of difficulty is the length of the period found, not the
+size of the number~\citep{Smolin2013}. Earlier compiled demonstrations
+include~\citep{Lanyon2007,Amico2019,SkosanaTame2021}. Several recent small elliptic-curve
+experiments on IBM hardware label each group element by its discrete-logarithm index, so that the
+controlled ``add $Q$'' gate adds the index of $Q$, which is the key, as a constant. This is the
+case for the index arithmetic of Tippeconnic's experiments on groups of order
+\bgTippThreeOrder, \bgTippFiveOrder{} and
+\bgTippSixOrder~\citep{Tippeconnic2025exp66,Tippeconnic2025,Tippeconnic2025exp76} (the page of
+the order-\bgTippThreeOrder{} experiment states that the key is not given to the oracle; in this
+encoding the constant that the oracle adds is nevertheless the index of $Q$, which equals the
+key), for the Q-Day Prize submission of Lelli, whose gate labels contain the
+key~\citep{Lelli2026}, and for the code of Aoki's repository, which obtains the indices with an
+explicit discrete-logarithm routine~\citep{Aoki2026}.
+
+These experiments declare success by criteria that uncorrelated outcomes also meet with high
+probability. In the order-\bgTippFiveOrder{} experiment, success means that the key is among the
+\bgTippTopK{} most frequent outcomes with invertible $b$~\citep{Tippeconnic2025}; our
+re-computation gives probability \bgTippFivePassUniform{} for this event when the outcomes are
+uniformly random, and a noiseless re-simulation in our literature check, with the published
+constants, returned $k=\bgTippFiveResimKey$ rather than the reported $k=\bgTippFiveKey$. In
+Lelli's submission a run succeeds if any measured candidate $d$ satisfies
+$[d]G=Q$~\citep{Lelli2026}. Uniformly random candidates do so with probability \bgLelliUnifA,
+\bgLelliUnifB{} and \bgLelliUnifC{} in its semiclassical settings (group orders
+\bgLelliOrderA, \bgLelliOrderB{} and \bgLelliOrderC; our literature check) and with probability
+\bgLelliRipplePassLo{} and \bgLelliRipplePassHi{} in its \bgLelliRippleBitsLo- and
+\bgLelliRippleBitsHi-bit ripple-carry runs of \bgLelliRippleShots{} shots (our re-computation of
+$1-(1-1/n)^S$ for group order $n$ and $S$ shots). Adam replaced the quantum sampler of that
+pipeline by operating-system random numbers and recovered the keys of its \bgAdamBitsLo- to
+\bgAdamBitsHi-bit instances at the first attempt~\citep{Adam2026urandom}, and Gidney argued that
+such a method must be shown to fail when it should, for example by substituting random numbers
+for the device~\citep{Gidney2026QDay}.
+
+\paragraph{Statistical tests instead of a verification filter.}
+Aoki proposed a recovery-free genuineness test: a permutation test (\bgAokiPerms{} permutations of
+one measured register) of the dependence between the two registers, with a pre-registered
+confirmation run on a physical device~\citep{Aoki2026}. For a circuit for a group of order
+\bgAokiN{} with \bgAokiQubits{} qubits, the repository reports $p\approx\bgAokiPKingston$ on
+ibm\_kingston (no detectable signal) and $p\approx\bgAokiPEmu$ on a Quantinuum \texttt{H2-1}
+emulator, and it states a limit: outcome statistics alone cannot certify genuineness against an
+adversary who knows the answer. That limit applies to our bound as well. \RuleS{} bounds the
+probability that a certified key is wrong when the data law lies in the classes of
+Theorem~\ref{thm:rules}; it does not show that a quantum computation produced the data. Only
+protocol measures (blinding, known-answer tests, separate roles) can narrow this gap
+(Section~\ref{sec:limits}). For integer discrete logarithms, Aono et al.\ ran
+\bgAonoBits-bit instances on an IBM device and in noisy simulation and proposed a quantitative
+success measure based on the success probability of the classical
+post-processing~\citep{Aono2022}; we have read only the abstract and cannot say whether the
+measure bounds false certification in finite samples.
+
+\paragraph{Key-free small-curve circuits.}
+The closest prior work we found is a self-published repository of TEYGU Security Research,
+created one day before our search~\citep{TEYGU2026}. From $Q$ alone it builds a table oracle for
+the group of order \bgTeyguOrder{} of a curve over $\mathbb{F}_{\bgTeyguField}$: point addition is
+a permutation of the enumerated points, labelled in enumeration order rather than by group index,
+and the first-register state is loaded by a classically computed state preparation. It ran the
+circuits for all \bgTeyguKeys{} nonzero keys on ibm\_fez (Heron~r2), with control registers of
+\bgTeyguRegBits{} qubits each and a full (not semiclassical) inverse QFT, decoded each run by the
+largest per-key template likelihood, and reports \bgTeyguRecovered{} of \bgTeyguKeys{} keys
+recovered, with margins of \bgTeyguMarginLo--\bgTeyguMarginHi{} in mean log-likelihood per shot
+between the best and the second-best key. The key order was shuffled, but the script that judges
+the result holds the keys, and there is no known-answer gate, separation of roles, error bound or
+null control. If the device output did not depend on the circuit and the runs were independent,
+the \bgTeyguKeys{} decisions would be independent draws from one distribution over the keys and
+would all be correct with probability at most
+$\bgTeyguKeys^{-\bgTeyguKeys}\approx\bgTeyguNullBound$ (our calculation). The reported result
+therefore indicates a $Q$-dependent signal; its size and the false-certification probability of
+the decision rule were not quantified.
+
+Key-free circuits with genuine curve arithmetic exist in simulation. Polimeni and Seidel compiled
+an end-to-end ECDLP circuit in Qrisp for a curve over $\mathbb{F}_{\bgQrispField}$ with a group
+of order \bgQrispOrder, using curve arithmetic with modular inversion instead of group
+enumeration (\bgQrispQubits{} qubits, \bgQrispT{} T gates)~\citep{PolimeniSeidel2025}. Jaques and
+H\"aner simulated, without noise, one-control-qubit semiclassical Shor-ECDLP circuits with
+generic point addition for \bgJHCurves{} prime-field curves of \bgJHBitsLo--\bgJHBitsHi{}
+bits~\citep{JaquesHaner2022}. Neither reports key-recovery statistics, which were not their aim.
+On the problem side, Dallaire-Demers et al.\ proposed a ladder of ECDLP challenge instances whose
+points are generated so that nobody chooses the secret scalar in advance~\citep{DallaireDemers2025},
+and Bagourd et al.\ report that Shor implementations run on several cloud quantum platforms
+remain specialised to the modulus and meet high, unstable error rates~\citep{Bagourd2025}.
+Table~\ref{tab:related} compares these works with ours. A re-analysis of the public data behind
+some of these claims is running as a separate follow-up study and is not reported here.
+
+\begin{table}[tp]
+\centering
+\caption{Small-instance Shor experiments, implementations and critiques compared with this work,
+as reported in each source. The repositories and web
+pages~\citep{TEYGU2026,Aoki2026,Lelli2026,Tippeconnic2025exp66,Tippeconnic2025exp76} are
+self-published and were read on \bgAccessDate; \citep{Tippeconnic2025} is a preprint.
+``Answer used in circuit?'': does the key (or the factors or the period) enter the circuit
+construction? ``Blind?'': does the party that judges the output not know the key? ``All keys?'':
+was every nonzero key of the group run? ``Our check'': value computed by our literature check
+(Data and code availability), not by the authors. n.s.: not stated in the abstract, the only
+part of~\citep{Aono2022} we read. n/a: not applicable. Our own row is simulation only.}
+\label{tab:related}
+\footnotesize
+\begin{tabular}{@{}p{0.11\linewidth}p{0.11\linewidth}p{0.13\linewidth}p{0.13\linewidth}p{0.10\linewidth}p{0.16\linewidth}p{0.06\linewidth}@{}}
+\toprule
+Work & Platform & Size & Answer used in circuit? & Blind? & Statistics & All keys? \\
+\midrule
+Mart\'{\i}n-L\'opez et al.~\citep{MartinLopez2012} & photons; recycling with post-selection &
+  order finding, $N=\bgMLN$ & yes: work qutrit labels only the reachable states & no &
+  output distribution vs.\ ideal & n/a \\
+Monz et al.~\citep{Monz2016} & trapped ions; semiclassical QFT, feed-forward &
+  factoring $N=\bgMonzN$, \bgMonzBases{} bases & no; first multiplication uses the known input &
+  no & correct-period outputs \bgMonzPLo--\bgMonzPHi\% & n/a \\
+C\'orcoles et al.~\citep{Corcoles2021} & IBM; dynamic circuits & phase estimation, up to
+  \bgCorcolesBits{} bits & phases known (benchmark) & no & estimation error vs.\ resources &
+  n/a \\
+Smolin et al.~\citep{Smolin2013} & argument; coin-flip illustration & any product of two distinct
+  odd primes & yes, by construction & n/a & n/a & n/a \\
+Aono et al.~\citep{Aono2022} & IBM device; noisy simulation & integer DLP, \bgAonoBits{} bits
+  (not elliptic) & n.s. & n.s. & success measure from post-processing success probability &
+  n.s. \\
+Tippeconnic~\citep{Tippeconnic2025exp66,Tippeconnic2025,Tippeconnic2025exp76} & IBM
+  ibm\_torino & orders \bgTippThreeOrder, \bgTippFiveOrder, \bgTippSixOrder{} (index
+  arithmetic); \bgTippFiveQubits{} qubits, \bgTippFiveCZ{} CZ at order \bgTippFiveOrder &
+  yes: index of $Q$ (the key) is a constant & no; one key each & key in top \bgTippTopK{}
+  (uniform noise passes: \bgTippFivePassUniform{} at order \bgTippFiveOrder,
+  \bgTippSixPassUniform{} at order \bgTippSixOrder; our check), or most frequent row & no \\
+Lelli~\citep{Lelli2026} & IBM ibm\_kingston (dynamic circuits), ibm\_torino, ibm\_fez &
+  semiclassical: orders \bgLelliOrderA, \bgLelliOrderB, \bgLelliOrderC; ripple-carry:
+  \bgLelliRippleBitsLo{} and \bgLelliRippleBitsHi{} bits & in effect yes: index encoding, gate
+  labels contain $d$ & no; one public key per curve & any candidate with $[d]G=Q$ (uniform
+  candidates pass: ${\ge}\,\bgLelliUnifC$ semiclassical, \bgLelliRipplePassLo{} and
+  \bgLelliRipplePassHi{} ripple-carry; our check) & no \\
+Aoki et al.~\citep{Aoki2026} & IBM ibm\_fez, ibm\_kingston; \texttt{H2-1} emulator; IonQ noise
+  model & order \bgAokiN, \bgAokiQubits{} qubits, \bgAokiTwoQ{} two-qubit gates & yes:
+  group-index encoding, ``add $Q$'' adds $d$ & no; confirmation run pre-registered & permutation
+  test; $p\approx\bgAokiPKingston$ on ibm\_kingston & no (one key) \\
+TEYGU~\citep{TEYGU2026} & IBM ibm\_fez (Heron~r2) & order \bgTeyguOrder{} over
+  $\mathbb{F}_{\bgTeyguField}$, \bgTeyguQubits{} qubits; full inverse QFT & no: table built
+  from $Q$, enumeration-order labels & partly: key order shuffled; the judging script holds the
+  keys & template-likelihood argmax; \bgTeyguRecovered/\bgTeyguKeys{} correct; no error bound
+  or null control & yes \\
+Polimeni, Seidel~\citep{PolimeniSeidel2025} & classical simulation (Qrisp) & order
+  \bgQrispOrder{} over $\mathbb{F}_{\bgQrispField}$; \bgQrispQubits{} qubits & no: curve
+  arithmetic, no enumeration & n/a & none reported & n/a \\
+Jaques, H\"aner~\citep{JaquesHaner2022} & classical sparse simulation, noiseless &
+  \bgJHCurves{} curves of \bgJHBitsLo--\bgJHBitsHi{} bits; one control qubit & no: generic
+  point addition & n/a & none reported (runtime, state size) & n/a \\
+\midrule
+This work & classical simulation, assumed Heron~r2-class noise; not run on hardware &
+  order \numGroupOrder{} over $\mathbb{F}_{\numFieldP}$; \bgOurQubits{} qubits, one recycled
+  control qubit & \Ldirect: no (table-keyed compiler); \Hdirect: table-keyed compilation pending
+  (M4H) & by design only; needs new file IDs and an isolated analyst; not yet run &
+  \ruleS: per-key bound \boundPerKey{} for data-law classes (i)/(ii); null controls &
+  yes, \numKeys{} (simulated) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What we take from this literature, and what we add.}
+We use the critique of Smolin et al.\ and the verification-filter problem as design rules. The
+compiler of the judged design (\Ldirect) receives only the coordinates of the curve, $G$ and
+$Q$, never computes the key and never compares $[k]G$ with $Q$, and the circuits use
+lexicographic labels rather than group indices, so no gate adds a key-dependent constant to an
+index register (Section~\ref{sec:design}). The \Hdirect{} circuits evaluated so far were
+assembled by a first-iteration compiler that selects blocks by their stage-constant point; their
+table-keyed compilation is criterion H1 of milestone M4H and is pending
+(Section~\ref{sec:hardware}). The structure-exposing \Lmerged{} variant, from which the key can be
+read, is excluded from every verdict. A key is reported only if \ruleS{} certifies it, never
+because a candidate passes $[d]G=Q$, and the same decision rule is run on null data: uniform
+outcomes, products of the observed marginals and circuits for other keys
+(Section~\ref{sec:results}). Any lookup oracle at this size requires enumerating the group, so our
+circuits are hardware benchmarks, not cryptanalysis.
+
+Small-curve Shor-ECDLP runs on IBM hardware already exist, including a key-free table oracle run
+for every key of a group of order \bgTeyguOrder~\citep{TEYGU2026}, and judging such runs by a
+statistical test instead of a verification filter has been argued for and
+implemented~\citep{Gidney2026QDay,Adam2026urandom,Aoki2026,Aono2022}. Within the sources we
+searched up to \bgAccessDate{} (self-published repositories appear quickly, so the search must be
+repeated before submission), we found no public work that combines (a)~a semiclassical ECDLP
+circuit with one recycled control qubit, (b)~compilation without the key and without group-index
+labels, (c)~a blind protocol for all nonzero keys with a known-answer gate, a sealed key map and a
+referee, (d)~a per-key finite-sample false-certification bound and (e)~a re-simulation with
+separate code. This combination is what we contribute, and so far it exists only in simulation
+and in protocol documents: (b) holds for \Ldirect{} and is pending for \Hdirect; the blind
+protocol has not been executed and needs new file IDs and an isolated analyst; the bound holds
+only for data laws in the classes of Theorem~\ref{thm:rules}; the re-simulation uses the same
+noise-model definition; and we have no hardware result.
 
 \paragraph{Mid-circuit measurement errors and dynamical decoupling.}
-Mid-circuit measurements disturb spectator qubits~\citep{Govia2023,Rudinger2022}, and error
-rates measured inside circuits can exceed calibration values by large
+Mid-circuit measurements disturb neighbouring spectator qubits~\citep{Govia2023}, their total
+error can be much larger than the readout error alone~\citep{Rudinger2022}, and error rates
+measured inside circuits can exceed calibration-based predictions by large
 factors~\citep{Hothem2025}; readout correction and mitigation for mid-circuit measurements with
-feed-forward are active topics~\citep{Hashim2025,Koh2026}. Dynamical decoupling matters for
-dynamic circuits, and on IBM devices it must be inserted by hand there~\citep{Baumer2024QFT}.
-Our noise model includes elevated mid-circuit readout errors as sensitivity settings but omits
-measurement-induced phases, crosstalk, leakage and decoupling (Section~\ref{sec:methods}).
+feed-forward are active topics~\citep{Hashim2025,Koh2026}. In a dynamic-circuit QFT on an IBM
+device, fidelity dropped sharply without dynamical decoupling, and a decoupling sequence that
+leaves the feed-forward interval free of pulses recovered much of it~\citep{Baumer2024QFT}. The
+IBM Sampler documentation, as recorded in this project's platform check (\path{r5_context/}),
+lists the built-in decoupling option as incompatible with dynamic circuits, so decoupling would
+have to be written into the circuit. Our noise model includes elevated mid-circuit readout errors
+as sensitivity settings but omits measurement-induced phases, crosstalk, leakage and decoupling
+(Section~\ref{sec:methods}).
 
 \paragraph{E-values, test martingales and universal inference.}
 A nonnegative supermartingale with initial value one (a test martingale) exceeds $1/\alpha$ with
 probability at most $\alpha$ at any time, by Ville's maximal inequality; betting e-processes
-built from such martingales give anytime-valid tests~\citep{Shafer2011,Ramdas2023}. Likelihood
-ratios bound the probability of misleading evidence~\citep{Royall2000}. Universal inference
-gives finite-sample tests for composite and irregular nulls by fitting the alternative on one
-part of the data and maximising the null likelihood on the other~\citep{Wasserman2020}. The
-classical large-sample route (Wilks' $\chi^2$ limit) is not valid when a nuisance parameter sits
-on the boundary~\citep{Wilks1938,Chernoff1954,SelfLiang1987}, which is the case for a signal
-fraction $\eta\to0$; this is why our first certification rule (\ruleR, an asymptotic bound) was
-replaced by \ruleS.
+built from such martingales give anytime-valid tests~\citep{Shafer2011,Ramdas2023}. Royall
+studied the probability of observing misleading statistical evidence~\citep{Royall2000}; for a
+likelihood ratio against a simple null, the probability of a ratio of at least $k$ is at most
+$1/k$, by Markov's inequality. Universal inference gives finite-sample tests for composite and
+irregular nulls by fitting the alternative on one part of the data and maximising the null
+likelihood on the other~\citep{Wasserman2020}; it is particularly useful for irregular models
+such as mixtures, where the classical large-sample calibration of the likelihood
+ratio~\citep{Wilks1938,Chernoff1954,SelfLiang1987} cannot be relied on. Our model is such a
+mixture: as the signal fraction $\eta\to0$ the key is not identifiable and $\eta$ lies on the
+boundary of its range. This is why our earlier certification rule (\ruleR, an asymptotic bound)
+was replaced by \ruleS.
 
 \paragraph{Reversible synthesis.}
 Our blocks are controlled permutations of \numRegBits-bit labels, synthesised with methods from
-reversible logic synthesis~\citep{Shende2003,MMD2003,GolubitskyMaslov2012,SaeediMarkov2013} and
-with relative-phase Toffoli gates whose phases are cancelled exactly~\citep{Maslov2016,Barenco1995,ShendeMarkov2009}.
+reversible logic synthesis~\citep{Shende2003,GolubitskyMaslov2012,SaeediMarkov2013}, including
+the transformation-based method of~\citep{MMD2003} as described in the
+survey~\citep{SaeediMarkov2013}, and with relative-phase Toffoli gates whose phases are cancelled
+exactly~\citep{Maslov2016,Barenco1995,ShendeMarkov2009}.

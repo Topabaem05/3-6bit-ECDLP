@@ -114,19 +114,19 @@ def part_B(roles):
 
 
 def test_ops():
+    """Readout-sensitive test: stage 0 prepares the control in |1> (a misread record leaves it in |1> after the
+    conditional reset under the SPEC semantics, but not under 'state = record'); stages 1-2 add rotations, CZ
+    entanglement, phase corrections on old bits and fresh conditional resets; two spectator measurements."""
     hh = [("rz", 1, math.pi / 2), ("sx", 1), ("rz", 1, math.pi / 2)]
-    ops = []
-    for s in range(3):
-        ops += hh
-        ops += [("sx", 0), ("cz", 1, 0), ("rz", 0, 0.7), ("sx", 0), ("cz", 1, 2), ("sx", 2), ("rz", 1, 0.4 * (s + 1)),
-                ("cz", 1, 3), ("x", 3), ("cz", 1, 3)]
-        for t in range(s):
-            ops.append(("if", t, [("rz", 1, -math.pi / 2 ** (s - t))]))
-        ops += hh
-        ops.append(("measure", 1, s))
-        ops.append(("if", s, [("x", 1)]))
-    ops.append(("measure", 0, 3))
-    ops.append(("measure", 2, 4))
+    ops = [("x", 1), ("sx", 0), ("cz", 1, 0), ("rz", 0, 0.7), ("sx", 0), ("cz", 1, 0),
+           ("measure", 1, 0), ("if", 0, [("x", 1)])]
+    ops += [("sx", 1), ("rz", 1, 0.3), ("cz", 1, 2), ("sx", 2), ("cz", 1, 2), ("if", 0, [("rz", 1, -math.pi / 2)]),
+            ("measure", 1, 1), ("if", 1, [("x", 1)])]
+    ops += hh + [("cz", 1, 3), ("x", 3), ("cz", 1, 3), ("rz", 1, 0.9), ("cz", 1, 0)]
+    ops += [("if", 0, [("rz", 1, -math.pi / 4)]), ("if", 1, [("rz", 1, -math.pi / 2)])]
+    ops += hh + [("measure", 1, 2), ("if", 2, [("x", 1)])]
+    ops += [("x", 1), ("measure", 1, 3), ("if", 3, [("x", 1)])]
+    ops += [("measure", 0, 4), ("measure", 2, 5)]
     return ops
 
 
@@ -143,13 +143,18 @@ def part_C(rng):
     dops = [(o[0], o[1], ("ca", o[2])) if o[0] == "measure" else
             (("if", ("ca", o[1]), o[2]) if o[0] == "if" else o) for o in ops]
     dm = dmsim.BranchDM(nz).run_ops(dops).probs256()
-    res = dict(test="3 control measurements + conditional resets + phase corrections + 2 spectator measurements; "
-                    "e_ro 0.3, e2 0.03, e1 0.01, T1/T2 20/10 us",
+    res = dict(test="4 control measurements (first from |1>) + fresh conditional resets + phase corrections on old "
+                    "bits + 2 spectator measurements; e_ro 0.3, e2 0.03, e1 0.01, T1/T2 20/10 us",
                exact_vs_dmsim_max_abs=float(np.max(np.abs(exact - dm))), duration_us=dur * 1e6)
     runs = []
     for name, readout, shots, branching in [("coin_branching", "coin", 400_000, True),
-                                            ("coin_per_shot", "coin", 40_000, False),
-                                            ("wrong_semantics_branching", "wrong", 400_000, True)]:
+                                            ("coin_branching_seed2", "coin", 400_000, True),
+                                            ("coin_branching_seed3", "coin", 400_000, True),
+                                            ("coin_per_shot", "coin", 20_000, False),
+                                            ("coin_per_shot_seed2", "coin", 20_000, False),
+                                            ("coin_per_shot_seed3", "coin", 20_000, False),
+                                            ("wrong_semantics_branching", "wrong", 400_000, True),
+                                            ("wrong_semantics_per_shot", "wrong", 20_000, False)]:
         qc = H.aer_circuit(ev, prm, readout=readout, nbits=8)
         t0 = time.time()
         rec = H.run_aer(qc, shots, seed=int(rng.integers(1 << 30)), threads=4, branching=branching)
@@ -166,6 +171,14 @@ def part_C(rng):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "C":          # re-run only part C and merge
+        rng = np.random.default_rng(20261207_77)
+        path = os.path.join(OUT, "s0_validate.json")
+        out = json.load(open(path))
+        out["C_aer_validation"] = part_C(rng)
+        print("C", json.dumps(out["C_aer_validation"], indent=1), flush=True)
+        json.dump(out, open(path, "w"), indent=1)
+        return
     rng = np.random.default_rng(20261207_7)
     roles = campaign_roles()
     t0 = time.time()

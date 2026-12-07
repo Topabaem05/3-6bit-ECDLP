@@ -74,6 +74,7 @@ def main():
     chunk = int(sys.argv[2])
     trials = int(sys.argv[3])
     batch = int(sys.argv[4]) if len(sys.argv) > 4 else 250
+    neg = sys.argv[5] if len(sys.argv) > 5 else ""          # negative-control mode (implementation check only)
     t0 = time.time()
     cs = sha(CAMP)
     assert cs in CAMP_SHAS, "campaign_v4.json changed to an unknown revision"
@@ -121,8 +122,30 @@ def main():
 
     SA, SB = assign(A), assign(B)
     assert sum(s["role"] == "target" for s in SB) == 10 and sum(s["role"] == "kat" for s in SA) == 2
+    def swap_uv(L):
+        return L.reshape(16, 16).T.reshape(256).copy()
+
+    if neg:
+        # deliberately wrong inputs; the registered protocol must turn each into STOP / INVALID / FALSE_CERTIFICATION
+        for job_slots in (SA, SB):
+            for s in job_slots:
+                if neg == "target_wrong_key" and s["role"] == "target" and s["key"] == 1:
+                    s["law"] = Z["target"][si, 1]                    # file labelled key 1 actually runs key 2
+                if neg == "target_swap" and s["role"] == "target":
+                    s["law"] = swap_uv(Z["target"][si, s["key"] - 1])  # ca <-> cb swap on every target (job B only)
+                if neg == "kat_swap" and s["role"] == "kat" and s["key"] == 2:
+                    s["law"] = swap_uv(Z["kat"][si, 0])
+                if neg == "canary_swap" and s["role"] == "cal" and s["name"] == "CALA":
+                    s["law"] = Z["cal"][si, calnames.index("CALB")]
+                if neg == "kf_keyed" and s["role"] == "kf":
+                    s["law"] = Z["target"][si, 4]                    # KF replaced by a keyed circuit
+        if neg == "replica_swap":                                     # swap appears only in job B (KAT replicas + targets)
+            for s in SB:
+                if s["role"] in ("kat", "target"):
+                    s["law"] = swap_uv(s["law"])
     for s in SA + SB:
         s["draw"] = sampler(s["law"])
+        s["sort_rows"] = bool(neg == "target_grouped_rows" and s["role"] == "target" and s["key"] == 3)
 
     ss = np.random.SeedSequence(entropy=20261207, spawn_key=(H.SCENARIOS.index(scen), chunk))
     rng = np.random.Generator(np.random.PCG64(ss))
@@ -145,6 +168,8 @@ def main():
         rs_idx, fulls, d0s = [], [], []
         for i, s in enumerate(slots):
             cells = s["draw"](rng, T, s["N"])
+            if s.get("sort_rows"):
+                cells = np.sort(cells, axis=1)          # outcome-grouped row order (e.g. shot-branching memory)
             flag, worst = H.order_guard_flag(cells, z, frac)
             r = dict(slot=s, flag=flag)
             if s["role"] == "cal":
@@ -304,8 +329,11 @@ def main():
     agg["campaign_revision_read"] = rev_read
     agg["campaign_sha256_at_end_of_run"] = sha(CAMP)
     agg["elapsed_s"] = time.time() - t0
-    os.makedirs(os.path.join(HERE, "out", "proto"), exist_ok=True)
-    json.dump(agg, open(os.path.join(HERE, "out", "proto", f"{scen}__{chunk}.json"), "w"), indent=1,
+    agg["negative_control"] = neg
+    sub = "proto" if not neg else "negctrl"
+    os.makedirs(os.path.join(HERE, "out", sub), exist_ok=True)
+    tag = f"{scen}__{chunk}" + (f"__{neg}" if neg else "")
+    json.dump(agg, open(os.path.join(HERE, "out", sub, tag + ".json"), "w"), indent=1,
               default=lambda o: float(o))
     print(scen, chunk, agg["trials"], "success rev0/rev1", agg["success_rev0"], agg["success_rev1"], "elapsed", round(agg["elapsed_s"], 1))
 

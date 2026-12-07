@@ -69,11 +69,22 @@ def make_r2_runtime(base):
     return py, chk
 
 
-def run_audited(py, harness_driver, adir, mode, log_path, exp_sha, shots):
+def sandbox_prefix():
+    """macOS sandbox-exec profile: deny every file read/write under the repository (NFC and NFD spellings of the path)
+    and all network access; everything else allowed."""
+    import unicodedata
+    r1 = unicodedata.normalize("NFC", L.REPO)
+    r2 = unicodedata.normalize("NFD", L.REPO)
+    prof = (f'(version 1)(allow default)(deny network*)'
+            f'(deny file-read* file-write* (subpath "{r1}") (subpath "{r2}"))')
+    return ["/usr/bin/sandbox-exec", "-p", prof], prof
+
+
+def run_audited(py, harness_driver, adir, mode, log_path, exp_sha, shots, wrapper=None):
     env = {"PATH": "/usr/bin:/bin", "HOME": os.environ.get("HOME", "/tmp"), "DYLD_PRINT_LIBRARIES": "1",
            "LC_ALL": "en_US.UTF-8"}
     t0 = time.time()
-    p = subprocess.run([py, "-I", "-B", harness_driver, mode, adir, log_path, exp_sha or "-"] + shots, cwd=adir,
+    p = subprocess.run((wrapper or []) + [py, "-I", "-B", harness_driver, mode, adir, log_path, exp_sha or "-"] + shots, cwd=adir,
                        env=env, capture_output=True, text=True, timeout=900)
     dyld = []
     for ln in p.stderr.splitlines():
@@ -217,13 +228,13 @@ def main():
     py_r2, r2info = make_r2_runtime(base)
     res["runtime_R2"] = dict(numpy=r2info["np"], any_path_inside_repo=r2info["inside_repo"])
 
-    def one_run(tag, py, mode, files, exp, marker=None, mutate=None, campaign_src=None, campaign_pin=None):
+    def one_run(tag, py, mode, files, exp, marker=None, mutate=None, campaign_src=None, campaign_pin=None, wrapper=None):
         adir = tempfile.mkdtemp(prefix=f"{tag}_", dir=runs_root)
         st = L.stage_analyst_dir(adir, files, campaign_src=campaign_src, campaign_pin=campaign_pin)
         if mutate:
             mutate(adir)
         log_path = os.path.join(logs_dir, f"{tag}.json")
-        proc, log = run_audited(py, driver, adir, mode, log_path, exp, ["shots_A.json", "shots_B.json"])
+        proc, log = run_audited(py, driver, adir, mode, log_path, exp, ["shots_A.json", "shots_B.json"], wrapper)
         out = dict(tag=tag, mode=mode, runtime="R1" if py == PY_R1 else "R2", expected_campaign_sha_passed=bool(exp),
                    staging_all_ok=st["all_ok"], staged_listing=st["listing"], no_symlinks=st["no_symlinks"],
                    all_regular=st["all_regular"], rc=proc["rc"], seconds=proc["seconds"],
@@ -418,6 +429,23 @@ def main():
     got = {k: any(w in x for x in v) for k, w in want_flags.items()}
     res["detector_selftest"] = dict(rc=o.get("rc"), flags_expected=want_flags, flags_detected=got,
                                     all_detected=all(got.values()), n_violations=len(v), violations_sample=v[:14])
+
+    # ---------------------------------------------------------------- 5c. OS sandbox: repository unreadable, no network
+    wrap, prof = sandbox_prefix()
+    sb = []
+    for mode in ("exec", "cli"):
+        o, _ = one_run(f"sandbox_R2_{mode}", py_r2, mode, shots_sig, frozen, wrapper=wrap)
+        sb.append(o)
+    o, _ = one_run("sandbox_selftest_rogue_R2", py_r2, "exec", shots_sig, frozen, mutate=put_rogue, wrapper=wrap)
+    ref = {j: v["commitment"] for j, v in clean[0]["decode"]["jobs"].items()}
+    res["sandbox"] = dict(profile=prof.replace(L.REPO, "<repo root>"),
+                          runs=[dict(tag=x["tag"], rc=x["rc"], status=x.get("status"), violations=x.get("violations"),
+                                     commitments={j: v["commitment"] for j, v in x["decode"].get("jobs", {}).items()},
+                                     equal_to_clean=({j: v["commitment"] for j, v in x["decode"].get("jobs", {}).items()} == ref))
+                                for x in sb],
+                          rogue_control=dict(rc=o.get("rc"), status=o.get("status"), error_type=o.get("error_type"),
+                                             error_message=(o.get("error_message") or "").replace(L.REPO, "<repo root>")[:160],
+                                             blocked=(o.get("error_type") == "PermissionError")))
 
     # ---------------------------------------------------------------- 6. side-by-side: producer analyst in place
     sbs_dir = tempfile.mkdtemp(prefix="inplace_", dir=runs_root)
