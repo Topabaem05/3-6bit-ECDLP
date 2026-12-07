@@ -92,21 +92,24 @@ def main():
     # ---------------- points
     pts = loadall(os.path.join(L.OUT, "s2", "point", "*.json"))
     if pts:
-        from scipy.stats import norm
         rows = []
         for p in pts:
             rs, di = p["resampled"], p["direct"]
             lo, hi = rs["ci95"]
             rows.append(dict(setting=p["setting"], label=p["label"], N=p["N"], set=p["set"], P_dmsim=p["P_dmsim"],
-                             in_steep=L.STEEP[0] <= p["P_dmsim"] <= L.STEEP[1],
-                             dP_rs=rs["dP"], bias=rs["pseudo_bias"], sd_pseudo=rs["pseudo_sd"],
-                             se_table=rs["paired_table_se"], dP_bc=rs["dP_bias_corrected"], ci95_rs=rs["ci95"],
+                             in_steep=L.STEEP[0] <= p["P_dmsim"] <= L.STEEP[1], aer_shots=p["aer_shots"],
+                             P_aer_rs=rs["P_aer"], dP_rs=rs["dP"], sd_shot_delta=rs["shot_sd_delta"],
+                             se_table=rs["paired_table_se"], se_total=rs["se_total"], ci95_rs=rs["ci95"],
                              halfwidth_rs=(hi - lo) / 2, max_abs_bound_rs=max(abs(lo), abs(hi)), z_rs=rs["z_vs_null"],
-                             p_rs=rs["p_vs_null"], T_direct=di["T"], dP_direct=di["dP"], ci95_direct=di["newcombe95"],
+                             p_rs=rs["p_vs_null"], T_direct=di["T"], P_aer_direct=di["P_aer"], dP_direct=di["dP"],
+                             ci95_direct=di["newcombe95"],
                              halfwidth_direct=(di["newcombe95"][1] - di["newcombe95"][0]) / 2,
                              max_abs_bound_direct=max(abs(x) for x in di["newcombe95"]), fisher_p_direct=di["fisher_p"],
                              false_cert=p["false_cert"]["dmsim"] + p["false_cert"]["aer_rs"] + p["false_cert"]["pseudo"]
-                             + di["false_cert"], producer_mismatch=di["producer_rule_mismatch"], aer_shots=p["aer_shots"]))
+                             + di["false_cert"], producer_tables=di["producer_rule_tables"],
+                             producer_mismatch=di["producer_rule_mismatch"], calibration=p["calibration_point"],
+                             **({k: rs[k] for k in ("pseudo_R", "pseudo_dP", "pseudo_bias", "pseudo_sd",
+                                                    "pseudo_paired_se")} if p["calibration_point"] else {})))
         rows.sort(key=lambda r: (L.H7_SETTINGS.index(r["setting"]), r["N"], r["label"]))
         st = [r for r in rows if r["set"] == "steep57"]
         bi = [r for r in rows if r["set"] == "boundary_in"]
@@ -119,20 +122,18 @@ def main():
             ps = np.array([r["p_rs"] for r in rr])
             pf = np.array([r["fisher_p_direct"] for r in rr])
             return dict(
-                n=len(rr), max_abs_dP_rs_raw=max(abs(r["dP_rs"]) for r in rr),
-                max_abs_dP_rs_bias_corrected=max(abs(r["dP_bc"]) for r in rr),
-                mean_abs_dP_rs_bias_corrected=float(np.mean([abs(r["dP_bc"]) for r in rr])),
+                n=len(rr), max_abs_dP_rs=max(abs(r["dP_rs"]) for r in rr),
+                mean_abs_dP_rs=float(np.mean([abs(r["dP_rs"]) for r in rr])),
                 max_abs_ci95_bound_rs=max(r["max_abs_bound_rs"] for r in rr),
-                max_halfwidth_rs=max(r["halfwidth_rs"] for r in rr), median_halfwidth_rs=float(np.median(
-                    [r["halfwidth_rs"] for r in rr])),
+                max_halfwidth_rs=max(r["halfwidth_rs"] for r in rr),
+                median_halfwidth_rs=float(np.median([r["halfwidth_rs"] for r in rr])),
                 n_halfwidth_rs_below_0_01=int(sum(r["halfwidth_rs"] < TARGET_MC for r in rr)),
-                max_abs_bias=max(abs(r["bias"]) for r in rr), max_sd_pseudo=max(r["sd_pseudo"] for r in rr),
-                max_se_table=max(r["se_table"] for r in rr),
+                max_sd_shot_delta=max(r["sd_shot_delta"] for r in rr), max_se_table=max(r["se_table"] for r in rr),
                 n_ci_rs_excludes_0=int(sum(r["ci95_rs"][0] > 0 or r["ci95_rs"][1] < 0 for r in rr)),
                 max_abs_z_rs=float(np.abs(zs).max()), min_p_rs=float(ps.min()),
                 bonferroni_min_p_rs=float(min(1, ps.min() * len(ps))),
-                chi2_sum_z2=float((zs ** 2).sum()), chi2_sum_z2_p=float(C2.sf((zs ** 2).sum(), len(zs))),
-                mean_z_rs=float(zs.mean()), sign_test_positive=int((zs > 0).sum()),
+                sum_z2=float((zs ** 2).sum()), sum_z2_chi2_p=float(C2.sf((zs ** 2).sum(), len(zs))),
+                mean_z_rs=float(zs.mean()), n_z_positive=int((zs > 0).sum()),
                 max_abs_dP_direct=max(abs(r["dP_direct"]) for r in rr),
                 max_abs_ci95_bound_direct=max(r["max_abs_bound_direct"] for r in rr),
                 max_halfwidth_direct=max(r["halfwidth_direct"] for r in rr),
@@ -140,11 +141,17 @@ def main():
                 min_fisher_p_direct=float(pf.min()), bonferroni_min_fisher_p_direct=float(min(1, pf.min() * len(pf))),
                 n_fisher_p_below_0_05=int((pf < 0.05).sum()),
                 false_cert=int(sum(r["false_cert"] for r in rr)),
+                producer_rule_tables=int(sum(r["producer_tables"] for r in rr)),
                 producer_rule_mismatch=int(sum(r["producer_mismatch"] for r in rr)),
                 n_in_steep_at_20000=int(sum(r["in_steep"] for r in rr)))
-        res["points"] = dict(T=pts[0]["T"], R=pts[0]["R"], steep57=summ(st), boundary_in=summ(bi), all=summ(allp),
-                             rows=rows)
+        cal = [r for r in rows if r["calibration"]]
+        res["points"] = dict(T=pts[0]["T"], steep57=summ(st), boundary_in=summ(bi), all=summ(allp), rows=rows)
         res["points"]["by_setting"] = {s: summ([r for r in allp if r["setting"] == s]) for s in L.H7_SETTINGS}
+        res["points"]["calibration"] = [dict(
+            setting=r["setting"], label=r["label"], N=r["N"], R=r["pseudo_R"], pseudo_bias=r["pseudo_bias"],
+            pseudo_bias_se=r["pseudo_sd"] / math.sqrt(r["pseudo_R"]), pseudo_sd=r["pseudo_sd"],
+            predicted_pseudo_sd=math.sqrt(r["sd_shot_delta"] ** 2 + float(np.mean(np.square(r["pseudo_paired_se"])))),
+            sd_shot_delta=r["sd_shot_delta"]) for r in cal]
 
     # ---------------- prejob
     pj = os.path.join(L.OUT, "s3_prejob.json")
