@@ -23,6 +23,11 @@ opening it (a mismatch -> no conclusion).  The binding is held in memory only: a
 WITHOUT their key.
 Outputs: $WS/referee_sealed/audit_<job>.json (KAT rows pair IDs with keys: REFEREE ONLY; target rows carry no key) and
 $WS/operator/audit_receipt_<job>.json (verdicts, counts by role, ISA set digest, audit code sha256; no ID, no key).
+w15 FIXER sigma S2: for jobs A / B the sha256 of operator/isa/isa_manifest.json (per-ID ISA hashes: an UNSALTED
+function of sigma, THEOREM_v4_2 B4 requirement 6) is NOT written into the receipt (which every return package
+publishes); it goes to the operator-side binding file $WS/operator/isa/audit_binding_<job>.json (never public; checked by
+s4d_submit together with the receipt) and to the referee-side audit file.  The receipt keeps the sorted ISA set digest
+(sigma-invariant: the ISA texts carry no ID).  PRE keeps calib_plan.json's sha256 (public file, no instance ID).
 Prints counts only.
 """
 import argparse
@@ -154,7 +159,8 @@ def main(argv=None):
                      delivered=strip(res_deliv), isa=strip(res_isa), cal=cal_rows, registered_ok=reg_ok,
                      hardened=dict(rows={c: dict(role=roles[c], checks=r["checks"], ok=r["ok_required"])
                                          for c, r in hres["rows"].items()}, verdict=hres["verdict"]),
-                     verdict=verdict, job_isa_digest=digest), os.path.join(P["sealed"], f"audit_{a.job}.json"))
+                     verdict=verdict, job_isa_digest=digest, isa_manifest_sha256=man_sha),
+                os.path.join(P["sealed"], f"audit_{a.job}.json"))
     receipt = dict(step="s4c_audit", time_utc=H.now_utc(), job=a.job, campaign_sha256=csha, verdict=verdict,
                    target_binding="label-invariant (fix F9): bijection onto the key set " +
                                   ("FAILED" if binding_alarm else "ok"),
@@ -163,7 +169,14 @@ def main(argv=None):
                    hardened=dict(required=True, verdict=hres["verdict"], n=hres["n"], n_alarm=hres["n_alarm"],
                                  by_role=by_role, failed_checks=failed, code_sha256=codes,
                                  required_checks=list(acfg["required_checks"])),
-                   placement=list(placement), job_isa_digest=digest, isa_manifest_sha256=man_sha)
+                   placement=list(placement), job_isa_digest=digest)
+    if a.job == "PRE":
+        receipt["isa_manifest_sha256"] = man_sha              # calib_plan.json: public, no instance ID
+    else:                                                     # w15 FIXER sigma S2: operator side only
+        H.dump_json(dict(side="OPERATOR ONLY (never public: the ISA manifest sha256 is an unsalted function of sigma)",
+                         job=a.job, receipt_time_utc=receipt["time_utc"], campaign_sha256=csha, verdict=verdict,
+                         job_isa_digest=digest, isa_manifest_sha256=man_sha),
+                    os.path.join(P["isa"], f"audit_binding_{a.job}.json"))
     sha = H.dump_json(receipt, os.path.join(P["operator"], f"audit_receipt_{a.job}.json"))
     H.event(ws, "audit", job=a.job, verdict=verdict)
     if not ok:

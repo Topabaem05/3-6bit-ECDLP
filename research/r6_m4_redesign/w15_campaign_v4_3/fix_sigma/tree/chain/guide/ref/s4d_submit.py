@@ -59,9 +59,13 @@ def checks(cfg, campaign, ws, job, BV, R, a, real):
     if not os.path.exists(rc_path):
         raise SystemExit(f"REFUSED: no referee audit receipt for job {job} (s4c_audit.py --job {job})")
     rc = H.load_json(rc_path)
+    bd_path = os.path.join(P["isa"], f"audit_binding_{job}.json")      # w15 FIXER sigma S2: operator-side binding
+    bd = H.load_json(bd_path) if os.path.exists(bd_path) else {}
     digest = H.sha256_text("\n".join(sorted(man["circuits"][c]["isa_qasm_sha256"] for c in ids)))
     if rc["verdict"] != "ALL_CIRCUITS_MATCH_SEALED_KEYS" or rc["job_isa_digest"] != digest or \
-            rc["isa_manifest_sha256"] != H.sha256_file(man_path) or rc["campaign_sha256"] != cfg["campaign_sha256"] or \
+            bd.get("isa_manifest_sha256") != H.sha256_file(man_path) or bd.get("job") != job or \
+            bd.get("receipt_time_utc") != rc.get("time_utc") or bd.get("job_isa_digest") != digest or \
+            rc["campaign_sha256"] != cfg["campaign_sha256"] or \
             (rc.get("hardened") or {}).get("verdict") != "SUBMIT_ALLOWED" or not (rc.get("registered") or {}).get("ok"):
         raise SystemExit("REFUSED: the audit receipt does not cover exactly these ISA circuits with BOTH audits clean")
     lc = H.load_json(os.path.join(P["operator"], "layout_choice.json"))

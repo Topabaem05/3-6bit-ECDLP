@@ -803,6 +803,12 @@ def submit_job(ws, cfg, campaign, job, sampler, pubs, tags, plan_record):
     """Write the intent record, call sampler.run ONCE, write the job record.  Any exception after the intent is
     written leaves the intent 'ambiguous' (reconcile before any retry)."""
     guard_before_submit(ws, job)
+    if job == targets_job(campaign) and cfg.get("instance"):         # w15 FIXER sigma S4: one sigma, one data batch
+        other = [u for u in instance_uses(cfg["instance"]) if u.get("burn") and u.get("attempt_id") != cfg.get("attempt_id")]
+        if other:
+            raise SystemExit(f"REFUSED: the instance was BURNED by another attempt ({other[0]['kind']}, attempt "
+                             f"{other[0].get('attempt_id')}): job {job} is not submitted with this sigma; a new attempt "
+                             "needs a NEW re-blinded instance")
     ip = intent_path(ws, job)
     prev = load_json(ip) if os.path.exists(ip) else None
     nonce = secrets.token_hex(4)
