@@ -24,3 +24,32 @@ $P c9_results.py                  # 판정 조립, results.json
 ```bash
 $P -c "import json;a=json.load(open('out/c1_index.json'));b=json.load(open('out/c1_index_b.json'));a.update(b);json.dump(a,open('out/c1_index.json','w'),indent=1)"
 ```
+
+## 이 검증에서 실제로 돌린 몬테카를로 점 (순서대로)
+
+```bash
+# batch 1 (작업자 1개; 법칙 계산과 함께 2코어)
+CK_WORKERS=1 $P c3_power.py "r13_m44_K-median_B80.5|1.5|12288|3000" "r13_m44_K-median_B80.5|1.5|11264|3000" "r13_m44_K-median_B80.5|1.0|12288|3000" \
+  "r13_m44_K-good_B80.5|1.5|2048|3000" "r13_m44_K-good_B80.5|1.5|1024|3000" "r13_m44_K-good_B80.5|1.0|2048|3000" \
+  "r11_delivered|1.5|6144|3000" "r11_delivered|1.5|5120|3000" "r11_delivered|1.0|6144|3000" "r11_delivered|1.5|8192|3000" \
+  "r13_m44_K-median_B80.5|1.5|13312|3000" "r13_m44_K-median_B80.5|2.0|12288|3000" "r13_m44_K-good_B80.5|2.0|2048|3000" \
+  "r11_delivered|2.0|8192|3000" "r13_m44_K-median_B80.5|1.5|16384|3000"
+# batch 2
+CK_WORKERS=1 $P c3_power.py "r11_m44_K-median_B66|1.5|5120|3000" "r11_m44_K-median_B66|1.5|6144|3000" "r11_m44_K-median_B66|1.0|5120|3000" \
+  "r13_m44_K-median_B80.5|1.5|9216|3000" "r17_m44_K-good_B201|1.5|17408|1000" "r17_m44_K-good_B201|1.5|98304|1000" \
+  "r17_m44_K-good_B201|1.5|131072|1000" "r17_m44_K-good_B201|1.0|131072|1000" "r13_m44_K-good_B243|1.5|21504|1000" \
+  "r13_m44_K-good_B243|1.5|81920|1000" "r13_m44_K-good_B243|1.5|98304|1000" "r17_m44_K-median_B201|1.5|17408|500" \
+  "r19_m44_K-good_B316.25|1.5|14336|500" "r19_m44_K-median_B316.25|1.5|14336|500" "r17_m44_K-good_B201|1.0|13312|3000" \
+  "r17_m44_K-good_B201|1.0|12288|3000"
+# batch 3
+CK_WORKERS=1 $P c3_power.py "r17_m55_K-good_B201|1.5|16384|1000" "r17_m55_K-good_B201|1.5|65536|1000" "r17_m55_K-good_B201|1.5|81920|1000" \
+  "r17_m55_K-good_B201|1.0|81920|1000" "r17_m55_K-median_B201|1.5|16384|300" "r17_m55_K-good_B201|1.0|11264|1000" "r17_m55_K-good_B201|1.0|10240|1000"
+# batch 4 (re2 = 다른 시드의 재추정)
+CK_WORKERS=1 $P c3_power.py "r11_m44_K-median_B66|1.0|6144|3000" "r11_m44_K-median_B66|1.5|5120|3000|re2" \
+  "r11_m44_K-good_B66|1.5|2048|3000" "r11_m44_K-good_B66|1.5|1024|3000" "r11_m44_K-good_B66|1.0|2048|3000" \
+  "r13_m44_K-median_B80.5|1.5|12288|3000|re2" "r13_m44_K-median_B80.5|1.5|11264|3000|re2" "r13_m44_K-good_B80.5|1.5|2048|3000|re2" \
+  "r13_m44_K-good_B243|1.5|81920|3000|re2" "r13_m44_K-good_B243|1.5|73728|1000" "r17_m44_K-good_B201|1.5|98304|3000|re2" \
+  "r19_m55_K-good_B316.25|1.5|12288|300" "r23_m55_K-good_B353.6|1.5|9216|300"
+```
+
+법칙 계산은 부하 때문에 나눠 돌렸다: `c1_laws.py 2`(앞 38개 그룹) → `c1_laws.py 1`(r = 17 (5,5)) → r = 19·23 (5,5)는 `CK_EXCLUDE=x2_B`로 ×2를 빼고 키별 캐시(`out/laws/partial/`)로 두 인스턴스(`CK_IDX=c1_index_b.json` 하나) → 색인 병합 → `c1_laws.py 1 m55_K-median_x2`. r = 19·23 (5,5)의 K-good ×2 두 그룹은 계산하지 않았다.
