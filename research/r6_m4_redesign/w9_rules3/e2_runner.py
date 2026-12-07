@@ -59,7 +59,7 @@ def main():
         nonstd = [m for m in tops if m not in stdlib and not m.startswith("_")]
         loaded = sorted({m.split(".")[0] for m in sys.modules})
         nonstd_loaded = [m for m in loaded if m not in stdlib and not m.startswith("_")]
-        numpy_dir = os.path.dirname(os.path.dirname(np.__file__))
+        numpy_dir = os.path.dirname(np.__file__)
         py_prefix = os.path.realpath(sys.base_prefix)
         opened = sorted(set(EVENTS["open"]))
         other = [p for p in opened if not os.path.realpath(p).startswith(os.path.realpath(numpy_dir))
