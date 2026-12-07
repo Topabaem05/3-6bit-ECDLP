@@ -65,6 +65,25 @@ def part1():
                     worst = (m, (d, z, j))
             per[d] = dict(min_margin_over_init=min(ms), argmin_init=int(np.argmin(ms)),
                           margin_init0=ms[0], n_init_negative=int(sum(m < 0 for m in ms)), margins=ms)
+        # conditional law given the previous final state z_fin (hidden state included in the filtration):
+        # sum over subsets s of z_fin of r^|s| (1-r)^(|z_fin|-|s|) L_{d,s};  its margin for every z_fin and r
+        mix = {}
+        for r in (0.01, 0.05, 0.2, 0.5, 1.0):
+            mm = np.inf
+            arg = None
+            for d in D.KEYS:
+                Ls = J[f"d{d}"].sum(2)                     # (32, 256)
+                for zf in range(32):
+                    w = np.zeros(32)
+                    for s in range(32):
+                        if s & ~zf:
+                            continue
+                        k, kz = bin(s).count("1"), bin(zf).count("1")
+                        w[s] = r ** k * (1 - r) ** (kz - k)
+                    m, j = rs.margins(w @ Ls, d)
+                    if m < mm:
+                        mm, arg = m, (d, zf, j)
+            mix[str(r)] = dict(min_margin=mm, worst=dict(d=arg[0], z_final=arg[1], j=arg[2]))
         # reachable init states under reset failure: subsets of final states with positive probability
         fin_support = {}
         for d in D.KEYS:
@@ -72,6 +91,7 @@ def part1():
             fin_support[d] = [int(z) for z in range(32) if pz[z] > 1e-12]
         res[lab] = dict(per_key=per, min_margin=worst[0], worst=dict(d=worst[1][0], init=worst[1][1],
                                                                        j=worst[1][2]),
+                        conditional_law_margin_by_r=mix,
                         final_state_support_from_init0={d: v for d, v in fin_support.items()},
                         final_control_excited_prob_init0={d: float(J[f"d{d}"][0].sum(0)[[z for z in range(32)
                                                                                          if (z >> 1) & 1]].sum())
