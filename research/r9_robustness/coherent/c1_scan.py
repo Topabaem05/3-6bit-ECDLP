@@ -74,6 +74,10 @@ def diag(spec):
     km = X["km"]
     marg = [rs.margins(C.norm(laws[f"d{d}"]), d) for d in C.KEYS]
     grow = [rs.growth(C.norm(laws[f"d{d}"]), d) for d in C.KEYS]
+    wadv = []                                               # max_{j != d} min_{i != j} E_Q[f_j - f_i]  (> 0: a
+    for d in C.KEYS:                                        # wrong key is the strict g-maximizer of target d's law)
+        Ed = rs.f @ C.norm(laws[f"d{d}"])
+        wadv.append(max(min(float(Ed[j] - Ed[i]) for i in range(10) if i != j) for j in range(10) if j != d - 1))
     kf = C.norm(laws["KF"])
     Ef = rs.f @ kf
     adv = max(min(float(Ef[j] - Ef[i]) for i in range(10) if i != j) for j in range(10))
@@ -87,6 +91,9 @@ def diag(spec):
         tvd_to_ideal_by_key_in_key_order=[C.tvd(laws[f"d{d}"], C.ideal_law(d)) for d in C.KEYS],
         kf_mi_nats=C.W8L.mutual_information(P2), kf_tvd_to_product=C.W8L.product_tvd(P2),
         kf_max_key_advantage=adv,
+        wrong_key_strict_advantage_by_key_in_key_order=wadv,
+        wrong_key_strict_advantage_max=max(wadv),
+        n_keys_with_wrong_key_g_maximizer=sum(1 for a in wadv if a > 0),
         max_tvd_to_kmedian={fam: max(C.tvd(laws[n], km[n]) for n in names) for fam, names in
                             (("targets", [f"d{d}" for d in C.KEYS]), ("KF", ["KF"]), ("CAL", C.CAL_IDS),
                              ("prejob", C.PRE_IDS))},

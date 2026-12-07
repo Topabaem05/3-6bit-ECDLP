@@ -242,7 +242,14 @@ def noise_of(base):
     """base: 'none' (pure coherent) or a SPEC setting name of w8lib.SETTINGS (K-median, K-median-x1.5, ...)."""
     if base == "none":
         return dmsim.Noise(**ZERO)
-    return W8L.dm_noise(base)
+    if base in W8L.SETTINGS:
+        return W8L.dm_noise(base)
+    if base.startswith("K-median-x"):                      # same rule as w8lib: e1, e2, e_ro x f (e_ro <= 0.5), T / f
+        f = float(base[len("K-median-x"):])
+        s = dict(W8L.SETTINGS["K-median"])
+        return dmsim.Noise(e1=s["e1"] * f, e2=s["e2"] * f, e_ro=min(0.5, s["e_ro"] * f), T1=s["T1"] / f,
+                           T2=s["T2"] / f, t1q=s["t1q"], t2q=s["t2q"], t_meas=s["t_meas"], t_ff=s["t_ff"])
+    raise ValueError(base)
 
 
 def coh_params(spec):
