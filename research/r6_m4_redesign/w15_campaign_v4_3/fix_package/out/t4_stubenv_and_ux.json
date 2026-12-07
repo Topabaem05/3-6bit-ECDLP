@@ -1,0 +1,77 @@
+{
+ "format": "fix-package-t4/1",
+ "python": "3.11.16",
+ "cases": {
+  "G3_stubenv_prints_r6stub": {
+   "ok": true,
+   "rc": 0,
+   "matched_fn": true,
+   "tail": [
+    "  r6stub() { \"$PY\" -I -B -X pycache_prefix=/tmp/v43_fix_package_t4/stub_base/_empty_pycache /tmp/v43_fix_package_t4/stub_base/_runner.py /tmp/v43_fix_package_t4/stub_base/stubs/manual \"$@\"; }",
+    "first step:  r6stub $G/s0_preflight.py --ws $RH/manual_ws --rehearsal --instance $RH/inst --campaign-sha256 <derived sha256 of $RH/inst>",
+    "a rehearsal workspace submits only to this stub; delete $RH when done (guide 10.3)"
+   ]
+  },
+  "G4_stub_without_rehearsal_clear_refusal": {
+   "ok": true,
+   "rc": 1,
+   "tail": [
+    "PREFLIGHT REFUSED (nothing written):",
+    "  - the imported qiskit_ibm_runtime is the rehearsal STUB (it reports 0.51.0), not the real package: a hardware workspace needs the real qiskit-ibm-runtime 0.51.0 (guide 1.1); a stub walk needs --rehearsal (guide 1.2 (d))"
+   ]
+  },
+  "G4_missing_runtime_clear_refusal": {
+   "ok": true,
+   "rc": 1,
+   "tail": [
+    "PREFLIGHT REFUSED (nothing written):",
+    "  - qiskit-ibm-runtime is not installed in this Python (/Users/topamini/code/양자연구/.venv/bin/python): install the registered pin 0.51.0 in the operating venv (guide 1.1)"
+   ]
+  },
+  "G3_r6stub_preflight_rehearsal_OK": {
+   "ok": true,
+   "rc": 0,
+   "tail": [
+    "PUBLISH NOW        : publish/RUN_FILES.sha256 (sha256 2a2d460ee967928ff898d65f0a151d54ee7c053ef324386a0111a80cb2975045) before any data; then pass the value READ BACK from the public copy as --public-run-files",
+    "PREFLIGHT OK  ->  /tmp/v43_fix_package_t4/ws_manual/operator/preflight.json  sha256 0e525a7d8ca6dd832e1e724ae4e0adb878318c554229f6fd2a1b66d695a5a400"
+   ]
+  },
+  "G5_s5_publish_list_instance_refetch_r6py": {
+   "ok": true,
+   "rc": 0,
+   "n_lines": 32
+  },
+  "m3_shots_PRE_readback_record_only": {
+   "ok": true,
+   "rc": 0,
+   "tail": [
+    "READ-BACK OK: shots_PRE.sha256 sha256 de09c65937d1f0c93cdd668c7c1fb1bcdd60b70666a9d3b4ae287607a19f8bb1",
+    "  record only (no later step reads this value)"
+   ]
+  },
+  "G8_probe_P1_fetch_PUBLISH_NOW_sha": {
+   "ok": true,
+   "rc": 0,
+   "publish_sha": "b5dc246527cebf9cdb847b47975e14bd772ef2596b5ecbb59027cd67586b3802",
+   "operator_sha_differs": true,
+   "tail": [
+    "PROBE P1: PASS  failed=[]  budget after: continue  (operator report operator/probe/P1_report.json sha256 86da13615114511d64ed5a3615031962d3e4a050766b2cd75486ad56ec427d04)",
+    "PUBLISH NOW: publish/probe_P1.json (sha256 b5dc246527cebf9cdb847b47975e14bd772ef2596b5ecbb59027cd67586b3802); compare the download with this value (v4.3, V-eval5 G8)"
+   ]
+  },
+  "G8_probe_P2_skip_PUBLISH_NOW_sha": {
+   "ok": true,
+   "rc": 0,
+   "publish_sha": "b755dc9256e8d9e3704034f6fc3579fbd26537337e75ea80fc468382eab995f4",
+   "tail": [
+    "probe P2 skipped (0 s; recorded).  PUBLISH NOW: publish/probe_P2.json (sha256 b755dc9256e8d9e3704034f6fc3579fbd26537337e75ea80fc468382eab995f4)"
+   ]
+  },
+  "G7_pycache_prefixes_empty": {
+   "ok": true
+  }
+ },
+ "n_cases": 9,
+ "n_ok": 9,
+ "ok": true
+}
