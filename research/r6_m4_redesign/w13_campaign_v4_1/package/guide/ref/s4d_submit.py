@@ -16,7 +16,17 @@ Refuses unless:
     --accept-outside-sim-region (user decision U-8; recorded in the job record).
 Sampler options: no twirling, no dynamical decoupling, no other mitigation, init_qubits=True, default rep_delay,
 max_execution_time = cap; one registered job = one sampler.run call = one IBM job.
+w13 additions (PART fixes; H-D6):
+  * the audit receipt must show the registered audit AND the mandatory hardened ISA audit clean (s4c_audit.py);
+  * the first job (and any submission with --submit / --offline) needs --public-run-files HEX: the sha256 of
+    $WS/publish/RUN_FILES.sha256 as READ BACK FROM THE PUBLIC RECORD (registration + run files published before data);
+  * v4.1, first job: the calibration pre-job report (s3c_calib.py) must say GO for the same backend and placement and
+    be at most v41.calib_prejob.max_age_h old; DO_NOT_START or a missing report -> refused (do not start);
+  * v4.1, PUB-order job (Job B): the PUBs are submitted in the referee's sealed random order (s4p_order.py draw); the
+    order file must match its commitment, and --public-order-commitment HEX (read back from the public record) must
+    equal it.  The exported shot file stays in REGISTERED order (s4e_fetch.py restores it by circuit metadata id).
 """
+import json
 import argparse
 import datetime
 import os
@@ -37,6 +47,10 @@ def main(argv=None):
     ap.add_argument("--remaining-s", type=float, default=None)
     ap.add_argument("--accept-outside-sim-region", action="store_true",
                     help="operator decision U-8: submit although the placement is outside the simulated noise region")
+    ap.add_argument("--public-run-files", default=None,
+                    help="sha256 of publish/RUN_FILES.sha256 as read back from the PUBLIC record (w13 fix 5)")
+    ap.add_argument("--public-order-commitment", default=None,
+                    help="v4.1: the PUB-order commitment of this job as read back from the PUBLIC record")
     a = ap.parse_args(argv)
     import qiskit.qasm3 as Q3
     from qiskit import qpy
@@ -75,6 +89,13 @@ def main(argv=None):
     if rc["verdict"] != "ALL_CIRCUITS_MATCH_SEALED_KEYS" or rc["job_isa_digest"] != digest or \
             rc["isa_manifest_sha256"] != H.sha256_file(man_path) or rc["campaign_sha256"] != csha:
         raise SystemExit("REFUSED: the audit receipt does not cover exactly these ISA circuits with a clean verdict")
+    hd = rc.get("hardened") or {}
+    if not hd.get("required") or hd.get("verdict") != "SUBMIT_ALLOWED" or not (rc.get("registered") or {}).get("ok"):
+        raise SystemExit("REFUSED: the receipt lacks a clean MANDATORY hardened ISA audit (run s4c_audit.py again)")
+    inv = H.load_json(os.path.join(P["operator"], "preflight.json"))["run_files"]["sha256"]
+    for rel, s_ in (hd.get("code_sha256") or {}).items():
+        if inv.get(rel) not in (None, s_):
+            raise SystemExit("REFUSED: the hardened audit code of the receipt differs from the published run files")
     # ---- PUBs from the pinned tool
     pubs, ids = EX.prepare_pubs(cpath, a.job, circs)
     if ids != ids_reg:
@@ -84,6 +105,26 @@ def main(argv=None):
             raise SystemExit("REFUSED: a PUB circuit differs from the audited ISA circuit")
         if (c.metadata or {}).get("id") != cid:
             raise SystemExit("REFUSED: PUB metadata id missing")
+    # ---- v4.1 sealed PUB order (Job B): submit in the committed random order; the export restores registered order
+    ids_sub = list(ids)
+    order_info = None
+    if a.job in H.pub_order_jobs(cfg):
+        op_ = os.path.join(P["operator"], f"pub_order_{a.job}.json")
+        if not os.path.exists(op_):
+            raise SystemExit(f"REFUSED: v4.1 PUB order of job {a.job} not drawn (referee: s4p_order.py draw --job {a.job})")
+        od = H.load_json(op_)
+        com_pub = open(os.path.join(P["publish"], f"PUB_ORDER_{a.job}.commitment")).read().split()[0]
+        if od.get("commitment_sha256") != com_pub or sorted(od["order"]) != sorted(ids) or len(set(od["order"])) != len(ids):
+            raise SystemExit("REFUSED: the PUB order file does not match its commitment / the registered PUB set")
+        if a.submit or a.offline:
+            pc = (a.public_order_commitment or "").lower()
+            if pc != com_pub:
+                raise SystemExit("REFUSED: publish publish/PUB_ORDER_<job>.commitment first and pass the value read back "
+                                 "from the PUBLIC record as --public-order-commitment")
+        pos = {c: i for i, c in enumerate(ids)}
+        pubs = [pubs[pos[c]] for c in od["order"]]
+        ids_sub = list(od["order"])
+        order_info = dict(commitment_sha256=com_pub, n=len(ids_sub), identity=ids_sub == ids)
     shots = [s for _c, _p, s in pubs]
     # ---- cap
     first = H.first_job(campaign)
@@ -102,10 +143,34 @@ def main(argv=None):
         if cap > int(job["max_execution_time_s"]):
             raise SystemExit("REFUSED: rolling cap above the registered cap")
         need = cap
+    # ---- w13 fix 5: registration + run files published before any data (value read back from the public record)
+    pub_rf = None
+    if a.submit or a.offline:
+        pub_rf = H.require_public_run_files(ws, a.public_run_files)
+    # ---- v4.1: calibration pre-job verdict before the first job
+    calib = None
+    v = H.v41(cfg)
+    if a.job == first and v and (v.get("calib_prejob") or {}).get("required"):
+        cr = os.path.join(P["operator"], "calib", "calib_report.json")
+        if not os.path.exists(cr):
+            raise SystemExit("REFUSED (v4.1): no calibration pre-job report (s3c_calib.py); do not start")
+        rep = H.load_json(cr)
+        age_h = (datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.strptime(
+            rep["time_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)).total_seconds() / 3600
+        if rep.get("verdict") != "GO":
+            raise SystemExit(f"REFUSED (v4.1): calibration pre-job says {rep.get('verdict')}: {rep.get('reasons')} "
+                             "-> do not start (no data, no conclusion)")
+        if rep.get("backend") != isa_man["backend"] or list(rep.get("placement", [])) != list(isa_man["placement"]):
+            raise SystemExit("REFUSED (v4.1): the calibration pre-job ran on another backend or placement")
+        if age_h > float(v["calib_prejob"].get("max_age_h", 24)):
+            raise SystemExit(f"REFUSED (v4.1): the calibration pre-job is {age_h:.1f} h old (max "
+                             f"{v['calib_prejob'].get('max_age_h', 24)} h); run it again the same day")
+        calib = dict(verdict=rep["verdict"], report_sha256=H.sha256_file(cr), age_h=round(age_h, 2))
     plan = dict(step="s4d_submit_plan", time_utc=H.now_utc(), job=a.job, campaign_sha256=csha, n_pubs=len(pubs),
                 shots_total=sum(shots), cap_s=cap, registered_cap_s=job["max_execution_time_s"],
                 backend=isa_man["backend"], placement=isa_man["placement"], job_isa_digest=digest,
-                usage_needed_before_submit_s=need, gate=gate_info)
+                usage_needed_before_submit_s=need, gate=gate_info, public_run_files_sha256=pub_rf,
+                calib_prejob=calib, pub_order=order_info, hardened_audit=hd.get("verdict"))
     if gate_info and gate_info.get("deadline_utc"):
         late = datetime.datetime.now(datetime.timezone.utc) > datetime.datetime.strptime(
             gate_info["deadline_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
@@ -137,7 +202,7 @@ def main(argv=None):
         with open(rp_, "wb") as fh:
             pickle.dump(res, fh)
         rec = dict(plan, step="s4d_submit", offline=True, submitted=True, submit_time_utc=t0, result_pickle=rp_,
-                   options=opts, ids_registered_order=ids, job_id=f"offline-{a.job}")
+                   options=opts, ids_registered_order=ids, ids_submission_order=ids_sub, job_id=f"offline-{a.job}")
         H.dump_json(rec, rec_path)
         H.say(f"OFFLINE job {a.job} done (qiskit-aer, noiseless) -> {rec_path}")
         return 0
@@ -169,7 +234,7 @@ def main(argv=None):
     t0 = H.now_utc()
     rjob = sampler.run(pubs)
     rec = dict(plan, step="s4d_submit", offline=False, submitted=True, submit_time_utc=t0, job_id=rjob.job_id(),
-               options=opts, remaining_before_s=rem, usage_raw=raw, ids_registered_order=ids)
+               options=opts, remaining_before_s=rem, usage_raw=raw, ids_registered_order=ids, ids_submission_order=ids_sub)
     H.dump_json(rec, rec_path)
     H.say(f"SUBMITTED job {a.job}: IBM job id {rec['job_id']}  -> {rec_path}")
     H.say("Next: s4e_fetch.py --job " + a.job)

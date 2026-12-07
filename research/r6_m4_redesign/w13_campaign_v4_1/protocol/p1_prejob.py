@@ -207,7 +207,7 @@ def main():
         path = os.path.join(HERE, "circuits", f"{cid}.qasm")
         with open(path, "w") as fh:
             fh.write(txt)
-        back = W8L.load_qasm_ops(path)
+        back = W8L.load_qasm_ops(path)[0]
         L0 = P.law(o, "K-median")
         L1 = P.law(back, "K-median")
         Lz = P.law(back, "K-median", None, noise_override=dict(e1=0.0, e2=0.0, e_ro=0.0, T1=INF, T2=INF))

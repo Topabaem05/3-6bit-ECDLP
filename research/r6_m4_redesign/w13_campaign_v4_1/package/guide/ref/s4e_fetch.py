@@ -10,6 +10,9 @@ export_shots(result, ids, shots_<job>.json, job, campaign_path=..., require_meta
 A refused export or a job that did not finish (cancelled, cut by max_execution_time, error) ends the campaign with
 "no conclusion"; nothing is re-run.  Writes $WS/handoff/shots_<job>.json (analyst input) and
 $WS/publish/shots_<job>.sha256 (publish this hash).
+w13 (v4.1 PUB-order randomisation): if the job was submitted in the sealed random order, the PUB results are put
+back into the REGISTERED order by the submission order recorded in job_<job>.json before the pinned export, which
+then checks every PUB's circuit metadata id (a wrong re-ordering is refused, never silently exported).
 """
 import argparse
 import json
@@ -73,7 +76,19 @@ def main(argv=None):
         if os.path.exists(shots_path):
             raise SystemExit("REFUSED: shot file already exists (never overwrite exported data)")
         try:
-            ex = EX.export_shots(res, rec["ids_registered_order"], shots_path, a.job, campaign_path=cpath,
+            ids_reg = rec["ids_registered_order"]
+            ids_sub = rec.get("ids_submission_order") or ids_reg
+            res_reg = res
+            if ids_sub != ids_reg:
+                if sorted(ids_sub) != sorted(ids_reg):
+                    raise ValueError("submission order is not a permutation of the registered PUBs")
+                lst = list(res)
+                if len(lst) != len(ids_sub):
+                    raise ValueError(f"{len(lst)} PUB results but {len(ids_sub)} submitted PUBs")
+                pos = {c: i for i, c in enumerate(ids_sub)}
+                res_reg = [lst[pos[c]] for c in ids_reg]
+                rec["reordered_to_registered_order"] = True
+            ex = EX.export_shots(res_reg, ids_reg, shots_path, a.job, campaign_path=cpath,
                                  require_metadata_id=True)
             rec["shots_file"] = shots_path
             rec["shots_file_sha256"] = ex["file_sha256"]
