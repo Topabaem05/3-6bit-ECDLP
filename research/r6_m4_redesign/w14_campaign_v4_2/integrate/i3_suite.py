@@ -445,7 +445,11 @@ def integrate_branches(E, M, H, want):
         if os.path.exists(lc):
             os.remove(lc)
         _, out = R.call(st, "s4a_layout.py", "--ws", ws, "--snapshot", np_, expect=1, tag="outside simulated region")
-        return dict(ok=not os.path.exists(lc) or not jl(lc)["choice"]["inside_simulated_region"], last=out[-200:])
+        _, out2 = R.call(st, "s4d_submit.py", "--ws", ws, "plan", "--job", "A", expect=1,
+                         tag="A refused: placement outside the simulated region")
+        return dict(ok="REGISTERED RULE" in out and os.path.exists(lc) and
+                    not jl(lc)["choice"]["inside_simulated_region"] and "outside the simulated region" in out2,
+                    last=out2[-200:])
     B("I17_placement_outside_simulated_region_not_run", i17)
 
     def probe_tamper(name, ops, must_fail):

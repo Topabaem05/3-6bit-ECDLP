@@ -34,6 +34,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REF = os.path.join(HERE, "chain", "guide", "ref")
 sys.path.insert(0, REF)
 sys.path.insert(0, os.path.join(HERE, "tools"))
+sys.path.insert(0, HERE)
 import hwlib as H  # noqa: E402
 import rehearsal_v42 as RH  # noqa: E402
 import stub_law  # noqa: E402
