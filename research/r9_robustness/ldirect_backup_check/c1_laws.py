@@ -9,7 +9,8 @@ Simulation only.  Own code paths:
   * own eta* (W2 projection re-implemented: argmax_eta sum Q log(eta P_d + (1-eta) Qa x Qb)), compared to W2's;
   * class-(ii) margins and per-shot growth with the frozen rule S v3 module (design-specific constants).
 Key-free controls:
-  * KF of H-direct: the delivered KF circuit (public role 'kf' in campaign_v4_1.json, id W8Z6UM) -> own dmsim law;
+  * KF of H-direct: the delivered KF circuit (the PUB with public role 'kf' in campaign_v4_1.json; its ID is read
+    at run time, not written here) -> own dmsim law;
   * KF-L: NO L-direct KF was ever delivered; the producer's KF-L ops (ldirect_backup/out/kf_ldirect_ops.json) are read
     and simulated here with dmsim (own law); it is the producer's construction (stated in RESULTS.md);
   * CALA..CALD from their registered QASM files -> own dmsim laws.
@@ -201,7 +202,9 @@ def main():
         meta[design] = dict(cz_by_key=cz, noiseless_tvd_max=max(nl.values()), duration_us_K_median=dur)
         print(design, "cz", cz, "noiseless tvd max", max(nl.values()), round(time.time() - t0, 1), flush=True)
     # ---- key-free controls and calibration circuits (own dmsim laws)
-    ops_kfh = W8.load_qasm_ops(os.path.join(R6, "w8_hdirect", "qasm", "W8Z6UM.qasm"))[0]
+    camp = json.load(open(os.path.join(R6, "w13_campaign_v4_1", "campaign_v4_1.json")))
+    kf_id = next(p["id"] for j in camp["jobs"] for p in j["pubs"] if p["role"] == "kf")
+    ops_kfh = W8.load_qasm_ops(os.path.join(R6, "w8_hdirect", "qasm", kf_id + ".qasm"))[0]
     kfl_raw = json.load(open(os.path.join(PROD, "out", "kf_ldirect_ops.json")))["kf_l"]
     ops_kfl = W8.to_ops(kfl_raw)
     cal_paths = {"CALA": os.path.join(R6, "w7_campaign", "circuits", "CALA.qasm"),
