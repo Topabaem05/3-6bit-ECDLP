@@ -1,0 +1,142 @@
+{
+ "format": "w14-integrate-fixes/1",
+ "n_copy_files": 34,
+ "n_unchanged": 27,
+ "changed": [
+  {
+   "file": "guide/CHECKLIST_KO.md",
+   "source": "w14_campaign_v4_2/package/guide/CHECKLIST_KO.md",
+   "source_sha256": "41647fcfeab7dc72916bd6cc01782d05c56b944be89b8470822b64faa8b95fd3",
+   "source_still_equal_to_copy_record": true,
+   "copy_sha256": "5e117834c0a6fc4146defe001a7f5763e4c8f3a0a9fbd7b1d7507f315eb9569a",
+   "diff": "out/i2_diffs/guide__CHECKLIST_KO.md.diff",
+   "fixes": [
+    "F5"
+   ]
+  },
+  {
+   "file": "guide/OPERATOR_GUIDE_KO.md",
+   "source": "w14_campaign_v4_2/package/guide/OPERATOR_GUIDE_KO.md",
+   "source_sha256": "954553af188af1d0672e863f46a163e181fdd1887c94657ddb164036e751b23c",
+   "source_still_equal_to_copy_record": true,
+   "copy_sha256": "2c174bf97bd2bd25299272cb56cf87a3fa5a5fd8003bc1010412fe2c613a70c8",
+   "diff": "out/i2_diffs/guide__OPERATOR_GUIDE_KO.md.diff",
+   "fixes": [
+    "F5"
+   ]
+  },
+  {
+   "file": "guide/ref/hwlib.py",
+   "source": "w14_campaign_v4_2/package/guide/ref/hwlib.py",
+   "source_sha256": "df68cf4e3193e18d9974780e088d5e3134d5020db4f5e7e0767e49da50225438",
+   "source_still_equal_to_copy_record": true,
+   "copy_sha256": "65d711cb8ffb1a36ba8c47df3141e50b05ef2d22f4a245d804a097e6ed5d0653",
+   "diff": "out/i2_diffs/guide__ref__hwlib.py.diff",
+   "fixes": [
+    "F2"
+   ]
+  },
+  {
+   "file": "guide/ref/s0_preflight.py",
+   "source": "w14_campaign_v4_2/package/guide/ref/s0_preflight.py",
+   "source_sha256": "2451f0d5622088b98360d8951fb96ca7e401e2c3eb7af1138293be1e66060cd7",
+   "source_still_equal_to_copy_record": true,
+   "copy_sha256": "dd0710298517e6025cc3de74557288a846a8e5c70c10d78536efcf6cbffcc817",
+   "diff": "out/i2_diffs/guide__ref__s0_preflight.py.diff",
+   "fixes": [
+    "F1",
+    "F2"
+   ]
+  },
+  {
+   "file": "guide/ref/s3_probe.py",
+   "source": "w14_campaign_v4_2/package/guide/ref/s3_probe.py",
+   "source_sha256": "fb1c40614e61df2b4af2764ea50089109fbd12aa6188995923dec163ead7af5a",
+   "source_still_equal_to_copy_record": true,
+   "copy_sha256": "17dc357d4e7f08592e2f8765f1c2a31f079ab7e02c795ab4ef2be44087c70553",
+   "diff": "out/i2_diffs/guide__ref__s3_probe.py.diff",
+   "fixes": [
+    "F3"
+   ]
+  },
+  {
+   "file": "secrets/reblind_v4x.py",
+   "source": "w14_campaign_v4_2/package/secrets/reblind_v4x.py",
+   "source_sha256": "5a939ec44cc6e329fa284dc77162fd53390f1e5cac96b5fda0870e12ee0235cb",
+   "source_still_equal_to_copy_record": true,
+   "copy_sha256": "ef766a152b72efdb16ae7a29cf161e9bb73f90298800733456b6e9efe6407c28",
+   "diff": "out/i2_diffs/secrets__reblind_v4x.py.diff",
+   "fixes": [
+    "F2"
+   ]
+  },
+  {
+   "file": "secrets/derive_check.py",
+   "source": "w14_campaign_v4_2/package/secrets/derive_check.py",
+   "source_sha256": "37b96211a7ee07e3e708cfeeab4ca3dc291f66cbefb14503bf79037140a048ca",
+   "source_still_equal_to_copy_record": true,
+   "copy_sha256": "5a79b350588a5184a9c360d7a44d03a3502bf8a700936bdf62990a055d29b541",
+   "diff": "out/i2_diffs/secrets__derive_check.py.diff",
+   "fixes": [
+    "F2"
+   ]
+  }
+ ],
+ "fixes": [
+  {
+   "id": "F1",
+   "files": [
+    "guide/ref/s0_preflight.py"
+   ],
+   "mismatch": "The DRAFT pins every chain R file, but chain R compared its run files only with the preflight inventory (RUN_FILES.sha256 written at preflight), never with the registration: a chain file changed BEFORE the preflight would have been accepted and published as 'the' run file.",
+   "fix": "s0_preflight.validate: when the registration declares operator_chain.run_files_pinned, every file of the run-file inventory (instance files excepted) must be pinned and equal its pin; otherwise refuse before writing anything.",
+   "found_by": "review of the pin set while building the DRAFT (task: pin every decision-path file)",
+   "test": "suite I40 (one chain file unpinned -> preflight refused, nothing written); every honest / suite preflight passes the check"
+  },
+  {
+   "id": "F2",
+   "files": [
+    "guide/ref/s0_preflight.py",
+    "guide/ref/hwlib.py",
+    "secrets/derive_check.py",
+    "secrets/reblind_v4x.py"
+   ],
+   "mismatch": "H-D7 item 4 asks for a REGISTERED derivation rule, but the re-blind tool, derive_check.py and the preflight accepted any rule file / tool (derive_check compared the instance with the rule file next to itself; the tool's sha256 was recorded but never checked; the preflight did not run derive_check).",
+   "fix": "DRAFT block reblind_derivation (rule, tool, checker with sha256; allowed differences); reblind_v4x refuses another rule / tool; derive_check adds rule_is_the_registered_rule and tool_is_the_registered_tool; s0_preflight --instance refuses an instance of another rule / tool and runs the pinned derive_check (public mode) before configuring; hwlib adds the three files to RUN_FILES.",
+   "found_by": "integration of the PART chain re-blind tool with the registration (task item 'the re-blind derivation rule')",
+   "test": "suite I38 (instance of an unregistered rule -> preflight refused), I39 (changed tool copy refuses to derive), B38 (derive_check negative controls); derive_check public + referee PASS on every instance"
+  },
+  {
+   "id": "F3",
+   "files": [
+    "guide/ref/s3_probe.py"
+   ],
+   "mismatch": "Constants read from the registration only: the probe verdict used numbers fixed in the script (F5 threshold 0.5, F13 0.05 and 1/3, PAT / PATC patterns) that the registration did not carry.",
+   "fix": "DRAFT operator_chain.probe_rules.thresholds / expected_patterns; s3_probe reads them (defaults only for a registration without the block) and reports constants_source.",
+   "found_by": "static constants scan of the chain (out/i4_constants.json)",
+   "test": "probe reports of every run show constants_source = registration; suite I18-I20; i4 perturbation test"
+  },
+  {
+   "id": "F4",
+   "files": [
+    "../i1_build_draft.py (DRAFT assembly, not a chain file)"
+   ],
+   "mismatch": "The PART caps fragment lists 'paths' among the fields it replaces and carries an attempt-path TABLE there, but the pinned w10 budget tool (allowed_paths / next_job_cap, called by the gate) reads campaign['paths'] as the campaign JOB GRAPH (lists of job names): with the fragment's value the gate crashed (ValueError) and Job B could never be submitted.",
+   "fix": "the DRAFT keeps paths = [[A], [A, B]] (v4.1) and carries the caps table as budget.paths; paths_note explains it.",
+   "found_by": "first end-to-end run on DRAFT revision 0 (gate step exit 1; PART chain's rehearsal registration had kept the v4.1 paths, so the PART chain rehearsal could not see it)",
+   "test": "every honest run and the suite pass the gate with the pinned w10 cross-check of the rolled cap"
+  },
+  {
+   "id": "F5",
+   "files": [
+    "guide/OPERATOR_GUIDE_KO.md",
+    "guide/CHECKLIST_KO.md"
+   ],
+   "mismatch": "The guide pointed at w14_campaign_v4_2/package (PKG) and at the fragment-based rehearsal registration; the DRAFT pins the integrate copy and is itself the pre-freeze registration.",
+   "fix": "PKG = w14_campaign_v4_2/integrate/chain; rehearsal on the DRAFT; preflight, re-blind and probe sections describe F1-F3.",
+   "found_by": "comparison of the guide text with the DRAFT",
+   "test": "i5 guide-number check (guide tables = DRAFT values)"
+  }
+ ],
+ "unexplained_changes": []
+}

@@ -1,0 +1,81 @@
+--- w14_campaign_v4_2/package/guide/ref/s3_probe.py
++++ w14_campaign_v4_2/integrate/chain/guide/ref/s3_probe.py
+@@ -28,6 +28,31 @@
+ 
+ PAT = "10000111"
+ PATC = "01111000"
++# w14 PART integrate fix F3: the probe verdict constants are READ FROM THE REGISTRATION
++# (operator_chain.probe_rules.thresholds / expected_patterns) when it carries them; the values below are used only for a
++# registration without that block (v4.1 shape) and equal the v4.2 DRAFT values.
++PROBE_DEFAULTS = {"F5_min_frac_u_equals_v": 0.5, "F13_min_pi1": 0.05, "F13_max_p11_over_pi1_squared": 1.0 / 3.0,
++                  "expected_patterns": {"PRB_PAT": PAT, "PRB_PATC": PATC}}
++
++
++def probe_constants(campaign):
++    pr = ((campaign.get("operator_chain") or {}).get("probe_rules") or {})
++    th = pr.get("thresholds")
++    if th is None:
++        return dict(PROBE_DEFAULTS, source="chain defaults (registration has no probe_rules.thresholds)")
++    out = {}
++    for k in ("F5_min_frac_u_equals_v", "F13_min_pi1", "F13_max_p11_over_pi1_squared"):
++        v = th.get(k)
++        if not H.valid_number(v):
++            raise SystemExit(f"REFUSED: registration operator_chain.probe_rules.thresholds.{k} is not a valid number")
++        out[k] = float(v)
++    pats = pr.get("expected_patterns")
++    if not isinstance(pats, dict) or set(pats) != {"PRB_PAT", "PRB_PATC"} or \
++            not all(isinstance(v, str) and len(v) == 8 and set(v) <= {"0", "1"} for v in pats.values()):
++        raise SystemExit("REFUSED: registration operator_chain.probe_rules.expected_patterns is malformed")
++    out["expected_patterns"] = dict(pats)
++    out["source"] = "registration operator_chain.probe_rules"
++    return out
+ 
+ 
+ def decl_path(ws):
+@@ -94,6 +119,7 @@
+     AN = H.load_module(cfg, campaign, "analyst")
+     st = H.settings(campaign)
+     og = campaign["order_guard"]
++    K = probe_constants(campaign)
+     pubs = [(p["id"], p["shots"]) for p in plan["pubs"]]
+     rs = list(result) if result is not None else []
+     F = {}
+@@ -125,10 +151,11 @@
+         u, v = rows["ca"], rows["cb"]
+         eq = float(np.mean(u == v))
+         g = AN.order_guard(x, float(og["z"]), float(og["frac"]))
+-        F["F5_row_alignment"] = dict(ok=eq >= 0.5, frac_u_equals_v=eq, misaligned_expectation=1 / 16)
++        F["F5_row_alignment"] = dict(ok=eq >= K["F5_min_frac_u_equals_v"], frac_u_equals_v=eq,
++                                     threshold=K["F5_min_frac_u_equals_v"], misaligned_expectation=1 / 16)
+         F["F6_order_guard_ALIGN"] = dict(ok=not g["flag"], guard=g)
+     conv, mcm = {}, {}
+-    for cid, bits in (("PRB_PAT", PAT), ("PRB_PATC", PATC)):
++    for cid, bits in (("PRB_PAT", K["expected_patterns"]["PRB_PAT"]), ("PRB_PATC", K["expected_patterns"]["PRB_PATC"])):
+         if cid not in per:
+             continue
+         x, _ = per[cid]
+@@ -160,12 +187,12 @@
+         b = (rows["ca"] & 1).astype(int)
+         pi1 = float(b.mean())
+         p11 = float(np.mean((b[1:] == 1) & (b[:-1] == 1))) if len(b) > 1 else 0.0
+-        if pi1 < 0.05:
++        if pi1 < K["F13_min_pi1"]:
+             F["F13_acquisition_order"] = dict(ok=None, verdict="INCONCLUSIVE (no shot-to-shot memory seen)",
+                                               pi1=pi1, p11=p11)
+         else:
+-            F["F13_acquisition_order"] = dict(ok=p11 < pi1 * pi1 / 3, pi1=pi1, p11_observed=p11,
+-                                              p11_if_shuffled=pi1 * pi1)
++            F["F13_acquisition_order"] = dict(ok=p11 < pi1 * pi1 * K["F13_max_p11_over_pi1_squared"], pi1=pi1,
++                                              p11_observed=p11, p11_if_shuffled=pi1 * pi1)
+     usage = record.get("usage_s")
+     pred = plan["predicted_usage_s"]
+     fr = BV.f9_ratio_max(campaign, R)
+@@ -192,7 +219,7 @@
+         must = [m for m in must if m not in ("F9_usage", "F11_cap_accepted")]
+     verdict = "PASS" if all(F.get(k, {}).get("ok") is True for k in must) else "DO_NOT_START"
+     return dict(job=job, verdict=verdict, must_pass=must, failed=[k for k in must if F.get(k, {}).get("ok") is not True],
+-                checks=F)
++                checks=F, constants_source=K["source"])
+ 
+ 
+ # ============================================================================================ commands
