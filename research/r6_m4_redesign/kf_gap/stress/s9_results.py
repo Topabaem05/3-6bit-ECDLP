@@ -147,12 +147,45 @@ def main():
             md4.append(f"| {c['setting']} | {c['variant']} | {c['eps']:g} | {fmt(c['p_pass_kat2'])} | {fmt(c['p_pass_kat3'])} | "
                        f"{fmt(c['p_kf_no_alarm'])} | {fmt(c['q_any_false_point'])} | {fmt(c['point_estimate'])} | "
                        f"{fmt(c['best_upper_bound'])} | {tk} |")
+    # ---------------------------------------------------------------- s1b fine exact grid, s6 KF power, grid classes
+    s1b = S.loadj(os.path.join(S.OUT, "s1b_exact_fine.json"))
+    s1b_sum = {f: {st: {k: v[k] for k in ("first_wrong", "first_kat_lost", "danger_interval", "max_score",
+                                          "argmax_eps")} for st, v in d.items()} for f, d in s1b["results"].items()}
+    s6 = S.loadj(os.path.join(S.OUT, "s6_kf_power.json"))["results"]
+    s6_sum = {st: {v: {et: dict(kf_n1_G=r["kf"]["n1_G"], kf_n1_MI=r["kf"]["n1_MI"],
+                                kf_d0_keys=[c["d0_key"] for c in r["kf"]["components"].values()],
+                                target_n1_G_min=r["target_n1_G_min"]) for et, r in dd.items()}
+                   for v, dd in s6[st].items()} for st in s6}
+    cls_count = {st: {} for st in grid}
+    for st in grid:
+        for v in grid[st]:
+            for et, row in grid[st][v].items():
+                cls_count[st][row["analytic_class"]] = cls_count[st].get(row["analytic_class"], 0) + 1
+    physical = {"id", "neg", "rev", "mul2", "shr1", "rot1", "rotr1"}
+
+    def is_physical(variant):
+        last = variant.split("_")[-1]
+        return not (last.startswith("mul") and last != "mul2")
+    if worst is not None:
+        cells = s4["cells"]
+        phys = [c for c in cells if is_physical(c["variant"])]
+        worst["physical_maps"] = sorted(physical)
+        worst["max_point_physical"] = max(phys, key=lambda c: c["point_estimate"]) if phys else None
+        worst["max_upper_physical"] = max(phys, key=lambda c: c["best_upper_bound"]) if phys else None
+        gr = [c for c in cells if c["eps"] <= 0.2 + 1e-12]
+        worst["max_point_eps_le_0p2"] = max(gr, key=lambda c: c["point_estimate"]) if gr else None
+        worst["max_upper_eps_le_0p2"] = max(gr, key=lambda c: c["best_upper_bound"]) if gr else None
+        worst["cells_point_above_1e6"] = [dict(setting=c["setting"], variant=c["variant"], eps=c["eps"],
+                                               point=c["point_estimate"], upper=c["best_upper_bound"])
+                                          for c in cells if c["point_estimate"] > 1e-6]
+        worst.pop("cells_in_grid_range", None)
     res = dict(
         track="kf_gap/stress (R6 M4H campaign v4, r = 11 H-direct)", date="2026-12-07", simulation_only=True,
         inputs_sha256=inputs, eps_grid=S.EPS_GRID, N_T=S.N_T,
         s1_exact_laws=dict(validation=s1["validation_eps0_max_abs_diff_vs_frozen_v4_laws"],
                            affine_check=s1["affine_in_eps_check_max_abs"], settings=s1["settings"], eps=s1["eps"]),
-        margins=msum, danger_windows=s4w, grid=grid, extra_runs=extra_rows, factorised=worst,
+        margins=msum, margins_exact_fine=s1b_sum, kf_power_population=s6_sum, grid_analytic_class_counts=cls_count,
+        danger_windows=s4w, grid=grid, extra_runs=extra_rows, factorised=worst,
         factorised_top=s4top,
         note="per-key lists in KEY order 1..10; no file IDs; counts are campaigns (trials)")
     S.dumpj(res, os.path.join(HERE, "results.json"))
