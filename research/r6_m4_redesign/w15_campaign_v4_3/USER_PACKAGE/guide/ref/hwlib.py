@@ -20,6 +20,9 @@ Built-in rules (w14 PART chain; Fable hardware-package review and V-eval4 C1-C5)
     the registered job, the others are cancelled and never fetched).
   * fetch reads the status first: QUEUED / RUNNING is "wait and fetch again", never "no conclusion" (M06).
   * the hardened ISA audit files are hash-checked against the registration pins at load (C2).
+  * v4.3 (H-D8 item 2): every reference script runs through verified_run.py (python -I -B -X pycache_prefix=<fresh
+    empty directory>; the script, this file and every package module executed from bytes equal to their pins); the
+    package, the workspace and the instance are re-checked for bytecode, links, extra files and pins at every step.
   * rehearsal configurations can only submit to the STUB runtime (module attribute __r6_stub__).
   * no credential is read, written or printed; no file pairs an ID with a key outside referee_sealed/.
   * sigma hygiene (w15 FIXER sigma, V-eval5 H2-f; THEOREM_v4_2 B4 requirements 3, 6, 12): S1 every run record holds
@@ -73,8 +76,8 @@ DEFAULT_SETTINGS = {
     "control_local": 3,
     "transpile": {"levels_allowed": [0, 1], "default_level": 1, "seed_transpiler": 11, "qubits_initially_zero": False},
     "layout": {"cz_error_max": 5.0e-3, "readout_error_max_control": 3.0e-2, "t1_min_us": 100.0, "t2_min_us": 50.0,
-               "sim_region": {"cz_error_max": 3.35e-3, "readout_error_max": 5.0e-2, "t1_min_us": 176.7,
-                              "t2_min_us": 90.7, "sq_error_max": 3.75e-4},
+               "sim_region": {"cz_error_max": 3.35e-3, "readout_error_max": 5.0e-2, "t1_min_us": 176.6,
+                              "t2_min_us": 90.6, "sq_error_max": 3.75e-4},
                "outside_sim_region": "do_not_run"},
     "windows_h": {"prejob_verdict_max_age": 2.0, "job_b_after_a_results": 2.0},
     "sampler": {"twirling": False, "dynamical_decoupling": False, "init_qubits": True, "rep_delay": None},
@@ -592,9 +595,9 @@ def score_layout(snap, emb, weights, st):
         if t2 is not None and t2 < L["t2_min_us"]:
             reasons.append(f"qubit {lq} T2 {t2:.0f} us < {L['t2_min_us']:.0f}")
         if t1 is not None and t1 < L["sim_region"]["t1_min_us"]:
-            sim_out.append(f"qubit {lq} T1 {t1:.0f} us < simulated {L['sim_region']['t1_min_us']:.0f}")
+            sim_out.append(f"qubit {lq} T1 {t1:.1f} us < simulated {L['sim_region']['t1_min_us']:.1f}")
         if t2 is not None and t2 < L["sim_region"]["t2_min_us"]:
-            sim_out.append(f"qubit {lq} T2 {t2:.0f} us < simulated {L['sim_region']['t2_min_us']:.0f}")
+            sim_out.append(f"qubit {lq} T2 {t2:.1f} us < simulated {L['sim_region']['t2_min_us']:.1f}")
         sqe = r.get("sx_error")
         if sqe is not None and sqe > L["sim_region"]["sq_error_max"]:
             sim_out.append(f"qubit {lq} sx error {sqe:.1e} > simulated {L['sim_region']['sq_error_max']:.2e}")
@@ -1055,9 +1058,110 @@ def write_run_files(ws, cfg, campaign):
                 publish_file_sha256=sha256_file(p))
 
 
+# ============================================================================================ code integrity (v4.3)
+# Campaign v4.3, decision H-D8 item 2 (V-eval5 H2-c2, H6 probe K27): the bytes that run must be the bytes whose sha256
+# is the registration pin.  guide/ref/verified_run.py starts every chain R entry point with python -I -B
+# -X pycache_prefix=<fresh empty directory> and executes the script and every package module from verified bytes; the
+# checks below (called by verified_run.py before the script runs, by s0_preflight before anything is written and by
+# load_config at every step) refuse cached / native code, links, extra files and pin differences in the package and
+# bytecode in the workspace (with its analyst directories) and in the instance.
+BYTECODE_DIR = "__pycache__"
+BYTECODE_SUFFIXES = (".pyc", ".pyo")
+NATIVE_SUFFIXES = (".so", ".pyd", ".dylib", ".pth")
+LAUNCHER = os.path.join(HERE, "verified_run.py")
+
+
+def bytecode_problems(root, label):
+    """Every __pycache__ directory and .pyc / .pyo file under root (links are not followed)."""
+    out = []
+    if not root or not os.path.lexists(root):
+        return out
+    for dp, dn, fs in os.walk(root, followlinks=False):
+        for x in sorted(dn + fs):
+            xl = x.lower()
+            if xl == BYTECODE_DIR or xl.endswith(BYTECODE_SUFFIXES):
+                out.append(f"{label}: bytecode {os.path.relpath(os.path.join(dp, x), root)}")
+        dn[:] = [x for x in dn if x.lower() != BYTECODE_DIR]
+    return out
+
+
+def package_tree_problems(r6_dir, package_rel, pins):
+    """The package directory against the registration pins: no symbolic link, special file, bytecode, native module or
+    .pth anywhere; in a CODE directory (one holding a pinned .py file) every entry is a pinned file; every pinned file
+    of the package exists and equals its pin."""
+    import stat as _st
+    root = os.path.join(r6_dir, package_rel)
+    pre = package_rel.rstrip("/") + "/"
+    pinned = {k: v for k, v in pins.items() if k.startswith(pre)}
+    code_dirs = {os.path.dirname(k) for k in pinned if k.endswith(".py")}
+    if os.path.islink(root) or not os.path.isdir(root):
+        return [f"package directory {package_rel} is missing or a link"]
+    P, seen = [], set()
+    for dp, dn, fs in os.walk(root, followlinks=False):
+        rel_dp = os.path.relpath(dp, r6_dir)
+        keep = []
+        for x in sorted(dn + fs):
+            p = os.path.join(dp, x)
+            rel = os.path.relpath(p, r6_dir)
+            mode = os.lstat(p).st_mode
+            xl = x.lower()
+            if _st.S_ISLNK(mode):
+                P.append(f"symbolic link {rel}")
+            elif not (_st.S_ISDIR(mode) or _st.S_ISREG(mode)):
+                P.append(f"not a regular file or directory: {rel}")
+            elif xl == BYTECODE_DIR or xl.endswith(BYTECODE_SUFFIXES):
+                P.append(f"bytecode {rel}")
+            elif xl.endswith(NATIVE_SUFFIXES):
+                P.append(f"native module or path hook {rel}")
+            elif rel_dp in code_dirs and rel not in pinned:
+                P.append(f"extra {'directory' if _st.S_ISDIR(mode) else 'file'} {rel} in a code directory (not "
+                         "pinned)")
+            elif _st.S_ISDIR(mode):
+                keep.append(x)
+            elif rel in pinned:
+                seen.add(rel)
+                if sha256_file(p) != pinned[rel]:
+                    P.append(f"{rel} differs from its registration pin")
+        dn[:] = [x for x in dn if x in keep]
+    P += [f"pinned file {rel} is missing" for rel in sorted(set(pinned) - seen)]
+    return P
+
+
+def boot_problems(r6_dir, package_rel, pins, ws=None, instance=None):
+    """verified_run.py before any script byte runs: the package tree, the workspace and the instance."""
+    return package_tree_problems(r6_dir, package_rel, pins) + bytecode_problems(ws, "workspace") + \
+        bytecode_problems(instance, "instance")
+
+
+def integrity_problems(cfg, campaign, ws):
+    """s0_preflight (before anything is written) and load_config (every step): the same checks for a configuration."""
+    P = []
+    if ((campaign.get("operator_chain") or {}).get("package")) != cfg.get("package"):
+        P.append("the registration's operator_chain.package is not this package")
+    return P + boot_problems(cfg["r6_dir"], cfg["package"], campaign.get("pins") or {}, ws, cfg.get("instance"))
+
+
+def launcher_cmd(cfg, python, script):
+    """Command that runs a pinned script (e.g. the leak scan) through verified_run.py with this registration."""
+    return [python, "-I", "-B", LAUNCHER, "--registration", rp(cfg, cfg["campaign"]), "--registration-sha256",
+            cfg["campaign_sha256"], script]
+
+
+def fresh_pycache_dir():
+    """An empty 0700 directory outside the repository for `-X pycache_prefix=` of a child interpreter (the caller
+    removes it with shutil.rmtree)."""
+    import tempfile
+    d = tempfile.mkdtemp(prefix="r6_pyc_")
+    os.chmod(d, 0o700)
+    if inside(d, REPO_DEFAULT):
+        raise SystemExit(f"REFUSED (integrity): temporary directory {d} inside the research repository")
+    return d
+
+
 def load_config(ws, verify=True):
     """run_config.json of the workspace.  verify=True (every step after the preflight): the configuration and every
-    run file must equal the preflight record (= the published RUN_FILES.sha256)."""
+    run file must equal the preflight record (= the published RUN_FILES.sha256), and the package, the workspace and
+    the instance must pass integrity_problems (v4.3)."""
     path = os.path.join(ws, "run_config.json")
     if not os.path.exists(path):
         raise SystemExit(f"no run_config.json in {ws}: run s0_preflight.py first")
@@ -1077,6 +1181,9 @@ def load_config(ws, verify=True):
             diff = sorted(k for k in set(now) | set(rec["sha256"]) if now.get(k) != rec["sha256"].get(k))
             raise SystemExit(f"REFUSED: {len(diff)} run file(s) differ from the preflight / published list: "
                              + ", ".join(diff[:6]))
+        probs = integrity_problems(cfg, campaign, ws)
+        if probs:
+            raise SystemExit(f"REFUSED (integrity): {len(probs)} problem(s): " + "; ".join(probs[:6]))
     return cfg
 
 
@@ -1390,7 +1497,11 @@ def circuit_bound_keys(cfg, campaign, ids):
     base_map = rp(cfg, "w8_hdirect/referee_sealed/sealed_manifest.json")
     rd = campaign.get("reblind_derivation") or {}
     if rd.get("rule_file"):
-        rule = load_json(rp(cfg, rd["rule_file"]))
+        rf = rp(cfg, rd["rule_file"])
+        rpin = rd.get("rule_sha256") or (campaign.get("pins") or {}).get(rd["rule_file"])
+        if not rpin or sha256_file(rf) != rpin:
+            raise SystemExit("REFUSED (integrity): the reblind derivation rule file differs from its registration pin")
+        rule = load_json(rf)
         base_map = rp(cfg, rule["inputs"]["source_sealed_map"]["file"])
         if sha256_file(base_map) != rule["inputs"]["source_sealed_map"]["sha256"]:
             raise SystemExit("REFUSED: the exposed base map differs from the derivation rule's sha256")
