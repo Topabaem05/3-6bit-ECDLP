@@ -25,7 +25,6 @@ from matplotlib.patches import Patch  # noqa: E402
 from matplotlib.ticker import FixedLocator, NullFormatter  # noqa: E402
 
 NAME = "fig7_nulls"
-LINTHRESH_X = 10   # symlog x axis: linear within +-LINTHRESH_X (stated in the figure and caption; audit v0.1 m12)
 FAMILY = {"uniform": "uniform", "product": "product of marginals",
           "product_of_marginals": "product of marginals", "otherkey": "other-key circuit",
           "other_key_circuit": "other-key circuit"}
@@ -84,7 +83,8 @@ def main():
                 va="center", ha="left", fontsize=12.5)
     ax.set_yticks(y)
     ax.set_yticklabels(labels, fontsize=12.5)
-    ax.set_xscale("symlog", linthresh=LINTHRESH_X, linscale=1.0)
+    ax.set_xscale("symlog", linthresh=10, linscale=1.0)   # the one place the threshold is set (read by make_numbers)
+    LINTHRESH_X = float(ax.xaxis.get_transform().linthresh)  # stated in figure and caption (audit v0.1 m12)
     ax.set_xlim(-60, 3000)
     ax.xaxis.set_major_locator(FixedLocator([-50, -10, 0, 10, 100, 1000]))
     ax.set_xticklabels(["−50", "−10", "0", "10", "100", "1000"])

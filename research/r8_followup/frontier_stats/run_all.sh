@@ -13,7 +13,7 @@ $PY -I f1_alpha.py                                                  | tee logs/f
 $PY -I f2_family.py "$W6/prereg_rule_s.json" "$W6/out/s1_visfit.json" "$W4" | tee logs/f2_family.log
 $PY -I f2b_extra_stage.py out/f2_family.json                         | tee logs/f2b.log
 $PY -I f3_power.py out/f2_family.json s1 7 1000                     | tee logs/f3_stage1.log
-$PY -I f3_power.py out/f2_family.json s2 7 1000 500                 | tee logs/f3_stage2.log
+$PY -I f3_power.py out/f2_family.json s2 7 1000 400                 | tee logs/f3_stage2.log
 $PY -I f4_candidate.py out/f2_family.json out/f3_stage1.json        | tee logs/f4_candidate.log
 $PY -I f5_validity.py out/f2_family.json 7                          | tee logs/f5_validity.log
 $PY -I f9_results.py                                                | tee logs/f9_results.log

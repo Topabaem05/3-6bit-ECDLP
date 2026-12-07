@@ -12,7 +12,7 @@ Stage 1 (all keys, T1 tables per key, nested N grid -- counts at N2 = counts at 
   C_round  rule C pair part (indicator of the rounding candidate map), thr1(r), with uniqueness
   C_map    rule C pair part (indicator of the MAP candidate map)
   U_round, U_map   randomisation criterion: d is the strict top candidate (p-value 1/|K|, e-value |K|)
-Stage 2 (3 worst keys of S_r, T2 tables, grid around the stage-1 N90): FULL rule S (pairs + independence e-value,
+Stage 2 (2 worst keys of S_r, T2 tables, grid around the stage-1 N90): FULL rule S (pairs + independence e-value,
   index split t mod 8 < 2) at thr1(r) and at log(1e7); independence-only rate.
 N90 = smallest N with P >= 0.9 (log-linear interpolation on the grid).  Every wrong-key pass is counted.
 Output: out/f3_stage1.json (mode s1), out/f3_power.json (mode s2; contains stage 1 and stage 2)
@@ -123,7 +123,7 @@ def stage2(args):
     thr_r = math.log(1 / R.alpha_alloc(r)[0])
     rule = R.RuleSR(r, Va, Vb, stat="vis", indep=True)
     ind = rule.ind
-    grid = nested_grid(n90_pair, 0.6, 2.2, 9)
+    grid = nested_grid(n90_pair, 0.65, 2.0, 8)
     rng = np.random.default_rng(seed(f"f3s2|{design}|{variant}|{r}|{d}"))
     c0 = np.zeros((T2, rule.ncell))
     c1 = np.zeros((T2, rule.ncell))
@@ -167,7 +167,7 @@ def main():
     jobs = []
     for res in s1["stage1"]:
         res["per_key"] = {int(k): v for k, v in res["per_key"].items()}
-        keys = sorted(res["per_key"], key=lambda d: -res["per_key"][d]["N90"]["S_r"][0])[:3]
+        keys = sorted(res["per_key"], key=lambda d: -res["per_key"][d]["N90"]["S_r"][0])[:2]
         res["worst_keys_S_r"] = keys
         for d in keys:
             jobs.append((res["design"], res["variant"], res["r"], d, res["per_key"][d]["N90"]["S_r"][0]))
