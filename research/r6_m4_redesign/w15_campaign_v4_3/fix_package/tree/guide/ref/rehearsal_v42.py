@@ -803,12 +803,12 @@ class Rehearsal:
 
         def b41():
             ws, nx = gate_branch("b41", dict(usage={"A": 120.0}, pending_reads={}))      # gate -> B STOP (rule U2)
-            R.call(None, "s4d_submit.py", "--ws", ws, "plan", "--job", "B", expect=1, tag="B refused after STOP")
             st = os.path.join(R.base, "stubs", "b41")
+            _, ob = R.call(st, "s4d_submit.py", "--ws", ws, "plan", "--job", "B", expect=1, tag="B refused after STOP")
             R.call(st, "s4g_referee.py", "--ws", ws, "final", *R.pubfiles(ws, ["A"]), tag="close-out with A data")
             o = R.outcome(ws)
             R.call(st, "s6_package.py", "--ws", ws, tag="package of a stopped attempt with A data")
-            return dict(ok=nx["action"] == "STOP" and o is not None and o["outcome"] == "no-conclusion"
+            return dict(ok=nx["action"] == "STOP" and "REFUSED" in ob and o is not None and o["outcome"] == "no-conclusion"
                         and os.path.exists(os.path.join(ws, "return", "SHA256SUMS")),
                         gate_next=nx["action"], outcome=(o or {}).get("outcome"), reason=str((o or {}).get("reason"))[:160])
         R.B("B41_gate_stop_closeout_with_A_data_and_package", b41)
