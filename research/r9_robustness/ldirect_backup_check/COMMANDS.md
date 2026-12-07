@@ -10,7 +10,8 @@ P=/Users/topamini/code/양자연구/.venv/bin/python
 OMP_NUM_THREADS=2 $P -I -B c1_laws.py     # 키별 회로(고정 좌표 전용 컴파일러) -> dmsim 정확 법칙, eta*, 마진, 성장률, 납품 법칙과 다중집합 비교 (~45 s)
 $P -I -B c5_budget.py                     # cap 규칙, cap 합, R5 비용, 손익분기, v4.2 변형 S (산술, ~1 s)
 zsh run_all.sh                            # OC 전체: c2_oc.py를 되풀이해 부른다 (2 프로세스, 재개 가능, ~25 min)
-OMP_NUM_THREADS=2 $P -I -B c4_checks.py   # KF-G 자체 구현 = 고정 kfg_v41, 샷 경로 = 개수 경로, 순서 감시 0건, 카나리아 여유 (~1 min)
+OMP_NUM_THREADS=2 $P -I -B c4_checks.py   # KF-G 자체 구현 = 고정 kfg_v41, 샷 경로 = 개수 경로, 순서 감시 0건, 카나리아 여유 (~10 s)
+OMP_NUM_THREADS=2 $P -I -B c4b_og_margin.py  # 순서 감시의 경험적 여유(SD 단위), KF·CAL (~1 min)
 $P -I -B c3_summary.py                    # 조각 합치기, H3, 곱 추정, 생산자 값과 비교 (Fisher)
 $P -I -B c9_results.py                    # results.json
 ```
