@@ -248,7 +248,7 @@ r6py $PKG/secrets/reblind_v4x.py prepare --registration $REG --registration-sha2
 r6py $G/rehearsal_v42.py --base $RH/run --registration $REG --registration-sha256 $REG_SHA \
     --instance $RH/inst --phase all --out $RH/rehearsal.json
 ```
-- **기대 출력(마지막 JSON):** `"ok": true`, `"happy": "success"`, `"n_branches_ok"`가 `"n_branches"`와 같음(이 패키지는 분기 37개), `"failed": []`, `"errors": []`. 종료 코드 0.
+- **기대 출력(마지막 JSON):** `"ok": true`, `"happy": "success"`, `"n_branches_ok"`가 `"n_branches"`와 같음(이 패키지는 분기 38개), `"failed": []`, `"errors": []`. 종료 코드 0.
 - 걸리는 시간: 이 기계에서 약 10분(사용량 미보고 분기 B10·B15·B25가 등록 상한 `max_reads`(30)까지 다시 읽는다. 예행연습은 읽기 사이에 기다리지 않는다).
 - `"ok": false`면 하드웨어로 가지 않는다. `"failed"`와 `"errors"`의 이름을 그대로 보고한다. 결과 파일 `$RH/rehearsal.json`은 실패해도 쓰인다.
 - 예행연습은 IBM에 접속하지 않는다. 가짜 런타임은 `$RH/run/stubs/`에만 쓰이고, 실제 실행의 import 경로에는 없다. 예행연습 작업 공간은 스텁에만 제출할 수 있다(실제 런타임이면 거부) [스텁 확인].
@@ -334,14 +334,14 @@ r6py $PKG/secrets/derive_check.py --instance $INST --mode psi --mode operator   
 
 ```bash
 r6py $G/s2_backend.py --ws $WS --list
-r6py $G/s2_backend.py --ws $WS --backend $BK                       # -> BACKEND CHECK OK; calib_${BK}_<UTC>.json 이름 출력
-r6py $G/s4a_layout.py --ws $WS --snapshot $WS/operator/calib_${BK}_<UTC>.json   # <UTC>는 위 출력의 파일 이름 그대로
+r6py $G/s2_backend.py --ws $WS --backend $BK                       # -> "snapshot -> <경로> ..." 와 BACKEND CHECK OK
+r6py $G/s4a_layout.py --ws $WS --snapshot <위 출력의 snapshot 경로>  # = $WS/operator/calib_${BK}_<UTC>.json -> 배치 선택 (exit 0)
 r6py $G/s4b_prepare.py --ws $WS --backend $BK                      # -> PREPARE OK (level 1)
 r6py $G/s4c_audit.py --ws $WS --job A                              # 심판: 등록 감사 + 강화 감사
 r6py $G/s4c_audit.py --ws $WS --job B
 r6py $G/s4p_order.py --ws $WS check                                # 심판: 봉인 시드가 등록 약속값을 여는가 -> SEED OK
 ```
-- 스냅샷 파일 이름을 모르면 `ls $WS/operator/calib_${BK}_*.json`의 가장 최근 것을 쓴다.
+- 스냅샷 경로는 `s2_backend.py` 출력의 `snapshot -> …` 줄에 있다. 놓쳤으면 `ls -t $WS/operator/calib_${BK}_*.json`의 첫 줄(가장 최근)을 쓴다.
 - **백엔드 점검:** operational, `if_else`, CZ, T5 배치 수, 기본 rep_delay ≤ 등록 한도(v4.2 값 1.60 ms; 이보다 크면 비관 모형에서 B가 cap에 끊김 → 시작 안 함), 모든 등록 cap으로 sampler 생성.
 - **배치 [등록 규칙]:** 등록 필터(`--show`의 `layout`: v4.2 값 CZ ≤ 5e-3, 제어 판독 ≤ 3e-2, T1 ≥ 100 µs, T2 ≥ 50 µs)를 통과하고 **시뮬레이션 영역 안**(`layout.sim_region`)이어야 한다. 아니면 그날은 실행하지 않는다(덮어쓰기 옵션 없음). `--pick 2` 등으로 다른 순위를 고를 수는 있다.
 - **ISA 준비가 구조 검사에서 실패하면** `r6py $G/s4b_prepare.py --ws $WS --backend $BK --force --level 0`으로 한 번 더 준비하고 감사(A, B)를 다시 한다(등록이 0과 1을 허용). Job A를 제출한 뒤에는 다시 준비할 수 없다.
