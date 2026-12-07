@@ -72,7 +72,9 @@ def main(rd, repo, out):
         "circuit_constants_contain_d_all_runs": all(r["k0_constant_equals_d"] for r in g1["runs"]),
         "upstream_statistics_read_expected_d": "yes (code: dc = {d_true, anti_d}; dclass_frac(votes, n, d_true))",
         "upstream_numbers_reproduced_reported_vs_ours": repro,
-        "upstream_numbers_reproduced_within_0.001": all(abs(a - b) < 1e-3 for a, b in repro.values()),
+        # equal after rounding to the number of decimals the upstream document reports
+        "upstream_numbers_reproduced_at_reported_precision": all(
+            abs(a - b) <= 0.5 * 10 ** (-len(repr(a).split(".")[1])) + 1e-12 for a, b in repro.values()),
         "certified_A_fullwidth": [k for k, v in g4["runs"].items() if v["decision"]["certified"]] +
                                  [k for k, v in g4["pooled"].items() if v["decision_product_EI"]["certified"]],
         "certified_B_index_posthoc": {k: v["decision"]["certified_key"] for k, v in g4b["runs"].items() if v["decision"]["certified"]} |
