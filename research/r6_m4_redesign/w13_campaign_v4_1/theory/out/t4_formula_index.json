@@ -1,0 +1,624 @@
+{
+ "n": 68,
+ "n_critical": 28,
+ "anchor_problems": [],
+ "doc_sha256": {
+  "w6_rigorous/THEOREM.md": "44a1393ceae33c2b373b7d7a71390ea992aa6f967ea49bdfcdc4f89bcea53c64",
+  "kf_gap/mitigation/THEOREM_FRAME.md": "f38d9424f4d5b06670bee68dfee67a25184e78ac2190d3b3fd8ec1f77a2e1079"
+ },
+ "not_indexed": "THEOREM_v4_1.md (not written; see RESULTS.md section 0)",
+ "rows": [
+  {
+   "id": "TH-1",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§0",
+   "line": 11,
+   "formula": "x = 16u + v, u = Σ ca[i]2^i, v = Σ cb[i]2^i",
+   "check": "기록 규약이 campaign의 registers 항목과 같은가",
+   "critical": true
+  },
+  {
+   "id": "TH-2",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§0",
+   "line": 12,
+   "formula": "F_t = σ(x_1..x_t, 외부 난수), F_0 = 데이터 전 정보",
+   "check": "F_0를 '데이터와 독립'으로 정의한 문장은 정리 1 증명에 쓰이지 않음(V-proof2 §2-3)",
+   "critical": true
+  },
+  {
+   "id": "TH-3",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§0",
+   "line": 14,
+   "formula": "SPEC 기본형 g_j",
+   "check": "동결 규칙은 이 형태가 아님(TH-14). 비교용",
+   "critical": false
+  },
+  {
+   "id": "TH-4",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§0",
+   "line": 16,
+   "formula": "b_ji = max_x (f_i − f_j) > 0",
+   "check": "Y_ji ≥ −1이 이 정의에서 나오는가, 모든 순서쌍에서 b_ji > 0",
+   "critical": true
+  },
+  {
+   "id": "TH-5",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§0",
+   "line": 17,
+   "formula": "Y_ji = (f_j − f_i)/b_ji ≥ −1",
+   "check": "아래 경계 −1만 증명에 필요",
+   "critical": true
+  },
+  {
+   "id": "TH-6",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§0",
+   "line": 18,
+   "formula": "θ_k ∈ [0,1), w_k ≥ 0, Σ w_k = 1",
+   "check": "θ < 1이어야 1 + θY > 0",
+   "critical": true
+  },
+  {
+   "id": "TH-7",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§0",
+   "line": 19,
+   "formula": "E^{ji}_n = Σ_k w_k Π_{t≤n}(1 + θ_k Y_ji(x_t)), E_0 = 1",
+   "check": "구현(pair_log_e)과 같은 식인가",
+   "critical": true
+  },
+  {
+   "id": "TH-8",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§0",
+   "line": 20,
+   "formula": "S0 = {t : t mod den < num}, n1 = |D1|",
+   "check": "등록값 num/den = 2/8, 행 번호는 BitArray 행",
+   "critical": true
+  },
+  {
+   "id": "TH-9",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§0",
+   "line": 22,
+   "formula": "E_I = Σ_c w'_c Π_{D1} Q̂_c / Π_{D1} p̂_a p̂_b",
+   "check": "분자는 D0와 F_0만의 함수, 분모는 D1 주변 MLE 곱",
+   "critical": true
+  },
+  {
+   "id": "TH-10",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§0",
+   "line": 23,
+   "formula": "p̂_a(u) = #{u_t = u}/n1, p̂_b 같음",
+   "check": "D1만으로 계산하는가",
+   "critical": true
+  },
+  {
+   "id": "TH-11",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§0",
+   "line": 25,
+   "formula": "A_j, 인증 ⇔ A_j ∧ (유일) ∧ E_I ≥ 1/α2; d̂ = argmax_j min_i log E^{ji}_N",
+   "check": "d̂ 동률 처리는 구현 정의(V-proof2 §2-1); d̂는 상한에 들어가지 않음",
+   "critical": true
+  },
+  {
+   "id": "TH-12",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§0.0",
+   "line": 29,
+   "formula": "동결 통계량 f_j = C[log(0.5 m^vis_j + 0.5/256)]",
+   "check": "C(이중 중심화)와 m^vis가 prereg v3와 같은가",
+   "critical": true
+  },
+  {
+   "id": "TH-13",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§0.0",
+   "line": 30,
+   "formula": "θ: 0.05..0.95 기하 12점, 같은 가중치",
+   "check": "prereg 값 대조",
+   "critical": true
+  },
+  {
+   "id": "TH-14",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§0.0",
+   "line": 31,
+   "formula": "Q̂_c = 0.99[η̂ m^vis_{d0} + (1−η̂)B_c] + 0.01/256, E_I = ½ Σ_c",
+   "check": "확률법칙·양수·D0만의 함수(THEOREM_v4 명제 1)",
+   "critical": true
+  },
+  {
+   "id": "TH-15",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§0.0",
+   "line": 32,
+   "formula": "α1 = α2 = 10⁻⁷",
+   "check": "등록 상수",
+   "critical": true
+  },
+  {
+   "id": "TH-16",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§0.1",
+   "line": 39,
+   "formula": "A_V(u|φ) = Π_s ½(1 + V_s cos(2π 2^{m−1−s}(φ − u/M)))",
+   "check": "Σ_u A_V = 1 (0 ≤ V_s ≤ 1); 검정력에만 영향",
+   "critical": false
+  },
+  {
+   "id": "TH-17",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§0.1",
+   "line": 40,
+   "formula": "V = 1이면 Fejér 핵 F_M, 곱셈 공식",
+   "check": "KF 법칙 δ(u=0)×F_16(1/32 − v/16)의 근거(t1: 차이 ≤ 1e-16)",
+   "critical": false
+  },
+  {
+   "id": "TH-18",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§0.1",
+   "line": 41,
+   "formula": "m^vis_j = (1/11) Σ_k A_Va(u|k/11) A_Vb(v|kj/11)",
+   "check": "d-대칭(모든 j에 같은 V)",
+   "critical": false
+  },
+  {
+   "id": "TH-19",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§1 정리 1",
+   "line": 46,
+   "formula": "E[Y_t|F_{t−1}] ≤ 0 ⇒ P(∃n: E_n ≥ 1/α) ≤ α",
+   "check": "Ville; 정지 시각·여러 번 보기 포함",
+   "critical": true
+  },
+  {
+   "id": "TH-20",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§1 증명 1",
+   "line": 50,
+   "formula": "1 + θY ≥ 1 − θ > 0",
+   "check": "Y ≥ −1, θ < 1",
+   "critical": true
+  },
+  {
+   "id": "TH-21",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§1 증명 2",
+   "line": 51,
+   "formula": "E[M_n|F_{n−1}] = M_{n−1}(1 + θE[Y_n|F_{n−1}]) ≤ M_{n−1}",
+   "check": "M_{n−1} 가측·양수, 적분 가능성(유한 셀)",
+   "critical": true
+  },
+  {
+   "id": "TH-22",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§1 증명 3",
+   "line": 52,
+   "formula": "E_n = Σ_k w_k M_n(θ_k) 초마팅게일",
+   "check": "조건부 기댓값의 선형성",
+   "critical": true
+  },
+  {
+   "id": "TH-23",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§1 증명 4",
+   "line": 53,
+   "formula": "1 = E_0 ≥ E[E_{τ_c∧m}] ≥ c P(τ_c ≤ m)",
+   "check": "유계 정지 시각 정지 정리, m → ∞ 극한",
+   "critical": true
+  },
+  {
+   "id": "TH-24",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§2 정리 2",
+   "line": 63,
+   "formula": "P(d 아닌 키 인증) ≤ Σ_{j≠d} P(E^{jd}_N ≥ 1/α1) ≤ 9α1",
+   "check": "합집합 9개",
+   "critical": true
+  },
+  {
+   "id": "TH-25",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§2 증명",
+   "line": 66,
+   "formula": "{j 인증} ⊂ {E^{jd}_N ≥ 1/α1}, E[Y_jd|F] = E[f_j − f_d|F]/b_jd ≤ 0",
+   "check": "A_j가 (j, d) 쌍을 포함",
+   "critical": true
+  },
+  {
+   "id": "TH-26",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§2.1",
+   "line": 79,
+   "formula": "E_Q[f_d − f_j] = Σ Δ_Q (f_d − f_j) + E_{B_Q}[f_d − f_j]",
+   "check": "Q = B_Q + Δ_Q 분해(산술)",
+   "critical": false
+  },
+  {
+   "id": "TH-27",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§2.1",
+   "line": 80,
+   "formula": "g_j의 여유 −0.0093 (L-direct ×2)",
+   "check": "수치(설명용)",
+   "critical": false
+  },
+  {
+   "id": "TH-28",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§2.1",
+   "line": 82,
+   "formula": "h = f − 행 평균 − 열 평균 + 전체 평균",
+   "check": "동결 f가 이 형태인가",
+   "critical": false
+  },
+  {
+   "id": "TH-29",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§2.1 보조정리",
+   "line": 83,
+   "formula": "E_{p_a⊗p_b}[h] = Σ (p_a − 1/16)(p_b − 1/16) h",
+   "check": "전개에서 1차 항이 사라지는가",
+   "critical": false
+  },
+  {
+   "id": "TH-30",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§2.1",
+   "line": 86,
+   "formula": "덮이지 않는 영역의 수치(MI 3.6e-6–1.3e-4, 성장률 ≤ −1.1e-4)",
+   "check": "수치(설명용)",
+   "critical": false
+  },
+  {
+   "id": "TH-31",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§3 정리 3",
+   "line": 91,
+   "formula": "독립동일 곱 법칙 ⇒ E[E_I] ≤ 1, P(E_I ≥ 1/α2) ≤ α2",
+   "check": "N·분할이 표적 데이터와 독립",
+   "critical": true
+  },
+  {
+   "id": "TH-32",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§3 증명 1",
+   "line": 94,
+   "formula": "Gibbs: Σ a_u log(q_a/(a_u/n1)) = −n1 KL(â‖q_a) ≤ 0 ⇒ 분모 ≥ Π p(x_t)",
+   "check": "곱 MLE가 모든 곱 법칙보다 우도가 큼",
+   "critical": true
+  },
+  {
+   "id": "TH-33",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§3 증명 2",
+   "line": 95,
+   "formula": "E_I ≤ Ẽ = Σ_c w'_c Π_{D1} Q̂_c/p",
+   "check": "1단계에서 바로 나옴(t2: 점별 차이 ≤ 7e-15)",
+   "critical": true
+  },
+  {
+   "id": "TH-34",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§3 증명 3",
+   "line": 96,
+   "formula": "E[Π Q̂_c/p | D0, F_0] = (Σ_{p>0} Q̂_c)^{n1} ≤ 1",
+   "check": "D0와 D1의 조건부 독립(독립동일 + 사전 색인)",
+   "critical": true
+  },
+  {
+   "id": "TH-35",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§3 증명 4",
+   "line": 97,
+   "formula": "탑 성질 + Markov",
+   "check": "",
+   "critical": true
+  },
+  {
+   "id": "TH-36",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§4 정리 4",
+   "line": 108,
+   "formula": "ln 10⁷ = 16.118",
+   "check": "산술",
+   "critical": true
+  },
+  {
+   "id": "TH-37",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§4 정리 4",
+   "line": 111,
+   "formula": "키당 ≤ max(α2, 9α1) = 9.0e-7",
+   "check": "클래스 (i)∪(ii)",
+   "critical": true
+  },
+  {
+   "id": "TH-38",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§4 정리 4",
+   "line": 112,
+   "formula": "캠페인 ≤ 9.0e-6; α = 1e-8이면 18.42 nats, 샷 약 1.12배(추정)",
+   "check": "합집합 10개",
+   "critical": false
+  },
+  {
+   "id": "TH-39",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§5 정리 5",
+   "line": 120,
+   "formula": "배치 누적곱 Π_{b'≤b} E_I^{(b')}는 배치 초마팅게일",
+   "check": "v4/v4.1은 Job C 없음 — 쓰이지 않음",
+   "critical": false
+  },
+  {
+   "id": "TH-40",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§5 정리 5",
+   "line": 122,
+   "formula": "Bonferroni α/2(+ln 2)",
+   "check": "쓰이지 않음",
+   "critical": false
+  },
+  {
+   "id": "TH-41",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§6 정리 6",
+   "line": 127,
+   "formula": "교환 s(u,v) = (v,u): P(s(x)|d) = P(x|d⁻¹)",
+   "check": "이상 법칙의 대칭(수치 TVD 1.6e-15)",
+   "critical": false
+  },
+  {
+   "id": "TH-42",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§6 정리 6",
+   "line": 128,
+   "formula": "관측 법칙이 같으면 어떤 규칙 φ도 구별 불가",
+   "check": "상한이 아니라 한계 진술",
+   "critical": false
+  },
+  {
+   "id": "TH-43",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§6 대책",
+   "line": 131,
+   "formula": "KAT 키 k ∉ {1, 10}",
+   "check": "KAT {2, 3} 충족",
+   "critical": false
+  },
+  {
+   "id": "TH-44",
+   "doc": "w6_rigorous/THEOREM.md",
+   "section": "§8",
+   "line": 144,
+   "formula": "느슨한 α 수치 확인값",
+   "check": "수치",
+   "critical": false
+  },
+  {
+   "id": "FR-1",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§0.1",
+   "line": 15,
+   "formula": "c_1 = 1, c_f ∈ Z_11^* 서로 다름, c_2 ~ 균일{2..10}",
+   "check": "v4.1에서 F-C 미채택",
+   "critical": false
+  },
+  {
+   "id": "FR-2",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§0.1",
+   "line": 16,
+   "formula": "Q_f = [c_f]Q, 키 c_f d mod 11",
+   "check": "",
+   "critical": false
+  },
+  {
+   "id": "FR-3",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§0.1",
+   "line": 18,
+   "formula": "보고 ⇔ 모든 f에서 ℓ_f ≠ 0, ℓ_f = c_f ℓ_1",
+   "check": "",
+   "critical": false
+  },
+  {
+   "id": "FR-4",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§0.3",
+   "line": 29,
+   "formula": "𝒢 = σ(F_0, c)",
+   "check": "",
+   "critical": false
+  },
+  {
+   "id": "FR-5",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§0.3",
+   "line": 31,
+   "formula": "F^f_t = σ(𝒢, X^{−f}, x^f_1..x^f_t)",
+   "check": "m_f는 𝒢-가측이어야 함(check §3.4-1)",
+   "critical": false
+  },
+  {
+   "id": "FR-6",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§1 보조정리 A",
+   "line": 39,
+   "formula": "(L_f; m): E[f_j − f_m | F^f_{t−1}] ≤ 0",
+   "check": "",
+   "critical": false
+  },
+  {
+   "id": "FR-7",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§1 보조정리 A",
+   "line": 43,
+   "formula": "ℓ ≠ m ⇒ P(ℓ 인증 | 𝒢) ≤ α1",
+   "check": "조건부 Ville(시작 σ-장 내용 무관)",
+   "critical": false
+  },
+  {
+   "id": "FR-8",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§1 증명",
+   "line": 48,
+   "formula": "{ℓ 인증} ⊂ {E^{f,ℓm}_N ≥ 1/α1}",
+   "check": "",
+   "critical": false
+  },
+  {
+   "id": "FR-9",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§2 정리 F",
+   "line": 64,
+   "formula": "W = {∃ρ ≠ 1: ∀f m_f = c_f ρ d}",
+   "check": "W ∈ 𝒢는 m_f의 𝒢-가측성에 기댐",
+   "critical": false
+  },
+  {
+   "id": "FR-10",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§2 정리 F",
+   "line": 68,
+   "formula": "P(FC^F) ≤ 9α1 + P(W)",
+   "check": "",
+   "critical": false
+  },
+  {
+   "id": "FR-11",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§2 증명",
+   "line": 71,
+   "formula": "FC^F = ∪_{ρ≠1} A_ρ, A_ρ = ∩_f {ℓ_f = c_f ρ d}",
+   "check": "",
+   "critical": false
+  },
+  {
+   "id": "FR-12",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§2 증명",
+   "line": 75,
+   "formula": "탑 성질",
+   "check": "",
+   "critical": false
+  },
+  {
+   "id": "FR-13",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§3 F1",
+   "line": 84,
+   "formula": "프레임 1이 (C_τ)면 ≤ b",
+   "check": "",
+   "critical": false
+  },
+  {
+   "id": "FR-14",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§3 F2",
+   "line": 92,
+   "formula": "라벨 상수형이면 W = ∅",
+   "check": "범위는 설정과 ε에 따라 다름(check T2)",
+   "critical": false
+  },
+  {
+   "id": "FR-15",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§3 F3",
+   "line": 102,
+   "formula": "P(W|𝒢_0) = 1[μ(1,d) ≠ d] κ(d)/9",
+   "check": "(F3a)(F3b) 가정",
+   "critical": false
+  },
+  {
+   "id": "FR-16",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§3 F3",
+   "line": 104,
+   "formula": "P(FC^F) ≤ 9α1 + max_d κ(d)/9",
+   "check": "κ = 9이면 공허",
+   "critical": false
+  },
+  {
+   "id": "FR-17",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§3 F3",
+   "line": 108,
+   "formula": "F 프레임: P(W|𝒢_0) ≤ Π_{i=0}^{F−2}(κ − i)/(9 − i)",
+   "check": "비복원 추출",
+   "critical": false
+  },
+  {
+   "id": "FR-18",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§3 F3",
+   "line": 109,
+   "formula": "역원 오류 κ = 1, 상수 배 κ = 9",
+   "check": "",
+   "critical": false
+  },
+  {
+   "id": "FR-19",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§4 J1",
+   "line": 117,
+   "formula": "Z^{ji}_t = Σ_c (f_{cj} − f_{ci})/B_ji, B_ji = Σ_c b_{cj,ci}",
+   "check": "Z ≥ −1",
+   "critical": false
+  },
+  {
+   "id": "FR-20",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§4 J1",
+   "line": 121,
+   "formula": "(A-orb)",
+   "check": "",
+   "critical": false
+  },
+  {
+   "id": "FR-21",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§4 J1",
+   "line": 127,
+   "formula": "c ↦ cj, c ↦ cd 전단사",
+   "check": "K_t가 10개 프레임에 공통일 때만",
+   "critical": false
+  },
+  {
+   "id": "FR-22",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§4 J2",
+   "line": 131,
+   "formula": "F = 2 결합 최대자, 39 % 틀림",
+   "check": "보호 아님",
+   "critical": false
+  },
+  {
+   "id": "FR-23",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§5 정리 7F",
+   "line": 144,
+   "formula": "FC^{v4F} ⊂ G_KF ∩ FC^F",
+   "check": "단조성",
+   "critical": false
+  },
+  {
+   "id": "FR-24",
+   "doc": "kf_gap/mitigation/THEOREM_FRAME.md",
+   "section": "§5 비용",
+   "line": 154,
+   "formula": "F = 2, N_F = 8,192: 비관 +98 s",
+   "check": "H-D6 비채택 근거",
+   "critical": false
+  }
+ ]
+}
