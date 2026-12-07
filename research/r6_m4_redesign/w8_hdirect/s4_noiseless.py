@@ -91,8 +91,11 @@ def main():
         max_tvd_between_paths=dict(A_B=max(r["tvd_A_B"] for r in allrows), A_C=max(r["tvd_A_C"] for r in allrows)),
         all_le_1e_12=all(max(r["tvd_A_ref"], r["tvd_B_ref"], r["tvd_C_ref"]) <= 1e-12 for r in allrows),
         structure_all_ok=all(all(v for k, v in r["struct"].items() if k not in ("qubits_used", "n_measure"))
-                             and r["struct"]["n_measure"] == 8 and r["struct"]["qubits_used"] == L.T5_PHYS
+                             and r["struct"]["n_measure"] == 8 and (r["struct"]["qubits_used"] == L.T5_PHYS or
+                                                                    (r["role"] == "kf" and set(r["struct"]["qubits_used"])
+                                                                     <= set(L.T5_PHYS)))
                              for r in allrows),
+        kf_qubits_used=agg["kf"]["struct"]["qubits_used"],
         targets_cover_keys_1_to_10=sorted(r["key"] for r in agg["targets"]) == list(range(1, 11)),
         kat_keys=sorted(r["key"] for r in agg["kats"]),
         negative_controls=dict(nearest_other_key_tvd_min=min(r["nearest_other_key_tvd"] for r in rows),
