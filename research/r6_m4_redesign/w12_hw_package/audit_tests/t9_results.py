@@ -115,7 +115,7 @@ def main():
     pre = C.loadj(os.path.join(C.OUT, "t2_prescreen.json"))
     rows = []
     groups = {}
-    for g in ("targets_a", "targets_b", "others"):
+    for g in ("targets_a", "targets_b", "targets_c", "others"):
         p = os.path.join(C.OUT, f"t2_{g}.json")
         if os.path.exists(p):
             d = C.loadj(p)

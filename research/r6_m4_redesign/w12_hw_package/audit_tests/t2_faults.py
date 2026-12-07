@@ -21,7 +21,7 @@ Families (per circuit; "ISA" = edit of the transpiled O1 circuit, "compile" = bu
   place    place_rank2 / place_automorphism / place_routing / place_no_initial_layout
 Ground truth (X1's w8lib simulator on the faulty program, read-only): law changed?  noiseless rule-S v3 limit key
 wrong?  product law broken (KF)?  pattern cell lost (CAL)?
-Groups (each run stays below ~15 min): prescreen | targets_a (keys 1-5) | targets_b (keys 6-10) | others (KAT, KF, CAL)
+Groups (each run stays below ~15 min): prescreen | targets_a (keys 1-3) | targets_b (4-6) | targets_c (7-10) |\n        others (KAT, KF, CAL)
 Output: out/t2_<group>.json (aggregates + rows by role/key/family; no file IDs)
 Run: OMP_NUM_THREADS=1 /Users/topamini/code/양자연구/.venv/bin/python -I t2_faults.py <group> [workers]
 """
@@ -249,6 +249,14 @@ def task(args):
             rows.append(dict(family=fam, params=par, role=e["role"], key=e["key"], applied=False, note=note))
             continue
         try:
+            same_as_base = A.programs_equal(prog if prog is not None else A.parse_qasm3(txt), base_prog)
+        except A.AuditError:
+            same_as_base = False
+        if same_as_base:
+            rows.append(dict(family=fam, params=par, role=e["role"], key=e["key"], applied=False,
+                             note="ISA identical to the baseline (no fault present)"))
+            continue
+        try:
             r = RN.run_audit(txt, name, phys, cfg, reg, e, prog)
         except Exception as ex:           # noqa: BLE001
             rows.append(dict(family=fam, params=par, role=e["role"], key=e["key"], applied=False,
@@ -275,9 +283,11 @@ def main():
         return
     sel = C.loadj(os.path.join(C.OUT, "t2_prescreen.json"))["selection_by_key"]
     if group == "targets_a":
-        nms = [n for n in RN.names(["target"]) if RN.circuits()[n]["key"] <= 5]
+        nms = [n for n in RN.names(["target"]) if RN.circuits()[n]["key"] <= 3]
     elif group == "targets_b":
-        nms = [n for n in RN.names(["target"]) if RN.circuits()[n]["key"] > 5]
+        nms = [n for n in RN.names(["target"]) if 4 <= RN.circuits()[n]["key"] <= 6]
+    elif group == "targets_c":
+        nms = [n for n in RN.names(["target"]) if RN.circuits()[n]["key"] >= 7]
     elif group == "others":
         nms = RN.names(["kat", "kf", "cal"])
     else:
