@@ -105,8 +105,9 @@ def main(argv=None):
             all_t = [str(p["id"]) for j in campaign["jobs"] for p in j["pubs"] if p["role"] == "target"]
             if len(ks) != len(tgt) or ks != sorted(set(ks)) or (len(tgt) == len(set(all_t)) and
                                                                 ks != list(range(1, len(tgt) + 1))):
-                binding_alarm = True
-                sub.update({c: dict(role="target", key=(bound[c] if isinstance(bound[c], int) else 0)) for c in tgt})
+                binding_alarm = True                       # verdict CIRCUIT_KEY_MISMATCH (no receipt allows a submit)
+                # an unbound target is still audited (against key 1, a placeholder) so that the record is complete
+                sub.update({c: dict(role="target", key=(bound[c] if isinstance(bound[c], int) else 1)) for c in tgt})
             else:
                 binding_alarm = False
                 sub.update({c: dict(role="target", key=bound[c]) for c in tgt})

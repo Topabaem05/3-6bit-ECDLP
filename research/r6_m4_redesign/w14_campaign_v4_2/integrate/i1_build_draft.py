@@ -364,6 +364,9 @@ def build():
                       "0.3)"}
     th["item_5"]["status"] = ITEM5_STATUS
     th["item_5"]["pending"] = False
+    th["item_5"]["resolution"] = ("the theory document of item 5 is THEOREM_v4_2.md (theory.supplement, written in the "
+                                  "main session with the user's authorisation); THEOREM_v4_1.md was never written; the "
+                                  "fields 'reason' and 'required' above are the v4.1 record")
     th["item_5"]["v4_2_note"] = ("resolved by theory.supplement (THEOREM_v4_2.md) for v4.2; v4.1 itself stays frozen "
                                  "with item_5 NOT DONE (ef50bd3b...)")
     th["assumption_v4_1_text"] = th["assumption"]
