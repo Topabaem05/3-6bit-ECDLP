@@ -204,7 +204,16 @@ def rehash_claims(d):
         if r.get("ok") and r.get("file") and os.path.isfile(F.ab(r["file"])):
             verified.add(F.sha256_file(F.ab(r["file"])))
     verified.add(dig)
-    non_file = {d["rule"]["rule_canonical_sha256"]: "rule.rule_canonical_sha256 (canonical rule S v3 digest, rev 1)",
+    # the canonical rule digest is recomputed with the pinned rule module from the pinned pre-registration
+    RS = load_mod("w10_tools/analyst/rule_s_v3.py", "rule_s_v3_w14freeze", pins["w10_tools/analyst/rule_s_v3.py"])
+    prereg = json.loads(open(F.ab("w10_tools/analyst/prereg_rule_s_v3.json"), "rb").read())
+    canon = RS.canonical_sha256(prereg["rule"])
+    checked[("rule", "rule_canonical_sha256 (recomputed)")] = dict(file=None, ok=canon == d["rule"]["rule_canonical_sha256"]
+                                                                   == prereg["rule_canonical_sha256"])
+    if not checked[("rule", "rule_canonical_sha256 (recomputed)")]["ok"]:
+        stale.append(("rule", "rule_canonical_sha256"))
+    non_file = {d["rule"]["rule_canonical_sha256"]: "rule.rule_canonical_sha256 (recomputed: canonical_sha256 of the "
+                                                    "pinned pre-registration's rule with the pinned rule module)",
                 d["job_b_pub_order"]["registered_ids_sha256"]: "job_b_pub_order.registered_ids_sha256 (recomputed)",
                 d["job_b_pub_order"]["commitment_sha256"]: "job_b_pub_order.commitment_sha256 (v4.1 commitment; "
                                                            "REPLACED at the freeze)"}
