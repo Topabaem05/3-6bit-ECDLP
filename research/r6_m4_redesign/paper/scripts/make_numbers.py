@@ -40,7 +40,7 @@ def mname(*parts: str) -> str:
     """CamelCase LaTeX-safe macro name (letters only): digits -> words, '.' -> 'Pt'."""
     out = []
     for p in parts:
-        p = str(p).replace(".", " Pt ").replace("×", " x ")
+        p = str(p).replace("K-", "K").replace(".", " Pt ").replace("×", " x ")
         for tok in re.split(r"[^A-Za-z0-9]+", p):
             if not tok:
                 continue
@@ -148,7 +148,7 @@ class Numbers:
 
     def regex(self, group, name, f, pattern, fmt, gi=1, cast=float):
         v = self.rec.regex(f, pattern, gi, cast=cast)
-        self.add(group, name, v, fmt, f"{f} :: regex {pattern!r} group {gi}")
+        self.add(group, name, v, fmt, f"{f} :: regex /{pattern}/ group {gi}")
         return v
 
 
@@ -402,7 +402,7 @@ def build(nb: Numbers):
     rowsH = list(nb.get(MG, ("designs", "H-direct/T5/(4,4)")))
     for i, r in enumerate(rowsL):
         f = r["f"]
-        nb.num(g, mname("marginFrozenLdirect", "x", f), MG,
+        nb.num(g, mname("marginFrozenLdirect", "x", f"{f:g}"), MG,
                ("designs", "L-direct/T5/(4,4)", i, "frozen", "margin_min"),
                f_margin,
                f"raw class-(ii) margin, frozen statistic, factor x{f:g}")
@@ -414,7 +414,7 @@ def build(nb: Numbers):
            ("designs", "H-direct/T5/(4,4)", 0, "frozen", "margin_min_normalised"), f_fix(3))
     iL2 = [r["f"] for r in rowsL].index(2.0)
     nb.num(g, "marginSpecGLdirectXTwo", MG,
-           ("designs", "L-direct/T5/(4,4)", iL2, "SPEC_default_g", "margin_min"), f_fix(4))
+           ("designs", "L-direct/T5/(4,4)", iL2, "SPEC_default_g", "margin_min"), f_fixs(4))
     nb.num(g, "negKeysSpecGLdirectXTwo", MG,
            ("designs", "L-direct/T5/(4,4)", iL2, "SPEC_default_g", "n_keys_negative"), f_int)
     iL4 = [r["f"] for r in rowsL].index(4.0)
