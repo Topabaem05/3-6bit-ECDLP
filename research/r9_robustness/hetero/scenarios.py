@@ -30,6 +30,12 @@ for _q in range(5):
 for _e in ((0, 1), (1, 2), (1, 3), (3, 4)):
     FIXED[f"D_cz_{_e[0]}{_e[1]}"] = dict(type="fixed", defect=dict(kind="cz", edge=_e, e2=1.0e-2), T=2000)
 FIXED["D_ro_ctrl10_r3"] = dict(type="fixed", defect=dict(kind="ro", q=1, e01=0.05, e10=0.15), T=2000)
+# second severity level (stronger defects)
+for _q in range(5):
+    FIXED[f"D2_tls_q{_q}"] = dict(type="fixed", defect=dict(kind="tls", q=_q, T1=12e-6, T2=24e-6), T=2000)
+for _e in ((0, 1), (1, 2), (1, 3), (3, 4)):
+    FIXED[f"D2_cz_{_e[0]}{_e[1]}"] = dict(type="fixed", defect=dict(kind="cz", edge=_e, e2=2.5e-2), T=2000)
+FIXED["D2_ro_ctrl20_r3"] = dict(type="fixed", defect=dict(kind="ro", q=1, e01=0.10, e10=0.30), T=2000)
 
 RANDOM = {
     "H1_ln0.2": dict(type="random", sigma=SIG(0.2)),
