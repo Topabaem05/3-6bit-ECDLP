@@ -3610,6 +3610,7 @@ def build_results_hw_v03(nb: Numbers):
         need(qi == (dl * pidx) % order, f"Tippeconnic {b}: Q_IDX = dlog x P_IDX mod order")
         t = ("RE-T", "tests", b)
         nb.num(g, f"rhTipp{nm}IndepP", VF1, t + ("perm_p",), f_fix(3), "V-F1, permutation G-test")
+        nb.num(g, f"rhTipp{nm}IndepPProd", RT, (b, "independence", "p_perm"), f_fix(3), "RE-T producer")
         nb.num(g, f"rhTipp{nm}EtaUp", VF1, t + ("eta_up95_compiled",), f_fix(4), "V-F1, 95% upper limit of eta")
         nb.num(g, f"rhTipp{nm}ClaimedLogE", VF1, t + ("ruleS_A_line", "claimed_min_logE"), f_fixs(1))
         thr = nb.num(g, f"rhTipp{nm}Thr", VF1, t + ("ruleS_A_line", "threshold"), f_fix(2))

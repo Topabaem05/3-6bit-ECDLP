@@ -151,6 +151,258 @@ likelihood-ratio bound is rigorous only in split or predictive form), which the 
 because the \ruleS{} bound is both analytic and finite-sample. Under a reading that accepts an
 asymptotic analytic bound, the first verdict on F could have been different; it was not re-judged.
 
+\section{Deciding numbers of milestone M4H}\label{app:m4h}
+
+Milestone M4H was judged on campaign v4 rev~\MfourHCampaignRev{} (registration file sha256 prefix
+\texttt{\MfourHCampaignShaShort}) by two routes: a single verifier session (V-eval3, with its own
+code for every criterion) and a parallel judgement (one verifier session per criterion and one
+judge, with their own code and sample sizes). The proof review V-proof2 supplied the analytic bound
+of H5. Both routes reached the verdict \MfourHVerdictWord. Table~\ref{tab:m4hnum} lists the
+deciding numbers of each route; because code and sample sizes differ, some numbers differ, and
+each is given in its own column. The macros fill only when the single verifier, the parallel
+judgement and the milestone record agree on the verdict and on the campaign; otherwise every entry
+reads \MfourHPending. All numbers are simulation results under the assumed noise model. H5 holds
+under assumption $C_\tau$ (the target data belong to data-law class (i) or (ii)), and H8 holds only
+if the registered pre-submission delivery audit is carried out. All verifier sessions are agents of
+the same model as the producers; no human expert reviewed the evidence.
+
+\begin{table}[p]
+\centering
+\caption{Deciding numbers of the M4H criteria (requirements abridged from
+Table~\ref{tab:m4h}; campaign v4 rev~\MfourHCampaignRev). V-eval3: single verifier with its own
+code; parallel: per-criterion verifiers and a judge. Intervals are \apxConfLevel{} Wilson
+intervals. \simcaveat}
+\label{tab:m4hnum}
+\footnotesize
+\begin{tabular}{p{0.15\linewidth}p{0.45\linewidth}p{0.23\linewidth}p{0.07\linewidth}}
+\toprule
+Criterion & Single verifier V-eval3 & Parallel judgement & Verdict \\
+\midrule
+H1 delivery (noiseless distance $\le\critCtvd$) &
+  \MfourHHOneFiles{} delivered files (targets, KATs, KF); \MfourHHOneGQOps{} $G$--$Q$ comparisons or
+  mixed operations in the compiler trace; \MfourHHOneCanaries{} of \MfourHHOneCanariesTotal{}
+  planted compiler canaries detected; \MfourHHOneBlocks{} blocks (\MfourHHOneBlocksA{} register-$a$,
+  \MfourHHOneBlocksB{} register-$b$) exact on two unitary paths, largest deviation
+  \MfourHHOneBlockDevA{} / \MfourHHOneBlockDevB; \MfourHHOneQcec{} register-$b$ blocks equivalent
+  under mqt.qcec; \MfourHHOneMutations{} of \MfourHHOneMutationsTotal{} mutated blocks rejected;
+  noiseless distance at most \MfourHHOneTvdMax{} (three paths, OpenQASM~3 re-parse included);
+  \MfourHHOneRefereeMatch{} files whose own analysis matches the sealed record; noiseless KF mutual
+  information \MfourHHOneKFMutualInfo &
+  \MfourHRhParHOneMutations{} mutated blocks rejected (all tested); noiseless distance
+  \MfourHRhParHOneTvd &
+  \MfourHHOneVerdict \\
+H2 registration &
+  \MfourHHTwoPins{} of \MfourHHTwoPinsTotal{} pinned sha256 values match; \MfourHHTwoChecks{} of
+  \MfourHHTwoChecksTotal{} further registration checks pass; \MfourHHTwoTamperRefused{} tampered
+  pinned files refused at load; leak hits: \MfourHHTwoRegLeaks{} in \MfourHHTwoRegFiles{}
+  registration and analyst files, \MfourHHTwoPublicLeaks{} in \MfourHHTwoPublicFiles{} public-side
+  files &
+  \MfourHRhParHTwoPins{} pins match; \MfourHRhParHTwoTamper{} tamper cases behave as expected; no leak
+  in \MfourHRhParHTwoLeakFiles{} files &
+  \MfourHHTwoVerdict \\
+H3 performance ($\ge\hThreeKmedian$, $\ge\hThreeKlayered$, $\ge\hThreeXOnePtFive$; at least
+  \hThreeTrials{} campaigns) &
+  $\Prob$(success) \MfourHPallKmedian{} (\Kmedian), \MfourHPallKlayered{} (\Klayered),
+  \MfourHPallKmedianXOnePtFive{} (\Kx{\facOnePtFive}), \MfourHHThreeTrials{} campaigns each, smallest
+  lower limit \MfourHHThreeWilsonLow; report only (\MfourHHThreeTrialsReport{} each): \Kgood{}
+  \MfourHHThreePKgood, \Kslow{} \MfourHHThreePKslow, \Kmcm{3} \MfourHHThreePKmcmThree, \Kmcm{5}
+  \MfourHHThreePKmcmFive, \Kx{\facTwo} \MfourHHThreePKmedianXTwo, \Kx{\facTwoPtFive}
+  \MfourHHThreePKmedianXTwoPtFive; \MfourHFalseCert{} false certifications in
+  \MfourHHThreeTrialsAll{} campaigns &
+  \MfourHParHThreeFalseCert{} false certifications in \MfourHParHThreeCampaigns{} campaigns;
+  $\Prob$(success) \MfourHRhParCliffP{} at \Kx{\MfourHRhParCliffFactor} &
+  \MfourHHThreeVerdict \\
+H4 hard budget (cap sum $\le\critElimitS$~s) &
+  caps \MfourHHFourCapA~s (job A) and \MfourHHFourCapB~s (job B); largest cap sum over
+  \MfourHHFourPaths{} allowed paths \MfourHCapSumMax~s; largest expected cost \MfourHHFourWorstCost~s;
+  smallest per-shot cost at which a job reaches its cap \MfourHHFourBreakEven~ms &
+  largest cap sum \MfourHParHFourCapSumMax~s &
+  \MfourHHFourVerdict \\
+H5 false certification (per key $\le\critFbound$; at least \hFiveTrials{} trials per null) &
+  analytic per-key bound \MfourHHFiveBound{} for the whole v4 procedure (campaign
+  \MfourHHFiveBoundCampaign; V-proof2, under $C_\tau$); four nulls at $N=\MfourHHFiveNullN$:
+  \MfourHHFiveNullFalseCert{} false certifications in \MfourHNullTrials{} tables (at least
+  \MfourHHFiveNullTablesMin{} per null; largest upper limit \MfourHHFiveNullWilson); smallest expected
+  per-shot margin \MfourHHFiveMarginKmedian{} (\Kmedian), \MfourHHFiveMarginKlayered{} (\Klayered),
+  \MfourHHFiveMarginKmedianXOnePtFive{} (\Kx{\facOnePtFive}), \MfourHHFiveMarginMin{} over nine
+  settings; noisy KF mutual information at most \MfourHHFiveKFMutualInfo{} nats per shot &
+  \MfourHParHFiveFalseCert{} false certifications in \MfourHParHFiveTables{} null tables &
+  \MfourHHFiveVerdict{} (under $C_\tau$) \\
+H6 analyst isolation &
+  \MfourHHSixForbidden{} forbidden modules loaded or imported; \MfourHHSixOutside{} paths opened
+  outside the allow-list; \MfourHHSixDecisions{} analyst decisions compared with the verifier's
+  own rule, \MfourHHSixDecisionDiffs{} differences &
+  \MfourHRhParHSixRuns{} audited runs in empty directories without violation &
+  \MfourHHSixVerdict \\
+H7 re-simulation ($|\Delta\eta|\le\hSevenEta$, $|\Delta\Pcert|\le\hSevenP$) &
+  \MfourHHSevenRuns{} Aer runs (\MfourHHSevenCircuits{} circuits $\times$ \MfourHHSevenSettings{}
+  settings, \MfourHHSevenShots{} shots each); $\max|\Delta\eta|$ \MfourHAerDeltaEta; $|\Delta\Pcert|$
+  at the campaign $N$ \MfourHHSevenDPCampaignN; steep region (\MfourHHSevenSteepPoints{} points,
+  \MfourHHSevenTables{} tables each) \MfourHAerDeltaP, and \MfourHHSevenRecheckDP{} after the
+  \MfourHHSevenRecheckPoints{} largest points were recomputed with \MfourHHSevenRecheckTables{}
+  tables (finite-sample scale \MfourHHSevenPseudoDP); \MfourHHSevenTvdOutside{} run(s) above the
+  multinomial \apxTvdQuantile{} quantile (ratio \MfourHHSevenTvdRatio); \MfourHHSevenFalseCert{}
+  false certifications in the curves; KF alarms \MfourHKFAlarms &
+  $\max|\hat\eta-\eta^*|$ \MfourHParHSevenEta; steep-region $|\Delta\Pcert|$
+  \MfourHParHSevenDPPaired{} (paired) / \MfourHParHSevenDPDirect{} (direct); \MfourHParHSevenFiles{}
+  files $\times$ \MfourHParHSevenShots{} shots, \Kmedian{} only &
+  \MfourHHSevenVerdict \\
+H8 tools and pipeline errors &
+  \MfourHHEightRefereeCases{} referee decisions, \MfourHHEightRefereeMismatch{} disagreements;
+  \MfourHHEightExportRows{} exported rows joined with $u=v$; \MfourHHEightRefusals{} of
+  \MfourHHEightRefusalsTotal{} malformed exports refused; \MfourHHEightFalseCert{} false
+  certifications in \MfourHHEightCampaigns{} pipeline-error campaigns (\MfourHHEightScenarios{}
+  scenarios) under the registered defences, but \MfourHHEightNoAuditFalseCert{} in
+  \MfourHHEightNoAuditTrials{} without the delivery audit (negative control); bit permutations
+  invisible to the canaries: \MfourHHEightCanaryInvisibleTwo{} of \MfourHHEightCanaryPerms{} with two,
+  \MfourHHEightCanaryInvisibleFour{} with four; CZ counts unchanged up to transpiler level
+  \MfourHHEightIsaMaxSafeLevel{} (\MfourHHEightIsaCzChanged{} of \MfourHHEightIsaFiles{} circuits
+  change at level \MfourHHEightIsaTopLevel) &
+  \MfourHParHEightFalseCert{} false certifications in \MfourHParHEightCampaigns{} pipeline-error
+  campaigns (rev~\MfourHCampaignRev{} procedure) &
+  \MfourHHEightVerdict{} (with delivery audit) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Re-evaluation of public small-key claims: data sources}\label{app:reeval}
+
+Follow-up F1 (part F-A; report dated \apxFOneDate) re-evaluated four public claims of small-key
+ECDLP runs on quantum hardware from their published data and code
+(Table~\ref{tab:reevalsrc}, Figure~\ref{fig:reeval}). Every file was fetched from a pinned commit
+and recorded with its URL, size, sha256 and date in \path{r8_followup/DATA_SOURCES.md}. Their code
+was read as text and never executed, and nothing was submitted to any device. One producer track
+per claim and two verifier sessions (V-F1 for Tippeconnic and Lelli, V-F1b for TEYGU and geoAlpine)
+computed the numbers; where verifier and producer differ, the verifier's value is printed first.
+Both verifiers confirmed the producers' conclusions; their corrections changed none of them. The
+statements below are facts about the published data and code; our readings are marked as such.
+
+\begin{table}[p]
+\centering
+\caption{Public material used in the re-evaluation (follow-up F1, part F-A). Commits are shown by
+their first eight hex digits; full hashes, URLs, sizes and sha256 values are in
+\path{r8_followup/DATA_SOURCES.md}. The fourth column records what the published code does; it is
+not a statement about intent.}
+\label{tab:reevalsrc}
+\footnotesize
+\begin{tabular}{p{0.13\linewidth}p{0.31\linewidth}p{0.14\linewidth}p{0.25\linewidth}p{0.08\linewidth}}
+\toprule
+Claim & Public material used (pinned) & Shot-level data & Circuit constants derived from the
+  discrete logarithm? (code) & Checked by \\
+\midrule
+Tippeconnic, \apxTippBitsLo-bit~\citep{Tippeconnic2025} &
+  preprint; repository commit \texttt{\apxTippCommit}: counts of one ibm\_torino run
+  (\apxTippFiveShots{} shots) and \apxTippControls{} control runs published by the author
+  (ibm\_fez) &
+  counts only (no shot order) &
+  yes: a hard-coded index of $Q$, which in the index frame is its discrete logarithm &
+  V-F1 (confirmed) \\
+Tippeconnic, \apxTippBitsHi-bit~\citep{Tippeconnic2025exp76} &
+  same repository: counts and the per-shot bit array of one ibm\_torino run
+  (\apxTippSixShots{} rows) &
+  yes (row order kept) &
+  yes: the index of $Q$ is computed from the key (code comment) &
+  V-F1 (confirmed) \\
+Lelli~\citep{Lelli2026} &
+  repository commit \texttt{\apxLelliCommit}: \apxLelliLogs{} console logs (\apxLelliRuns{} runs on
+  ibm\_torino, ibm\_fez and ibm\_kingston) &
+  none: no bitstrings, counts or candidate lists in any commit &
+  index-encoding strategies: yes (the constant is the index of $Q$, i.e.\ $d$); coordinate and
+  arithmetic strategies: not in the circuit, but post-processing uses the same enumeration &
+  V-F1 (confirmed) \\
+TEYGU~\citep{TEYGU2026} &
+  repository commit \texttt{\apxTeyguCommit}: per-circuit summaries (predicted key, true key,
+  margins) of \apxTeyguCircuits{} circuits on ibm\_fez &
+  none: no counts &
+  no: the circuit builder takes $Q$ only; the same script holds the true key and judges the
+  result &
+  V-F1b (all summary claims reproduced) \\
+geoAlpine (Aoki)~\citep{Aoki2026} &
+  repository commit \texttt{\apxGeoCommit} (the archived version differs only in the README):
+  \apxGeoCountsFiles{} counts files from ibm\_kingston, ibm\_fez, the Quantinuum H2-1E emulator and
+  an IonQ simulator &
+  counts only (no shot order) &
+  yes: the constants are the indices of $[2^i]Q$, the first being $d$; the test statistic reads the
+  expected key from the result file &
+  V-F1b (all summary claims reproduced) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth]{figures/fig8_reeval.pdf}
+\caption{Re-evaluation of the four public claims of Table~\ref{tab:reevalsrc} (our computations on
+their public data). (a) Probability that each claim's own success criterion passes on data without
+key information: uniform outcomes, outcomes permuted within the observed marginals, a
+key-randomisation null, or key-free common-mode copy noise ($\varepsilon=\apxGeoCopyEps$,
+\apxGeoCopyShots{} shots). Shaded: our standard, at most \critFbound{} per claim; solid line: the
+\ruleS{} per-key bound \boundPerKey, proved only for data-law classes (i) and (ii). On uniform
+outcomes the run-level criteria of Tippeconnic (claimed key among the keys decoded from the
+\apxTippTopK{} most frequent outcomes) and Lelli and the geoAlpine success flag pass with probability
+\apxLelliPassSeventeen{} to \apxLelliPassTen; Lelli's \apxLelliSmallRuns{} smallest runs pass with
+probability at least \apxLelliPassSmallRuns, and the geoAlpine flag for the smallest group always
+passes. TEYGU's all-correct outcome never occurs on uniform outcomes, but the best
+distribution-free p-value that the published summaries allow is \apxTeyguRandP. The preregistered
+geoAlpine test S1 keeps its level on uniform outcomes (\apxGeoSOneUnifLo--\apxGeoSOneUnifHi) but
+passes with probability \apxGeoSOneCopy{} under key-free copy noise, and a \ruleS-type test without
+a KAT gate then certifies a wrong key with probability \apxGeoRuleSCopy{} (producer
+\apxGeoRuleSCopyProd). In our reading this is why a campaign needs a KAT gate
+(Appendix~\ref{app:kfgap}). (b) Permutation p-values of tests for key information in the public
+data: Tippeconnic \apxTippBitsLo-bit \apxTippFivePerm{} and \apxTippBitsHi-bit \apxTippSixPerm{}
+(signal fraction at most \apxTippFiveEta{} and \apxTippSixEta, \apxConfLevel{} upper bounds); geoAlpine
+ibm\_kingston runs \apxGeoKingPLo--\apxGeoKingPHi{} (independence) and IBM runs
+\apxGeoBigPLo--\apxGeoBigPHi{} (true-key-aligned). The dependent ibm\_fez run does not point to the
+true key, and the Quantinuum H2-1E data are emulator output. Lelli and TEYGU published no
+shot-level data, so the public material cannot show whether a signal was present. Filled markers:
+verifier; open markers: producer; right column: verifier (producer). Their code was not executed.}
+\label{fig:reeval}
+\end{figure}
+
+\section{Key-free dependence stress}\label{app:kfgap}
+
+The per-key bound of \ruleS{} is proved only for data-law classes (i) and (ii). A noise mechanism
+that makes the recorded registers depend on each other without involving the key can lie outside
+both classes; the re-evaluation found such a case for a \ruleS-type test without a KAT gate
+(Figure~\ref{fig:reeval}a, last row). A separate study (\path{r6_m4_redesign/kf_gap/}: stress,
+mitigation, physics and an independent check; simulation only) applied key-free noise families to
+the PUBs of the frozen campaign v4 rev~\MfourHCampaignRev{} and simulated the whole registered
+procedure. Figure~\ref{fig:kfgap} shows the probability of a reported false certification against
+the noise strength for several gate configurations. In these simulations the KAT gate, not the
+frozen KF gate, stops common-mode copy noise; constructed record maps pass the frozen v4 at small
+rates; and noise that reaches only the target circuits passes every gate of v4. Decision H-D6,
+taken by the orchestrating agent under the standing instruction and not yet confirmed by the user,
+therefore registers a campaign v4.1 with an additional general-alternative KF independence e-value
+(KF-G, $\alpha_{\mathrm{KF}}=\apxKfAlphaKF$, a blocking rule only), a randomised PUB order in job
+B, a calibration job before the campaign, and fixes to the hardware package. The frame-consistency
+check was simulated but not adopted. Campaign v4.1 is being re-verified; its results are not
+reported in this draft (\apxVFourOnePending).
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth]{figures/fig9_kfgap.pdf}
+\caption{Key-free dependence stress of the frozen campaign v4 rev~\MfourHCampaignRev{} (\Hdirect,
+$\NT=\vFourTargetShots$). Vertical axis: probability that a campaign reports at least one false
+certification; exact zeros are drawn on the bottom row labelled zero. (a) Common-mode copy noise on every PUB
+(\Kmedian), combined exactly from per-PUB Monte Carlo distributions (\apxKfTablesPerPub{} tables per
+circuit; canaries not modelled): \ruleS{} alone certifies wrong keys for most targets, and without
+the KAT gate the campaign reports a false certification with probability up to \apxKfNoKatMax; the
+frozen v4 and v4 with KF-G ($\alpha_{\mathrm{KF}}=\apxKfAlphaKF$) report none. (b) A constructed
+record map on every PUB (\Kmedian), direct simulation of the registered procedure with canaries
+(\apxConfLevel{} Wilson intervals; thin bars from the zero row show upper limits): the frozen v4
+passes \apxKfMapFc{} of \apxKfMapTrials{} campaigns at $\varepsilon=\apxKfMapEps$; stars: the worst
+cell found (\Kgood, another constructed map, $\varepsilon=\apxKfWorstEps$), \apxKfWorstFc{} of
+\apxKfWorstTrials{} campaigns (\apxKfWorstPct) for the frozen v4 and none with KF-G. (c) Noise on
+the target circuits only: copy noise passes the frozen v4 and v4 with KF-G in \apxKfTgtFc{} of
+\apxKfTgtTrials{} campaigns already at $\varepsilon=\apxKfTgtEps$; the frame-consistency check
+(simulated, not adopted) stops it but passes a circuit-bound counterexample in up to
+\apxKfCTwoFramePct{} of campaigns ($\varepsilon=\apxKfCTwoEps$). Dashed line: analytic campaign bound
+\apxKfCampBound{} (V-proof2), valid only for classes (i) and (ii). The noise families are
+assumptions, some constructed to defeat the gates; there is no hardware evidence for them.
+Campaign v4.1 itself is not shown. \simcaveat}
+\label{fig:kfgap}
+\end{figure}
+
 \section{Reproduction}\label{app:repro}
 
 Python: the project virtual environment (\texttt{qiskit}, \texttt{qiskit-aer}, \texttt{mqt.qcec},
@@ -159,7 +411,8 @@ interpreter. Paths are relative to \path{research/r6_m4_redesign/}, and each com
 below starts there. The lists follow the reproduction sections of the track reports
 (\path{w6_ldirect/RESULTS.md}, \path{w7_campaign/RESULTS.md}, \path{verification/v_proof/RESULTS.md},
 \path{verification/v_eval2/VERIFICATION.md}); the long Aer runs are only named here, and their
-job lists are in those reports. Milestone M4H is running and is not included.
+job lists are in those reports. Milestone M4H, the key-free dependence study and follow-up F1
+are reproduced from their own reports (last paragraph).
 
 \paragraph{This paper.} Regenerate every macro and figure from the evidence files, run the checks,
 then compile:
@@ -191,3 +444,14 @@ cd verification/v_eval2 && $P -I e9_G_aer.py analyze 13 && $P -I e10_results.py
 \end{verbatim}
 Several of these scripts write files that link file IDs to keys (referee side); they must not be
 shared with an analyst.
+
+\paragraph{M4H, key-free dependence and follow-up F1.} The single verifier's scripts
+(\path{verification/v_eval3/e0_selftest.py} to \path{e14_results.py}) write
+\path{verification/v_eval3/results.json}; their order and arguments are in the reproduction
+section of \path{verification/v_eval3/RESULTS.md}. The parallel judgement is recorded in
+\path{verification/v_eval3/VERIFICATION_PARALLEL.md} and \path{results_parallel.json}, the proof
+review in \path{verification/v_proof2/}. The key-free dependence study lists its commands in
+\path{kf_gap/*/RESULTS.md} and \path{kf_gap/RECOMMENDATION.md}. Follow-up F1 lies outside this
+base directory, in \path{../r8_followup/}; its commands are in the reproduction section of
+\path{../r8_followup/REPORT_F1.md} and in each track's \path{RESULTS.md}. Figures~\ref{fig:reeval}
+and~\ref{fig:kfgap} are regenerated from these results by \path{paper/scripts/build_all.sh}.

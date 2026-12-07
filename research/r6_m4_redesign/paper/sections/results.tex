@@ -104,7 +104,9 @@ $Q$-derived points and no mixed arithmetic'': label lookups of $Q$-derived point
 list of curve points remain, and a literal reading of ``no $Q$ comparison'' would flag them.
 Decision~7 reads ``the recommended design'' in G as the judged design \Ldirect, whereas this
 paper recommends \Hdirect{} for hardware; \Hdirect{} met G under \ruleR{} in the first
-iteration, but its Aer comparison under \ruleS{} has not been done.
+iteration, and its Aer comparison under \ruleS{} was not part of M4R. For the newly compiled
+\Hdirect{} circuits of campaign v4 that comparison is criterion H7 of milestone M4H, judged
+\MfourHHSevenVerdict{} (Section~\ref{sec:hardware:results}).
 
 \subsection{Power of rule S}\label{sec:results:power}
 
@@ -375,44 +377,230 @@ analytic bound (\boundPerKey) cannot be checked by Monte Carlo at this level. \s
 \label{fig:nulls}
 \end{figure}
 
-\subsection{Re-evaluation of published small-key claims (follow-up F1, placeholder)}\label{sec:results:prior}
+\subsection{Re-evaluation of published small-key claims (follow-up F1, part F-A)}\label{sec:results:prior}
 
-A follow-up study (F1) applies the methods of this paper to public small-curve ECDLP hardware
-claims (Section~\ref{sec:background}). For each claim with public raw data it rebuilds the
-problem definition and the ideal law and asks (a) whether the recorded data carry key information
-at all (independence and mutual-information tests), (b) whether the claimed key is supported
-over every other key (a \ruleS-type e-value with a multiplicity correction), (c) how often the
-claim's own success criterion passes on noise alone, and (d) whether the circuit uses the answer
-(code evidence). An independent re-analysis must reproduce each conclusion. Statements about
-other work will be limited to what the papers, code and data show, with interpretations marked as
-such. F1 was still running when this draft was generated: Table~\ref{tab:prior} holds
-placeholders, and no partial F1 output was used.
-
-One ingredient of (c) is already available from our literature check rather than from F1:
-uniformly random outcomes meet the success criterion of \citet{Tippeconnic2025} with probability
-\icTippPassUniform{} and the any-candidate criterion of \citet{Lelli2026} with probability
-\icLelliPassLo{} and \icLelliPassHi{} in its \icLelliBitsLo- and \icLelliBitsHi-bit
-ripple-carry runs (Section~\ref{sec:background}). These values describe the success criteria,
-not the devices or the recorded data. Our interpretation is that such criteria cannot by
-themselves separate signal from noise; whether the recorded data carry key information is
-question (a).
+Follow-up F1 applied the methods of this paper to the public small-curve ECDLP hardware claims of
+Section~\ref{sec:background} for which code or data are public: two claims by Tippeconnic, the
+Q-Day Prize submission of Lelli, the repository of TEYGU Security Research and Aoki's repository.
+For each claim it rebuilt the problem and the ideal law from the published code and asked (a)
+whether the recorded data carry key information at all (a permutation independence test and an
+upper confidence limit on the signal fraction $\eta$), (b) whether the claimed key is certified
+under our standard, that is, by a test fixed before the analysis with a false-certification
+probability of at most \critFbound{} per claim, (c) how often the claim's own success criterion
+passes on noise alone, and (d) whether the circuit constants are computed from the answer (code
+evidence). F1 re-analysed public data and simulated; external code was read as text and not
+executed, and nothing was run on hardware. A verifier session (V-F1) recomputed the Tippeconnic
+and Lelli re-evaluations with its own code and confirmed them; a second one (V-F1b) reproduced
+every summary statement of the TEYGU and Aoki re-evaluations. Where producer and verifier differ,
+we print the verifier's value. All sessions are AI agents of the same model; there was no human
+review, and the authors of the claims have not been asked to comment. Table~\ref{tab:prior}
+summarises the outcome; statements below are facts about published code and data, and
+interpretations are marked as ours.
 
 \begin{table}[t]
 \centering
-\caption{Follow-up F1: re-evaluation of public small-key ECDLP claims. Placeholders; F1 is
-running and no partial output was used. F1 re-analyses published data and simulates; it runs
-nothing on hardware.}
+\caption{Follow-up F1: re-evaluation of public small-key ECDLP claims (verifier values; see text
+for producer values). ``Our standard'': a test fixed before the analysis with false-certification
+probability at most \critFbound{} per claim. ``Uniform'': probability that uniformly random
+outcomes meet the claim's own success criterion. Re-analysis of public data and simulation only.}
 \label{tab:prior}
-\small
-\begin{tabular}{p{0.64\linewidth}p{0.28\linewidth}}
+\footnotesize
+\begin{tabular}{p{0.17\linewidth}p{0.2\linewidth}p{0.17\linewidth}p{0.16\linewidth}p{0.18\linewidth}}
 \toprule
-Question & F1 result \\
+Claim (public data) & (d) Constants from the answer & (a) Key information in the data &
+  (b) Claimed key certified & (c) Own criterion on noise \\
 \midrule
-(a) Key information in the recorded data (independence, mutual information) & \FOnePending \\
-(b) Claimed key supported over every other key (multiplicity-corrected e-value) & \FOnePending \\
-(c) Pass rate of the claim's own success criterion on noise alone & \FOnePending \\
-(d) Circuit uses the answer (code evidence) & \FOnePending \\
-Independent re-analysis reproduces (a)--(d) & \FOnePending \\
+Tippeconnic, order \rhTippFiveOrder~\citep{Tippeconnic2025} (counts) & yes: index constant
+  $\rhTippFiveQidx\equiv\rhTippFiveClaimed^{-1}\pmod{\rhTippFiveOrder}$ & none detected:
+  $p=\rhTippFiveIndepP$, $\eta\le\rhTippFiveEtaUp$ & no key certified & uniform \rhTippFiveUnifPass;
+  all \rhTippFiveKeysPass{} keys pass on the data \\
+Tippeconnic, order \rhTippSixOrder~\citep{Tippeconnic2025exp76} (per-shot records) & yes:
+  $\rhTippSixQidx\equiv\rhTippSixClaimed\cdot\rhTippSixPidx\pmod{\rhTippSixOrder}$ & none
+  detected: $p=\rhTippSixIndepP$, $\eta\le\rhTippSixEtaUp$ & no key certified & uniform
+  \rhTippSixUnifPass; \rhTippSixKeysPass{} of \rhTippSixOrder{} keys pass on the data \\
+Lelli~\citep{Lelli2026} (console logs) & yes in the index-encoding strategies: index of $Q$ $=d$
+  & cannot be decided (no shot data) & cannot be computed from public data & uniform
+  \rhLelliUnifLo{} and \rhLelliUnifHi{} per run (\icLelliBitsLo- and \icLelliBitsHi-bit) \\
+TEYGU~\citep{TEYGU2026} (per-circuit summaries) & no: oracle built from $Q$ only & cannot be
+  decided (no counts) & \rhTeyguCertified{} of \rhTeyguKeys; joint $p\ge\rhTeyguJointP$ &
+  decoder output correct for no key or \rhTeyguUnifLo--\rhTeyguUnifHi{} per key; all
+  \rhTeyguKeys: never \\
+Aoki~\citep{Aoki2026} (counts) & yes: round-$i$ constant $2^i d \bmod n$; statistics read the
+  expected key & IBM hardware: none toward the true key ($p=\rhGeoIbmPLo$--$\rhGeoIbmPHi$) &
+  IBM: no; emulator: only in a post-hoc analysis & success flag (order \bgAokiN): always;
+  pre-registered test: \rhGeoSOneUnifLo--\rhGeoSOneUnifHi, key-free copy noise \rhGeoSOneCopy \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\paragraph{Tippeconnic.} Both published programs add multiples of a hard-coded index constant
+for $Q$ in an index frame in which $P$ has index \rhTippFivePidx{} (order \rhTippFiveOrder) or
+\rhTippSixPidx{} (order \rhTippSixOrder). In the order-\rhTippFiveOrder{} program the constant is
+\rhTippFiveQidx, the inverse of the claimed key \rhTippFiveClaimed{} modulo \rhTippFiveOrder; in
+the order-\rhTippSixOrder{} program it is \rhTippSixQidx, and a code comment states that it was
+computed from the key \rhTippSixClaimed. The noiseless law of each published circuit, recomputed
+by the F1 producer with Qiskit and by V-F1 with its own state-vector code, is supported on a line
+$v\equiv su$ with $s$ the encoded logarithm. Under the authors' decoding rule ($k=-ab^{-1}$ for
+odd $b$) the cells that decode to the claimed key have probability zero in both cases, for all
+four bit-order conventions checked: the order-\rhTippFiveOrder{} noiseless law puts its whole
+odd-$b$ mass (\rhTippFiveDecodeMass) on $k=\bgTippFiveResimKey$, and the order-\rhTippSixOrder{}
+law has no odd-$b$ mass. On the recorded data (\rhTippFiveShots{} shots each) the permutation
+independence test gives $p=\rhTippFiveIndepP$ and \rhTippSixIndepP, and the \rhConfLevel{} upper
+limits of $\eta$ are \rhTippFiveEtaUp{} and \rhTippSixEtaUp{} (producer: $p=\rhTippFiveIndepPProd$
+and \rhTippSixIndepPProd). No key passes the pair tests of a \ruleS-type decision; the claimed
+key's smallest pair log e-value is \rhTippFiveClaimedLogE{} and \rhTippSixClaimedLogE{} against
+thresholds of \rhTippFiveThr{} and \rhTippSixThr{} nats (adjusted for the number of keys). The
+success criterion of the claims, the claimed key among the keys decoded from the
+\bgTippTopK{} most frequent outcomes, is met on the recorded order-\rhTippFiveOrder{} data by
+every one of the \rhTippFiveKeysPass{} keys, on the order-\rhTippSixOrder{} data by
+\rhTippSixKeysPass{} of \rhTippSixOrder{} keys, and by all \rhTippControlsPass{} of the author's
+\rhTippControls{} published control runs, most of them circuits without the oracle. Uniformly
+random outcomes meet it with probability \rhTippFiveUnifPass{} and \rhTippSixUnifPass{} (the
+producer obtained \rhTippFiveUnifProdLo--\rhTippFiveUnifProdHi{} for the smaller order, depending
+on how ties in the frequency ranking are broken; our literature check gave \icTippPassUniform,
+Section~\ref{sec:background}). Our interpretation: a noiseless device would have returned
+$k=\bgTippFiveResimKey$ under the authors' rule for the smaller order and no key for the larger
+one, so the reported successes are explained by noise together with the wide acceptance of the
+criterion. Because assigning an index to $Q$ in this frame amounts to solving the discrete
+logarithm, we read the circuits as compiled with knowledge of the answer in the sense
+of~\citet{Smolin2013}; the statement on the authors' pages that no gate references the secret
+directly is literally true of the variable names. ``No key information detected'' bounds a
+signal but does not exclude one below the stated limits.
+
+\paragraph{Lelli.} The repository contains \rhLelliLogs{} console logs of \rhLelliRuns{} runs and
+no bitstrings, counts or candidate lists, so questions (a) and (b) cannot be answered. For all
+\rhLelliCurves{} published challenge curves the index of $Q$ in the enumeration of
+$\langle G\rangle$ equals the published key, and in the index-encoding strategies (dense,
+permutation, semiclassical and ripple-carry) this index is the first adder constant of the
+circuit; the coordinate and arithmetic strategies do not contain it, but their post-processing
+uses the same enumeration. A run succeeds if any candidate passes the classical check $[d]G=Q$.
+In the \icLelliBitsLo- and \icLelliBitsHi-bit ripple-carry runs (\rhLelliShotsLo{} shots each),
+uniformly random bits pass with probability \rhLelliUnifLo{} and \rhLelliUnifHi{} per run, and
+the group order times the per-shot probability of a direct hit is \rhLelliNoiselessNPLo{} and
+\rhLelliNoiselessNPHi{} for the noiseless circuits (Monte Carlo standard errors
+\rhLelliNoiselessSeLo{} and \rhLelliNoiselessSeHi; exact adders assumed), against \rhLelliUnifNhLo{} and \rhLelliUnifNhHi{} for
+uniform bits. In the control at group order \bgLelliOrderB{} (\rhLelliCtlRuns{} runs of
+\rhLelliCtlShots{} shots, \rhLelliCtlSucc{} successes), uniform bits processed by the published
+code succeed in a run with probability \rhLelliCtlUnif, so at least \rhLelliCtlSucc{} successes
+occur by chance with probability \rhLelliCtlTail. Our interpretation: at the level of runs, the
+published success criterion does not separate a perfect device from noise; for the
+coordinate-based strategies the noiseless per-shot hit rate is higher than under uniform noise
+(V-F1), but their runs have enough shots that both succeed almost surely.
+
+\paragraph{TEYGU.} The repository describes its results as raw results; what is published are
+per-circuit summaries (predicted key, true key and margins) without counts. The circuit
+generator takes only $Q$, and point labels follow the enumeration order rather than group
+indices; the same script holds the true keys, judges the outcomes and publishes the true key
+next to $Q$. Without counts, neither question (a) nor a \ruleS-type certification can be
+computed. From the published information alone, the smallest distribution-free p-value for all
+\rhTeyguKeys{} keys jointly is $1/\rhTeyguPerms=\rhTeyguJointP$, above our per-claim standard,
+and for key \rhTeyguWeakKey{} an upper bound on the log e-value of any data consistent with the
+summaries is \rhTeyguWeakBound{} nats, below the threshold \logThreshold; so \rhTeyguCertified{}
+of the \rhTeyguKeys{} claims can be certified under our standard. Under uniform noise the
+published decoder returns the true key for \rhTeyguUnifZeroKeys{} of the keys never and for the
+others with probability \rhTeyguUnifLo--\rhTeyguUnifHi, and all \rhTeyguKeys{} were never correct
+together in \rhTeyguUnifReps{} replicates. This does not indicate that the results are wrong; the
+public data do not allow a certification under our standard.
+
+\paragraph{Aoki.} Aoki's repository builds every circuit with the constant
+$\mathrm{index}([2^i]Q)=2^i d\bmod n$ in round $i$, so the first constant is the key; this holds
+for all \rhGeoRuns{} runs with published counts, and the test statistics read the expected key
+from the result files. One section of the accompanying preprint calls the main test key-using,
+in agreement with the code; two other sentences state that the statistic never reads the true
+key and that the circuits were compiled without knowledge of it, which the code does not
+support. On the IBM hardware data we find no signal toward the true key: the independence
+p-values of the \rhGeoIbmRuns{} ibm\_kingston runs lie between \rhGeoIbmPLo{} and \rhGeoIbmPHi,
+key-aligned tests on the \rhGeoNineteenBits- and \rhGeoTwentyTwoBits-bit runs give
+$p=\rhGeoNineteenPA$, \rhGeoNineteenPB{} and \rhGeoTwentyTwoP, and no key is certified. The
+Quantinuum H2-1E data come from an emulator (a noise-model simulation) and are strongly
+dependent; there a \ruleS-type decision certifies the key only in an analysis chosen after the
+data were seen, not in the analysis fixed before. Every p-value reported in the repository was
+reproduced exactly with its seeds (V-F1b). Its success flag at group order \bgAokiN{} was set in
+all \rhGeoFlagReps{} uniform-noise replicates (rate \rhGeoFlagThirtyOne{} at order
+\rhGeoFlagOrder). The pre-registered primary test stays near its nominal level under uniform
+noise (\rhGeoSOneUnifLo--\rhGeoSOneUnifHi) but passes in \rhGeoSOneCopy{} of replicates under
+key-free copy noise of strength \rhGeoCopyEps.
+
+\paragraph{A limitation of our own rule.} The same key-free copy noise also defeats a
+\ruleS-type decision: in that model (the order-\bgAokiN{} index geometry of Aoki's circuits,
+copy strength \rhGeoCopyEps, no KAT gate; not our $r=\numGroupOrder$ design) it certified a
+wrong key in \rhGeoRuleSWrong{} of replicates (V-F1b; producer \rhGeoRuleSWrongProd). Such laws
+lie outside classes (i) and (ii) (Remark~\ref{rem:uncovered}), where the bound of
+Theorem~\ref{thm:rules} does not apply. Our campaigns rely on the KAT gate, canaries and role
+separation against them; Section~\ref{sec:hardware:kf} quantifies the remaining risk for
+campaign v4.
+
+\paragraph{Common observations (our interpretation).} Three patterns recur: circuit constants
+computed from the answer (Tippeconnic, the index-encoding strategies of Lelli, Aoki), success
+criteria that noise alone often meets, and missing per-shot raw data (Lelli, TEYGU). A ``true key
+in the list'' criterion is not evidence unless its null pass rate is reported. To make a
+small-key claim checkable we suggest publishing row-ordered per-shot data, stating whether
+circuit constants depend on the key, fixing the test and its null pass rate before the data, and
+using key blinding with KATs and role separation. None of this shows that a hardware run failed:
+for two claims the public data are insufficient, and ``no key information detected'' bounds but
+does not exclude a small signal.
+
+\subsection{An initial prediction of the certifiable frontier (follow-up F1, part F-B)}\label{sec:results:frontier}
+
+Part F-B asks up to which prime group order $r$ a campaign of the type of
+Section~\ref{sec:hardware} could be certified within the \critElimitS~s budget under the
+assumed noise model. This subsection reports a \emph{prediction}, not a result: it rests on
+simulations of proxy circuits and on extrapolation, and its block synthesis, proxy model and
+power simulations have not been checked by an independent verifier. V-F1 checked only the curve
+catalogue, the identifiability of the ideal laws and the generalised rule below. Nothing was run
+on hardware.
+
+\paragraph{Generalised rule S.} For a prime order $r$ (keys $1,\dots,r-1$; $r-2$ pair tests per
+key) the F1 rule uses $\alpha_1(r)=\boundPerKey/(r-2)$ and $\alpha_2=\alphaTwo$. The union bound
+of Theorem~\ref{thm:rules} then gives the per-key bound \boundPerKey{} for every $r$, and for
+$r=\numGroupOrder$ the rule is the frozen one. At $r=\rhFrRHi$ ($\alpha_1=\rhFrAlphaHi$) the pair
+threshold rises from \logThreshold{} to \rhFrThrHi{} nats, and in the model laws the
+multiplicity alone raises the required shots by a factor of \rhFrMultLo--\rhFrMultHi. The rule
+has not been pre-registered for any $r\neq\numGroupOrder$.
+
+\paragraph{Prediction.} For the \rhFrROrders{} prime orders from \rhFrRLo{} to \rhFrRHi, F1
+catalogued curves, synthesised \Hdirect-like circuits (a label register and one control qubit)
+and calibrated a proxy-circuit model on the measured circuits at $r=\numGroupOrder$. A campaign
+counts as feasible if all $r-1$ keys and \numKats{} KATs fit the base budget at a common $\NT$.
+Two block-cost assumptions bracket the prediction (Table~\ref{tab:frontier}): optimistic blocks,
+assumed to be optimised for the larger label registers as well as the blocks of this paper, and
+the blocks synthesised and verified so far, which at the \Kmedian{} limit cost about
+\rhFrConsBlockRatio{} times as many CZ gates per block.
+
+\begin{table}[t]
+\centering
+\caption{Initial frontier prediction of follow-up F1 (not independently verified): largest prime
+group order $r$ for which all $r-1$ keys and \numKats{} KATs fit the \critElimitS~s budget in the
+base usage model. ``Optimistic'': block costs extrapolated from this paper's optimised blocks;
+``verified'': blocks synthesised and unitarily verified in F1. Worst-key $\NNinety$ is the
+largest over two or three simulated keys, hence a lower bound. Assumed noise and usage models;
+nothing was run on hardware.}
+\label{tab:frontier}
+\small
+\begin{tabular}{llcp{0.5\linewidth}}
+\toprule
+Noise & Blocks & Largest $r$ & Limiting point \\
+\midrule
+\Kmedian & optimistic & \rhFrMaxKmedianOpt & \cfg{} stages; $\NNinety=\rhFrKmedianOptNNinety$;
+  \rhFrKmedianOptSec~s base, \rhFrKmedianOptSecPess~s pessimistic; \rhFrKmedianOptB{} CZ per
+  block against a break-even of \rhFrKmedianOptBStar \\
+\Kmedian & verified & \rhFrMaxKmedianCons & the measured circuits of this paper \\
+\Kgood & optimistic & \rhFrMaxKgoodOpt & \cfg{} stages; $\NNinety=\rhFrKgoodOptNNinety$;
+  \rhFrKgoodOptSec~s base, but \rhFrKgoodOptSecPess~s pessimistic, above the limit;
+  \rhFrKgoodOptB{} CZ per block against \rhFrKgoodOptBStar \\
+\Kgood & verified & \rhFrMaxKgoodCons & $\NNinety\approx\rhFrKgoodConsNNinety$ (extrapolated);
+  \rhFrKgoodConsSec~s base \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Reading the prediction (our interpretation).} Under these assumptions block cost
+decides the frontier. With optimistic blocks, orders up to $r=\rhFrMaxKmedianOpt$ at \Kmedian{}
+and $r=\rhFrMaxKgoodOpt$ at \Kgood{} would be candidates; with the blocks verified so far, only
+$r=\rhFrMaxKmedianCons$ at \Kmedian{} and $r=\rhFrMaxKgoodCons$ at \Kgood. The \Kmedian{} limit
+has little room (\rhFrKmedianOptB{} against \rhFrKmedianOptBStar{} CZ per block), and the
+\Kgood{} limit fits only the base, not the pessimistic, usage model. The visibilities behind the
+power estimates are fitted in-sample, and the noise model omits crosstalk, leakage, coherent
+errors and drift, so the prediction is more likely optimistic than pessimistic. Even a
+certification at larger $r$ would remain a hardware benchmark, because building the oracle
+enumerates the group. Testing the prediction on hardware (part F-C) requires runs by the user.
