@@ -33,6 +33,8 @@ def main():
         glob.glob(os.path.join(L.HERE, "*.py")) + [os.path.join(L.HERE, "vendor", "h7lib.py")])}
     s0p = os.path.join(L.OUT, "s0_validate.json")
     res["s0_validate"] = json.load(open(s0p)) if os.path.exists(s0p) else None
+    s5 = os.path.join(L.OUT, "s5_check.json")
+    res["s5_check"] = json.load(open(s5)) if os.path.exists(s5) else None
     pp = os.path.join(L.OUT, "p0_pilot.json")
     res["p0_pilot"] = json.load(open(pp)) if os.path.exists(pp) else None
 
@@ -99,6 +101,7 @@ def main():
             rows.append(dict(setting=p["setting"], label=p["label"], N=p["N"], set=p["set"], P_dmsim=p["P_dmsim"],
                              in_steep=L.STEEP[0] <= p["P_dmsim"] <= L.STEEP[1], aer_shots=p["aer_shots"],
                              P_aer_rs=rs["P_aer"], dP_rs=rs["dP"], sd_shot_delta=rs["shot_sd_delta"],
+                             bias2=rs.get("finite_M_bias_2nd_order"),
                              se_table=rs["paired_table_se"], se_total=rs["se_total"], ci95_rs=rs["ci95"],
                              halfwidth_rs=(hi - lo) / 2, max_abs_bound_rs=max(abs(lo), abs(hi)), z_rs=rs["z_vs_null"],
                              p_rs=rs["p_vs_null"], T_direct=di["T"], P_aer_direct=di["P_aer"], dP_direct=di["dP"],
@@ -129,6 +132,8 @@ def main():
                 median_halfwidth_rs=float(np.median([r["halfwidth_rs"] for r in rr])),
                 n_halfwidth_rs_below_0_01=int(sum(r["halfwidth_rs"] < TARGET_MC for r in rr)),
                 max_sd_shot_delta=max(r["sd_shot_delta"] for r in rr), max_se_table=max(r["se_table"] for r in rr),
+                max_se_total=max(r["se_total"] for r in rr),
+                max_abs_bias2=max(abs(r["bias2"]) for r in rr if r["bias2"] is not None),
                 n_ci_rs_excludes_0=int(sum(r["ci95_rs"][0] > 0 or r["ci95_rs"][1] < 0 for r in rr)),
                 max_abs_z_rs=float(np.abs(zs).max()), min_p_rs=float(ps.min()),
                 bonferroni_min_p_rs=float(min(1, ps.min() * len(ps))),

@@ -88,8 +88,10 @@ def stage_public(scratch, reg):
     return d
 
 
-def enum(inst, extra, jp):
+def enum(inst, extra, jp, check_sealed=False):
     cmd = [F.PY, "-I", "-B", F.ab(F.SIGMA_ENUM_REL), "--instance", inst, "--workers", "8", "--json", jp]
+    if check_sealed:
+        cmd.append("--check-sealed")      # leak-scan code compares a recovered assignment with the seal (never printed)
     for e in extra:
         cmd += ["--extra-public", e]
     t0 = time.time()
@@ -115,7 +117,7 @@ def positive_control(scratch, inst):
         for k, v in planted.items():
             fh.write(f"{k} {v}\n")
     jp = os.path.join(scratch, "f5_enum_positive_control.json")
-    r, d, sec = enum(inst, [pc], jp)
+    r, d, sec = enum(inst, [pc], jp)      # no --check-sealed: v2 instances keep KAT keys in the PSI seal
     shutil.rmtree(pc)
     return dict(exit=r.returncode, planted=sorted(planted), sigma_recoverable=d.get("sigma_recoverable"),
                 per_id_circuit_hash_hits=d.get("per_id_circuit_hash_hits"), n_recovered=d.get("n_recovered"),

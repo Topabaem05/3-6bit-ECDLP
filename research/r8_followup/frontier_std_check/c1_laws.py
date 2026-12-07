@@ -16,7 +16,7 @@ import ck_lib as CL  # noqa: E402
 import numpy as np  # noqa: E402
 
 LAWDIR = os.path.join(CL.OUT, "laws")
-IDX = os.path.join(CL.OUT, "c1_index.json")
+IDX = os.path.join(CL.OUT, os.environ.get("CK_IDX", "c1_index.json"))
 
 
 def groups():
@@ -54,11 +54,13 @@ def main():
     flt = sys.argv[2] if len(sys.argv) > 2 else ""
     os.makedirs(LAWDIR, exist_ok=True)
     idx = json.load(open(IDX)) if os.path.exists(IDX) else {}
+    main_idx = os.path.join(CL.OUT, "c1_index.json")
+    done = dict(idx, **(json.load(open(main_idx)) if os.path.exists(main_idx) else {}))
     kap = CL.kappas()
     jobs = []
     for (r, m, st, f, B) in groups():
         name = CL.group_name(r, m, st, f, B)
-        if name in idx or flt not in name:
+        if name in done or flt not in name:
             continue
         jobs.append((r, m, st, f, B, kap[st]))
     jobs.sort(key=lambda j: (j[1], j[0], j[4]))
