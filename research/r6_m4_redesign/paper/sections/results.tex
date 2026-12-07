@@ -423,8 +423,8 @@ Lelli~\citep{Lelli2026} (console logs) & yes in the index-encoding strategies: i
   \rhLelliUnifLo{} and \rhLelliUnifHi{} per run (\icLelliBitsLo- and \icLelliBitsHi-bit) \\
 TEYGU~\citep{TEYGU2026} (per-circuit summaries) & no: oracle built from $Q$ only & cannot be
   decided (no counts) & \rhTeyguCertified{} of \rhTeyguKeys; joint $p\ge\rhTeyguJointP$ &
-  decoder output correct for no key or \rhTeyguUnifLo--\rhTeyguUnifHi{} per key; all
-  \rhTeyguKeys: never \\
+  decoder correct with probability $0$ or \rhTeyguUnifLo--\rhTeyguUnifHi{} per key; all
+  \rhTeyguKeys{} correct: never \\
 Aoki~\citep{Aoki2026} (counts) & yes: round-$i$ constant $2^i d \bmod n$; statistics read the
   expected key & IBM hardware: none toward the true key ($p=\rhGeoIbmPLo$--$\rhGeoIbmPHi$) &
   IBM: no; emulator: only in a post-hoc analysis & success flag (order \bgAokiN): always;
@@ -497,18 +497,18 @@ computed. From the published information alone, the smallest distribution-free p
 and for key \rhTeyguWeakKey{} an upper bound on the log e-value of any data consistent with the
 summaries is \rhTeyguWeakBound{} nats, below the threshold \logThreshold; so \rhTeyguCertified{}
 of the \rhTeyguKeys{} claims can be certified under our standard. Under uniform noise the
-published decoder returns the true key for \rhTeyguUnifZeroKeys{} of the keys never and for the
-others with probability \rhTeyguUnifLo--\rhTeyguUnifHi, and all \rhTeyguKeys{} were never correct
-together in \rhTeyguUnifReps{} replicates. This does not indicate that the results are wrong; the
+published decoder never returns the true key for \rhTeyguUnifZeroKeys{} of the keys and returns
+it with probability \rhTeyguUnifLo--\rhTeyguUnifHi{} for the others; all \rhTeyguKeys{} were never
+correct together in \rhTeyguUnifReps{} replicates. This does not indicate that the results are wrong; the
 public data do not allow a certification under our standard.
 
 \paragraph{Aoki.} Aoki's repository builds every circuit with the constant
 $\mathrm{index}([2^i]Q)=2^i d\bmod n$ in round $i$, so the first constant is the key; this holds
-for all \rhGeoRuns{} runs with published counts, and the test statistics read the expected key
-from the result files. One section of the accompanying preprint calls the main test key-using,
-in agreement with the code; two other sentences state that the statistic never reads the true
-key and that the circuits were compiled without knowledge of it, which the code does not
-support. On the IBM hardware data we find no signal toward the true key: the independence
+for all \rhGeoRuns{} runs analysed by F1, and the test statistics read the expected key from the
+result files. One section of the accompanying preprint calls the main test key-using, in
+agreement with the code; two other sentences state that the statistic never reads the true key
+and that the circuits were compiled without knowledge of it, which the code does not support
+(the abstract's statement that the test never reads the recovered key is literally true). On the IBM hardware data we find no signal toward the true key: the independence
 p-values of the \rhGeoIbmRuns{} ibm\_kingston runs lie between \rhGeoIbmPLo{} and \rhGeoIbmPHi,
 key-aligned tests on the \rhGeoNineteenBits- and \rhGeoTwentyTwoBits-bit runs give
 $p=\rhGeoNineteenPA$, \rhGeoNineteenPB{} and \rhGeoTwentyTwoP, and no key is certified. The
@@ -551,8 +551,9 @@ catalogue, the identifiability of the ideal laws and the generalised rule below.
 on hardware.
 
 \paragraph{Generalised rule S.} For a prime order $r$ (keys $1,\dots,r-1$; $r-2$ pair tests per
-key) the F1 rule uses $\alpha_1(r)=\boundPerKey/(r-2)$ and $\alpha_2=\alphaTwo$. The union bound
-of Theorem~\ref{thm:rules} then gives the per-key bound \boundPerKey{} for every $r$, and for
+key) the F1 rule uses $\alpha_1(r)=\boundPerKey/(r-2)$ and $\alpha_2=\alphaTwo$. The argument of
+Theorem~\ref{thm:rules}, with the union taken over the $r-2$ wrong keys, then gives the per-key
+bound \boundPerKey{} for every $r$, and for
 $r=\numGroupOrder$ the rule is the frozen one. At $r=\rhFrRHi$ ($\alpha_1=\rhFrAlphaHi$) the pair
 threshold rises from \logThreshold{} to \rhFrThrHi{} nats, and in the model laws the
 multiplicity alone raises the required shots by a factor of \rhFrMultLo--\rhFrMultHi. The rule
@@ -581,11 +582,11 @@ nothing was run on hardware.}
 \toprule
 Noise & Blocks & Largest $r$ & Limiting point \\
 \midrule
-\Kmedian & optimistic & \rhFrMaxKmedianOpt & \cfg{} stages; $\NNinety=\rhFrKmedianOptNNinety$;
+\Kmedian & optimistic & \rhFrMaxKmedianOpt & stages $(m_a,m_b)=\cfg$; $\NNinety=\rhFrKmedianOptNNinety$;
   \rhFrKmedianOptSec~s base, \rhFrKmedianOptSecPess~s pessimistic; \rhFrKmedianOptB{} CZ per
   block against a break-even of \rhFrKmedianOptBStar \\
 \Kmedian & verified & \rhFrMaxKmedianCons & the measured circuits of this paper \\
-\Kgood & optimistic & \rhFrMaxKgoodOpt & \cfg{} stages; $\NNinety=\rhFrKgoodOptNNinety$;
+\Kgood & optimistic & \rhFrMaxKgoodOpt & stages $(m_a,m_b)=\cfg$; $\NNinety=\rhFrKgoodOptNNinety$;
   \rhFrKgoodOptSec~s base, but \rhFrKgoodOptSecPess~s pessimistic, above the limit;
   \rhFrKgoodOptB{} CZ per block against \rhFrKgoodOptBStar \\
 \Kgood & verified & \rhFrMaxKgoodCons & $\NNinety\approx\rhFrKgoodConsNNinety$ (extrapolated);

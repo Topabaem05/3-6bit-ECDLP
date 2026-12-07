@@ -1,4 +1,5 @@
-"""c5_id_hygiene.py -- check PART: ID hygiene of every w12 part (and of this check part).
+"""c5_id_hygiene.py -- w13 package check (copy of w12 c5): ID hygiene of every package part, this check part and the
+package top level ("." = the whole package tree).
 
 Run: python -I -B c5_id_hygiene.py <scratch_dir> <out_json>
 Tokens searched: every circuit ID of campaign v4 rev 1 (13), every ID of the old sealed map, and every fresh ID of the
@@ -30,8 +31,8 @@ for dp, dn, fn in os.walk(SCR):
 tokens = {t for t in (reg_ids | old_ids | fresh) if len(t) >= 6}
 res = dict(n_registered_ids=len(reg_ids), n_old_sealed_ids=len(old_ids), n_fresh_ids_from_scratch_runs=len(fresh),
            parts={})
-for part in ("tools", "audit_tests", "secrets", "guide", "check"):
-    root = os.path.join(R6, "w12_hw_package", part)
+for part in ("tools", "audit_tests", "secrets", "guide", "check", "."):
+    root = os.path.join(R6, "w13_campaign_v4_1", "package", part)
     nf, hits_files, hits_reg, hits_fresh = 0, 0, 0, 0
     for dp, dn, fn in os.walk(root):
         dn[:] = [d for d in dn if d != "__pycache__"]
@@ -55,7 +56,7 @@ for part in ("tools", "audit_tests", "secrets", "guide", "check"):
 ls = os.path.join(R6, "w10_tools", "leakscan.py")
 assert hashlib.sha256(open(ls, "rb").read()).hexdigest() == camp["pins"]["w10_tools/leakscan.py"]
 targets = []
-for dp, dn, fn in os.walk(os.path.join(R6, "w12_hw_package", "check")):
+for dp, dn, fn in os.walk(os.path.join(R6, "w13_campaign_v4_1", "package", "check")):
     dn[:] = [d for d in dn if d != "__pycache__"]
     targets += [os.path.join(dp, f) for f in fn if os.path.join(dp, f) != OUT]
 lj = os.path.join(SCR, "c5_leakscan.json")
