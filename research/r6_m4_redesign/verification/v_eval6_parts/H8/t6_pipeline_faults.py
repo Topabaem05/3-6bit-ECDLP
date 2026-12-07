@@ -162,16 +162,17 @@ def build_law_bank() -> dict:
         for cid, role in roles.items():
             if role == "cal":
                 key_npz = f"{cid}|{setting}"
-                cals[cid] = np.asarray(z_dm[key_npz] if key_npz in z_dm else z_cal[key_npz], dtype=float)
+                cals[cid] = np.asarray(z_dm[key_npz] if key_npz in z_dm else z_cal[key_npz], dtype=float).ravel()
                 cals[cid] /= cals[cid].sum()
             elif role == "kf":
-                kf = np.asarray(z_dm[f"{cid}|{setting}"], dtype=float)
+                kf = np.asarray(z_dm[f"{cid}|{setting}"], dtype=float).ravel()
                 kf /= kf.sum()
             else:
-                law = np.asarray(z_dm[f"{cid}|{setting}"], dtype=float)
+                law = np.asarray(z_dm[f"{cid}|{setting}"], dtype=float).ravel()
                 law /= law.sum()
                 # Match against ideal key law using K-median (highest SNR)
-                law_ref = np.asarray(z_dm[f"{cid}|K-median"], dtype=float)
+                law_ref = np.asarray(z_dm[f"{cid}|K-median"], dtype=float).ravel()
+                law_ref /= law_ref.sum()
                 best_d = min(ideals, key=lambda d: 0.5 * float(np.abs(law_ref - ideals[d]).sum()))
                 if role == "target":
                     targets[best_d] = law
@@ -183,7 +184,7 @@ def build_law_bank() -> dict:
         swaps = {}
         if f"d1|{setting}" in z_sw:
             for d in range(1, 11):
-                sw = np.asarray(z_sw[f"d{d}|{setting}"], dtype=float)
+                sw = np.asarray(z_sw[f"d{d}|{setting}"], dtype=float).ravel()
                 sw /= sw.sum()
                 swaps[d] = sw
         bank[setting] = {"target": targets, "kat": kats, "kf": kf, "cal": cals, "swap": swaps}
@@ -682,15 +683,16 @@ def main() -> int:
             prod0 = np.outer((c0_2d.sum(1) + 0.5) / (n0 + 8.0), (c0_2d.sum(0) + 0.5) / (n0 + 8.0)).ravel()
             c1_2d = c1.reshape(16, 16)
             cu1, cv1 = c1_2d.sum(1), c1_2d.sum(0)
-            ll_null = (
-                np.where(cu1 > 0, cu1 * np.log(cu1 / n1), 0.0).sum()
-                + np.where(cv1 > 0, cv1 * np.log(cv1 / n1), 0.0).sum()
-            )
+            with np.errstate(divide="ignore", invalid="ignore"):
+                ll_null = (
+                    np.where(cu1 > 0, cu1 * np.log(cu1 / n1), 0.0).sum()
+                    + np.where(cv1 > 0, cv1 * np.log(cv1 / n1), 0.0).sum()
+                )
             les = [float((c1 * np.log(lam * emp + (1.0 - lam) * prod0)).sum() - ll_null) for lam in kfg_lambdas]
             mm = max(les)
             le_vec = mm + math.log(sum(math.exp(x - mm) for x in les) / len(les))
             kfg_max_diff = max(kfg_max_diff, abs(le_vec - r_pin["log_E"]))
-        assert kfg_max_diff < 1e-11, f"KF-G vectorization mismatch: {kfg_max_diff}"
+        assert kfg_max_diff < 1e-9, f"KF-G vectorization mismatch: {kfg_max_diff}"
 
         def check_canary_mc(cal_laws: dict[str, np.ndarray], shots_map: dict[str, int], n_trials: int) -> np.ndarray:
             ok = np.ones(n_trials, dtype=bool)

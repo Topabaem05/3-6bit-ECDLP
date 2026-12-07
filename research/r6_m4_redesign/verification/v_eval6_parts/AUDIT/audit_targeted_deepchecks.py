@@ -251,9 +251,15 @@ def check_budget_and_guide_numbers():
     bv = load_mod(os.path.join(PKG, "protocol42/budget_v42.py"), "bv42_test")
     R = bv.rules(reg)
 
-    # Check required_remaining_s table
-    min_rem = bv.min_remaining_table(R)
-    reg_min_rem = reg["budget_accounting"]["min_remaining_at_start_s"]
+    # Check required_remaining_s table for all 4 optional probe plans
+    plans = {
+        "P1": (),
+        "P1+P1b": ("P1b",),
+        "P1+P2": ("P2",),
+        "P1+P1b+P2": ("P1b", "P2"),
+    }
+    min_rem = {k: bv.min_remaining_table(R, bv.plan(R, opt)) for k, opt in plans.items()}
+    reg_min_rem = reg["budget"]["minimum_remaining_allowance_s"]["by_declared_probe_set"]
 
     # Check worst-case cap sum and reserve sum
     all_jobs = ["P1", "P1b", "P2", "PRE", "A", "B"]
