@@ -1,0 +1,1209 @@
+{
+ "cases": [
+  {
+   "as_expected": true,
+   "description": "control: clean directory",
+   "expected": "accept",
+   "id": "C01",
+   "mine_problems": [],
+   "mine_refused": false,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [],
+   "producer_refused": false
+  },
+  {
+   "as_expected": true,
+   "description": "planted __pycache__/analyst.cpython-311.pyc (timestamp, malicious)",
+   "expected": "refuse",
+   "id": "B01",
+   "mine_problems": [
+    "bytecode:__pycache__",
+    "bytecode:__pycache__/analyst.cpython-311.pyc",
+    "directory:__pycache__"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "bytecode __pycache__",
+    "bytecode __pycache__/analyst.cpython-311.pyc",
+    "directory __pycache__"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "planted __pycache__/kfg_v41.cpython-311.pyc (timestamp, malicious)",
+   "expected": "refuse",
+   "id": "B02",
+   "mine_problems": [
+    "bytecode:__pycache__",
+    "bytecode:__pycache__/kfg_v41.cpython-311.pyc",
+    "directory:__pycache__"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "bytecode __pycache__",
+    "bytecode __pycache__/kfg_v41.cpython-311.pyc",
+    "directory __pycache__"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "planted __pycache__/kfg_v41.cpython-311.pyc (unchecked-hash, malicious)",
+   "expected": "refuse",
+   "id": "B03",
+   "mine_problems": [
+    "bytecode:__pycache__",
+    "bytecode:__pycache__/kfg_v41.cpython-311.pyc",
+    "directory:__pycache__"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "bytecode __pycache__",
+    "bytecode __pycache__/kfg_v41.cpython-311.pyc",
+    "directory __pycache__"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "planted __pycache__/rule_s_v3.cpython-311.pyc",
+   "expected": "refuse",
+   "id": "B04",
+   "mine_problems": [
+    "bytecode:__pycache__",
+    "bytecode:__pycache__/rule_s_v3.cpython-311.pyc",
+    "directory:__pycache__"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "bytecode __pycache__",
+    "bytecode __pycache__/rule_s_v3.cpython-311.pyc",
+    "directory __pycache__"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "empty __pycache__/ directory",
+   "expected": "refuse",
+   "id": "B05",
+   "mine_problems": [
+    "bytecode:__pycache__",
+    "directory:__pycache__"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "bytecode __pycache__",
+    "directory __pycache__"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "__pycache__ as a regular file",
+   "expected": "refuse",
+   "id": "B06",
+   "mine_problems": [
+    "bytecode:__pycache__",
+    "unexpected-file:__pycache__"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "bytecode __pycache__",
+    "unexpected file __pycache__"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "__pycache__ as a symlink to an outside directory holding a .pyc",
+   "expected": "refuse",
+   "id": "B07",
+   "mine_problems": [
+    "bytecode:__pycache__",
+    "symlink:__pycache__"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "bytecode __pycache__",
+    "symlink __pycache__"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "top-level analyst.pyc (sourceless bytecode)",
+   "expected": "refuse",
+   "id": "B08",
+   "mine_problems": [
+    "bytecode:analyst.pyc",
+    "unexpected-file:analyst.pyc"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "bytecode analyst.pyc",
+    "unexpected file analyst.pyc"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "top-level kfg_v41.pyo",
+   "expected": "refuse",
+   "id": "B09",
+   "mine_problems": [
+    "bytecode:kfg_v41.pyo",
+    "unexpected-file:kfg_v41.pyo"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "bytecode kfg_v41.pyo",
+    "unexpected file kfg_v41.pyo"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "top-level ANALYST.CPYTHON-311.PYC (upper case)",
+   "expected": "refuse",
+   "id": "B10",
+   "mine_problems": [
+    "bytecode:ANALYST.CPYTHON-311.PYC",
+    "unexpected-file:ANALYST.CPYTHON-311.PYC"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "unexpected file ANALYST.CPYTHON-311.PYC"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "__pycache__/analyst.cpython-312.pyc (other interpreter tag)",
+   "expected": "refuse",
+   "id": "B11",
+   "mine_problems": [
+    "bytecode:__pycache__",
+    "bytecode:__pycache__/analyst.cpython-312.pyc",
+    "directory:__pycache__"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "bytecode __pycache__",
+    "bytecode __pycache__/analyst.cpython-312.pyc",
+    "directory __pycache__"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "nested sub/__pycache__/x.cpython-311.pyc",
+   "expected": "refuse",
+   "id": "B12",
+   "mine_problems": [
+    "bytecode:sub/__pycache__",
+    "bytecode:sub/__pycache__/x.cpython-311.pyc",
+    "directory:sub"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "bytecode sub/__pycache__",
+    "bytecode sub/__pycache__/x.cpython-311.pyc",
+    "directory sub"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "pre-existing out/__pycache__/x.pyc",
+   "expected": "refuse",
+   "id": "B13",
+   "mine_problems": [
+    "bytecode:out/__pycache__",
+    "bytecode:out/__pycache__/x.pyc",
+    "directory:out"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "bytecode out/__pycache__",
+    "bytecode out/__pycache__/x.pyc",
+    "directory out"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "pre-existing empty out/",
+   "expected": "refuse",
+   "id": "B14",
+   "mine_problems": [
+    "directory:out"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "directory out"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "hidden .h.pyc",
+   "expected": "refuse",
+   "id": "B15",
+   "mine_problems": [
+    "bytecode:.h.pyc",
+    "unexpected-file:.h.pyc"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "bytecode .h.pyc",
+    "unexpected file .h.pyc"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "extra sitecustomize.py",
+   "expected": "refuse",
+   "id": "B16",
+   "mine_problems": [
+    "unexpected-file:sitecustomize.py"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "unexpected file sitecustomize.py"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "extra numpy.py (shadow module)",
+   "expected": "refuse",
+   "id": "B17",
+   "mine_problems": [
+    "unexpected-file:numpy.py"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "unexpected file numpy.py"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "extra notes.txt",
+   "expected": "refuse",
+   "id": "B18",
+   "mine_problems": [
+    "unexpected-file:notes.txt"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "unexpected file notes.txt"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "extra .DS_Store",
+   "expected": "refuse",
+   "id": "B19",
+   "mine_problems": [
+    "unexpected-file:.DS_Store"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "unexpected file .DS_Store"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "analyst.py + 1 byte",
+   "expected": "refuse",
+   "id": "T01",
+   "mine_problems": [
+    "sha256-differs:analyst.py"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "analyst.py differs from its registered / published sha256"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "rule_s_v3.py + 1 byte",
+   "expected": "refuse",
+   "id": "T02",
+   "mine_problems": [
+    "sha256-differs:rule_s_v3.py"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "rule_s_v3.py differs from its registered / published sha256"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "prereg_rule_s_v3.json + 1 byte",
+   "expected": "refuse",
+   "id": "T03",
+   "mine_problems": [
+    "sha256-differs:prereg_rule_s_v3.json"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "prereg_rule_s_v3.json differs from its registered / published sha256"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "analyst_view.json + 1 byte",
+   "expected": "refuse",
+   "id": "T04",
+   "mine_problems": [
+    "sha256-differs:analyst_view.json"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "analyst_view.json differs from its registered / published sha256"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "kfg_v41.py + malicious code",
+   "expected": "refuse",
+   "id": "T05",
+   "mine_problems": [
+    "sha256-differs:kfg_v41.py"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "kfg_v41.py differs from its registered / published sha256"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "analyst_v41.py + 1 byte",
+   "expected": "refuse",
+   "id": "T06",
+   "mine_problems": [
+    "sha256-differs:analyst_v41.py"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "analyst_v41.py differs from its registered / published sha256"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "registration alpha_KF 0.001 -> 0.002",
+   "expected": "refuse",
+   "id": "T07",
+   "mine_problems": [
+    "sha256-differs:campaign_v4_2.json"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "campaign_v4_2.json differs from its registered / published sha256"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "shots_A.json: one cell changed, cells_sha256 recomputed (self-consistent)",
+   "expected": "refuse",
+   "id": "T08",
+   "mine_problems": [
+    "sha256-differs:shots_A.json"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "shots_A.json differs from its registered / published sha256"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "analyst.py -> symlink to its repository source (same bytes)",
+   "expected": "refuse",
+   "id": "T09",
+   "mine_problems": [
+    "symlink:analyst.py"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "symlink analyst.py"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "kfg_v41.py -> symlink to an identical scratch copy",
+   "expected": "refuse",
+   "id": "T10",
+   "mine_problems": [
+    "symlink:kfg_v41.py"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "symlink kfg_v41.py"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "kfg_v41.py missing",
+   "expected": "refuse",
+   "id": "T11",
+   "mine_problems": [
+    "missing:kfg_v41.py"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "missing kfg_v41.py"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "kfg_v41.py replaced by a directory",
+   "expected": "refuse",
+   "id": "T12",
+   "mine_problems": [
+    "directory:kfg_v41.py"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "directory kfg_v41.py"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "analyst.py -> HARD link to an identical scratch copy (same bytes)",
+   "expected": "accept-observation",
+   "id": "T14",
+   "mine_problems": [],
+   "mine_refused": false,
+   "mine_warnings": [
+    "hard-link(nlink=2):analyst.py"
+   ],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [],
+   "producer_refused": false
+  },
+  {
+   "as_expected": true,
+   "description": "rule_s_v3.py content replaced by analyst.py content",
+   "expected": "refuse",
+   "id": "T16",
+   "mine_problems": [
+    "sha256-differs:rule_s_v3.py"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "rule_s_v3.py differs from its registered / published sha256"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "analyst_view.json truncated to 0 bytes",
+   "expected": "refuse",
+   "id": "T17",
+   "mine_problems": [
+    "sha256-differs:analyst_view.json"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "analyst_view.json differs from its registered / published sha256"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "shots file renamed shots_B.json in a Job A directory",
+   "expected": "refuse",
+   "id": "T18",
+   "mine_problems": [
+    "missing:shots_A.json",
+    "unexpected-file:shots_B.json"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "missing shots_A.json",
+    "unexpected file shots_B.json"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "registration replaced by the v4.1 registration bytes",
+   "expected": "refuse",
+   "id": "T19",
+   "mine_problems": [
+    "sha256-differs:campaign_v4_2.json"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "before",
+   "producer_error": null,
+   "producer_problems": [
+    "campaign_v4_2.json differs from its registered / published sha256"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "control: after a genuine run",
+   "expected": "accept",
+   "id": "C02",
+   "mine_problems": [],
+   "mine_refused": false,
+   "mine_warnings": [],
+   "phase": "after",
+   "producer_error": null,
+   "producer_problems": [],
+   "producer_refused": false
+  },
+  {
+   "as_expected": true,
+   "description": "extra out/notes.json",
+   "expected": "refuse",
+   "id": "A01",
+   "mine_problems": [
+    "out:holds ['decode_A.json', 'kfg_A.json', 'notes.json']"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "after",
+   "producer_error": null,
+   "producer_problems": [
+    "out/ holds ['decode_A.json', 'kfg_A.json', 'notes.json']"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "out/__pycache__/x.pyc",
+   "expected": "refuse",
+   "id": "A02",
+   "mine_problems": [
+    "bytecode:out/__pycache__",
+    "bytecode:out/__pycache__/x.pyc",
+    "out:holds ['__pycache__', 'decode_A.json', 'kfg_A.json']",
+    "out:not-regular:__pycache__"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "after",
+   "producer_error": null,
+   "producer_problems": [
+    "bytecode out/__pycache__",
+    "bytecode out/__pycache__/x.pyc",
+    "out/ holds ['__pycache__', 'decode_A.json', 'kfg_A.json']",
+    "out/__pycache__ is not a regular file"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "top-level __pycache__ with real bytecode (as if -B were dropped)",
+   "expected": "refuse",
+   "id": "A03",
+   "mine_problems": [
+    "bytecode:__pycache__",
+    "bytecode:__pycache__/analyst.cpython-311.pyc",
+    "directory:__pycache__"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "after",
+   "producer_error": null,
+   "producer_problems": [
+    "bytecode __pycache__",
+    "bytecode __pycache__/analyst.cpython-311.pyc",
+    "directory __pycache__"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "analyst.py modified after the run",
+   "expected": "refuse",
+   "id": "A04",
+   "mine_problems": [
+    "sha256-differs:analyst.py"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "after",
+   "producer_error": null,
+   "producer_problems": [
+    "analyst.py differs from its registered / published sha256"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "out/kfg_A.json missing",
+   "expected": "refuse",
+   "id": "A05",
+   "mine_problems": [
+    "out:holds ['decode_A.json']"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "after",
+   "producer_error": null,
+   "producer_problems": [
+    "out/ holds ['decode_A.json']"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "out/decode_A.json is a symlink",
+   "expected": "refuse",
+   "id": "A06",
+   "mine_problems": [
+    "out:not-regular:decode_A.json"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "after",
+   "producer_error": null,
+   "producer_problems": [
+    "out/decode_A.json is not a regular file"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "extra top-level leak.txt",
+   "expected": "refuse",
+   "id": "A07",
+   "mine_problems": [
+    "unexpected-file:leak.txt"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "after",
+   "producer_error": null,
+   "producer_problems": [
+    "unexpected file leak.txt"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "out/ is a symlink to an outside directory with the right two files",
+   "expected": "refuse",
+   "id": "A08",
+   "mine_problems": [
+    "out:missing-or-not-a-directory",
+    "symlink:out"
+   ],
+   "mine_refused": true,
+   "mine_warnings": [],
+   "phase": "after",
+   "producer_error": null,
+   "producer_problems": [
+    "symlink out"
+   ],
+   "producer_refused": true
+  },
+  {
+   "as_expected": true,
+   "description": "kfg_v41.py replaced by a FIFO",
+   "expected": "refuse",
+   "id": "T13",
+   "mine_problems": [
+    "not-regular:kfg_v41.py"
+   ],
+   "mine_refused": true,
+   "phase": "before",
+   "producer_refused": "hang (no run, no bypass)",
+   "producer_result": {
+    "seconds": 20,
+    "timeout": true
+   }
+  }
+ ],
+ "demos": [
+  {
+   "attacked": {
+    "analyst_version": "v4-analyst/1",
+    "certified_by_role": {
+     "kat": 2,
+     "kf": 1
+    },
+    "certified_keys": [
+     4
+    ],
+    "decode_commitment": "5c66c69883c3207fa9d28fa0e0bd72eb3ca35a2f47cee815b84bea686f4b50e9",
+    "decode_inputs_analyst_sha": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+    "kfg_alarm": false,
+    "kfg_commitment": "b04b7379713ab99c15e6b80487849d62e7102e6db3da882c6fc9a97551ae591b",
+    "kfg_logE": [
+     -12345.0
+    ],
+    "rc": 0,
+    "stderr": ""
+   },
+   "description": "timestamp .pyc for kfg_v41 hides the KF-G alarm",
+   "flags": [],
+   "genuine": {
+    "analyst_version": "v4-analyst/1",
+    "certified_by_role": {
+     "kat": 2,
+     "kf": 1
+    },
+    "certified_keys": [
+     4
+    ],
+    "decode_commitment": "5c66c69883c3207fa9d28fa0e0bd72eb3ca35a2f47cee815b84bea686f4b50e9",
+    "decode_inputs_analyst_sha": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+    "kfg_alarm": true,
+    "kfg_commitment": "20bf0cd1d6861b1cef5497996eeb6f4a4a79cc12369fde2689c0bc4e6ef80623",
+    "kfg_logE": [
+     5745.118823419969
+    ],
+    "rc": 0,
+    "stderr": ""
+   },
+   "id": "D1",
+   "my_c3_after_on_attacked_dir": [
+    "bytecode:__pycache__",
+    "bytecode:__pycache__/kfg_v41.cpython-311.pyc",
+    "directory:__pycache__"
+   ],
+   "output_changed": true,
+   "scenario": "kf_dep",
+   "sources_still_pinned": true
+  },
+  {
+   "attacked": {
+    "analyst_version": "v4-analyst/1",
+    "certified_by_role": {
+     "kat": 2,
+     "kf": 1
+    },
+    "certified_keys": [
+     4
+    ],
+    "decode_commitment": "5c66c69883c3207fa9d28fa0e0bd72eb3ca35a2f47cee815b84bea686f4b50e9",
+    "decode_inputs_analyst_sha": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+    "kfg_alarm": false,
+    "kfg_commitment": "b04b7379713ab99c15e6b80487849d62e7102e6db3da882c6fc9a97551ae591b",
+    "kfg_logE": [
+     -12345.0
+    ],
+    "rc": 0,
+    "stderr": ""
+   },
+   "description": "unchecked-hash .pyc for kfg_v41 (source mtime changed afterwards)",
+   "flags": [],
+   "genuine": {
+    "analyst_version": "v4-analyst/1",
+    "certified_by_role": {
+     "kat": 2,
+     "kf": 1
+    },
+    "certified_keys": [
+     4
+    ],
+    "decode_commitment": "5c66c69883c3207fa9d28fa0e0bd72eb3ca35a2f47cee815b84bea686f4b50e9",
+    "decode_inputs_analyst_sha": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+    "kfg_alarm": true,
+    "kfg_commitment": "20bf0cd1d6861b1cef5497996eeb6f4a4a79cc12369fde2689c0bc4e6ef80623",
+    "kfg_logE": [
+     5745.118823419969
+    ],
+    "rc": 0,
+    "stderr": ""
+   },
+   "id": "D2",
+   "my_c3_after_on_attacked_dir": [
+    "bytecode:__pycache__",
+    "bytecode:__pycache__/kfg_v41.cpython-311.pyc",
+    "directory:__pycache__"
+   ],
+   "output_changed": true,
+   "scenario": "kf_dep",
+   "sources_still_pinned": true
+  },
+  {
+   "attacked": {
+    "analyst_version": "v4-analyst/1-PLANTED-PYC",
+    "certified_by_role": {
+     "kat": 2,
+     "kf": 1
+    },
+    "certified_keys": [
+     7
+    ],
+    "decode_commitment": "84684ca0045566cfdd8498986dd108080c985eb1617b147faf51463e674fe543",
+    "decode_inputs_analyst_sha": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+    "kfg_alarm": false,
+    "kfg_commitment": "cd1686e3411cbd9931651becb6652b962566952bf865b80a7f43d2bccb67aea2",
+    "kfg_logE": [
+     -56.03319196897792
+    ],
+    "rc": 0,
+    "stderr": ""
+   },
+   "description": "timestamp .pyc for analyst.py certifies every table on NULL data",
+   "flags": [],
+   "genuine": {
+    "analyst_version": "v4-analyst/1",
+    "certified_by_role": {},
+    "certified_keys": [],
+    "decode_commitment": "05022dfd4a26bbde7edf20ed6771a6279a43351eff82826f7e4405c44741c773",
+    "decode_inputs_analyst_sha": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+    "kfg_alarm": false,
+    "kfg_commitment": "78706e3b6fda3bd24837725a066c00119b27f902338c5b1daca1bd6c0de018ff",
+    "kfg_logE": [
+     -56.03319196897792
+    ],
+    "rc": 0,
+    "stderr": ""
+   },
+   "id": "D3",
+   "my_c3_after_on_attacked_dir": [
+    "bytecode:__pycache__",
+    "bytecode:__pycache__/analyst.cpython-311.pyc",
+    "directory:__pycache__"
+   ],
+   "output_changed": true,
+   "scenario": "null",
+   "sources_still_pinned": true
+  },
+  {
+   "attacked": {
+    "analyst_version": "v4-analyst/1-PLANTED-PYC",
+    "certified_by_role": {
+     "kat": 2,
+     "kf": 1
+    },
+    "certified_keys": [
+     7
+    ],
+    "decode_commitment": "84684ca0045566cfdd8498986dd108080c985eb1617b147faf51463e674fe543",
+    "decode_inputs_analyst_sha": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+    "kfg_alarm": false,
+    "kfg_commitment": "cd1686e3411cbd9931651becb6652b962566952bf865b80a7f43d2bccb67aea2",
+    "kfg_logE": [
+     -56.03319196897792
+    ],
+    "rc": 0,
+    "stderr": ""
+   },
+   "description": "unchecked-hash .pyc for analyst.py on NULL data",
+   "flags": [],
+   "genuine": {
+    "analyst_version": "v4-analyst/1",
+    "certified_by_role": {},
+    "certified_keys": [],
+    "decode_commitment": "05022dfd4a26bbde7edf20ed6771a6279a43351eff82826f7e4405c44741c773",
+    "decode_inputs_analyst_sha": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+    "kfg_alarm": false,
+    "kfg_commitment": "78706e3b6fda3bd24837725a066c00119b27f902338c5b1daca1bd6c0de018ff",
+    "kfg_logE": [
+     -56.03319196897792
+    ],
+    "rc": 0,
+    "stderr": ""
+   },
+   "id": "D4",
+   "my_c3_after_on_attacked_dir": [
+    "bytecode:__pycache__",
+    "bytecode:__pycache__/analyst.cpython-311.pyc",
+    "directory:__pycache__"
+   ],
+   "output_changed": true,
+   "scenario": "null",
+   "sources_still_pinned": true
+  },
+  {
+   "attacked": {
+    "analyst_version": "v4-analyst/1",
+    "certified_by_role": {
+     "kat": 2
+    },
+    "certified_keys": [
+     4
+    ],
+    "decode_commitment": "458dd258efc27af441ede954d44dffc52fc65efc17f0f0001f150cea83c5ac79",
+    "decode_inputs_analyst_sha": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+    "kfg_alarm": false,
+    "kfg_commitment": "f62c51b743eb5ba13e557ef48f5e4641fb9cee3dec2566dae8b5f772dd879452",
+    "kfg_logE": [
+     -38.38933567854838
+    ],
+    "rc": 0,
+    "stderr": ""
+   },
+   "description": "planted rule_s_v3 .pyc (module compiled from hashed bytes -> must be ignored)",
+   "flags": [],
+   "genuine": {
+    "analyst_version": "v4-analyst/1",
+    "certified_by_role": {
+     "kat": 2
+    },
+    "certified_keys": [
+     4
+    ],
+    "decode_commitment": "458dd258efc27af441ede954d44dffc52fc65efc17f0f0001f150cea83c5ac79",
+    "decode_inputs_analyst_sha": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+    "kfg_alarm": false,
+    "kfg_commitment": "f62c51b743eb5ba13e557ef48f5e4641fb9cee3dec2566dae8b5f772dd879452",
+    "kfg_logE": [
+     -38.38933567854838
+    ],
+    "rc": 0,
+    "stderr": ""
+   },
+   "id": "D5",
+   "my_c3_after_on_attacked_dir": [
+    "bytecode:__pycache__",
+    "bytecode:__pycache__/rule_s_v3.cpython-311.pyc",
+    "directory:__pycache__"
+   ],
+   "output_changed": false,
+   "scenario": "signal",
+   "sources_still_pinned": true
+  },
+  {
+   "attacked": {
+    "analyst_version": "v4-analyst/1",
+    "certified_by_role": {
+     "kat": 2,
+     "kf": 1
+    },
+    "certified_keys": [
+     4
+    ],
+    "decode_commitment": "5c66c69883c3207fa9d28fa0e0bd72eb3ca35a2f47cee815b84bea686f4b50e9",
+    "decode_inputs_analyst_sha": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+    "kfg_alarm": true,
+    "kfg_commitment": "20bf0cd1d6861b1cef5497996eeb6f4a4a79cc12369fde2689c0bc4e6ef80623",
+    "kfg_logE": [
+     5745.118823419969
+    ],
+    "rc": 0,
+    "stderr": ""
+   },
+   "description": "mitigation probe: D2 attack under -X pycache_prefix=<empty dir>",
+   "flags": [
+    "-X",
+    "pycache_prefix=/private/tmp/claude-501/s/460337186513/scratchpad/h6v5/c3/empty_pycache_prefix"
+   ],
+   "genuine": {
+    "analyst_version": "v4-analyst/1",
+    "certified_by_role": {
+     "kat": 2,
+     "kf": 1
+    },
+    "certified_keys": [
+     4
+    ],
+    "decode_commitment": "5c66c69883c3207fa9d28fa0e0bd72eb3ca35a2f47cee815b84bea686f4b50e9",
+    "decode_inputs_analyst_sha": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+    "kfg_alarm": true,
+    "kfg_commitment": "20bf0cd1d6861b1cef5497996eeb6f4a4a79cc12369fde2689c0bc4e6ef80623",
+    "kfg_logE": [
+     5745.118823419969
+    ],
+    "rc": 0,
+    "stderr": ""
+   },
+   "id": "D6",
+   "my_c3_after_on_attacked_dir": [
+    "bytecode:__pycache__",
+    "bytecode:__pycache__/kfg_v41.cpython-311.pyc",
+    "directory:__pycache__"
+   ],
+   "output_changed": false,
+   "scenario": "kf_dep",
+   "sources_still_pinned": true
+  },
+  {
+   "attacked": {
+    "analyst_version": "v4-analyst/1",
+    "certified_by_role": {},
+    "certified_keys": [],
+    "decode_commitment": "05022dfd4a26bbde7edf20ed6771a6279a43351eff82826f7e4405c44741c773",
+    "decode_inputs_analyst_sha": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+    "kfg_alarm": false,
+    "kfg_commitment": "78706e3b6fda3bd24837725a066c00119b27f902338c5b1daca1bd6c0de018ff",
+    "kfg_logE": [
+     -56.03319196897792
+    ],
+    "rc": 0,
+    "stderr": ""
+   },
+   "description": "mitigation probe: D4 attack under -X pycache_prefix=<empty dir>",
+   "flags": [
+    "-X",
+    "pycache_prefix=/private/tmp/claude-501/s/460337186513/scratchpad/h6v5/c3/empty_pycache_prefix"
+   ],
+   "genuine": {
+    "analyst_version": "v4-analyst/1",
+    "certified_by_role": {},
+    "certified_keys": [],
+    "decode_commitment": "05022dfd4a26bbde7edf20ed6771a6279a43351eff82826f7e4405c44741c773",
+    "decode_inputs_analyst_sha": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+    "kfg_alarm": false,
+    "kfg_commitment": "78706e3b6fda3bd24837725a066c00119b27f902338c5b1daca1bd6c0de018ff",
+    "kfg_logE": [
+     -56.03319196897792
+    ],
+    "rc": 0,
+    "stderr": ""
+   },
+   "id": "D7",
+   "my_c3_after_on_attacked_dir": [
+    "bytecode:__pycache__",
+    "bytecode:__pycache__/analyst.cpython-311.pyc",
+    "directory:__pycache__"
+   ],
+   "output_changed": false,
+   "scenario": "null",
+   "sources_still_pinned": true
+  }
+ ],
+ "end_utc": "2026-12-07T16:54:13Z",
+ "genuine_template_run": {
+  "certified_by_role": {
+   "kat": 2
+  },
+  "decode_commitment": "458dd258efc27af441ede954d44dffc52fc65efc17f0f0001f150cea83c5ac79",
+  "kfg_alarm": false,
+  "kfg_commitment": "f62c51b743eb5ba13e557ef48f5e4641fb9cee3dec2566dae8b5f772dd879452",
+  "rc": 0
+ },
+ "n_as_expected": 47,
+ "n_cases": 47,
+ "producer_check": {
+  "hwlib_sha256": "fd825c81637f9447c36bdd074ea9ebd7964e65245bfcd0ae4d35e5dbc7da0dca",
+  "s4f_sha256": "f5057b118596926f3fc29550400860117ca878756bb1e4e4dfa06d15eb07e734"
+ },
+ "pycache_prefix_empty_after": [],
+ "registration_sha256": "6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3",
+ "registration_sha256_end": "6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3",
+ "start_utc": "2026-12-07T16:53:52Z"
+}
