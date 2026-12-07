@@ -49,6 +49,7 @@ draft.
 | `fig9_kfgap` | key-free dependence stress of the frozen campaign v4 rev 1: (a) common-mode copy, (b) constructed record map, (c) noise on target circuits only; gate options incl. KF-G and the frame check (not adopted) | kf_gap mitigation m3_combine, kf_gap check (c1, c3), v_proof2 (campaign bound) |
 | `fig10_stress_v41` | key-free stress families under the frozen v4 rev 1 rules and under campaign v4.1 (KF-G and random Job B order): share of campaigns with a reported false certification per stress point, Wilson 95 % intervals, rule S alone as grey ticks; (a) same map on every PUB, (b) slot-bound noise, (c) target-only positive control | w13_campaign_v4_1 protocol results (stress; producer), v_eval4 results (H8 totals, caption note only) |
 | `fig11_budget` | hard QPU budget per allowed path: cap sums of v4.1 (pre-job outside and counted) and of the DRAFT v4.2 caps (variant S, not registered or verified), 480 s and 600 s lines | v_eval4_parts H4 results, w14_campaign_v4_2 caps (results, budget fragment DRAFT) |
+| `fig12_v43_robustness` | (a) full-procedure H3 P(all 10 certified, 0 false) comparing v4.2 (V-eval5, F8 uncalibrated) vs frozen v4.3 (V-eval6, F8 calibrated) across K-median, K-layered, and K-median x1.5 with H3 targets; (b) R9 out-of-model robustness beyond SPEC (checker-verified): campaign success under heterogeneity (H9s/H8), crosstalk bundles, and coherent CP+ p50 cliff (0 false certs), plus localized Job B readout-discriminator failure (e01 >= 0.45) false-certification rate before (v4.1) vs after (v4.2/v4.3) duplicate-key blocking | v_eval5 results, v_eval5_parts H3H5 (H3 only), v_eval6_parts H3H5, r9_robustness results |
 
 ## Privacy rules applied
 
@@ -63,7 +64,9 @@ draft.
 - No figure shows the end-to-end M4H results of campaign v4 rev 1 or v4.1; they are in Tables
   `tab:m4hres`, `tab:vfourone` (hardware.tex) and `tab:m4hnum` (appendix), filled from the gated
   `\MfourH...` and `\vfo...` macros. Fig. 10 shows the producer's stress simulation of v4.1 (not the
-  verifier's); Fig. 11 shows DRAFT v4.2 caps; campaign v4.2 results are not shown.
+  verifier's); Fig. 11 shows the v4.1 H4 comparison and DRAFT v4.2 caps (superseded by the frozen
+  v4.3 caps in Table `tab:vfourthree`). Fig. 12 shows independent verifier results for v4.2 vs frozen
+  v4.3 (V-eval5, V-eval6) and checker-verified R9 out-of-model robustness (`REPORT_R9.md`).
 - Fig. 3 and Fig. 5a use the first-iteration H-direct circuits; the table-keyed compilation of
   M4H reproduces their gate lists (producer w8_hdirect), but the end-to-end v4 procedure (KAT
   gate, KF, canaries) is not drawn.
@@ -78,5 +81,7 @@ draft.
 ## Acknowledgment
 
 The figure library, figure scripts, number macros and the underlying computations and analysis
-were produced with AI agents (Claude) under the author's direction. The rule-S theorem
-(`w6_rigorous/THEOREM.md`) has not been reviewed by a human expert.
+were produced with AI agents (Claude Opus 5.5 through v0.4; Antigravity / Gemini 4 from the
+2026-12-08 handoff for v0.5, Fig. 12, and V-eval6/R9 synthesis) under the author's direction.
+The rule-S theorem (`w6_rigorous/THEOREM.md`) and campaign theory supplements (`THEOREM_v4_2.md`,
+`THEOREM_v4_3.md`) have not been reviewed by a human expert.
