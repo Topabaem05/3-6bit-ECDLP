@@ -1,0 +1,87 @@
+% sections/methods.tex
+\section{Noise model and simulation methodology}\label{sec:methods}
+
+\paragraph{Exact branch density-matrix laws.}
+For every circuit and noise setting we compute the exact law of the \numCells{} record cells with
+a branch density-matrix simulator that follows each mid-circuit outcome as a separate branch
+(\path{r1_qasm_audit/dmsim.py}, written in an earlier audit track of this project). Monte Carlo
+enters only when certification is simulated: shot tables are drawn multinomially from the exact
+law and \ruleS{} is applied to each table.
+
+\paragraph{Noise model (assumptions).}
+All parameters are assumptions based on public calibration data for an IBM Heron~r2 device
+(ibm\_kingston-like); none was measured by us. Each native gate carries a depolarising channel
+with $\lambda_1=2e_1$ and $\lambda_2=\tfrac43 e_2$, where $e$ is the average gate infidelity,
+\emph{and} $T_1/T_2$ relaxation during the gate time (\gateTimeTwoQ~ns for CZ,
+\gateTimeOneQ~ns for $\sqrt{X}$ and $X$); the relaxation share is not subtracted from $e$
+(``additive'' model). $R_z$ is virtual and error-free. Idle qubits relax, including while other
+qubits are measured or wait for feed-forward; the measured qubit itself is not relaxed during
+the measurement time, which slightly favours the circuit. Readout errors flip the recorded bit
+while the post-measurement state keeps the true value, and the conditional reset and the phase
+corrections act on the \emph{recorded} bit, so readout errors propagate into later stages.
+Scheduling is as-soon-as-possible; an operation conditioned on the bit just measured waits the
+feed-forward latency, while operations conditioned on older bits do not.
+Table~\ref{tab:settings} lists the named settings (full parameters in
+Appendix~\ref{app:noise}). The degradation scenarios \Kx{f} multiply all error rates of \Kmedian{}
+by $f$ and divide $T_1$ and $T_2$ by $f$. Crosstalk, leakage, coherent errors, drift,
+measurement-induced (Stark) phases and dynamical decoupling are \emph{not} modelled, so hardware
+results are likely to be worse.
+
+\begin{table}[t]
+\centering
+\caption{Named noise settings (assumptions). Only the parameters that differ from \Kmedian{} are
+listed; Appendix~\ref{app:noise} gives all values. \simcaveat}
+\label{tab:settings}
+\begin{tabular}{ll}
+\toprule
+Setting & Definition \\
+\midrule
+\Kmedian{} (criterion D) & $e_2=\noiseKmedianEtwo$, $e_1=\noiseKmedianEone$,
+  $e_{\mathrm{ro}}=\noiseKmedianEro$, $T_1/T_2=\noiseKmedianTone/\noiseKmedianTtwo~\mu$s,
+  $t_{\mathrm{meas}}=t_{\mathrm{ff}}=\noiseKmedianTmeas~\mu$s \\
+\Klayered & as \Kmedian, $e_2=\noiseKlayeredEtwo$ \\
+\Kgood & $e_2=\noiseKgoodEtwo$, $e_1=\noiseKgoodEone$, $e_{\mathrm{ro}}=\noiseKgoodEro$,
+  $T_1/T_2=\noiseKgoodTone/\noiseKgoodTtwo~\mu$s \\
+\Kslow & as \Kmedian, $t_{\mathrm{meas}}=\noiseKslowTmeas~\mu$s, $t_{\mathrm{ff}}=\noiseKslowTff~\mu$s \\
+\Kmcm{3}, \Kmcm{5} & as \Kmedian, $e_{\mathrm{ro}}=\noiseKmcmThreeEro$ and \noiseKmcmFiveEro \\
+\Kx{f} & \Kmedian{} error rates $\times f$, $T_1,T_2$ divided by $f$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Signal fraction.}
+We summarise a law $Q$ by a signal fraction $\eta$ in the model
+$Q\approx\eta\,P(\cdot\mid d)+(1-\eta)B$. $\eta_{\mathrm{unif}}$ uses a uniform background $B$;
+$\eta^\ast$ is the infinite-shot fit with $B$ the product of the marginals of $Q$; $\hat\eta$ is
+the same fit on finite data. These numbers describe laws; certification uses only \ruleS.
+
+\paragraph{Power and operating characteristics.}
+For each design, setting and key we estimate $\Pcert(N)$ from independent tables
+(\powerTrialsPerPoint{} per point in the producer's runs, \vevalTrialsPerKey{} per key in the
+verifier's fixed-$N$ runs) and report the worst-key $\NNinety$ and $\NNinetyNine$, the smallest
+$N$ at which every key reaches $\Pcert\ge0.9$ or $0.99$, located by bisection. Campaign
+operating characteristics simulate the whole registered procedure (KAT gate, shot rule, budget
+cap, target job) \campaignTrials{} times per scenario, drawing every table from the exact laws.
+
+\paragraph{Independent Aer cross-check.}
+A verifier session re-simulated the delivered circuits with \texttt{qiskit-aer} (density-matrix
+method with \texttt{if\_else}) from the exported OpenQASM~3 files, with its own circuit loader,
+schedule and readout-error construction. While building the Aer path we found that Aer's shot
+branching combined with a \texttt{NoiseModel} readout error does not apply the assignment error
+to the bit that drives a conditional reset: a three-measurement test at
+$e_{\mathrm{ro}}=\aerBugEro$ produced a wrong distribution (total variation distance
+\aerBugTvd). Re-expressing readout errors as ancilla channels restored agreement. Both simulators
+share the noise-model definition, so this cross-check tests the simulator implementations, not
+the noise model.
+
+\paragraph{QPU time model.}
+QPU usage is modelled as
+$\text{usage}=n_{\text{sub-jobs}}\cdot\text{overhead}+\sum\text{shots}\cdot(t_{\text{rep}}+t_{\text{circuit}})$,
+with overhead \qpuOverheadBase~s and repetition delay $t_{\text{rep}}=\qpuRepDelayBase~\mu$s in
+the base variant and \qpuOverheadPess~s and \qpuRepDelayPess~$\mu$s in the pessimistic variant.
+Circuit durations are \durLdirectMin--\durLdirectMax~$\mu$s for \Ldirect{} in the base variant
+and \durLdirectPessMin--\durLdirectPessMax~$\mu$s in the pessimistic one (slow measurement,
+barriers), and about \durCalBase{} and \durCalPess~$\mu$s for the calibration circuits. Criterion
+E uses one sub-job per job; we also report one sub-job per PUB (circuit--shot-count pair). The
+limit is \critEpct\% of \critEtotalS~s, i.e.\ \critElimitS~s. This model is itself an assumption:
+actual billing was not observed.
