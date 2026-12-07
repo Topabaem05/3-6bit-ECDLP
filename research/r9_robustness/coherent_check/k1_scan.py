@@ -27,9 +27,9 @@ E50, P50, T50 = 0.07742, 0.09378, 0.52542
 
 
 def P(fam, base="K-median", f=1.0, over=None, eps=0.0, phi=0.0, theta=0.0, axis="y", xmult=2.0, pre_only=False,
-      grp=None):
+      grp=None, exact=False):
     sp = dict(fam=fam, base=base, f=f, over=over or {}, eps=round(eps, 6), phi=round(phi, 6),
-              theta=round(theta, 6), axis=axis, xmult=xmult, pre_only=pre_only, grp=grp or fam)
+              theta=round(theta, 6), axis=axis, xmult=xmult, pre_only=pre_only, grp=grp or fam, exact=exact)
     parts = [base + (f"x{f:g}" if f != 1.0 else "")] + [f"{k}={v:g}" for k, v in sorted((over or {}).items())]
     parts.append(fam)
     if eps:
@@ -40,63 +40,58 @@ def P(fam, base="K-median", f=1.0, over=None, eps=0.0, phi=0.0, theta=0.0, axis=
         parts.append(f"theta={theta:+.5f}" + ("" if axis == "y" else "x"))
     if pre_only:
         parts.append("PREONLY")
+    if exact:
+        parts.append("EXACT")
     sp["tag"] = "|".join(parts)
     return sp
 
 
 def phase(name):
+    """Grids trimmed (machine shared, ~6x slower than unloaded) to the producer's own grid values around each
+    cliff plus a few refinements; K-median and K-median x1.5 were run first in exact per-shot mode."""
     L = []
     if name in ("p1", "all"):
         for f in (1.0, 1.5, 1.6, 1.7, 1.8, 2.0):
             L.append(P("none", f=f, grp="baseline"))
-        for e in (0.05, 0.06, 0.065, 0.07, 0.075, 0.08, 0.085, 0.09):
-            L.append(P("OR", eps=e, grp="OR+"))
+        L.append(P("none", f=1.7, exact=True, grp="control exact"))
+        L.append(P("OR", eps=0.08, exact=True, grp="control exact"))
         for e in (0.06, 0.07, 0.075, 0.08, 0.085, 0.09):
+            L.append(P("OR", eps=e, grp="OR+"))
+        for e in (0.07, 0.075, 0.08, 0.085, 0.09):
             L.append(P("OR", eps=-e, grp="OR-"))
-        for ph in (0.07, 0.08, 0.085, 0.09, 0.095, 0.10, 0.11):
-            L.append(P("CP", phi=ph, grp="CP+"))
         for ph in (0.08, 0.09, 0.095, 0.10, 0.11):
+            L.append(P("CP", phi=ph, grp="CP+"))
+        for ph in (0.08, 0.09, 0.10, 0.11):
             L.append(P("CP", phi=-ph, grp="CP-"))
-        for th in (0.4, 0.45, 0.5, 0.525, 0.55, 0.6):
+        for th in (0.45, 0.5, 0.525, 0.55, 0.6):
             L.append(P("RB", theta=th, grp="RB"))
-        for s in (0.4, 0.5, 0.55, 0.6, 0.65, 0.7):
+        for s in (0.5, 0.55, 0.6, 0.65, 0.7):
             L.append(P("ALL", eps=s * E50, phi=s * P50, theta=s * T50, grp="ALL"))
     if name in ("p2", "all"):
-        for e in (0.10, 0.105, 0.11, 0.115, 0.12):
+        for e in (0.10, 0.11, 0.12):
             L.append(P("OR", base="zero", eps=e, grp="pure OR+"))
-        for e in (0.11, 0.115, 0.12, 0.125):
+        for e in (0.11, 0.12, 0.13):
             L.append(P("OR", base="zero", eps=-e, grp="pure OR-"))
-        for ph in (0.12, 0.125, 0.13, 0.135):
+        for ph in (0.12, 0.13, 0.14):
             L.append(P("CP", base="zero", phi=ph, grp="pure CP+"))
-        for ph in (0.13, 0.14, 0.145, 0.15):
+        for ph in (0.13, 0.14, 0.15):
             L.append(P("CP", base="zero", phi=-ph, grp="pure CP-"))
-        for th in (0.6, 0.625, 0.65, 0.675):
+        for th in (0.6, 0.65, 0.7):
             L.append(P("RB", base="zero", theta=th, grp="pure RB"))
-        # matched single-parameter incoherent controls and K-layered
-        for e2 in (5.5e-3, 5.81e-3, 6.2e-3):
+        for e2 in (5.5e-3, 6.0e-3):
             L.append(P("none", over=dict(e2=e2), grp="ctl e2"))
-        for e1 in (1.4e-3, 1.6e-3, 1.8e-3):
+        for e1 in (1.5e-3, 1.75e-3):
             L.append(P("none", over=dict(e1=e1), grp="ctl e1"))
-        for er in (0.13, 0.143, 0.155):
+        for er in (0.13, 0.16):
             L.append(P("none", over=dict(e_ro=er), grp="ctl e_ro"))
         L.append(P("none", base="K-layered", grp="K-layered"))
-        # beyond the cliff (false-certification exposure)
-        for e in (0.12, 0.15, 0.2):
-            L.append(P("OR", eps=e, grp="far OR"))
-        for ph in (0.15, 0.2, 0.3):
-            L.append(P("CP", phi=ph, grp="far CP"))
-        for th in (0.7, 0.8):
-            L.append(P("RB", theta=th, grp="far RB"))
-        for e in (0.15, 0.2):
-            L.append(P("OR", base="zero", eps=e, grp="far pure OR"))
-        for ph in (0.2, 0.3):
-            L.append(P("CP", base="zero", phi=ph, grp="far pure CP"))
-        # mixed signs and OR + CP only
-        for s in (0.5, 0.6, 0.7):
+        L.append(P("OR", eps=0.12, grp="far OR"))
+        L.append(P("CP", phi=0.15, grp="far CP"))
+        L.append(P("RB", theta=0.7, grp="far RB"))
+        for s in (0.5, 0.7):
             L.append(P("ALL", eps=-s * E50, phi=-s * P50, theta=s * T50, grp="ALL mixed"))
         L.append(P("ORCP", eps=0.7 * E50, phi=0.7 * P50, grp="OR+CP"))
-        # RBx at the producer's claimed range
-        for th in (1.3, 1.45, 1.6):
+        for th in (1.3, 1.6):
             L.append(P("RBx", theta=th, axis="x", grp="RBx"))
     if name in ("pre", "all"):
         for th in (0.1, 0.125, 0.15, 0.175, 0.2, 0.3):
@@ -147,7 +142,9 @@ def work(a):
         out["class_ii"] = dict(margin_by_key=[m[0] for m in mg], argmin_by_key=[m[1] for m in mg],
                                min_margin=min(m[0] for m in mg), all_class_ii=all(m[0] >= 0 for m in mg),
                                wrong_key_strict_gmax=[int(np.argmax(Ef[d]) + 1 != d) for d in range(1, 11)])
-        out["campaign"] = CC.run_campaigns(laws, T, sp["tag"])
+        # K-median and K-median x1.5 (first two points) and the 'exact' controls: per-shot rows + order guard
+        exact = sp.get("exact", False) or sp["tag"] in ("K-median|none", "K-medianx1.5|none")
+        out["campaign"] = CC.run_campaigns(laws, T, sp["tag"], fast=not exact)
     out["sec"] = time.time() - t0
     K.dumpj(out, path)
     c = out.get("campaign", {})

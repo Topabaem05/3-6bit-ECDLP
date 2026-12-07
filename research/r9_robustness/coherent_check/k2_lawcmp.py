@@ -23,7 +23,7 @@ def my_to_prod(tag):
     base = parts[0]
     rest = parts[1:]
     over = [p for p in rest if re.match(r"^e(1|2|_ro)=", p)]
-    rest = [p for p in rest if p not in over and p != "PREONLY"]
+    rest = [p for p in rest if p not in over and p not in ("PREONLY", "EXACT")]
     if base == "zero":
         b = "none"
     elif base.startswith("K-medianx"):
