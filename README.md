@@ -122,7 +122,7 @@
 - [`paper/`](research/r6_m4_redesign/paper/): 논문 LaTeX 초안(`main.tex`), 수치 매크로(`numbers.tex`, `numbers_manifest.json`), 그림(`figures/`), 생성 스크립트(`scripts/`).
 - [`REPORT_v5_재검증과_연구진행.md`](REPORT_v5_재검증과_연구진행.md): 원본 패키지 재검증 종합 보고서.
 
-마지막 갱신: 2026-12-07. 생성: `tools/update_readme.py`. 근거: `research/r6_m4_redesign/paper/numbers_manifest.json`(매크로 445개), `research/r6_m4_redesign/paper/figures/manifest.json`(그림 7개). M4H 최종 판정: 없음(진행 중).
+마지막 갱신: 2026-12-07. 생성: `tools/update_readme.py`. 근거: `research/r6_m4_redesign/paper/numbers_manifest.json`(매크로 590개), `research/r6_m4_redesign/paper/figures/manifest.json`(그림 7개). M4H 최종 판정: 없음(진행 중).
 <!-- RESULTS:END -->
 
 ## 구조
