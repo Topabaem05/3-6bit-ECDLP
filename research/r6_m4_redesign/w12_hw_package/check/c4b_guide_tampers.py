@@ -154,9 +154,10 @@ ws = fresh("g7")
 res["G7_second_submission_of_B"] = call(ws, "s4d_submit.py", "--job", "B", "--offline", "--accept-outside-sim-region")
 res["all_refused"] = all((v.get("rc", 1) != 0) if "rc" in v else (v["submit_B"]["rc"] != 0 and v["next_cap_B_action"] == "STOP"
                                                                    and "STOP" in v["submit_B"]["last"])
-                         for k, v in res.items() if k.startswith("G") and not k.startswith("G5_"))
+                         for k, v in res.items() if k.startswith("G") and not k.startswith("G5_") and isinstance(v, dict))
 res["G5_copy_change_accepted_as_expected"] = res["G5_isa_qasm_copy_changed_after_audit"]["rc"] == 0
-res["no_traceback"] = all(not v.get("traceback", False) for k, v in res.items() if k.startswith("G") and "rc" in v)
+res["no_traceback"] = all(not v.get("traceback", False) for k, v in res.items()
+                          if k.startswith("G") and isinstance(v, dict) and "rc" in v)
 for k in [k for k in os.listdir(SCR) if k.startswith("tamper_")]:
     shutil.rmtree(os.path.join(SCR, k), ignore_errors=True)
 json.dump(res, open(OUT, "w"), indent=1, sort_keys=True)

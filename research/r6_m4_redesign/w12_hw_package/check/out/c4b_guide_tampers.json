@@ -16,20 +16,32 @@
  },
  "G4_UA_140": {
   "gate": {
-   "last": "-> next_cap_B.json sha256 dc003b1b5d882aa686abfa71c0ed7029a5a57ebc94a9cb31e6eacc0fadacfd0a",
+   "last": "-> next_cap_B.json sha256 96aa948cc188d77edba32e045ad38324add<TOKEN>db<TOKEN><TOKEN>a418e8",
    "rc": 0,
    "traceback": false
   },
   "next_cap_B_action": "STOP",
   "submit_B": {
-   "last": "<TOKEN>: no referee audit receipt for job B (run s4c_audit.py --job B)",
+   "last": "<TOKEN>: the gate file says STOP: U_A = 140.0 s > cap + margin = 138.0 s: the platform did not honour max_execution_time; registered rule: do not submit B (no c",
    "rc": 1,
    "traceback": false
   }
  },
- "G5_isa_changed_after_audit": {
+ "G5_copy_change_accepted_as_expected": true,
+ "G5_isa_qasm_copy_changed_after_audit": {
   "last": "<TOKEN> job A done (qiskit-aer, noiseless) -> /private/tmp/claude-501/s/<TOKEN>6513/scratchpad/chk/c4/tamper_g5/operator/job_A.json",
   "rc": 0,
+  "traceback": false
+ },
+ "G5_note": "the .qasm files are derived copies; s4d_submit submits the QPY circuits and binds them to the audited text through isa_qasm_sha256 and the receipt; a changed .qasm copy alone does not change what is submitted (expected: accepted).  G5b/G5c tamper with what IS submitted.",
+ "G5b_qpy_swapped": {
+  "last": "<TOKEN>: a QPY file changed after preparation",
+  "rc": 1,
+  "traceback": false
+ },
+ "G5c_qpy_swapped_manifest_rewritten": {
+  "last": "<TOKEN>: the audit receipt does not cover exactly these ISA circuits with a clean verdict",
+  "rc": 1,
   "traceback": false
  },
  "G6_tampered_campaign_same_declared_sha": {
@@ -42,6 +54,6 @@
   "rc": 1,
   "traceback": false
  },
- "all_refused": false,
+ "all_refused": true,
  "no_traceback": true
 }
