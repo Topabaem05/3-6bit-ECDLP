@@ -126,7 +126,16 @@ def main():
     bh_rel = "w13_campaign_v4_1/package/tools/budget/budget_hw.py"
     BH = L.load_sut(bh_rel, "budget_hw_sut", fx[bh_rel])
     PN = sys.modules.get("w12_common_pinning") or BH._common("pinning")
-    camp = PN.load_campaign(L.REG_PATH, csha)
+    camp41 = PN.load_campaign(L.REG_PATH, csha)
+    try:
+        BH.next_job_cap(camp41, "B", {"A": 50.0})
+        out["budget_hw_on_v41_registration"] = "ACCEPTED"
+    except Exception as e:                                          # noqa: BLE001
+        out["budget_hw_on_v41_registration"] = f"REFUSED ({type(e).__name__}): {str(e)[:160]}"
+    # fix-1 logic exercised on the rev-1 registration (same jobs, caps 133 / 336, margin 5, limit 480)
+    rev1 = os.path.join(L.R6, c["base_registration"]["file"])
+    camp = PN.load_campaign(rev1, c["base_registration"]["sha256"])
+    assert [int(j["max_execution_time_s"]) for j in camp["jobs"]] == [133, 336]
     rows = dict(n=0, stop_when_own_says_no=0, own_no_but_hw_submits=0, hw_cap_above_own=0, hw_total_over_480=0,
                 refused_inputs=0, reasons={})
     subs = [None, 100, 120, 133, 133.0, 134, 150, 200]
