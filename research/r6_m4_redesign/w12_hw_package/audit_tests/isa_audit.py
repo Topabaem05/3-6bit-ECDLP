@@ -645,8 +645,9 @@ def placement_maps(cfg, placement):
 
 def structure(prog, cfg, placement):
     qmap, edges, ctrl = placement_maps(cfg, placement)
-    used, czseq, nonnative, bad_edge, bad_meas, n_meas = set(), [], [], 0, 0, 0
-    for o in prog.flat():
+    used, nonnative, bad_edge, bad_meas, n_meas, n_cz = set(), [], 0, 0, 0, 0
+    wires = {}            # local qubit -> program-order list of CZ partners (canonical CZ DAG: commuting CZs on
+    for o in prog.flat():  # disjoint pairs may be listed in another program order by the transpiler)
         if o[0] == "g":
             used.update(o[3])
             if o[1] not in cfg["isa_gates"]:
@@ -655,8 +656,10 @@ def structure(prog, cfg, placement):
                 if o[1] != "cz" or frozenset(o[3]) not in edges:
                     bad_edge += 1
                 if o[1] == "cz":
-                    a, b = o[3]
-                    czseq.append(tuple(sorted((qmap.get(a, -1 - a), qmap.get(b, -1 - b)))))
+                    n_cz += 1
+                    a, b = (qmap.get(q, -1 - q) for q in o[3])
+                    wires.setdefault(a, []).append(b)
+                    wires.setdefault(b, []).append(a)
             elif len(o[3]) > 2:
                 bad_edge += 1
         elif o[0] == "m":
@@ -667,7 +670,8 @@ def structure(prog, cfg, placement):
         elif o[0] == "reset":
             used.add(o[1])
             nonnative.append("reset")
-    return dict(used=sorted(used), foreign=sorted(used - set(qmap)), czseq=czseq, n_cz=len(czseq),
+    czseq = tuple(sorted((q, tuple(p)) for q, p in wires.items()))
+    return dict(used=sorted(used), foreign=sorted(used - set(qmap)), czseq=czseq, n_cz=n_cz,
                 nonnative=sorted(set(nonnative)), bad_edge=bad_edge, bad_meas=bad_meas, n_meas=n_meas)
 
 
