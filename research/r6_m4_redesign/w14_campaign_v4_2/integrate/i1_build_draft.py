@@ -33,7 +33,7 @@ W14 = os.path.dirname(HERE)
 R6 = os.path.dirname(W14)
 OUT = os.path.join(HERE, "out")
 DRAFT = os.path.join(HERE, "campaign_v4_2_DRAFT.json")
-DRAFT_REVISION = 3            # bumped whenever the DRAFT is rebuilt after a change of an input or a fix
+DRAFT_REVISION = 1            # bumped whenever the DRAFT is rebuilt after a change of an input or a fix
 
 BASE = "w13_campaign_v4_1/campaign_v4_1.json"
 BASE_SHA = "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487"
@@ -170,7 +170,13 @@ def build():
                    "note": "v4.2 variant S: P1 mandatory, P1b / P2 optional and declared before P1, all inside the 480 s "
                            "(budget.jobs); circuits pinned (operator_chain.settings.probe_circuits); verdict rules "
                            "operator_chain.probe_rules (thresholds read from this registration)"}
-    c["paths"] = caps["paths"]
+    # integrate fix F4: the caps fragment lists "paths" among the replaced fields, but the pinned w10 budget tool
+    # (budget.allowed_paths / next_job_cap, called by the gate) reads campaign["paths"] as the CAMPAIGN job graph
+    # (lists of job names).  The DRAFT keeps that graph (v4.1 value, jobs A and B) and carries the caps fragment's
+    # attempt-path table (probes, PRE, A, B) as budget.paths (copied with the budget block above).
+    c["paths"] = base["paths"]
+    c["paths_note"] = ("campaign job graph read by the pinned w10 budget tool (A; A -> B).  The attempt paths with "
+                       "probes and the pre-job (all inside the 480 s) are budget.paths (PART caps)")
     # ---------------------------------------------------------------- PART rule (H-D7 item 3)
     for k, v in rule["new_blocks"].items():
         c[k] = v

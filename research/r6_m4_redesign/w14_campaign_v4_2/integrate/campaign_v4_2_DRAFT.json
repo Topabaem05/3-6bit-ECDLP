@@ -505,38 +505,15 @@
    "purpose": "10 targets + replica KATs + KF replica + canaries; the only job whose targets are analysed"
   }
  ],
- "paths": {
-  "rule": "P1 mandatory; P1b and P2 optional and declared (published) before P1; then PRE -> A -> B; every prefix allowed (any job may end the attempt)",
-  "worst_path": "P1->P1b->P2->PRE->A->B",
-  "worst_cap_sum_s": 458,
-  "worst_reserve_sum_s": 469,
-  "table": [
-   {
-    "path": "P1->PRE->A->B",
-    "cap_sum_s": 445,
-    "reserve_sum_s": 445,
-    "pess_per_pub_cost_s": 253.359
-   },
-   {
-    "path": "P1->P1b->PRE->A->B",
-    "cap_sum_s": 455,
-    "reserve_sum_s": 455,
-    "pess_per_pub_cost_s": 259.445
-   },
-   {
-    "path": "P1->P2->PRE->A->B",
-    "cap_sum_s": 448,
-    "reserve_sum_s": 459,
-    "pess_per_pub_cost_s": 267.043
-   },
-   {
-    "path": "P1->P1b->P2->PRE->A->B",
-    "cap_sum_s": 458,
-    "reserve_sum_s": 469,
-    "pess_per_pub_cost_s": 273.128
-   }
+ "paths": [
+  [
+   "A"
+  ],
+  [
+   "A",
+   "B"
   ]
- },
+ ],
  "budget": {
   "limit_s": 480.0,
   "allowance_s": 600.0,
@@ -1251,7 +1228,7 @@
   },
   "v4_2_statement": "H-D7 items 1-5 only block or report (gate, validity, duplicate-key block, budget refusals, C1-C3); the per-key bound 9e-7 and the campaign bound 9e-6 (THEOREM_v4, under C_tau) are unchanged (rule note section 2); the randomisation p-value is a design-based statement under (R) and (P) and decides nothing"
  },
- "draft_revision": 3,
+ "draft_revision": 1,
  "fragments": {
   "caps": {
    "file": "w14_campaign_v4_2/caps/out/campaign_v4_2_budget_fragment_DRAFT.json",
@@ -1275,6 +1252,7 @@
    "part": "H-D7 item 5 (official documentation, read 2026-12-07)"
   }
  },
+ "paths_note": "campaign job graph read by the pinned w10 budget tool (A; A -> B).  The attempt paths with probes and the pre-job (all inside the 480 s) are budget.paths (PART caps)",
  "duplicate_key_block": {
   "enabled": true,
   "decision": "H-D7 item 3",
