@@ -2,16 +2,16 @@
   "figures": {
     "fig10_stress_v41": {
       "script": "r6_m4_redesign/paper/figures/scripts/fig10_stress_v41.py",
-      "script_sha256": "fb96ec773a4c10e719ec185493b7f41509170530ca054ad9be74853918a219ae",
+      "script_sha256": "a95360ed8e6dd02f9bf4d11beac4d1b6bb98fa0f1267d4e42be9a124b46afbb6",
       "figlib_sha256": "cd5962bbfbad8e57915bccfe1171f1888322f7ab6920ece8b37bf12021974bf2",
       "outputs": [
         {
           "path": "r6_m4_redesign/paper/figures/fig10_stress_v41.png",
-          "sha256": "f1acf6924edc7b7ab38906ee50cd8fc81f1256007fa57dabbee5aa15f1ab676d"
+          "sha256": "9ebdb8c29ee0245d58446b8dc198495dc91e8047f29ad43cd64f3f38df4aa802"
         },
         {
           "path": "r6_m4_redesign/paper/figures/fig10_stress_v41.pdf",
-          "sha256": "d0236c7134f65f3db425314afe8f2cc93ce156e741036b604304aacad417c8e5"
+          "sha256": "cbee2c4303f2cc156a1435d0937f47f7cd14738c7d3f171a8aa1545afe14a5c9"
         }
       ],
       "evidence": [
@@ -45,6 +45,77 @@
       "notes": [
         "Producer numbers (w13_campaign_v4_1/protocol p4_stress); the independent H8 verifier totals are quoted from verification/v_eval4/results.json only in the note.",
         "Slot rows: rev 1 and v4.1 use separate Job B draws (registered vs random order); raw (rule S alone) counts differ there and both are drawn."
+      ],
+      "not_made": []
+    },
+    "fig11_budget": {
+      "script": "r6_m4_redesign/paper/figures/scripts/fig11_budget.py",
+      "script_sha256": "5c05cd983fb47e621cab9e8fd4c95280d46c340cfbdd3c6e6bd10c720cd8f033",
+      "figlib_sha256": "cd5962bbfbad8e57915bccfe1171f1888322f7ab6920ece8b37bf12021974bf2",
+      "outputs": [
+        {
+          "path": "r6_m4_redesign/paper/figures/fig11_budget.png",
+          "sha256": "04ecac24e4e41c197610ef7c2d9e1143675dc10e434fc2f79a9b17165878b8e1"
+        },
+        {
+          "path": "r6_m4_redesign/paper/figures/fig11_budget.pdf",
+          "sha256": "6a68e077223a8b7377dfc48d029e15e3b87386f6a2e07091e4aca240f16174f1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "r6_m4_redesign/verification/v_eval4_parts/H4/results.json",
+          "sha256": "e03ae3579f00fbdbfa2f6dc5d4e5af9ce0329bca38ea41f1eda01899cd05bb74",
+          "keys": [
+            "deciding_numbers/allowance/limit_s",
+            "deciding_numbers/cap_sum_if_prejob_counted_in_480_s",
+            "deciding_numbers/caps_s/A",
+            "deciding_numbers/caps_s/B",
+            "deciding_numbers/limit_s",
+            "deciding_numbers/prejob/cap_s"
+          ]
+        },
+        {
+          "path": "r6_m4_redesign/w14_campaign_v4_2/caps/out/campaign_v4_2_budget_fragment_DRAFT.json",
+          "sha256": "1ffcc7a0e967b64aa8671c25199d1fc7c21020d4288d026e9667a7b523dc81ae",
+          "keys": [
+            "allowance_s",
+            "caps/A",
+            "caps/B",
+            "caps/P1",
+            "caps/P1b",
+            "caps/P2",
+            "caps/PRE",
+            "limit_s",
+            "paths/table/[]/cap_sum_s",
+            "paths/table/[]/path",
+            "paths/table/[]/reserve_sum_s",
+            "reserves/A",
+            "reserves/B",
+            "reserves/P1",
+            "reserves/P1b",
+            "reserves/P2",
+            "reserves/PRE",
+            "status",
+            "v41_comparison/v41_caps/A",
+            "v41_comparison/v41_caps/B",
+            "v41_comparison/v41_prejob_cap_s",
+            "v41_comparison/v41_with_prejob_inside_s/with_prejob_30",
+            "variant/chosen"
+          ]
+        },
+        {
+          "path": "r6_m4_redesign/w14_campaign_v4_2/caps/results.json",
+          "sha256": "66646ba133999792e7db07232076331f566047793cf7c57a12911324fb971f92",
+          "keys": [
+            "all_checks_true",
+            "chosen_variant"
+          ]
+        }
+      ],
+      "caption_draft": "Hard QPU budget per allowed path: sums of per-job caps (max_execution_time). Campaign v4.1 as registered: A 133 s, A->B 469 s <= 480 s, because decision H-D6 counts the calibration pre-job (30 s cap) outside the 480 s; counted inside, PRE->A->B needs 499 s > 480 s. Campaign v4.2 DRAFT (variant S; not registered, not verified): probes, pre-job and both jobs inside the 480 s on every allowed path, largest cap sum 458 s (reserve 469 s, hatched: the probe P2 reserve above its 3 s cap). Dashed: 480 s hard budget; dotted: 600 s allowance. Arithmetic only; the R5 cost model is an assumption.",
+      "notes": [
+        "v4.2 caps are the DRAFT of w14_campaign_v4_2/caps (variant S); campaign v4.2 results are not shown or used."
       ],
       "not_made": []
     },

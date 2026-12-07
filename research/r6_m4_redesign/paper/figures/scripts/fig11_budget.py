@@ -54,6 +54,9 @@ def main():
     if lim != fr["limit_s"] or allow != fr["allowance_s"]:
         raise ValueError("limits differ between v4.1 H4 and the v4.2 draft")
     ca, cb, cpre = dn["caps_s"]["A"], dn["caps_s"]["B"], dn["prejob"]["cap_s"]
+    if cpre != int(cpre):
+        raise ValueError("non-integer pre-job cap")
+    cpre = int(cpre)
     vc = fr["v41_comparison"]
     if [vc["v41_caps"]["A"], vc["v41_caps"]["B"], vc["v41_prejob_cap_s"]] != [ca, cb, cpre]:
         raise ValueError("v4.1 caps differ between H4 and the draft's v4.1 comparison")
@@ -88,7 +91,7 @@ def main():
         for j, c, r in segs:
             ax.barh(y, c, left=x, height=0.62, color=COL[j], edgecolor="white", lw=1.0, zorder=3)
             if c >= 18:
-                ax.text(x + c / 2, y, f"{j} {c}", ha="center", va="center", fontsize=10.5,
+                ax.text(x + c / 2, y, f"{j} {c}" if c >= 40 else j, ha="center", va="center", fontsize=10.5,
                         color="white" if j in ("A", "PRE", "P1") else fl.PALETTE["grey_3"], zorder=5)
             x += c
             if r:
@@ -98,20 +101,24 @@ def main():
         totr = sum(c + r for _, c, r in segs)
         txt = f"{tot} s" + (f" (reserve {totr} s)" if totr != tot else "")
         over = tot > lim
-        ax.text(x + 6, y, txt, va="center", ha="left", fontsize=12,
+        ax.text(allow + 12, y, txt, va="center", ha="left", fontsize=12,
                 color=fl.PALETTE["red_strong"] if over else fl.PALETTE["grey_3"],
                 fontweight="bold" if over else "normal", zorder=5)
         y += 1.0
     ax.axvline(lim, color=fl.PALETTE["red_strong"], lw=2.2, ls="--", zorder=4)
     ax.axvline(allow, color=fl.PALETTE["grey_2"], lw=2.0, ls=":", zorder=4)
-    ax.text(lim, -0.75, f"{lim:g} s hard budget\n(sum of caps, every allowed path)", ha="center", va="bottom",
+    ax.text(lim - 4, -0.62, f"{lim:g} s hard budget", ha="right", va="center",
             fontsize=11.5, color=fl.PALETTE["red_strong"])
-    ax.text(allow, -0.75, f"{allow:g} s allowance", ha="center", va="bottom", fontsize=11.5,
+    ax.text(allow - 4, -0.62, f"{allow:g} s allowance", ha="right", va="center", fontsize=11.5,
             color=fl.PALETTE["grey_2"])
+    ax.text(allow + 12, -0.62, "sum of caps", ha="left", va="center", fontsize=12, fontweight="bold",
+            color=fl.PALETTE["grey_3"])
     ax.set_yticks(ys)
     ax.set_yticklabels([r[0] for r in rows], fontsize=12)
     ax.set_ylim(y - 0.4, -0.9)
-    ax.set_xlim(0, allow + 70)
+    ax.set_xlim(0, allow + 175)
+    ax.spines["right"].set_visible(False)
+    ax.set_xticks(list(range(0, int(allow) + 1, 100)))
     ax.set_xlabel("sum of per-job caps max_execution_time on the path (s)")
     handles = [Patch(facecolor=COL[j], edgecolor="white", label=JOB_LABEL[j]) for j in COL]
     handles.append(Patch(facecolor="white", edgecolor=COL["P2"], hatch="///", label="P2 reserve above its cap"))
