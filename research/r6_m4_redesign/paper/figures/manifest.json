@@ -1,0 +1,82 @@
+{
+  "figures": {
+    "fig2_resources": {
+      "script": "r6_m4_redesign/paper/figures/scripts/fig2_resources.py",
+      "script_sha256": "95ac917616ca26ae61e19211c8845badf9523bbd8548cedf611d2466d28eb19e",
+      "figlib_sha256": "96b2cf90b18050ee47617f230e058a551b3c4172f87a883d571b74c04e4954bd",
+      "outputs": [
+        {
+          "path": "r6_m4_redesign/paper/figures/fig2_resources.png",
+          "sha256": "65e0866366fec8fba2ebe0314149123770d59a445ea3f9360dfc62c2336e1ade"
+        },
+        {
+          "path": "r6_m4_redesign/paper/figures/fig2_resources.pdf",
+          "sha256": "d6b2f98bb5c53aeba5659d5d8bd170f7f1def8bbbffc5fe7f85793c46f5c8da4"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "r1_qasm_audit/out_s5_resources.json",
+          "sha256": "cad0875a093208e4b4ba294554a2132db5215e3642fac520c06f6558e9708e6d",
+          "keys": [
+            "cz_total"
+          ]
+        },
+        {
+          "path": "r6_m4_redesign/SPEC.md",
+          "sha256": "6cb738938ca22f0a95318a6bf05ecaee841410acf4c042a63e29098eb77397f0",
+          "keys": [
+            "regex:package key is d\\* = (\\d+)#g1"
+          ]
+        },
+        {
+          "path": "r6_m4_redesign/w4_eval/out/s5_breakeven.json",
+          "sha256": "52a1faf32587e871ce221ea79d4b4ce8d7d7c147bbd0c4956313a25244bc7ce5",
+          "keys": [
+            "curves/K-good/crossings_worst_key/N90_worst=2048/cz",
+            "curves/K-good/crossings_worst_key/N90_worst=8192/cz",
+            "curves/K-good/emulated_below_base/[]/cz_effective_d7",
+            "curves/K-good/emulated_below_base/[]/n90_worst",
+            "curves/K-good/points/[]/cz_d7",
+            "curves/K-good/points/[]/cz_max",
+            "curves/K-good/points/[]/cz_min",
+            "curves/K-good/points/[]/n90_worst",
+            "curves/K-median/crossings_worst_key/N90_worst=2048/cz",
+            "curves/K-median/crossings_worst_key/N90_worst=8192/cz",
+            "curves/K-median/emulated_below_base/[]/cz_effective_d7",
+            "curves/K-median/emulated_below_base/[]/n90_worst",
+            "curves/K-median/points/[]/cz_d7",
+            "curves/K-median/points/[]/cz_max",
+            "curves/K-median/points/[]/cz_min",
+            "curves/K-median/points/[]/n90_worst",
+            "design/base_cz_d7"
+          ]
+        },
+        {
+          "path": "r6_m4_redesign/w4_eval/results.json",
+          "sha256": "ca4b97e42da1a3d3f968bb231f04eca71e5984dfa17cd4f819426a67d90ca196",
+          "keys": [
+            "noiseless/cz_by_design/H-direct|T5|4,4/cz_range/[]",
+            "noiseless/cz_by_design/L-conj|T5|4,4/cz_range/[]",
+            "noiseless/cz_by_design/L-direct|T5|4,4/cz_d7",
+            "noiseless/cz_by_design/L-direct|T5|4,4/cz_range/[]",
+            "noiseless/cz_by_design/L-merged|T5|4,4/cz_range/[]"
+          ]
+        }
+      ],
+      "caption_draft": "Two-qubit-gate cost and break-even. (a) CZ count per key circuit for the original package circuit (2,412 CZ, key 7 only) and the redesigned (4,4) circuits on the T5 layout; bars span the minimum to maximum over keys 1-10 (L-conj 896-914, L-merged 447-486 [structure-exposing, d readable from the circuit, hatched], L-direct 509-530, H-direct 323-337). (b) Worst-key N90 under rule R for H-direct circuits padded with logically trivial CZ pairs (W4); K-median crossings at about 423 CZ (N90 = 2,048) and 737 CZ (N90 = 8,192). Points below 330 CZ (the unpadded key-7 circuit) are an error-scaled emulation (estimate); arrows mark N90 = infinity (rule R margin below its floor). The curve was not recomputed under rule S. Simulation only, assumed noise model.",
+      "notes": [
+        "x-axis of (b) uses the CZ count of the key-7 member of each padded family; the per-key spread is at most +-7 CZ (cz_min/cz_max in the evidence).",
+        "Per-key CZ values are shown only as ranges (no per-key or per-file values)."
+      ],
+      "not_made": []
+    }
+  },
+  "about": {
+    "description": "figure -> script -> evidence files (sha256, key paths read) -> caption draft",
+    "paths_relative_to": "research/",
+    "caveat": "All results are simulation-only under an assumed noise model; nothing was run on hardware.",
+    "style": "style conventions after figures4papers (Chen Liu), CC BY-NC 4.0",
+    "privacy": "no file-ID -> key mapping and no per-key data in file-ID order is stored here"
+  }
+}
