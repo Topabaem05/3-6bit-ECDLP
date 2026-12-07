@@ -68,6 +68,7 @@ for d in range(1, 11):
     tv_own = max(tv_own, 0.5 * float(np.abs(P - CA.ideal_law(d)).sum()))
     tv_other_min = min(tv_other_min, min(0.5 * float(np.abs(P - CA.ideal_law(e)).sum()) for e in range(1, 11) if e != d))
 res["a_vs_dmsim_max_abs_dP"] = maxdp
+res["note_a_stages_key_independent"] = "a-stage segments a1..a3 have identical text in all 10 W4 circuits (depend on G only)"
 res["b_tvd_own_key_max"] = tv_own
 res["b_tvd_other_keys_min"] = tv_other_min
 print("(a)(b)", maxdp, tv_own, tv_other_min, flush=True)
@@ -111,6 +112,23 @@ def mutate_stage(text_d, text_e, stage=4):
     return "\n".join(L1[:a1] + L2[a2:b2] + L1[b1:])
 
 
+def mutate_within(text, dst, src):
+    """replace the ops of stage dst by the ops of stage src of the SAME circuit (a wrong stage constant)."""
+    L, idx = segments(text)
+
+    def span(s):
+        start = 0 if s == 0 else idx[s - 1] + 1
+        while start < len(L) and (L[start].strip().startswith("if") or L[start].strip() == "}" or
+                                  (L[start].strip().startswith("x ") and L[start - 1].strip().startswith("if"))):
+            start += 1
+        return start, idx[s]
+    a, b = span(dst)
+    c, d = span(src)
+    return "\n".join(L[:a] + L[c:d] + L[b:])
+
+
+# a-stage segments a1..a3 are identical for all 10 keys (they depend only on G), so "a-stage from another key" is not an
+# error; the a-side injection is a wrong stage constant inside one circuit instead.
 tmp = tempfile.mkdtemp(prefix="x3_t7_")
 try:
     fx = W.build_fixture(os.path.join(tmp, "fx"), W.seed_of("t7"))
@@ -134,8 +152,9 @@ try:
     b[t1] = mutate_stage(w4text(d1), w4text(e1), stage=4)
     inj["c2_one_b_stage_from_other_key"] = b
     b = dict(base)
-    b[tg[1]] = mutate_stage(w4text(fx["targets"][tg[1]]), w4text((fx["targets"][tg[1]] % 10) + 1), stage=1)
-    inj["c2b_one_a_stage_from_other_key"] = b
+    b[tg[1]] = mutate_stage(w4text(fx["targets"][tg[1]]), w4text(fx["targets"][tg[1]]).replace("measure", "measure", 1),
+                            stage=1) if False else mutate_within(w4text(fx["targets"][tg[1]]), dst=1, src=2)
+    inj["c2b_a1_stage_given_the_a2_constant"] = b
     kat2 = [c for c, k in fx["kats"].items() if k == 2][0]
     b = dict(base)
     b[kat2] = w4text(pow(2, -1, 11))

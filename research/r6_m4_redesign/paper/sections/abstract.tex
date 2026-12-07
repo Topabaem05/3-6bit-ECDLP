@@ -1,0 +1,29 @@
+% sections/abstract.tex
+\begin{abstract}
+We redesign, and verify in classical simulation only, a small semiclassical Shor
+elliptic-curve discrete-logarithm (ECDLP) dynamic circuit for the group of order
+$r=\numGroupOrder$ of $E(\mathbb{F}_{\numFieldP})\colon y^2=x^3+\numCurveA x+\numCurveB$,
+as a benchmark of coherent mid-circuit measurement and feed-forward on an IBM Heron~r2-class
+device. The original circuit of the package we started from has \czPackage{} CZ gates; under
+\numROneSettings{} assumed noise settings its fitted signal fraction is at most
+\etaPackageMax{}, and it cannot be certified within the shot budget. With a key-free,
+permutation-table-keyed compilation of controlled point-addition blocks we obtain circuits for
+all \numKeys{} keys with \czLdirectMin--\czLdirectMax{} CZ (\Ldirect, every block exact on all
+\numBlockBasis{} basis states) and \czHdirectMin--\czHdirectMax{} CZ (\Hdirect, first-register
+blocks exact only on reachable inputs). We introduce \ruleS, a pre-registered certification rule
+built from betting e-processes and a split universal-inference independence test, and prove a
+finite-sample per-key false-certification bound of \boundPerKey{} for two stated classes of data
+laws: i.i.d.\ product laws, and laws whose true key weakly maximises the pre-registered
+statistic. Under an assumed noise model (exact branch density-matrix simulation) the \Ldirect{}
+design meets all seven criteria of a simulation milestone defined in advance (after one revision):
+worst-key probability of certification \vevalMinPSixK{} at \nDeval{} shots per key, no false
+certification in \vevalNullTrialsTotal{} null trials, a modelled worst-case QPU time of
+\qpuWorstBase{}~s against a \critElimitS{}~s limit, and agreement with an independent Aer
+re-simulation within \aerMaxdPSixK{} at the campaign shot counts. The verdict relies on seven
+interpretation decisions that were taken without the user's confirmation, and ``independent''
+verification means separate AI-agent sessions with separate code but the same model. Nothing
+was run on hardware, the theorem has not had human expert review, and building the oracle
+requires enumerating the group, so the circuits are hardware benchmarks, not cryptanalysis. A
+follow-up milestone on the hardware readiness of a fixed-$N$ \Hdirect{} campaign is running;
+its results are placeholders (\MfourHPending) in this draft.
+\end{abstract}
