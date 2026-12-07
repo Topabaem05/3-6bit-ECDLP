@@ -160,7 +160,7 @@ def main():
     for fam, rows in fams.items():
         for prefix in ("leak_cz_def", "leak_cz_worst", "leak_meas_worst", "nq_all", "nq_ab", "nq1_ab", "nq0_ab", "xt",
                        "stark", "init", "ro_asym"):
-            sel = [r for r in rows if r["name"].startswith(prefix + "|")]
+            sel = [r for r in rows if r["name"].startswith(prefix + "|") and r["name"].count("|") == 1]
             if not sel:
                 continue
             neg = [r["name"] for r in sel if r["n_negative"] > 0]
