@@ -1,0 +1,536 @@
+{
+ "all_checks_true": true,
+ "allowance": {
+  "dead_zone_note": "remaining in [509, 514) s before the pre-job + a pre-job usage in (remaining-479, 35] s -> the before-A rule (>= 479 s) stops the campaign; safe side (no campaign), no overspend",
+  "limit_s": 600.0,
+  "need_before_A_s": 479.0,
+  "need_before_prejob_s": 509.0,
+  "probes_listed_s": 43.7,
+  "registered_before_A_s": 479,
+  "registered_before_prejob_s": 509.0,
+  "registered_total_worst_s": 552.7,
+  "total_with_probes_s": 552.7,
+  "worst_chain_with_B_overrun_tolerance_s": 514.0,
+  "worst_honoured_chain_PRE_A_B_s": 509.0
+ },
+ "allowed_paths": [
+  "A",
+  "A->B"
+ ],
+ "break_even": {
+  "binding_job": {
+   "2s_per_job": "A",
+   "2s_per_pub": "B",
+   "5s_per_job": "A",
+   "5s_per_pub": "A",
+   "all_inclusive_no_overhead": "B"
+  },
+  "binding_ms": {
+   "2s_per_job": 2.907493,
+   "2s_per_pub": 2.633231,
+   "5s_per_job": 2.840909,
+   "5s_per_pub": 2.175071,
+   "all_inclusive_no_overhead": 2.929688
+  },
+  "definition": "per-shot cost c (s) at which n_sub x overhead + shots x c = cap (job) or = 480 s (path, no caps); a real per-shot cost above the job value means max_execution_time cuts that job -> no conclusion",
+  "effective_minus_registered_c_star_ms": -0.015935,
+  "multiplier_on_r5_per_shot_cost_to_reach_cap": {
+   "A": {
+    "base_per_job": 10.4648,
+    "base_per_pub": 9.5062,
+    "pess_per_job": 5.0704,
+    "pess_per_pub": 3.882
+   },
+   "B": {
+    "base_per_job": 10.0296,
+    "base_per_pub": 9.0687,
+    "pess_per_job": 4.9578,
+    "pess_per_pub": 3.7596
+   }
+  },
+  "per_job_ms": {
+   "A": {
+    "2s_per_job": 2.907493,
+    "2s_per_pub": 2.641158,
+    "5s_per_job": 2.840909,
+    "5s_per_pub": 2.175071,
+    "all_inclusive_no_overhead": 2.951882
+   },
+   "B": {
+    "2s_per_job": 2.912249,
+    "2s_per_pub": 2.633231,
+    "5s_per_job": 2.886091,
+    "5s_per_pub": 2.188546,
+    "all_inclusive_no_overhead": 2.929688
+   }
+  },
+  "per_path_limit_ms": {
+   "A": {
+    "2s_per_job": 10.60902,
+    "2s_per_pub": 10.342685,
+    "5s_per_job": 10.542436,
+    "5s_per_pub": 9.876598
+   },
+   "A->B": {
+    "2s_per_job": 2.979768,
+    "2s_per_pub": 2.704327,
+    "5s_per_job": 2.942208,
+    "5s_per_pub": 2.253606
+   }
+  },
+  "r5_model_per_shot_ms": {
+   "base_cal": 0.26,
+   "base_hdirect": 0.2927,
+   "pess_cal": 0.5292,
+   "pess_hdirect": 0.5862
+  },
+  "r5_package_note": "research/r5_context/RESULTS.md section 2: seconds per shot implied by the earlier package's job table (source unknown); used by H-D6 as the comparison range for break-even values",
+  "r5_package_recorded_ms": [
+   1.03,
+   1.28
+  ],
+  "registered_c_star_ms": 2.191005608974359
+ },
+ "cap_sum_if_prejob_were_counted_in_480_s": 499.0,
+ "cap_sums_s": {
+  "A": 133.0,
+  "A->B": 469.0
+ },
+ "caps_rule": {
+  "c_star_exact": "175/79872 s",
+  "c_star_ms": 2.191005608974,
+  "caps_from_rule": {
+   "A": 133,
+   "B": 336
+  },
+  "caps_registered": {
+   "A": 133,
+   "B": 336
+  },
+  "registered_c_star_ms": 2.191005608974359,
+  "sum_caps_from_rule": 469,
+  "target_sum_s": 470.0,
+  "total_pubs": 24,
+  "total_shots": 159744
+ },
+ "checks": {
+  "A_paths_graph_equals_registered": true,
+  "A_prejob_not_a_campaign_job": true,
+  "A_probes_not_registered": true,
+  "A_second_attempt_not_registered": true,
+  "B_every_path_cap_sum_le_480": true,
+  "B_jobs_caps_equal_budget_block": true,
+  "B_limit_is_480": true,
+  "B_registered_path_cap_sums_equal": true,
+  "C_every_campaign_role_has_duration": true,
+  "C_every_job_cost_le_cap_all_4_variants": true,
+  "C_every_path_cost_le_480_all_4_variants": true,
+  "C_every_path_cost_le_cap_sum": true,
+  "C_model_values_as_SPEC_v4": true,
+  "C_registered_path_costs_match_to_1ms": true,
+  "D_caps_equal_caps_rule": true,
+  "D_registered_c_star_matches": true,
+  "D_sum_caps_le_limit_minus_safety": true,
+  "E_campaign_jobs_not_cut_at_r5_recorded_range": true,
+  "F_rolling_margin_is_5": true,
+  "F_rolling_worst_total_le_480": true,
+  "G_allowance_arithmetic_matches": true,
+  "G_allowance_within_600": true,
+  "G_prejob_cost_le_cap_all_variants": true,
+  "G_prejob_outside_480": true,
+  "G_prejob_registered_costs_match": true,
+  "G_prejob_role_has_no_registered_duration": true,
+  "H_gate_stops_on_incomplete": true,
+  "H_jobB_invalid_on_incomplete": true,
+  "H_outcome_table_cut_is_no_conclusion": true,
+  "H_per_target_not_analyzed_on_cut": true,
+  "H_prejob_integrity_and_cap_rules": true
+ },
+ "failed_checks": [],
+ "job_cost_over_cap": {
+  "A": {
+   "base_per_job": 0.10916,
+   "base_per_pub": 0.19938,
+   "pess_per_job": 0.2274,
+   "pess_per_pub": 0.45297
+  },
+  "B": {
+   "base_per_job": 0.10506,
+   "base_per_pub": 0.2003,
+   "pess_per_job": 0.21358,
+   "pess_per_pub": 0.45168
+  }
+ },
+ "job_costs_s": {
+  "A": {
+   "base_per_job": 14.5181952,
+   "base_per_pub": 26.5181952,
+   "pess_per_job": 30.2444672,
+   "pess_per_pub": 60.2444672
+  },
+  "B": {
+   "base_per_job": 35.3012992,
+   "base_per_pub": 67.3012992,
+   "pess_per_job": 71.7631616,
+   "pess_per_pub": 151.7631616
+  }
+ },
+ "jobs": {
+  "A": {
+   "after": null,
+   "cap_s": 133,
+   "n_pubs": 7,
+   "roles": {
+    "cal": 4,
+    "kat": 2,
+    "kf": 1
+   },
+   "shots": 45056
+  },
+  "B": {
+   "after": {
+    "decision": "RUN_B",
+    "job": "A"
+   },
+   "cap_s": 336,
+   "n_pubs": 17,
+   "roles": {
+    "cal": 4,
+    "kat": 2,
+    "kf": 1,
+    "target": 10
+   },
+   "shots": 114688
+  }
+ },
+ "notes": [
+  "rolling-cap worst totals assume the platform honours max_execution_time (registered assumption; the 'cap not honoured' rule only stops the NEXT job)"
+ ],
+ "path_costs_s": {
+  "A": {
+   "base_per_job": 14.5181952,
+   "base_per_pub": 26.5181952,
+   "pess_per_job": 30.2444672,
+   "pess_per_pub": 60.2444672
+  },
+  "A->B": {
+   "base_per_job": 49.8194944,
+   "base_per_pub": 93.8194944,
+   "pess_per_job": 102.0076288,
+   "pess_per_pub": 212.0076288
+  }
+ },
+ "prejob": {
+  "break_even_all_inclusive_ms": 3.662109,
+  "break_even_ms": {
+   "2s_per_job": 3.417969,
+   "2s_per_pub": 2.685547,
+   "5s_per_job": 3.051758,
+   "5s_per_pub": 1.220703
+  },
+  "cap_s": 30.0,
+  "cost_over_cap": {
+   "base": 0.3399,
+   "pess": 0.81506
+  },
+  "cost_s": {
+   "base": {
+    "per_job_total": 4.1968896,
+    "per_pub": {
+     "CALT": 2.53248,
+     "CALZ": 2.53248,
+     "CALZXT": 2.53248,
+     "KF0": 2.5994496
+    },
+    "per_pub_total": 10.1968896,
+    "per_pub_total_all_hdirect_duration": 10.3977984
+   },
+   "pess": {
+    "per_job_total": 9.4519424,
+    "per_pub": {
+     "CALT": 6.0838016,
+     "CALZ": 6.0838016,
+     "CALZXT": 6.0838016,
+     "KF0": 6.2005376
+    },
+    "per_pub_total": 24.4519424,
+    "per_pub_total_all_hdirect_duration": 24.8021504
+   }
+  },
+  "duration_type_assumed": {
+   "CALT": "cal",
+   "CALZ": "cal",
+   "CALZXT": "cal",
+   "KF0": "kf"
+  },
+  "n_pubs": 4,
+  "overrun_margin_s": 5.0,
+  "pess_per_pub_break_even_in_r5_recorded_range": true,
+  "r5_recorded_range_vs_cap": {
+   "PRE@1.03ms:2s_per_job": {
+    "cap_s": 30.0,
+    "cut": false,
+    "usage_s": 10.4378
+   },
+   "PRE@1.03ms:2s_per_pub": {
+    "cap_s": 30.0,
+    "cut": false,
+    "usage_s": 16.4378
+   },
+   "PRE@1.03ms:5s_per_job": {
+    "cap_s": 30.0,
+    "cut": false,
+    "usage_s": 13.4378
+   },
+   "PRE@1.03ms:5s_per_pub": {
+    "cap_s": 30.0,
+    "cut": false,
+    "usage_s": 28.4378
+   },
+   "PRE@1.28ms:2s_per_job": {
+    "cap_s": 30.0,
+    "cut": false,
+    "usage_s": 12.4858
+   },
+   "PRE@1.28ms:2s_per_pub": {
+    "cap_s": 30.0,
+    "cut": false,
+    "usage_s": 18.4858
+   },
+   "PRE@1.28ms:5s_per_job": {
+    "cap_s": 30.0,
+    "cut": false,
+    "usage_s": 15.4858
+   },
+   "PRE@1.28ms:5s_per_pub": {
+    "cap_s": 30.0,
+    "cut": true,
+    "usage_s": 30.4858
+   }
+  },
+  "registered_comparison": {
+   "base:CALT": {
+    "abs_diff": 0.0,
+    "mine": 2.53248,
+    "registered": 2.53248
+   },
+   "base:CALZ": {
+    "abs_diff": 0.0,
+    "mine": 2.53248,
+    "registered": 2.53248
+   },
+   "base:CALZXT": {
+    "abs_diff": 0.0,
+    "mine": 2.53248,
+    "registered": 2.53248
+   },
+   "base:KF0": {
+    "abs_diff": 0.0,
+    "mine": 2.5994496,
+    "registered": 2.5994496
+   },
+   "base:per_job_total": {
+    "abs_diff": 0.0,
+    "mine": 4.1968896,
+    "registered": 4.1968896
+   },
+   "base:per_pub_total": {
+    "abs_diff": 0.0,
+    "mine": 10.1968896,
+    "registered": 10.196889599999999
+   },
+   "pess:CALT": {
+    "abs_diff": 0.0,
+    "mine": 6.0838016,
+    "registered": 6.0838016
+   },
+   "pess:CALZ": {
+    "abs_diff": 0.0,
+    "mine": 6.0838016,
+    "registered": 6.0838016
+   },
+   "pess:CALZXT": {
+    "abs_diff": 0.0,
+    "mine": 6.0838016,
+    "registered": 6.0838016
+   },
+   "pess:KF0": {
+    "abs_diff": 8.881784197001252e-16,
+    "mine": 6.2005376,
+    "registered": 6.2005376000000005
+   },
+   "pess:per_job_total": {
+    "abs_diff": 0.0,
+    "mine": 9.4519424,
+    "registered": 9.4519424
+   },
+   "pess:per_pub_total": {
+    "abs_diff": 0.0,
+    "mine": 24.4519424,
+    "registered": 24.451942400000004
+   }
+  },
+  "shots": 8192
+ },
+ "r5_recorded_range_vs_caps": {
+  "A@1.03ms:2s_per_job": {
+   "cap_s": 133,
+   "cut": false,
+   "usage_s": 48.4077
+  },
+  "A@1.03ms:2s_per_pub": {
+   "cap_s": 133,
+   "cut": false,
+   "usage_s": 60.4077
+  },
+  "A@1.03ms:5s_per_job": {
+   "cap_s": 133,
+   "cut": false,
+   "usage_s": 51.4077
+  },
+  "A@1.03ms:5s_per_pub": {
+   "cap_s": 133,
+   "cut": false,
+   "usage_s": 81.4077
+  },
+  "A@1.03ms:all_inclusive": {
+   "cap_s": 133,
+   "cut": false,
+   "usage_s": 46.4077
+  },
+  "A@1.28ms:2s_per_job": {
+   "cap_s": 133,
+   "cut": false,
+   "usage_s": 59.6717
+  },
+  "A@1.28ms:2s_per_pub": {
+   "cap_s": 133,
+   "cut": false,
+   "usage_s": 71.6717
+  },
+  "A@1.28ms:5s_per_job": {
+   "cap_s": 133,
+   "cut": false,
+   "usage_s": 62.6717
+  },
+  "A@1.28ms:5s_per_pub": {
+   "cap_s": 133,
+   "cut": false,
+   "usage_s": 92.6717
+  },
+  "A@1.28ms:all_inclusive": {
+   "cap_s": 133,
+   "cut": false,
+   "usage_s": 57.6717
+  },
+  "B@1.03ms:2s_per_job": {
+   "cap_s": 336,
+   "cut": false,
+   "usage_s": 120.1286
+  },
+  "B@1.03ms:2s_per_pub": {
+   "cap_s": 336,
+   "cut": false,
+   "usage_s": 152.1286
+  },
+  "B@1.03ms:5s_per_job": {
+   "cap_s": 336,
+   "cut": false,
+   "usage_s": 123.1286
+  },
+  "B@1.03ms:5s_per_pub": {
+   "cap_s": 336,
+   "cut": false,
+   "usage_s": 203.1286
+  },
+  "B@1.03ms:all_inclusive": {
+   "cap_s": 336,
+   "cut": false,
+   "usage_s": 118.1286
+  },
+  "B@1.28ms:2s_per_job": {
+   "cap_s": 336,
+   "cut": false,
+   "usage_s": 148.8006
+  },
+  "B@1.28ms:2s_per_pub": {
+   "cap_s": 336,
+   "cut": false,
+   "usage_s": 180.8006
+  },
+  "B@1.28ms:5s_per_job": {
+   "cap_s": 336,
+   "cut": false,
+   "usage_s": 151.8006
+  },
+  "B@1.28ms:5s_per_pub": {
+   "cap_s": 336,
+   "cut": false,
+   "usage_s": 231.8006
+  },
+  "B@1.28ms:all_inclusive": {
+   "cap_s": 336,
+   "cut": false,
+   "usage_s": 146.8006
+  }
+ },
+ "registered_path_cost_comparison": {
+  "A->B:base_per_job": {
+   "abs_diff": 0.0004944,
+   "mine": 49.819494,
+   "registered": 49.819
+  },
+  "A->B:base_per_pub": {
+   "abs_diff": 0.0004944,
+   "mine": 93.819494,
+   "registered": 93.819
+  },
+  "A->B:pess_per_job": {
+   "abs_diff": 0.0003712,
+   "mine": 102.007629,
+   "registered": 102.008
+  },
+  "A->B:pess_per_pub": {
+   "abs_diff": 0.0003712,
+   "mine": 212.007629,
+   "registered": 212.008
+  },
+  "A:base_per_job": {
+   "abs_diff": 0.0001952,
+   "mine": 14.518195,
+   "registered": 14.518
+  },
+  "A:base_per_pub": {
+   "abs_diff": 0.0001952,
+   "mine": 26.518195,
+   "registered": 26.518
+  },
+  "A:pess_per_job": {
+   "abs_diff": 0.0004672,
+   "mine": 30.244467,
+   "registered": 30.244
+  },
+  "A:pess_per_pub": {
+   "abs_diff": 0.0004672,
+   "mine": 60.244467,
+   "registered": 60.244
+  }
+ },
+ "registration": "w13_campaign_v4_1/campaign_v4_1.json",
+ "registration_sha256": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487",
+ "registration_sha256_end": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487",
+ "rolling_cap": {
+  "A->B": {
+   "at_U_first_s": 138.0,
+   "le_480": true,
+   "le_480_with_overrun_tolerance": true,
+   "stop_if_U_first_gt_s": 138.0,
+   "worst_total_honoured_s": 474.0,
+   "worst_total_if_next_overruns_by_margin_s": 479.0
+  }
+ },
+ "worst_cap_sum_margin_s": 11.0,
+ "worst_cap_sum_s": 469.0,
+ "worst_path_base_per_job_s": 49.819494,
+ "worst_path_pess_per_pub_s": 212.007629
+}
