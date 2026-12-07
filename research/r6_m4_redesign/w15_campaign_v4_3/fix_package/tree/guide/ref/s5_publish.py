@@ -8,6 +8,11 @@ Usage:
   $PY -I s5_publish.py --ws $WS list                          # artefacts due now + exact commands for both options
   $PY -I s5_publish.py --ws $WS stage --to <dir outside $WS and outside the research repository>
   $PY -I s5_publish.py --ws $WS readback --downloaded $WS/readback/<file>
+  $PY -I s5_publish.py readback-instance --instance $INST --downloaded $RB0/<file>   # BEFORE s0_preflight (no $WS yet)
+readback-instance (v4.3, V-eval5 G5 / m1): the four public files of a re-blinded instance are published right after
+re-blinding, before any workspace exists; the download is compared with $INST/public/<file> and, for the derived
+registration, the value for `s0_preflight.py --campaign-sha256` is printed.  The download directory ($RB0) must be
+outside $INST, the research repository and every git work tree.
 readback compares the sha256 of the copy DOWNLOADED from the public place with the local publish/ file and prints the
 value (or the --public-file argument) that the next step needs.  Nothing here uploads, downloads or calls IBM; the user
 runs the printed gh / git / curl commands.
@@ -43,17 +48,28 @@ TABLE = [
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--ws", required=True)
-    ap.add_argument("cmd", choices=["list", "stage", "readback"])
+    ap.add_argument("--ws", default=None)
+    ap.add_argument("cmd", choices=["list", "stage", "readback", "readback-instance"])
     ap.add_argument("--to", default=None)
     ap.add_argument("--downloaded", default=None)
+    ap.add_argument("--instance", default=None, help="re-blinded instance directory (readback-instance only)")
     a = ap.parse_args(argv)
+    if a.cmd == "readback-instance":
+        return readback_instance(a)
+    if not a.ws:
+        raise SystemExit(f"REFUSED: {a.cmd} needs --ws $WS")
     ws = os.path.abspath(os.path.expanduser(a.ws))
     cfg = H.load_config(ws)
     P = H.ws_paths(ws)
     run = f"r6-v42-{cfg['attempt_id']}"
     if a.cmd == "list":
         H.say(f"registration (published before preflight): sha256 {cfg['campaign_sha256']}")
+        if cfg.get("instance"):                            # v4.3 (G5): the instance's public files come first
+            ip = os.path.join(cfg["instance"], "public")
+            for f in INSTANCE_PUBLIC:
+                q = os.path.join(ip, f)
+                st = f"sha256 {H.sha256_file(q)}" if os.path.exists(q) else "MISSING"
+                H.say(f"  {f:<26} {st:<80} | right after re-blinding, before s0_preflight | readback-instance")
         for f, when, use in TABLE:
             p = os.path.join(P["publish"], f)
             state = f"READY sha256 {H.sha256_file(p)}" if os.path.exists(p) else "not yet"
@@ -101,8 +117,45 @@ def main(argv=None):
     H.say(f"READ-BACK OK: {name} sha256 {s_dl}")
     if name == "RUN_FILES.sha256":
         H.say(f"  next steps take: --public-run-files {s_dl}")
-    elif name.startswith(("commitments_", "shots_")):
+    elif name.startswith(("commitments_", "shots_")) and name not in ("shots_PRE.sha256",):
         H.say(f"  referee steps take: --public-file {dl}")
+    else:
+        H.say("  record only (no later step reads this value)")
+    return 0
+
+
+INSTANCE_PUBLIC = ("campaign_reblinded.json", "analyst_view.json", "analyst_allowlist.json", "COMMITMENTS.txt")
+
+
+def readback_instance(a):
+    """v4.3 (V-eval5 REHEARSE m1 / G5): read-back check of the re-blinded instance's public files (no $WS yet)."""
+    if not a.instance or not a.downloaded:
+        raise SystemExit("readback-instance needs --instance $INST --downloaded $RB0/<file>")
+    inst = os.path.abspath(os.path.expanduser(a.instance))
+    dl = os.path.abspath(os.path.expanduser(a.downloaded))
+    name = os.path.basename(dl)
+    if name not in INSTANCE_PUBLIC:
+        raise SystemExit(f"REFUSED: {name} is not one of the instance's public files {list(INSTANCE_PUBLIC)}")
+    if H.inside(dl, inst):
+        raise SystemExit("REFUSED: that file lies inside $INST; download the public copy to $RB0 (outside $INST)")
+    probs = H.outside_repo_problems(dl, H.REPO_DEFAULT)
+    if probs:
+        raise SystemExit("REFUSED: " + "; ".join(probs))
+    local = os.path.join(inst, "public", name)
+    if not os.path.exists(local):
+        raise SystemExit(f"REFUSED: no {local} (is --instance the reblind_v4x output directory?)")
+    s_dl, s_lo = H.sha256_file(dl), H.sha256_file(local)
+    if s_dl != s_lo:
+        raise SystemExit(f"READ-BACK FAILED: the public copy of {name} differs from $INST/public/{name} "
+                         f"({s_dl} != {s_lo}); do not continue until the public copy is right")
+    H.say(f"READ-BACK OK: {name} sha256 {s_dl}")
+    if name == "campaign_reblinded.json":
+        inst_rec = H.load_json(os.path.join(inst, "INSTANCE.json"))
+        if inst_rec.get("derived_sha256") != s_dl:
+            raise SystemExit("REFUSED: INSTANCE.json names another derived registration sha256")
+        H.say(f"  s0_preflight.py takes: --campaign-sha256 {s_dl}")
+    else:
+        H.say("  record only (s0_preflight / derive_check check it against the derived registration)")
     return 0
 
 
