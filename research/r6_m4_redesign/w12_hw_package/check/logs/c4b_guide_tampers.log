@@ -1,47 +1,8 @@
-{
- "G1_planted_json_py_in_analyst_dir": {
-  "last": "<TOKEN>: unexpected files in the analyst directory: ['json.py']",
-  "rc": 1,
-  "traceback": false
- },
- "G2_shot_file_changed_after_publication": {
-  "last": "<TOKEN>: shot file differs from the published sha256",
-  "rc": 1,
-  "traceback": false
- },
- "G3_decode_changed_after_commitment": {
-  "last": "<TOKEN>: decode_A.json inputs differ from the registration / published files: ['commitment_recompute'] (no verdict; campaign: no conclusion)",
-  "rc": 1,
-  "traceback": false
- },
- "G4_UA_140": {
-  "gate": {
-   "last": "-> next_cap_B.json sha256 dc003b1b5d882aa686abfa71c0ed7029a5a57ebc94a9cb31e6eacc0fadacfd0a",
-   "rc": 0,
-   "traceback": false
-  },
-  "next_cap_B_action": "STOP",
-  "submit_B": {
-   "last": "<TOKEN>: no referee audit receipt for job B (run s4c_audit.py --job B)",
-   "rc": 1,
-   "traceback": false
-  }
- },
- "G5_isa_changed_after_audit": {
-  "last": "<TOKEN> job A done (qiskit-aer, noiseless) -> /private/tmp/claude-501/s/<TOKEN>6513/scratchpad/chk/c4/tamper_g5/operator/job_A.json",
-  "rc": 0,
-  "traceback": false
- },
- "G6_tampered_campaign_same_declared_sha": {
-  "last": "<TOKEN>: campaign sha256 9d2a3c0b8eb87cad2c<TOKEN>c3f9ef3bce299d994fcd387b40b0f1753cbe8d74 != expected 6763d569c79bbfc72678d102eec<TOKEN>a1d7f13d51843f<TOKEN>c6",
-  "rc": 1,
-  "traceback": false
- },
- "G7_second_submission_of_B": {
-  "last": "<TOKEN>: job B was already submitted (one IBM job per registered job; no re-run)",
-  "rc": 1,
-  "traceback": false
- },
- "all_refused": false,
- "no_traceback": true
-}
+Traceback (most recent call last):
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w12_hw_package/check/c4b_guide_tampers.py", line 159, in <module>
+    res["no_traceback"] = all(not v.get("traceback", False) for k, v in res.items() if k.startswith("G") and "rc" in v)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w12_hw_package/check/c4b_guide_tampers.py", line 159, in <genexpr>
+    res["no_traceback"] = all(not v.get("traceback", False) for k, v in res.items() if k.startswith("G") and "rc" in v)
+                                  ^^^^^
+AttributeError: 'str' object has no attribute 'get'
