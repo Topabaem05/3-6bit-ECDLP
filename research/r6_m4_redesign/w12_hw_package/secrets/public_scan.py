@@ -36,6 +36,7 @@ LEAKSCAN_PIN_KEY = "w10_tools/leakscan.py"
 LEAKSCAN_SHA256 = "19c9815234ca4419a661ed7f617ae09d15e2de16ccdf3bd017955dec4f07a1c9"
 TOKEN_RE = re.compile(r"[A-Za-z0-9]+")
 HEX64_RE = re.compile(r"[0-9a-f]{64}")
+QASM_RE = re.compile(r"(?m)^\s*OPENQASM\s+[23]")
 
 
 def sha256_bytes(b):
@@ -157,7 +158,7 @@ def run_scan(public_dir, new_sealed_path, old_sealed_paths, cfg=None, r6_dir=Non
         except UnicodeDecodeError:
             extra.append(dict(path=name, type="binary_file"))
             continue
-        if "OPENQASM" in text and fsha not in public_hashes:
+        if QASM_RE.search(text) and fsha not in public_hashes:
             extra.append(dict(path=name, type="circuit_text"))      # a circuit reveals its key classically (r = 11)
         toks = TOKEN_RE.findall(text) + TOKEN_RE.findall(os.path.basename(fp))
         if set(toks) & old_ids:

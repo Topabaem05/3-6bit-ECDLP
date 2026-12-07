@@ -265,7 +265,11 @@ try:
     p10c = os.path.join(d10, "campaign_v4.json")
     with open(p10c, "w") as fh:
         fh.write(json.dumps(c3, indent=1) + "\n")
-    dec10 = {j: H.FA.analyze([spaths[j]], fx["view"], p10c, fx["prereg"], os.path.join(d10, "dec"))[j] for j in spaths}
+    sp10 = {}
+    for j in spaths:                                          # exported without campaign_path (frozen default)
+        sp10[j] = os.path.join(d10, f"shots_{j}.json")
+        H.FEX.export_shots(results[j][0], results[j][1], sp10[j], j, require_metadata_id=True)
+    dec10 = {j: H.FA.analyze([sp10[j]], fx["view"], p10c, fx["prereg"], os.path.join(d10, "dec"))[j] for j in sp10}
     p10 = {}
     for j, d in dec10.items():
         p10[j] = os.path.join(d10, f"decode_{j}.json")
@@ -273,8 +277,10 @@ try:
     com10 = os.path.join(d10, "commitments.json")
     H.dumpj(dict(format="r6-campaign-v4-commitments/1", campaign_sha256=fx["sha"],
                  commitments={j: d["commitment_sha256"] for j, d in dec10.items()}), com10)
-    T["T10_decode_from_tampered_campaign"] = dict(hardened=referee(decs=p10, commitments=[com10], preflight=[]),
-                                                  frozen=frozen_ref(p10, spaths))
+    T["T10_decode_from_tampered_campaign"] = dict(hardened=referee(decs=p10, shots=sp10, commitments=[com10],
+                                                                   preflight=[]),
+                                                  frozen=frozen_ref(p10, sp10),
+                                                  note="shot files exported without campaign_path (H6 gap T5c)")
 
     # T11 operator manifest altered; T12 decode B withheld (selective reporting); T13 shot files swapped between jobs
     d11 = wdir("t11")

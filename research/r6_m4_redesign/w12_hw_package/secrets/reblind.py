@@ -62,6 +62,7 @@ CONFIG_DEFAULT = os.path.join(HERE, "reblind_config.json")
 LABEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 TOKEN_RE = re.compile(r"[A-Za-z0-9]+")
 HEX64_RE = re.compile(r"(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])")
+QASM_RE = re.compile(r"(?m)^\s*OPENQASM\s+[23]")
 BLINDING = {
     "analyst-blinded": "pre-registered, analyst-blinded (the analyst is a different person without access to the "
                        "sealed directory, the circuits or the IBM account)",
@@ -579,7 +580,7 @@ def verify_public_dir(public_dir, cfg, r6_dir, extra_forbidden_tokens=(), extra_
                 continue
             if set(TOKEN_RE.findall(text)) & exposed:
                 fails.append(f"{fn}: contains an exposed (registered) ID")
-            if "OPENQASM" in text:
+            if QASM_RE.search(text):
                 fails.append(f"{fn}: circuit text in a public file (a circuit reveals its key classically at r = 11)")
             hx = set(HEX64_RE.findall(text))
             if hx & set(extra_forbidden_hashes):
