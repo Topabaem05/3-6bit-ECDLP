@@ -130,7 +130,7 @@ def part_c():
             rows.append(r)
     for name, (A, B, P) in [("2x2 uniform", prods["2x2 uniform"]), ("2x2 skew", prods["2x2 skew"]),
                             ("3x3 skew", prods["3x3 skew"])]:
-        for n1 in (4, 8, 12) if A * B == 4 else (5, 6):
+        for n1 in (4, 8, 12, 24, 48) if A * B == 4 else (5, 6, 9):
             r = exact_case(A, B, 0, n1, P, fit_on_d1=True)
             r.update(law=name, kind="product, numerator fitted on D1 (incorrect: no split)")
             rows.append(r)
