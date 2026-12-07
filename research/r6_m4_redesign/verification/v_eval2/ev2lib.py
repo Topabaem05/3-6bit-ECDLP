@@ -399,13 +399,14 @@ def aer_circuit2(ops, prm, noise=True, coin="quantum"):
                 qc.append(rl(e[2]), [e[1]])
         elif k == "meas":
             q, b = e[1], e[2]
-            if noise and prm["e_ro"] > 0 and coin == "quantum":
+            if noise and prm["e_ro"] > 0 and coin in ("quantum", "wrong_post"):
                 qc.reset(5)
                 qc.ry(th, 5)
                 qc.append(deph, [5])
                 qc.cx(5, q)
                 qc.measure(q, rec[b])
-                qc.cx(5, q)
+                if coin == "quantum":           # 'wrong_post' (negative control): post-state = recorded bit
+                    qc.cx(5, q)
             elif noise and prm["e_ro"] > 0:
                 qc.reset(5)
                 qc.ry(th, 5)
