@@ -201,11 +201,10 @@ def main():
     # b) rule_canonical_sha256
     prereg_obj = json.load(open(os.path.join(R6, "w10_tools", "analyst", "prereg_rule_s_v3.json")))
     RS = load_mod(os.path.join(R6, "w10_tools", "analyst", "rule_s_v3.py"), "v2_rule_s")
-    recomp_rule_canon = prereg_obj.get("canonical_sha256")
-    # Also compute from RS if function exists
-    recomp_rule_fn = None
-    if hasattr(RS, "rule_canonical_sha256"):
-        recomp_rule_fn = RS.rule_canonical_sha256(prereg_obj)
+    recomp_rule_canon = sha256_bytes(
+        json.dumps(prereg_obj["rule"], sort_keys=True, separators=(",", ":")).encode("utf-8")
+    )
+    recomp_rule_fn = RS.canonical_sha256(prereg_obj["rule"])
     # c) Job B order commitment in public freeze record
     f1_rec = json.load(open(os.path.join(R6, c43["freeze"]["job_b_seed"]["public_record"])))
     job_b_commit_ok = (
@@ -402,7 +401,7 @@ def main():
     leakscan_check = {
         "leakscan_sha256": ls_sha,
         "exit": r_ls.returncode,
-        "n_files_scanned": ls_rep.get("n_files"),
+        "n_files_scanned": ls_rep.get("n_files_scanned", ls_rep.get("n_files")),
         "n_findings": ls_rep.get("n_findings", len(ls_rep.get("findings", []))),
         "ok": (r_ls.returncode == 0 and ls_rep.get("n_findings", len(ls_rep.get("findings", []))) == 0),
         "stdout": r_ls.stdout.strip()[:400],
