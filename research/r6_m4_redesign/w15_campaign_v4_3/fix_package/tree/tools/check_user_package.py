@@ -10,6 +10,9 @@ Checks (M4H decision H-D8 item 4; V-eval5 P1 / B1 / G1 / G7), all before any oth
       this directory exists -- a stale or edited copy (for example w14_campaign_v4_2/package) is refused
   R4  no __pycache__ directory, no .pyc / .pyo file, no symbolic link, no other file type in this directory
   R5  this Python runs isolated (-I) without writing bytecode (-B) and with a pycache prefix (the r6py function)
+--show also prints the registered numbers the guide refers to (caps, tolerances, required remaining allowance, probe
+rules, placement filters and simulated region, usage re-reads, windows, version pins, job tag prefix): the guide's
+tables quote the v4.2 values; THIS output is authoritative for the registration given.
 Prints PACKAGE OK or PACKAGE REFUSED with the reasons; exit 0 / 1.  Standard library only; reads no sealed file,
 contacts nothing, writes nothing.
 """
@@ -64,10 +67,29 @@ def registered_paths(c):
     return out
 
 
+def show(c):
+    """The registered numbers the guide refers to (read from the registration, nothing computed)."""
+    b, oc = c.get("budget") or {}, c.get("operator_chain") or {}
+    st = oc.get("settings") or {}
+    caps = dict(b.get("caps") or {})
+    for j in c.get("jobs") or []:
+        caps.setdefault(j["name"], j.get("max_execution_time_s"))
+    out = dict(caps_s=caps, reserves_s=b.get("reserves"), tolerance_s=b.get("tolerance_s"),
+               p2_tolerance_s=b.get("p2_tolerance_s"), hard_limit_s=b.get("limit_s"), allowance_s=b.get("allowance_s"),
+               capB_min_s=b.get("capB_min_s"), allowance_window_days=b.get("allowance_window_days"),
+               required_remaining_s=(b.get("minimum_remaining_allowance_s") or {}).get("by_declared_probe_set"),
+               probe_jobs=st.get("probe_jobs"), probe_rules=oc.get("probe_rules"), layout=st.get("layout"),
+               transpile=st.get("transpile"), usage_reads=st.get("usage"), windows_h=st.get("windows_h"),
+               runtime=st.get("runtime"), job_tags=st.get("job_tags"), sampler=st.get("sampler"))
+    print("REGISTERED NUMBERS (authoritative; the guide's tables quote v4.2 values):")
+    print(json.dumps(out, indent=1, ensure_ascii=False, sort_keys=True))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--registration", required=True)
     ap.add_argument("--registration-sha256", required=True, help="sha256 READ BACK from the public record")
+    ap.add_argument("--show", action="store_true", help="also print the registered numbers the guide refers to")
     a = ap.parse_args(argv)
     R6 = find_r6(PKG)
     pkg_rel = os.path.relpath(PKG, R6)
@@ -144,6 +166,8 @@ def main(argv=None):
             print(f"  ... {len(P) - 60} more")
         return 1
     print("PACKAGE OK: this is the registered user package; every file equals its pin; no bytecode")
+    if a.show:
+        show(c)
     return 0
 
 

@@ -273,6 +273,7 @@ def stage2(argv):
                 doc = ast.get_docstring(ast.parse(fh.read())) or ""
             sys.stdout.write(doc + "\n\n(verified_run.py: usage text read from the source; nothing executed. Give "
                                    "the registration to run the script.)\n")
+            sys.stdout.flush()
             os._exit(0)
         _refuse("cannot tell which registration pins this run: give --ws <configured workspace>, --campaign-sha256, "
                 "--registration/--registration-sha256 or --instance, or put `--registration F --registration-sha256 "

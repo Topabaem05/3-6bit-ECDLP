@@ -2,6 +2,7 @@
 
 - 작성일: 2026-12-07 · 위치: `research/r6_m4_redesign/w14_campaign_v4_2/integrate/chain/guide/` · 작성: w14 PART chain(Claude 에이전트, 같은 모델, 사람 검토 없음), 통합 사본 수정: w14 PART integrate
 - **통합 사본 (w14 PART integrate, 2026-12-07).** 이 안내서와 `$PKG` 아래 스크립트는 `w14_campaign_v4_2/package/`의 사본이다(복사 기록 `../../PROVENANCE_COPY_INTEGRATE.json`). 초안 등록 `w14_campaign_v4_2/integrate/campaign_v4_2_DRAFT.json`(동결 전)이 이 사본의 모든 파일을 고정한다. 통합 단계에서 고친 것(F1–F5, `../../out/i2_fixes.json`): 사전 점검이 실행 파일을 **등록 고정값**과 대조한다(F1); 재블라인드 규칙·도구가 등록된 것인지 확인하고 derive_check 공개 검사를 사전 점검이 돌린다(F2); 프로브 판정 상수(F5·F13 문턱, PAT/PATC 패턴)를 등록에서 읽는다(F3); 등록의 `paths`는 캠페인 job 그래프로 두었다(F4, 초안 조립); 이 문서의 경로(F5). 2회차(F6–F14, 정리 문서 `THEOREM_v4_2.md`의 검증 V-theory42 반영): 허용량 창 길이를 등록에서 읽음(F6); `reconcile --job PRE` 형식(F7); **재블라인드 v2 — 공개 파일에 σ에 의존하는 솔트 없는 값이 없다**(F8, §2); **봉인 둘 — PSI(KAT 키·KF·Job B 순서 시드)와 SIGMA(표적 배정). SIGMA는 최종 판정만 연다**(F9, §2, §7.3); p 계산 실패는 "계산 안 됨"으로 적고 판정은 그대로(F10); "부분(DUPLICATE_KEY)" 표지(F11, §7.4); **내보내기 충실도 — 심판이 IBM job을 다시 가져와 다시 내보내고 공개 샷 파일 sha256과 비교**(F13, §6.3, §7.3).
+- **σ 위생 수정 (w15 FIXER sigma, 2026-12-08; V-eval5 H2-f, 결정 H-D8 (3)).** S1: `operator/preflight.json`과 모든 실행 기록은 실행 파일 목록을 **공개 형식으로만** 담는다(운영자 매니페스트는 솔트가 든 약속값으로만; 솔트 없는 sha256과 그것을 넣은 다이제스트는 계산하지 않는다). S2: 감사 영수증에서 ISA 매니페스트 sha256을 빼 운영자 쪽 파일 `operator/isa/audit_binding_<job>.json`으로 옮겼다. S3: SIGMA 봉인은 **판정할 표적 데이터가 있을 때만**(Job B가 내보내지고 분석됨) 최종 판정이 연다. 멈춘 시도의 종료 기록과 반환 묶음은 SIGMA를 열지 않는다. S4: 인스턴스 재사용 규칙과 사용 기록 `$INST/USE_LEDGER.jsonl`(§2). S5: 반환 묶음의 공개 부분을 운영자·심판 쪽의 솔트 없는 σ 의존 값 전부와 대조하는 σ 위생 검사, 공개용 `SHA256SUMS`와 비공개 부분의 분리(§10.1). 예행연습은 모든 실패 분기의 작업 공간을 종료 기록·반환 묶음까지 만든다(SIGMA 파일을 읽을 수 없게 둔 채로).
 - 출처: `w13_campaign_v4_1/package/`를 복사해 고쳤다(복사 기록과 sha256: `../PROVENANCE_COPY_W14.json`, 바꾼 파일: `../PROVENANCE_W14.json`). 고친 이유는 Fable 5.2 Max 하드웨어 패키지 검토(`verification/fable_egm_v41/egm_v41_raw.json` reviews[2])와 V-eval4 조건 C1–C5, 결정 H-D7(`MILESTONE_H.md`)이다. 지적별 처리표는 `../RESULTS.md` §2.
 - 대상 독자: 자기 IBM Open Plan 계정으로 직접 제출할 사용자. 운영자·분석자·심판 역할을 **한 기계에서 디렉터리로 나누어** 함께 맡는 경우를 기본으로 적었다(§0.2). 별도 분석자는 선택이다.
 - 범위: 준비, 제출 명령, 결과 처리, 종료. 이 안내서와 스크립트를 만든 에이전트는 IBM에 아무것도 제출하지 않았고, 자격 증명을 쓰지 않았고, IBM 계정에 접속하지 않았다. 제출은 사용자가 한다.
@@ -27,7 +28,7 @@
 4. **등록된 job 하나 = IBM job 하나.** 제출 전에 의도 기록을 남긴다. 오류가 나면 다시 제출하지 말고 `reconcile`을 쓴다(§5.3) [등록 규칙].
 5. **데이터 전에 공개하고, 공개본을 다시 내려받아 sha256을 확인한 값만 쓴다**(§0.4). 로컬 사본의 값을 그대로 옮겨 적지 않는다.
 6. **봉인은 둘이다.** PSI 봉인(`$INST/referee_psi/`: KAT 키, KF, Job B 순서 시드)은 감사·관문·Job B 유효성·순서 도구가 데이터 전에 읽는다. SIGMA 봉인(`$INST/referee_sigma/`: 표적 ID → 키)은 **분석자 약속값(decode와 KF-G)과 중복 키 차단 결과가 공개된 뒤, 최종 판정 명령 안에서만** 열린다. 그 전에는 열지 않는다(스크립트가 거부한다). 심판은 decode 약속값을 내용에서 다시 계산하고, 입력 해시와 공개값을 대조하고, 고정 분석자로 다시 재현한다(C1). 심판은 IBM job을 기록된 job id로 다시 가져와 고정 내보내기로 다시 내보내고 공개 샷 파일 sha256과 비교한다(내보내기 충실도, F13) [등록 규칙].
-7. **ID와 키를 잇는 정보는 봉인 디렉터리에만 있다.** 회로 파일, ID별 회로 해시, 운영자 매니페스트의 sha256은 최종 판정 전에 공개하지 않는다. 공개 파일에 있는 σ 관련 값은 비밀 솔트(32바이트)가 든 약속값뿐이다(F8). KAT 회로는 키 2·3 표적 회로와 ID 주석 한 줄만 다르기 때문이다.
+7. **ID와 키를 잇는 정보는 봉인 디렉터리에만 있다.** 회로 파일, ID별 회로 해시, 운영자 매니페스트의 sha256은 최종 판정 전에 공개하지 않는다. 공개 파일에 있는 σ 관련 값은 비밀 솔트(32바이트)가 든 약속값뿐이다(F8). KAT 회로는 키 2·3 표적 회로와 ID 주석 한 줄만 다르기 때문이다. 이 규칙은 **멈춘 시도와 데이터 없는 종료 기록을 포함한 모든 시도의 반환 묶음**에 적용된다(S1, S5): `preflight.json`·이벤트 기록·감사 영수증·`SHA256SUMS`에도 솔트 없는 σ 의존 값(운영자 매니페스트·ISA 매니페스트의 sha256, ID별 회로·ISA 해시, 그것들을 넣은 다이제스트, 심판 쪽 파일의 sha256)이 없다.
 8. 결과는 등록된 분류(성공 / 거짓 인증 / 부분 / 부분(DUPLICATE_KEY) / 결론 없음) 중 하나와 중복 키 표지, 무작위화 p-값(또는 "계산 안 됨")으로만 보고한다(§7.4).
 
 ## 공통 환경 변수 (모든 명령 앞에 한 번)
@@ -128,7 +129,8 @@ $PY -I $G/s5_publish.py --ws $WS list       # 지금 공개할 파일과 순서
 | `shots_B.sha256`, `submission_B.json`, `commitments_B.txt` | B 분석 뒤, 최종 판정 전 | `s4g_referee.py refetch --job B`, `final --public-file` |
 | `refetch_B.json` | 다시 가져오기 뒤, 최종 판정 전(F13) | 최종 판정이 읽음 |
 | `dupblock_B.json`, `outcome.json`, `PUB_ORDER_B.opening.json` | 최종 판정 뒤 | 기록 |
-| SIGMA·PSI 봉인 열기(`$INST/referee_sigma/`, `referee_psi/`의 사상과 솔트) | 최종 판정과 `outcome.json` 공개 뒤 | 누구나 약속값을 다시 계산 |
+| SIGMA·PSI 봉인 열기(`$INST/referee_sigma/`, `referee_psi/`의 사상과 솔트) | **표적 데이터가 있는** 최종 판정과 `outcome.json` 공개 뒤. 멈춘 시도(Job B 데이터 없음)에서는 열지도 공개하지도 않는다(§2 재사용 규칙) | 누구나 약속값을 다시 계산 |
+| 반환 묶음의 공개 부분(`return/public/`, `return/SHA256SUMS`, `return/leakscan_public.json`, `return/sigma_hygiene.json`) | `s6_package.py` 뒤, 두 검사가 깨끗할 때(모든 시도) | 기록 |
 
 ---
 
@@ -213,7 +215,12 @@ $PY -I $PKG/secrets/derive_check.py --instance $INST --mode psi --mode operator 
 - `$INST`가 저장소나 git 작업 트리 안이면 거부한다. 봉인 파일은 모드 600, 디렉터리 700이다.
 - `$INST/public/`의 네 파일(파생 등록, 분석자 보기, 허용 목록, `COMMITMENTS.txt`)을 §0.4대로 공개하고, 파생 등록을 다시 내려받아 `shasum -a 256`으로 확인한 값을 사전 점검에 준다.
 - **봉인 파일 백업(심판):** `$INST/referee_psi/` 세 파일(KAT 사상, 솔트, Job B 시드)과 `$INST/referee_sigma/` 두 파일(표적 사상, 솔트)을 오프라인 두 번째 장소에 복사한다. SIGMA 백업은 열지 않은 채로 둔다. 잃으면 Job B를 검증할 수 없다(무효).
-- 인스턴스 하나는 시도 하나에 쓴다. 시도를 새로 하면(§9) 새 인스턴스를 만들 필요는 없다. 다만 Job B 데이터가 한 번이라도 분석되었다면 같은 σ로 다시 하지 않는다(무작위화 통계의 전제).
+- **인스턴스 재사용 규칙 [등록 규칙, S4; 정리 문서 §B4 요구 3, 6, 12].** 인스턴스는 다음 중 하나가 일어나는 순간 **소각**된다.
+  - (a) SIGMA 봉인을 열었다(`s4g_referee.py final`이 표적 데이터가 있는 판정에서만 연다; 열기 **전에** 기록).
+  - (b) σ에 의존하는 자료가 운영자 쪽을 떠났다: Job B(표적 job) 제출 의도 기록(표적 회로가 ID와 함께 IBM으로 감; `sampler.run` **전에** 기록), 또는 사용자가 반환 묶음의 `operator_side/`·`referee_sealed/`, 회로·ISA 파일, ID별 파일을 공개하거나 넘김(`s6_package.py --ws $WS --record-burn "<무엇>"`으로 기록).
+  - 기록은 `$INST/USE_LEDGER.jsonl`(ID·키 없음, 모드 600)에 남는다. **소각된 인스턴스로는 새 시도를 할 수 없다**: `s0_preflight.py`가 새 `$WS`를 거부하고(`--prior-attempt-ws`로 준 앞선 작업 공간의 기록도 본다), 다른 시도가 소각한 인스턴스로는 Job B를 제출하지 않는다. 새 시도에는 **새 재블라인드**(위 명령, 새 `$INST`)가 필요하다.
+  - Job B 제출 전에 멈춘 시도(프로브·사전 job DO_NOT_START, 감사 경보, 관문 STOP, 규칙 U2·H, Job B 창 지남, A 끊김 등)는 SIGMA를 열지 않고 종료되고(§9), 반환 묶음에도 솔트 없는 σ 의존 값이 없다. 그 인스턴스는 소각되지 않았으므로 다음 시도에 **다시 쓸 수 있다**(`s6_package.py` 출력 `instance: not burned`). 다만 `operator_side/`와 `referee_sealed/`는 공개하지 않는다.
+  - 판단이 애매하면 새 인스턴스를 만든다. 재블라인드 결정은 봉인 사상의 내용을 보지 않고 이 규칙으로만 한다(정리 문서 §B4 요구 2).
 
 ---
 
@@ -393,7 +400,8 @@ $PY -I $G/s4g_referee.py --ws $WS final \
 $PY -I $G/s4p_order.py --ws $WS open
 ```
 - 순서: 내보내기 충실도(F13)와 C1(모든 job) → 공개 decode에서 중복 키 차단 계산·`dupblock_B.json` 기록 → **PSI 봉인만으로** 관문과 Job B 유효성을 정한다(Rep; `outcome.json`의 `psi_phase`) → **그 뒤에** SIGMA 봉인을 연다(약속값 확인) → 합친 대응표로 `referee_v41`(rev 1 판정, KF-G, PUB 순서 검증)을 다시 돌려 PSI 단계와 같은지 확인 → 감사의 라벨 불변 결합 = SIGMA 확인 → Job B가 유효하면 표적 상태·중복 키 차단·분류를 먼저 정하고 **마지막에** 무작위화 p-값을 계산한다(두 정확 계산이 다르면 p = "NOT COMPUTED", 분류는 그대로; F10).
-- 출력: `referee_sealed/referee_final.json`(ID–키, 심판만), `referee_sealed/opened_map.json`(열린 사상, 심판만), `publish/outcome.json`(ID 없음: 키 순서로 정렬한 표적별 결과, 분류와 표지, 중복 정보, p-값, C1·F13 결과, PSI 단계).
+- 출력: `referee_sealed/referee_final.json`(ID–키, 심판만), `referee_sealed/opened_map.json`(열린 사상, 심판만), `publish/outcome.json`(ID 없음: 키 순서로 정렬한 표적별 결과, 분류와 표지, 중복 정보, p-값, C1·F13 결과, PSI 단계, `sigma_seal`).
+- **SIGMA는 표적 데이터가 있을 때만 열린다(S3).** Job B 데이터가 없으면(관문 STOP, 규칙 U2·H, Job B 창 지남, B 미제출·끊김) `final`은 PSI 봉인만으로 판정하고(고정 `referee_v42.unseal`에 빈 SIGMA를 준다: v4.1 판정 경로는 관문이나 "job B has no analysed data"에서 멈추고 표적 항목을 읽지 않는다) `opened_map.json`을 만들지 않는다. `outcome.json`의 `sigma_seal`이 `closed`다. SIGMA를 열면 인스턴스가 소각된다(§2).
 
 ### 7.4 보고하는 것
 
@@ -457,7 +465,8 @@ $PY -I $G/s4p_order.py --ws $WS open
 $PY -I $G/s4g_referee.py --ws $WS final       # 약속값 없이: outcome.json "no-conclusion" + 기록된 정지 사유
 $PY -I $G/s6_package.py --ws $WS              # 반환 묶음
 ```
-- 모든 시도를 공개한다(등록: 사전 job의 모든 시도 공개).
+- 모든 시도를 공개한다(등록: 사전 job의 모든 시도 공개). 공개하는 것은 반환 묶음의 공개 부분뿐이다(§10.1).
+- **종료 기록과 반환 묶음은 SIGMA를 열지 않는다**(S3; Job B 데이터가 없을 때). `s6_package.py`가 `instance: not burned`를 출력하면 같은 인스턴스로 새 시도를 할 수 있다(새 `$WS` + `--prior-attempt-ws`, 예산 규칙이 허락할 때). `BURNED`면 새 재블라인드가 필요하다(§2).
 
 ---
 
@@ -468,7 +477,10 @@ $PY -I $G/s6_package.py --ws $WS              # 반환 묶음
 ```bash
 $PY -I $G/s6_package.py --ws $WS      # $WS/return/{public, operator_side, referee_sealed}, SHA256SUMS, 누설 검사
 ```
-- public에는 decode·KF-G 파일이 들어간다(인증 키와 ID를 짝짓는 파일; 최종 판정 뒤라 공개, 누설 검사 대상에서 제외).
+- **공개 부분**: `return/public/`, `return/SHA256SUMS`(공개 파일만 나열), `return/leakscan_public.json`, `return/sigma_hygiene.json`. **비공개 부분**: `return/operator_side/`, `return/referee_sealed/`(각자 안에 자기 `SHA256SUMS`). v4.2의 단일 `SHA256SUMS`는 비공개 파일(ID별 ISA, 열린 사상 등)의 sha256까지 나열했으므로 나누었다(S5).
+- `s6_package.py`는 SIGMA 봉인을 열지 않는다(S3). 누설 검사(`w10_tools/leakscan.py`)는 최종 판정이 쓴 `opened_map.json`이 있으면 그것을, 없으면 PSI 봉인 + 감사의 라벨 불변 표적 결합으로 만든 임시 사상(`referee_sealed/` 안 0700 디렉터리, 검사 뒤 바로 지움)을 쓴다.
+- **σ 위생 검사(S5):** 운영자·심판 쪽이 가진 솔트 없는 σ 의존 값 전부(운영자 매니페스트·ISA 매니페스트의 sha256(파일과 정규형), ID별 회로·ISA·QPY 해시, v4.2 형식 실행 파일 다이제스트, `referee_sealed/` 파일의 sha256)를 공개 부분의 모든 파일에서 찾는다(전체 값과 12자 이상 접두). 하나라도 있으면 exit 1이다: 공개하지 말고 보고한다. 결과는 `sigma_hygiene.json`(개수와 종류만, 값·ID 없음).
+- public에는 decode·KF-G 파일이 들어간다(인증 키와 ID를 짝짓는 파일; 최종 판정 뒤라 공개, 누설 검사 대상에서 제외). 표적 데이터가 없는 시도에는 decode B가 없다.
 - 회로와 ISA는 operator_side에 둔다(KAT = 키 2·3 표적과 같은 회로). 공개 여부는 판정 뒤 사용자가 정한다.
 - 자격 증명처럼 보이는 파일이 있으면 거부한다: 그 파일을 `$WS`에서 지우고 다시 실행한다. API 키가 한 번이라도 파일에 쓰였다면 키를 바꾼다(§10.2).
 
@@ -488,7 +500,7 @@ ls -l ~/.qiskit/qiskit-ibm.json        # 남은 계정 항목 확인 (내용을 
 
 ### 10.4 절대 커밋하지 않을 것
 
-API 키, `~/.qiskit/`, `$WS`(공개 표의 사본 제외), `$INST/operator`, `$INST/referee_psi`, `$INST/referee_sigma`, 예행연습 디렉터리.
+API 키, `~/.qiskit/`, `$WS`(공개 표의 사본 제외), `$INST/operator`, `$INST/referee_psi`, `$INST/referee_sigma`, 반환 묶음의 `operator_side/`·`referee_sealed/`(공개하면 인스턴스 소각: `--record-burn`), 예행연습 디렉터리.
 
 ---
 

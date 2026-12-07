@@ -55,10 +55,11 @@
 
 ## 실패했을 때 (§9)
 - [ ] 제출 오류 → 같은 명령 재실행 금지 → `reconcile --job <J>` (PRE도 `--job PRE`; 대시보드 확인 → `--dashboard-shows-none`; 중복 → `--cancel-duplicates`)
-- [ ] 시도가 멈추면 `s4g_referee.py final`(약속값 없이) → 종료 기록 공개 → `s6_package.py`
+- [ ] 시도가 멈추면 `s4g_referee.py final`(약속값 없이; A 데이터가 있으면 A의 공개 파일과 함께) → SIGMA는 열리지 않음(`outcome.json` `sigma_seal: closed`) → `s6_package.py` → 공개 부분만 공개
 - [ ] 재시도는 새 `$WS` + `--prior-attempt-ws`, 예산 규칙이 허락할 때만(같은 창에서 PRE 실패 뒤는 불가)
+- [ ] 인스턴스 재사용: `s6_package.py` 출력이 `instance: not burned`(Job B 제출 전 멈춤, SIGMA 닫힘)일 때만 같은 `$INST`. `BURNED`(SIGMA 개봉, Job B 제출 의도, `--record-burn`)면 새 재블라인드 (§2)
 
 ## 끝내기 (§10)
-- [ ] `s6_package.py` → 누설 검사 clean
+- [ ] `s6_package.py` → 누설 검사 clean, σ 위생 0건(`sigma_hygiene.json`) → 공개 부분만 공개(`return/public/`, `return/SHA256SUMS`, `leakscan_public.json`, `sigma_hygiene.json`); `operator_side/`·`referee_sealed/`는 비공개 (§10.1)
 - [ ] 계정 정리(`delete_account` 또는 파일 항목 삭제), 전용 API 키 삭제·교체
 - [ ] 예행연습 `$RH` 삭제. `$WS`, `$INST`는 오프라인 보관(저장소에 넣지 않음)
