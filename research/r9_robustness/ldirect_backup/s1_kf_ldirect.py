@@ -93,21 +93,31 @@ def main():
     while sum(cz) < med - 1:
         i = int(np.argmin(np.array(cz) - tgt_cz_mean))
         cz[i] += 2
-    # greedy x fit, stage by stage (later stages padded with x = number of units for the partial build)
+    # greedy fit, stage by stage: (CZ in {c - 2, c, c + 2}, x count) minimising |stage measurement time - target mean|,
+    # ties -> smallest |cumulative CZ - cumulative target mean CZ|; total CZ kept inside the target CZ range
+    cz0 = list(cz)
     nx = [len(KB._units(n)) + (len(KB._units(n)) % 2) for n in cz]
+    cum_tgt = np.cumsum(tgt_cz_mean)
+    lo_tot, hi_tot = min(s0["cz_by_key"]), max(s0["cz_by_key"])
     for s in range(8):
         best = None
-        lo = len(KB._units(cz[s]))
-        lo += lo % 2
-        for x in range(lo, cz[s] + 1, 2):
-            trial = list(nx)
-            trial[s] = x
-            ops, _ = LD.build_kf_from_counts(cz, trial)
-            mt = LD.meas_times(ops, km)[0]
-            err = abs(mt[s] - tgt_mt[s])
-            if best is None or err < best[0]:
-                best = (err, x)
-        nx[s] = best[1]
+        for c in (cz0[s] - 2, cz0[s], cz0[s] + 2):
+            if c < 4:
+                continue
+            lo = len(KB._units(c))
+            lo += lo % 2
+            for x in range(lo, c + 1, 2):
+                tc, tx = list(cz), list(nx)
+                tc[s], tx[s] = c, x
+                tot = sum(tc[:s + 1]) + sum(cz0[s + 1:])
+                if not (lo_tot <= tot <= hi_tot):
+                    continue
+                ops, _ = LD.build_kf_from_counts(tc, tx)
+                mt = LD.meas_times(ops, km)[0]
+                key = (round(abs(mt[s] - tgt_mt[s]), 6), abs(sum(tc[:s + 1]) - cum_tgt[s]))
+                if best is None or key < best[0]:
+                    best = (key, c, x)
+        cz[s], nx[s] = best[1], best[2]
     spec = dict(cz_per_stage=cz, x_control_per_stage=nx, phi_a=KB.KF_PHI_A, phi_b=KB.KF_PHI_B,
                 construction="kf_build.kf_block per stage, compile_strict.assemble template")
     LD.dumpj(spec, LD.KFL_SPEC_FILE)
