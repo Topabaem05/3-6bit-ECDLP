@@ -1073,15 +1073,18 @@
  import os
  import re
  import sys
-@@ -29,34 +49,65 @@
+@@ -29,34 +49,68 @@
  sys.dont_write_bytecode = True
  HERE = os.path.dirname(os.path.abspath(__file__))
  INTEG = os.path.dirname(HERE)
 -sys.path.insert(0, os.path.join(INTEG, "chain", "secrets"))
 -import reblind_v4x as RB  # noqa: E402  (helpers only: canonical, dump_bytes, norm/ID line regex, R6)
-+SEC = os.environ.get("R6_SIGMA_ENUM_SECRETS") or os.path.join(INTEG, "chain", "secrets")
-+if not os.path.exists(os.path.join(SEC, "reblind_v4x.py")):
-+    SEC = os.path.join(INTEG, "base", "chain", "secrets")
++SEC = next((p for p in (os.environ.get("R6_SIGMA_ENUM_SECRETS"),
++                        os.path.join(INTEG, "chain", "secrets"),
++                        os.path.join(INTEG, "base", "chain", "secrets"),
++                        os.path.join(os.path.dirname(INTEG), "base", "chain", "secrets"))
++            if p and os.path.exists(os.path.join(p, "reblind_v4x.py"))),
++           os.path.join(INTEG, "chain", "secrets"))
 +sys.path.insert(0, SEC)
 +import reblind_v4x as RB  # noqa: E402  (helpers only: canonical, dump_bytes, ID line regex, R6, load_verified)
  
@@ -1153,7 +1156,7 @@
      text = b.decode("utf-8")
      order = sorted(slots, key=lambda s: text.index(ph[s]))
      pieces, rest = [], text
-@@ -68,7 +119,44 @@
+@@ -68,7 +122,44 @@
      return order, pieces
  
  
@@ -1199,7 +1202,7 @@
      inst = json.load(open(os.path.join(inst_dir, "INSTANCE.json")))
      D = json.load(open(os.path.join(inst_dir, inst["derived_registration"])))
      bfile = inst["base_registration"]["file"]
-@@ -78,7 +166,6 @@
+@@ -78,7 +169,6 @@
          for p in j["pubs"]:
              if p["role"] in RB.ROLES_RB:
                  roles[p["id"]] = p["role"]
@@ -1207,7 +1210,7 @@
      reg_old = {p["id"]: p["role"] for j in F["jobs"] for p in j["pubs"] if p["role"] in RB.ROLES_RB}
      RF = RB.load_verified(os.path.join(RB.R6, "w10_tools/referee/referee.py"), F["pins"]["w10_tools/referee/referee.py"],
                            "enum_referee")
-@@ -113,7 +200,7 @@
+@@ -113,7 +203,7 @@
          for form in ("dump", "canonical"):
              order, pieces = placeholder_template(opman_fn(note), nids, form, quoted=False)
              templates.append(dict(name=f"operator_manifest_{note_name}_{form}", order=order, pieces=pieces,
@@ -1216,7 +1219,7 @@
  
      def map_fn(fmt, which, extra=None):
          def f(ph):
-@@ -125,35 +212,120 @@
+@@ -125,35 +215,122 @@
          return f
  
      for form in ("dump", "canonical"):
@@ -1236,7 +1239,7 @@
 -        templates.append(dict(name=f"psi_map_v2_{form}", order=order, pieces=pieces, value="key", ids=order))
 -    return dict(inst=inst, roles=roles, keys=keys, circ_hash=circ_hash, templates=templates, nids=nids)
 +        templates.append(dict(name=f"psi_map_v2_{form}", order=order, pieces=pieces, value="key", space="kappa_k"))
-+
+ 
 +    def opened_fn(side):
 +        def f(ph):
 +            return {"circuits": {n: dict(role=roles[n], key=ph[n]) for n in nids}, "side": side}
@@ -1266,7 +1269,8 @@
 +            except PermissionError:
 +                pass
 +    seen_inv = {}
-+    opened_real = set()
++    opened_real = {}
++    side_to_name = {side: sname for sname, side in OPENED_SIDES}
 +    for ws in ws_list:
 +        try:
 +            a, b, real, cfg = inventory_template(ws)
@@ -1284,7 +1288,8 @@
 +            inv_t[seen_inv[key]]["ws"].append(os.path.basename(ws))
 +        om_p = os.path.join(ws, "referee_sealed", "opened_map.json")
 +        if os.path.exists(om_p):
-+            opened_real.add(RB.sha_f(om_p))
++            sname = side_to_name.get(json.load(open(om_p)).get("side"), "s4g")
++            opened_real.setdefault(f"opened_map_{sname}_hwdump", set()).add(RB.sha_f(om_p))
 +        im = os.path.join(ws, "operator", "isa", "isa_manifest.json")
 +        if os.path.exists(im):
 +            m = json.load(open(im))
@@ -1292,14 +1297,14 @@
 +                if nid in bound and isinstance(bound[nid], (int, type(None))):
 +                    for k2 in ("isa_qasm_sha256", "qpy_sha256"):
 +                        isa_pairs.setdefault((roles[nid], bound[nid]), set()).add(row[k2])
-+    if opened_real:
-+        validation["opened_map_s4g_hwdump"] = sorted(opened_real)
++    for tname, vals in sorted(opened_real.items()):
++        validation[tname] = sorted(vals)
 +    ids_by_role = {r: [n for n in nids if roles[n] == r] for r in RB.ROLES_RB}
 +    return dict(inst=inst, roles=roles, keys=keys, circ_hash=circ_hash, templates=templates, nids=nids, inv_t=inv_t,
 +                isa_pairs={k: sorted(v) for k, v in isa_pairs.items() if k != "_skipped_ws"},
 +                skipped_ws=isa_pairs.get("_skipped_ws", []), validation=validation, ids_by_role=ids_by_role)
  
- 
++
 +# ============================================================================================ enumeration workers
  def slot_value(T, nid, k):
      if T["value"] == "circuit_hash":
@@ -1348,7 +1353,7 @@
      for k in G["keys"][r]:
          if (r, k) in used:
              continue
-@@ -161,87 +333,159 @@
+@@ -161,87 +338,159 @@
          h2.update(slot_value(T, nid, k) + pieces[idx + 1])
          used.add((r, k))
          assign[nid] = k
