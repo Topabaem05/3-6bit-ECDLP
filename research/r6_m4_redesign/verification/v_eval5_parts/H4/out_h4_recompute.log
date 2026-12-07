@@ -1,0 +1,15 @@
+sha256 6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3 unchanged True
+caps {'P1': 21, 'P1b': 10, 'P2': 3, 'PRE': 35, 'A': 111, 'B': 278} inconsistencies [{'source': 'operator_chain.settings.probe_caps_v41', 'job': 'P1', 'value': 20, 'budget_caps': 21}]
+paths 16 worst cap P1->P1b->P2->PRE->A->B 458 reserve 469.0 cont 484.0
+worst costs {'base_per_job': 65.9607, 'base_per_pub': 119.9607, 'pess_per_job': 138.1281, 'pess_per_pub': 273.1281}
+hyp no-probe {'path': 'PRE->A->B (no probes; only in repeat_and_expiry text)', 'cap_sum': 424, 'pess_per_pub': 236.4595712}
+break-even summary {"binding_over_PRE_A_B": {"job": "B", "ms": 1.6828264508928572}, "binding_over_mandatory_chain_P1_PRE_A_B": {"job": "P1", "ms": 1.6741071428571428}, "B_at_capB_min": {"capB_min": 274, "ms": 1.64794921875}, "min_with_rolled_B": 1.64794921875, "ratio_to_R5_record_top_1_28": 1.2874603271484375, "meets_1_5_ms_test": true, "above_R5_record_top": true, "P1_above_R5_record_top": true, "v4_1_PRE_reference": {"note": "v4.1: PRE cap 30, 4 PUBs, 8192 shots -> (30-20)/8192", "ms": 1.220703125}}
+whatif 1.28 {'P1': (19.59, 21), 'P1b': (7.62, 10), 'P2': (25.97, 3), 'PRE': (30.49, 35), 'A': (92.67, 111), 'B': (231.8, 278)}
+S5 {"worst_attempt_counted_usage": 480.0, "against_480": true, "against_600": true, "requirement_before_P1_full_set": 499.0, "requirement_le_600": true, "registered": {"attempt_counted_in_480_s": 480.0, "attempt_all_jobs_s": 480.0, "against_600_s": "480.0 s of 600 s (requirement before P1: 499 s)", "assumption": "max_execution_time honoured within 5 s (P2: its own test); a job above that stops the attempt and is the only job whose overrun is not bounded"}, "repeat_noprobe_S_L_max": 45.0, "v4_1_reference": {"note": "v4.1 with PRE counted: 30 + 469 (V-eval4 record)", "value": 499}}
+   P1 start need 461.0 S_L max 19.0 all@cont {'S_before_B': 182.0, 'capB_rolled': 278, 'B_submitted': True, 'worst_total': 465.0} cut {'S_before_B': 167.0, 'capB_rolled': 278, 'worst_total': 450.0}
+   P1+P1b start need 476.0 S_L max 4.0 all@cont {'S_before_B': 197.0, 'capB_rolled': 278, 'B_submitted': True, 'worst_total': 480.0} cut {'S_before_B': 177.0, 'capB_rolled': 278, 'worst_total': 460.0}
+   P1+P2 start need 465.0 S_L max 15.0 all@cont {'S_before_B': 186.0, 'capB_rolled': 278, 'B_submitted': True, 'worst_total': 469.0} cut {'S_before_B': 170.0, 'capB_rolled': 278, 'worst_total': 453.0}
+   P1+P1b+P2 start need 480.0 S_L max 0.0 all@cont {'S_before_B': 201.0, 'capB_rolled': 274, 'B_submitted': True, 'worst_total': 480.0} cut {'S_before_B': 180.0, 'capB_rolled': 278, 'worst_total': 463.0}
+S6 {'c_star': '45/26624', 'c_star_ms': 1.6902043269230769, 'capA': 111, 'capB': 278, 'capB_min': 274, 'ok': True}
+NC {"N1_literal_cap_for_unreported": [484.0, true], "N2_PRE_outside_480": [484.0, true], "N3_no_B_rolling": [484.0, true]}
+FAILS []
