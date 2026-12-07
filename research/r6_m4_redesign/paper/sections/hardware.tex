@@ -342,7 +342,8 @@ the user) to register a revision v4.1 before any target data, with the following
   measurement.
 \item \rhPackageFixes{} fixes to the hardware package and a stronger audit of transpiled circuits
   that includes the KF and calibration circuits.
-\item A correction of the KF-law statement in the v4 theory document.
+\item A correction of the KF-law statement in the v4 theory document (not included in the frozen
+  v4.1; Section~\ref{sec:hardware:vfourone}).
 \end{itemize}
 A frame-consistency check, in which every target is also run in a second, secretly scaled frame,
 stopped the target-only noise of finding (c) in simulation but was not adopted: it raises the
@@ -356,7 +357,188 @@ gates adopted for v4.1 (v4 with KF-G), all \rhKfTargetsOnlyFcKfg{} of \rhKfTarge
 simulated campaigns of finding (c) still ended in a false certification. The certification is
 therefore conditional on the assumption that such noise is absent (Section~\ref{sec:limits}).
 
-\paragraph{Status of v4.1.} Revision v4.1 is being built and verified again (criteria H1--H6
-and H8). Its registration hash, end-to-end success probabilities, budget and verdict are
-\rhVFourOnePending{} in this draft; no partial v4.1 output was used. Until v4.1 is verified, the
-registration judged in M4H is revision \rhRevOne{} of campaign v4.
+\subsection{Campaign v4.1: re-verification and its conditions}\label{sec:hardware:vfourone}
+\paragraph{Registration.} Campaign v4.1 was frozen before any target data (sha256
+\texttt{\vfoShaShort\ldots\vfoShaTail}; base registration rev~\rhRevOne{}, sha256
+\texttt{\vfoBaseShaShort\ldots}). It pins \vfoPins{} files on the decision path, among them all
+\vfoPinsRevOne{} files pinned by revision \rhRevOne, which are unchanged, so the circuits, the
+target shot count, the jobs and \ruleS{} v3 are those of revision \rhRevOne. The freeze step ran
+\vfoFreezeChecks{} checks without a failure. It contains the first four items of decision H-D6 (KF-G, the
+committed random PUB order of Job B, the calibration pre-job, the package fixes with a hardened
+audit of transpiled circuits). The fifth item, the corrected theory document, is missing: in that step
+an automatic safety check of the agent environment stopped the agent from writing the file and
+the agent did not retry. The per-key bound of v4.1 was therefore re-derived by the H5 verifier from
+the v4 theory note and the registration; the theory document written later is described, with
+its verification status, in Section~\ref{sec:cert:vfourtwo}.
+
+\paragraph{Verification.} V-eval4 used \vfoParts{} criterion verifiers (H1--H6 and H8), each with
+its own code, and a judge that checked their records and the registration hashes. H7 was carried
+over from revision \rhRevOne, because the circuits and every input of H7 are unchanged; the judge
+also ran the pinned KF-G on the KF laws of the rev-\rhRevOne{} Aer runs (\vfoJThreeAlarms{} alarms
+in \vfoJThreeTables{} tables). The judge's record ends with ``\vfoJudgeLine''. We report the outcome
+as \emph{\vfoVerdict}: the criteria were met in the assumed noise model, and \vfoCondCritCount{} of
+the eight judgements hold only under an assumption or under conditions that nothing enforces yet
+(Table~\ref{tab:vfourone}). The verifiers are sessions of the same model as the producers, and
+unlike revision \rhRevOne{}, v4.1 was verified by one layer of verifiers only (the judge did not
+re-run the Monte Carlo).
+
+\begin{table}[t]
+\centering
+\caption{Criteria of milestone M4H for campaign v4.1 (sha256 prefix \texttt{\vfoShaShort}) as
+judged by V-eval4. Values are filled automatically only if the judge's final record, the
+criterion verifiers, the registration file on disk and the milestone record agree; otherwise they
+read \VFourOnePending. Conditions \vfoConds{} are listed in the text. \simcaveat}
+\label{tab:vfourone}
+\footnotesize
+\begin{tabular}{p{0.05\linewidth}p{0.2\linewidth}p{0.67\linewidth}}
+\toprule
+& Judgement & Deciding values (criterion verifiers) \\
+\midrule
+H1 & \vfoHOneJ & Delivery unchanged from rev~\rhRevOne; \vfoHOneFiles{} delivered files re-parsed,
+  noiseless distance at most \vfoHOneTvd{} on three paths, nearest wrong-key law at distance at least
+  \vfoHOneSecondTvd; KF law equal to the corrected statement within \vfoHOneKfTvd; pre-job circuits
+  correct \\
+H2 & \vfoHTwoJ & \vfoHTwoHashOk{} hash checks over \vfoHTwoFields{} pinned fields and \vfoHTwoConsts{}
+  constant checks agree; \vfoHTwoLeakHits{} linkage findings in \vfoHTwoLeakFiles{} scanned files;
+  the referee accepts a decode whose input hashes differ from the registration (C1) \\
+H3 & \vfoHThreeJ & Fully correct campaigns: \vfoHThreeKmedS/\vfoHThreeKmedT{} (\Kmedian),
+  \vfoHThreeKlayS/\vfoHThreeKlayT{} (\Klayered), \vfoHThreeXS/\vfoHThreeXT{} (\Kx{\facOnePtFive});
+  smallest Wilson lower limit \vfoHThreeWilsonLow; \vfoHThreeFalse{} false certifications in
+  \vfoHThreeTrialsAll{} campaigns over all scenarios; KF-G: \vfoKfgAlarms{} alarms in \vfoKfgTables{}
+  honest KF tables (largest $\log E$ \vfoKfgMaxLogE{} against \lcVfoKfgThr) \\
+H4 & \vfoHFourJ & Caps \vfoCapA~s (A) and \vfoCapB~s (B), sum \vfoCapSum~s on the path A$\to$B; the
+  pre-job (cap \vfoPreCap~s) is counted outside the \critElimitS~s by decision H-D6 (with it:
+  \vfoCapSumPre~s); allowance needed before the pre-job \vfoAllowPre~s of \vfoAllowLimit~s
+  (\vfoAllowProbes~s with the package probes) \\
+H5 & \vfoHFiveJ & Per-key bound \vfoBound{} (campaign \vfoBoundCampaign), re-derived for v4.1;
+  \vfoNullFalse{} false certifications in \vfoNullTables{} null tables (\vfoNullCount{} nulls of
+  \vfoNullEach); no monotonicity violation in \vfoChain{} pinned-chain campaigns \\
+H6 & \vfoHSixJ & \vfoHSixRuns{} clean analyst runs (\vfoHSixAudited{} audited) without violation;
+  \vfoHSixTamper{} in-code tamper cases fail; \vfoHSixPrecond{} attacks on the run preconditions
+  caught only by the pre-run directory check (C3) \\
+H7 & \vfoHSevenJ & Circuits and H7 inputs unchanged; see Table~\ref{tab:m4hres} \\
+H8 & \vfoHEightJ & \vfoHEightFalse{} reported false certifications in \vfoHEightCamp{} campaigns over
+  \vfoHEightScen{} scenarios (rev-\rhRevOne{} rules on the same samples: \vfoRevOneFalse); hardened
+  audit: \vfoIsaMissed{} of \vfoIsaHarm{} harmful circuit faults missed, \vfoIsaBenignAlarm{} alarms
+  on \vfoIsaBenign{} correct transpilations; referee agrees in \vfoRefStates{} random states \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Conditions before any hardware run.} The judge lists \vfoCondCount{} conditions
+(\vfoConds); none is enforced by the frozen code. (C1) Referee integrity: the decode commitments
+must be recomputed from the published files and the decode inputs compared with the registration
+before the referee runs; the pinned referee alone accepted a decode changed after publication and
+then reported \vfoDecodeTamperFalse{} false certification. (C2) The hardened audit files are pinned
+but not hash-checked at load (a modified audit file allowed submission), and the audits must run
+on exactly the transpiled circuits of the pre-job and of Jobs A and B; the referee does not check
+the audit receipts. (C3) The analyst directory must be checked immediately before the run (exact
+allow-list, no cached bytecode). (C4) The sealed file-to-key maps lie inside the automatically
+synchronised repository, so the delivery must be re-blinded before hardware with the sealed maps
+kept outside the repository, as the registration's own operator procedure requires. (C5) The
+operator chain must be aligned with the registered modules and the rehearsals repeated with the
+registration that will be used. (C6) The fifth item of H-D6, the corrected theory document, must
+be pinned by a revision before any data. (C7) Any fix of a pinned file, or a change of the pre-job cap,
+needs a revision before any data and renewed verification.
+
+\paragraph{What v4.1 still does not stop.} On key-free noise that is not common to all PUBs,
+v4.1 behaves as predicted in Section~\ref{sec:hardware:kf}: copy noise on the target circuits only
+led to a false certification in \vfoTgtFc{} of \vfoTgtT{} simulated campaigns; the constructed
+circuit-bound counterexample C2 in \vfoCTwoFc{} of \vfoCTwoT{} (\vfoCTwoPct); copy noise tied to
+the first ten or the first five Job B slots in \vfoSlotNinePct{} and \vfoSlotFourPct{} of the
+campaigns. KF-G detects
+only strong dependence: for a crosstalk-type copy between two record bits it raised an alarm in
+\vfoKfgPowLo{} of the tables at strength \vfoKfgPowEpsLo{} and in \vfoKfgPowHi{} at
+\vfoKfgPowEpsHi. A compile or transcription error that exchanges the two registers in the target
+circuits of Job B only, a type that no statistic can detect, led to a false certification in
+\vfoSwapFc{} of \vfoSwapT{} campaigns; only the audit of the submitted circuits (C2) addresses it.
+At \Kx{\facOnePtFive} one campaign in \vfoHThreeXT{} had a negative correct-key pair margin
+(\vfoHThreeXMargin{} nats), and at \Kx{\facTwo} \vfoHThreeXTwoS{} of \vfoHThreeXTwoT{} campaigns
+succeeded (all ended without a conclusion and without a false certification).
+Figure~\ref{fig:stressvfourone} compares the false-certification rates of the two revisions on the
+stress families of the key-free dependence study.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig10_stress_v41.pdf}
+\caption{Key-free stress families under the frozen v4 rev~\rhRevOne{} rules and under v4.1
+(producer simulation of \sfvPoints{} stress points, same simulated records for both rule sets;
+slot rows use separate Job B draws for the registered and the random order). Horizontal axis: share
+of campaigns that report a false certification; exact zeros in the column labelled zero; bars:
+Wilson intervals at level \sfvConfLevel; grey ticks: \ruleS{} alone before any gate. (a) The same key-free map on
+every PUB: rev~\rhRevOne{} leaks at three points, at worst \sfvMulRevOne{} of \sfvMulT{} campaigns
+(constructed map, \Kgood), where \ruleS{} alone certified a wrong key in \sfvMulRaw{} campaigns;
+v4.1 reports \sfvMulVFourOne, because KF-G fires in both jobs. (b) Noise tied to Job B slots:
+\sfvSlotRevOne{} of \sfvSlotT{} campaigns under rev~\rhRevOne{} (targets always first) and
+\sfvSlotVFourOne{} under v4.1 (random order and KF-G in Job B): reduced, not removed. (c) Noise on
+the target circuits only: \sfvTgtRevOne{} and \sfvTgtVFourOne{} of \sfvTgtT{}; no gate sees it.
+The noise families are assumptions without hardware evidence. \simcaveat}
+\label{fig:stressvfourone}
+\end{figure}
+
+\subsection{Final evaluation of v4.1 and the revision v4.2}\label{sec:hardware:fable}
+At the user's request the verdict, the formulas, the hardware package and the scope of v4.1 were
+evaluated by \fblReviewers{} read-only reviewer sessions of another model, \fblModel{}
+(Table~\ref{tab:fable}). Our summary of their findings: the simulated numbers and the formulas
+that could be read were found correct, but the evidence supports ``criteria met in the assumed
+model, conditionally, for this registration'' and not ``hardware readiness shown''. The reviewer of
+the hardware package judged it \emph{\fblPackageVerdict}: the operator guide and its reference
+scripts were written before the freeze and implement a rehearsal variant of four registered steps
+(a run-time PUB-order draw, the rev-\rhRevOne{} analyst and referee path, an own pre-job
+evaluator), so the user could not run the frozen registration from them without writing glue
+code; the registration itself records the re-verification and the fifth H-D6 item as open. The formula
+reviewer could not finish, because the v4.1 theory document did not exist. The verdict reviewer
+noted that the feasibility conclusion tolerates noise-model errors of only about a factor
+\fblTolerance{} (success probability \fblCliffP{} at \Kx{\fblCliffFactor}), that crosstalk,
+coherent errors, drift and leakage are outside the model, that the H4 budget holds only because
+the pre-job is counted outside the \critElimitS~s by an auto-approved decision, and that criteria,
+decisions and verdict came from sessions of one model without human review. The scope reviewer
+proposed two safeguards that cost no QPU time: blocking duplicate certified keys, and an exact
+randomisation test of the joint outcome over the sealed key assignment, which needs no class
+assumption.
+
+\begin{table}[t]
+\centering
+\caption{Final evaluation of campaign v4.1 by \fblReviewers{} \fblModel{} reviewer sessions
+(read-only). B/M/N: numbers of blocker, major and minor findings.}
+\label{tab:fable}
+\small
+\begin{tabular}{p{0.3\linewidth}p{0.36\linewidth}r}
+\toprule
+Reviewer (object) & Verdict & B / M / N \\
+\midrule
+Formulas (theory documents) & \fblFormulaVerdict{} (v4.1 document missing) & \fblFormulaB{} /
+  \fblFormulaM{} / \fblFormulaN \\
+Verdict (milestone record, V-eval3, V-eval4) & \fblVerdictVerdict & \fblVerdictB{} / \fblVerdictM{} /
+  \fblVerdictN \\
+Hardware package (implementation readiness) & \textbf{\fblPackageVerdict} & \fblPackageB{} /
+  \fblPackageM{} / \fblPackageN \\
+Scope (reports, milestone record) & \fblScopeVerdict & \fblScopeB{} / \fblScopeM{} / \fblScopeN \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Decision H-D7 and campaign v4.2.} After the evaluation the orchestrating agent decided
+(auto-approved, H-D7) to prepare a revision v4.2 that only tightens: an operator chain and guide
+aligned with the frozen registration (conditions C1--C3 and C5), the pre-job inside the
+\critElimitS~s hard budget, the two safeguards above, a re-blinding tool that the user runs
+outside the repository, and IBM runtime facts checked against the official documentation; it is
+to be re-verified and evaluated again. Figure~\ref{fig:budget} shows the budget arithmetic of v4.1
+and of the draft caps of v4.2. The v4.2 theory is in Section~\ref{sec:cert:vfourtwo}. Campaign v4.2
+results are \VFourTwoPending{} in this draft. The user has allowed the work to continue without
+further review; this is not a confirmation of decisions H-D1 to H-D7.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig11_budget.pdf}
+\caption{Hard QPU budget per allowed path: sums of per-job caps (\texttt{max\_execution\_time}).
+Campaign v4.1 as registered meets the \bgtLimit~s limit only because the calibration pre-job is
+counted outside it (decision H-D6); counted inside, the path PRE$\to$A$\to$B needs
+\bgtVFourOnePre~s. The draft caps of v4.2 (variant S; not registered, not verified) count probes,
+pre-job and both jobs inside the \bgtLimit~s on all \bgtDraftPaths{} allowed full paths (largest cap
+sum \bgtDraftWorstCap~s, \bgtDraftWorstReserve~s with the reserve of the cap-test probe P2,
+hatched); a job then reaches its cap only above \bgtDraftBreakEven~ms per shot. Dashed:
+\bgtLimit~s hard budget; dotted: \bgtAllow~s allowance. Arithmetic only; the cost model behind the
+caps is an assumption.}
+\label{fig:budget}
+\end{figure}

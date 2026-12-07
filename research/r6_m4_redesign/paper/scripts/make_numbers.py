@@ -5050,6 +5050,10 @@ def build_fig_stress_v41(nb: Numbers):
     pts = {nb.get(F, ("stress", i, "point")): i for i in range(len(st))}
     need(len(pts) == len(st), "stress points not unique")
     nb.derived(g, "sfvPoints", len(st), f_int, f"len({F} :: stress)")
+    wk = [k for k in nb.node(F)["stress"][0].keys() if re.fullmatch(r"v4_wilson\d+", k)]
+    need(len(wk) == 1, "one Wilson field")
+    nb.derived(g, "sfvConfLevel", int(wk[0][len("v4_wilson"):]) / 100, f_pct(0),
+               f"level in the key name {F} :: stress > [] > {wk[0]}")
 
     def row(prefix, setting):
         k = [p for p in pts if p.startswith(prefix) and nb.get(F, ("stress", pts[p], "setting")) == setting]

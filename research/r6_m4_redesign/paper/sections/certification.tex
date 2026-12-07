@@ -145,12 +145,60 @@ the whole procedure) shows that the v4 procedure keeps the bound \boundPerKey{} 
 in class (i) or (ii), also with an optional KAT-only second attempt after a gate stop, which the
 registration does not use (Section~\ref{sec:hardware:protocol}); the proof review V-proof2 found
 no wrong step. The gate KF-G added in v4.1 also only stops, so by the same argument it cannot
-raise the bound; the verification of v4.1 is \lcVFourOnePending. The gates matter for laws outside
+raise the bound; the H5 verifier of v4.1 re-derived the bound \vfoBound{} per key for the frozen
+v4.1 procedure (Section~\ref{sec:hardware:vfourone}), and the theory document for v4.1 and v4.2
+states it (Section~\ref{sec:cert:vfourtwo}). The gates matter for laws outside
 classes (i) and (ii), where no bound holds and they are the only defence
 (Section~\ref{sec:limits:keyfree}). A gate's own false-stop rate is bounded by its level only if
 the control data follow an exact product law. The noisy law of the delivered KF circuit is not
 exactly a product law (mutual information up to \MfourHHFiveKFMutualInfo{} nats per shot in the M4H
 verifier's computation), so that rate is supported by simulation only.
+
+\subsection{Theory of campaigns v4.1 and v4.2 (status: under verification)}\label{sec:cert:vfourtwo}
+The theory document of campaigns v4.1 and v4.2
+(\path{r6_m4_redesign/w14_campaign_v4_2/theory/THEOREM_v4_2.md}) replaces the parts of the v4
+theory note that the proof review asked to correct and adds the theory of the v4.2 draft. It was
+written and adversarially reviewed by sessions of the same model; its verification status is:
+\emph{\thqStatus}. We state its main results without proof; none of them is used for a verdict in
+this draft.
+\begin{itemize}
+\item \emph{Blocking additions keep the per-key bound.} If a procedure differs from another only by
+  rules that can stop a campaign, void a job or withdraw a certification, and the target data are
+  analysed once, every reported false certification of the first is one of the second (a blocking
+  lemma). Under assumption $(C_\tau)$ and an integrity assumption (INT)---each reported key is either
+  none or the \ruleS{} output on the target table of the one registered Job B---the per-key
+  false-certification probability of v4.1 and of the v4.2 draft is at most \thqPerKey, and that of a
+  campaign at most \thqCampaign. The pre-job, KF-G, the PUB-order check and the duplicate-key rule
+  of v4.2 are blocking rules. The pinned referee of v4.1 does not itself enforce (INT)
+  (condition C1 of Section~\ref{sec:hardware:vfourone}).
+\item \emph{Corrected KF law.} The noiseless law of the delivered KF circuit is not the point mass
+  at $(u,v)=(0,0)$ stated in the v4 note but the product law
+  $L_{\mathrm{KF}}(u,v)=\mathbf 1[u=0]\,F_{\thqKfM}\bigl(1/\thqKfPhiInv-v/\thqKfM\bigr)$ with the
+  Fej\'er kernel $F_M(x)=\bigl(\sin(\pi Mx)/(M\sin\pi x)\bigr)^2$, so $\Prob(v=0)=\thqKfPZero$ and its
+  distance to the point mass is \thqKfTvd. The proof of the v4 bound does not use the KF law and is
+  unchanged. KF-G is an e-value when the KF data follow some product law exactly; the noisy KF law
+  is not exactly a product law, so the false-stop rate of KF-G is supported by Monte Carlo only.
+\item \emph{Exact randomisation p-value for the joint outcome (v4.2 draft).} If the sealed
+  assignment of keys to target files is uniform over the $\numKeys!$ permutations and the
+  certifications (after the duplicate-key rule) are independent of it, the number of targets
+  certified with their own key has an exactly computable conditional distribution, its p-value is
+  valid at every level, and all targets are certified correctly with probability at most
+  $1/\numKeys!=\thqRandAll$. The pre-fixed reading $p\le\thqReadThr$ holds exactly when no false
+  certification remains and at least \thqReadMinR{} targets are certified; it has probability at
+  most \thqReadBound{} under the null, and any remaining false certification forces
+  $p\ge\thqFalseMinP$. This statement needs no class assumption and therefore also covers key-free
+  noise on the target circuits only, but it concerns the joint outcome, not single keys; it and the
+  per-key bound refer to different nulls and are not combined into one error rate.
+\item \emph{What is not covered.} The document lists \thqNotCovered{} items, among them key-free
+  dependence that acts on target circuits only, constructed circuit-bound counterexamples and
+  slot-bound noise (for the per-key bound), the KF-law null and KF-G false stops (Monte Carlo
+  only), laws with another key as maximiser (pipeline and coherent errors, wrong compilation), the
+  class membership of hardware laws, drift, leakage and non-QND readout outside the pre-job region,
+  the unadopted frame check, maps that act on one register, the row order of shot records,
+  re-analysis or re-runs of target data (each analysis adds its own bound), the integrity
+  assumption (INT) and the enforcement of the submission conditions, and the absence of human
+  review.
+\end{itemize}
 
 \subsection{Choosing the statistic: a negative result and pre-registration}\label{sec:cert:prereg}
 
