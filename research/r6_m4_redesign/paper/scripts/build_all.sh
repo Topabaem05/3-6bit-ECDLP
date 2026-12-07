@@ -12,14 +12,14 @@ export MPLBACKEND=Agg
 M4H_MODE="${M4H_MODE:-auto}"
 
 echo "== numbers (M4H mode: $M4H_MODE)"
-"$PY" -I "$HERE/make_numbers.py" --m4h "$M4H_MODE"
+"$PY" -I -B "$HERE/make_numbers.py" --m4h "$M4H_MODE"
 
 echo "== figures"
 rm -f "$PAPER/figures/manifest.json"   # rebuilt from scratch so stale entries cannot survive
 for s in "$PAPER"/figures/scripts/fig*.py; do
   echo "-- $(basename "$s")"
-  "$PY" -I "$s"
+  "$PY" -I -B "$s"
 done
 
 echo "== checks"
-"$PY" -I "$HERE/check_outputs.py"
+"$PY" -I -B "$HERE/check_outputs.py"

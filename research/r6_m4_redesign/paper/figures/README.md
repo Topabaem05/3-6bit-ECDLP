@@ -63,3 +63,9 @@ draft.
 - Fig. 3 power is in-sample (statistic and visibilities fitted to the same simulated laws).
 - Fig. 5a fixed-N rows simulate targets only (no KAT gate); registered per-job
   max_execution_time caps (which can exceed 480 s) are not drawn.
+
+## Acknowledgment
+
+The figure library, figure scripts, number macros and the underlying computations and analysis
+were produced with AI agents (Claude) under the author's direction. The rule-S theorem
+(`w6_rigorous/THEOREM.md`) has not been reviewed by a human expert.
