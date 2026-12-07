@@ -381,6 +381,10 @@ def spectator_configs(p_th):
     return out
 
 
+MD_POS_DEFAULT = 0.0   # primary: dephasing at the START of the control measurement (matches the producer's laws)
+GF_DEFAULT = 0.0       # primary: instantaneous gate actions ordered at the gate START (matches the producer's laws)
+
+
 def law(ops, nz, sc):
     """Cell law (256,) of a circuit under a scenario sc: dict(zz_khz (uniform) or zz_edges {edge: kHz},
     spec_khz, p_th, p_md, md_q, spill, drive)."""
@@ -390,7 +394,8 @@ def law(ops, nz, sc):
     if sc.get("zz_edges"):
         zz = {tuple(e): z * 1e3 for e, z in sc["zz_edges"].items()}
     base = dict(zz=zz, p_md=sc.get("p_md", 0.0), md_q=sc.get("md_q", [0, 2, 3]), spill=sc.get("spill", 0.0),
-                drive=sc.get("drive", 0.0), md_pos=sc.get("md_pos", 0.5), nb_cond=sc.get("nb_cond", True), gf=sc.get("gf", 0.5))
+                drive=sc.get("drive", 0.0), md_pos=sc.get("md_pos", MD_POS_DEFAULT), nb_cond=sc.get("nb_cond", True),
+                gf=sc.get("gf", GF_DEFAULT))
     if sc.get("spec_khz") and sc.get("p_th"):
         tot = np.zeros(256)
         for w, cfg in spectator_configs(sc["p_th"]):
