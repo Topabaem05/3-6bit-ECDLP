@@ -270,6 +270,8 @@ def law_for(fx, cid, role, setting, err):
         if err == "kf_dependent":
             return correlated_kf(setting)
         return kf_standin(setting)
+    if err == "kat_uniform" and role == "kat":
+        return np.full(256, 1 / 256)                       # replica KAT carries no signal (not certified)
     d = fx["truth"][cid]
     if err == "gq_swap":
         return laws(setting)[pow(d, -1, 11)]
@@ -287,6 +289,8 @@ def bitrev4(a):
 
 def simulate_job(fx, job, setting, err, rng):
     """(pub_results, ids) of one job from stand-in laws, registered order, with a data-level error injected."""
+    if err.endswith("_Bonly"):
+        err = err[:-6] if job["kind"] == "targets" else "none"
     prs, ids = [], []
     for p in job["pubs"]:
         cid, role, n = p["id"], p["role"], int(p["shots"])
