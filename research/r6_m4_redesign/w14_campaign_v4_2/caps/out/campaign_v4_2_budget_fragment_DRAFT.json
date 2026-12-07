@@ -1,0 +1,573 @@
+{
+ "format": "r6-campaign-v4.2-fragment/budget-DRAFT-1",
+ "status": "DRAFT (PART caps, w14_campaign_v4_2/caps).  NOT a registration, NOT frozen.  Simulation and arithmetic only; nothing was submitted to IBM.  Decision H-D7 item 2 is auto-approved by the orchestrator; user confirmation pending.",
+ "created": "2026-12-07",
+ "decision": "MILESTONE_H.md H-D7 item (2): count the calibration pre-job inside the 480 s hard cap; pre-job cap 35 s",
+ "base_registration": {
+  "file": "w13_campaign_v4_1/campaign_v4_1.json",
+  "sha256": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487",
+  "revision": "v4.1"
+ },
+ "replaces": [
+  "budget (limit, caps_rule, c_star_ms, rolling_cap, usage_window, v4_1_caps, allowance_600s)",
+  "jobs[*].max_execution_time_s (A 133 -> 111, B 336 -> 278)",
+  "calibration_prejob.budget (cap 30 -> 35 s; counted inside the 480 s, not outside)",
+  "calibration_prejob.outside_campaign (true -> false for the budget; the pre-job stays a no-target job whose only outcomes are START / DO_NOT_START)",
+  "probes (registered false -> true in variant S: P1 mandatory, P1b and P2 optional, inside the 480 s)",
+  "constants.v4_1.prejob_cap_s, budget_limit_s / caps_safety_s / rolling_cap_margin_s (unchanged values)",
+  "paths"
+ ],
+ "variant": {
+  "chosen": "S",
+  "definition": "S strict: probes + pre-job + Job A + Job B inside the 480 s hard budget on every allowed path",
+  "selection_rule": "choose S iff the binding per-shot break-even c* of S (minimum over PRE, A and B, caps after floor, pessimistic overhead 5 s per PUB) >= 1.5 ms per shot, else P",
+  "S": {
+   "binding_c_star_ms": 1.6828264508928572,
+   "binding_job": "B",
+   "c_star_rule_ms": 1.690204326923077,
+   "with_minimum_B_cap_ms": 1.64794921875
+  },
+  "P": {
+   "binding_c_star_ms": 1.8310546875,
+   "binding_job": "PRE",
+   "c_star_rule_ms": 1.971905048076923,
+   "with_minimum_B_cap_ms": 1.9356863839285714
+  },
+  "reason": "S meets the 1.5 ms test (binding 1.683 ms, Job B; 1.648 ms at the minimum B cap 274 s), which is >= 1.29 x the top of the R5 record 1.03-1.28 ms per shot (source unknown, and an all-in rate; the break-even here adds 5 s per PUB on top).  S needs no carve-out: every QPU second of an attempt, probes included, is inside the 480 s, so the worst attempt total is 480 s against the 600 s allowance (P: 525 s).  P keeps more per-shot margin (binding 1.831 ms, PRE) but counts the probes outside the 480 s, a carve-out of the kind H-D7 reverts."
+ },
+ "limit_s": 480.0,
+ "allowance_s": 600.0,
+ "allowance_window": "rolling 28 days of the IBM instance (Open Plan)",
+ "safety_s": 10.0,
+ "tolerance_s": 5.0,
+ "p2_tolerance_s": 1.0,
+ "models": {
+  "base": {
+   "overhead_s": 2.0,
+   "rep_delay_s": 0.00025
+  },
+  "pess": {
+   "overhead_s": 5.0,
+   "rep_delay_s": 0.0005
+  }
+ },
+ "durations_us": {
+  "target": {
+   "base": 42.7,
+   "pess": 86.2
+  },
+  "kat": {
+   "base": 42.7,
+   "pess": 86.2
+  },
+  "kf": {
+   "base": 42.7,
+   "pess": 86.2
+  },
+  "cal": {
+   "base": 10.0,
+   "pess": 29.2
+  }
+ },
+ "durations_us_by_id": {
+  "PRB_ALIGN": {
+   "base": 20.0,
+   "pess": 30.0
+  },
+  "PRB_PAT": {
+   "base": 20.0,
+   "pess": 30.0
+  },
+  "PRB_PATC": {
+   "base": 20.0,
+   "pess": 30.0
+  },
+  "PRB_MEMORY": {
+   "base": 20.0,
+   "pess": 30.0
+  },
+  "KF0": {
+   "base": 42.7,
+   "pess": 86.2
+  },
+  "CALZ": {
+   "base": 10.0,
+   "pess": 29.2
+  },
+  "CALT": {
+   "base": 10.0,
+   "pess": 29.2
+  },
+  "CALZXT": {
+   "base": 10.0,
+   "pess": 29.2
+  }
+ },
+ "durations_note": "R5 model (SPEC section 6, ASSUMPTION): usage = sub-jobs x overhead + sum shots x (rep_delay + duration).  H-direct 42.7 / 86.2 us (W7 s5_hdirect, base / pessimistic); KF 42.34 us base (timing-matched, X1) uses the H-direct value; CAL 10.0 / 29.2 us (W7; CALC/CALD have the same 8-cycle structure).  v4.2: probe circuits 20 / 30 us (package hwlib.py probe_prediction); pre-job KF0 = H-direct, CALZ/CALT/CALZXT = CAL (as the v4.1 pre-job cost).",
+ "caps_rule": "reserve_j = max(cap_j, ceil(pessimistic per-PUB R5 cost_j)) for the fixed-cap jobs counted in the 480 s (S: P1 21, P1b 10, P2 3 -> 14, PRE 35; sum 80 s); c* = (480 - 10 - sum reserve - 5 x 24) / 159,744 s per shot; cap_j = floor(5 n_PUB_j + shots_j c*) for j = A, B",
+ "c_star_rule_s_per_shot": "45/26624",
+ "c_star_rule_ms": 1.690204326923077,
+ "caps": {
+  "P1": 21,
+  "P1b": 10,
+  "P2": 3,
+  "PRE": 35,
+  "A": 111,
+  "B": 278
+ },
+ "reserves": {
+  "P1": 21,
+  "P1b": 10,
+  "P2": 14,
+  "PRE": 35,
+  "A": 111,
+  "B": 278
+ },
+ "capB_min_s": 274,
+ "capB_min_rule": "floor(480 - 5 - sum over the counted jobs before B of their continue bound (cap + 5 s; P2 cap + 1 s)), computed for the full declared probe set and used for every declared subset",
+ "jobs": {
+  "P1": {
+   "n_pubs": 3,
+   "shots": 3584,
+   "max_execution_time_s": 21,
+   "reserve_s": 21,
+   "counted_in_480": true,
+   "optional": false,
+   "r5_cost_s": {
+    "base_per_job": 2.9677,
+    "base_per_pub": 6.9677,
+    "pess_per_job": 6.8995,
+    "pess_per_pub": 16.8995
+   },
+   "break_even_ms": {
+    "pess_5s_per_pub": 1.674107,
+    "pess_5s_per_job": 4.464286,
+    "base_2s_per_pub": 4.185268,
+    "base_2s_per_job": 5.301339,
+    "all_in_no_overhead": 5.859375
+   },
+   "continue_bound_s": 26.0,
+   "note": "cap 21 s (package: 20 s).  21 s is the smallest cap with break-even >= 1.5 ms per shot (1.674 ms); at 20 s it is 1.395 ms, below the 1.5 ms test and below the campaign's own break-even, so P1 would be cut (DO_NOT_START) at rates the campaign survives"
+  },
+  "P1b": {
+   "n_pubs": 1,
+   "shots": 2048,
+   "max_execution_time_s": 10,
+   "reserve_s": 10,
+   "counted_in_480": true,
+   "optional": true,
+   "r5_cost_s": {
+    "base_per_job": 2.553,
+    "base_per_pub": 2.553,
+    "pess_per_job": 6.0854,
+    "pess_per_pub": 6.0854
+   },
+   "break_even_ms": {
+    "pess_5s_per_pub": 2.441406,
+    "pess_5s_per_job": 2.441406,
+    "base_2s_per_pub": 3.90625,
+    "base_2s_per_job": 3.90625,
+    "all_in_no_overhead": 4.882812
+   },
+   "continue_bound_s": 15.0
+  },
+  "P2": {
+   "n_pubs": 1,
+   "shots": 16384,
+   "max_execution_time_s": 3,
+   "reserve_s": 14,
+   "counted_in_480": true,
+   "optional": true,
+   "r5_cost_s": {
+    "base_per_job": 6.4237,
+    "base_per_pub": 6.4237,
+    "pess_per_job": 13.6835,
+    "pess_per_pub": 13.6835
+   },
+   "break_even_ms": {
+    "pess_5s_per_pub": -0.12207,
+    "pess_5s_per_job": -0.12207,
+    "base_2s_per_pub": 0.061035,
+    "base_2s_per_job": 0.061035,
+    "all_in_no_overhead": 0.183105
+   },
+   "continue_bound_s": 4.0,
+   "note": "cap 3 s by design below its cost (F12 cap-honour test); reserve = ceil(pessimistic per-PUB R5 cost 13.684 s) = 14 s; the attempt continues only if P2 is cut and U_P2 <= 4 s"
+  },
+  "PRE": {
+   "n_pubs": 4,
+   "shots": 8192,
+   "max_execution_time_s": 35,
+   "reserve_s": 35,
+   "counted_in_480": true,
+   "optional": false,
+   "r5_cost_s": {
+    "base_per_job": 4.1969,
+    "base_per_pub": 10.1969,
+    "pess_per_job": 9.4519,
+    "pess_per_pub": 24.4519
+   },
+   "break_even_ms": {
+    "pess_5s_per_pub": 1.831055,
+    "pess_5s_per_job": 3.662109,
+    "base_2s_per_pub": 3.295898,
+    "base_2s_per_job": 4.02832,
+    "all_in_no_overhead": 4.272461
+   },
+   "continue_bound_s": 40.0,
+   "note": "cap 35 s (V-eval4 C7); KF0 at the H-direct duration, CALZ/CALT/CALZXT at the CAL duration"
+  },
+  "A": {
+   "n_pubs": 7,
+   "shots": 45056,
+   "max_execution_time_s": 111,
+   "reserve_s": 111,
+   "counted_in_480": true,
+   "optional": false,
+   "r5_cost_s": {
+    "base_per_job": 14.5182,
+    "base_per_pub": 26.5182,
+    "pess_per_job": 30.2445,
+    "pess_per_pub": 60.2445
+   },
+   "break_even_ms": {
+    "pess_5s_per_pub": 1.68679,
+    "pess_5s_per_job": 2.352628,
+    "base_2s_per_pub": 2.152876,
+    "base_2s_per_job": 2.419212,
+    "all_in_no_overhead": 2.463601
+   },
+   "continue_bound_s": 116.0
+  },
+  "B": {
+   "n_pubs": 17,
+   "shots": 114688,
+   "max_execution_time_s": 278,
+   "reserve_s": 278,
+   "counted_in_480": true,
+   "optional": false,
+   "r5_cost_s": {
+    "base_per_job": 35.3013,
+    "base_per_pub": 67.3013,
+    "pess_per_job": 71.7632,
+    "pess_per_pub": 151.7632
+   },
+   "break_even_ms": {
+    "pess_5s_per_pub": 1.682826,
+    "pess_5s_per_job": 2.380371,
+    "base_2s_per_pub": 2.127511,
+    "base_2s_per_job": 2.406529,
+    "all_in_no_overhead": 2.423968
+   },
+   "continue_bound_s": 283.0
+  }
+ },
+ "order": [
+  "P1",
+  "P1b (optional)",
+  "P2 (optional)",
+  "PRE",
+  "A",
+  "B"
+ ],
+ "paths": {
+  "rule": "P1 mandatory; P1b and P2 optional and declared (published) before P1; then PRE -> A -> B; every prefix allowed (any job may end the attempt)",
+  "worst_path": "P1->P1b->P2->PRE->A->B",
+  "worst_cap_sum_s": 458,
+  "worst_reserve_sum_s": 469,
+  "table": [
+   {
+    "path": "P1->PRE->A->B",
+    "cap_sum_s": 445,
+    "reserve_sum_s": 445,
+    "pess_per_pub_cost_s": 253.359
+   },
+   {
+    "path": "P1->P1b->PRE->A->B",
+    "cap_sum_s": 455,
+    "reserve_sum_s": 455,
+    "pess_per_pub_cost_s": 259.445
+   },
+   {
+    "path": "P1->P2->PRE->A->B",
+    "cap_sum_s": 448,
+    "reserve_sum_s": 459,
+    "pess_per_pub_cost_s": 267.043
+   },
+   {
+    "path": "P1->P1b->P2->PRE->A->B",
+    "cap_sum_s": 458,
+    "reserve_sum_s": 469,
+    "pess_per_pub_cost_s": 273.128
+   }
+  ]
+ },
+ "hard_budget_check": {
+  "cap_sum_ok": true,
+  "reserve_sum_ok": true,
+  "worst_pess_per_pub_path_cost_s": 273.128,
+  "pinned_hard_cap_table": {
+   "chain": [
+    "P1",
+    "P1b",
+    "P2",
+    "PRE",
+    "A",
+    "B"
+   ],
+   "worst_path": [
+    "P1",
+    "P1b",
+    "P2",
+    "PRE",
+    "A",
+    "B"
+   ],
+   "worst_sum_caps_s": 458.0,
+   "ok": true,
+   "n_paths": 6,
+   "path_cost_worst_s": {
+    "base_per_job": 65.961,
+    "base_per_pub": 119.961,
+    "pess_per_job": 138.128,
+    "pess_per_pub": 273.128
+   },
+   "expected_cost_covers_all_variants": {
+    "P1": true,
+    "P1b": true,
+    "P2": false,
+    "PRE": true,
+    "A": true,
+    "B": true
+   },
+   "break_even_jobs_pess_per_pub_ms": {
+    "P1": 1.6741071428571428,
+    "P1b": 2.44140625,
+    "P2": -0.1220703125,
+    "PRE": 1.8310546875,
+    "A": 1.6867897727272727,
+    "B": 1.6828264508928572
+   }
+  }
+ },
+ "rules": {
+  "U1_unreported_usage": "A usage value is valid iff it is an int or float, not bool, finite and >= 0.  A missing, null, NaN, infinite, negative or non-numeric usage is never used as a number: it counts as the job's cap + 5 s (the largest usage the cap rule accepts; the literal cap is unsafe, negative control N1: 484 s) and its cap honour is 'unverified'.  Exceptions that stop instead: PRE -> DO_NOT_START (P5_USAGE_NOT_REPORTED, registered v4.1 rule kept); P2 -> DO_NOT_START (P2_USAGE_NOT_REPORTED: P2 can exceed cap + 5 s by design, control N6: 490.6 s).",
+  "U2_cap_honour": "After each job: valid usage > submitted cap + 5 s (P2: > 3 + 1 s or not cut, F12) -> CAP_NOT_HONOURED: no further QPU job in this attempt (before A: DO_NOT_START; after A: B not submitted, no conclusion).",
+  "H_hard_budget": "Window accounting: S_L = counted usage, inside the current rolling 28-day window, of every job of this registration counted in the 480 s (earlier attempts included; every IBM job accepted under a registered job name counts, duplicates twice).  Before j != B: submit only if S_L + cont_j + sum of cont_k over the later counted jobs other than B + capB_min + 5 <= 480 (cont = cap + 5 s; P2 cap + 1 s); caps of probes, PRE and A are never lowered.  Before B: cap_B' = min(cap_B, floor(480 - S_L - 5)); submit only if cap_B' >= capB_min (= 274 s); submit with max_execution_time = cap_B'.",
+  "W_allowance": "R_j = min(remaining allowance read from the service or dashboard immediately before j, R_start - sum of counted usage since R_start was read); a missing or invalid value -> do not submit (REMAINING_NOT_GIVEN).  Submit j only if R_j >= own_j + 5 + sum over the later declared jobs of (reserve_k + 5), own_j = reserve_j (B: cap_B').",
+  "max_execution_time": "Every job is submitted with max_execution_time equal to its registered cap (B: the rolled cap_B'); a larger value is refused before submission.",
+  "repeat_and_expiry": "A DO_NOT_START, an expired pre-job verdict (Job A not submitted within 2 h) or a refused job ends the attempt.  A new attempt may start only when rules H and W hold with the earlier usage that is still inside the rolling window: with these caps a full attempt needs S_L = 0, and an attempt without probes (PRE -> A -> B) needs S_L <= 45.0 s, so a same-window repeat after a failed pre-job (85 s counted) is not possible; it waits until that usage leaves the window.",
+  "cancelled_or_refused": "A job refused at submission counts 0 s; any job the service accepted counts its reported usage, or cap + 5 s if not reported [usage of cancelled / refused jobs: unverified against IBM documentation, PART 5].",
+  "prejob_rules_kept": "calibration_prejob rules P0-P4 unchanged; P5 becomes: U_PRE > 35 + 5 s -> DO_NOT_START (cap not honoured); usage not reported -> DO_NOT_START; rules H and W replace the 509 s / 479 s window rules of v4.1"
+ },
+ "minimum_remaining_allowance_s": {
+  "rule": "R_j >= own_j + 5 + sum over later declared jobs (reserve_k + 5)",
+  "by_declared_probe_set": {
+   "P1": {
+    "P1": 465.0,
+    "PRE": 439.0,
+    "A": 399.0,
+    "B": 283.0
+   },
+   "P1+P1b": {
+    "P1": 480.0,
+    "P1b": 454.0,
+    "PRE": 439.0,
+    "A": 399.0,
+    "B": 283.0
+   },
+   "P1+P2": {
+    "P1": 484.0,
+    "P2": 458.0,
+    "PRE": 439.0,
+    "A": 399.0,
+    "B": 283.0
+   },
+   "P1+P1b+P2": {
+    "P1": 499.0,
+    "P1b": 473.0,
+    "P2": 458.0,
+    "PRE": 439.0,
+    "A": 399.0,
+    "B": 283.0
+   }
+  },
+  "full_set": {
+   "P1": 499.0,
+   "P1b": 473.0,
+   "P2": 458.0,
+   "PRE": 439.0,
+   "A": 399.0,
+   "B": 283.0
+  }
+ },
+ "worst_totals": {
+  "attempt_counted_in_480_s": 480.0,
+  "attempt_all_jobs_s": 480.0,
+  "against_600_s": "480.0 s of 600 s (requirement before P1: 499 s)",
+  "assumption": "max_execution_time honoured within 5 s (P2: its own test); a job above that stops the attempt and is the only job whose overrun is not bounded"
+ },
+ "verification": {
+  "reference_implementation": "w14_campaign_v4_2/caps/budget_rules_v42.py (draft 2, not pinned)",
+  "reference_implementation_sha256": "253289c83c95f5b419cd9367dcf07d37fb73c4813c3708d3277ea402e3fec3d1",
+  "sweep": "w14_campaign_v4_2/caps/c2_sweep.py: per variant and declared probe subset, all usage outcome combinations (229,376 for the full set); hard-budget violations 0, allowance violations 0, no dead zone, the allowance rule binds exactly; negative controls N1-N6 detected",
+  "independent_check": "exact-fraction recomputation in c1 matches the pinned w10 budget functions"
+ },
+ "v41_comparison": {
+  "v41_caps": {
+   "A": 133,
+   "B": 336
+  },
+  "v41_prejob_cap_s": 30,
+  "v41_prejob_counted": "outside the 480 s",
+  "v41_with_prejob_inside_s": {
+   "v41_caps": {
+    "A": 133,
+    "B": 336
+   },
+   "with_prejob_30": 499,
+   "with_prejob_35": 504,
+   "exceeds_480": true
+  },
+  "v41_binding_c_star_ms": {
+   "A": 2.175071022727273,
+   "B": 2.1885463169642856
+  }
+ },
+ "sensitivities": {
+  "S_P1cap21_P1+P1b+P2": {
+   "caps": {
+    "P1": 21,
+    "P1b": 10,
+    "P2": 3,
+    "PRE": 35,
+    "A": 111,
+    "B": 278
+   },
+   "c_star_rule_ms": 1.690204326923077,
+   "binding_c_star_ms": 1.6828264508928572,
+   "binding_job": "B",
+   "capB_min_s": 274,
+   "with_minimum_B_cap_ms": 1.64794921875,
+   "meets_1_5ms": true
+  },
+  "P_P1cap21_P1+P1b+P2": {
+   "caps": {
+    "P1": 21,
+    "P1b": 10,
+    "P2": 3,
+    "PRE": 35,
+    "A": 123,
+    "B": 311
+   },
+   "c_star_rule_ms": 1.971905048076923,
+   "binding_c_star_ms": 1.8310546875,
+   "binding_job": "PRE",
+   "capB_min_s": 307,
+   "with_minimum_B_cap_ms": 1.9356863839285714,
+   "meets_1_5ms": true
+  },
+  "S_P1cap20_P1+P1b+P2": {
+   "caps": {
+    "P1": 20,
+    "P1b": 10,
+    "P2": 3,
+    "PRE": 35,
+    "A": 111,
+    "B": 279
+   },
+   "c_star_rule_ms": 1.696464342948718,
+   "binding_c_star_ms": 1.6867897727272727,
+   "binding_job": "A",
+   "capB_min_s": 275,
+   "with_minimum_B_cap_ms": 1.6566685267857142,
+   "meets_1_5ms": true
+  },
+  "P_P1cap20_P1+P1b+P2": {
+   "caps": {
+    "P1": 20,
+    "P1b": 10,
+    "P2": 3,
+    "PRE": 35,
+    "A": 123,
+    "B": 311
+   },
+   "c_star_rule_ms": 1.971905048076923,
+   "binding_c_star_ms": 1.8310546875,
+   "binding_job": "PRE",
+   "capB_min_s": 307,
+   "with_minimum_B_cap_ms": 1.9356863839285714,
+   "meets_1_5ms": true
+  },
+  "S_P1cap21_P1": {
+   "caps": {
+    "P1": 21,
+    "PRE": 35,
+    "A": 117,
+    "B": 296
+   },
+   "c_star_rule_ms": 1.8404447115384615,
+   "binding_c_star_ms": 1.8199573863636365,
+   "binding_job": "A",
+   "capB_min_s": 287,
+   "with_minimum_B_cap_ms": 1.7613002232142858,
+   "meets_1_5ms": true
+  },
+  "S_P1cap21_P1+P1b": {
+   "caps": {
+    "P1": 21,
+    "P1b": 10,
+    "PRE": 35,
+    "A": 115,
+    "B": 288
+   },
+   "c_star_rule_ms": 1.7778445512820513,
+   "binding_c_star_ms": 1.77001953125,
+   "binding_job": "B",
+   "capB_min_s": 274,
+   "with_minimum_B_cap_ms": 1.64794921875,
+   "meets_1_5ms": true
+  },
+  "S_P1cap21_P1+P1b+P2_repeatPRE": {
+   "caps": {
+    "P1": 21,
+    "P1b": 10,
+    "P2": 3,
+    "PRE": 35,
+    "PRE2": 35,
+    "A": 101,
+    "B": 253
+   },
+   "c_star_rule_ms": 1.471103766025641,
+   "binding_c_star_ms": 1.46484375,
+   "binding_job": "A",
+   "capB_min_s": 244,
+   "with_minimum_B_cap_ms": 1.3863699776785714,
+   "meets_1_5ms": false
+  },
+  "P_P1cap21_P1+P1b+P2_repeatPRE": {
+   "caps": {
+    "P1": 21,
+    "P1b": 10,
+    "P2": 3,
+    "PRE": 35,
+    "PRE2": 35,
+    "A": 113,
+    "B": 286
+   },
+   "c_star_rule_ms": 1.7528044871794872,
+   "binding_c_star_ms": 1.7311789772727273,
+   "binding_job": "A",
+   "capB_min_s": 277,
+   "with_minimum_B_cap_ms": 1.6741071428571428,
+   "meets_1_5ms": true
+  }
+ },
+ "open_items": [
+  "Alignment (PART 1, chain R): s3_probe config P1_cap_s 20 -> 21; s3c_calib cap 30 -> 35 and the H/W rules instead of the 509 s / 479 s rules; s4d_submit / s4g_referee rolled cap_B' and capB_min; the U1 usage validation (NaN, None, bool, negative, inf) in every place that reads usage or remaining allowance (V-eval4 C5).",
+  "Probes become registered jobs in S: their circuits and s3_probe.py must be pinned by the v4.2 freeze.",
+  "IBM facts (PART 5, unverified here): whether max_execution_time is honoured and its minimum (3 s for P2, 10 s for P1b), usage field names and units, what cancelled and refused jobs cost, how the remaining allowance is reported.",
+  "R5 record 1.03-1.28 ms per shot: source unknown (r5_context/RESULTS.md section 2); the 1.5 ms test inherits that uncertainty.",
+  "User decision: same-window repeat of the pre-job.  If wanted, reserve one repeated pre-job: S then fails the 1.5 ms test (1.465 ms; 1.386 ms at its minimum B cap) and P passes (1.731 ms; 1.674 ms)."
+ ]
+}
