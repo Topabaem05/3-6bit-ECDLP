@@ -14,9 +14,12 @@ configuration is validated BEFORE anything is written; an existing run_config.js
 configuration needs a NEW workspace (one workspace = one attempt).  Checks: workspace outside the repository and any
 git work tree; versions (hardware: qiskit-ibm-runtime = registered pin, qiskit = registered version); registration
 sha256; v4.x blocks; budget parse (budget_v42); every module pin; hardened-audit pins (C2); analyst view and
-allow-list sha256 = registration; operator manifest sha256 = registration; every delivered circuit = manifest; pre-job
-and probe circuits; sealed map and Job B seed OUTSIDE the repository (hardware); earlier attempts of the same
-registration inside the 28-day window (their counted usage enters rule H).  Prints counts only (no ID, no key).
+allow-list sha256 = registration; operator manifest = registration binding (an instance: its SALTED commitment,
+fix F8); every delivered circuit = manifest; pre-job and probe circuits; PSI seal, SIGMA seal and Job B seed OUTSIDE
+the repository with mode 0600 (hardware; fix F9: the SIGMA seal is only checked for presence and mode here, never
+opened); the pinned derive_check.py in modes public + psi + operator (never sigma); earlier attempts of the same
+registration inside the registered allowance window (budget.allowance_window_days, fix F6; their counted usage enters
+rule H).  Prints counts only (no ID, no key).
 """
 import argparse
 import importlib
@@ -58,8 +61,9 @@ def build_config(a, ws):
     if a.instance:
         idir = _abs(a.instance)
         inst = H.load_json(os.path.join(idir, "INSTANCE.json"))
-        if inst.get("format") != "r6-reblind-v4x-instance/1":
-            raise SystemExit("REFUSED: not a reblind_v4x instance directory")
+        if inst.get("format") != "r6-reblind-v4x-instance/2":
+            raise SystemExit("REFUSED: not a reblind_v4x v2 instance directory (v1 instances published an unsalted "
+                             "operator-manifest hash: derive a new instance with the registered tool)")
         campaign_path = os.path.join(idir, inst["derived_registration"])
     else:
         if not a.campaign:
@@ -85,9 +89,11 @@ def build_config(a, ws):
         j = lambda k: os.path.join(idir, k)  # noqa: E731
         cfg.update(instance=idir, base_registration_sha256=rb["derived_from_sha256"],
                    manifest=j(inst["operator"]["manifest"]), manifest_base=j(inst["operator"]["base"]),
-                   manifest_sha256=rb["operator_manifest_sha256"], analyst_view=j(inst["public"]["analyst_view"]),
-                   allowlist=j(inst["public"]["allowlist"]), sealed_map=j(inst["referee"]["sealed_map"]),
-                   sealed_secret=j(inst["referee"]["secret"]), pub_order_seed=j(inst["referee"]["seed"]))
+                   manifest_commitment_sha256=rb["operator_manifest_commitment_sha256"],
+                   manifest_secret=j(inst["operator"]["secret"]), analyst_view=j(inst["public"]["analyst_view"]),
+                   allowlist=j(inst["public"]["allowlist"]), psi_map=j(inst["psi"]["map"]),
+                   psi_secret=j(inst["psi"]["secret"]), pub_order_seed=j(inst["psi"]["seed"]),
+                   sigma_map=j(inst["sigma"]["map"]), sigma_secret=j(inst["sigma"]["secret"]))
     else:
         if rb:
             raise SystemExit("REFUSED: a derived (re-blinded) registration needs --instance")
@@ -100,7 +106,7 @@ def build_config(a, ws):
                    analyst_view=view, allowlist=allow,
                    sealed_map=_rel_or_abs(a.sealed_map or os.path.join(H.R6_DEFAULT,
                                                                         "w8_hdirect/referee_sealed/sealed_manifest.json")),
-                   sealed_secret=None, pub_order_seed=_abs(a.seed_file))
+                   pub_order_seed=_abs(a.seed_file))
     return cfg, campaign
 
 
@@ -132,9 +138,14 @@ def validate(cfg, campaign, ws, a):
         if pin is None or not os.path.exists(H.rp(cfg, rel)) or H.sha256_file(H.rp(cfg, rel)) != pin:
             P.append(f"hardened-audit file {os.path.basename(rel)} missing / not pinned / differs (C2)")
     for k, want in (("analyst_view", campaign["analyst"]["analyst_view_sha256"]),
-                    ("allowlist", campaign["analyst"]["allowlist_sha256"]), ("manifest", cfg["manifest_sha256"])):
+                    ("allowlist", campaign["analyst"]["allowlist_sha256"])):
         if not cfg.get(k) or not os.path.exists(H.rp(cfg, cfg[k])) or H.sha256_file(H.rp(cfg, cfg[k])) != want:
             P.append(f"{k} missing or differs from the registration")
+    try:                                                   # fix F8: salted commitment for an instance
+        if not os.path.exists(H.rp(cfg, cfg["manifest"])) or not H.manifest_ok(cfg):
+            P.append("operator manifest missing or differs from its registration binding")
+    except (Exception, SystemExit) as exc:
+        P.append(f"operator manifest binding not checkable: {type(exc).__name__}")
     if not P:
         allow = H.load_json(H.rp(cfg, cfg["allowlist"]))
         names = {m["file"] for m in allow.get("fixed_members", [])}
@@ -158,7 +169,9 @@ def validate(cfg, campaign, ws, a):
             H.probe_circuits_files(cfg, campaign)
         except SystemExit as exc:
             P.append(str(exc))
-    for k in ("sealed_map", "pub_order_seed") + (("sealed_secret",) if cfg.get("instance") else ()):
+    sealed_keys = ("psi_map", "psi_secret", "pub_order_seed", "sigma_map", "sigma_secret", "manifest_secret") \
+        if cfg.get("instance") else ("sealed_map", "pub_order_seed")
+    for k in sealed_keys:
         p = H.rp(cfg, cfg[k]) if cfg.get(k) else None
         if not p or not os.path.exists(p):
             P.append(f"{k} missing")
@@ -220,7 +233,8 @@ def registered_run_file_problems(cfg, campaign):
 
 def reblind_derivation_problems(cfg, campaign):
     """w14 PART integrate fix F2.  With a registered derivation rule (block reblind_derivation): an instance must have
-    been derived by the registered tool under the registered rule, and the pinned derive_check.py (public mode) must
+    been derived by the registered tool under the registered rule, and the pinned derive_check.py (modes public + psi + operator;
+    never sigma, fix F9) must
     pass on it before the workspace is configured."""
     rd = campaign.get("reblind_derivation")
     rb = campaign.get("reblinding")
@@ -242,10 +256,10 @@ def reblind_derivation_problems(cfg, campaign):
     try:
         RBm = H._exec_verified(H.rp(cfg, rd["tool_file"]), rd["tool_sha256"], "reblind_v4x")
         DC = H._exec_verified(H.rp(cfg, rd["check_file"]), rd["check_sha256"], "pf_derive_check")
-        res = DC.check(cfg["instance"], referee=False)
+        res = DC.check(cfg["instance"], ("public", "psi", "operator"))      # fix F9: never the SIGMA seal
         if not res.get("ok"):
             bad = sorted(k for k, v in res.items() if v is False)
-            out.append("derive_check.py (public mode) FAILS on the instance: " + ", ".join(bad[:6]))
+            out.append("derive_check.py (modes public + psi + operator) FAILS on the instance: " + ", ".join(bad[:6]))
         _ = RBm
     except (Exception, SystemExit) as exc:
         out.append(f"derive_check.py could not run on the instance: {type(exc).__name__}: {exc}"[:300])
@@ -263,7 +277,7 @@ def prior_attempts(cfg, campaign, BV, R, dirs):
         led = H.load_json(lp) if os.path.exists(lp) else dict(entries=[])
         cnt, n = 0.0, 0
         for e in led["entries"]:
-            if H.age_h(e["submit_time_utc"]) > 24 * H.WINDOW_DAYS:
+            if H.age_h(e["submit_time_utc"]) > 24 * H.window_days(campaign):       # integrate fix F6
                 continue
             name = e["job"].split("#")[0]
             job = R["jobs"].get(name) or dict(reserve_s=float(e["cap_s"]), tol_s=R["tol"])

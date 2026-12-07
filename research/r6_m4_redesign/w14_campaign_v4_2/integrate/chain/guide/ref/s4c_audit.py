@@ -14,8 +14,16 @@ Usage (the referee runs this; it opens the sealed map, which never leaves refere
     registration pin AT LOAD, C2): parse, native, E1-E3 placement, C1 CZ count, C2 CZ skeleton, R registered,
     L1 expected law, L2 pinned law, S instrument equality.
 Any alarm -> no receipt with a clean verdict -> the submit step refuses (no conclusion; fix and re-register).
-Outputs: $WS/referee_sealed/audit_<job>.json (pairs IDs with keys: REFEREE ONLY) and $WS/operator/audit_receipt_<job>.json
-(verdicts, counts by role, ISA set digest, audit code sha256; no ID, no key).  Prints counts only.
+Keys (w14 PART integrate fix F9, THEOREM_v4_2 B4 requirement 12 (i)): KAT and KF keys come from the PSI seal (S0);
+TARGET keys are NOT read from any seal -- the SIGMA seal stays closed until the final verdict.  A target's expected
+key is its LABEL-INVARIANT circuit binding (hwlib.circuit_bound_keys: the exposed base circuit of the same role equal
+to the delivered circuit except its ID line); the target bindings must form a bijection onto the key set, and every
+delivered + ISA circuit must pass both audits against that key.  The final verdict re-checks binding = SIGMA after
+opening it (a mismatch -> no conclusion).  The binding is held in memory only: audit_<job>.json records target rows
+WITHOUT their key.
+Outputs: $WS/referee_sealed/audit_<job>.json (KAT rows pair IDs with keys: REFEREE ONLY; target rows carry no key) and
+$WS/operator/audit_receipt_<job>.json (verdicts, counts by role, ISA set digest, audit code sha256; no ID, no key).
+Prints counts only.
 """
 import argparse
 import os
@@ -78,16 +86,30 @@ def main(argv=None):
     A, acfg, REG, codes = H.load_hardened(cfg, campaign)                         # C2: hash check at load
     ids, roles, cells, isa, deliv, placement, digest, man_sha = isa_set(ws, a.job, campaign, cfg)
     keyed = [c for c in ids if roles[c] != "cal"]
+    binding_alarm = False
     if a.job == "PRE":
         sub = {c: dict(role="kf", key=None) for c in keyed}                       # KF0: key-free, product law
     else:
-        sealed = RF.load_sealed(H.load_sealed_checked(cfg, campaign))
-        missing = [c for c in keyed if c not in sealed]
+        psi = RF.load_sealed(H.load_psi_checked(cfg, campaign))              # PSI seal only (fix F9)
+        nont = [c for c in keyed if roles[c] != "target"]
+        tgt = [c for c in keyed if roles[c] == "target"]
+        missing = [c for c in nont if c not in psi]
         if missing:
-            raise SystemExit(f"REFUSED: {len(missing)} circuit(s) of job {a.job} have no sealed entry")
-        sub = {c: sealed[c] for c in keyed}
-        if any(sub[c].get("role") not in (None, roles[c]) for c in keyed):
+            raise SystemExit(f"REFUSED: {len(missing)} KAT / KF circuit(s) of job {a.job} have no PSI-seal entry")
+        sub = {c: psi[c] for c in nont}
+        if any(sub[c].get("role") not in (None, roles[c]) for c in nont):
             raise SystemExit("REFUSED: a sealed role differs from the registered role")
+        if tgt:
+            bound = H.circuit_bound_keys(cfg, campaign, tgt)                 # label-invariant, in memory only
+            ks = sorted(v for v in bound.values() if isinstance(v, int))
+            all_t = [str(p["id"]) for j in campaign["jobs"] for p in j["pubs"] if p["role"] == "target"]
+            if len(ks) != len(tgt) or ks != sorted(set(ks)) or (len(tgt) == len(set(all_t)) and
+                                                                ks != list(range(1, len(tgt) + 1))):
+                binding_alarm = True
+                sub.update({c: dict(role="target", key=(bound[c] if isinstance(bound[c], int) else 0)) for c in tgt})
+            else:
+                binding_alarm = False
+                sub.update({c: dict(role="target", key=bound[c]) for c in tgt})
     res_deliv = AU.referee_circuit_audit({c: deliv[c] for c in keyed}, sub, tol=a.tol)
     res_isa = AU.referee_circuit_audit({c: isa[c] for c in keyed}, sub, tol=a.tol)
     cal_rows, cal_bad = {}, 0
@@ -101,7 +123,7 @@ def main(argv=None):
         row["ok"] = row["delivered"]["ok"] and row["isa"]["ok"]
         cal_bad += int(not row["ok"])
         cal_rows[c] = row
-    reg_ok = res_deliv["ok"] and res_isa["ok"] and cal_bad == 0
+    reg_ok = res_deliv["ok"] and res_isa["ok"] and cal_bad == 0 and not binding_alarm
     specs = {}
     for c in ids:
         specs[c] = dict(role="cal", pattern_cell=cells[c]) if roles[c] == "cal" else \
@@ -123,12 +145,18 @@ def main(argv=None):
     ok = reg_ok and hard_ok
     good = "ALL_CIRCUITS_MATCH" if a.job == "PRE" else "ALL_CIRCUITS_MATCH_SEALED_KEYS"
     verdict = good if ok else "CIRCUIT_KEY_MISMATCH"
-    H.dump_json(dict(side="REFEREE ONLY (pairs IDs with keys)", time_utc=H.now_utc(), job=a.job, campaign_sha256=csha,
-                     delivered=res_deliv, isa=res_isa, cal=cal_rows, registered_ok=reg_ok,
+    def strip(res):                                  # target rows: no key before the final verdict (fix F9)
+        return dict(res, rows={c: ({k: v for k, v in r.items() if k not in ("key", "d", "expected", "k")}
+                                   if roles.get(c) == "target" else r) for c, r in res["rows"].items()})
+    H.dump_json(dict(side="REFEREE ONLY (KAT rows pair IDs with keys; target rows carry no key)", time_utc=H.now_utc(),
+                     job=a.job, campaign_sha256=csha, target_binding_alarm=binding_alarm,
+                     delivered=strip(res_deliv), isa=strip(res_isa), cal=cal_rows, registered_ok=reg_ok,
                      hardened=dict(rows={c: dict(role=roles[c], checks=r["checks"], ok=r["ok_required"])
                                          for c, r in hres["rows"].items()}, verdict=hres["verdict"]),
                      verdict=verdict, job_isa_digest=digest), os.path.join(P["sealed"], f"audit_{a.job}.json"))
     receipt = dict(step="s4c_audit", time_utc=H.now_utc(), job=a.job, campaign_sha256=csha, verdict=verdict,
+                   target_binding="label-invariant (fix F9): bijection onto the key set " +
+                                  ("FAILED" if binding_alarm else "ok"),
                    registered=dict(ok=reg_ok, n_keyed=len(keyed), n_alarm_delivered=res_deliv["n_alarm"],
                                    n_alarm_isa=res_isa["n_alarm"], n_cal=len(cal_rows), n_cal_bad=cal_bad),
                    hardened=dict(required=True, verdict=hres["verdict"], n=hres["n"], n_alarm=hres["n_alarm"],
