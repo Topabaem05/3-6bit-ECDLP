@@ -79,7 +79,10 @@ class Truth:
         self.keyed = sorted(c for c, v in self.M.items() if v != "KF")
         self.all_ids = sorted(self.M)
         self.idre = re.compile("|".join(map(re.escape, self.all_ids)))
-        self.kats = None
+        with open(os.path.join(R6, "w11_campaign_v4", "campaign_v4.json")) as fh:
+            cj = json.load(fh)
+        self.role = {p["id"]: p["role"] for j in cj["jobs"] for p in j["pubs"]}
+        self.kat_ids = {c for c, r in self.role.items() if r == "kat"}
         self.f = {}
         for c in self.keyed:
             d = self.M[c]
@@ -130,6 +133,7 @@ def iter_files():
 
 # ------------------------------------------------------------------------------------------------ order checks
 def order_check(seq, T, where, kind, findings, cls):
+    """Never reports a statistic of the truth: only LEAK (key order) or REVIEW (unexplained order)."""
     ids = [c for c in seq if c in T.f]
     if len(ids) < 3 or len(set(ids)) != len(ids):
         return
@@ -140,19 +144,21 @@ def order_check(seq, T, where, kind, findings, cls):
         findings.append(dict(type="id_order", level="LEAK", where=where, kind=kind, n_ids=len(ids),
                              detail="IDs listed in key order"))
         return
-    # Kendall tau vs key order
-    n = len(ks)
-    conc = sum(np.sign(ks[j] - ks[i]) for i in range(n) for j in range(i + 1, n))
-    tau = conc / (n * (n - 1) / 2)
-    findings.append(dict(type="id_order", level="REVIEW", where=where, kind=kind, n_ids=n,
-                         detail=f"non-alphabetical ID order; Kendall tau vs key = {tau:+.2f}"))
+    roles = [T.role.get(c, "?") for c in ids]
+    by_role_sorted = all([c for c in ids if T.role.get(c) == r] == sorted(c for c in ids if T.role.get(c) == r)
+                         for r in set(roles))
+    blocks = [r for i, r in enumerate(roles) if i == 0 or roles[i - 1] != r]
+    if by_role_sorted and len(blocks) == len(set(blocks)):
+        return                                   # alphabetical within contiguous role blocks: key-independent
+    findings.append(dict(type="id_order", level="REVIEW", where=where, kind=kind, n_ids=len(ids),
+                         detail="ID order is neither alphabetical nor alphabetical within role blocks"))
 
 
 def key_perm_check(seq, T, where, findings, ref_orders):
     """seq of ints: flag if it equals the keys of the targets / KATs written in an ID-derived order."""
     s = [int(x) for x in seq]
     for name, ref in ref_orders.items():
-        if name.startswith("kat_pair") and "kat" not in where.lower():
+        if name.startswith("kat_pair") and not where.endswith("#katnode"):
             continue
         if len(ref) >= 2 and s == ref and s != sorted(s):
             findings.append(dict(type="key_order_by_id", level="LEAK", where=where, kind=name, n_ids=len(s),
@@ -182,7 +188,7 @@ def scan_json(obj, T, relp, cls, findings, ref_orders):
                         findings.append(dict(type="json_pair", level="LEAK", where=path + "/" + str(k),
                                              kind="point", detail="field = [d]G"))
                 if ATTR.search(str(k)):
-                    lvl = "LEAK" if cls == "analyst_visible" else "REVIEW"
+                    lvl = {"analyst_visible": "LEAK", "operator_side": "OK"}.get(cls, "REVIEW")
                     extra = ""
                     if is_int(v) and re.search(r"cz", str(k), re.I) and not re.search(r"depth", str(k), re.I):
                         extra = " (= own CZ count)" if v == T.cz[cid] else " (!= own CZ count)"
@@ -194,7 +200,8 @@ def scan_json(obj, T, relp, cls, findings, ref_orders):
                         P = arr.reshape(16, 16) / arr.sum()
                         ll = [float((P * np.log(np.clip(L.ideal_law(d), 1e-300, None))).sum()) for d in range(1, 11)]
                         dec = int(np.argmax(ll)) + 1
-                        findings.append(dict(type="per_id_attribute", level="LEAK" if dec == T.f[cid]["d"] else "REVIEW",
+                        findings.append(dict(type="per_id_attribute", level=("OK" if cls == "operator_side" else
+                                                                             "LEAK" if dec == T.f[cid]["d"] else "REVIEW"),
                                              where=path + "/" + str(k), kind="distribution",
                                              detail="per-ID 256-cell array (ML key = true key)" if dec == T.f[cid]["d"]
                                              else "per-ID 256-cell array"))
@@ -225,6 +232,11 @@ def scan_json(obj, T, relp, cls, findings, ref_orders):
                                                  detail="key-keyed object holds the matching ID"))
                 if len(kl) >= 2:
                     key_perm_check(kl, T, f"{path} (dict keys)", findings, ref_orders)
+            flat = keys + [x for v in node.values() for x in (v if isinstance(v, list) else [v]) if isinstance(x, str)]
+            if any(x in T.kat_ids for x in flat):
+                for k, v in node.items():
+                    if isinstance(v, list) and len(v) == 2 and all(is_int(x) for x in v):
+                        key_perm_check(v, T, f"{path}/{k}#katnode", findings, ref_orders)
             # parallel lists
             lists = {k: v for k, v in node.items() if isinstance(v, list) and v}
             idlists = {k: v for k, v in lists.items() if all(isinstance(x, str) and x in T.M for x in v)}

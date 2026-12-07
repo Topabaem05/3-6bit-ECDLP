@@ -1434,9 +1434,16 @@ def build_results_hw_limits_v02(nb: Numbers):
     nb.derived(g, "rlFixedTrialsHdirect", th.pop(), f_int, f"{HD} :: rows > [] > trials (all equal)")
     ks = nb.regex(g, "rlKatShotsHdirPlan", HDPY,
                   r'\((\d+) if \(j\["name"\]\.startswith\("A "\) and c in ids_k\)', f_int, 1, int)
-    i15 = _first(range(len(hr)), lambda i: hr[i]["scenario"] == "K-median-x1.5" and hr[i]["N"] == ks)
-    nb.num(g, "rlHdirMinPXOnePtFiveKatN", HD, ("rows", i15, "min_p_key"), f_fix(3),
-           "smallest per-key P(certified), H-direct, x1.5, N = KAT shots of the W7 plan, targets only")
+    # gate estimate for that plan, as stated in REPORT section 1 (KAT keys are public by design;
+    # no file ID is involved); checked against the plan's KAT shots and the delivered KAT keys
+    kp = r"KAT를 ([0-9,]+)샷으로 돌리면 ×1\.5에서 KAT 키 (\d+)의 인증 확률이 ([0-9.]+)이라"
+    if int(nb.rec.regex(REP, kp, 1, cast=int)) != ks:
+        raise ValueError("REPORT's KAT shot count differs from the W7 H-direct plan")
+    kw = nb.regex(g, "rlKatWeakKey", REP, kp, f_int, 2, int)
+    if kw not in (have["katKeyA"], have["katKeyB"]):
+        raise ValueError("REPORT's weak KAT key is not one of the delivered KAT keys")
+    nb.regex(g, "rlKatWeakP", REP, kp, f_fix(3), 3, float)
+    nb.regex(g, "rlKatGatePassPct", REP, r"관문으로는 약 (\d+) %만 통과", lambda v: f"{v:g}\\%", 1, float)
 
     # -- audit m12: table count printed in Fig. 5a; symlog thresholds of Figs. 4 and 7 --
     hdt = nb.num(g, "rlHdTables", HD, ("tables_total",), f_int, "H-direct fixed-N tables (W7)")

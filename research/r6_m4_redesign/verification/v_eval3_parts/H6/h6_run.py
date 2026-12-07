@@ -80,7 +80,7 @@ def run_audited(py, harness_driver, adir, mode, log_path, exp_sha, shots):
         if ln.startswith("dyld[") and ": " in ln:
             rest = ln.split(": ", 1)[1]
             i = rest.find("/")
-            dyld.append(rest[i:].strip() if i >= 0 else rest.strip())
+            dyld.append(rest[i:].strip() if (i >= 0 and rest.lstrip().startswith(("<", "/"))) else rest.strip())
     other_err = [ln for ln in p.stderr.splitlines() if not ln.startswith("dyld[")]
     log = json.load(open(log_path)) if os.path.exists(log_path) else None
     return dict(rc=p.returncode, seconds=round(time.time() - t0, 2), dyld=dyld, stderr_tail=other_err[-6:],
@@ -91,6 +91,9 @@ def classify_dyld(paths, log, adir):
     roots = L.roots_for(log) if log else None
     out, viol = {}, []
     for p in paths:
+        if not p.startswith("/"):
+            out["dyld_notice_without_path"] = out.get("dyld_notice_without_path", 0) + 1   # e.g. 'move loaded to delayed: X'
+            continue
         rp = os.path.realpath(p)
         if rp.startswith(("/usr/lib/", "/System/")) or p.startswith(("/usr/lib/", "/System/")):
             c = "system"
