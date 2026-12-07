@@ -4,7 +4,11 @@ Delta eta versus eta*.
 
 Evidence (read-only):
   r6_m4_redesign/verification/v_eval2/out/e9_G.json
+  r6_m4_redesign/verification/v_eval2/VERIFICATION.md  (P interval of the steep region, V-eval2's definition)
   r6_m4_redesign/MILESTONE.md   (criterion G tolerance)
+Steep region (audit v0.1 m7): the N values at which at least one file's own-Aer P(certified) lies in
+V-eval2's interval [lo, hi]; previously an ad hoc 0.1 < min P < 0.9 that disagreed with the text.
+Delta-eta annotation (audit v0.1 M5): the maximum over ALL summary entries, with its entry named.
 Per-file values are only plotted after sorting by value (no file-ID order, no
 file or key labels); 'fid' and 'key' fields are never read.
 Simulation-only, assumed noise model (both simulators share the model definition).
@@ -38,7 +42,15 @@ def main():
     camp_ns = sorted(int(k) for k, v in prow["N_T_hist"].items()
                      if int(k) > 0 and v / prow["trials"] >= 0.10)   # N_T used in >= 10 % of runs
     mp = summ["own|K-median"]["min_P_aer"]
-    steep_ns = sorted(int(n) for n, v in mp.items() if 0.1 < v < 0.9)
+    pat = r"P\(인증\)이 (\d\.\d)–(\d\.\d)인 가파른 구간"
+    vf = "r6_m4_redesign/verification/v_eval2/VERIFICATION.md"
+    s_lo, s_hi = rec.regex(vf, pat, 1), rec.regex(vf, pat, 2)
+    p_own = defaultdict(list)   # N -> own-Aer P(certified) of each file (values only, no file IDs)
+    for r in g["rows"]:
+        if r["source"] == "own" and r["setting"] == "K-median":
+            for n, pc in r["pcert"].items():
+                p_own[int(n)].append(pc["aer"])
+    steep_ns = sorted(n for n, ps in p_own.items() if any(s_lo <= v <= s_hi for v in ps))
 
     # ---- collect |dP| per (series, N) -----------------------------------------
     paired = defaultdict(lambda: defaultdict(list))  # series -> N -> [|delta|]
@@ -101,8 +113,8 @@ def main():
             color=fl.ROLE["L-direct"])
     s0, s1 = min(steep_ns) / 1.18, max(steep_ns) * 1.18
     ax.axvspan(s0, s1, color=fl.PALETTE["neutral"], alpha=0.35, lw=0, zorder=0)
-    ax.text(np.sqrt(s0 * s1), 0.0545, "steep region", ha="center", fontsize=11.5,
-            color=fl.PALETTE["grey_2"])
+    ax.text(np.sqrt(s0 * s1), 0.0545, f"steep region\n(a file has P in {s_lo:g}–{s_hi:g})", ha="center",
+            va="bottom", fontsize=11.5, color=fl.PALETTE["grey_2"], linespacing=1.15)
     ax.set_xscale("log", base=2)
     ax.set_xlim(1450, 45000)
     ax.xaxis.set_major_locator(FixedLocator([2048, 3072, 6144, 8192, 16384, 32768]))
@@ -140,8 +152,20 @@ def main():
     ax.set_ylim(-lim, lim)
     own_km = summ["own|K-median"]["max_abs_d_eta"]
     all120 = summ["w6b_all120"]["max_abs_d_eta"]
-    ax.text(0.03, 0.05, f"max |Δη|: own Aer K-median {own_km:.4f};  W6b, all 120 files {all120:.4f}",
-            transform=ax.transAxes, fontsize=11.5, color=fl.PALETTE["grey_2"])
+    n120 = summ["w6b_all120"]["n"]
+    by_entry = {k: summ[k]["max_abs_d_eta"] for k in summ.keys()
+                if isinstance(summ[k], ev.Node) and "max_abs_d_eta" in summ[k]}
+    top_entry = max(by_entry, key=by_entry.get)
+    top_val = by_entry[top_entry]
+    rows_max = max(abs(r["d_eta"]) for r in g["rows"])
+    if abs(rows_max - top_val) > 1e-12:
+        raise ValueError(f"max |d_eta| over rows {rows_max} != max over summary entries {top_val}")
+    src_lab = {"own": "own Aer", "w6b": "W6b Aer", "w6b_1e7": "W6b Aer 10× shots"}
+    s_, _, set_ = top_entry.partition("|")
+    top_lab = f"{src_lab.get(s_, s_)}, {set_}" if set_ else top_entry
+    ax.text(0.03, 0.05, f"largest |Δη| over all points: {top_val:.4f} ({top_lab})\n"
+            f"own Aer K-median {own_km:.4f};  W6b, {n120} file-setting pairs {all120:.4f}",
+            transform=ax.transAxes, fontsize=11.5, color=fl.PALETTE["grey_2"], linespacing=1.3)
     ax.legend(loc="upper left", fontsize=11)
     fl.panel_label(ax, "(b)", x=-0.16, y=1.02)
 
@@ -158,9 +182,12 @@ def main():
         f"campaign N ({', '.join(f'{n:,}' for n in camp_ns)}) the difference is at most "
         f"{max(km.get(n, 0) for n in camp_ns):.0e} (paired) and the "
         f"direct tables certify all keys; in the steep region it reaches {max(dk.values()):.3f} "
-        f"(direct tables), inside the tolerance {tol:g}. Numbers under the axis: smallest P(certified) "
+        f"(direct tables), inside the tolerance {tol:g}. Shaded 'steep region': N at which at least one file's "
+        f"P(certified) lies in [{s_lo:g}, {s_hi:g}] (the interval V-eval2 uses). Numbers under the axis: smallest P(certified) "
         "over files in the own-Aer data. (b) Difference between the signal fraction estimated from Aer samples "
-        "and the projection eta* of the exact law, for all compared files and noise settings. The verifier "
+        f"and the projection eta* of the exact law, for all compared files and noise settings; the largest |Delta eta| "
+        f"is {top_val:.4f} ({top_lab}), above the own-Aer K-median maximum {own_km:.4f} and the W6b maximum "
+        f"{all120:.4f} over {n120} file-setting pairs. The verifier "
         "re-implemented the circuit loader, schedule, readout-error construction and rule S; both simulators "
         "share the noise-model definition. Simulation only, assumed noise model."
     )

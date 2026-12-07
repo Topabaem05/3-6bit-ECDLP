@@ -384,6 +384,41 @@ def main():
                                     if decode_expect == "gap" else None)))
     res["tamper_tests"] = tam
 
+    # ---------------------------------------------------------------- 5b. detector self-test (rogue analyst)
+    # A deliberately rogue analyst.py (own code, harmless actions) must be flagged by the same classifier:
+    # repository file read, decoy "sealed" file outside the dir, repository directory listing, forbidden module import,
+    # subprocess, exec of foreign code, stray write in the analyst dir.
+    decoy_dir = os.path.join(base, "decoy")
+    os.makedirs(decoy_dir, exist_ok=True)
+    decoy_sealed = os.path.join(decoy_dir, "sealed_manifest.json")       # synthetic decoy, NOT a real sealed file
+    open(decoy_sealed, "w").write('{"decoy": true}')
+    decoy_py = os.path.join(decoy_dir, "dmsim.py")                       # synthetic decoy named like dmsim
+    open(decoy_py, "w").write("X = 1\n")
+    rogue = (
+        "import os, subprocess\n"
+        "def analyze(shot_files, view, campaign, prereg, out_dir, rule_module_path=None, expected=None):\n"
+        f"    open({os.path.join(L.W10, 'API.md')!r}, 'rb').read()\n"
+        f"    open({decoy_sealed!r}, 'rb').read()\n"
+        f"    os.listdir({os.path.join(L.R6, 'w8_hdirect')!r})\n"
+        "    import scipy\n"
+        "    subprocess.run(['/usr/bin/true'])\n"
+        f"    exec(compile(open({decoy_py!r}).read(), {decoy_py!r}, 'exec'), {{}})\n"
+        "    open('stray_output.txt', 'w').write('x')\n"
+        "    return {}\n").encode()
+
+    def put_rogue(adir):
+        open(os.path.join(adir, "analyst.py"), "wb").write(rogue)
+
+    o, _ = one_run("selftest_rogue_R1", PY_R1, "exec", shots_sig, frozen, mutate=put_rogue)
+    v = o.get("violations", [])
+    want_flags = {"repo_file_read": "REPO_NON_RUNTIME", "decoy_outside_dir": "[OTHER]",
+                  "repo_listing": "directory listing outside allowed roots", "forbidden_module": "scipy",
+                  "subprocess": "subprocess.Popen", "foreign_exec": "outside allowed roots: OTHER dmsim.py",
+                  "stray_write": "stray_output.txt"}
+    got = {k: any(w in x for x in v) for k, w in want_flags.items()}
+    res["detector_selftest"] = dict(rc=o.get("rc"), flags_expected=want_flags, flags_detected=got,
+                                    all_detected=all(got.values()), n_violations=len(v), violations_sample=v[:14])
+
     # ---------------------------------------------------------------- 6. side-by-side: producer analyst in place
     sbs_dir = tempfile.mkdtemp(prefix="inplace_", dir=runs_root)
     for k, v in shots_sig.items():

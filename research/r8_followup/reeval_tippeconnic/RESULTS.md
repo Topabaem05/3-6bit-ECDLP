@@ -222,25 +222,25 @@
 모든 명령은 이 디렉터리에서 실행한다. 데이터 경로는 인자로 넘긴다.
 
 ```bash
-PY="/Users/topamini/code/양자연구/.venv/bin/python -I"
+py() { /Users/topamini/code/양자연구/.venv/bin/python -I "$@"; }   # bash와 zsh 모두에서 동작
 E=/Users/topamini/code/양자연구/research/r8_followup/external/SteveTipp_Qwork.github.io
 cd /Users/topamini/code/양자연구/research/r8_followup/reeval_tippeconnic
-$PY sim_ideal.py out/ideal_law.json                                   # 이상 분포 (약 80 s)
-$PY check_parse.py "$PWD" $E/Shors_ECC_5_Bit_Key_0.json $E/Shors_ECC_6_Bit_Key_0.json \
+py sim_ideal.py out/ideal_law.json                                   # 이상 분포 (약 80 s)
+py check_parse.py "$PWD" $E/Shors_ECC_5_Bit_Key_0.json $E/Shors_ECC_6_Bit_Key_0.json \
     $E/unzipped_6bit_full_results/job-d23dgqd30n1c73engvv0-result.json   # 파싱·BitArray 점검
-$PY selftest_make.py selftest/sig.json signal 0.15 && $PY selftest_make.py selftest/prod.json product_skewed 0
-$PY analyze.py --which 5bit --counts selftest/sig.json  --out selftest/res_sig.json  --B 2000 --trials 300   # s=23 인증되어야 함
-$PY analyze.py --which 5bit --counts selftest/prod.json --out selftest/res_prod.json --B 2000 --trials 300   # 인증 없어야 함
-$PY analyze.py --which 5bit --counts $E/Shors_ECC_5_Bit_Key_0.json --out out/results_5bit.json            # 약 30 s
-$PY analyze.py --which 6bit --counts $E/Shors_ECC_6_Bit_Key_0.json \
+py selftest_make.py selftest/sig.json signal 0.15 && py selftest_make.py selftest/prod.json product_skewed 0
+py analyze.py --which 5bit --counts selftest/sig.json  --out selftest/res_sig.json  --B 2000 --trials 300   # s=23 인증되어야 함
+py analyze.py --which 5bit --counts selftest/prod.json --out selftest/res_prod.json --B 2000 --trials 300   # 인증 없어야 함
+py analyze.py --which 5bit --counts $E/Shors_ECC_5_Bit_Key_0.json --out out/results_5bit.json            # 약 30 s
+py analyze.py --which 6bit --counts $E/Shors_ECC_6_Bit_Key_0.json \
     --bitarray $E/unzipped_6bit_full_results/job-d23dgqd30n1c73engvv0-result.json --out out/results_6bit.json  # 약 40 s
 U=$E/unzipped_5bit_arXiv_and_Noise
-$PY supp.py --ideal out/ideal_law.json --c5 $E/Shors_ECC_5_Bit_Key_0.json --c6 $E/Shors_ECC_6_Bit_Key_0.json \
+py supp.py --ideal out/ideal_law.json --c5 $E/Shors_ECC_5_Bit_Key_0.json --c6 $E/Shors_ECC_6_Bit_Key_0.json \
     --controls $U/Shor_style_ECC_5_Bit_NoQFT_Noise_0.json $U/Shor_style_ECC_5_Bit_QFT_Scrambled_Noise_0.json \
     $U/Shor_style_ECC_5_Bit_QFT_Scrambled_1QFT_Noise_0.json $U/Shor_style_ECC_5_Bit_DualQFT_Random_Noise_0.json \
     $U/Shor_style_ECC_5_Bit_Key_Noise_Baseline_Scramble_IF_Single_QFT_0.json $U/Shors_ECC_5_Bit_SingleQFT_RealOracle_0.json \
     --out out/supp.json                                                  # 약 25 s
-$PY finalize.py --r5 out/results_5bit.json --r6 out/results_6bit.json --supp out/supp.json \
+py finalize.py --r5 out/results_5bit.json --r6 out/results_6bit.json --supp out/supp.json \
     --ideal out/ideal_law.json --prereg prereg_reeval.json --out results.json   # 약 35 s
 ```
 

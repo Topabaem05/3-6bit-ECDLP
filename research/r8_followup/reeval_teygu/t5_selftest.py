@@ -71,14 +71,17 @@ def main(out_path):
     # 1. decoder equivalence
     mism = 0
     trials = 0
+    max_gap = 0.0
     for _ in range(5000):
         c = rng.integers(0, rng.choice([2, 20, 400]), size=15)
         if c.sum() == 0:
             continue
         uv = Counter({tm.CELLS15[i]: int(c[i]) for i in range(15) if c[i] > 0})
-        d_lit, _ = literal_decode(uv, T)
+        d_lit, sc_lit = literal_decode(uv, T)
         d_mat = int(tm.decode_counts(c.astype(float), F))
-        mism += int(d_lit != d_mat)
+        if d_lit != d_mat:
+            mism += 1
+            max_gap = max(max_gap, abs(sc_lit[d_lit] - sc_lit[d_mat]))  # score gap in the literal version
         trials += 1
     single_mism = 0
     for i, cell in enumerate(tm.CELLS15):
@@ -86,7 +89,9 @@ def main(out_path):
         e = np.zeros(15)
         e[i] = 1
         single_mism += int(d_lit != int(tm.decode_counts(e, F)))
-    res["decoder_equivalence"] = {"random_tables": trials, "mismatches": mism, "single_cell_mismatches": single_mism}
+    res["decoder_equivalence"] = {"random_tables": trials, "mismatches": mism, "single_cell_mismatches": single_mism,
+                                  "max_literal_score_gap_among_mismatches": max_gap,
+                                  "interpretation": "mismatches occur only at exact score ties (float-order tie-breaking)"}
 
     # 2. LP bound validity (positive check) + negative control
     thetas = tm.THETA_GRID

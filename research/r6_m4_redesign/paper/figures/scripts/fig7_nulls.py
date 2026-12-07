@@ -25,6 +25,7 @@ from matplotlib.patches import Patch  # noqa: E402
 from matplotlib.ticker import FixedLocator, NullFormatter  # noqa: E402
 
 NAME = "fig7_nulls"
+LINTHRESH_X = 10   # symlog x axis: linear within +-LINTHRESH_X (stated in the figure and caption; audit v0.1 m12)
 FAMILY = {"uniform": "uniform", "product": "product of marginals",
           "product_of_marginals": "product of marginals", "otherkey": "other-key circuit",
           "other_key_circuit": "other-key circuit"}
@@ -83,13 +84,13 @@ def main():
                 va="center", ha="left", fontsize=12.5)
     ax.set_yticks(y)
     ax.set_yticklabels(labels, fontsize=12.5)
-    ax.set_xscale("symlog", linthresh=10, linscale=1.0)
+    ax.set_xscale("symlog", linthresh=LINTHRESH_X, linscale=1.0)
     ax.set_xlim(-60, 3000)
     ax.xaxis.set_major_locator(FixedLocator([-50, -10, 0, 10, 100, 1000]))
     ax.set_xticklabels(["−50", "−10", "0", "10", "100", "1000"])
     ax.xaxis.set_minor_formatter(NullFormatter())
     ax.set_ylim(-0.7, len(rows) - 0.3)
-    ax.set_xlabel("Largest log e-value over all trials (nats)")
+    ax.set_xlabel(f"Largest log e-value over all trials (nats; symmetric-log axis, linear within ±{LINTHRESH_X:g})")
     ax.text(thr * 1.08, len(rows) - 0.45, f"threshold log(1/α) = {thr:.3f}", color=fl.PALETTE["red_strong"],
             fontsize=12.5, va="top", ha="left")
     # family titles on the left margin
@@ -122,8 +123,9 @@ def main():
         "independence test, and other-key data (dependent u, v, so log E_I is large) never make a wrong key win "
         "all nine pair tests. " + "; ".join(f"{k}: {t[0]:,} trials, {t[1]} false certifications"
                                              for k, t in sorted(tot.items())) +
-        ". The analytic per-key bound (9e-7) cannot be checked by Monte Carlo at this level; these runs are "
-        "consistency checks. Simulation only, assumed noise model."
+        f". The x axis is symmetric-logarithmic (linear within +-{LINTHRESH_X:g} nats). The analytic per-key bound "
+        "cannot be checked by Monte Carlo at this level; these runs are consistency checks. Simulation only, assumed "
+        "noise model."
     )
     ev.update_manifest(NAME, Path(__file__), outs, rec, caption,
                        notes=["Law settings per row are read from the evidence (W6a rows[].law prefix; "

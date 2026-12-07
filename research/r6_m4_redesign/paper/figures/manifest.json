@@ -384,16 +384,16 @@
     },
     "fig6_agreement": {
       "script": "r6_m4_redesign/paper/figures/scripts/fig6_agreement.py",
-      "script_sha256": "f41b30c2c479bfec7f3a56d635ccb841193f7d8693e7bf706dedace1e88e2043",
+      "script_sha256": "77da962401199cb9c25f0a521abc4af3bb45bad4224042a0d1c9122916853eca",
       "figlib_sha256": "8c9f475834f69a5cd017a73519c42e3843b1576cd76f38dc78540651fd5fb901",
       "outputs": [
         {
           "path": "r6_m4_redesign/paper/figures/fig6_agreement.png",
-          "sha256": "6c1c13870d7c2fe1b80261256d77b77c930b084762bc5f708da5795026cc0ecd"
+          "sha256": "dd97d46466c8ea31fa8357db698f34a0f87ffb0f504f8dd16500ad5b6511e031"
         },
         {
           "path": "r6_m4_redesign/paper/figures/fig6_agreement.pdf",
-          "sha256": "e7bb6c72a2b3d8b0137f7ce1a631a8dfdd250b4f10a71fa72772bc2c06c5cb13"
+          "sha256": "e4ef2ada4c941c1145ea9b5e07813167f60b588e448ef2f45ce9847ef93c9e9d"
         }
       ],
       "evidence": [
@@ -410,6 +410,14 @@
           ]
         },
         {
+          "path": "r6_m4_redesign/verification/v_eval2/VERIFICATION.md",
+          "sha256": "45e79047a007e433915e99631b2ba315885282a7124fd65e729be734d730f79c",
+          "keys": [
+            "regex:P\\(인증\\)이 (\\d\\.\\d)–(\\d\\.\\d)인 가파른 구간#g1",
+            "regex:P\\(인증\\)이 (\\d\\.\\d)–(\\d\\.\\d)인 가파른 구간#g2"
+          ]
+        },
+        {
           "path": "r6_m4_redesign/verification/v_eval2/out/e9_G.json",
           "sha256": "2fa442e010d42b7ddf6b44bc52e151cc6033feb342470b06c95d1b119f3abacb",
           "keys": [
@@ -419,14 +427,19 @@
             "rows/[]/d_eta",
             "rows/[]/eta_star_dmsim",
             "rows/[]/pcert/16384/delta",
+            "rows/[]/pcert/2048/aer",
             "rows/[]/pcert/2048/delta",
+            "rows/[]/pcert/3072/aer",
             "rows/[]/pcert/3072/delta",
             "rows/[]/pcert/32768/delta",
+            "rows/[]/pcert/6144/aer",
             "rows/[]/pcert/6144/delta",
+            "rows/[]/pcert/8192/aer",
             "rows/[]/pcert/8192/delta",
             "rows/[]/setting",
             "rows/[]/shots",
             "rows/[]/source",
+            "summary/own|K-layered/max_abs_d_eta",
             "summary/own|K-layered/min_P_aer/16384",
             "summary/own|K-layered/min_P_aer/32768",
             "summary/own|K-median/max_abs_d_eta",
@@ -434,7 +447,11 @@
             "summary/own|K-median/min_P_aer/3072",
             "summary/own|K-median/min_P_aer/6144",
             "summary/own|K-median/min_P_aer/8192",
-            "summary/w6b_all120/max_abs_d_eta"
+            "summary/w6b_1e7|K-median/max_abs_d_eta",
+            "summary/w6b_all120/max_abs_d_eta",
+            "summary/w6b_all120/n",
+            "summary/w6b|K-layered/max_abs_d_eta",
+            "summary/w6b|K-median/max_abs_d_eta"
           ]
         },
         {
@@ -450,7 +467,7 @@
           ]
         }
       ],
-      "caption_draft": "Independent re-simulation (criterion G). (a) Absolute difference in rule-S certification probability between tables drawn from Aer data and from the exact dmsim law, versus shots per key; lines are the maximum over the delivered files and faint markers the individual files (sorted, unlabelled). At the campaign N (6,144, 8,192) the difference is at most 1e-04 (paired) and the direct tables certify all keys; in the steep region it reaches 0.041 (direct tables), inside the tolerance 0.05. Numbers under the axis: smallest P(certified) over files in the own-Aer data. (b) Difference between the signal fraction estimated from Aer samples and the projection eta* of the exact law, for all compared files and noise settings. The verifier re-implemented the circuit loader, schedule, readout-error construction and rule S; both simulators share the noise-model definition. Simulation only, assumed noise model.",
+      "caption_draft": "Independent re-simulation (criterion G). (a) Absolute difference in rule-S certification probability between tables drawn from Aer data and from the exact dmsim law, versus shots per key; lines are the maximum over the delivered files and faint markers the individual files (sorted, unlabelled). At the campaign N (6,144, 8,192) the difference is at most 1e-04 (paired) and the direct tables certify all keys; in the steep region it reaches 0.041 (direct tables), inside the tolerance 0.05. Shaded 'steep region': N at which at least one file's P(certified) lies in [0.2, 0.9] (the interval V-eval2 uses). Numbers under the axis: smallest P(certified) over files in the own-Aer data. (b) Difference between the signal fraction estimated from Aer samples and the projection eta* of the exact law, for all compared files and noise settings; the largest |Delta eta| is 0.0013 (own Aer, K-layered), above the own-Aer K-median maximum 0.0009 and the W6b maximum 0.0012 over 120 file-setting pairs. The verifier re-implemented the circuit loader, schedule, readout-error construction and rule S; both simulators share the noise-model definition. Simulation only, assumed noise model.",
       "notes": [
         "Per-file values plotted sorted by value; no file IDs or keys read or shown."
       ],
@@ -458,16 +475,16 @@
     },
     "fig7_nulls": {
       "script": "r6_m4_redesign/paper/figures/scripts/fig7_nulls.py",
-      "script_sha256": "33d9a2a8e722640060ba56d4b895bc88a0d92d7b00a035f0db87c452dd7bb916",
+      "script_sha256": "12c6408d6dbc9115118273dad82f434ee321b72698eb4dd86d63bc2050070b1e",
       "figlib_sha256": "8c9f475834f69a5cd017a73519c42e3843b1576cd76f38dc78540651fd5fb901",
       "outputs": [
         {
           "path": "r6_m4_redesign/paper/figures/fig7_nulls.png",
-          "sha256": "16a392a901ebdd314575bbb87857f2a1762120f8063989534ded0c3055ea8905"
+          "sha256": "0c773a5a98e8f55073d129ec81df7c05717494e3679c6bc158f2325ec9cda155"
         },
         {
           "path": "r6_m4_redesign/paper/figures/fig7_nulls.pdf",
-          "sha256": "06ba3e4786019e090bc086b5835d04625a07bf92ed1e6d10efa102e934721fd3"
+          "sha256": "f4a857ec20ec85ffe425dadba451f7b1127069f5c6c74c407a25bd8162bc520d"
         }
       ],
       "evidence": [
@@ -549,7 +566,7 @@
           ]
         }
       ],
-      "caption_draft": "Null tests of rule S at alpha1 = alpha2 = 1e-7. For each null family (uniform, product of the marginals of target laws, and noisy data of a circuit for another key) and shot count, the largest independence log e-value (circles) and the largest wrong-key minimum pair log e-value (squares) over all trials, against the threshold log(1/alpha) = 16.118 nats. Product-law nulls never pass the independence test, and other-key data (dependent u, v, so log E_I is large) never make a wrong key win all nine pair tests. V-eval2: 800,000 trials, 0 false certifications; W6a: 12,300,000 trials, 0 false certifications. The analytic per-key bound (9e-7) cannot be checked by Monte Carlo at this level; these runs are consistency checks. Simulation only, assumed noise model.",
+      "caption_draft": "Null tests of rule S at alpha1 = alpha2 = 1e-7. For each null family (uniform, product of the marginals of target laws, and noisy data of a circuit for another key) and shot count, the largest independence log e-value (circles) and the largest wrong-key minimum pair log e-value (squares) over all trials, against the threshold log(1/alpha) = 16.118 nats. Product-law nulls never pass the independence test, and other-key data (dependent u, v, so log E_I is large) never make a wrong key win all nine pair tests. V-eval2: 800,000 trials, 0 false certifications; W6a: 12,300,000 trials, 0 false certifications. The x axis is symmetric-logarithmic (linear within +-10 nats). The analytic per-key bound cannot be checked by Monte Carlo at this level; these runs are consistency checks. Simulation only, assumed noise model.",
       "notes": [
         "Law settings per row are read from the evidence (W6a rows[].law prefix; V-eval2 groups[].laws). Design: L-direct."
       ],
