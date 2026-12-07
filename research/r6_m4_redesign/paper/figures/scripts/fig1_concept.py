@@ -68,14 +68,14 @@ def main():
 
     fl.apply_publication_style(fl.FigureStyle(font_size=14, axes_linewidth=2))
     fig = plt.figure(figsize=(17.5, 10.6))
-    gs = fig.add_gridspec(2, 1, height_ratios=[1.25, 1.0], hspace=0.12)
+    gs = fig.add_gridspec(2, 1, height_ratios=[1.3, 0.85], hspace=0.08)
 
     # ======================= (a) dynamic circuit ==============================
     ax = fig.add_subplot(gs[0])
     ax.set_xlim(0, 100)
-    ax.set_ylim(-1, 31)
+    ax.set_ylim(-1.8, 31)
     ax.set_axis_off()
-    yc, yr, yb = 24.0, 14.0, 4.0
+    yc, yr, yb = 24.0, 14.0, 5.0
     x_start, x_end = 9.0, 99.0
     ax.plot([x_start, x_end], [yc, yc], color="black", lw=1.6, zorder=1)
     for k in range(4):
@@ -87,67 +87,67 @@ def main():
             va="center", fontsize=13)
     ax.text(x_start - 0.6, yb, "classical\nrecord", ha="right", va="center", fontsize=13)
 
-    def stage(x0, reg, s, const, corr):
+    def callout(x, y, n):
+        ax.text(x, y, str(n), ha="center", va="center", fontsize=10.5, color="white",
+                fontweight="bold", zorder=8,
+                bbox=dict(boxstyle="circle,pad=0.22", fc=P["grey_2"], ec="none"))
+
+    def stage(x0, reg, s, const, corr, marks=False):
         """One stage: H, controlled +const, Rz corrections, H, measure, conditional reset."""
         col = fl.ROLE["L-direct"] if reg == "a" else P["blue_secondary"]
-        box(ax, x0, yc, 1.6, 1.6, "H", fs=12)
-        xd = x0 + 2.4
-        ax.plot([xd, xd], [yc, yr + 1.9], color="black", lw=1.5, zorder=2)
+        box(ax, x0, yc, 1.7, 1.7, "H", fs=12)
+        xd = x0 + 3.2
+        ax.plot([xd, xd], [yc, yr + 2.0], color="black", lw=1.5, zorder=2)
         ax.plot([xd], [yc], marker="o", ms=8, color="black", zorder=5)
-        box(ax, xd, yr, 3.4, 3.9, f"+{const}", fc=col, ec="black", fs=12.5, color="white",
+        box(ax, xd, yr, 4.6, 4.0, f"+{const}", fc=col, ec="black", fs=13, color="white",
             weight="bold")
-        xr = x0 + 5.3
+        xr = x0 + 7.6
         if corr:
-            box(ax, xr, yc, 2.6, 1.7, "$R_z(\\phi_s)$", fc=P["green_2"], fs=11.5)
-            dline(ax, xr, yb + 0.2, xr, yc - 0.85, color=P["green_4"])
-            ax.add_patch(FancyArrowPatch((xr, yc - 2.3), (xr, yc - 0.95), arrowstyle="-|>",
-                                         mutation_scale=11, color=P["green_4"], lw=0, zorder=3))
-        xh = x0 + 8.0
-        box(ax, xh, yc, 1.6, 1.6, "H", fs=12)
-        xm = x0 + 10.1
+            box(ax, xr, yc, 3.9, 1.9, "$R_z(\\phi_s)$", fc=P["green_2"], fs=11.5)
+            dline(ax, xr, yb + 0.2, xr, yc - 0.95, color=P["green_4"])
+        xh = x0 + 11.0
+        box(ax, xh, yc, 1.7, 1.7, "H", fs=12)
+        xm = x0 + 13.6
         meter(ax, xm, yc)
         dline(ax, xm, yc - 0.85, xm, yb)
-        ax.text(xm + 0.35, yb + 1.0, f"{'ca' if reg == 'a' else 'cb'}[{s}]", fontsize=11.5,
+        ax.text(xm + 0.45, yb + 0.9, f"{'ca' if reg == 'a' else 'cb'}[{s}]", fontsize=11.5,
                 ha="left", va="bottom", color=P["grey_2"])
-        xx = x0 + 12.3
-        box(ax, xx, yc, 1.7, 1.6, "X", fc=P["red_1"], fs=12, ls="--")
-        dline(ax, xm + 0.5, yc + 1.5, xx, yc + 1.5, color=P["grey_1"], gap=0.12)
-        ax.plot([xm + 0.5, xm + 0.5], [yc + 0.85, yc + 1.5], color=P["grey_1"], lw=1.0, zorder=2)
-        ax.plot([xx, xx], [yc + 0.8, yc + 1.5], color=P["grey_1"], lw=1.0, zorder=2)
+        xx = x0 + 16.4
+        box(ax, xx, yc, 1.8, 1.7, "X", fc=P["red_1"], fs=12, ls="--")
+        dline(ax, xm + 0.55, yc + 1.55, xx, yc + 1.55, color=P["grey_1"], gap=0.12)
+        ax.plot([xm + 0.55, xm + 0.55], [yc + 0.85, yc + 1.55], color=P["grey_1"], lw=1.0, zorder=2)
+        ax.plot([xx, xx], [yc + 0.85, yc + 1.55], color=P["grey_1"], lw=1.0, zorder=2)
+        if marks:
+            callout(xd + 3.3, yr + 2.6, 1)
+            callout(xr, yc - 2.6, 2) if corr else None
+            callout(xm - 1.6, yc + 2.0, 3)
+            callout(xx + 1.6, yc + 2.0, 4)
 
     # stage list: a-register uses [2^(ma-1)]G ... [1]G, b-register [2^(mb-1)]Q ... [1]Q
     a_consts = [f"[{2 ** (ma - 1 - s)}]G" if 2 ** (ma - 1 - s) > 1 else "G" for s in range(ma)]
     b_consts = [f"[{2 ** (mb - 1 - s)}]Q" if 2 ** (mb - 1 - s) > 1 else "Q" for s in range(mb)]
-    xs = [11.0, 25.5, 44.0, 58.5, 82.5]
+    xs = [11.0, 30.0, 55.0, 74.0]
     shown = [("a", 0, a_consts[0], False), ("a", 1, a_consts[1], True),
-             ("a", ma - 1, a_consts[-1], True), ("b", 0, b_consts[0], False),
-             ("b", mb - 1, b_consts[-1], True)]
-    for x0, (reg, s, c, corr) in zip(xs, shown):
-        stage(x0, reg, s, c, corr)
-    for xe in (40.5, 78.8):
+             ("b", 0, b_consts[0], False), ("b", 1, b_consts[1], True)]
+    for i, (x0, (reg, sidx, c, corr)) in enumerate(zip(xs, shown)):
+        stage(x0, reg, sidx, c, corr, marks=(i == 1))
+    for xe in (50.4, 94.9):
         for y_ in (yc, yr, yb):
             ax.text(xe, y_, "···", ha="center", va="center", fontsize=20, color=P["grey_2"],
                     bbox=dict(fc="white", ec="none", pad=0.6), zorder=6)
     # register brackets
-    for (xa, xb_, lab) in ((10.0, 56.0, f"register a: {ma} stages, constants "
+    for (xa, xb_, lab) in ((10.0, 52.5, f"register a: {ma} stages adding "
                                           f"{', '.join(a_consts)}  →  u"),
-                           (57.5, 97.0, f"register b: {mb} stages, constants "
+                           (54.0, 97.5, f"register b: {mb} stages adding "
                                         f"{', '.join(b_consts)}  →  v")):
         ax.plot([xa, xa, xb_, xb_], [28.0, 28.6, 28.6, 28.0], color=P["grey_2"], lw=1.4)
         ax.text((xa + xb_) / 2, 29.0, lab, ha="center", va="bottom", fontsize=12.5,
                 color=P["grey_3"])
-    # stage annotation
-    ax.annotate("controlled point addition\n(5-qubit block: control + register)", xy=(27.9, yr - 2.1),
-                xytext=(31.2, 7.6), fontsize=11.5, ha="left", va="center", color=P["grey_2"],
-                arrowprops=dict(arrowstyle="->", color=P["grey_2"], lw=1.2))
-    ax.annotate("feed-forward phase correction\nfrom earlier bits of the same register",
-                xy=(30.8, yc + 0.9), xytext=(30.2, 20.0), fontsize=11.5, ha="left", va="center",
-                color=P["green_4"],
-                arrowprops=dict(arrowstyle="->", color=P["green_4"], lw=1.2))
-    ax.annotate("mid-circuit measurement,\nthen conditional reset of $c$", xy=(37.8, yc - 1.0),
-                xytext=(46.0, 18.6), fontsize=11.5, ha="left", va="center", color=P["grey_2"],
-                arrowprops=dict(arrowstyle="->", color=P["grey_2"], lw=1.2))
-    ax.text(50, 0.4, f"one shot → 8-bit record (u, v),  u = Σ ca[i]·2$^i$,  v = Σ cb[i]·2$^i$;  "
+    key = ("①".replace("①", "1") + " controlled point addition (5-qubit block)    "
+           "2 feed-forward phase correction from earlier bits of the same register    "
+           "3 mid-circuit measurement    4 conditional reset of c")
+    ax.text(50, 1.6, key, ha="center", va="center", fontsize=12, color=P["grey_2"])
+    ax.text(50, -0.6, f"one shot → 8-bit record (u, v),  u = Σ ca[i]·2$^i$,  v = Σ cb[i]·2$^i$;  "
             "the key d enters only the joint law of (u, v), never a single register",
             ha="center", va="center", fontsize=12.5, color=P["grey_3"])
     fl.panel_label(ax, "(a)", x=0.0, y=0.98)
@@ -155,9 +155,9 @@ def main():
     # ======================= (b) certification pipeline =======================
     ax = fig.add_subplot(gs[1])
     ax.set_xlim(0, 100)
-    ax.set_ylim(0, 30)
+    ax.set_ylim(-1.0, 25)
     ax.set_axis_off()
-    yb_, h = 17.5, 12.0
+    yb_, h = 17.0, 12.0
     steps = [
         (10.5, "Job A: KAT gate",
          f"known-answer circuits\n(keys {kat_keys[0]} and {kat_keys[1]}) + canary\ncalibration circuits",
@@ -184,18 +184,18 @@ def main():
                                      arrowstyle="-|>", mutation_scale=20, lw=2.0, color="black",
                                      zorder=3))
     # STOP branches
-    ax.add_patch(FancyArrowPatch((10.5, yb_ - h / 2 - 0.2), (10.5, 5.6), arrowstyle="-|>",
+    ax.add_patch(FancyArrowPatch((10.5, yb_ - h / 2 - 0.2), (10.5, 6.4), arrowstyle="-|>",
                                  mutation_scale=16, lw=1.6, color=P["red_strong"], zorder=3))
-    box(ax, 10.5, 3.9, 15.5, 3.2, "STOP: canary failure, swap or\npipeline alarm, KAT not certified",
+    box(ax, 10.5, 4.5, 16.0, 3.6, "STOP (no certification): canary\nfailure, swap or pipeline alarm,\nKAT not certified",
         fc=P["red_1"], ec=P["red_strong"], fs=10.5)
     ax.text(70.0, yb_ - h / 2 - 1.2,
             f"certify key j only if all its pair tests and the\nindependence test reach log(1/α) = "
             f"{thr:.2f} nats  (α1 = α2 = {a1:.0e})".replace("e-0", "e−"),
             ha="center", va="top", fontsize=11.5, color=fl.ROLE["rule S"])
-    ax.text(50.0, 1.2,
-            f"Proved per-key false-certification bound ≤ {bound:.0e} if the data law is i.i.d. "
-            "product (class i) or the true key is a weak f-maximiser (class ii).  "
-            "Hardware laws are not shown to be in either class.".replace("e-0", "e−"),
+    ax.text(60.0, 1.6,
+            f"Proved per-key false-certification bound ≤ {bound:.0e} if the data law is an i.i.d. product law "
+            "(class i)\nor the true key is a weak f-maximiser (class ii); hardware laws are not shown to be "
+            "in either class.".replace("e-0", "e−"),
             ha="center", va="center", fontsize=12, color=P["grey_3"])
     fl.panel_label(ax, "(b)", x=0.0, y=0.98)
 
@@ -216,8 +216,8 @@ def main():
         "oracle requires enumerating the group, so the circuits are hardware benchmarks, not cryptanalysis."
     )
     ev.update_manifest(NAME, Path(__file__), outs, rec, caption,
-                       notes=["Schematic: gate positions are illustrative, not to scale; stages a2 and b1-b2 "
-                              "are elided (···).", "KAT keys are shown sorted; no file-ID linkage."])
+                       notes=[f"Schematic: gate positions are illustrative, not to scale; stages a2-a{ma - 1} and "
+                              f"b2-b{mb - 1} are elided (···).", "KAT keys are shown sorted; no file-ID linkage."])
     print("wrote", *[str(p) for p in outs])
 
 
