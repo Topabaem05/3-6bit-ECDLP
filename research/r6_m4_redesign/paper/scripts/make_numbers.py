@@ -1642,6 +1642,11 @@ def build_background_v02(nb: Numbers):
     rx("bgCorcolesQubits", LIT, p, 1)
     rx("bgCorcolesBits", LIT, p, 2)
 
+    # -- IBM decoupling limitation for dynamic circuits, as recorded by R5 (time-sensitive) --
+    R5S = "r5_context/sources.json"
+    nb.num(g, "bgRFiveAccessed", R5S, ("accessed",), keep, "access date of the R5 web sources (IBM docs)")
+    val(R5S, r"dynamic circuits incompatible with dynamical decoupling", 0, str)  # provenance only
+
     # -- this work, for the last table row --
     nb.derived(g, "bgOurQubits", have["numRegBits"] + 1, f_int,
                "numRegBits + 1 (point register plus one recycled control qubit)")
