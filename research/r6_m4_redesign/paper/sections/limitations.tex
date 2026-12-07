@@ -101,7 +101,7 @@ certification. Constructed dependence that is tied to circuits or slots and spar
 behaves alike (\lcKfCTwoFc{} of \lcKfCTwoTrials{} campaigns at $\epsilon=\lcKfCTwoEps$;
 \lcKfCThreeFc{} of \lcKfCThreeTrials{} at $\epsilon=\lcKfCThreeEps$).
 
-\paragraph{Campaign v4.1 (decision H-D6; verification pending).}\label{sec:limits:vfourone} No
+\paragraph{Campaign v4.1 (decision H-D6).}\label{sec:limits:vfourone} No
 target data exist yet, so the campaign can still be revised without splitting $\alpha$. Decision
 H-D6 (recorded in \path{r6_m4_redesign/MILESTONE_H.md}) adopts for campaign v4.1: (a) KF-G, an
 independence e-value against general alternatives on the KF data, at level
@@ -132,9 +132,11 @@ laws whose wrong maximiser is the same label in both frames, and two constructed
 passed the full procedure with frames in \lcVfoCTwoRec{} and \lcVfoCThreeRec{} of the campaigns.
 Its hooks are kept so that it can be switched on later. Hence v4.1 does not cover target-only
 key-free noise: in the same check, v4 with KF-G (the gates of v4.1) still reported a false
-certification in \lcVfoTgtKfgFc{} of \lcVfoTgtKfgTrials{} target-only campaigns. Campaign v4.1 is
-to be frozen before any target data, and the changed criteria H1--H6 and H8 are to be verified
-again; its results are \lcVFourOnePending{} in this draft.
+certification in \lcVfoTgtKfgFc{} of \lcVfoTgtKfgTrials{} target-only campaigns. Campaign v4.1
+was frozen before any target data without the corrected theory document and verified again
+(V-eval4; Section~\ref{sec:hardware:vfourone}): \vfoVerdict, under conditions \vfoConds{} that the
+frozen code does not enforce. Its own verifiers confirmed the gap: target-only copy noise led to a
+false certification in \vfoTgtFc{} of \vfoTgtT{} campaigns.
 
 \paragraph{Small margins and a conservative procedure.} The class-(ii) margin of \Ldirect{} stays
 positive up to \Kx{\facThree} but is already tiny at \xf{\facTwo} (\marginFrozenLdirectXTwo), and
@@ -231,8 +233,13 @@ for campaign v4: load-time hash checks of the registered files are to become man
 registered rule that skips Job B when Job A has used too much time is not yet implemented; sealed
 material has to be managed; the KF circuit has an issue with an unused qubit; and the steep-region
 margin of criterion H7 is small (largest $|\Delta\Pcert|$ \MfourHAerDeltaP{} in the first run,
-\MfourHHSevenRecheckDP{} on recomputation, against a limit of \hSevenP). These items are addressed
-in the hardware package and in campaign v4.1, whose verification is pending.
+\MfourHHSevenRecheckDP{} on recomputation, against a limit of \hSevenP). Campaign v4.1 addressed some
+of them and left others as conditions \vfoConds{} (Section~\ref{sec:hardware:vfourone}); the final
+evaluation found its hardware package \fblPackageVerdict{} (Section~\ref{sec:hardware:fable}), and
+the revision v4.2 that is to fix it has no results yet (\VFourTwoPending). Campaign v4.1 is
+therefore not ready for hardware: the verdict is a statement about the assumed noise model, the
+margin against noise-model error is about a factor \fblTolerance, and the user could not run the
+frozen registration with the delivered operator scripts.
 
 \paragraph{Same-model verification and no human review.} All producer and verifier sessions, and
 the agents that reviewed the internal report, are agents of the same model launched by the same
@@ -254,11 +261,13 @@ was published the day before the search ended), so the search must be repeated b
 submission.
 
 \paragraph{Unconfirmed decisions and pending results.} The M4R verdict uses seven interpretation
-decisions, and M4H six design decisions (H-D1 to H-D6, the last fixing the scope of campaign
-v4.1), that were taken under a standing instruction to proceed without approval and have not been
-confirmed by the user (Appendix~\ref{app:decisions}; H-D6 is recorded in
-\path{r6_m4_redesign/MILESTONE_H.md}). The M4H verdict covers campaign v4
-rev~\MfourHCampaignRev{} only. Campaign v4.1 is being built and verified again, and its results are
-\lcVFourOnePending{} in this draft. A further evaluation of the final M4H verdict and of its
-formulas, planned in the milestone record, has not yet been done. The follow-up re-evaluation F1 of
+decisions, and M4H seven design decisions (H-D1 to H-D7; H-D6 fixes the scope of campaign v4.1 and
+H-D7 that of v4.2), that were taken under a standing instruction to proceed without approval and
+have not been confirmed by the user (Appendix~\ref{app:decisions}; H-D6 and H-D7 are recorded in
+\path{r6_m4_redesign/MILESTONE_H.md}). The user later allowed the work to continue without review;
+this is not a confirmation of the decisions. The M4H criteria themselves were defined by the
+orchestrating agent, the same agent that directed the work being judged. The first M4H verdict,
+for campaign v4 rev~\MfourHCampaignRev, is superseded; the verdict for campaign v4.1 is
+\vfoVerdict{} (conditions \vfoConds); campaign v4.2 results are \VFourTwoPending{} in this draft,
+and the theory document of v4.1 and v4.2 is \thqStatus. The follow-up re-evaluation F1 of
 published small-key claims is reported in Section~\ref{sec:results:prior}.
