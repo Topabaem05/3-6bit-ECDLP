@@ -671,12 +671,12 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
         warn("could not confirm how the M4H criteria were approved")
         m4h_auto = "기준과 결정의 승인 상태는 MILESTONE_H.md를 보십시오."
     if final:
-        met = ("기준을 모두 충족했습니다" if ex.get("m4h_verdict") == "도달"
-               else "충족하지 못한 기준이 있습니다(MILESTONE_H.md 참조)")
+        met = (t("기준 {m4h_crit} {m4h_crit_n}개를 모두 충족했습니다") if ex.get("m4h_verdict") == "도달"
+               else t("기준 {m4h_crit} {m4h_crit_n}개 가운데 충족하지 못한 기준이 있습니다(MILESTONE_H.md 참조)"))
         L.append(t("- **M4H 최종 판정: {m4h_verdict} (시뮬레이션).** M4H는 하드웨어 실행 준비가 "
                    "시뮬레이션에서 증명되었는지를 판정합니다. 판정 대상은 캠페인 v4 개정 {MfourHCampaignRev}"
                    "(등록 파일 sha256 `{MfourHCampaignShaShort}…`)이고, 주 설계는 {m4h_design}, 고정 N_T = "
-                   "{m4h_nt}입니다. 기준 {m4h_crit} {m4h_crit_n}개 가운데 {met}. 단일 검증자(V-eval3)와 병렬 "
+                   "{m4h_nt}입니다. {met}. 단일 검증자(V-eval3)와 병렬 "
                    "판정(기준별 검증자와 판정자)이 같은 결론을 냈고, MILESTONE_H.md의 최종 판정 기록도 "
                    "같습니다. 수치는 세 기록이 일치할 때만 채워지는 논문 매크로에서 가져옵니다. {m4h_auto}",
                    m4h_auto=m4h_auto, met=met))
@@ -866,10 +866,10 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
                "{icTeyguCertified}개(공개 요약으로 가능한 가장 작은 p = {icTeyguJointP}) | Lelli: 색인 인코딩 "
                "전략에서 회로 상수가 d이고, 샷 데이터가 공개되지 않았습니다. TEYGU: 오라클은 Q만 쓰고, 계수가 "
                "공개되지 않았습니다. 이것이 디코딩된 키가 틀렸다는 뜻은 아닙니다. geoAlpine: 회로 상수가 키에서 "
-               "계산되고, IBM 하드웨어 데이터에서 참 키 방향의 의존을 찾지 못했습니다. 키는 에뮬레이터 "
-               "데이터에서, 데이터를 본 뒤 고른 분석으로만 인증됩니다. |"))
-    L.append(t("| 공개 성공 기준의 귀무 통과율 | Tippeconnic 상위 {icTippTopK}개 기준 {icTippPassUniform}(F1 "
-               "재분석 {icTippPassUniformFOneLo}–{icTippPassUniformFOneHi}); Lelli 후보 기준 {icLelliPassLo}, "
+               "계산되고, IBM 하드웨어 데이터에서 참 키 방향의 의존을 찾지 못했습니다. 우리 규칙은 참 키를 "
+               "에뮬레이터 데이터에서, 데이터를 본 뒤 고른 분석으로만 인증합니다. |"))
+    L.append(t("| 공개 성공 기준의 귀무 통과율 | Tippeconnic 상위 {icTippTopK}개 기준 {icTippPassUniform}(문헌 "
+               "조사 때 계산; F1 재분석 {icTippPassUniformFOneLo}–{icTippPassUniformFOneHi}); Lelli 후보 기준 {icLelliPassLo}, "
                "{icLelliPassHi}({icLelliBitsLo}비트, {icLelliBitsHi}비트) | 출력을 균일한 무작위 결과로 바꿨을 "
                "때 기준이 충족될 확률입니다(우리 계산, 저자의 기준을 우리가 읽은 대로). 이 기준들은 통계 "
                "검정으로 제안된 것이 아닙니다. |"))
