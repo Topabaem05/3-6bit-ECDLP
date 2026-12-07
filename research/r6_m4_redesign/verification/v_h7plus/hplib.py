@@ -194,3 +194,108 @@ def paired_se(a, b):
     d = a - b
     T = len(d)
     return float(d.std(ddof=1) / math.sqrt(T)) if T > 1 else float("nan")
+
+
+# ------------------------------------------------------------------ rule S v3 tables with common random numbers
+_RULE = None
+
+
+def rule():
+    global _RULE
+    if _RULE is None:
+        _RULE = H.MyRuleS3()
+    return _RULE
+
+
+def crn_decisions(laws, N, T, seed, key=None, chunk=2000, kfg=False):
+    """T tables of N i.i.d. shots for EACH law in `laws` (list of 256-cell laws) with COMMON uniforms (inverse CDF),
+    registered row split t mod 8 < 2.  Returns a list (one per law) of dicts of per-table arrays:
+    cert_key (0 = none), indep (bool), and, if key is given, ok = (cert_key == key), false = cert of another key;
+    if kfg, also kfg_logE (pinned KF-G statistic of campaign v4.1)."""
+    R = rule()
+    cdfs = []
+    for p in laws:
+        c = np.cumsum(np.asarray(p, float) / np.sum(p))
+        c[-1] = 1.0
+        cdfs.append(c)
+    rng = np.random.default_rng(seed)
+    acc = [dict(cert_key=[], indep=[], LI=[], kfg=[]) for _ in laws]
+    done = 0
+    K = kfg_module() if kfg else None
+    while done < T:
+        t = min(chunk, T - done)
+        U = rng.random((t, N))
+        for c, a in zip(cdfs, acc):
+            x = np.minimum(np.searchsorted(c, U, side="right"), 255)
+            full, d0, d1 = R.counts_from_cells_batch(x)
+            d = R.decide(full, d0, d1)
+            a["cert_key"].append(d["cert_key"])
+            a["indep"].append(d["indep"])
+            a["LI"].append(d["LI"])
+            if kfg:
+                a["kfg"].append(K.kfg_log_e(d0, d1))
+        done += t
+    out = []
+    for a in acc:
+        r = dict(cert_key=np.concatenate(a["cert_key"]), indep=np.concatenate(a["indep"]), LI=np.concatenate(a["LI"]))
+        if kfg:
+            r["kfg_logE"] = np.concatenate(a["kfg"])
+        if key is not None:
+            r["ok"] = r["cert_key"] == key
+            r["false"] = (r["cert_key"] != 0) & (r["cert_key"] != key)
+        out.append(r)
+    return out
+
+
+def direct_decisions(cells_perm, N, T, key=None, chunk=2000, kfg=False):
+    """T non-overlapping tables of N consecutive cells of an already randomly permuted shot array."""
+    R = rule()
+    K = kfg_module() if kfg else None
+    X = cells_perm[: T * N].reshape(T, N)
+    acc = dict(cert_key=[], indep=[], LI=[], kfg=[])
+    for i in range(0, T, chunk):
+        full, d0, d1 = R.counts_from_cells_batch(X[i:i + chunk])
+        d = R.decide(full, d0, d1)
+        acc["cert_key"].append(d["cert_key"])
+        acc["indep"].append(d["indep"])
+        acc["LI"].append(d["LI"])
+        if kfg:
+            acc["kfg"].append(K.kfg_log_e(d0, d1))
+    r = dict(cert_key=np.concatenate(acc["cert_key"]), indep=np.concatenate(acc["indep"]),
+             LI=np.concatenate(acc["LI"]))
+    if kfg:
+        r["kfg_logE"] = np.concatenate(acc["kfg"])
+    if key is not None:
+        r["ok"] = r["cert_key"] == key
+        r["false"] = (r["cert_key"] != 0) & (r["cert_key"] != key)
+    return r
+
+
+_KFG = None
+KFG_SHA = None
+
+
+def kfg_module():
+    """Pinned KF-G module of campaign v4.1 (imported read-only; sha256 checked against the registration pins)."""
+    global _KFG, KFG_SHA
+    if _KFG is None:
+        import importlib.util
+        p = os.path.join(W13, "protocol", "kfg_v41.py")
+        camp = json.load(open(os.path.join(W13, "campaign_v4_1.json")))
+        pin = camp["pins"].get("w13_campaign_v4_1/protocol/kfg_v41.py")
+        KFG_SHA = sha256_file(p)
+        if pin is not None and pin != KFG_SHA:
+            raise RuntimeError("kfg_v41.py sha256 differs from the registration pin")
+        spec = importlib.util.spec_from_file_location("kfg_v41_pinned", p)
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        _KFG = m
+    return _KFG
+
+
+def expand_perm(cells_counts, rng):
+    """Random permutation of the multiset of shots given by a 256-cell count vector (equivalent to shuffling the
+    Aer shot list: an i.i.d. sequence is exchangeable)."""
+    arr = np.repeat(np.arange(256, dtype=np.uint8), np.asarray(cells_counts, np.int64))
+    rng.shuffle(arr)
+    return arr
