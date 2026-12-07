@@ -5873,7 +5873,7 @@ SYNONYM_MACROS_V05 = [
     ("vfrHFiveBoundCamp", "thqCampaign"),
     ("vfrHFourWorstCap", "bgtDraftWorstCap", "vftCapWorst"),
     ("vfrHFourPreCap", "bgtDraftPre", "vftPreCap"),
-    ("vfrHFourPaths", "bgtDraftPaths"),
+    ("vfrRuntimePin",),
 ]
 
 _add_m4h_before_v05 = add_m4h

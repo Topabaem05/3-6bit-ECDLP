@@ -18,6 +18,7 @@ PAPER="$(dirname "$HERE")"
 # Default interpreter: the repository virtualenv, found relative to this script (audit v0.1 m19).
 PY="${PY:-$(cd "$PAPER/../../.." && pwd)/.venv/bin/python}"
 export MPLBACKEND=Agg
+export PYTHONDONTWRITEBYTECODE=1
 M4H_MODE="${M4H_MODE:-require}"
 M4H_TEXT_VERDICT="${M4H_TEXT_VERDICT:-REACHED}"
 # v0.4: campaign v4.1 macros (vfo...) are gated like M4H (see make_numbers.py, v0.4 block).  Default
@@ -25,8 +26,13 @@ M4H_TEXT_VERDICT="${M4H_TEXT_VERDICT:-REACHED}"
 # V41_MODE=auto keeps placeholders with a WARNING if the records disagree; off is for tests only.
 export V41_MODE="${V41_MODE:-require}"
 V41_TEXT_VERDICT="${V41_TEXT_VERDICT:-criteria met in-model, conditionally}"
+# v0.5: frozen campaign v4.3 macros (vfr...) are gated like M4H and v4.1 (see make_numbers.py, v0.5
+# block).  Default require: the v0.5 prose reports v4.3 as V43_TEXT_VERDICT
+# ("REACHED (in-model, conditionally)"); auto keeps placeholders with a WARNING; off is for tests.
+export V43_MODE="${V43_MODE:-require}"
+V43_TEXT_VERDICT="${V43_TEXT_VERDICT:-REACHED (in-model, conditionally)}"
 
-echo "== numbers (M4H mode: $M4H_MODE; v4.1 mode: $V41_MODE)"
+echo "== numbers (M4H mode: $M4H_MODE; v4.1 mode: $V41_MODE; v4.3 mode: $V43_MODE)"
 "$PY" -I -B "$HERE/make_numbers.py" --m4h "$M4H_MODE"
 if [ "$M4H_MODE" != "off" ]; then
   if grep -Fqx '\newcommand{\MfourHVerdict}{\MfourHPending}' "$PAPER/numbers.tex"; then
@@ -43,6 +49,15 @@ if [ "$V41_MODE" != "off" ]; then
     echo "WARNING: campaign v4.1 macros are placeholders (mode $V41_MODE); the v0.4 prose states v4.1 results" >&2
   elif ! grep -Fqx "\\newcommand{\\vfoVerdict}{$V41_TEXT_VERDICT}" "$PAPER/numbers.tex"; then
     echo "ERROR: the filled v4.1 verdict is not '$V41_TEXT_VERDICT', the wording the v0.4 text is written for" >&2
+    exit 1
+  fi
+fi
+
+if [ "$V43_MODE" != "off" ]; then
+  if grep -Fqx '\newcommand{\vfrVerdict}{\VFourThreePending}' "$PAPER/numbers.tex"; then
+    echo "WARNING: campaign v4.3 macros are placeholders (mode $V43_MODE); the v0.5 prose states v4.3 results" >&2
+  elif ! grep -Fqx "\\newcommand{\\vfrVerdict}{$V43_TEXT_VERDICT}" "$PAPER/numbers.tex"; then
+    echo "ERROR: the filled v4.3 verdict is not '$V43_TEXT_VERDICT', the wording the v0.5 text is written for" >&2
     exit 1
   fi
 fi
