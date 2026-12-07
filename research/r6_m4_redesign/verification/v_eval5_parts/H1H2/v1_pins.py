@@ -116,13 +116,19 @@ def main():
         assoc[("calibration_prejob", "pubs", i, "sha256")] = p["circuit"]
     for blk in ("duplicate_key_block", "randomisation_statistic"):
         assoc[(blk, "module_sha256")] = str(c[blk]["code"]).split(":")[0].strip()
+    ambiguous_basename = []
     # basename-only fields (rule / analyst): resolved through the pins (exactly one pin with that sha and basename)
     for blk, pairs in (("rule", (("module_file", "module_sha256"), ("prereg_file", "prereg_sha256"))),
                        ("analyst", (("module_file", "module_sha256"), ("analyst_view_file", "analyst_view_sha256"),
                                     ("allowlist_file", "allowlist_sha256")))):
         for fk, sk in pairs:
-            hits = [k for k in by_sha_pin.get(c[blk][sk], []) if os.path.basename(k) == os.path.basename(c[blk][fk])]
-            assoc[(blk, sk)] = hits[0] if len(hits) == 1 else f"UNRESOLVED:{c[blk][fk]}"
+            hits = sorted(k for k in by_sha_pin.get(c[blk][sk], [])
+                          if os.path.basename(k) == os.path.basename(c[blk][fk]))
+            # several pins with the same basename AND the same sha256 (e.g. w9_rules3 and w10_tools copies) are the same
+            # bytes; each of them is itself a pin claim checked above
+            assoc[(blk, sk)] = hits[0] if hits else f"UNRESOLVED:{c[blk][fk]}"
+            if len(hits) > 1:
+                ambiguous_basename.append(dict(field=f"{blk}/{sk}", pins_same_bytes=hits))
     ep = c["analyst"]["entry_point"].split()[0]
     hits = [k for k in by_sha_pin.get(c["analyst"]["entry_point_sha256"], []) if os.path.basename(k) == ep]
     assoc[("analyst", "entry_point_sha256")] = hits[0] if len(hits) == 1 else f"UNRESOLVED:{ep}"
@@ -209,13 +215,14 @@ def main():
         n_bad=n_bad, bad=[r for r in rows if r["status"] in ("MISSING", "MISMATCH", "UNRESOLVED", "RECOMPUTED_MISMATCH")],
         text_unresolved=unresolved_text, sealed=[r for r in rows if r["status"] == "SEALED"],
         seed_commitment_in_public_record=seed_public_record_ok, pin_inconsistencies=inconsist,
+        ambiguous_basename=ambiguous_basename,
         chain_tree=dict(root=root, n_files=len(files), registered_n_files=c["hardware_package"]["package_tree"]["n_files"],
                         digest=tree_dig, unpinned_or_differs=chain_unpinned),
         rows=rows, registration_sha256_end=V.sha_f(V.REG))
     p, s = V.dump(res, "v1_pins.json")
     print(json.dumps({k: res[k] for k in ("registration_sha256_start", "n_files_indexed", "n_claims", "n_distinct_hex",
                                           "n_pins", "n_design_screens", "status_counts", "n_file_match", "n_bad",
-                                          "seed_commitment_in_public_record", "pin_inconsistencies",
+                                          "seed_commitment_in_public_record", "pin_inconsistencies", "ambiguous_basename",
                                           "registration_sha256_end")}, indent=1))
     print("bad:", json.dumps(res["bad"], indent=1)[:3000])
     print("text_unresolved:", json.dumps(unresolved_text, indent=1)[:3000])
