@@ -23,7 +23,7 @@ import ck_lib as CL  # noqa: E402
 import numpy as np  # noqa: E402
 import rule_g as G  # noqa: E402
 
-PATH = os.path.join(CL.OUT, "c3_power.json")
+PATH = os.path.join(CL.OUT, os.environ.get("CK_C3OUT", "c3_power.json"))
 KFG_THR = math.log(1000.0)
 _CACHE = {}
 

@@ -140,3 +140,46 @@ json.dump(out, open(os.path.join(HERE, "results.json"), "w"), indent=1, default=
 print(json.dumps(dict(summary=summary, max_certifiable_r=maxr, r13_B_cons=bcons13), indent=1))
 for k, v in rows.items():
     print(k, v["verdict"], {kk: v.get(kk) for kk in ("N_sel", "P_x15_at_N", "P_x15_below", "P_x1_at_N", "N_max_H4")})
+
+# ---------------------------------------------------------------- markdown tables (out/c9_tables.md)
+pm = {r["name"]: r for r in PROD["rows"]}
+L = ["## 표 A. 모든 키의 클래스 (ii) 여유 (검증자 / 생산자)", "",
+     "| 설계 | ×1 | ×1.5 | ×2 | 음수 키 수 ×1/×1.5/×2 | 최약 쌍 성장률 ×1.5 (키) | KF 최대 쌍 여유 ×1 |", "|:--|:--|:--|:--|:--|:--|--:|"]
+
+
+def fm(x):
+    return "–" if x is None else (f"{x:.3g}")
+
+
+for k, v in rows.items():
+    p = pm.get(k, {})
+    pmm = p.get("min_margin", {}) or {}
+    pk = p.get("argmin_margin_key", {}) or {}
+    cells = []
+    for f in ("x1", "x1.5", "x2"):
+        if f in v["min_margin"]:
+            cells.append(f"{fm(v['min_margin'][f])} ({v['min_margin_key'][f]}) / {fm(pmm.get(f))} ({pk.get(f, '–')})")
+        else:
+            cells.append("–")
+    neg = "/".join(str(v["n_negative"].get(f, "–")) for f in ("x1", "x1.5", "x2"))
+    g = v["min_growth"].get("x1.5")
+    gk = v["min_growth_key"].get("x1.5")
+    L.append(f"| {k} | {cells[0]} | {cells[1]} | {cells[2]} | {neg} | {fm(g)} ({gk if g is not None else '–'}) | {v['kf_max_pair_margin_x1']:.2g} |")
+ra = c2["r11_delivered"]
+L.append(f"| r11 납품 dmsim (등록 가시도) | {ra['K-median']['min_margin']:.3g} ({ra['K-median']['min_margin_key']}) / 0.103 (7) | "
+         f"{ra['K-median-x1.5']['min_margin']:.3g} ({ra['K-median-x1.5']['min_margin_key']}) / 0.0455 (7) | "
+         f"{ra['K-median-x2']['min_margin']:.3g} ({ra['K-median-x2']['min_margin_key']}) / 0.0205 (7) | "
+         f"{ra['K-median']['n_negative']}/{ra['K-median-x1.5']['n_negative']}/{ra['K-median-x2']['n_negative']} | "
+         f"{ra['K-median-x1.5']['min_growth']:.3g} ({ra['K-median-x1.5']['min_growth_key']}) | {ra['K-median']['kf_max_pair_margin']:.2g} |")
+L += ["", "## 표 B. 고정 N 캠페인 검정력 몬테카를로 (검증자)", "",
+      "| 설계 | 배율 | N | PUB당 표 | P(성공) | 5 % 하한 | 최약 PUB 키 (p) | 거짓 인증 | KF 정상 비율 | 태그 |",
+      "|:--|:--|--:|--:|--:|--:|:--|--:|--:|:--|"]
+for k, v in sorted(c3.items(), key=lambda kv: (kv[1]["design"], kv[1]["factor"], kv[1]["N"], kv[1]["tag"])):
+    L.append(f"| {v['design']} | ×{v['factor']:g} | {v['N']:,} | {v['T']:,} | {v['P_success']:.4g} | {v['P_lo5']:.4g} | "
+             f"{v['worst_key']} ({v['p_worst']:.4f}) | {v['false_cert']} | {v['p_kf_fine']:.4f} | {v['tag']} |")
+L += ["", "## 표 C. 예산 (변형 P, 사전 job 포함; H4 최대 N)", "",
+      "| 설계 | 기준 길이 µs | H4 최대 N | c* ≥ 1.28 ms | c* ≥ 1.5 ms |", "|:--|--:|--:|--:|--:|"]
+for k, v in c4["h4_max"].items():
+    L.append(f"| {k} | {v['len_base_us']:.2f} | {v['N_max_H4']:,} | {v['N_max_cstar_1p28']:,} | {v['N_max_cstar_1p5']:,} |")
+open(os.path.join(CL.OUT, "c9_tables.md"), "w").write("\n".join(L) + "\n")
+print("tables written")
