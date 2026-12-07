@@ -19,8 +19,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hwlib as H  # noqa: E402
 
 
-def committed(P, job):
-    """The analyst's commitment for `job` was recorded for publication and equals the decode file's."""
+def committed(P, job, campaign, csha, AN):
+    """The analyst's commitment for `job` was recorded for publication, equals the decode file's and RECOMPUTES from
+    the decode; the decode's input hashes equal the registration and the published shot file (verifier open issue 4:
+    checked BEFORE the sealed map is opened)."""
     cpath = os.path.join(P["publish"], f"commitment_{job}.txt")
     dpath = os.path.join(P["handoff"], f"decode_{job}.json")
     if not (os.path.exists(cpath) and os.path.exists(dpath)):
@@ -29,6 +31,27 @@ def committed(P, job):
     dec = H.load_json(dpath)
     if dec.get("commitment_sha256") != com:
         raise SystemExit(f"REFUSED: decode_{job}.json does not carry the published commitment")
+    inp = dec.get("inputs", {})
+    want = dict(campaign_sha256=csha, analyst_module_sha256=campaign["analyst"]["module_sha256"],
+                analyst_view_sha256=campaign["analyst"]["analyst_view_sha256"],
+                prereg_sha256=campaign["rule"]["prereg_sha256"], rule_module_sha256=campaign["rule"]["module_sha256"])
+    bad = [k for k, v in want.items() if inp.get(k) != v]
+    shots_pub = open(os.path.join(P["publish"], f"shots_{job}.sha256")).read().split()[0]
+    shots_now = H.sha256_file(os.path.join(P["handoff"], f"shots_{job}.json"))
+    if inp.get("shot_file", {}).get("sha256") != shots_pub or shots_now != shots_pub:
+        bad.append("shot_file")
+    if dec.get("job") != job:
+        bad.append("job")
+    core = {c: {k: t.get(k) for k in ("role", "status", "N", "certified", "cert_key", "d_hat", "log_EI",
+                                      "pair_margin", "indep_margin")} for c, t in dec["tables"].items()}
+    rec = AN.sha256_bytes(AN.canonical(dict(job=dec["job"], campaign_sha256=inp.get("campaign_sha256"), tables=core,
+                                            canary={c: v["canary_ok"] for c, v in dec.get("calibration", {}).items()},
+                                            flags=dec["job_flags"])))
+    if rec != com:
+        bad.append("commitment_recompute")
+    if bad:
+        raise SystemExit(f"REFUSED: decode_{job}.json inputs differ from the registration / published files: {bad} "
+                         "(no verdict; campaign: no conclusion)")
     return dec
 
 
@@ -48,6 +71,7 @@ def main(argv=None):
     H.load_pinned(cfg, campaign, "referee_x3")                       # sha check of the wrapped referee too
     RV = H.load_pinned(cfg, campaign, "referee")
     BU = H.load_pinned(cfg, campaign, "budget")
+    AN = H.load_pinned(cfg, campaign, "analyst")                     # canonical() for the commitment recompute
     sealed = H.rp(cfg, cfg["sealed"])
     first = H.first_job(campaign)
     second = H.next_job(campaign, first, "RUN_B")
@@ -55,7 +79,7 @@ def main(argv=None):
     for j in (first, second):
         if j is None:
             continue
-        d = committed(P, j)
+        d = committed(P, j, campaign, csha, AN)
         if d is not None:
             decodes[j] = d
             shots[j] = H.load_json(os.path.join(P["handoff"], f"shots_{j}.json"))
@@ -108,11 +132,14 @@ def main(argv=None):
     res = RV.campaign_referee(decodes, sealed, campaign, shot_files=shots or None)
     H.dump_json(dict(side="REFEREE ONLY", time_utc=H.now_utc(), campaign_sha256=csha, result=res),
                 os.path.join(P["sealed"], "referee_final.json"))
+    trail = [{k: v for k, v in t.items() if k != "kat"} for t in res.get("trail", [])]
+    invalid = bool(trail) and trail[-1].get("kind") == "targets" and trail[-1].get("validity") == "INVALID"
     by_key = []
     for _cid, r in (res.get("targets") or {}).items():
-        by_key.append(dict(key=r["d"], outcome=r["outcome"], cert_key=r["cert_key"]))
+        # registered outcome table: targets of an invalid job are NOT_ANALYZED (raw value stays referee-side)
+        by_key.append(dict(key=r["d"], outcome="NOT_ANALYZED" if invalid else r["outcome"],
+                           cert_key=None if invalid else r["cert_key"]))
     by_key.sort(key=lambda r: r["key"])
-    trail = [{k: v for k, v in t.items() if k != "kat"} for t in res.get("trail", [])]
     summary = dict(time_utc=H.now_utc(), campaign_sha256=csha, outcome=res["outcome"], reason=res.get("reason"),
                    n_targets=res.get("n_targets"), n_certified_correct=res.get("n_certified_correct"),
                    n_false_reported=res.get("n_false_reported"), trail=trail, per_target_sorted_by_key=by_key,
