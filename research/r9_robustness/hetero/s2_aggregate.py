@@ -212,7 +212,7 @@ def pooled(names):
         return {}
     p = np.array([it["p_success_est"] for it in items])
     good = p >= GOOD
-    eta = np.array([min(it["eta_star_by_key"]) for it in items])
+    eta = np.array([min(min(it["eta_star_by_key"]), min(it["eta_star_B_by_key"] or [1.0])) for it in items])
     eb = [0, 0.02, 0.03, 0.035, 0.04, 0.045, 0.05, 0.055, 0.06, 0.07, 0.08, 0.1, 1]
     cliff = []
     for a, b in zip(eb[:-1], eb[1:]):
@@ -240,7 +240,14 @@ def pooled(names):
     pst = np.array([it["prejob_exact"]["p_start"] for it in items])
     kf0 = np.array([it["kf0_p_expected"] for it in items])
     score = np.array([it["info"]["score_A"] for it in items])
+    kf0_rule = {}
+    for t in (0.30, 0.35, 0.40, 0.42):
+        f = kf0 < t
+        kf0_rule[f"{t:.2f}"] = dict(flag_bad_days=float(f[~good].mean()) if (~good).any() else None,
+                                   flag_good_days=float(f[good].mean()) if good.any() else None)
     return dict(devices=len(items), scenarios=list(names), cliff_eta_star_min=cliff,
+                cliff_note="eta* = min over keys (and over Jobs A and B when B drifts) of the W2 projection",
+                exploratory_kf0_rule_population=kf0_rule,
                 single_bad_element_attribution=dict(sorted(att.items())),
                 auc_good_day=dict(kf0_p_expected=auc(kf0, good), eta_star_min=auc(eta, good),
                                   neg_placement_score=auc(-score, good), prejob_p_start=auc(pst, good)),
