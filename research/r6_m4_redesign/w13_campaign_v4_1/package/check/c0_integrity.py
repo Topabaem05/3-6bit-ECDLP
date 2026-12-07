@@ -1,24 +1,25 @@
-"""c0_integrity.py -- check PART, step 0: registration pins and tree snapshots.
+"""c0_integrity.py -- w13 package check (copy of w12 check c0, adapted): registration pins and tree snapshots.
 
 Usage:  python -I -B c0_integrity.py snapshot <phase> <scratch_dir>
         python -I -B c0_integrity.py compare <phaseA> <phaseB> <scratch_dir>
 
 * verifies campaign v4 rev 1 sha256 and all of its pins / design_screens on disk;
-* hashes every file (except __pycache__) of the frozen trees (w7..w11, verification) and of the
-  four other w12 parts.  The per-file list (paths contain exposed file IDs) goes ONLY to the
+* hashes every file (except __pycache__) of the frozen trees (w7..w11, verification), of kf_gap/, of the whole
+  w12_hw_package/ (read-only for the w13 PART fixes) and of the four fixed package parts (the check runs them in a
+  scratch mirror, so they must not change during the check).  The per-file list (paths contain exposed file IDs) goes ONLY to the
   scratch directory (outside the repository); check/out gets per-tree digests and counts only.
 Standard library only.
 """
 import hashlib, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-W12 = os.path.dirname(HERE)
-R6 = os.path.dirname(W12)
+PKG = os.path.dirname(HERE)
+R6 = os.path.dirname(os.path.dirname(PKG))
+PKG_REL = os.path.relpath(PKG, R6)
 CAMPAIGN = os.path.join(R6, "w11_campaign_v4", "campaign_v4.json")
 REV1 = "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a"
-TREES = ["w7_campaign", "w8_hdirect", "w9_rules3", "w10_tools", "w11_campaign_v4", "verification",
-         "w12_hw_package/tools", "w12_hw_package/audit_tests", "w12_hw_package/secrets",
-         "w12_hw_package/guide"]
+TREES = ["w7_campaign", "w8_hdirect", "w9_rules3", "w10_tools", "w11_campaign_v4", "verification", "kf_gap",
+         "w12_hw_package"] + [f"{PKG_REL}/{p}" for p in ("tools", "audit_tests", "secrets", "guide")]
 
 
 def sha(p):
