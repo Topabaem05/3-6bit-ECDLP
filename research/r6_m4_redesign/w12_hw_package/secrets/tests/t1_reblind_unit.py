@@ -251,11 +251,15 @@ try:
     t1 = time.time()
     rec = {}
     for n, h in published.items():
-        for o in old_ids:
-            if renamed_sha(o, n) == h:
-                rec[n] = o
-    f1 = dict(hashes_computed=len(published) * len(old_ids), recovered=sum(rec.get(n) == o for n, o in true.items()),
-              of=len(true), sec=round(time.time() - t1, 2))
+        rec[n] = [o for o in old_ids if renamed_sha(o, n) == h]
+    okey = {o: old_sealed[o].get("key") for o in old_ids}
+    # two circuit bodies occur twice (a KAT and the target with the same key): the registered ID can be ambiguous,
+    # the key is not
+    f1 = dict(hashes_computed=len(published) * len(old_ids),
+              keys_recovered=sum(true[n] in c and len({okey[o] for o in c}) == 1 for n, c in rec.items()),
+              registered_ids_unique=sum(c == [true[n]] for n, c in rec.items()),
+              n_ambiguous_same_key_bodies=sum(len(c) > 1 for c in rec.values()), of=len(true),
+              sec=round(time.time() - t1, 2))
     # f2: an UNSALTED canonical digest of the sealed map (counterfactual) -> enumerate role-preserving maps
     sm_true = sm["u1"]
     target_digest = hashlib.sha256(RB.canonical(sm_true)).hexdigest()
@@ -334,7 +338,7 @@ checks = {
     "d_inputs": d["control_passes"] and d["all_tampers_refused"] and d["reused_label_refused"] and
     d["nested_roots_refused"],
     "e_rollback": e["failure_raised"] and e["sealed_root_removed"] and e["public_root_absent"],
-    "f_per_id_hash_leaks": f["per_id_hashes"]["recovered"] == 13,
+    "f_per_id_hash_leaks": f["per_id_hashes"]["keys_recovered"] == 13,
     "f_unsalted_digest_leaks": (f["unsalted_digest_enumeration"]["found_is_true_map"] is True) or
     (f["unsalted_digest_enumeration"]["capped"] and f["salted_commitment"]["attacker_digest_of_true_map_equals_unsalted"]),
     "f_salted_no_test": f["salted_commitment"]["attacker_digest_of_true_map_equals_unsalted"] and
