@@ -60,6 +60,6 @@ EXTRA["zz50_drive0.01"] = dict(f=1.0, zz_khz=50, drive=0.01)
 # alternative timing conventions (checker sensitivity): dephasing at the measurement MIDPOINT, gate actions ordered at
 # the gate MIDPOINT (the primary runs use the producer-matching start conventions, see xclib)
 for _n in ("md_0.03", "md_0.05", "md_0.1", "md_0.01_x1.5", "md_0.03_x1.5", "drive_0.005", "drive_0.01",
-           "drive_0.003_x1.5", "bundle_plausible_Kmedian", "bundle_plausible_x1.5", "bundle_pessimistic_Kmedian",
+           "drive_0.003_x1.5", "bundle_plausible_x1.5",
            "bundle_stress_Kmedian", "zz_30kHz", "spill_0.5"):
     EXTRA[_n + "_alt"] = dict(SC[_n], md_pos=0.5, gf=0.5)

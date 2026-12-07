@@ -16,7 +16,12 @@ import xccirc as XC  # noqa: E402
 import xcscen as S  # noqa: E402
 
 OUT = os.path.join(HERE, "out", "camp")
-TRIALS = {"base_Kmedian": 10000, "base_x1.5": 10000, "base_x2": 10000}
+TRIALS = {"base_x1.5": 10000}
+# 4,000 where the producer's P(all 10) is strictly between 0.001 and 0.999 (cliff region) and for K-median / x2 baselines;
+# 2,000 (the task minimum) elsewhere
+CLIFF = {"base_Kmedian", "base_x2", "base_x1.75", "zz_25kHz", "zz_30kHz", "zz_m30kHz", "zz_10kHz_x1.5",
+         "spec_30kHz_p0.02", "md_0.01_x1.5", "md_0.03_x1.5", "spill_0.5", "spill_0.1_x1.5", "drive_0.003_x1.5",
+         "bundle_plausible_x1.5", "bundle_stress_Kmedian"}
 HEADLINE = ["base_Kmedian", "base_x1.5", "base_x1.75", "base_x2", "zz_20kHz", "zz_25kHz", "zz_30kHz", "zz_m30kHz",
             "zz_40kHz", "md_0.05", "md_0.1", "spill_0.3", "spill_0.5", "spill_1", "drive_0.005", "drive_0.01",
             "bundle_plausible_Kmedian", "bundle_plausible_x1.5", "bundle_plausible_x2", "bundle_pessimistic_Kmedian",
@@ -27,7 +32,9 @@ _C = None
 def trials(name):
     if name in TRIALS:
         return TRIALS[name]
-    return 6000 if name.startswith("bundle_") else 4000
+    if name.endswith("_alt") or name in CLIFF:
+        return 4000
+    return 2000
 
 
 def job(name):
