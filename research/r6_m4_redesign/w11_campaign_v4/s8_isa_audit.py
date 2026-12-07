@@ -85,13 +85,13 @@ def job(args):
         isa = Q3.dumps(t)
         a = AU.audit_qasm_text(isa, key)
         row = dict(cz=count_cz(t), cz_unchanged=count_cz(t) == cz0, audit_ok=bool(a["ok"]),
-                   tvd_sealed=float(a["tvd_sealed"]))
+                   tvd_sealed=float(a.get("tvd_sealed", a.get("tvd_product"))))
         if lv == 1:
             for kind in ("drop_first_cz", "rz_register_b"):
                 m, done = mutate(t, kind)
                 am = AU.audit_qasm_text(Q3.dumps(m), key)
                 row[f"mutation_{kind}"] = dict(applied=done, audit_alarm=not bool(am["ok"]),
-                                               tvd_sealed=float(am["tvd_sealed"]))
+                                               tvd_sealed=float(am.get("tvd_sealed", am.get("tvd_product"))))
         out["levels"][str(lv)] = row
     return out
 
