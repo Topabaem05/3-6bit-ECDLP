@@ -3,7 +3,7 @@
 - 작성일: 2026-12-07 · 역할: 독립 검증자(H3 부분) · 디렉터리: `research/r6_m4_redesign/verification/v_eval3_parts/H3/`
 - 대상: H-direct / T5 / (4,4) 납품 회로 13개(`w8_hdirect/qasm`, 표적 10 · KAT 2 · KF 1), CALA–CALD, 동결 등록 `w11_campaign_v4/campaign_v4.json`, 규칙 S v3(`w9_rules3/prereg_rule_s_v3.json`, sha256 f579e5e8…297d), THEOREM.md · THEOREM_v4.md.
 - 시뮬레이션 전용입니다. IBM에는 아무것도 제출하지 않았고 자격 증명을 쓰지 않았습니다. 모든 잡음 값은 SPEC §6·§8의 **가정 잡음 모형**입니다. 크로스토크, 누설, 결맞는 오류, 드리프트, Stark 위상, DD는 모형에 없습니다. 실제 장치 결과는 더 나쁠 가능성이 큽니다.
-- 다른 트랙의 파일은 고치지 않았습니다. 생산자 코드(rule_s_v3.py, laws_dmsim.npz, s2_oc.json)는 나란히 비교할 때만 읽거나 import했습니다. 봉인 파일(`w8_hdirect/referee_sealed/sealed_manifest.json`)은 마지막 심판 비교(합산 개수)에만 열었습니다. 파일 ID와 키를 잇는 정보는 어느 파일에도 쓰지 않았습니다(이 디렉터리에 대한 `w10_tools/leakscan.py` 결과: 파일 47개, 발견 0건).
+- 다른 트랙의 파일은 고치지 않았습니다. 생산자 코드(rule_s_v3.py, laws_dmsim.npz, s2_oc.json)는 나란히 비교할 때만 읽거나 import했습니다. 봉인 파일(`w8_hdirect/referee_sealed/sealed_manifest.json`)은 마지막 심판 비교(합산 개수)에만 열었습니다. 파일 ID와 키를 잇는 정보는 어느 파일에도 쓰지 않았습니다(이 디렉터리에 대한 `w10_tools/leakscan.py` 결과: 파일 50개, 발견 0건).
 - llm-wiki와 Hindsight는 쓸 수 없었습니다(과제 지시). 위키 조회와 기록 없이 진행했습니다.
 
 ## 0. 판정
@@ -22,7 +22,7 @@
 |:--|:--|:--|
 | 작업 시작 (13:36 KST) | `a3252589b412947c14eb1d624a4f99db7285000b29f1a44564991358e27a18d2` | 개정 0판. `campaign_v4.sha256`과 일치 |
 | 작업 중 (13:45 KST) | `6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a` | X4가 1판으로 다시 동결함(`campaign_v4_revisions.json`: "strict replica rule + audit before each job on the submitted ISA circuits") |
-| 작업 끝 | `results.json`의 `campaign_sha256_at_end_of_work` 참조 (아래 §8에서 다시 기록) | |
+| 작업 끝 (14:23 KST) | `6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a` | 1판 그대로(`results.json`의 `campaign_sha256_at_end_of_work`) |
 
 - 두 판의 job 목록, PUB, 샷 수, 관문 규칙, 상한은 같습니다(직접 비교함). 1판은 Job B 무효 규칙에 "복제 KAT가 인증되지 않으면 INVALID"를 더했고, 제출 직전 ISA 회로 감사를 job마다 하도록 했습니다.
 - 그래서 모든 몬테카를로 실행에서 두 판의 결과표를 함께 계산했습니다. 0판은 VALID_WITH_WARNING을 유효로 세고, 1판은 그 경우를 무효로 셉니다. 실행마다 시작과 끝의 sha256을 기록했습니다(모든 실행에서 1판 = 6763d569…).
@@ -101,6 +101,7 @@ KF 잡음 법칙의 u–v 의존: 주변분포 곱과의 TVD 4.0e-4–8.9e-4, �
 | CALA 법칙을 CALB로 바꿈 | 카나리아 실패 → STOP 200 | 예 |
 | KF를 키가 있는 회로 법칙으로 바꿈 | KF 인증 400표 → STOP 200 | 예 |
 | Job B에서만 KAT 복제와 표적을 교환 | 복제 KAT 오인증 → Job B 무효 200(원시 거짓 인증 1,600은 보고되지 않음) | 예 |
+| 같은 오류, K-layered, 1,000회 | 복제 KAT SWAP_ALARM 2,000/2,000 → 무효 1,000(0판·1판 모두; 보고된 거짓 인증 0) | 예. 생산자가 0판에서 본 9/400(컴파일 단계 G↔Q 교환 회로)은 이 기록 단계 교환 모형으로는 재현되지 않음. 교환 회로의 잡음 법칙이 달라 복제가 미인증되는 경우로 보이며, 이 부분에서는 그 회로를 시뮬레이션하지 않음 |
 | 표적 하나의 행을 결과별로 묶음 | 그 표적 순서 가드 200 → partial 200 | 예 |
 | 키 1 표적이 실제로는 키 2 회로 | FALSE_CERTIFICATION 200 → failure-false-certification 200 | 예(결과표가 거짓 인증을 셈) |
 | 표적만 a/b 교환(KAT는 정상) | 거짓 인증 1,600(키 1, 10은 자기 역원이라 정답) → failure 200 | 예. 설계상 KAT·카나리아로는 못 잡는 오류(THEOREM_v4 §6 항목 6) |
@@ -150,8 +151,9 @@ $P -I e2_rule_check.py                # 자체 규칙 S v3 vs 생산자 rule_s_v
 ./run_e3.sh                           # 프로토콜 몬테카를로 (logs/e3_jobs.txt, 21 청크) -> out/proto/*.json
 $P -I e3_protocol.py K-median-x1.75 0 2000 250   # 추가 보고                       -> out/proto/K-median-x1.75__0.json
 ./run_negctrl.sh                      # 음성 대조 7종                               -> out/negctrl/*.json
+$P -I e3_protocol.py K-layered 901 1000 250 replica_swap   # 음성 대조(K-layered)    -> out/negctrl/
 $P -I e4_results.py                   # 합산, 판정, 생산자·봉인 비교, 끝 sha256    -> results.json
 ```
 
 - 난수: `SeedSequence(entropy=20261207, spawn_key=(시나리오 번호, 청크))`. 청크 하나(2,000회)는 부하가 큰 기계에서 3–4분 걸렸습니다.
-- 작업 끝 campaign_v4.json sha256은 `results.json`의 `campaign_sha256_at_end_of_work`에 있습니다.
+- 작업 시작 campaign_v4.json sha256 a3252589…18e2(0판), 작업 끝 6763d569…1d1a(1판). 모든 몬테카를로 실행은 1판 파일을 읽었고(실행마다 시작·끝 sha256 기록), 0판 규칙의 결과표도 함께 계산했습니다.
