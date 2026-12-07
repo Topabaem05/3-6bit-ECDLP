@@ -296,9 +296,14 @@ def main() -> int:
     p1_op_path = os.path.join(ws, "operator", "probe", "P1_report.json")
     p1_pub_sha = sha_file(p1_pub_path)
     p1_op_sha = sha_file(p1_op_path)
-    p1_rep = json.load(open(p1_pub_path))
-    f8_counts = (p1_rep.get("F8") or {}).get("counts") or {}
-    has_6_stats = sorted(f8_counts.keys()) == ["first_0", "first_1", "fresh_0", "fresh_1", "pooled_0", "pooled_1"]
+    p1_op_rep = json.load(open(p1_op_path))
+    f8_blk = ((p1_op_rep.get("report") or {}).get("checks") or {}).get("F8_mcm_readout_control") or {}
+    f8_counts = f8_blk.get("counts") or {}
+    has_6_stats = (
+        sorted(f8_counts.keys()) == ["first_0", "first_1", "fresh_0", "fresh_1", "pooled_0", "pooled_1"]
+        and f8_blk.get("do_not_start_counts", {}).get("first_1") == 41
+        and f8_blk.get("other_placement_counts", {}).get("fresh_1") == 250
+    )
     ok_g8_p1 = (rc == 0 and f"PUBLISH NOW: publish/probe_P1.json (sha256 {p1_pub_sha})" in out
                 and p1_pub_sha != p1_op_sha and has_6_stats)
     part_c["G8_and_F8_probe_P1_fetch"] = dict(

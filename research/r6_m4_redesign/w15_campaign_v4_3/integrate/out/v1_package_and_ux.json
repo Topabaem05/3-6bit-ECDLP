@@ -1,0 +1,310 @@
+{
+ "format": "v43-integrate-v1/1",
+ "python": "3.11.16",
+ "draft_sha256": "6518025850efa040a3c1b707aeec81b0c9f1d969990f03f82eea84cf14f1e2ec",
+ "part_a_check_user_package": {
+  "n_cases": 12,
+  "n_ok": 12,
+  "ok": true,
+  "cases": {
+   "C1_real_clean_OK": {
+    "ok": true,
+    "rc": 0,
+    "want_rc": 0,
+    "tail": [
+     "package      : /Users/topamini/code/양자연구/research/r6_m4_redesign/w15_campaign_v4_3/USER_PACKAGE",
+     "registration : /Users/topamini/code/양자연구/research/r6_m4_redesign/w15_campaign_v4_3/campaign_v4_3_DRAFT.json  sha256 6518025850efa040a3c1b707aeec81b0c9f1d969990f03f82eea84cf14f1e2ec  revision v4.3-DRAFT  amendment 0",
+     "files        : 36 regular files checked against 36 pins of this package",
+     "PACKAGE OK: this is the registered user package; every file equals its pin; no bytecode"
+    ]
+   },
+   "C2_real_show_numbers": {
+    "ok": true,
+    "rc": 0,
+    "want_rc": 0,
+    "tail": [
+     "  \"job_b_after_a_results\": 2.0,",
+     "  \"prejob_verdict_max_age\": 2.0",
+     " }",
+     "}"
+    ]
+   },
+   "C3_mirror_clean_OK": {
+    "ok": true,
+    "rc": 0,
+    "want_rc": 0,
+    "tail": [
+     "package      : /tmp/v43_integrate_v1/mirror/research/r6_m4_redesign/w15_campaign_v4_3/USER_PACKAGE",
+     "registration : /tmp/v43_integrate_v1/mirror/research/r6_m4_redesign/w15_campaign_v4_3/campaign_v4_3_DRAFT.json  sha256 6518025850efa040a3c1b707aeec81b0c9f1d969990f03f82eea84cf14f1e2ec  revision v4.3-DRAFT  amendment 0",
+     "files        : 36 regular files checked against 36 pins of this package",
+     "PACKAGE OK: this is the registered user package; every file equals its pin; no bytecode"
+    ]
+   },
+   "N1_wrong_reg_sha_R1": {
+    "ok": true,
+    "rc": 1,
+    "want_rc": 1,
+    "tail": [
+     "registration : /tmp/v43_integrate_v1/mirror/research/r6_m4_redesign/w15_campaign_v4_3/campaign_v4_3_DRAFT.json  sha256 6518025850efa040a3c1b707aeec81b0c9f1d969990f03f82eea84cf14f1e2ec  revision v4.3-DRAFT  amendment 0",
+     "files        : 36 regular files checked against 36 pins of this package",
+     "PACKAGE REFUSED:",
+     "  - R1 registration sha256 6518025850efa040a3c1b707aeec81b0c9f1d969990f03f82eea84cf14f1e2ec != the value given 0000000000000000000000000000000000000000000000000000000000000000"
+    ]
+   },
+   "N2_v42_reg_R2": {
+    "ok": true,
+    "rc": 1,
+    "want_rc": 1,
+    "tail": [
+     "  - R3 file not pinned by the registration: w15_campaign_v4_3/USER_PACKAGE/protocol42/referee_v42.py",
+     "  - R3 file not pinned by the registration: w15_campaign_v4_3/USER_PACKAGE/protocol42/budget_v42.py",
+     "  - R3 file not pinned by the registration: w15_campaign_v4_3/USER_PACKAGE/rule/RULE_V42_NOTE.md",
+     "  - R3 file not pinned by the registration: w15_campaign_v4_3/USER_PACKAGE/rule/rule_v42_extras.py"
+    ]
+   },
+   "N3_extra_unpinned_file_R3": {
+    "ok": true,
+    "rc": 1,
+    "want_rc": 1,
+    "tail": [
+     "registration : /tmp/v43_integrate_v1/mirror/research/r6_m4_redesign/w15_campaign_v4_3/campaign_v4_3_DRAFT.json  sha256 6518025850efa040a3c1b707aeec81b0c9f1d969990f03f82eea84cf14f1e2ec  revision v4.3-DRAFT  amendment 0",
+     "files        : 37 regular files checked against 36 pins of this package",
+     "PACKAGE REFUSED:",
+     "  - R3 file not pinned by the registration: w15_campaign_v4_3/USER_PACKAGE/guide/ref/s9_extra.py"
+    ]
+   },
+   "N4_edited_file_R3": {
+    "ok": true,
+    "rc": 1,
+    "want_rc": 1,
+    "tail": [
+     "registration : /tmp/v43_integrate_v1/mirror/research/r6_m4_redesign/w15_campaign_v4_3/campaign_v4_3_DRAFT.json  sha256 6518025850efa040a3c1b707aeec81b0c9f1d969990f03f82eea84cf14f1e2ec  revision v4.3-DRAFT  amendment 0",
+     "files        : 36 regular files checked against 36 pins of this package",
+     "PACKAGE REFUSED:",
+     "  - R3 file differs from its pin: w15_campaign_v4_3/USER_PACKAGE/guide/OPERATOR_GUIDE_KO.md"
+    ]
+   },
+   "N5_pycache_and_pyc_R4": {
+    "ok": true,
+    "rc": 1,
+    "want_rc": 1,
+    "tail": [
+     "files        : 36 regular files checked against 36 pins of this package",
+     "PACKAGE REFUSED:",
+     "  - R4 bytecode directory w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__ (delete it; run only through r6py)",
+     "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__/hwlib.cpython-311.pyc"
+    ]
+   },
+   "N6_symlink_R4": {
+    "ok": true,
+    "rc": 1,
+    "want_rc": 1,
+    "tail": [
+     "registration : /tmp/v43_integrate_v1/mirror/research/r6_m4_redesign/w15_campaign_v4_3/campaign_v4_3_DRAFT.json  sha256 6518025850efa040a3c1b707aeec81b0c9f1d969990f03f82eea84cf14f1e2ec  revision v4.3-DRAFT  amendment 0",
+     "files        : 36 regular files checked against 36 pins of this package",
+     "PACKAGE REFUSED:",
+     "  - R4 not a regular file: w15_campaign_v4_3/USER_PACKAGE/secrets/link_to_rule.json"
+    ]
+   },
+   "N7_without_B_and_prefix_R5": {
+    "ok": true,
+    "rc": 1,
+    "want_rc": 1,
+    "tail": [
+     "registration : /tmp/v43_integrate_v1/mirror/research/r6_m4_redesign/w15_campaign_v4_3/campaign_v4_3_DRAFT.json  sha256 6518025850efa040a3c1b707aeec81b0c9f1d969990f03f82eea84cf14f1e2ec  revision v4.3-DRAFT  amendment 0",
+     "files        : 36 regular files checked against 36 pins of this package",
+     "PACKAGE REFUSED:",
+     "  - R5 run this check (and every guide command) through r6py: python -I -B -X pycache_prefix=<empty dir> (now isolated=1, dont_write_bytecode=0, pycache_prefix=None)"
+    ]
+   },
+   "N8_nonempty_pycache_prefix_R5": {
+    "ok": true,
+    "rc": 1,
+    "want_rc": 1,
+    "tail": [
+     "registration : /tmp/v43_integrate_v1/mirror/research/r6_m4_redesign/w15_campaign_v4_3/campaign_v4_3_DRAFT.json  sha256 6518025850efa040a3c1b707aeec81b0c9f1d969990f03f82eea84cf14f1e2ec  revision v4.3-DRAFT  amendment 0",
+     "files        : 36 regular files checked against 36 pins of this package",
+     "PACKAGE REFUSED:",
+     "  - R5 pycache_prefix directory /tmp/v43_integrate_v1/nonempty_pycache is not empty (1 entries; must stay empty)"
+    ]
+   },
+   "C4_mirror_clean_after_restores": {
+    "ok": true,
+    "rc": 0,
+    "want_rc": 0,
+    "tail": [
+     "package      : /tmp/v43_integrate_v1/mirror/research/r6_m4_redesign/w15_campaign_v4_3/USER_PACKAGE",
+     "registration : /tmp/v43_integrate_v1/mirror/research/r6_m4_redesign/w15_campaign_v4_3/campaign_v4_3_DRAFT.json  sha256 6518025850efa040a3c1b707aeec81b0c9f1d969990f03f82eea84cf14f1e2ec  revision v4.3-DRAFT  amendment 0",
+     "files        : 36 regular files checked against 36 pins of this package",
+     "PACKAGE OK: this is the registered user package; every file equals its pin; no bytecode"
+    ]
+   }
+  }
+ },
+ "part_b_readback_instance": {
+  "n_cases": 9,
+  "n_ok": 9,
+  "ok": true,
+  "cases": {
+   "C_campaign_reblinded.json": {
+    "ok": true,
+    "rc": 0,
+    "want_rc": 0,
+    "tail": [
+     "READ-BACK OK: campaign_reblinded.json sha256 a45851224c1c7e298be9959a44ed10b25aa0de36b583d99a2a02c224d92fd8ba",
+     "  s0_preflight.py takes: --campaign-sha256 a45851224c1c7e298be9959a44ed10b25aa0de36b583d99a2a02c224d92fd8ba"
+    ]
+   },
+   "C_analyst_view.json": {
+    "ok": true,
+    "rc": 0,
+    "want_rc": 0,
+    "tail": [
+     "READ-BACK OK: analyst_view.json sha256 fcb09a49ca1a85fbe319700b0c6790c6d5af7821044034e7b78c1598837cb0f1",
+     "  record only (s0_preflight / derive_check check it against the derived registration)"
+    ]
+   },
+   "C_analyst_allowlist.json": {
+    "ok": true,
+    "rc": 0,
+    "want_rc": 0,
+    "tail": [
+     "READ-BACK OK: analyst_allowlist.json sha256 51cba6d05d2618fc648f15db68a34b926cdff30b6a8fd8b4cf7b40e824b499f3",
+     "  record only (s0_preflight / derive_check check it against the derived registration)"
+    ]
+   },
+   "C_COMMITMENTS.txt": {
+    "ok": true,
+    "rc": 0,
+    "want_rc": 0,
+    "tail": [
+     "READ-BACK OK: COMMITMENTS.txt sha256 d57199b69e9d368a2bbab7e1f313f97c8cf81a6a13b6144d4285e88e79a902ae",
+     "  record only (s0_preflight / derive_check check it against the derived registration)"
+    ]
+   },
+   "N1_changed_download_fails": {
+    "ok": true,
+    "rc": 1,
+    "want_rc": 1,
+    "tail": [
+     "READ-BACK FAILED: the public copy of COMMITMENTS.txt differs from $INST/public/COMMITMENTS.txt (4348b211fc7341b5d99d698d6e8f8646aa3ec0194195d691bf20330e8c1f7ce3 != d57199b69e9d368a2bbab7e1f313f97c8cf81a6a13b6144d4285e88e79a902ae); do not continue until the public copy is right"
+    ]
+   },
+   "N2_local_inside_INST_refused": {
+    "ok": true,
+    "rc": 1,
+    "want_rc": 1,
+    "tail": [
+     "REFUSED: that file lies inside $INST; download the public copy to $RB0 (outside $INST)"
+    ]
+   },
+   "N3_download_inside_repo_refused": {
+    "ok": true,
+    "rc": 1,
+    "want_rc": 1,
+    "tail": [
+     "REFUSED: /tmp/v43_integrate_v1/mirror/research/r6_m4_redesign/w15_campaign_v4_3/tmp_rb_probe/analyst_view.json is inside the research repository (tools/autosync.sh pushes it)"
+    ]
+   },
+   "N4_unknown_name_refused": {
+    "ok": true,
+    "rc": 1,
+    "want_rc": 1,
+    "tail": [
+     "REFUSED: RUN_FILES.sha256 is not one of the instance's public files ['campaign_reblinded.json', 'analyst_view.json', 'analyst_allowlist.json', 'COMMITMENTS.txt']"
+    ]
+   },
+   "N5_missing_instance_refused": {
+    "ok": true,
+    "rc": 1,
+    "want_rc": 1,
+    "tail": [
+     "REFUSED (integrity): cannot tell which registration pins this run: give --ws <configured workspace>, --campaign-sha256, --registration/--registration-sha256 or --instance, or put `--registration F --registration-sha256 HEX` before the script"
+    ]
+   }
+  }
+ },
+ "part_c_stubenv_and_ux": {
+  "n_cases": 9,
+  "n_ok": 8,
+  "ok": false,
+  "cases": {
+   "G3_stubenv_prints_verified_r6stub": {
+    "ok": true,
+    "rc": 0,
+    "matched_fn": true,
+    "tail": [
+     "  r6stub() { \"$PY\" -I -B /Users/topamini/code/양자연구/research/r6_m4_redesign/w15_campaign_v4_3/USER_PACKAGE/guide/ref/verified_run.py --stub-path /tmp/v43_integrate_v1/stub_base/stubs/manual \"$@\"; }",
+     "first step:  r6stub $G/s0_preflight.py --ws $RH/manual_ws --rehearsal --instance $RH/inst --campaign-sha256 <derived sha256 of $RH/inst>",
+     "a rehearsal workspace submits only to this stub; delete $RH when done (guide 10.3)"
+    ]
+   },
+   "G4_stub_without_rehearsal_clear_refusal": {
+    "ok": true,
+    "rc": 1,
+    "tail": [
+     "PREFLIGHT REFUSED (nothing written):",
+     "  - the imported qiskit_ibm_runtime is the rehearsal STUB (it reports 0.51.0), not the real package: a hardware workspace needs the real qiskit-ibm-runtime 0.51.0 (guide 1.1); a stub walk needs --rehearsal (guide 1.2 (d))"
+    ]
+   },
+   "G4_missing_runtime_clear_refusal": {
+    "ok": true,
+    "rc": 1,
+    "tail": [
+     "PREFLIGHT REFUSED (nothing written):",
+     "  - qiskit-ibm-runtime is not installed in this Python (/Users/topamini/code/양자연구/.venv/bin/python): install the registered pin 0.51.0 in the operating venv (guide 1.1)"
+    ]
+   },
+   "G3_r6stub_preflight_rehearsal_OK": {
+    "ok": true,
+    "rc": 0,
+    "tail": [
+     "PUBLISH NOW        : publish/RUN_FILES.sha256 (sha256 827d0ea6279fd17718a9622b51be9c58036639b44bad9103716729904d4faf70) before any data; then pass the value READ BACK from the public copy as --public-run-files",
+     "PREFLIGHT OK  ->  /tmp/v43_integrate_v1/ws_manual/operator/preflight.json  sha256 9546cb1f5e9150a32347bc5b3b4aa8dadabdcd28460ca11d1742a48942936006"
+    ]
+   },
+   "G5_s5_publish_list": {
+    "ok": true,
+    "rc": 0,
+    "n_lines": 32
+   },
+   "m3_shots_PRE_readback_record_only": {
+    "ok": true,
+    "rc": 0,
+    "tail": [
+     "READ-BACK OK: shots_PRE.sha256 sha256 de09c65937d1f0c93cdd668c7c1fb1bcdd60b70666a9d3b4ae287607a19f8bb1",
+     "  record only (no later step reads this value)"
+    ]
+   },
+   "G8_and_F8_probe_P1_fetch": {
+    "ok": false,
+    "rc": 0,
+    "publish_sha": "a0d681a3e6e134e7fc4875ad9ddf7486615c867f356f729fc6cc44c6abb236c9",
+    "operator_sha_differs": true,
+    "has_6_f8_stats": false,
+    "f8_counts": {},
+    "tail": [
+     "PROBE P1: PASS  failed=[]  budget after: continue  (operator report operator/probe/P1_report.json sha256 5603d619a2e4d95b2a33facdc9fac3a0cae66f65eb5581fac140ea2e9984e1f8)",
+     "PUBLISH NOW: publish/probe_P1.json (sha256 a0d681a3e6e134e7fc4875ad9ddf7486615c867f356f729fc6cc44c6abb236c9); compare the download with this value (v4.3, V-eval5 G8)"
+    ]
+   },
+   "G8_probe_P2_skip": {
+    "ok": true,
+    "rc": 0,
+    "publish_sha": "811531ce0baea9a65a53b8068600f69a8ed836b104eb2b0856f739e934de7c26",
+    "tail": [
+     "probe P2 skipped (0 s; recorded).  PUBLISH NOW: publish/probe_P2.json (sha256 811531ce0baea9a65a53b8068600f69a8ed836b104eb2b0856f739e934de7c26)"
+    ]
+   },
+   "G7_pycache_and_tmpdir_clean": {
+    "ok": true,
+    "pycache_files": 0,
+    "left_tmp": 0
+   }
+  }
+ },
+ "n_total": 30,
+ "n_ok": 29,
+ "ok": false,
+ "seconds": 7.02
+}
