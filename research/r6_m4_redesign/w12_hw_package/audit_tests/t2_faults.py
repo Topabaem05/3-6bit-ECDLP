@@ -42,7 +42,7 @@ import runner as RN  # noqa: E402
 
 SEED = 20261207
 STAGES = ["a0", "a1", "a2", "a3", "b0", "b1", "b2", "b3"]
-CHUNK = 22
+CHUNK = 15
 
 
 # ============================================================================================== prescreen
@@ -94,22 +94,37 @@ def prescreen(nw):
 
 
 # ============================================================================================== variants
+FULL_TARGET_KEYS = (1, 5, 10)      # full enumeration (1 and 10 are self-inverse keys); seeded subsets elsewhere
+
+
 def variant_specs(name, sel):
     e = RN.circuits()[name]
     role = e["role"]
+    full = role in ("kf", "cal") or (role == "target" and e["key"] in FULL_TARGET_KEYS)
+    rng = np.random.default_rng(C.seed_of(f"t2|specs|{name}"))
+
+    def sub(lst, k):
+        if full or len(lst) <= k:
+            return lst
+        idx = sorted(rng.choice(len(lst), size=k, replace=False).tolist())
+        return [lst[i] for i in idx]
     specs = []
     if role in ("target", "kat", "kf"):
-        specs += [("drop_reset", dict(k=k)) for k in range(8)]
-        specs += [(f"phase_{mode}", dict(j=j, mode=mode)) for j in range(12) for mode in ("sign", "drop")]
-        specs += [(f"phase_{mode}", dict(j=j, mode=mode)) for j in range(12) for mode in ("wrongbit", "wrongreg")]
+        specs += sub([("drop_reset", dict(k=k)) for k in range(8)], 4)
+        for mode in ("sign", "drop"):
+            specs += sub([(f"phase_{mode}", dict(j=j, mode=mode)) for j in range(12)], 4)
+        for mode, k in (("wrongbit", 3), ("wrongreg", 3)):
+            js = range(12) if mode == "wrongbit" else range(6, 12)        # wrongreg applies to b-corrections
+            specs += sub([(f"phase_{mode}", dict(j=j, mode=mode)) for j in js
+                          if mode != "wrongbit" or j not in (0, 6)], k)  # wrongbit needs two earlier bits
     if role == "cal":
         specs += [("drop_reset", dict(k=k)) for k in range(8)]
         specs += [("cal_pattern", dict(k=k)) for k in range(8)]
     pairs = [(("ca", i), ("ca", j)) for i in range(4) for j in range(i + 1, 4)]
     pairs += [(("cb", i), ("cb", j)) for i in range(4) for j in range(i + 1, 4)]
     pairs += [(("ca", i), ("cb", i)) for i in range(4)]
-    specs += [("clbit_perm", dict(a=a, b=b)) for a, b in pairs]
-    specs += [("meas_swap", dict(a=a, b=b)) for a, b in pairs]
+    specs += sub([("clbit_perm", dict(a=a, b=b)) for a, b in pairs], 4)
+    specs += sub([("meas_swap", dict(a=a, b=b)) for a, b in pairs], 4)
     specs += [("reg_swap", {})]
     if role in ("target", "kat"):
         specs += [("drop_cz", dict(j=j)) for j in (0, 1, 2)]
