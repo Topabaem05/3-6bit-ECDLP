@@ -170,7 +170,9 @@ def main() -> int:
     isa_man = json.load(open(os.path.join(ws, "operator", "isa", "isa_manifest.json"))) if rc_b == 0 else {}
     ok_prep_audit = (
         rc_b == 0 and rc_aA == 0 and rc_aB == 0
-        and isa_man.get("ok") is True and len(isa_man.get("circuits") or {}) == 17
+        and isa_man.get("n_bad") == 0
+        and len(isa_man.get("circuits") or {}) == 17
+        and all(v.get("ok") for v in (isa_man.get("circuits") or {}).values())
         and "SUBMIT_ALLOWED" in out_aA and "SUBMIT_ALLOWED" in out_aB
     )
     res["s4b_prepare_and_s4c_audit_AB"] = dict(
