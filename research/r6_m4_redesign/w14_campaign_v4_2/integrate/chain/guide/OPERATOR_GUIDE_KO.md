@@ -1,10 +1,11 @@
 # 운영자 안내서 — 캠페인 v4.2 하드웨어 실행 (IBM Open Plan, 사용자 본인 계정)
 
-- 작성일: 2026-12-07 · 위치: `research/r6_m4_redesign/w14_campaign_v4_2/package/guide/` · 작성: w14 PART chain(Claude 에이전트, 같은 모델, 사람 검토 없음)
+- 작성일: 2026-12-07 · 위치: `research/r6_m4_redesign/w14_campaign_v4_2/integrate/chain/guide/` · 작성: w14 PART chain(Claude 에이전트, 같은 모델, 사람 검토 없음), 통합 사본 수정: w14 PART integrate
+- **통합 사본 (w14 PART integrate, 2026-12-07).** 이 안내서와 `$PKG` 아래 스크립트는 `w14_campaign_v4_2/package/`의 사본이다(복사 기록 `../../PROVENANCE_COPY_INTEGRATE.json`). 초안 등록 `w14_campaign_v4_2/integrate/campaign_v4_2_DRAFT.json`(동결 전)이 이 사본의 모든 파일을 고정한다. 통합 단계에서 고친 것(F1–F5, `../../out/i2_fixes.json`): 사전 점검이 실행 파일을 **등록 고정값**과 대조한다(F1); 재블라인드 규칙·도구가 등록된 것인지 확인하고 derive_check 공개 검사를 사전 점검이 돌린다(F2); 프로브 판정 상수(F5·F13 문턱, PAT/PATC 패턴)를 등록에서 읽는다(F3); 등록의 `paths`는 캠페인 job 그래프로 두었다(F4, 초안 조립); 이 문서의 경로(F5).
 - 출처: `w13_campaign_v4_1/package/`를 복사해 고쳤다(복사 기록과 sha256: `../PROVENANCE_COPY_W14.json`, 바꾼 파일: `../PROVENANCE_W14.json`). 고친 이유는 Fable 5.2 Max 하드웨어 패키지 검토(`verification/fable_egm_v41/egm_v41_raw.json` reviews[2])와 V-eval4 조건 C1–C5, 결정 H-D7(`MILESTONE_H.md`)이다. 지적별 처리표는 `../RESULTS.md` §2.
 - 대상 독자: 자기 IBM Open Plan 계정으로 직접 제출할 사용자. 운영자·분석자·심판 역할을 **한 기계에서 디렉터리로 나누어** 함께 맡는 경우를 기본으로 적었다(§0.2). 별도 분석자는 선택이다.
 - 범위: 준비, 제출 명령, 결과 처리, 종료. 이 안내서와 스크립트를 만든 에이전트는 IBM에 아무것도 제출하지 않았고, 자격 증명을 쓰지 않았고, IBM 계정에 접속하지 않았다. 제출은 사용자가 한다.
-- **등록 상태.** 이 패키지는 **v4.x 등록 파일을 그대로 읽는다.** 캡, 허용 오차, α_KF, 분할, 시간 창, 샘플러 옵션, 배치 필터, 프로브 계획은 모두 등록에서 온다(스크립트에 숫자를 고정하지 않았다). v4.2 등록은 아직 동결되지 않았다. 동결 단계가 PART caps, PART rule, 이 파트의 조각(`../draft/campaign_v4_2_chain_fragment.json`)을 합친다. 이 안내서의 숫자(cap 21/10/3/35/111/278 s 등)는 그 초안 조각의 값이다. 동결 등록의 값이 다르면 **스크립트가 등록 값을 따른다**. 하드웨어에는 동결된 v4.2 등록을 재블라인드한 인스턴스(§2)만 쓴다.
+- **등록 상태.** 이 패키지는 **v4.x 등록 파일을 그대로 읽는다.** 캡, 허용 오차, α_KF, 분할, 시간 창, 샘플러 옵션, 배치 필터, 프로브 계획은 모두 등록에서 온다(스크립트에 숫자를 고정하지 않았다). v4.2 등록은 아직 동결되지 않았다. PART integrate가 PART caps, PART rule, PART chain의 조각을 합친 초안 `../../campaign_v4_2_DRAFT.json`을 만들었다(동결은 아직). 이 안내서의 숫자(cap 21/10/3/35/111/278 s 등)는 그 초안의 값이다. 동결 등록의 값이 다르면 **스크립트가 등록 값을 따른다**. 하드웨어에는 동결된 v4.2 등록을 재블라인드한 인스턴스(§2)만 쓴다.
 - 판정 근거와 한계: M4H 기준 H1–H8은 가정 잡음 모형 안에서 조건부로 충족되었다(v4.1, V-eval4). 하드웨어 성공을 보장하지 않는다. 이 연구는 하드웨어 벤치마크이고 암호해독이 아니다.
 - 한 장 요약: `CHECKLIST_KO.md`.
 
@@ -33,7 +34,7 @@
 
 ```bash
 export R6=/Users/topamini/code/양자연구/research/r6_m4_redesign
-export PKG=$R6/w14_campaign_v4_2/package
+export PKG=$R6/w14_campaign_v4_2/integrate/chain     # 초안 등록이 고정한 통합 사본
 export G=$PKG/guide/ref                          # 참조 스크립트(체인 R v4.2)
 export PY=$HOME/r6_hw_venv/bin/python            # 운영 venv (§1.1)
 export REG=<동결된 v4.2 등록 파일>                 # 동결 단계가 정함
@@ -148,7 +149,8 @@ export RH=$HOME/r6_rehearsal_tmp            # 저장소 밖; 끝나면 지운다
 $PY -I -B $PKG/secrets/reblind_v4x.py prepare --registration $REG --registration-sha256 <동결 sha256> --out $RH/inst
 $PY -I -B $G/rehearsal_v42.py --base $RH/run --registration $REG --registration-sha256 <동결 sha256> \
     --instance $RH/inst --phase all --out $RH/rehearsal.json            # 기대: "ok": true, happy "success"
-# 동결 전 연습: $PKG/draft/make_rehearsal_registration.py --out $RH/reg 가 초안 조각을 합친 등록과 시드를 만든다
+# 동결 전 연습: $REG 자리에 초안 $R6/w14_campaign_v4_2/integrate/campaign_v4_2_DRAFT.json 을 그대로 쓴다
+#   (PART integrate i3_e2e.py가 이 방법으로 안내서 전체를 돌렸다; draft/make_rehearsal_registration.py는 쓰지 않는다)
 ```
 - 예행연습은 IBM에 접속하지 않는다. 가짜 런타임은 `$RH/run/stubs/`에만 쓰이고, 실제 실행의 import 경로에는 없다. 예행연습 작업 공간은 스텁에만 제출할 수 있다(실제 런타임이면 거부) [스텁 확인].
 - 삭제 보호: 예행연습은 `--base` 안에 있고, 비예행연습 설정이나 실제 IBM job 기록이 없는 디렉터리만 지운다. **실제 `$WS`를 `--base`로 주지 않는다.**
@@ -185,7 +187,7 @@ $PY -I $G/s0_preflight.py --ws $WS --instance $INST --campaign-sha256 <공개본
     --account-name r6-open [--prior-attempt-ws <같은 등록의 앞선 $WS> ...]
 #   -> PREFLIGHT OK, run files N hashed, "PUBLISH NOW: publish/RUN_FILES.sha256 ..."
 ```
-- 하는 일: `$WS`가 저장소·git 밖인지 → 등록 sha256 → v4.x 블록, 예산 블록 해석 → 모든 모듈 고정값 → 강화 감사 파일 고정값(C2) → 분석자 보기·허용 목록·운영자 매니페스트 sha256 → 납품 회로 → 사전 job·프로브 회로 → 봉인 대응표와 시드가 저장소 밖이고 모드 600인지 → 버전(0.51.0, qiskit 2.6.3) → **문제가 하나라도 있으면 아무것도 쓰지 않고 거부.** 통과하면 설정을 쓰고 `RUN_FILES.sha256`을 만든다.
+- 하는 일: `$WS`가 저장소·git 밖인지 → 등록 sha256 → v4.x 블록, 예산 블록 해석 → 모든 모듈 고정값 → 강화 감사 파일 고정값(C2) → 분석자 보기·허용 목록·운영자 매니페스트 sha256 → 납품 회로 → 사전 job·프로브 회로 → 봉인 대응표와 시드가 저장소 밖이고 모드 600인지 → 버전(0.51.0, qiskit 2.6.3) → **실행 파일 전부가 등록 고정값과 같은지**(`operator_chain.run_files_pinned`, F1) → **인스턴스가 등록된 재블라인드 규칙·도구로 만들어졌는지와 derive_check 공개 검사**(`reblind_derivation`, F2) → **문제가 하나라도 있으면 아무것도 쓰지 않고 거부.** 통과하면 설정을 쓰고 `RUN_FILES.sha256`을 만든다.
 - 같은 `$WS`에서 다른 인자로 다시 부르면 거부한다("needs a new workspace") [스텁 확인]. 확인만 하려면 `--recheck`.
 - 같은 등록의 앞선 시도가 28일 창 안에 있으면 `--prior-attempt-ws`로 모두 준다. 그 사용량이 예산 규칙 H에 들어간다(§8).
 - 이어서 §0.4대로 `RUN_FILES.sha256`을 공개하고 다시 내려받아 sha256을 확인한다. 이후 모든 제출에 `--public-run-files <hex>`.
@@ -201,7 +203,7 @@ $PY -I $PKG/secrets/reblind_v4x.py prepare --registration $REG --registration-sh
 $PY -I $PKG/secrets/derive_check.py --instance $INST              # 공개 검사 -> PASS
 $PY -I $PKG/secrets/derive_check.py --instance $INST --referee    # 봉인 검사(심판) -> PASS
 ```
-- 등록된 파생 규칙: `$PKG/secrets/REBLIND_V4X_RULE.json`. 새 ID(OS 난수, 노출된 ID와 겹치지 않음), σ = 키 → 표적 ID의 균등 무작위 전단사(`secrets.SystemRandom().shuffle`), KAT 키도 따로 균등 배정, 새 Job B 순서 시드와 약속값. 파생 등록은 동결 등록과 **ID, ID에서 나온 해시, 두 약속값, `reblinding` 블록 하나만** 다르다. `derive_check.py`가 이것을 증명한다(캡을 바꾼 파생 등록, 바뀐 회로 파일은 FAIL) [스텁 확인].
+- 등록된 파생 규칙: `$PKG/secrets/REBLIND_V4X_RULE.json`. 새 ID(OS 난수, 노출된 ID와 겹치지 않음), σ = 키 → 표적 ID의 균등 무작위 전단사(`secrets.SystemRandom().shuffle`), KAT 키도 따로 균등 배정, 새 Job B 순서 시드와 약속값. 파생 등록은 동결 등록과 **ID, ID에서 나온 해시, 두 약속값, `reblinding` 블록 하나만** 다르다. `derive_check.py`가 이것을 증명한다(캡을 바꾼 파생 등록, 바뀐 회로 파일은 FAIL) [스텁 확인]. 규칙·도구·검사기의 sha256은 등록 블록 `reblind_derivation`에 고정되어 있다. `reblind_v4x.py`는 등록과 다른 규칙·도구면 거부하고, `derive_check.py`는 `rule_is_the_registered_rule`, `tool_is_the_registered_tool`을 확인한다(F2).
 - `$INST`가 저장소나 git 작업 트리 안이면 거부한다. 봉인 파일은 모드 600, 디렉터리 700이다.
 - `$INST/public/`의 네 파일(파생 등록, 분석자 보기, 허용 목록, `COMMITMENTS.txt`)을 §0.4대로 공개하고, 파생 등록을 다시 내려받아 `shasum -a 256`으로 확인한 값을 사전 점검에 준다.
 - **봉인 파일 백업(심판):** `$INST/referee_sealed/` 세 파일(대응표, salt, Job B 시드)을 오프라인 두 번째 장소에 복사한다. 잃으면 Job B를 검증할 수 없다(무효).
@@ -256,6 +258,9 @@ $PY -I $G/s3_probe.py --ws $WS usage  --job P1      # 사용량만 다시 읽기
 ```
 
 ### 4.3 판정 [등록 규칙: operator_chain.probe_rules]
+
+F5 문턱(0.5), F13 문턱(π1 ≥ 0.05, p11 < π1²/3), PAT/PATC 기대 패턴은 등록 `operator_chain.probe_rules.thresholds`, `expected_patterns`에서 읽는다(F3). 보고서의 `constants_source`가 "registration operator_chain.probe_rules"여야 한다.
+
 
 | 항목 | 통과 기준 | 실패하면 |
 |:--|:--|:--|
@@ -518,7 +523,7 @@ $PY -I $G/s6_package.py --ws $WS                                  # 공개: outc
 
 ## 부록 B. 파일 지도
 
-| 경로 (`$PKG` 기준) | 무엇 |
+| 경로 (`$PKG` = `w14_campaign_v4_2/integrate/chain` 기준) | 무엇 |
 |:--|:--|
 | `guide/ref/hwlib.py` | 공통 함수(설정, 사용량, 제출 멱등성, 원장, 감사 로더) |
 | `guide/ref/s0_…s6_*.py`, `api_smoke.py`, `s5_publish.py` | 단계별 명령 |
@@ -526,10 +531,9 @@ $PY -I $G/s6_package.py --ws $WS                                  # 공개: outc
 | `guide/probe_circuits/` | 프로브 회로 4개 + 매니페스트(등록 고정) |
 | `protocol42/budget_v42.py`, `protocol42/referee_v42.py` | 판정 경로 모듈(등록 고정 예정) |
 | `secrets/reblind_v4x.py`, `derive_check.py`, `REBLIND_V4X_RULE.json` | 재블라인드와 검사, 파생 규칙 |
-| `draft/campaign_v4_2_chain_fragment.json` | 이 파트의 등록 조각(동결 단계용) |
-| `draft/make_rehearsal_registration.py` | 예행연습용 등록 조합(저장소 밖에만 씀) |
-| `audit_tests/` | 강화 ISA 감사(w13 복사본, 바이트 동일; 등록은 w13 경로를 고정) |
-| `w13_records/` | w13 패키지의 기록과 대체된 스크립트 |
+| `draft/campaign_v4_2_chain_fragment.json` | PART chain의 등록 조각(참고용 사본; 초안은 `../campaign_v4_2_DRAFT.json`) |
+| `draft/make_rehearsal_registration.py` | PART chain의 예행연습 등록 조합(참고용; 초안이 있으므로 쓰지 않음) |
+| (w13) `w13_campaign_v4_1/package/audit_tests/` | 강화 ISA 감사(등록이 w13 경로를 고정) |
 
 ## 부록 C. 시뮬레이션·스텁으로 확인하지 못한 것 [미확인-IBM]
 
