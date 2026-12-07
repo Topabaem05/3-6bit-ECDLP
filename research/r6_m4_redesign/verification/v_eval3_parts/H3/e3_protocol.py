@@ -93,6 +93,11 @@ def main():
     assert B["after"] == {"job": "A", "decision": "RUN_B"}
     assert not camp["second_attempt"]["registered"]
     Z = np.load(os.path.join(HERE, "out", "e1_laws_bykey.npz"))
+    if scen in list(Z["scenarios"]):
+        seed_idx = H.SCENARIOS.index(scen)
+    else:                                   # report-only extra factors (e1b_extra_laws.py)
+        Z = np.load(os.path.join(HERE, "out", "e1b_laws_extra.npz"))
+        seed_idx = 100 + list(Z["scenarios"]).index(scen)
     si = list(Z["scenarios"]).index(scen)
     assert list(Z["kat_keys"]) == sorted(katkeys)
     calnames = list(Z["cal_names"])
@@ -147,7 +152,7 @@ def main():
         s["draw"] = sampler(s["law"])
         s["sort_rows"] = bool(neg == "target_grouped_rows" and s["role"] == "target" and s["key"] == 3)
 
-    ss = np.random.SeedSequence(entropy=20261207, spawn_key=(H.SCENARIOS.index(scen), chunk))
+    ss = np.random.SeedSequence(entropy=20261207, spawn_key=(seed_idx, chunk))
     rng = np.random.Generator(np.random.PCG64(ss))
 
     agg = dict(trials=0, success_rev0=0, success_rev1=0, gate_run_b=0, gate_stop=0, stop_reasons={},

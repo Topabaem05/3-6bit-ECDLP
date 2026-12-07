@@ -102,7 +102,12 @@ def main():
     tg = [i for i in ids if roles[i] == "target"]
     kt = [i for i in ids if roles[i] == "kat"]
     tk = [keys[i] for i in tg]
-    contains = sum(1 for i in tg if str(keys[i]) in i)
+    contains = sum(1 for i in tg if str(keys[i]) in i[2:])          # 4-char random suffix only ("W8" prefix excluded)
+    from math import comb
+    ALPH_N = 32                                                         # alphabet size stated by the producer (no 0/1)
+    p1 = 1 - (1 - 1 / ALPH_N) ** 4
+    n_poss = sum(1 for i in tg if 2 <= keys[i] <= 9)                    # keys 1, 10 cannot appear (no '0'/'1')
+    p_tail = sum(comb(n_poss, k_) * p1 ** k_ * (1 - p1) ** (n_poss - k_) for k_ in range(contains, n_poss + 1))
     # chance level: probability an ID of 4 chars from the alphabet contains a given digit string
     rho_sorted = spearman(np.argsort(tg), tk) if False else spearman(list(range(len(tg))),
                                                                     [keys[i] for i in sorted(tg)])
@@ -112,9 +117,11 @@ def main():
     null = np.array([abs(spearman(list(range(10)), rng.permutation(ref))) for _ in range(20000)])
     p_rho = float((null >= abs(rho_sorted) - 1e-12).mean())
     out["id_key_independence"] = dict(
-        targets_whose_id_contains_its_key_digits=contains,
+        id_suffix_contains_own_key_digit_consistent_with_chance=bool(p_tail > 0.01),
+        expected_matches_by_chance=round(n_poss * p1, 3),
+        alphabet_has_digits_0_1=any(ch in "01" for i in ids for ch in i[2:]),
         id_order_vs_key_rank_correlation_not_significant=bool(p_rho > 0.01),
-        kat_ids_contain_key_digit=sum(1 for i in kt if str(keys[i]) in i),
+
         note="exact correlation value and per-ID data deliberately not written")
     # ---------------- listing orders are key-independent (alphabetical)
     av = json.load(open(os.path.join(H.W8, "analyst_view.json")))

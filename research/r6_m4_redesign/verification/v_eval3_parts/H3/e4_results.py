@@ -139,7 +139,7 @@ def main():
     res["laws"] = json.load(open(os.path.join(HERE, "out", "e1_laws.json")))
     res["rule_crosscheck"] = json.load(open(os.path.join(HERE, "out", "e2_rule_check.json")))
     scen = {}
-    for s in H.SCENARIOS:
+    for s in H.SCENARIOS[:8] + ["K-median-x1.75"] + H.SCENARIOS[8:]:
         fs = sorted(glob.glob(os.path.join(HERE, "out", "proto", f"{s}__*.json")))
         if fs:
             scen[s] = summarize(merge(fs))
