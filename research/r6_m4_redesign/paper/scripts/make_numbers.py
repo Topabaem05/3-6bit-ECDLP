@@ -1263,5 +1263,208 @@ def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (see block commen
     build_pdc_v02(nb)
 
 
+# ===========================================================================
+# v0.2 block -- owner: sections/results.tex, sections/hardware.tex,
+# sections/limitations.tex.  Added 2026-12-07.
+# Audit fixes M3 (R5-recorded per-shot cost vs. break-even, pessimistic per-PUB margin),
+# M5 (Delta-eta maximum over all e9_G summary entries), M7 (criterion-B own-path pass
+# count; N of criterion D taken from the e6_D key that vevalMinPSixK is read from), m1
+# (two R1 noise variants), m5 (probe jobs of the worst path), m6 (fixed-N trial counts,
+# KAT shots of the W7 H-direct plan), m7 (steep region from REPORT), m9 (criterion C over
+# three paths), m10 (verifier-side budget values, E4/K-good trial count, campaign-wide
+# alpha from REPORT, N labels from the keys the values are read from), m12 (figure axis
+# and table-count facts read from the figure scripts / evidence), REPORT section 7.2
+# item 4 (budget guard vs. recorded per-shot cost), and the F1 placeholder.
+# Chained onto build_paper(); must stay above the __main__ guard.
+# ===========================================================================
+
+def build_results_hw_limits_v02(nb: Numbers):
+    g = "results-hw-limits-v0.2"
+    have = {it["name"]: it["value"] for it in nb.items}
+    srcs = {it["name"]: it["source"] for it in nb.items}
+    R = "r6_m4_redesign/"
+    REP = R + "REPORT_M4_재설계.md"
+    R5 = "r5_context/RESULTS.md"
+    R1R = "r1_qasm_audit/results.json"
+    W4 = R + "w4_eval/results.json"
+    W7 = R + "w7_campaign/results.json"
+    OC = R + "w7_campaign/out/s3_oc.json"
+    BUD = R + "w7_campaign/out/s2_budget.json"
+    HD = R + "w7_campaign/out/s5_hdirect.json"
+    HDPY = R + "w7_campaign/s5_hdirect.py"
+    E2 = R + "verification/v_eval2/out/e2_B.json"
+    E3 = R + "verification/v_eval2/out/e3_C.json"
+    E6 = R + "verification/v_eval2/out/e6_D.json"
+    E7 = R + "verification/v_eval2/out/e7_E.json"
+    E9 = R + "verification/v_eval2/out/e9_G.json"
+    FIG4 = R + "paper/figures/scripts/fig4_margins.py"
+    FIG7 = R + "paper/figures/scripts/fig7_nulls.py"
+
+    def key_of(macro: str, pattern: str, f: str, parent: tuple) -> int:
+        """Shot count N taken from the evidence key that `macro` was read from (membership checked)."""
+        m = re.search(pattern, srcs[macro])
+        if not m:
+            raise ValueError(f"cannot find the N key in the source of {macro}: {srcs[macro]}")
+        k = m.group(1)
+        if k not in nb.get(f, parent):
+            raise ValueError(f"{f} :: {' > '.join(parent)} has no key {k}")
+        return int(k)
+
+    # -- audit M7: criterion B own-path pass count; N of criterion D from the e6_D key --
+    nb.num(g, "rlBlocksPassPathOne", E2, ("summary", "pass_path1"), f_int,
+           "stage blocks passing the verifier's own code path (criterion B)")
+    nD = key_of("vevalMinPSixK", r":: fixed > (\d+) > min_p$", E6, ("fixed",))
+    nb.derived(g, "rlNDevalVevalTwo", nD, f_int,
+               f"key of {E6} :: fixed > {nD} (the key vevalMinPSixK is read from)")
+    if nD != have["nDeval"]:
+        raise ValueError("N of criterion D (e6_D key) differs from the smallest K-median N_T (nDeval)")
+    if nb.get(E6, ("fixed", str(nD), "trials_per_key")) != have["vevalTrialsPerKey"]:
+        raise ValueError("trials per key at the criterion-D N differ from vevalTrialsPerKey")
+
+    # -- audit m9: criterion C, maximum over the three simulation paths --
+    tv = [nb.get(E3, ("summary", k)) for k in ("max_tvd_own", "max_tvd_w2", "max_tvd_vlib")]
+    nb.derived(g, "rlTvdMaxThreePaths", max(tv), f_sci(1),
+               f"max of {E3} :: summary > max_tvd_own | max_tvd_w2 | max_tvd_vlib")
+
+    # -- audit m10: criterion E as judged by V-eval2 (e7_E), and its pessimistic per-PUB margin --
+    for k, nm in (("base_one", "Base"), ("base_per_pub", "BasePerPub"), ("pess_one", "Pess"),
+                  ("pess_per_pub", "PessPerPub")):
+        nb.num(g, f"rlVevalQpuWorst{nm}", E7, ("worst", k, "seconds"), f_fix(1), "V-eval2, worst allowed path")
+        if nb.get(E7, ("worst", k, "shots")) != have["shotsWorstPath"]:
+            raise ValueError("V-eval2 worst path has a different shot count from the producer's")
+    pp = nb.get(E7, ("worst", "pess_per_pub", "seconds"))
+    nb.derived(g, "rlVevalPessPubMargin", have["critElimitS"] - pp, f_fix(1),
+               "critElimitS - rlVevalQpuWorstPessPerPub")
+
+    # -- audit M3: per-shot cost recorded by R5 (implied by the package's job plan) vs. break-even --
+    pat = r"shot당 시간은 ([0-9.]+)–([0-9.]+) ms"
+    clo = nb.regex(g, "rlShotCostRFiveLo", R5, pat, f_fix(2), 1, float)
+    nb.regex(g, "rlShotCostRFiveHi", R5, pat, f_fix(2), 2, float)
+    thr = max(have[k] for k in ("perShotThrOneTwoS", "perShotThrPubTwoS", "perShotThrOneFiveS",
+                                "perShotThrPubFiveS"))
+    if not clo > thr:
+        raise ValueError("the text says the recorded per-shot cost exceeds every break-even threshold")
+    nb.derived(g, "rlPessPubMargin", have["critElimitS"] - have["qpuWorstPessPerPub"], f_fix(1),
+               "critElimitS - qpuWorstPessPerPub (producer's worst allowed path)")
+    # budget guard at the recorded cost (REPORT section 7.2 item 4): cap at the largest tabulated
+    # per-shot cost not above the recorded lower value (caps are non-increasing in the cost)
+    rows = nb.node(BUD)["dynamic_guard_table"]
+    tab = [(rows[i]["c_ms"], rows[i]["a_s"], rows[i]["per_pub"], rows[i]["effective_cap"])
+           for i in range(len(rows))]
+    for a_s, pub in {(t[1], t[2]) for t in tab}:
+        caps = [t[3] for t in sorted(t for t in tab if (t[1], t[2]) == (a_s, pub))]
+        if any(x < y for x, y in zip(caps, caps[1:])):
+            raise ValueError("budget-guard cap is not non-increasing in the per-shot cost")
+    cref = max(t[0] for t in tab if t[0] <= clo)
+    gcap = max(t[3] for t in tab if t[0] == cref)
+    nb.derived(g, "rlGuardCms", cref, f_fix(1),
+               f"largest {BUD} :: dynamic_guard_table > [] > c_ms not above rlShotCostRFiveLo")
+    nb.derived(g, "rlGuardCap", gcap, f_int,
+               f"max over the variants of {BUD} :: dynamic_guard_table > [c_ms = rlGuardCms] > effective_cap")
+    prot = nb.node(OC)["protocol_rows"]
+    iK = _first(range(len(prot)), lambda i: prot[i]["tag"] == "main" and prot[i]["scenario"] == "K-layered")
+    hist = prot[iK]["N_T_hist"]
+    above = sum(hist[k] for k in hist.keys() if int(k) > gcap) + have["stopCapKlayered"]
+    nb.derived(g, "rlShareKlayeredAboveGuardCap", above / prot[iK]["trials"], f_pct(0),
+               f"({OC} :: protocol_rows > {iK} > N_T_hist > [N_T > rlGuardCap] + stopCapKlayered) / trials")
+
+    # -- audit m10: KAT-only miss count and its trial count from the same E4 / K-good entry --
+    gate = nb.node(W7)["kat_errors"]["gate"]
+    iE4 = _first(range(len(gate)),
+                 lambda i: gate[i]["scenario"] == "K-good" and gate[i]["error"].startswith("E4_"))
+    o4 = gate[iE4]["outcomes_kat_only"]
+    nb.derived(g, "rlKatTrialsEFourKgood", sum(o4[k] for k in o4.keys()), f_int,
+               f"sum {W7} :: kat_errors > gate > {iE4} (K-good, E4_*) > outcomes_kat_only > *")
+    if o4["RUN_B"] != have["katMissedOnly"]:
+        raise ValueError("katMissedOnly is not the K-good E4 KAT-only miss count")
+
+    # -- audit m10: campaign-wide alpha and shot factor as stated in REPORT section 5.2 --
+    sup = str.maketrans("⁻⁰¹²³⁴⁵⁶⁷⁸⁹", "-0123456789")
+    nb.regex(g, "rlAlphaWide", REP, r"α = 10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)로 다시 등록", f_sci(0), 1,
+             cast=lambda s: 10.0 ** int(s.translate(sup)))
+    nb.regex(g, "rlShotFactorWide", REP, r"샷 수는 약 ([0-9.]+)배로", lambda v: f"{v:g}", 1, float)
+
+    # -- audit m10: N labels from the keys the labelled values are read from --
+    w4p = ("design_eval", "L-direct|T5|4|4|K-median", "min_p_cert")
+    for nm, src in (("rlNWFourLow", "ruleRLdirectMinPFourK"), ("rlNWFourHigh", "ruleRLdirectMinPEightK")):
+        n = key_of(src, r"min_p_cert > (\d+)$", W4, w4p)
+        nb.derived(g, nm, n, f_int, f"key of {W4} :: {' > '.join(w4p)} > {n} (the key {src} is read from)")
+    e9p = ("summary", "own|K-median", "max_abs_dP")
+    for nm, src in (("rlNAerSixK", "aerMaxdPSixK"), ("rlNAerEightK", "aerMaxdPEightK")):
+        n = key_of(src, r"max_abs_dP > (\d+)$", E9, e9p)
+        nb.derived(g, nm, n, f_int, f"key of {E9} :: {' > '.join(e9p)} > {n} (the key {src} is read from)")
+
+    # -- audit m7: steep region of criterion G as used by V-eval2 / REPORT (not MILESTONE_H) --
+    sp = r"P\(인증\)이 (\d\.\d)–(\d\.\d)인 구간"
+    nb.regex(g, "rlSteepLo", REP, sp, lambda v: f"{v:g}", 1)
+    nb.regex(g, "rlSteepHi", REP, sp, lambda v: f"{v:g}", 2)
+
+    # -- audit M5: Delta-eta maximum over every e9_G summary entry, and where it is attained --
+    summ = nb.node(E9)["summary"]
+    cand = []
+    for k in summ.keys():
+        ent = summ[k]
+        if isinstance(ent, ev.Node) and not ent.is_list and "max_abs_d_eta" in ent:
+            cand.append((ent["max_abs_d_eta"], k))
+    vmax, kmax = max(cand)
+    nb.derived(g, "rlAerMaxdEtaAllEntries", vmax, f_fix(4),
+               f"max over {E9} :: summary > * > max_abs_d_eta (attained at {kmax})")
+    nb.num(g, "rlAerMaxdEtaOwnKlayered", E9, ("summary", "own|K-layered", "max_abs_d_eta"), f_fix(4))
+    if kmax != "own|K-layered":
+        raise ValueError("the text names the verifier's own K-layered comparison as the largest Delta-eta")
+    nb.num(g, "rlWsixbPairs", E9, ("summary", "w6b_all120", "n"), f_int, "file-setting pairs of W6b's Aer samples")
+
+    # -- audit m5: probe jobs on the worst allowed path --
+    jobs = nb.node(BUD)["jobs_worst_allowed"]
+    ip = [i for i in range(len(jobs)) if re.match(r"P\d ", jobs[i]["name"])]
+    nb.derived(g, "rlShotsProbes", sum(jobs[i]["shots"] for i in ip), f_int,
+               f"sum {BUD} :: jobs_worst_allowed > [name P1-P3] > shots")
+    nj = nb.num(g, "rlJobsWorstPath", BUD, ("worst_allowed", "jobs"), f_int)
+    if len(jobs) != nj:
+        raise ValueError("job list and job count of the worst path differ")
+
+    # -- audit m6: trials per fixed-N scenario; KAT shots of the W7 H-direct cost plan --
+    fr = nb.node(OC)["fixed_rows"]
+    tl = {fr[i]["trials"] for i in range(len(fr))}
+    hr = nb.node(HD)["rows"]
+    th = {hr[i]["trials"] for i in range(len(hr))}
+    if len(tl) != 1 or len(th) != 1:
+        raise ValueError("fixed-N rows have different trial counts; the text quotes one")
+    nb.derived(g, "rlFixedTrialsLdirect", tl.pop(), f_int, f"{OC} :: fixed_rows > [] > trials (all equal)")
+    nb.derived(g, "rlFixedTrialsHdirect", th.pop(), f_int, f"{HD} :: rows > [] > trials (all equal)")
+    ks = nb.regex(g, "rlKatShotsHdirPlan", HDPY,
+                  r'\((\d+) if \(j\["name"\]\.startswith\("A "\) and c in ids_k\)', f_int, 1, int)
+    i15 = _first(range(len(hr)), lambda i: hr[i]["scenario"] == "K-median-x1.5" and hr[i]["N"] == ks)
+    nb.num(g, "rlHdirMinPXOnePtFiveKatN", HD, ("rows", i15, "min_p_key"), f_fix(3),
+           "smallest per-key P(certified), H-direct, x1.5, N = KAT shots of the W7 plan, targets only")
+
+    # -- audit m12: table count printed in Fig. 5a; symlog thresholds of Figs. 4 and 7 --
+    hdt = nb.num(g, "rlHdTables", HD, ("tables_total",), f_int, "H-direct fixed-N tables (W7)")
+    nb.num(g, "rlHdFalseCert", HD, ("false_cert_total",), f_int)
+    nb.derived(g, "rlFigFiveTables", have["ocTables"] + hdt, f_int, "ocTables + rlHdTables (count printed in Fig. 5a)")
+    nb.regex(g, "rlFigFourLinthresh", FIG4, r"(?m)^LINTHRESH = ([0-9.eE+\-]+)", f_sci(0), 1, float)
+    nb.regex(g, "rlFigSevenLinthresh", FIG7, r'set_xscale\("symlog", linthresh=([0-9.]+)', f_int, 1, float)
+
+    # -- audit m1: the R1 settings span two noise-model variants --
+    nb.num(g, "rlROneSettingsAdditive", R1R, ("goal6_noise_actual", "additive", "n_settings"), f_int)
+    nb.num(g, "rlROneSettingsBudgeted", R1R, ("goal6_noise_actual", "budgeted", "n_settings"), f_int)
+    nb.num(g, "rlEtaPackageMaxAdditive", R1R, ("goal6_noise_actual", "additive", "eta_range", 1), f_fix(4))
+    eb = nb.num(g, "rlEtaPackageMaxBudgeted", R1R, ("goal6_noise_actual", "budgeted", "eta_range", 1), f_fix(4))
+    if eb != have["etaPackageMax"]:
+        raise ValueError("the text says the overall maximum comes from the budgeted variant")
+
+    # -- follow-up F1 (re-evaluation of public claims): running; placeholder only --
+    nb.add(g, "FOnePending", None, r"\textbf{[pending F1]}",
+           "placeholder (follow-up F1 running; to be filled only from a final F1 result; no partial output used)")
+
+
+_build_paper_before_results_hw_limits_v02 = build_paper
+
+
+def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (see block comment above)
+    _build_paper_before_results_hw_limits_v02(nb)
+    build_results_hw_limits_v02(nb)
+
+
 if __name__ == "__main__":
     main()

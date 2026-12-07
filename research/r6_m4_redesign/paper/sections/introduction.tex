@@ -20,10 +20,10 @@ elliptic-curve discrete-logarithm (ECDLP) instances executed on IBM hardware; we
 Section~\ref{sec:background} and summarise here what their papers, code and data show. As
 described in Tippeconnic's preprint~\citep{Tippeconnic2025}, the group is replaced by arithmetic on
 discrete-log indices, so that the controlled addition of $Q$ carries the key as a constant, and a
-run counts as successful if the key is among the decodings of the most frequent outcomes. A Q-Day Prize
-submission by Lelli runs semiclassical dynamic circuits on IBM devices, by our reading of its code
-with a similar index encoding, and counts a run as successful if any measured candidate passes the
-classical check $[d]G=Q$. Aoki proposes a permutation test with a pre-registered confirmation run
+run counts as successful if the key is among the decodings of the most frequent outcomes. A
+Q-Day Prize submission by Lelli runs semiclassical dynamic circuits on IBM devices, by our reading
+of its code with a similar index encoding, and counts a run as successful if any measured
+candidate passes the classical check $[d]G=Q$. Aoki proposes a permutation test with a pre-registered confirmation run
 to separate genuine signal from such check-based recovery, and reports no significant signal on an
 IBM device. A repository by TEYGU Security Research, first committed the day before our search,
 reports recovering all non-zero keys of a smaller prime-order curve on an IBM Heron~r2 device with
@@ -39,8 +39,8 @@ web-only sources exist (keys proposed in r7\_literature/PRIOR\_ART\_CHECK.md, Se
 A success criterion is informative only if it is rarely met when the device output carries no
 information about the key. We call the probability that a criterion is met when the device output
 is replaced by uniformly random outcomes its \emph{null pass rate}. Our re-computation for two
-published criteria, as we read them, gives substantial values. The criterion of~\citep{Tippeconnic2025}
-(the key is among the decodings of the \icTippTopK{} most frequent invertible outcomes) is met in
+published criteria, as we read them, gives substantial values. The criterion
+of~\citep{Tippeconnic2025} (the key is among the decodings of the \icTippTopK{} most frequent invertible outcomes) is met in
 \icTippPassUniform{} of \icNullTrialsPrior{} simulated runs with \icTippShots{} uniformly random
 shots. The any-candidate criterion, with \icLelliShots{} uniformly random candidates, includes the
 true key with probability \icLelliPassLo{} and \icLelliPassHi{} for the \icLelliBitsLo- and
@@ -55,8 +55,8 @@ most \boundClassI{} per target under any i.i.d.\ product law, which includes uni
 \paragraph{Question and scope.}
 This paper therefore does not ask whether a small ECDLP circuit can be executed on current
 hardware, but whether such a run can be judged by a method whose probability of certifying a wrong
-key is proved small, whose analyst can by design be kept blind, and whose cost fits a free-tier budget. We
-develop such a method and test it, only in classical simulation under an assumed noise model, on
+key is proved small, whose analyst can by design be kept blind, and whose cost fits a free-tier
+budget. We develop such a method and test it, only in classical simulation under an assumed noise model, on
 the group of order $r=\numGroupOrder$ of $E(\mathbb{F}_{\numFieldP})\colon
 y^2=x^3+\numCurveA x+\numCurveB$ for all keys $d=1,\dots,\numKeys$. The target is an IBM
 Heron~r2-class device and the IBM Open Plan allowance of \icOpenPlanMinutes{} QPU minutes per
@@ -79,8 +79,8 @@ We redesigned the circuit, the certification rule and the campaign, and verified
 against a milestone (M4R, criteria A--G, Table~\ref{tab:criteria}) that was defined before the
 first verdict and whose wording was not changed afterwards. Separate agent sessions of the same
 model, which did not write the producer code, checked each criterion with largely separate code;
-the final verifier reused the producer's signal-fraction estimator and the first verifier's
-density-matrix code (Section~\ref{sec:results:verify}). All work used the same family of AI
+the final verifier reused the producer's signal-fraction estimator and the density-matrix code
+of the first-iteration verifier (Section~\ref{sec:results:verify}). All work used the same family of AI
 agents under the author's direction (Acknowledgments). We do not claim priority for running small
 ECDLP circuits on hardware, for key-free small-curve oracles, for the one-qubit semiclassical QFT,
 or for judging such runs statistically; each has antecedents (Section~\ref{sec:background}). In the
@@ -127,7 +127,8 @@ below, a statement limited by the scope of that search. The contributions are:
   meets criteria A--G, judged by a separate verifier session (Section~\ref{sec:results}); the
   registered adaptive campaign v3 certifies all \numKeys{} keys with probability
   \pAllTenKmedian{} in \campaignTrials{} simulated campaigns at the median setting, with a
-  modelled worst-case QPU time of \qpuWorstBase~s.
+  modelled worst-case QPU time of \qpuWorstBase~s; from \Kx{\facOnePtFive} on it stops without
+  certifying (and without false certification).
 \item \textbf{An honest account} of what this does not show: hardware laws are not shown to lie
   in the protected classes; like any test based on outcomes alone, the bound limits the
   probability of certifying a wrong key but cannot show that a correct key came from a quantum

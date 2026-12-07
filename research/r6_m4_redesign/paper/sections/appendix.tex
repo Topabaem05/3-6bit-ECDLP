@@ -2,12 +2,15 @@
 % seven interpretation decisions as in the normative table of MILESTONE.md, full reproduction lists)
 \section{Noise settings}\label{app:noise}
 
+Paths in these appendices are relative to the repository's \path{research/} directory, except in
+Appendix~\ref{app:repro}, which states its own base directory.
+
 \begin{table}[h]
 \centering
 \caption{Full parameters of the named noise settings (assumptions based on public calibration data;
-normative definition in \texttt{w4\_eval/w4lib.py}, simulator \texttt{r1\_qasm\_audit/dmsim.py}).
-Gate times: CZ \gateTimeTwoQ~ns, single-qubit \gateTimeOneQ~ns, $R_z$ virtual. The degradation
-scenarios \Kx{f} are defined in the text below. \simcaveat}
+normative definitions are named in the text below). Gate times: CZ \gateTimeTwoQ~ns, single-qubit
+\gateTimeOneQ~ns, $R_z$ virtual. The degradation scenarios \Kx{f} are defined in the text below.
+\simcaveat}
 \label{tab:noisefull}
 \small
 \begin{tabular}{lccccccc}
@@ -24,14 +27,19 @@ Setting & $e_2$ & $e_1$ & $e_{\mathrm{ro}}$ & $T_1$ ($\mu$s) & $T_2$ ($\mu$s) & 
 \end{tabular}
 \end{table}
 
+\paragraph{Definitions.}
+The named settings are defined in \path{r6_m4_redesign/w4_eval/w4lib.py} (\texttt{SETTINGS}) and
+simulated with \path{r1_qasm_audit/dmsim.py}; the model itself is described in
+Section~\ref{sec:methods}.
+
 \paragraph{Degradation scenarios.}
 \Kx{f} multiplies $e_1$, $e_2$ and $e_{\mathrm{ro}}$ of \Kmedian{} by $f$ (with $e_{\mathrm{ro}}$
 capped at \appEroCap, a cap that none of the factors below reaches) and divides $T_1$ and $T_2$
 by $f$; gate, measurement and feed-forward times are unchanged. The factors used in this paper
 are $f\in\{\facOnePtFive,\facTwo,\facTwoPtFive,\facThree,\facFour,\facSix\}$ (not every factor
 appears in every analysis). The definition is \texttt{scenario\_override} in
-\path{w5_campaign/w5lib.py}; \path{w6_rigorous/s4_degraded.py} and
-\path{w6_rigorous/s5b_margins.py} use the same formula. The scenarios are a crude stand-in for
+\path{r6_m4_redesign/w5_campaign/w5lib.py}; \path{r6_m4_redesign/w6_rigorous/s4_degraded.py} and
+\path{r6_m4_redesign/w6_rigorous/s5b_margins.py} use the same formula. The scenarios are a crude stand-in for
 unmodelled error (crosstalk, leakage, drift), not a device model.
 
 \paragraph{Settings of the original-circuit audit.}
@@ -48,9 +56,9 @@ variant and \appROneEtaMaxBudgeted{} under the relaxation-subtracted variant
 \begin{table}[h]
 \centering
 \caption{Frozen \ruleS{} (pre-registration v2, file sha256 \texttt{\shaPreregShort}). The normative
-definition is the pre-registration file \texttt{w6\_rigorous/prereg\_rule\_s.json} together with
-\texttt{w6\_rigorous/rule\_s.py} and \texttt{w6\_rigorous/THEOREM.md}; the symbols are those of
-Definition~\ref{def:rules}.}
+definition is the pre-registration file \texttt{prereg\_rule\_s.json} together with
+\texttt{rule\_s.py} and \texttt{THEOREM.md}, all in \texttt{r6\_m4\_redesign/w6\_rigorous/}; the
+symbols are those of Definition~\ref{def:rules}.}
 \label{tab:frozen}
 \small
 \begin{tabular}{p{0.24\linewidth}p{0.68\linewidth}}
@@ -133,8 +141,8 @@ Criterion F asks for an \emph{analytic upper bound} of \critFbound{} per key. Th
 specification (\path{r6_m4_redesign/SPEC.md}, section 8: the likelihood-ratio bound is rigorous
 only in split or predictive form), which the first verdict applied when it judged the asymptotic
 \ruleR{} bound insufficient. In our reading the M4R verdict does not depend on this qualifier,
-because the \ruleS{} bound is both analytic and finite-sample; under the weaker reading the first
-verdict on F might have differed.
+because the \ruleS{} bound is both analytic and finite-sample. Under a reading that accepts an
+asymptotic analytic bound, the first verdict on F could have been different; it was not re-judged.
 
 \section{Reproduction}\label{app:repro}
 
@@ -163,7 +171,8 @@ cd w6_rigorous  && ./run_all_v2.sh               # rule S power, margins, validi
 cd w7_campaign  && $P -I s0_inputs.py && $P -I s1_bitarray.py && $P -I s2_budget.py \
                 && $P -I s3_oc.py 13 10000 && $P -I s3b_nulls.py 5 && $P -I s3c_aer_check.py 4 \
                 && $P -I s4_kat_errors.py 12 && $P -I s5_hdirect.py 5 \
-                && $P -I s7_campaign_json.py && $P -I s8_results.py
+                && $P -I s7_campaign_json.py && TMPDIR=<scratch> $P -I s6_user_tools_test.py \
+                && $P -I s8_results.py
 cd verification/v_proof && $P -I vp1_compare.py && $P -I vp2_calib.py 10 \
                 && $P -I vp3_margins.py 8 && $P -I vp4_caveats.py && $P -I vp5_nulls.py 3 \
                 && $P -I vp6_seq.py && $P -I vp7_results.py

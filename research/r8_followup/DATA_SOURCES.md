@@ -42,3 +42,43 @@
 | quantum_oracle.py | 16357 | bb879bed87d70f8965c20aef92ba265be794325f |
 
 받지 않은 파일: brief.pdf(323,274 B, brief.md와 같은 내용으로 보여 생략), problem/curves.py(코드), requirements.txt, LICENSE, .gitignore.
+
+## RE-T (Tippeconnic) — 받은 날짜 2026-12-07
+
+- 저장소: github.com/SteveTipp/Qwork.github.io, 고정 커밋 `854f5391eb083e2f3df0a50e99cf9e68e3b30d8b` (gh api로 트리와 크기를 먼저 확인함). 내려받기 URL 형식: `https://raw.githubusercontent.com/SteveTipp/Qwork.github.io/854f5391eb083e2f3df0a50e99cf9e68e3b30d8b/<파일 이름(URL 인코딩)>`
+- 논문: arXiv:2507.10592v1 (`https://arxiv.org/pdf/2507.10592v1`)
+- 받은 코드는 실행하지 않았다(HTML 안의 코드 목록은 텍스트로만 읽음). zip은 직접 쓴 스크립트로 JSON/CSV/RTF만 풀었다(.DS_Store, __MACOSX 제외).
+- `Shors_ECC_5_Bit_Key_Break_IBM_Backend_result.json`은 git blob sha가 `Shors_ECC_5_Bit_Key_0.json`과 같아(7ca4ef24…) 받지 않았다.
+
+| 로컬 경로 (r8_followup/ 기준) | 원본 | 크기 (B) | sha256 |
+|:--|:--|--:|:--|
+| external/SteveTipp_Qwork.github.io/Shors_ECC_5_Bit_Key_0.json | repo:Shors_ECC_5_Bit_Key_0.json | 26288 | 529c9b278a525231aa0abbdbc7540e5798ef43c5fc1cda2a9b6de409ea8ec5d2 |
+| external/SteveTipp_Qwork.github.io/Shors_ECC_6_Bit_Key_0.json | repo:Shors_ECC_6_Bit_Key_0.json | 105387 | f29f1656098c94b26db519fb3c40fee4fdb4b8ea1983ef5cd8daefbc93452bc2 |
+| external/SteveTipp_Qwork.github.io/5_Bit_Shor_Style_IBM_Backend_JSON_arXiv_and_Noise.zip | repo:5_Bit_Shor_Style_IBM_Backend_JSON_arXiv_and_Noise.zip | 32696 | e7ba3beb74803b492ad19c8bdced0048ca7ebf56af278313f0ce4e412bc31e76 |
+| external/SteveTipp_Qwork.github.io/6_Bit_Shor_Style_IBM_Backend_JSON.zip | repo:6_Bit_Shor_Style_IBM_Backend_JSON.zip | 18213 | d0df0bab6ccfde295ea6a93e841f3a41cfd154b09820d4da0c5653ecbc43746c |
+| external/SteveTipp_Qwork.github.io/Tippeconnic_ECC_6_bit_Run_Full_Results_and_Calibration.zip | repo:Tippeconnic_ECC_6_bit_Run_Full_Results_and_Calibration.zip | 624856 | 40667ac3f0ae500dc6f3b3d126b63e1cae501ba879bbdafc82379683af653a29 |
+| external/SteveTipp_Qwork.github.io/Shors_ECC_5_Bit_Key_Run_Results_Print_0.rtf | repo:Shors_ECC_5_Bit_Key_Run_Results_Print_0.rtf | 15100 | 31a78d07212ae12b74246452bf9e3f9295a1458e59a6cda81f778d3abaaba80d |
+| external/SteveTipp_Qwork.github.io/experiment73.html | repo:experiment73.html | 42893 | 183d4bdc7e3d086b65685aeb24630aef7755af614e6e3f96dd639eb67d6bcd55 |
+| external/SteveTipp_Qwork.github.io/experiment76.html | repo:experiment76.html | 66778 | ca2feaf5b9699e655fbd90012bd5e045a5c1bcd814054332e2c6215e4871d35f |
+| external/SteveTipp_Qwork.github.io/experiment82.html | repo:experiment82.html | 6683 | d7a6097b693cb9c5cdb8aba84aa2c2762f03efbae681a57d2c6edf37bab4b4ec |
+| external/SteveTipp_Qwork.github.io/experiment83.html | repo:experiment83.html | 7665 | ba8d060e4b8425c54247bb4cd17890cdf26fa0960152bdf73fa920540ce6fa0c |
+| external/SteveTipp_Qwork.github.io/FIVE_BIT_INTERFERENCE_ANALYSIS_NOTE.md | repo:FIVE_BIT_INTERFERENCE_ANALYSIS_NOTE.md | 3031 | bf359c4a6cbec37dc8b5d610c7106dba4166c3e9e769a5306423ab4d119ffb9e |
+| external/SteveTipp_Qwork.github.io/SIX_BIT_INTERFERENCE_ANALYSIS_NOTE.md | repo:SIX_BIT_INTERFERENCE_ANALYSIS_NOTE.md | 8372 | c0de779e734e5a29a3bbc899faa8aecf6555c71b638ce677f0f36710207a5330 |
+| external/SteveTipp_Qwork.github.io/README.md | repo:README.md | 482 | 6cb4cd11019cd62f04994ffb23ff46c8b840550008962649fb8e90c622f697cc |
+| external/SteveTipp_Qwork.github.io/unzipped_5bit_arXiv_and_Noise/5_Bit_Empty.json | zip 안의 파일 (파생) | 1653 | 93dd3a34c12e35cdd838214e10b53d4dd6d3ebc6047b46f8c53da303ee811614 |
+| external/SteveTipp_Qwork.github.io/unzipped_5bit_arXiv_and_Noise/Shor_style_ECC_5_Bit_DualQFT_Random_Noise_0.json | zip 안의 파일 (파생) | 20493 | 9608e1ca14c9d063018df727a0e006f6ca94f0eef9674e37e24cadb83719a001 |
+| external/SteveTipp_Qwork.github.io/unzipped_5bit_arXiv_and_Noise/Shor_style_ECC_5_Bit_Key_Noise_Baseline_Scramble_IF_Single_QFT_0.json | zip 안의 파일 (파생) | 18962 | 08d4902dfae0387f9f92db202a5bfa38243e108c9ba3b43abf196b6347de63f1 |
+| external/SteveTipp_Qwork.github.io/unzipped_5bit_arXiv_and_Noise/Shor_style_ECC_5_Bit_NoQFT_Noise_0.json | zip 안의 파일 (파생) | 26919 | e92af7e24c9504499803be248036b9c7cdadaad4414504867d2ac4de672a9145 |
+| external/SteveTipp_Qwork.github.io/unzipped_5bit_arXiv_and_Noise/Shor_style_ECC_5_Bit_QFT_Scrambled_1QFT_Noise_0.json | zip 안의 파일 (파생) | 26069 | 77e0527352a28547f5eaa29d27f05a530055f38593bb8e63bbd04c4d1eee7f55 |
+| external/SteveTipp_Qwork.github.io/unzipped_5bit_arXiv_and_Noise/Shor_style_ECC_5_Bit_QFT_Scrambled_Noise_0.json | zip 안의 파일 (파생) | 22815 | dcbb832ef14a12d06b1f5db2c00072615e0563e4035d02115e73ceff9153aa50 |
+| external/SteveTipp_Qwork.github.io/unzipped_5bit_arXiv_and_Noise/Shors_ECC_5_Bit_Key_0.json | zip 안의 파일 (파생) | 26288 | 529c9b278a525231aa0abbdbc7540e5798ef43c5fc1cda2a9b6de409ea8ec5d2 |
+| external/SteveTipp_Qwork.github.io/unzipped_5bit_arXiv_and_Noise/Shors_ECC_5_Bit_SingleQFT_RealOracle_0.json | zip 안의 파일 (파생) | 26693 | 31dae2e7718e87acb1c7107343422610f62307af22cdd9739a99583cb284f29c |
+| external/SteveTipp_Qwork.github.io/unzipped_6bit_backend_json/6_Bit_Empty.json | zip 안의 파일 (파생) | 2072 | 763951b67c853b034111c55740d8682de5b91b4bf3c540107e87ebac8b28fa7d |
+| external/SteveTipp_Qwork.github.io/unzipped_6bit_backend_json/Shors_ECC_6_Bit_Key_0.json | zip 안의 파일 (파생) | 105387 | f29f1656098c94b26db519fb3c40fee4fdb4b8ea1983ef5cd8daefbc93452bc2 |
+| external/SteveTipp_Qwork.github.io/unzipped_6bit_full_results/6-Bit Key Results Print.rtf | zip 안의 파일 (파생) | 15495 | 63c592c020da5f2a703c46b3bd52d617a754b869b3392f23e0520ab2a6e30963 |
+| external/SteveTipp_Qwork.github.io/unzipped_6bit_full_results/Shors_ECC_6_Bit_Key_0.json | zip 안의 파일 (파생) | 105387 | f29f1656098c94b26db519fb3c40fee4fdb4b8ea1983ef5cd8daefbc93452bc2 |
+| external/SteveTipp_Qwork.github.io/unzipped_6bit_full_results/ibm_torino_calibrations_2025-07-28T01_40_46Z.csv | zip 안의 파일 (파생) | 45199 | 21404e23f519f61ec4772f547ad80315ced131abab39f0f8815827952ea1f2e6 |
+| external/SteveTipp_Qwork.github.io/unzipped_6bit_full_results/job-d23dgqd30n1c73engvv0-info.json | zip 안의 파일 (파생) | 785133 | 309fc7b5bbb3ef50a33e9eeadb14a8b9c2df7931665a54dcfae30593bd8bde6c |
+| external/SteveTipp_Qwork.github.io/unzipped_6bit_full_results/job-d23dgqd30n1c73engvv0-result.json | zip 안의 파일 (파생) | 39271 | 5503ae673f31ab5571bef21717b3fc66cb69be8ae0c52fa68dfc862993c5b9ef |
+| external/arxiv_2507.10592/2507.10592v1.pdf | https://arxiv.org/pdf/2507.10592v1 | 1506216 | 88008761857442db22e4d28beb8064f9e79d5c12284357d767165924cc62e20f |
+| external/arxiv_2507.10592/2507.10592v1.txt | pdftotext -layout 결과 (파생) | 28794 | 5126c36b2c811e25b0861eae896ccd3ce84345ee27c2cf0026a3ac2e7478bb2a |
