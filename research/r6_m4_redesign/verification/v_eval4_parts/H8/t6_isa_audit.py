@@ -22,7 +22,8 @@ import h8lib as L  # noqa: E402
 
 PKG = "w13_campaign_v4_1/package/audit_tests"
 SEALED = os.path.join(L.R6, "w8_hdirect/referee_sealed/sealed_manifest.json")
-SCR = os.path.join(L.SCRATCH, "isa_audit")
+PART = sys.argv[1] if len(sys.argv) > 1 else "benign"
+SCR = os.path.join(L.SCRATCH, f"isa_audit_{PART}")
 DELIV_PLACE = [2, 3, 4, 16, 23]
 ALT_PLACE = [15, 22, 21, 23, 24]            # second T5 embedding of the fake backend (control 22)
 EDGES = [(2, 3), (3, 4), (3, 16), (16, 23), (0, 1), (1, 2), (4, 5), (5, 6), (6, 7), (0, 14), (14, 18), (4, 15),
@@ -272,7 +273,7 @@ def main():
     os.makedirs(SCR)
     benign = dict(n=0, alarms=0, failed={}, by_job={}, id_gate_variants=0)
     isa_cache = {}
-    for place_name, place in (("delivery", DELIV_PLACE), ("alt", ALT_PLACE)):
+    for place_name, place in ((("delivery", DELIV_PLACE), ("alt", ALT_PLACE)) if PART == "benign" else ()):
         for level in (0, 1):
             for seed in (1, 2, 3):
                 for jn in ("A", "B"):
@@ -308,8 +309,11 @@ def main():
                     for k, ok in r["checks"].items():
                         if not ok:
                             benign["failed"][k] = benign["failed"].get(k, 0) + 1
-    benign["id_gate_variants"] = sum("id" in t.count_ops() for t in isa_cache.values())
-    benign["law_equal_own"] = max(L.tvd(L.law_of_qc(t), pinned_law[k[0]]) for k, t in list(isa_cache.items())[::7])
+    if PART == "benign":
+        benign["id_gate_variants"] = sum("id" in t.count_ops() for t in isa_cache.values())
+        benign["n_isa_variants"] = len(isa_cache)
+        benign["law_max_tvd_own_isa_vs_pinned"] = max(L.tvd(L.law_of_qc(t), pinned_law[k[0]])
+                                                      for k, t in isa_cache.items())
     print("benign", json.dumps(benign), time.time() - t0, flush=True)
 
     # ---------------- (2) ISA fault sweep (opt level 1, seed 1, both placements for a role sample)
@@ -317,7 +321,8 @@ def main():
     for cid, r in roles.items():
         sample.setdefault(r, []).append(cid)
     tg = sorted(sample["target"])
-    circuits = sample["kat"] + sample["kf"] + tg[:4] + sorted(sample["cal"]) + list(pre)
+    circuits_all = sample["kat"] + sample["kf"] + tg[:4] + sorted(sample["cal"]) + list(pre)
+    circuits = dict(faults1=sample["kat"] + sample["kf"] + tg[:4], faults2=sorted(sample["cal"]) + list(pre)).get(PART, [])
     rows = []
     for cid in circuits:
         role = "prejob" if cid in pre else roles[cid]
@@ -343,6 +348,7 @@ def main():
 
     # ---------------- (3) wrong circuit under an ID (operator mapping fault) and placement faults
     wrong = []
+    kfid = sample["kf"][0]
 
     def wc(cid, other, place=DELIV_PLACE):
         src = texts[other] if other in texts else pre[other]["text"]
@@ -353,26 +359,28 @@ def main():
                           other_role=("prejob" if other in pre else roles[other]),
                           law_changed=L.tvd(P, pinned_law[cid]) > 1e-9, alarm=not r["ok_required"],
                           failed=[k for k, v in r["checks"].items() if not v]))
-    for i in range(len(tg)):
+    for i in range(len(tg) if PART == "wrong" else 0):
         wc(tg[i], tg[(i + 1) % len(tg)])
     k1, k2 = sample["kat"]
-    wc(k1, k2)
-    wc(k2, k1)
-    wc(k1, tg[0])
-    kfid = sample["kf"][0]
-    wc(kfid, "KF0")
-    wc("KF0", kfid)
-    wc(kfid, tg[0])
+    if PART != "wrong":
+        circuits_all = []
     cals = sorted(sample["cal"])
-    for i in range(len(cals)):
-        wc(cals[i], cals[(i + 1) % len(cals)])
-    wc("CALZ", "CALZXT")
-    wc("CALZXT", "CALZ")
-    wc("CALT", "CALZ")
-    wc("CALZ", "CALT")
-    wc("CALZ", cals[0])
+    if PART == "wrong":
+        wc(k1, k2)
+        wc(k2, k1)
+        wc(k1, tg[0])
+        wc(kfid, "KF0")
+        wc("KF0", kfid)
+        wc(kfid, tg[0])
+        for i in range(len(cals)):
+            wc(cals[i], cals[(i + 1) % len(cals)])
+        wc("CALZ", "CALZXT")
+        wc("CALZXT", "CALZ")
+        wc("CALT", "CALZ")
+        wc("CALZ", "CALT")
+        wc("CALZ", cals[0])
     # placement faults: transpile on one embedding, audit against another / permuted roles
-    for cid in circuits:
+    for cid in circuits_all:
         src = texts[cid] if cid not in pre else pre[cid]["text"]
         qc = logical5(src)
         role = "prejob" if cid in pre else roles[cid]
@@ -393,11 +401,12 @@ def main():
                               failed=[k for k, v in r["checks"].items() if not v]))
     # ---------------- (4) CLI end-to-end on whole faulty jobs + registration refusal (fix 4)
     e2e = {}
-    for jn, fault in (("A", "kf_del_cz"), ("B", "two_targets_swapped"), ("A", "cal_pattern_swap"), ("B", "honest")):
+    for jn, fault in ((("A", "kf_del_cz"), ("B", "two_targets_swapped"), ("A", "cal_pattern_swap"), ("B", "honest"))
+                      if PART == "wrong" else ()):
         d = os.path.join(SCR, f"e2e_{jn}_{fault}")
         os.makedirs(d)
         ids = [p["id"] for j in c["jobs"] if j["name"] == jn for p in j["pubs"]]
-        isa = {cid: isa_cache[(cid, "delivery", 1, 1)] for cid in ids}
+        isa = {cid: transpile5(logical5(texts[cid]), bk, DELIV_PLACE, 1, 1) for cid in ids}
         if fault == "kf_del_cz":
             isa[kfid] = f_del(isa[kfid], "cz", 5)
         if fault == "two_targets_swapped":
@@ -414,8 +423,8 @@ def main():
                                     failed_checks=public["failed_checks"])
         shutil.rmtree(d)
     refusals = {}
-    for nm, kw in (("wrong_sha", dict(campaign_path=L.REG_PATH, campaign_sha256="0" * 64)),
-                   ("no_sha", dict(campaign_path=L.REG_PATH, campaign_sha256=None))):
+    for nm, kw in ((("wrong_sha", dict(campaign_path=L.REG_PATH, campaign_sha256="0" * 64)),
+                    ("no_sha", dict(campaign_path=L.REG_PATH, campaign_sha256=None))) if PART == "wrong" else ()):
         try:
             CLI.run("A", SCR, DELIV_PLACE, SEALED, os.path.join(L.R6, PKG, "audit_config.json"), **kw)
             refusals[nm] = "ACCEPTED"
@@ -454,7 +463,7 @@ def main():
         a["placement_violation"] += int(w.get("placement_violation", False))
         a["alarm"] += int(w["alarm"])
         a["missed_harmful"] += int(h and not w["alarm"])
-    out = dict(registration_sha256=csha, backend=dict(n_qubits=30, edges=len(EDGES), placements=[DELIV_PLACE, ALT_PLACE]),
+    out = dict(part=PART, registration_sha256=csha, backend=dict(n_qubits=30, edges=len(EDGES), placements=[DELIV_PLACE, ALT_PLACE]),
                benign=benign, n_fault_rows=len(rows), n_harmful=sum(r["harmful"] for r in rows),
                n_harmful_missed=sum(int(r["harmful"] and not r["alarm"]) for r in rows),
                n_harmless=sum(not r["harmful"] for r in rows),
@@ -464,7 +473,7 @@ def main():
                by_role=by_role, by_fault=agg, wrong_and_placement=wagg,
                wrong_missed_harmful=sum(a["missed_harmful"] for a in wagg.values()),
                e2e=e2e, refusals=refusals, seconds=time.time() - t0)
-    L.dumpj(out, os.path.join(L.OUT, "t6_isa_audit.json"))
+    L.dumpj(out, os.path.join(L.OUT, f"t6_isa_audit_{PART}.json"))
     print(json.dumps({k: v for k, v in out.items() if k not in ("by_fault",)}, indent=1)[:6000])
 
 
