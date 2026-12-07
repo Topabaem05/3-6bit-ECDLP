@@ -44,18 +44,17 @@
   "B1_10": 0,
   "B1_11": 0,
   "p_notcomputed": 0,
-  "seconds": 10.3,
+  "seconds": 11.4,
   "note": "dup_key_block on every pair; target_statuses_v42 (with its p) on every 7th pair"
  },
  "D_ast_target_statuses_v42": {
   "p_call_statement_index": [
-   0,
    15
   ],
   "return_index": 16,
   "n_statements": 17,
-  "p_is_last_before_return": false,
-  "p_call_source": "'Per-target status after rule (a), for ONE valid Job B (to be called by the referee after unsealing).\\n    Returns dict(blocked=<dup_key_block result>, status={ID: STATUS}, n_correct, n_false, n_blocked,\\n    n_false_removed, n_correct_removed, outcome, outcome_base, flags, randomisation=<perm_pvalue_or_not_computed>).\\n    outcome (valid Job B): success (10 correct, none false) / failure-false-certification (>= 1 false) /\\n    partial (1..n-1 correct, none false; labelled \"partial (DUPLICATE_KEY)\" when rule (a) blocked >= 1 target) /\\n    no-conclusion (no certification left).  The statuses, the duplicate block and the outcome are computed BEFORE the\\n    p-value; a failure of the p computation gives p = \"NOT COMPUTED\" and changes none of them (v2).  Kept IN MEMORY by\\n    the caller: the status map pairs IDs with correctness and must only be written where the registration allows.'"
+  "p_is_last_before_return": true,
+  "p_call_source": "res['randomisation'] = perm_pvalue_or_not_computed(b['cert'], tm, key_set)"
  },
  "D_ast_not_computed_handlers": [
   "(ValueError, ArithmeticError)"
@@ -577,5 +576,5 @@
   "two_over_10fact": 5.511463844797178e-07,
   "one_over_10fact": 2.755731922398589e-07
  },
- "seconds": 209.8
+ "seconds": 195.6
 }
