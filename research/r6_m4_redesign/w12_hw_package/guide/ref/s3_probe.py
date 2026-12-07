@@ -253,8 +253,15 @@ def main(argv=None):
         if rem < need:
             raise SystemExit(f"REFUSED: remaining usage {rem} s < campaign reserve + probe cap = {need} s")
         pubs, over, cap = plan_for(cfg, a.job)
-        sampler, opts = H.make_sampler(backend, cfg, cap, over, tags=["r6-probe", a.job])
-        job = sampler.run([(c, None, s) for c, (cid, s) in zip(circs, pubs)])
+        try:
+            sampler, opts = H.make_sampler(backend, cfg, cap, over, tags=["r6-probe", a.job])
+            job = sampler.run([(c, None, s) for c, (cid, s) in zip(circs, pubs)])
+        except Exception as exc:                 # e.g. max_execution_time below the service minimum (P2)
+            rec = dict(ws=ws, job=a.job, backend=backend.name, submitted=False, submit_time_utc=H.now_utc(),
+                       submit_error=f"{type(exc).__name__}: {exc}"[:600], cap_s=cap, remaining_before_s=rem)
+            H.dump_json(rec, rec_path)
+            H.say(f"probe {a.job} NOT submitted: {rec['submit_error']}  (record {rec_path}; no usage expected)")
+            return 1
         rec = dict(ws=ws, job=a.job, job_id=job.job_id(), backend=backend.name, submitted=True, submit_time_utc=H.now_utc(),
                    options=opts, remaining_before_s=rem, usage_raw=raw)
         H.dump_json(rec, rec_path)

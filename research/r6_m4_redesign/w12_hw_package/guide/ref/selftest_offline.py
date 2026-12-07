@@ -158,6 +158,30 @@ def tamper_tests(py, ws):
     return out
 
 
+def decode_tamper_tests(py, ws):
+    """After the final verdict: copies of the workspace with (1) a decode whose input campaign hash was edited and
+    (2) a decode whose certification field was edited (commitment no longer recomputes) -> the referee refuses."""
+    out = {}
+    for case in ("decode_inputs_edited", "decode_table_edited"):
+        w2 = ws + "_" + case
+        if os.path.exists(w2):
+            shutil.rmtree(w2)
+        shutil.copytree(ws, w2, ignore=shutil.ignore_patterns("return"))
+        P2 = H.ws_paths(w2)
+        p = os.path.join(P2["handoff"], "decode_A.json")
+        d = H.load_json(p)
+        if case == "decode_inputs_edited":
+            d["inputs"]["campaign_sha256"] = "0" * 64
+        else:
+            t = next(v for v in d["tables"].values() if v.get("role") == "kat")
+            t["certified"] = not t["certified"]
+        with open(p, "w") as fh:
+            json.dump(d, fh, indent=1, sort_keys=True)
+        out[case] = run(py, "s4g_referee.py", "--ws", w2, "final", "--i-published-the-commitments", expect=1)
+        shutil.rmtree(w2)
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--ws", required=True)
@@ -205,7 +229,10 @@ def main(argv=None):
     steps.append(dict(name="analyst_prepare_B", **run(py, "s4f_analyst.py", "--ws", ws, "prepare", "--job", "B")))
     steps.append(dict(name="analyst_run_B", **run(py, "s4f_analyst.py", "--ws", ws, "run", "--job", "B")))
     steps.append(dict(name="final", **run(py, "s4g_referee.py", "--ws", ws, "final", "--i-published-the-commitments")))
+    dtam = decode_tamper_tests(py, ws)
+    tam.update(dtam)
     steps.append(dict(name="package", **run(py, "s6_package.py", "--ws", ws)))
+    steps.append(dict(name="package_twice_refused", **run(py, "s6_package.py", "--ws", ws, expect=1)))
     P = H.ws_paths(ws)
     outcome = H.load_json(os.path.join(P["publish"], "outcome.json"))
     gate = H.load_json(os.path.join(P["operator"], "next_cap_B.json"))
@@ -215,6 +242,7 @@ def main(argv=None):
     summary = dict(
         title="guide reference scripts: offline rehearsal (fake heavy-hex backend + qiskit-aer, noiseless)",
         time_utc=H.now_utc(), seconds=round(time.time() - T0, 1), python=sys.version.split()[0],
+        script_sha256={f: H.sha256_file(os.path.join(HERE, f)) for f in sorted(os.listdir(HERE)) if f.endswith(".py")},
         steps=steps, all_steps_ok=all(s["ok"] for s in steps),
         probe_P1_offline=dict(verdict=probe["verdict"], checks={k: v.get("ok") for k, v in probe["checks"].items()
                                                                   if isinstance(v, dict) and "ok" in v}),

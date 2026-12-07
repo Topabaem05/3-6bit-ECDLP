@@ -7,6 +7,10 @@ Usage (the referee runs this; it opens the sealed map ONLY after the analyst's c
 Pinned code only: w11_campaign_v4/referee_v4.py (which itself checks and runs the pinned w10 referee.py),
 w10_tools/budget/budget.py.  Adds the registered rolling-cap rule that budget.next_job_cap does not implement
 (verifier note 7): if U_A > cap_A + margin (the platform did not honour max_execution_time) do NOT submit B.
+Before the sealed map is opened, every decode must carry the published commitment, the commitment must recompute
+from the decode, and its input hashes (campaign, analyst, view, prereg, rule module, shot file) must equal the
+registration and the published shot-file hash (verifier open issue 4); otherwise no verdict (no conclusion).
+Public summary: targets of an INVALID Job B are reported NOT_ANALYZED (registered outcome table; verifier note 7).
 Full verdicts (they pair IDs with keys) go to $WS/referee_sealed/ only; $WS/publish/ gets ID-free summaries.
 """
 import argparse

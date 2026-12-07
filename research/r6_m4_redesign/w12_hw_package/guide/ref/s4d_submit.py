@@ -131,6 +131,15 @@ def main(argv=None):
         raise SystemExit(f"REFUSED: --confirm {a.job} is required to spend QPU time")
     svc = H.runtime_service(cfg)
     backend = svc.backend(isa_man["backend"])
+    try:
+        st = backend.status()
+        if not getattr(st, "operational", True):
+            raise SystemExit(f"REFUSED: backend not operational ({getattr(st, 'status_msg', '')})")
+        H.say(f"backend {backend.name}: operational, pending jobs {getattr(st, 'pending_jobs', '?')}")
+    except SystemExit:
+        raise
+    except Exception as exc:
+        H.say(f"WARNING: backend status unavailable ({type(exc).__name__}); check the IBM dashboard")
     rem, raw = H.remaining_usage(svc)
     if rem is None:
         rem = a.remaining_s
