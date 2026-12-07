@@ -1,0 +1,455 @@
+{
+ "merged_open_issues": [
+  "Review of PART A (X_A) reached the editor truncated after its fifth Nit (it reports 16 Nits); the remaining ~11 Nits were not seen and could not be addressed. The orchestrator should obtain the full X_A findings list and check them against this text.",
+  "No reviewer finding was judged wrong; all Blocker/Major items were applied. Reviewer-B's (B3.4) Major was resolved by keeping (B3.4) as a non-reporting family-wise bound with proof, which is one of the two fixes the reviewer offered.",
+  "Fable 5.2 Max formula check of this merged text has not been run; status lines say so.",
+  "The document becomes part of the procedure only after a registration revision pins its sha256 (theory.supplement) before any target data; not done here.",
+  "Registration/fragment follow-ups requested by the text but not done: rule fragment H0 wording 'ALL campaign data' should be restated on Z_dec (decision inputs, without the sigma commitment); outcome label 'partial (DUPLICATE_KEY)'; PART rule aggregates should count J-and-DUP campaigns; split KAT/target seals (requirement 12) is not implemented in either reblind tool (single sealed_map.json read by referee_v42.gate).",
+  "referee_v42.check_decode (decode integrity C1) and derive_check.py were read only at the rule/fragment level, not executed or verified; Theorem B0 relies on (INT) holding in the implementation.",
+  "v4.2 attempt rules: 'no retry after A/B data' was read from OPERATOR_GUIDE_KO.md section 9 (same-day column); a later-window attempt reusing the same sigma would break (B3) and is flagged only as a requirement.",
+  "Notation renamed during merge (board B_c -> 𝔅_c, groups G_k -> Γ_k, (R) -> (U_σ), (P) -> (FIX), 𝒵 -> 𝒵_dec, new Sub_B, (INT), O_B in F_0); formula numbers (A0.20)-(A0.27) shifted by one from PART A's draft and (A5.5) now denotes the late-slot formula (the 1/10! line was moved to (B2.18)). a3_cite.py still checks PART A's pre-edit values; new numbers are covered by M/m1_editor_checks.py.",
+  "The (A5.5) non-monotonicity result is exact only in the stylised slot model (M1)-(M3); it is not a hardware statement.",
+  "Remark A6.1 uses AM-GM and the KL route (0.044) uses data processing; both outside the tool list and kept off the bound path.",
+  "llm-wiki / hindsight_wiki endpoint unavailable (ECONNREFUSED reported by the harness); no wiki knowledge used.",
+  "No human review; all authors, reviewers and the editor are agents of the same model."
+ ],
+ "merged_checks": [
+  {
+   "claim": "Reviewer-A Major on G_A: pinned referee_v41 does not check audit receipts / pre-job START and does not recompute the decode commitment",
+   "method": "Read verification/v_eval4_parts/H8/RESULTS.md section 3.3 (lines 71-75) and section 7 conditions 1-2 (lines 159-164)",
+   "result": "Confirmed verbatim; text now uses Sub_B (A0.21) and premise (INT), A6 items 15-16"
+  },
+  {
+   "claim": "Reviewer-A Major on P2-1: referee.recheck_decisions compares d_hat on every ANALYZED non-cal table and is not called by referee_v41",
+   "method": "Read w10_tools/referee/referee.py lines 303-316; grep of referee_v41.py imports/calls; read verification/v_proof2/out/p1b_dhat.json",
+   "result": "Confirmed; counts theirs_vs_spec 32,417 + 17,352 = 49,769, dhat_mismatch 650 + 619 = 1,269, tie_tables_certified 0"
+  },
+  {
+   "claim": "Registration requires pinning the theory document before data",
+   "method": "Read campaign_v4_1.json theory.item_5.required",
+   "result": "Confirmed: 'revise this registration BEFORE any data to pin it (theory.supplement)'"
+  },
+  {
+   "claim": "Randomised PUB order is not monotone vs registered order; closed form (A5.5)",
+   "method": "M/m1_editor_checks.py c1: exact enumeration of C(17,3)*C(14,4) placements for B = first/last k slots, k = 0..17, vs closed form with Fractions; compared to X_A xa_slots.json",
+   "result": "All 36 cases equal; k=1 equals (A5.3) RHS (10/17); registered order last-k = 0, first-k = 1 for 1<=k<=10"
+  },
+  {
+   "claim": "Reviewer-B Blocker: J and DUP can co-occur, and only as r=8, one blocked pair, one false + one correct removed, p = 2/10!",
+   "method": "M/m1_editor_checks.py c2: sigma = identity, exhaustive over all 4,601 certification vectors with at least 8 correct coordinates (superset of J), own rule-(a) implementation and (B2.12)",
+   "result": "146 J vectors, 90 J-and-DUP, 0 violations of (B2.23); agrees with X_B J_with_duplicate_example (p = 1/1814400)"
+  },
+  {
+   "claim": "C2 DUP campaigns keep false certifications; common-mode raw false tables; missing K-layered slot row; H0-perm exceedances at 1e-4",
+   "method": "M/m1_editor_checks.py c3 reading rule/out/r2_stress.json and r2_honest.json (sha256 verified)",
+   "result": "C2: DUP 1,517, residual false 1,053 = 2,816 - 1,763; common raw 46,775 -> 0; slot 0-9 K-layered 4000/208/208/0, removed 1,326/208; H0-perm 1e-4: 3/20000 (tail 0.21), x1.5 5/19998 (tail 0.022)"
+  },
+  {
+   "claim": "reblind.py default sealed root is inside the repository tree",
+   "method": "Read reblind_config.json key sealed_root_default and reblind.py line 713 (os.path.join(r6_dir, cfg['sealed_root_default']))",
+   "result": "Confirmed 'hw_sealed' under research/r6_m4_redesign; reblind.py sha256 017bbe53...d656 matches citation"
+  },
+  {
+   "claim": "v4.x reblind draft tool facts (fresh sigma via SystemRandom shuffle, fresh order seed, 32-byte salt, refuses git work tree, single sealed_map.json incl. KAT, KAT circuits equal key-2/3 target circuits)",
+   "method": "Read package/secrets/REBLIND_V4X_RULE.json and grep of reblind_v4x.py; grep of referee_v42.py gate()",
+   "result": "Confirmed by reading only (not executed); referee_v42.gate passes sealed_path to gate_decision_v41"
+  },
+  {
+   "claim": "v4.2 chain fragment adds decode integrity C1, reconcile rule, attempt rules; rule fragment computes p for every valid Job B",
+   "method": "Read package/draft/campaign_v4_2_chain_fragment.json new_blocks.operator_chain and rule/campaign_v4_2_rule_fragment.json randomisation_statistic",
+   "result": "Confirmed; text of B0.1 table, B3 item 7 aligned"
+  },
+  {
+   "claim": "(A0.13) solver details",
+   "method": "Read w9_rules3/rule_s_v3.py profile_eta lines 366-391",
+   "result": "start 0.5, 40 iterations, bracket update by score sign, Newton with h<0, bisection fallback, end clamp g0<=0 -> 0, g1>=0 -> 1; L computed at eta-hat"
+  },
+  {
+   "claim": "KF-law null H5 margins",
+   "method": "Read H5/out/s6_nulls.json totals.K",
+   "result": "any_key_passes_all_pairs 0, max_any_min_logE 9.264 (margin 6.854), max_logEI -13.507 (margin 29.625)"
+  },
+  {
+   "claim": "rho* bracket and resulting alpha2/alpha_KF bounds",
+   "method": "M/m1_editor_checks.py c4 from X_A xa_check.json noisy_summary",
+   "result": "rho-1 lower 7.8628e-4..1.46302e-3, gap 2.8e-8 in log; alpha2 rho^n1 1.25e-5..7.96e-4; alpha_KF rho^n1 0.125..7.96, 4 settings >= 1"
+  },
+  {
+   "claim": "Corrected sha256 of B/out/b1_dup_block.json",
+   "method": "shasum -a 256",
+   "result": "1c9c7410cd2f...dedf7f6819 (draft had the b1b_negative suffix)"
+  },
+  {
+   "claim": "No sealed map read; no IBM, credentials or git used; only M/ written",
+   "method": "Own actions: only reblind_config.json keys containing 'seal'/'root' were printed (a config, not a map); scripts written only to theory_work/M/",
+   "result": "Held"
+  }
+ ],
+ "A_checks": [
+  {
+   "claim": "Delivered KF noiseless law is delta(u=0) x F16(1/32 - v/16); P(v=0)=P(v=1)=0.40659; TVD to KF0 point mass 0.59341",
+   "method": "a1_kf_law.py: closed form vs exact semiclassical one-control branch enumeration vs textbook QPE (inverse DFT) vs Fejer product formula; compared with t1_kf_law.json ideal_delivered_KF",
+   "result": "max diffs 7.2e-16 / 2.0e-16 / 1.1e-16; p_v0 = 0.4065893 = 1/(256 sin^2(pi/32)); TVD 0.5934107; matches t1"
+  },
+  {
+   "claim": "Near-product measure-change bound cannot reach 1e-6: rho* - 1 >= 7.79e-4 in all 9 settings, so alpha2 rho*^6144 >= 1.19e-5",
+   "method": "a1: certified dual lower bound log rho* >= sum w log P + H(w_a) + H(w_b) (Gibbs) with w from exponentiated-gradient ascent, re-evaluated exactly; compared with t1 SLSQP upper values",
+   "result": "lower range [7.79e-4, 1.454e-3], t1 [7.86e-4, 1.463e-3] lies between lower and own upper bound in every setting; needed rho-1 <= 3.748e-4; alpha_KF bound >= 0.119 and >= 1 in 4 settings"
+  },
+  {
+   "claim": "Noisy KF law is in class (ii) only with label 1 (margin 4.6e-6 to 1.65e-5), not class (i) (MI 5.8e-7 to 2.2e-6)",
+   "method": "a1 using the pinned rule_s_v3 statistic (comparison import, -B); cross-checked against V-proof2 p5_margins.json KF_laws_H_statistic f_top_margin",
+   "result": "identical values; f-maximiser key 1 in all 9 settings"
+  },
+  {
+   "claim": "KF-G is an e-value under every i.i.d. product law; fitting the numerator on D1 breaks it",
+   "method": "a2_kfg_exact.py: own implementation, exact enumeration on 2x2 and 2x3 grids (4 product laws incl. one with zero cells), negative control fit_on_d1",
+   "result": "E[E] <= 0.291, max E[E|c0] <= 0.502, E[Etilde|c0] = (sum Qhat)^n1 within 7.5e-15, Gibbs gap <= 3.6e-15, P(E>=1/a)/a <= 0.011; negative control E[E] = 1.17, 1.51, 1.79, 1.92 for n1 = 4, 8, 16, 24"
+  },
+  {
+   "claim": "All numbers cited in the Part A text match stored outputs",
+   "method": "a3_cite.py reads each value by file and key (t1, t2, t3, H5 s6/s5/s2/s3, H8 t7_noncommon, kf_gap check results.json, V-proof2 p1b/p5, s5b_margins, registration, prereg v3) or recomputes arithmetic",
+   "result": "157 checks, 0 failed; one initial failure was a script bug (H8 rows keyed by name only), fixed by keying on (name, order_mode)"
+  },
+  {
+   "claim": "Frozen analyst refuses tables with N != registered shots (V-proof2 item 5b)",
+   "method": "read w10_tools/analyst/analyst.py lines 284-300; sha256 08e870bb... equals registration analyst.module_sha256 and the package copy",
+   "result": "INCOMPLETE status, certified False, cert_key 0 when len(cells) != registered shots"
+  },
+  {
+   "claim": "v4.1 referee changes are blocking only (B2) in the implementation",
+   "method": "read H5 s0_audit.json static_audit and s3_chain.json checks",
+   "result": "new decision constants only STOP/INVALID/no-conclusion/0; 112 campaigns, all mono_* violation counts 0"
+  },
+  {
+   "claim": "Slot-tied noise figures under v4.1: 107/2000 (slots 0-9, random order), 579/2000 (slots 0-4), 49/2000 (mul10 K-good), 1000/1000 with registered order; C2 1645/2000",
+   "method": "a3_cite reads H8 out/t7_noncommon.json rows keyed by (name, order_mode); Wilson interval recomputed; C(7,3)/C(17,3) computed",
+   "result": "all match; Wilson(107,2000) upper 0.064; C(7,3)/C(17,3) = 0.0515"
+  },
+  {
+   "claim": "Target-only copy: up to 100% of campaigns with a reported false certification (eps 0.2-0.3); constructed C2/C3 magnitudes",
+   "method": "a3_cite reads H5 s5_controls.json cells and kf_gap/check/results.json c3_counter configs (v4+KFG, recommended)",
+   "result": "C0.2: 539/1000 (K-median), 900/1000 (K-layered), campaigns 100/100; C0.3: 900/1000, 100/100; C2 eps 0.62: 3254/4000 (v4+KF-G), 419/4000 (F-C); C3 eps 0.18: 874/2000 (v4+KF-G), 33/2000 (F-C)"
+  },
+  {
+   "claim": "Registration facts used in A0 (N_T, caps, PUB counts, no second attempt, frames off, alpha_KF, threshold, order guard constants, pre-job thresholds) and prereg v3 constants (alpha, tie tol 1e-9, split 2/8, eta iters 40, theta K 12)",
+   "method": "a3_cite reads campaign_v4_1.json (sha256 ef50bd3b... verified) and prereg_rule_s_v3.json; rule_s_v3.py code read for exact formulas (background smoothing, profile, tie_select, decision)",
+   "result": "all match"
+  },
+  {
+   "claim": "Floating-point effect on Theorem 3 step 3 is negligible",
+   "method": "H5 s2_compare.json invariants Qhat_sum_max_dev = 4.44e-16; recomputed (1+eps)^6144 - 1",
+   "result": "2.7e-12"
+  },
+  {
+   "claim": "No file-ID leak in Part A work files; no write outside theory_work/A",
+   "method": "grep -E 'W8[0-9A-Z]{4}' over the directory; checked w9_rules3/__pycache__ mtime unchanged (12:24) after the comparison import",
+   "result": "0 hits; no bytecode written to the pinned directory"
+  }
+ ],
+ "B_checks": [
+  {
+   "claim": "All 10! = 3,628,800 permutations enumerated correctly",
+   "method": "numpy insertion construction; every row sorted equals 1..10; unique base-11 codes counted (b2_perm_tail.py)",
+   "result": "3,628,800 distinct rows, every row a permutation"
+  },
+  {
+   "claim": "Rook-polynomial/inclusion-exclusion N_h equals explicit enumeration for every certification pattern",
+   "method": "All 139 multiplicity types (partitions of r <= 10, random labels) plus 300 random vectors with duplicates; exact integers vs enumeration over 10!",
+   "result": "139/139 and 300/300 equal; PART rule module (Ryser permanent) also 139/139 equal"
+  },
+  {
+   "claim": "Full-permutation tail values P(M>=m), m=5..10",
+   "method": "Three methods: enumeration, rook formula, closed form C(10,h) D_{10-h}",
+   "result": "Agree: m=10,9: 1/10! = 2.7557e-7; 8: 46/10! = 1.2676e-5; 7: 286/10! = 7.8814e-5; 6: 2176/10! = 5.9965e-4; 5: 13264/10! = 3.6552e-3"
+  },
+  {
+   "claim": "Post-block table p(r, M) for distinct certifications",
+   "method": "Enumeration vs rook formula vs closed form (B2.11) for r = 0..10",
+   "result": "All three agree for every r; table B2.2 values reproduced (e.g. r=8,M=8: 2/10!; r=9,M=8: 10/10!)"
+  },
+  {
+   "claim": "Reading p <= 1e-6 iff no false certification and r >= 8; min p with a false is 10/10!",
+   "method": "Exact count over all 65 reachable (r, M) pairs; analytic proof via G(r-1) = (10-r)![r(10-r)+1]/10!",
+   "result": "iff holds for all 65; min p with false = 1/362880 = 2.7557e-6 at r=9, M=8; only (10,9) unreachable"
+  },
+  {
+   "claim": "Exact super-uniformity P_sigma(p <= alpha) <= alpha",
+   "method": "Exact computation for all 139 types at 9 alpha levels (1/10! .. 0.5)",
+   "result": "Max ratio P/alpha = 1.0 (equality at attainable alpha), never above"
+  },
+  {
+   "claim": "Correct case: certifications independent of sigma give valid p",
+   "method": "Exact in sigma, 400 drawn C each: attractor-noise model and uniform-permutation model",
+   "result": "P(p<=alpha) <= alpha at all 9 levels; per-target false-cert rate 0.72 and 0.90 (joint-only coverage)"
+  },
+  {
+   "claim": "Incorrect cases violate the bound",
+   "method": "Exact formulas: leaked sigma (q=0.01), non-uniform sigma (natural order w.p. 1/2), min of two analyses with same sigma",
+   "result": "P(p<=1/10!) = 0.0100003 and 0.5000001 (bound 2.76e-7); min-p selection ratio 1.9994-1.99999 (about 2 alpha)"
+  },
+  {
+   "claim": "Duplicate-key lemmas B1.1-B1.4 hold pointwise",
+   "method": "Exhaustive over all C in {0..n}^n and all sigma for n=4,5,6 (84,707,280 pairs at n=6); 400,000 random pairs at n=10 (b1_dup_block.py)",
+   "result": "0 violations of only-blocks, duplicate-implies-false, removal order, all-correct identity, no-duplicate identity"
+  },
+  {
+   "claim": "The lemma checks are not vacuous",
+   "method": "Negative control: 'repair' variant re-assigning duplicates to unused keys, n=5 exhaustive (b1b_negative.py)",
+   "result": "209,880 of 933,120 pairs get a new false certification; detected"
+  },
+  {
+   "claim": "What rule (a) removes in practice",
+   "method": "Read PART rule outputs rule/out/r2_stress.json and r2_honest.json (module sha 62f4793d...); compared final vs first-run log aggregate lines",
+   "result": "Target-only, slot and H0-const families: all v4.1 false-cert campaigns removed; wrong-key permutation 2000->2000 not removed; C2 3280->2816; honest 84,000 campaigns no duplicate; logs identical"
+  },
+  {
+   "claim": "Re-blind tool draws sigma with the OS CSPRNG and excludes per-ID hashes from public files",
+   "method": "Read w12_hw_package/secrets/reblind.py (draw_ids, substitute, prepare, public manifest) and reblind_config.json; not executed",
+   "result": "secrets.choice + SystemRandom().shuffle; IDs sorted per role; excluded_by_design lists keys, old IDs, per-ID hashes/sizes/CZ data; 32-byte salt; open_after decode commitments; config is rev-1 and not v4.1 order-aware"
+  },
+  {
+   "claim": "Referee code reads the sealed map for KAT verdicts",
+   "method": "Read w10_tools/referee/referee.py (referee_kat loads sealed map)",
+   "result": "Confirmed; referee can see sigma before Job B, so (P) for the referee is procedural"
+  }
+ ],
+ "review_A": {
+  "verdict": "No Blocker found. I could not refute any theorem, lemma or proof, and each of them holds under its stated hypotheses: Proposition A1, Lemma A0, Lemma A1 with (A1.14), (A2.1)-(A2.3), Lemma A3.1, Lemma A3.2 in both classes, Theorem A3.3, Proposition A4, Remark A5.2 with (A5.2)/(A5.3), and Remark A6.1. Every number I could recompute or re-read matches the draft or is a valid but loose bound (Nit 4). The problems are 6 Majors and 16 Nits. The Majors are one false statement inside a proposition, one false factual claim in the A2 table, a one-sided account of PUB-order randomisation, two implementation conditions that V-eval4 H8 recorded and the draft leaves out, and a missing pinning condition for R0-00.\n\nIndependent checks. They live in /Users/topamini/code/양자연구/research/r6_m4_redesign/w14_campaign_v4_2/theory_work/X_A/. The scripts are xa_check.py and xa_slots.py; the outputs are out/xa_check.json and out/xa_slots.json; the logs are in logs/. A scan of the directory for file IDs found 0. No sealed file was read.\n(1) I simulated the delivered KF op list exactly: 717 ops, with conditional resets and corrections, 16 branches. The law equals (A1.1) to 1.3e-15. P(v=0) = P(v=1) = 0.40659, the TVD to delta_(0,0) is 0.59341, and the congruence (A1.7) holds for all s, v (deviation 2e-16). (K1)-(K3) agree with compile_hdirect.assemble and W8 section 5.1.\n(2) I built my own statistic from the draft formulas (A0.5)-(A0.9). It equals the frozen rule_s_v3.f to 4e-14, and theta equals the frozen grid to 2e-16. b_ji lies in [1.181, 1.844] and Y_min = -1. The ideal reference marginals do not depend on the key (difference 7e-17). (A0.3) is therefore a faithful statement of the frozen rule.\n(3) For the noisy KF laws: MI ranges from 5.81e-7 to 2.23e-6. Key 1 is the f-maximiser in all 9 settings, with margins from 4.576e-6 to 1.653e-5. The KL route gives 0.0433 to 0.0441.\n(4) I computed rho* by Kelley cutting planes with HiGHS. This gives a certified lower bound equal to an explicit upper bound, within 3e-8 in log rho. rho*-1 runs from 7.8628e-4 to 1.46302e-3, which equals t1's SLSQP values. Hence alpha2*rho*^n1 runs from 1.25e-5 to 7.96e-4, and alpha_KF*rho*^n1 is at least 0.125 and is at least 1 in the same 4 settings. 10^(1/6144)-1 = 3.748e-4.\n(5) My KF-G built from (A4.1)-(A4.4) agrees with the pinned kfg_v41 to 1.5e-11. The floor (A4.8) is 2.3031e-5 and a degenerate table reaches it.\n(6) Arithmetic checks: ln 1e7 = 16.118, ln 1e3 = 6.9078, 1/10! = 2.7557e-7, C(7,3)/C(17,3) = 0.0515, 10/17 = 0.588. The Wilson intervals 107/2000 [4.45, 6.42]% and 1645/2000 [80.5, 83.9]% match. The 0-based and 1-based D0 sets both have 2,048 rows but are different sets. The order-guard expectation is exact.\n(7) The sha256 of THEOREM.md, THEOREM_v4.md, rule_s_v3, kfg_v41 and pub_order_v41 match the registration.\n(8) The cited values match their stored outputs: H5 s6_nulls K and s5_controls, H8 t7_noncommon (including v41_subset_of_rev1 = true in all 10 H8 output files), kf_gap check c1/c3/c6, t2, t3, p5_margins, s5b_margins and p1b_dhat. analyst.py lines 296-300 and order_guard match (A0.1).\n\nAdditional finding, recomputed exactly: PUB-order randomisation is not monotone compared with the registered order (Major 1).",
+  "findings": [
+   {
+    "severity": "Major",
+    "where": "§A5.3 (주지 않는 것) and the '관측된 효과' paragraph",
+    "problem": "The section reports only slot patterns where randomisation helps: bad slots 0-9 and 0-4, where the registered order puts the targets. It leaves out that randomisation is NOT monotone compared with the registered order. Take slot-tied noise on the late slots (10-16), where the registered order puts only controls. A replica KAT or KF replica in a bad slot makes Job B INVALID, and the CAL canaries still pass. The registered order then gives 0 reported false certifications, but the random order gives a large rate. I computed this exactly in the same stylised model that yields (A5.4) (xa_slots.py, out/xa_slots.json). With B = the last k slots, the random order gives P(campaign false certification) = 10/17 = 0.588 (k=1), 0.625 (k=2), 0.420 (k=4), 0.324 (k=5), 0.176 (k=7), 0.0515 (k=10). The registered order gives 0 for every k. The random-order value depends only on k (the first k slots give the same values), and k=1 attains the (A5.3) bound exactly. Late-slot drift within a job is physically plausible. H8 §5.3 says '슬롯 무작위화는 줄이기만 한다', which is false outside early-slot patterns.",
+    "fix": "Add to §A5.3 (Korean text to insert): '무작위화는 등록 순서에 비해 단조가 아니다. 나쁜 슬롯이 등록 순서의 대조 슬롯(10–16)에만 있으면 등록 순서의 거짓 인증은 0이다. 같은 모형에서 무작위 순서의 캠페인 거짓 인증 확률은 C(17−k,3)/C(17,3)·(1 − C(4,k)/C(14,k))이다(k = 1에서 10/17 = 0.588, k = 7에서 0.176). 무작위화가 주는 것은 나쁜 슬롯의 위치를 모를 때 최악값을 키당 k/17, 캠페인 1 − C(17−k,10)/C(17,10)으로 묶는 것뿐이다. k = 1에서 (A5.3)은 등호다.' Keep the 5.4 %/29 %/2.5 % values as the early-slot side of this trade-off."
+   },
+   {
+    "severity": "Major",
+    "where": "§A5.2 명제 A5.1 item 1 and its proof ('1은 재정렬이 PUB만 옮기기 때문이다')",
+    "problem": "The sentence '무작위화는 분석되는 표 X^τ와 사상 X ↦ S(X)를 바꾸지 않는다' is false. Randomisation changes the slot in which τ's circuit runs, so it changes the law and the value of X^τ. The draft says this itself in §A3.4 ('데이터 생성 과정의 슬롯 배정을 바꾼다') and in §A5.3. The proof is about the post-hoc reordering by metadata ID, which is a different operation from the randomisation.",
+    "fix": "Replace item 1 (Korean text): '결과 재정렬(메타데이터 ID)은 표적 τ에 배정되는 표를 바꾸지 않는다. 사상 X ↦ S(X), N_T와 분할도 바뀌지 않는다. 무작위화는 X^τ의 법칙(슬롯)을 바꾼다. 그래서 무작위화는 막기 규칙이 아니고, (C_τ)는 뽑힌 π 조건부로 가정해야 한다.' Adjust the proof accordingly."
+   },
+   {
+    "severity": "Major",
+    "where": "§A0.4 (A0.20) 'G_A는 Job B가 제출되는 사건이다'; §A0.5 (C_τ) 'G_A 위에서'; 정리 A3.3 1단계 (A3.10)",
+    "problem": "The bound needs FC^{v4.1}_τ ⊆ G_A, that is, Job B is never submitted outside G_A. Only the operator chain enforces this. V-eval4 H8 §7 condition 2 records that the pinned referee_v41 checks neither the audit receipts nor the pre-job START; only chain R s4d_submit.py does, and chain R is not yet v4.1-aligned (registration hardware_package.alignment_required). If B is submitted outside G_A, (C_τ) is not assumed there, and Theorem A3.3 does not cover the reported certification. The draft also states set equality where only {submitted} ⊆ G_A is needed.",
+    "fix": "Condition on the actual submission event. Define G_B = {Job B가 실제로 제출됨}. G_B ∈ F_0 because it is fixed before Job B's first shot. Assume (C_τ) on G_B. Then FC^{v4.1}_τ ⊆ G_B ∩ FC^S_τ holds whether or not the operator complies, and the G_A conditions become blocking conditions (G_B ⊆ G_A when the chain complies). The alternative is to keep G_A, state 'Job B는 G_A 위에서만 제출된다' as an explicit hypothesis, and list H8 condition 2 in §A6."
+   },
+   {
+    "severity": "Major",
+    "where": "§A3.3 보충 '구현 근거'; §A3.4; §A6 (missing item)",
+    "problem": "Theorem A3.3 step 1, and (B2)/(B3), assume that the reported key equals S(X^τ). V-eval4 H8 §3.3 and §7 condition 1 found the opposite case. The pinned referee_v41 does not recompute the decode commitment: a decode altered after publication (commitment string unchanged, target key changed) is accepted, and the false certification is reported. Only chain R's s4g_referee.committed() recomputation catches this, and it is not on the pinned decision path. The draft cites H5/H8 monotonicity evidence but leaves out this recorded counter-condition, so the implementation support is overstated.",
+    "fix": "Add a §A6 item (Korean text): '결정 경로 무결성: 정리는 보고 키 = S(X^τ)를 전제한다. 고정 referee_v41은 decode 약속값을 다시 계산하지 않는다(H8 §3.3, §7 조건 1). referee 앞에서 sha256(canonical decode core)를 다시 계산해야 (B2)가 구현에서 성립한다.' Mention it in the 구현 근거 paragraph, together with H8 condition 2 (see the G_A finding)."
+   },
+   {
+    "severity": "Major",
+    "where": "§A2 table row P2-1, column '고친 진술'",
+    "problem": "'재확인 도구는 d̂를 인증된 표에서만 비교한다' is factually false. The pinned w10_tools/referee/referee.py recheck_decisions (line 314; the same bytes are in the w13 package frozen copy) compares d_hat on every ANALYZED non-cal table. V-proof2 §2-1 only recommended this restriction. recheck_decisions is not called by referee_v41, so the bound is unaffected. The row also cites only the implementation-vs-implementation count (1,269). The count that matters for 'THEOREM.md says smallest key, code uses argmax' is code vs spec: 32,417 (H) + 17,352 (L) = 49,769 of 212,080 small-N tables, all exact ties, 0 certified (p1b_dhat.json theirs_vs_spec).",
+    "fix": "Write (Korean text): 'd̂의 동률은 구현 정의다. 고정 referee.recheck_decisions(314행)는 d̂를 모든 분석 표에서 비교하므로, 정확 동률 표에서 헛된 불일치를 낼 수 있다. 이 함수는 v4.1 결정 경로(referee_v41)에서 호출되지 않는다. 재확인은 인증된 표의 cert_key만 비교하도록 권고한다.' Give both counts: 49,769 code-vs-spec and 1,269 between implementations."
+   },
+   {
+    "severity": "Major",
+    "where": "§A2 table row R0-00 ('문서 부재를 해소한다')",
+    "problem": "The registration (theory.item_5.required) and the Fable R0-00 fix both state that the corrected theory document counts only once a registration revision pins its sha256 (theory.supplement) before any data. The draft drops this condition. Without pinning, the document is not part of the registered procedure, and the blocker is not resolved.",
+    "fix": "Add (Korean text): 'THEOREM_v4_2.md의 sha256을 표적 데이터 전에 v4.2 등록의 theory.supplement(또는 같은 역할의 필드)에 고정해야 R0-00이 해소된다.'"
+   },
+   {
+    "severity": "Nit",
+    "where": "§A0.4 F_0",
+    "problem": "F_0 is defined twice in incompatible ways: as '(A0.19) = σ(R, Σ, s, H_PRE, H_AUD, H_A, ξ)' and as 'Job B의 첫 샷이 기록되기 전에 정해진 정보 전부'. The second also contains the device's latent state and operator actions. The sentence '증명이 F_0에 대해 쓰는 것은 세 가지다' also omits a fourth fact the class-(ii) proof uses: d_τ = Σ(τ) is F_0-measurable, which is needed for Y_k to be H_k-adapted.",
+    "fix": "Keep (A0.19) as the definition and replace '전부' with '(A0.19)가 만드는 σ-장'. Put any further pre-B information into 𝒢. Change '세 가지' to '네 가지' and add d_τ ∈ F_0."
+   },
+   {
+    "severity": "Nit",
+    "where": "§A0.5 (C_τ)",
+    "problem": "'G_A 위에서 거의 확실히 (i) 또는 (ii) … 어느 쪽이 성립하는지는 F_0에 따라 달라도 된다' is informal. Three points are not explicit. First, the proof needs an F_0-measurable split into E_i and E_ii. Second, the conditional statements must refer to the completed (counterfactual) record X^τ of (A0.6). Third, in (ii) the sequence z_1..z_N must be a permutation of the analysed rows (the same multiset). In addition, an outcome-independent order is not needed for validity in (ii), because the proof works in any adapted order where (A0.22) holds.",
+    "fix": "Rewrite as: 'F_0-가측 사건 E_i, E_ii가 있어 G_A ⊆ E_i ∪ E_ii이고, E_i 위에서 (i), E_ii 위에서 (ii)가 X^τ(§A0.6의 완성 기록)에 대해 성립한다. (ii)의 z_1..z_N은 분석 행의 한 순열이다.' Optionally allow a 𝒢-measurable split with a single 𝒢."
+   },
+   {
+    "severity": "Nit",
+    "where": "§A0.3 (A0.13)-(A0.14)",
+    "problem": "(A0.13) defines L^c_j as the exact maximum. The frozen code uses the 40-iteration solver's output, and the tie set T_c (tolerance 1e-9) is computed on those outputs. For the reproduction standard (Fable R0-02), the computed quantity has to be the one stated.",
+    "fix": "Define η̂^c_j and L^c_j as the registered solver's outputs: start 0.5; 40 Newton steps with the bracket update lo/hi from the score sign; bisection when the step leaves (lo, hi) or is not finite; η = 0 if score(0) ≤ 0 and η = 1 if score(1) ≥ 0. Then say that the exact maximum is what the solver targets."
+   },
+   {
+    "severity": "Nit",
+    "where": "§A1.5 (ρ* bounds, (A1.14) numbers)",
+    "problem": "The stated bounds are valid but loose. My Kelley cutting-plane LP (xa_check.py) pins ρ* to within 3e-8 in log ρ: ρ*−1 = 7.8628e-4 (K-mcm5) to 1.46302e-3 (×2.5). These equal t1's SLSQP values, so t1's product law is optimal. The exact consequences are α2·ρ*^{n1} = 1.25e-5 to 7.96e-4 and α_KF·ρ*^{n1} = 0.125 to 7.96 (at least 1 in the same 4 settings). The draft's 7.79e-4, 1.19e-5 and 0.119 are lower bounds only.",
+    "fix": "Report the certified bracket from xa_check.json (noisy_kf.*.rho_m1_lo/up) or add it. Say that t1's product law attains ρ*."
+   },
+   {
+    "severity": "Nit",
+    "where": "§A1.4",
+    "problem": "(1) When d_τ ≠ 1, every certification, of any key, falls outside Theorem 7 and A3.3, not only the certification of key 1. (2) '이 귀무에서 키 1을 막는 주된 장치는 독립성 e-값이다' is ambiguous, because both stages block. In s6_nulls K, the pair stage is 6.85 nats below threshold and the independence stage is 29.6 nats below.",
+    "fix": "Write 'd_τ ≠ 1이면 이 귀무의 모든 인증이 정리 밖이다(가장 가까운 것은 키 1).' Give both margins."
+   },
+   {
+    "severity": "Nit",
+    "where": "§A1.3 and §A1.6 table rows on 'KF 관문 헛된 STOP ≤ α2'",
+    "problem": "THEOREM_v4 already stated that sentence under the condition 'KF 데이터가 클래스 (i)이면'; what was wrong is the noiseless-law sentence. In v4.1 the KF conditions also include KF-G and the KF order guard. Under an exact i.i.d. product law, the false-STOP rate is therefore at most α2 + α_KF + P(order-guard flag), and no theorem bounds the last term.",
+    "fix": "State the v4.1 form: false STOP ≤ α2 + α_KF + P(KF order-guard flag) under an exact product law; the order-guard term rests on Monte Carlo only."
+   },
+   {
+    "severity": "Nit",
+    "where": "§A1.2 수치 확인",
+    "problem": "For the a-register, a1's semiclassical-route difference is 1.8e-15 (a1 max_diff_closed_vs_semiclassical_a), so '최대 차이 7.2e-16' holds for the b-register only. Also, '이 PART는 납품 회로 파일을 다시 시뮬레이션하지 않았다' can now be replaced: I simulated the delivered KF op list (717 ops, 16 branches) exactly, and max |law − (A1.1)| = 1.3e-15, so (K1)-(K3) are confirmed on the actual ops.",
+    "fix": "Correct the maximum difference to 1.8e-15 (a-register) or name the register. Cite X_A/out/xa_check.json kf_ideal as an independent check of the delivered circuit."
+   },
+   {
+    "severity": "Nit",
+    "where": "Header tool list; §A2 (A2.1)-(A2.2); (A0.23); 비고 A6.1; §A6 item 8",
+    "problem": "The list says '…뿐이다', but (A2.1) (m → ∞) and (A2.2) (c′ ↑ c) use continuity of probability, (A0.23) uses the law of total probability, and A6.1 uses AM–GM. §A6 item 8 says non-adaptive drift '비고 A6.1로 덮인다', while A6.1 says it is not used for the registered bound.",
+    "fix": "Add 확률의 연속성, 전확률 공식 and 산술–기하 평균(로그의 오목성) to the tool list, or mark these steps. In item 8 write '…는 등록 경로 밖의 비고 A6.1로 덮인다(쌍 검정만)'."
+   },
+   {
+    "severity": "Nit",
+    "where": "§A2 rows R0-07, R0-08, R0-10(b)",
+    "problem": "R0-07: Fable also flagged that 'growth ≤ −1.1e-4' is an ×4 value and that no ×6 growth is recorded; the row leaves this out. R0-08: Fable's second point, that FRAME §6 item 1 should be narrowed to adaptive drift, is not handled in the row. R0-10(b): '관측 법칙은 Q∘s가 아니다' is too strong.",
+    "fix": "R0-07: add '성장률도 ×4의 값이고 ×6 값은 기록이 없다'. R0-08: cross-reference 비고 A6.1. R0-10(b): write '일반적으로 Q∘s일 필요가 없다'."
+   },
+   {
+    "severity": "Nit",
+    "where": "§A3.1 (B1), (B3) and the 보충",
+    "problem": "(A3.2) follows from (B2) pointwise. (B1) serves only measurability, and its exclusion of human decisions is unnecessary: a human abort that only blocks also satisfies (A3.2) on an extended space. (B3) is not used in the lemma's proof; it is needed in Theorem A3.3 step 1, where K^P is identified with S(X^τ).",
+    "fix": "State that the proof uses only (B2), and move (B3) to the hypotheses of Theorem A3.3, or mark it as such."
+   },
+   {
+    "severity": "Nit",
+    "where": "§A3.4 table title 'v4.1이 더한 조건의 점검'",
+    "problem": "The strict replica rule (V4), the order guard and the KF-replica alarm are rev-1 conditions. According to H5 s0_audit and s3_chain, v4.1 added one gate rule (KF-G) and two invalid rules (KF-G replica, PUB order), plus the pre-job, the hardened audit and the budget-cap fix.",
+    "fix": "Rename the table to 'v4.1 절차의 막기 조건 점검' and add a column for rev 1 or v4.1."
+   },
+   {
+    "severity": "Nit",
+    "where": "§A5.2-§A5.3 (비고 A5.2 and the sentence on the seal)",
+    "problem": "'(A5.2)의 증명은 π가 B와 독립이라는 것만 쓴다' is incomplete: the proof also uses uniformity (S3) to get P(π(τ) ∈ B) = k/17. The slot index set is {1..17} in the remark but 0-16 in the observed effects and H8.",
+    "fix": "Write '균일하고 B와 독립'. Use one indexing for slots, preferably 0..16 as in the registration and H8."
+   },
+   {
+    "severity": "Nit",
+    "where": "§A3.2 클래스 (i) 6단계 (floating point)",
+    "problem": "The value 4.4e-16 comes from H5's own implementation; the frozen code's value is 2.2e-16 (THEOREM_v4 e5_invariants, V-proof2). Also (1+4.4e-16)^6144 − 1 ≥ 6144·4.4e-16 = 2.703e-12, which exceeds 2.7e-12, so '≤ 1 + 2.7 × 10⁻¹²' is wrong in the third digit.",
+    "fix": "Cite the frozen-code value and write '≤ 1 + 2.8 × 10⁻¹²' (or 1 + 1.4e-12 with ε = 2.2e-16)."
+   },
+   {
+    "severity": "Nit",
+    "where": "명제 A4 statement; 보조정리 A1 statement",
+    "problem": "The statements do not require the null law to be measurable with respect to the conditioning σ-field: p should be 𝒦-measurable in A4, and P and π should be 𝒢-measurable in A1. The proofs condition on these laws.",
+    "fix": "Add 'p는 𝒦-가측' to A4 and 'P는 𝒢-가측' to A1."
+   },
+   {
+    "severity": "Nit",
+    "where": "Notation throughout §A0-§A5",
+    "problem": "Several symbols carry two or more meanings: π is both the PUB order (A5.1) and the product law (A1.11); ρ is both the row bijection (Lemma A0) and the near-product constant (A1.11); A means A_y (order-guard count), A_j (pass event), A_V (kernel) and Job A; y is a dummy in (A0.21), the order-guard variable and the acquisition-order shots in Lemma A0.",
+    "fix": "Rename. For example, use ϖ or σ_B for the PUB order, ψ for the row map, C_y for the order-guard count, and w_t for acquisition shots."
+   },
+   {
+    "severity": "Nit",
+    "where": "§A6 items 1 and 9",
+    "problem": "Item 1: the H8 cell gives no ε, setting or number of trials (it is ε = 0.2, K-median, 1,000 campaigns, random order). Item 9: no output in the sources gives the pre-job's rejection probability at the points where class (ii) breaks (pL_cz 3e-3 worst model at ×2/×2.5; 1e-2 at K-median), so the size of the uncovered region is unknown, and the draft does not say so.",
+    "fix": "Add the H8 parameters. In item 9 state that the pre-job's power at those leakage levels was not computed."
+   }
+  ]
+ },
+ "review_B": {
+  "verdict": "수학 핵심은 반박하지 못했다. B1 보조정리, (B2.4)–(B2.12), 정리 B2, 따름정리 B2.1, 표 B2.1·B2.2, 중복 예시, D_n, (B2.22)를 독립 방법(대상별 비트마스크 DP)으로 다시 계산했고 모두 맞았다. 139개 유형에서 최대 P/α = 1.0이었고 (B2.19)의 동치는 도달 가능한 65쌍 모두에서 성립했다. r2_stress, r2_honest, r1_selftest의 인용 수치와 인용 sha256도 맞았다. 예외는 out/b1_dup_block.json 하나다. 다만 보고 틀에 거짓 문장이 하나 있다. J와 DUPLICATE_KEY는 함께 나올 수 있으므로 이것을 Blocker로 둔다. Major는 7개다. 𝒵/(H_σ) 정의가 구성상 거짓이 되는 문제, 봉인을 여는 시점과 (P)가 v4.1 심판 흐름(관문, ISA 감사)과 맞지 않는 문제, '덮는 것'의 범위 표현, (B3.4)의 자기모순과 '셋뿐' 문장, 재제출 Bonferroni 조건, DUP 캠페인의 남은 인증, 봉인 디렉터리 위치 서술이다. 나머지는 Nit이다. 내 확인 스크립트와 출력: /Users/topamini/code/양자연구/research/r6_m4_redesign/w14_campaign_v4_2/theory_work/X_B/xb1_recompute.py (출력 out/xb1_recompute.json, out/xb1_recompute.log), /Users/topamini/code/양자연구/research/r6_m4_redesign/w14_campaign_v4_2/theory_work/X_B/xb2_negctl_samecheck.py (출력 out/xb2_negctl_samecheck.json). PART rule 시뮬레이터(r2_sim/sim42)는 v41lib.Truth로 봉인 대응표를 읽는다. 그래서 다시 돌리지 않았고 출력 JSON만 읽었다. hindsight_wiki 엔드포인트는 연결되지 않았다(ECONNREFUSED). 위키 조회 없이 진행했다.",
+  "findings": [
+   {
+    "severity": "Blocker",
+    "where": "B3 '보고 문장 틀' 셋째 항목('거짓 인증이나 DUPLICATE_KEY가 있음 … 이 경우 J는 나오지 않는다(B3.1)'), B3 '묶음 진술'의 '(B3.1) 때문에 J가 나온 보고에는 봉인 공개로 확인된 거짓 인증이 없다'",
+    "problem": "이 진술은 거짓이다. (B3.1)은 J ⊆ {F′ = 0, r ≥ 8}만 준다. 이 식은 DUP를 배제하지 않는다. 반례: σ = 항등이고, 표적 1–8은 정답으로 인증되고, 표적 9와 10이 같은 키(9 또는 10)로 인증된 경우다. 그러면 DUP가 서고 두 표적이 차단된다. 지운 거짓 1개와 지운 정답 1개가 나오고, r = 8, M_obs = 8, p = 2/10! = 5.51e-7 ≤ 1e-6이다. 그래서 J가 나온다. rule_v42_extras.target_statuses_v42로 확인했다(outcome = partial, duplicate_flag = True, n_false_removed = 1, p = 1/1814400; X_B/out/xb1_recompute.json). 이 캠페인에서는 봉인을 연 뒤 '지운 거짓 인증 1'이 확인되어 보고된다. 그래서 둘째 문장도 FC′ 기준으로만 맞고, 보고 독자에게는 틀린 말이다. 시뮬레이션에서도 가능하다. 슬롯 0–4 복사 ε = 0.20 행에는 p = 2/10!인 캠페인 58개와 DUP 캠페인 1,180개가 있다. r2 출력은 J∧DUP를 따로 세지 않아서 겹침을 확인할 수 없다.",
+    "fix": "틀을 고친다. 'J와 DUPLICATE_KEY는 함께 나올 수 있다. 그 경우는 정확히 한 쌍이 차단되고 남은 8개가 모두 정답인 경우뿐이다(r′ = 8, p = 2/10!).' 그때 보고에는 J, DUP 표지, 지운 거짓·정답 수를 함께 싣는다. DUP는 그 캠페인에서 (C_τ)가 깨졌다는 증거라는 점도 적는다(보조정리 B1.5). (B3.1) 뒤 문장은 '규칙 (a) 뒤의 인증에는 거짓이 없다. 차단된 v4.1 거짓 인증은 있을 수 있다'로 바꾼다. 따름정리 B2.1에 'r′ ≥ 8이고 DUP이면 r′ = 8'을 한 줄로 더한다. PART rule 집계에 J∧DUP 수를 추가하라고 요구한다."
+   },
+   {
+    "severity": "Major",
+    "where": "B0 𝒵 정의, (B2.15) (H_σ), '(H_σ)와 (P)이면 (H_C)이다', B4.1 뒤 '약속값은 σ의 결정적 함수다'",
+    "problem": "𝒵에는 '공개 기록, 등록 파일, 감사 영수증, 보고 규칙이 읽는 모든 것'이 들어간다. 그런데 파생 등록은 약속값 sha256(TAG‖salt‖봉인 사상)을 싣는다. 이 값은 σ에 의존한다. B4도 그렇게 말한다. 보고 규칙은 봉인을 연 뒤 σ를 읽는다. v4.1의 강화 ISA 감사는 봉인 사상과 ID별 트랜스파일 회로를 읽는다(campaign_v4_1.json hardware_package). 그 영수증에는 키에 따라 다른 회로 정보가 들어갈 수 있다. 그래서 적힌 그대로의 (H_σ)는 하드웨어와 무관하게 늘 거짓이다. '(H_σ)와 (P) ⇒ (H_C)'는 공허한 함의가 된다. 정리 B2 자체는 (H_C)만 쓰므로 상한은 맞다. 그러나 등록할 귀무가 만족될 수 없는 문장이다. 또 RULE_V42_NOTE와 등록 조각은 H0를 'S₀ 조건부, 데이터 D'로 적는다. 이 절은 H_σ를 무조건형, 𝒵로 적는다. 이름과 형태가 서로 다르다.",
+    "fix": "𝒵_dec를 판정 함수 φ, ψ가 봉인을 열기 전에 실제로 읽는 입력으로 정의한다. 약속값 필드, 봉인 사상, 봉인 해제 뒤 자료는 뺀다. 귀무는 'L(𝒵_dec | σ = s)가 s에 의존하지 않는다' 또는 (H_C)로 등록한다. 약속값은 σ, 솔트, 다른 봉인 필드의 결정적 함수라고 적고, 은닉은 계산적이라는 점을 귀무 옆에 적는다. 등록 조각의 'H0 (S₀ 조건부)'와 같은 형태라는 것을 한 문장으로 보인다(σ ⊥ S₀이면 두 형태는 동치다)."
+   },
+   {
+    "severity": "Major",
+    "where": "B4 요구 9, 10, 11과 B0의 (P)",
+    "problem": "요구 11은 '봉인은 decode 약속값과 규칙 (a)의 결과가 공개된 뒤에 연다'고 말한다. 그러나 현재 reblind.py는 표적, KAT, KF 키를 봉인 사상 하나에 쓴다. referee.py의 referee_kat는 그 파일 전체를 load_sealed로 읽어 Job A 관문 판정에 쓴다. v4.1 강화 ISA 감사 CLI도 봉인 사상을 입력으로 받는다. 그래서 심판은 Job B 제출 전에 σ를 사적으로 안다. 요구 9의 '판정 경로는 회로를 읽지 않는다'도 등록 ψ와 맞지 않는다. 등록된 v4.1 결과표에서는 '강화 ISA 감사 경보 → 결론 없음'이 ψ의 일부이고, 이 감사는 회로와 봉인 사상을 읽는다. 요구 10이 심판의 σ 접근을 언급하지만, 요구 11과 (P)의 문장은 그대로 모순이다.",
+    "fix": "'심판의 사적 접근'과 '공개 열기(솔트 + 사상 공개)'를 나누어 적는다. 둘 중 하나를 요구한다. (i) KAT/KF 봉인(관문, 복제 유효성, 감사용)과 표적 봉인(decode 약속값과 C′ 공개 뒤에만 엶)을 분리한다. (ii) 심판 도구가 KAT 항목만 꺼내 읽고, 그 접근을 기록한다. (P)는 다음과 같이 고친다. 'ψ는 회로나 봉인 사상을 라벨 불변이고 데이터 전에 정해지는 캠페인 단위 비트(감사 경보 등)로만 쓴다.' ID별 감사 영수증과 트랜스파일 통계는 판정 전에 공개하지 않는다고 요구 6에 명시한다."
+   },
+   {
+    "severity": "Major",
+    "where": "B2 '덮는 것 (결합 결과에 한해)' 둘째 항목, B4 요구 5 마지막 항목",
+    "problem": "'여기에는 표적에만 걸리는 키 무관 잡음, Job B 슬롯에 묶인 잡음, 드리프트, 크로스토크가 들어간다'는 이런 잡음이 있으면 늘 덮인다고 읽힌다. 실제로 덮이는 것은 판정 입력 법칙 전체가 σ와 독립일 때뿐이다. 신호가 남아 있으면 (H_σ)는 거짓이다. 이전 PUB의 회로에 따라 달라지는 이월이나 크로스토크는 이웃 표적의 키, 곧 σ에 의존한다. 같은 문제가 요구 5의 '결합 진술에서는 σ와 독립인 슬롯 의존 잡음을 정리 B2가 덮는다'에도 있다. 본문의 '덮지 않는 것 1'이 일부 바로잡지만, 덮는 것 목록이 먼저 나와 오독을 부른다.",
+    "fix": "다음처럼 쓴다. '이 잡음들이 표적 데이터에서 키 의존을 완전히 지워 판정 입력의 법칙이 σ와 독립이 될 때만 덮는다. 신호가 일부라도 남으면 덮지 않는다(덮지 않는 것 1). 회로에 묶인 이월과 크로스토크는 σ 의존을 만든다(덮지 않는 것 5).' 요구 5의 문장도 같은 조건으로 고친다."
+   },
+   {
+    "severity": "Major",
+    "where": "B3 '두 수를 곱하거나 더해서 하나의 오류율로 보고하지 않는다' 대 (B3.4)와 그 아래 'J가 나온 보고가 틀릴 수 있는 길은 셋뿐이다'",
+    "problem": "(B3.4)는 9.0e-6 + 5.51e-7 < 9.6e-6으로 두 수를 더해 하나의 상한을 낸다. 바로 위의 금지 문장과 모순이다. 1[(H_C) 참]은 법칙의 성질이므로 관측할 수 없다. '셋뿐이다'는 (R) 위반(덮지 않는 것 2: 사람이 고른 σ, 그 예에서 P(p ≤ 1/10!) = 0.5000001)과 같은 σ로 분석한 데이터 고르기(덮지 않는 것 4, 비율 약 2)를 빠뜨린다.",
+    "fix": "(B3.4)를 지우거나 '(C_τ), (R), (P)가 모두 성립할 때의 가족 단위 상한이며 보고용 오류율이 아니다'로 낮춘다. 금지 문장과 맞춘다. '셋뿐이다'는 다섯 가지로 고친다. 우연 일치(H_C 참, ≤ 2/10!), σ 균일성 위반, σ 누설, 데이터 선택이나 σ 재사용, 해석(덮지 않는 것 5)이다."
+   },
+   {
+    "severity": "Major",
+    "where": "B4 요구 4('분석한 데이터 k개의 p를 모두 보고하고 합집합 상한(k × 최소 p)으로 읽는다'), (B0.3)·(B3.3)",
+    "problem": "Bonferroni 읽기 k × 최소 p는 k가 미리 정해지거나 표적 결과를 보지 않는 규칙으로 상한 k_max가 등록되었을 때만 타당하다. 재제출 여부가 결과에 의존하면 k는 확률변수이고 k × min p는 상한이 아니다. 같은 경우 키당 상한도 b가 아니라 Σ_a max(α2^(a), 9α1^(a))가 된다(THEOREM_v4 정리 7, 명제 4b). 그런데 B0.3과 B3.3은 b = 9.0e-7을 그대로 둔다.",
+    "fix": "'k_max를 등록하고 k_max × 최소 p로 읽는다'로 바꾼다. 'k는 표적 결과를 읽지 않는 규칙으로만 늘어난다'를 조건으로 더한다. 표적 데이터를 두 번 이상 분석하면 키당 상한이 정리 7의 합으로 바뀐다고 B0.3 또는 B3.3에 적는다."
+   },
+   {
+    "severity": "Major",
+    "where": "B1 결과표 영향, 보조정리 B1.5 뒤, B3 보고 틀",
+    "problem": "(B1.12)에 따르면 DUP는 (C_τ) 아래에서 확률 ≤ 9e-6인 사건이다. 그래서 DUP를 조건으로 하면 키당 상한은 남은 인증을 전혀 뒷받침하지 않는다. P(FC′_t | DUP) ≤ P(FC′_t)/P(DUP)는 상한이 아니다. 시뮬레이션도 그렇다. C2(r2_stress)에서 DUP가 선 보고 캠페인 1,517개 중 1,053개(69 %)는 규칙 (a) 뒤에도 거짓 인증이 남았다(2,816 − 엄격 변형 1,763). 초안은 3,280 → 2,816만 보이고 이 조건부 수치는 빠뜨렸다. 그러면서도 DUP 캠페인이 '부분'으로 분류되는 것을 허용한다.",
+    "fix": "'DUPLICATE_KEY가 선 캠페인의 남은 인증에는 키당 보장이 없다'를 정리 B1.5의 따름으로 적는다. C2 수치 1,053/1,517을 표 아래에 싣는다. 결과 분류를 '부분(DUPLICATE_KEY)'처럼 표지와 함께 쓰라고 요구한다. 엄격 변형을 등록하지 않는 이유도 한 줄 적는다."
+   },
+   {
+    "severity": "Major",
+    "where": "B4 'reblind.py가 σ를 만드는 방법' 넷째 항목('저장소 밖 봉인 디렉터리에만 쓴다')",
+    "problem": "사실과 다르다. reblind_config.json의 sealed_root_default는 'hw_sealed'이고, reblind.py는 이것을 research/r6_m4_redesign 아래에 만든다(os.path.join(r6_dir, ...)). 즉 기본값은 자동 푸시되는 저장소 트리 안이다. 보호 장치는 '*'를 담은 .gitignore와 git_protection 검사뿐이다. 등록 조각(requires_from_other_parts.item_4_reblind)은 'sealed outside the repository'를 요구한다. 모든 파일을 푸시하는 autosync 아래에서 이 차이는 σ 누설 경로가 된다(덮지 않는 것 3, 요구 3, 11).",
+    "fix": "서술을 '기본값은 저장소 트리 안의 git-ignore 디렉터리(hw_sealed)다'로 고친다. 요구 목록에 '--sealed-root를 저장소 밖 경로로 지정하고 실행 기록에 남긴다'를 더한다."
+   },
+   {
+    "severity": "Nit",
+    "where": "B3 사전 등록 항목 7과 보고 틀 '결론 없음: p를 계산하지 않는다'",
+    "problem": "항목 7은 p를 성공, 부분, 거짓 인증 실패에서만 계산한다고 한다. 등록 조각(randomisation_statistic.computed_by)은 'EVERY valid Job B (… valid with no certification)'이라고 한다. 이 절의 스트레스 표도 결론 없음 캠페인에서 p = 1을 보고한다. v4.2의 '결론 없음'에는 '규칙 (a) 뒤 인증이 남지 않은 유효 Job B'가 들어가고, 이것은 Rep 안의 사건이다. r′ = 0이면 p = 1이므로 타당성에는 영향이 없다. 그러나 등록 문장끼리 서로 다르다.",
+    "fix": "'p는 Rep의 모든 캠페인에서 계산한다(인증이 남지 않으면 p = 1). Rep 밖(관문 STOP, 무효, 끊김)에서는 계산하지 않는다'로 맞춘다."
+   },
+   {
+    "severity": "Nit",
+    "where": "B5 표 out/b1_dup_block.json sha256",
+    "problem": "초안은 1c9c7410…fe12b라고 적었다. 실제 값은 1c9c7410cd2f…dedf7f6819이다. fe12b는 b1b_negative.json(3140846c…fe12b)의 끝자리다. 다른 인용 sha256은 모두 맞았다.",
+    "fix": "1c9c7410…7f6819로 고친다."
+   },
+   {
+    "severity": "Nit",
+    "where": "B1 '정확 확인' 음성 대조 문장('같은 점검에 넣었다 … 위 점검은 공허하지 않다'), '(B1.4)–(B1.10)을 결과마다 확인'",
+    "problem": "b1b_negative.py는 b1_dup_block.check()를 부르지 않고 자체 검사를 다시 구현했다. 그래서 '같은 점검'이 아니다. 나는 실제 check()의 block을 바꿔 넣고 돌렸다(X_B/xb2_negctl_samecheck.py). 'repair' 변형은 L1_false_subset 219,480, L3 757,845, L4 3,005로 검출되었다. '무리의 첫째만 남기기' 변형은 L3로만 검출되었다. 결론은 맞지만 서술이 틀렸다. 또 (B1.7)은 확률 상한이므로 열거로 확인할 수 없다.",
+    "fix": "'b1b_negative.py는 같은 성질을 따로 구현한 검사로 확인했다'로 고친다. 또는 b1b가 check()를 쓰게 고친다. 확인한 식은 '(B1.4)–(B1.6), (B1.8)–(B1.10)'으로 적는다."
+   },
+   {
+    "severity": "Nit",
+    "where": "B2 '덮는 것' 둘째 항목 '(슬롯이 σ와 독립일 때, B4의 요구 4)'",
+    "problem": "슬롯과 PUB 순서 씨앗은 요구 5다. 요구 4는 재제출 규칙이다.",
+    "fix": "'B4의 요구 5'로 고친다."
+   },
+   {
+    "severity": "Nit",
+    "where": "B2 수치 1('K-layered와 ×1.5도 같은 모양이었다')",
+    "problem": "H0-perm ×1.5에서 P(p ≤ 1e-4) = 5/19,998 = 2.5e-4 > α였다. 관측한 판 조건부 정확 꼬리는 P(X ≥ 5) = 0.022다(RULE_V42_NOTE §4.5). 36개 비교 안에서는 우연으로 볼 크기다. 그러나 '같은 모양'이라는 말은 이 초과를 숨긴다.",
+    "fix": "초과값과 정확 꼬리확률, 그리고 '36개 비교 중 최소'라는 설명을 한 줄로 적는다."
+   },
+   {
+    "severity": "Nit",
+    "where": "B2 '(H_C)는 정리가 실제로 쓰는 가장 약한 조건이다', B4.1 W 정의",
+    "problem": "(B2.16)–(B2.18)에는 'C′ = c, Rep이 주어졌을 때 σ가 균일하다'로 충분하다. 이것은 (R)+(H_C)보다 약하다. Rep 밖의 독립까지는 필요 없다. B4.1의 W는 '역할별로 정렬한 새 ID 목록'으로 좁게 정의되어 있다. 그런데 결론은 '약속값을 뺀 공개 정보'에 대해 말한다. 파생 등록, analyst_view, 허용 목록이 W의 함수라는 단계가 빠졌다. reblind의 normalize 비교가 그 성질을 검사한다.",
+    "fix": "'가장 약한' 대신 '충분한 조건'이라고 쓴다. B4.1에 '약속값을 뺀 모든 공개 파일은 W의 함수다(reblind verify_public의 normalize 검사)'를 한 단계로 더한다."
+   },
+   {
+    "severity": "Nit",
+    "where": "B2 덮지 않는 것 1 마지막 항목, 덮지 않는 것 4 예",
+    "problem": "'표적에만 걸리는 키 무관 잡음은 (C_τ)를 깬다'는 너무 강하다. T 복사 ε = 0.10과 0.15에서는 거짓 인증이 0이었다(r2_stress). '두 분석 중 작은 p … 비 1.9994, 1.99999'는 두 인증 벡터가 서로 독립인 균일 순열일 때의 값이다. 그 조건이 적혀 있지 않다.",
+    "fix": "'(C_τ)를 깰 수 있다'로 고친다. 예에는 '두 인증이 서로 독립인 균일 순열일 때(비 = 2 − α)'를 더한다."
+   },
+   {
+    "severity": "Nit",
+    "where": "B1 '실제로 막는 것' 표",
+    "problem": "표에 슬롯 0–9 복사 ε = 0.20 K-layered 행(208 / 208 / 0, 지운 1,326 / 208)이 빠졌다. 공통 모드 계열에서 반사실 Job B 원시 거짓 표 46,775 → 0(RULE_V42_NOTE §4.2)도 빠졌다. 그래서 '규칙 (a)가 바꾼 것이 없었다'가 보고 기준이라는 점이 드러나지 않는다.",
+    "fix": "누락된 행을 넣는다. '보고 기준으로는 변화 0, 반사실 원시 기준으로는 46,775 → 0'을 한 줄로 적는다."
+   }
+  ]
+ }
+}
