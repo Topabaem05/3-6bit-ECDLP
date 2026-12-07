@@ -7,7 +7,7 @@ For each job it draws T independent tables of N i.i.d. shots (index split t mod 
 Different PUBs of a campaign are independent draws, so campaign-level probabilities are exact functions of these per-PUB
 distributions (m3_combine.py); m4_direct.py checks this by direct end-to-end simulation.
 
-Usage: python -I -B m2_mc.py <plan> <out_json> [workers]
+Usage: python -I -B m2_mc.py <plan> <out_json> [workers] [chunk] [nchunks]   (jobs[chunk::nchunks])
 plans: stress_main, stress_maps, honest, kf_extra, inversion
 """
 from __future__ import annotations
@@ -156,9 +156,9 @@ def plan(name):
     return jobs
 
 
-def main(name, out, workers=6):
+def main(name, out, workers=6, chunk=0, nchunks=1):
     t0 = time.time()
-    jobs = plan(name)
+    jobs = plan(name)[chunk::nchunks]
     print(name, len(jobs), "jobs", flush=True)
     res = {}
     with Pool(int(workers)) as pool:
@@ -171,4 +171,5 @@ def main(name, out, workers=6):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 6)
+    a = sys.argv
+    main(a[1], a[2], int(a[3]) if len(a) > 3 else 6, int(a[4]) if len(a) > 4 else 0, int(a[5]) if len(a) > 5 else 1)
