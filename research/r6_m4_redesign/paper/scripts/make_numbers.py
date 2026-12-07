@@ -507,6 +507,350 @@ def build(nb: Numbers):
     _ = a1
 
 
+# ---------------------------------------------------------------------------
+# additional numbers used in the paper text (added by the DRAFT agent, v0.1)
+# ---------------------------------------------------------------------------
+
+def _first(vals, pred):
+    for v in vals:
+        if pred(v):
+            return v
+    raise ValueError("no matching element")
+
+
+def f_tuple(d):
+    return lambda v: "(" + ", ".join(f"{x:.{d}f}".rstrip("0").rstrip(".") if d else f"{x:g}" for x in v) + ")"
+
+
+def f_inf_int(v):
+    return r"\ensuremath{\infty}" if (isinstance(v, float) and math.isinf(v)) else f_int(v)
+
+
+def build_paper(nb: Numbers):
+    """Numbers quoted in the paper text that the figure track did not need.
+
+    Same rules as build(): each value is read from an evidence file by an explicit
+    key path or regex, or derived by a stated formula.  No file-ID-keyed object is
+    iterated (dicts keyed by file IDs are never touched), so no file ID can enter
+    numbers_manifest.json through the recorded key paths.
+    """
+    R = "r6_m4_redesign/"
+    SPEC = R + "SPEC.md"
+    SPEC4 = R + "SPEC_v4.md"
+    MSH = R + "MILESTONE_H.md"
+    R1 = "r1_qasm_audit/out_s5_resources.json"
+    W1A = R + "w1a_direct/results.json"
+    W1B = R + "w1b_conj/results.json"
+    W1C = R + "w1c_reachable/results.json"
+    W2 = R + "w2_decoder/results.json"
+    W4 = R + "w4_eval/results.json"
+    W4LIB = R + "w4_eval/w4lib.py"
+    BE = R + "w4_eval/out/s5_breakeven.json"
+    W6A = R + "w6_rigorous/results.json"
+    MG = R + "w6_rigorous/out/s5b_margins.json"
+    W6B = R + "w6_ldirect/results.json"
+    W7 = R + "w7_campaign/results.json"
+    CV3 = R + "w7_campaign/campaign_v3.json"
+    OC = R + "w7_campaign/out/s3_oc.json"
+    BUD = R + "w7_campaign/out/s2_budget.json"
+    E1 = R + "verification/v_eval2/out/e1_A.json"
+    E2 = R + "verification/v_eval2/out/e2_B.json"
+    E7 = R + "verification/v_eval2/out/e7_E.json"
+    VE1 = R + "verification/v_eval/results.json"
+
+    # ---- problem definition (SPEC) and derived combinatorial constants
+    g = "problem_extra"
+    cpat = r"y² = x³ \+ (\d+)x \+ (\d+) over F_(\d+)"
+    nb.regex(g, "numCurveA", SPEC, cpat, f_int, 1, int)
+    nb.regex(g, "numCurveB", SPEC, cpat, f_int, 2, int)
+    nb.regex(g, "numFieldP", SPEC, cpat, f_int, 3, int)
+    nb.regex(g, "numGx", SPEC, r"G = \((\d+),\s*(\d+)\)", f_int, 1, int)
+    nb.regex(g, "numGy", SPEC, r"G = \((\d+),\s*(\d+)\)", f_int, 2, int)
+    r = int(nb.rec.regex(SPEC, r"#E = r = (\d+)", 1, cast=int))
+    ma = int(nb.get(BE, ("design", "ma")))
+    mb = int(nb.get(BE, ("design", "mb")))
+    nk = int(nb.get(W6B, ("delivery", "targets")))
+    nkat = int(nb.get(W6B, ("delivery", "kats")))
+    nreg = math.ceil(math.log2(r))
+    nb.derived(g, "numRegBits", nreg, f_int, "ceil(log2(numGroupOrder))")
+    nb.derived(g, "numLabels", 2 ** nreg, f_int, "2^numRegBits")
+    nb.derived(g, "numUnusedLabels", 2 ** nreg - r, f_int, "2^numRegBits - numGroupOrder")
+    nb.derived(g, "numPhysQubits", 1 + nreg, f_int, "1 control + numRegBits")
+    nb.derived(g, "numBlockBasis", 2 ** (1 + nreg), f_int, "2^(1 + numRegBits)")
+    nb.derived(g, "numPlacements", math.factorial(nreg), f_int, "numRegBits!")
+    nb.derived(g, "numCells", 2 ** (ma + mb), f_int, "2^(numMa + numMb)")
+    nb.derived(g, "numStages", ma + mb, f_int, "numMa + numMb")
+    nb.derived(g, "numPairTests", nk - 1, f_int, "numKeys - 1")
+    nb.derived(g, "numDelivered", nk + nkat, f_int, "numKeys + numKats")
+    nb.regex(g, "czPackageClaimed", SPEC, r"hypothetical (\d+)-CZ circuit", f_int, 1, int)
+    nb.num(g, "depthPackage", R1, ("depth_2q",), f_int)
+    nb.regex(g, "durPackageMin", SPEC, r"2Q depth [0-9,]+, ~(\d+)–(\d+) µs", f_int, 1, int)
+    nb.regex(g, "durPackageMax", SPEC, r"2Q depth [0-9,]+, ~(\d+)–(\d+) µs", f_int, 2, int)
+
+    # ---- noise settings: normative definition in w4lib.py (ASSUMPTIONS, SPEC sections 6 and 8)
+    g = "noise"
+    txt = nb.rec.text(W4LIB)
+    import ast
+
+    def kwargs_of(src: str) -> dict:
+        call = ast.parse(src.strip(), mode="eval").body
+        return {kw.arg: ast.literal_eval(kw.value) for kw in call.keywords if kw.arg}
+
+    km = kwargs_of(re.search(r"^_KM = (dict\(.*\))$", txt, re.M).group(1))
+    sett = {"K-median": dict(km)}
+    for name in ("K-layered", "K-good", "K-slow", "K-mcm3", "K-mcm5"):
+        m = re.search(rf'^\s*"{name}": dict\((.*)\),$', txt, re.M)
+        body = m.group(1)
+        base = dict(km) if body.startswith("_KM") else {}
+        base.update(kwargs_of("dict(" + body.replace("_KM,", "", 1).replace("_KM", "", 1) + ")"))
+        sett[name] = base
+    src = f"{W4LIB} :: SETTINGS (regex + ast.literal_eval)"
+    for name, s in sett.items():
+        lab = mname(name)
+        nb.add(g, f"noise{lab[0].upper() + lab[1:]}Etwo", s["e2"], f_sci(2), src + f" > {name} > e2")
+        nb.add(g, f"noise{lab[0].upper() + lab[1:]}Eone", s["e1"], f_sci(1), src + f" > {name} > e1")
+        nb.add(g, f"noise{lab[0].upper() + lab[1:]}Ero", s["e_ro"], f_sci(1), src + f" > {name} > e_ro")
+        nb.add(g, f"noise{lab[0].upper() + lab[1:]}Tone", s["T1"] * 1e6, f_fix(0), src + f" > {name} > T1 [us]")
+        nb.add(g, f"noise{lab[0].upper() + lab[1:]}Ttwo", s["T2"] * 1e6, f_fix(0), src + f" > {name} > T2 [us]")
+        nb.add(g, f"noise{lab[0].upper() + lab[1:]}Tmeas", s["t_meas"] * 1e6, f_fix(1),
+               src + f" > {name} > t_meas [us]")
+        nb.add(g, f"noise{lab[0].upper() + lab[1:]}Tff", s["t_ff"] * 1e6, f_fix(1), src + f" > {name} > t_ff [us]")
+    nb.add(g, "gateTimeTwoQ", km["t2q"] * 1e9, f_fix(0), src + " > K-median > t2q [ns]")
+    nb.add(g, "gateTimeOneQ", km["t1q"] * 1e9, f_fix(0), src + " > K-median > t1q [ns]")
+    facs = list(nb.get(MG, ("factors",)))
+    for fv in facs:
+        if fv == 1.0:
+            continue
+        nb.num(g, mname("fac", f"{fv:g}"), MG, ("factors", facs.index(fv)), lambda v: f"{v:g}",
+               "degradation factor (scenario name K-median x f)")
+
+    # ---- block synthesis (W1a, W1b, W1c) and compilation (W6b, V-eval2)
+    g = "design_extra"
+    pcb = nb.node(W1A)["per_constant_best"]
+    t5 = [pcb[k]["cz"] for k in pcb.keys() if k.endswith("|T5")]
+    p5 = [pcb[k]["cz"] for k in pcb.keys() if k.endswith("|path5")]
+    nb.derived(g, "blockBestTFiveMin", min(t5), f_int, f"min over {W1A} :: per_constant_best > *|T5 > cz")
+    nb.derived(g, "blockBestTFiveMax", max(t5), f_int, f"max over {W1A} :: per_constant_best > *|T5 > cz")
+    nb.derived(g, "blockBestPathFiveMin", min(p5), f_int, f"min over {W1A} :: per_constant_best > *|path5 > cz")
+    nb.derived(g, "blockBestPathFiveMax", max(p5), f_int, f"max over {W1A} :: per_constant_best > *|path5 > cz")
+    lb = nb.node(W1A)["proved_cz_lower_bound"]["bound"]
+    lt5 = [lb[k]["T5"]["cz_lower_bound"] for k in lb.keys()]
+    lp5 = [lb[k]["path5"]["cz_lower_bound"] for k in lb.keys()]
+    for nm, vals, lay in (("blockLowerTFive", lt5, "T5"), ("blockLowerPathFive", lp5, "path5")):
+        nb.derived(g, nm + "Min", min(vals), f_int,
+                   f"min over {W1A} :: proved_cz_lower_bound > bound > * > {lay} > cz_lower_bound")
+        nb.derived(g, nm + "Max", max(vals), f_int,
+                   f"max over {W1A} :: proved_cz_lower_bound > bound > * > {lay} > cz_lower_bound")
+    psn = nb.node(W1B)["lconj"]["T5"]["per_stage_native"]
+    lcz = [psn[k]["cz"] for k in psn.keys()]
+    rel = [(psn[k]["parts"]["sigma"] + psn[k]["parts"]["tau"]) / psn[k]["parts"]["raw_total"] for k in psn.keys()]
+    nb.derived(g, "lconjBlockMin", min(lcz), f_int, f"min over {W1B} :: lconj > T5 > per_stage_native > * > cz")
+    nb.derived(g, "lconjBlockMax", max(lcz), f_int, f"max over {W1B} :: lconj > T5 > per_stage_native > * > cz")
+    nb.derived(g, "lconjRelabelPct", sum(rel) / len(rel), f_pct(0),
+               f"mean over {W1B} :: lconj > T5 > per_stage_native > * > parts > (sigma + tau) / raw_total")
+    nb.num(g, "coreMinTFive", W1B, ("core_search", "T5", "min_inner_core_cost"), f_int)
+    nb.num(g, "coreMinPathFive", W1B, ("core_search", "path5", "min_inner_core_cost"), f_int)
+    ts = list(nb.get(W1C, ("totals_summary",)))
+    i4 = _first(range(len(ts)), lambda i: ts[i]["m_a"] == ma and ts[i]["layout"] == "T5")
+    nb.num(g, "aRegTotalTFive", W1C, ("totals_summary", i4, "min_total_cz"), f_int,
+           "R-variant a-register total, T5, m_a = numMa")
+    nb.num(g, "aRegPackageTFive", W1C, ("totals_summary", i4, "package_full_domain_total_T5"), f_int,
+           "package full-domain a-stages, T5")
+    nb.derived(g, "rBlocksVerified", len(nb.node(W1C)["blocks"]), f_int, f"len({W1C} :: blocks)")
+    nb.num(g, "rBlocksMaxDev", W1C, ("verification", "max_abs_dev_over_all_blocks"), f_sci(1))
+    nb.num(g, "compileDoublings", W6B, ("criterion_A", "ec_double_counts", 0), f_int)
+    nb.num(g, "compileEcAdds", W6B, ("criterion_A", "ec_add_counts", 0), f_int)
+    nb.num(g, "libBlocks", W6B, ("compiler", "library_blocks"), f_int)
+    nb.num(g, "libTables", W6B, ("compiler", "library_tables"), f_int)
+    nb.num(g, "vevalTwoGQComparisons", E1, ("summary", "g_q_comparisons"), f_int)
+    cd = nb.node(E1)["summary"]["canary_detection"]
+    cdet = sum(cd[k] for k in cd.keys())
+    cin = nb.get(E1, ("summary", "canary_inputs"))
+    nb.derived(g, "vevalTwoViolDetected", cdet, f_int, f"sum {E1} :: summary > canary_detection > *")
+    nb.derived(g, "vevalTwoViolPlanted", len(cd) * cin, f_int,
+               f"len({E1} :: summary > canary_detection) x summary > canary_inputs")
+    nb.num(g, "vevalTwoBlocks", E2, ("summary", "blocks"), f_int)
+    nb.num(g, "vevalTwoBlocksPathTwo", E2, ("summary", "pass_path2"), f_int)
+    nb.num(g, "vevalTwoBlocksMaxDev", E2, ("summary", "max_dev"), f_sci(1))
+    nb.num(g, "vevalTwoMutations", E2, ("summary", "mutations"), f_int)
+    nb.num(g, "vevalTwoMutationsRejected", E2, ("summary", "mutations_rejected_both"), f_int)
+    nb.num(g, "czHdirectRefKey", W4, ("noiseless", "cz_by_design", "H-direct|T5|4,4", "cz_d7"), f_int,
+           "H-direct circuit for the package key")
+    for lab, key in (("Hdirect", "H-direct"), ("Ldirect", "L-direct"), ("Lmerged", "L-merged"),
+                     ("Lconj", "L-conj")):
+        nb.num(g, f"etaUnifMin{lab}Kmedian", W4, ("design_eval", f"{key}|T5|4|4|K-median", "eta_min"), f_fix(3))
+        nb.num(g, f"durWFour{lab}Min", W4, ("design_eval", f"{key}|T5|4|4|K-median", "duration_us", 0), f_fix(0))
+        nb.num(g, f"durWFour{lab}Max", W4, ("design_eval", f"{key}|T5|4|4|K-median", "duration_us", 1), f_fix(0))
+    nb.num(g, "etaStarMinHdirectKmedian", W4, ("design_eval", "H-direct|T5|4|4|K-median", "eta_star_min"),
+           f_fix(3))
+    for lab, key in (("Lmerged", "L-merged"), ("Lconj", "L-conj")):
+        for s in ("K-median", "K-layered"):
+            nb.num(g, mname("nNinetyRuleR", lab, s), W4, ("design_eval", f"{key}|T5|4|4|{s}", "n90_worst"),
+                   f_inf_int)
+    cr = nb.node(BE)["curves"]["K-median"]["crossings_worst_key"]
+    tg = sorted(int(k.split("=")[1]) for k in cr.keys())
+    nb.derived(g, "breakevenTargetLow", tg[0], f_int,
+               f"min over keys 'N90_worst=<N>' of {BE} :: curves > K-median > crossings_worst_key")
+    nb.derived(g, "breakevenTargetHigh", tg[-1], f_int,
+               f"max over keys 'N90_worst=<N>' of {BE} :: curves > K-median > crossings_worst_key")
+
+    # ---- rule R (W2) parameters
+    g = "rule_R_extra"
+    nb.num(g, "ruleRGmin", W2, ("decoder", "g_min"), lambda v: f"{v:g}")
+    nb.num(g, "ruleRZv", W2, ("decoder", "z_v"), lambda v: f"{v:g}")
+
+    # ---- rule S frozen parameters and checks (W6a)
+    g = "rule_S_extra"
+    nb.num(g, "statEtaZero", W6A, ("prereg", "rule", "statistic", "eta0"), lambda v: f"{v:g}")
+    nb.num(g, "indepPseudo", W6A, ("prereg", "rule", "independence", "components", 0, "smooth_pseudocounts"),
+           f_int)
+    nb.num(g, "indepEps", W6A, ("prereg", "rule", "independence", "components", 0, "eps"), lambda v: f"{v:g}")
+    nb.derived(g, "indepOneMinusEps", 1 - nb.get(W6A, ("prereg", "rule", "independence", "components", 0, "eps")),
+               lambda v: f"{v:g}", "1 - indepEps")
+    for lab, d in (("Ldirect", "L-direct/T5/(4,4)"), ("Hdirect", "H-direct/T5/(4,4)")):
+        for reg in ("Va", "Vb"):
+            v = nb.node(W6A)["visibility_fit"][d][reg]
+            vals = [v[i] for i in range(len(v))]
+            nb.derived(g, f"vis{lab}{reg}", vals, f_tuple(4), f"{W6A} :: visibility_fit > {d} > {reg}")
+    nb.num(g, "validityWSixAFixed", W6A, ("validity", "0.1", "a2_max_exact", "1024"), f_fix(4),
+           "two-point exact, alpha = 0.1, N = 1024")
+    nb.num(g, "validityWSixAAnytime", W6A, ("validity", "0.1", "a1_max_anytime"), f_fix(4), "alpha = 0.1")
+    nb.num(g, "centringLemmaErr", W6A, ("selftest", "7_centring_lemma_maxabs"), f_sci(1))
+    rowsL = list(nb.get(MG, ("designs", "L-direct/T5/(4,4)")))
+    i4f = [rr["f"] for rr in rowsL].index(4.0)
+    nb.num(g, "miMinLdirectXFour", MG, ("designs", "L-direct/T5/(4,4)", i4f, "MI_min"), f_sci(1))
+    nb.num(g, "miMaxLdirectXFour", MG, ("designs", "L-direct/T5/(4,4)", i4f, "MI_max"), f_sci(1))
+    rowsH = list(nb.get(MG, ("designs", "H-direct/T5/(4,4)")))
+    gneg = [rr["f"] for rr in rowsH if rr["SPEC_default_g"]["margin_min"] < 0]
+    fpos = [rr["f"] for rr in rowsH if rr["frozen"]["margin_min"] > 0]
+    nb.derived(g, "gNegFactorHdirect", min(gneg), lambda v: f"{v:g}",
+               f"min f with {MG} :: designs > H-direct > [] > SPEC_default_g > margin_min < 0")
+    nb.derived(g, "frozenPosMaxFactorHdirect", max(fpos), lambda v: f"{v:g}",
+               f"max f with {MG} :: designs > H-direct > [] > frozen > margin_min > 0")
+    amk = _first(nb.node(W6A)["amendment"].keys(), lambda k: k.startswith("A3_worst_key_P_indep"))
+    mm = re.match(r"A3_worst_key_P_indep_N(\d+)_p01_(\d+)_p10_(\d+)$", amk)
+    nb.derived(g, "amendN", int(mm.group(1)), f_int, f"parsed from key name {W6A} :: amendment > {amk}")
+    nb.derived(g, "amendPzeroOne", int(mm.group(2)) / 100, f_fix(2), f"parsed from key name {amk} (p01 / 100)")
+    nb.derived(g, "amendPoneZero", int(mm.group(3)) / 100, f_fix(2), f"parsed from key name {amk} (p10 / 100)")
+    nb.num(g, "amendPowerVOne", W6A, ("amendment", amk, "I7"), f_fix(3), "round-2 choice I7 (frozen v1)")
+    nb.num(g, "amendPowerVTwo", W6A, ("amendment", amk, "I9"), f_fix(3), "amended choice I9 (frozen v2)")
+    sha = nb.get(W6A, ("prereg", "file_sha256"))
+    nb.derived(g, "shaPreregShort", sha, lambda v: v[:8] + r"\ldots{}" + v[-4:],
+               f"{W6A} :: prereg > file_sha256 (first 8 and last 4 hex digits)")
+
+    # ---- campaign v3 (W7) registered constants and simulated outcomes
+    g = "campaign_extra"
+    rnt = ("protocol", "rule_NT")
+    nb.num(g, "ntFactor", CV3, rnt + ("factor",), lambda v: f"{v:g}")
+    nb.num(g, "ntSdMult", CV3, rnt + ("sd_multiplier",), lambda v: f"{v:g}")
+    nb.num(g, "ntPowA", CV3, rnt + ("powerlaw", "A"), f_fix(2))
+    nb.num(g, "ntPowP", CV3, rnt + ("powerlaw", "p"), f_fixs(3))
+    grid = list(nb.get(CV3, rnt + ("grid",)))
+    nb.derived(g, "ntGridMin", min(grid), f_int, f"min {CV3} :: protocol > rule_NT > grid")
+    nb.derived(g, "ntGridMax", max(grid), f_int, f"max {CV3} :: protocol > rule_NT > grid")
+    nb.derived(g, "ntGridLen", len(grid), f_int, f"len {CV3} :: protocol > rule_NT > grid")
+    nb.num(g, "ntEtaThrEightK", CV3, rnt + ("eta_thresholds", "8192"), f_fix(4))
+    nb.num(g, "ntEtaThrCap", CV3, rnt + ("eta_thresholds", "40960"), f_fix(4))
+    me = nb.node(CV3)["budget"]["max_execution_time_s"]
+    mk = {k: me[k] for k in me.keys()}
+    names = {"P1": "MaxExecPOne", "P2": "MaxExecPTwo", "P3": "MaxExecPThree", "A ": "MaxExecA", "A'": "MaxExecAprime"}
+    for pre, nm in names.items():
+        k = _first(mk.keys(), lambda kk: kk.startswith(pre))
+        nb.add(g, nm[0].lower() + nm[1:], mk[k], f_int, f"{CV3} :: budget > max_execution_time_s > {k}")
+    capsum = sum(mk.values())
+    nb.derived(g, "maxExecPreBSum", capsum, f_int, f"sum {CV3} :: budget > max_execution_time_s > *")
+    mb_ = ("budget", "max_execution_time_s_job_B_by_N_T")
+    b4 = nb.num(g, "maxExecJobBMin", CV3, mb_ + ("4096",), f_int)
+    b20 = nb.num(g, "maxExecJobBTwentyK", CV3, mb_ + ("20480",), f_int)
+    b40 = nb.get(CV3, mb_ + ("40960",))
+    nb.derived(g, "capSumAtTwentyK", capsum + b20, f_int, "maxExecPreBSum + maxExecJobBTwentyK")
+    nb.derived(g, "capSumAtCap", capsum + b40, f_int, "maxExecPreBSum + max_execution_time_s_job_B_by_N_T > 40960")
+    _ = b4
+    cc = ("design", "calibration_circuits")
+    nb.num(g, "calAPattern", CV3, cc + ("CALA", "pattern"), lambda v: rf"\texttt{{{v}}}")
+    nb.num(g, "calACell", CV3, cc + ("CALA", "expected_cell"), f_int)
+    nb.num(g, "calBPattern", CV3, cc + ("CALB", "pattern"), lambda v: rf"\texttt{{{v}}}")
+    nb.num(g, "calBCell", CV3, cc + ("CALB", "expected_cell"), f_int)
+    og = nb.get(CV3, ("certification", "order_guard", "rule"))
+    mo = re.search(r"E \+ (\d+) sqrt\(E\+1\) \+ ([0-9.]+) N", og)
+    nb.derived(g, "orderGuardK", int(mo.group(1)), f_int, f"regex on {CV3} :: certification > order_guard > rule")
+    nb.derived(g, "orderGuardFrac", float(mo.group(2)), lambda v: f"{v:g}",
+               f"regex on {CV3} :: certification > order_guard > rule")
+    nb.num(g, "canaryMissed", W7, ("canary", "missed_nonidentity"), f_int)
+    nperm = nb.get(W7, ("canary", "n_permutations"))
+    nb.derived(g, "canaryPerms", nperm - 1, f_int, f"{W7} :: canary > n_permutations - 1 (non-identity)")
+    nb.num(g, "katMissedOnly", W7, ("kat_errors", "missed_kat_only"), f_int)
+    nb.num(g, "katMissedCanary", W7, ("kat_errors", "missed_with_canary"), f_int)
+    out0 = nb.node(W7)["kat_errors"]["gate"][0]["outcomes_kat_only"]
+    nb.derived(g, "katTrialsPerError", sum(out0[k] for k in out0.keys()), f_int,
+               f"sum {W7} :: kat_errors > gate > 0 > outcomes_kat_only > *")
+    errs = sorted({nb.node(W7)["kat_errors"]["gate"][i]["error"].split("_")[0]
+                   for i in range(len(nb.node(W7)["kat_errors"]["gate"]))} - {"E0"})
+    nb.derived(g, "katErrorTypes", len([e for e in errs if "+" not in e]), f_int,
+               f"count distinct single error codes E1.. in {W7} :: kat_errors > gate > [] > error")
+    prot = list(nb.get(OC, ("protocol_rows",)))
+    for i, rr in enumerate(prot):
+        if rr["tag"] != "main" or rr["scenario"] not in ("K-median-x1.5", "K-layered"):
+            continue
+        sr = nb.node(OC)["protocol_rows"][i]["stop_reasons"]
+        reasons = {k: sr[k] for k in sr.keys()}
+        tr = rr["trials"]
+        kat = sum(v for k, v in reasons.items() if "not certified" in k)
+        tab = sum(v for k, v in reasons.items() if "table STOP" in k)
+        cap = sum(v for k, v in reasons.items() if "budget cap" in k)
+        src_ = f"{OC} :: protocol_rows > {i} > stop_reasons (reason strings matched)"
+        if rr["scenario"] == "K-median-x1.5":
+            nb.derived(g, "stopKatShareXOnePtFive", kat / tr, f_pct(1), src_ + " 'not certified' / trials")
+            nb.derived(g, "stopTableShareXOnePtFive", tab / tr, f_pct(1), src_ + " 'table STOP' / trials")
+            nb.derived(g, "stopCapShareXOnePtFive", cap / tr, f_pct(1), src_ + " 'budget cap' / trials")
+        else:
+            nb.derived(g, "stopTotalKlayered", kat + tab + cap, f_int, src_ + " total")
+            nb.derived(g, "stopCapKlayered", cap, f_int, src_ + " 'budget cap'")
+            nb.derived(g, "stopKatKlayered", kat, f_int, src_ + " 'not certified'")
+    nb.num(g, "calShotsWorst", E7, ("worst", "base_one", "calibration_shots"), f_int)
+    paths = list(nb.get(BUD, ("paths",)))
+    for nm, pth in (("SixteenK", "A -> B(N_T=16384)"), ("FortyK", "A -> B(N_T=40960)")):
+        ip = _first(range(len(paths)), lambda i: paths[i]["path"] == pth)
+        nb.num(g, f"costFixedLdirect{nm}Base", BUD, ("paths", ip, "base_one"), f_fix(1), pth)
+        nb.num(g, f"costFixedLdirect{nm}PessPub", BUD, ("paths", ip, "pess_per_pub"), f_fix(1), pth)
+    nb.num(g, "qpuOverheadBase", BUD, ("variants", "base", "overhead_s"), f_int)
+    nb.num(g, "qpuRepDelayBase", BUD, ("variants", "base", "rep_delay_us"), f_int)
+    nb.num(g, "qpuOverheadPess", BUD, ("variants", "pess", "overhead_s"), f_int)
+    nb.num(g, "qpuRepDelayPess", BUD, ("variants", "pess", "rep_delay_us"), f_int)
+    pd = nb.get(BUD, ("variants", "pess", "durations"))
+    mp = re.search(r"\(([0-9.]+)-([0-9.]+) us; CAL ([0-9.]+)-([0-9.]+) us\)", pd)
+    nb.derived(g, "durLdirectPessMin", float(mp.group(1)), f_fix(1), f"regex on {BUD} :: variants > pess > durations")
+    nb.derived(g, "durLdirectPessMax", float(mp.group(2)), f_fix(1), f"regex on {BUD} :: variants > pess > durations")
+    bd = nb.get(BUD, ("variants", "base", "durations"))
+    mb2 = re.search(r"CAL ([0-9.]+)-([0-9.]+) us", bd)
+    nb.derived(g, "durCalBase", float(mb2.group(2)), f_fix(0), f"regex on {BUD} :: variants > base > durations")
+    nb.derived(g, "durCalPess", float(mp.group(4)), f_fix(0), f"regex on {BUD} :: variants > pess > durations")
+
+    # ---- first-round verification (V-eval), H-direct under rule R
+    g = "verification_v_eval1"
+    nb.num(g, "vevalOneDPHdirect", VE1, ("v9_summary", "hdirect_max_abs_dp"), f_fix(3))
+    nb.num(g, "vevalOneDEtaHdirect", VE1, ("v9_summary", "hdirect_max_abs_deta_uniform"), f_fix(4))
+    od = ("v9_summary", "other_designs")
+    nb.num(g, "vevalOneLdirectFirstRunDP", VE1, od + ("LD_4.npz", "dp", "4096"), f_fixs(3),
+           "one L-direct key, first Aer run, N = 4096")
+    nb.num(g, "vevalOneLdirectRerunDP", VE1, od + ("LD_4_r2.npz", "dp", "4096"), f_fixs(3),
+           "same key, rerun with another seed, N = 4096")
+
+    # ---- M4H criteria and v4 protocol skeleton (registered texts; results stay placeholders)
+    g = "m4h_spec"
+    h3 = r"K-median ≥ (\d+\.\d+), K-layered ≥ (\d+\.\d+), K-median ×1\.5 ≥ (\d+\.\d+)"
+    nb.regex(g, "hThreeKmedian", MSH, h3, lambda v: f"{v:.2f}", 1)
+    nb.regex(g, "hThreeKlayered", MSH, h3, lambda v: f"{v:.2f}", 2)
+    nb.regex(g, "hThreeXOnePtFive", MSH, h3, lambda v: f"{v:.2f}", 3)
+    nb.regex(g, "hFiveTrials", MSH, r"각 10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)회 이상", f_sci(0), 1, cast=ev._pow10_sup)
+    h7 = r"η 차이 ≤ (\d+\.\d+), P\(인증\) 차이 ≤ (\d+\.\d+)"
+    nb.regex(g, "hSevenEta", MSH, h7, lambda v: f"{v:g}", 1)
+    nb.regex(g, "hSevenP", MSH, h7, lambda v: f"{v:g}", 2)
+    nb.regex(g, "vFourJobAShots", SPEC4, r"KF × ([0-9,]+)\.", f_int, 1, int)
+    nb.regex(g, "vFourCalBShots", SPEC4, r"CALA/CALB × ([0-9,]+) \(KF replica optional\)", f_int, 1, int)
+    nb.regex(g, "vFourTargetShots", SPEC4, r"Job B: \d+ targets × ([0-9,]+),", f_int, 1, int)
+
+
 def write(nb: Numbers, m4h: dict):
     lines = [
         "% numbers.tex -- GENERATED by paper/scripts/make_numbers.py; do not edit by hand.",
@@ -551,6 +895,7 @@ def main():
     args = ap.parse_args()
     nb = Numbers()
     build(nb)
+    build_paper(nb)
     m4h = add_m4h(nb, args.m4h)
     write(nb, m4h)
     print(f"wrote {OUT_TEX} ({len(nb.items)} macros; M4H used={m4h['used']})")

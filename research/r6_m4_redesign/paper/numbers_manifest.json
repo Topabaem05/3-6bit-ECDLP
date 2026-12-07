@@ -20,7 +20,8 @@
         "cz_per_stage/cb[1]",
         "cz_per_stage/cb[2]",
         "cz_per_stage/cb[3]",
-        "cz_total"
+        "cz_total",
+        "depth_2q"
       ]
     },
     {
@@ -48,6 +49,12 @@
       "path": "r6_m4_redesign/MILESTONE_H.md",
       "sha256": "48607842365685aabc01eb2d2f519728a22b063c5ab9f61e31f8c460cdd53c0f",
       "keys": [
+        "regex:K-median ≥ (\\d+\\.\\d+), K-layered ≥ (\\d+\\.\\d+), K-median ×1\\.5 ≥ (\\d+\\.\\d+)#g1",
+        "regex:K-median ≥ (\\d+\\.\\d+), K-layered ≥ (\\d+\\.\\d+), K-median ×1\\.5 ≥ (\\d+\\.\\d+)#g2",
+        "regex:K-median ≥ (\\d+\\.\\d+), K-layered ≥ (\\d+\\.\\d+), K-median ×1\\.5 ≥ (\\d+\\.\\d+)#g3",
+        "regex:η 차이 ≤ (\\d+\\.\\d+), P\\(인증\\) 차이 ≤ (\\d+\\.\\d+)#g1",
+        "regex:η 차이 ≤ (\\d+\\.\\d+), P\\(인증\\) 차이 ≤ (\\d+\\.\\d+)#g2",
+        "regex:각 10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)회 이상#g1",
         "regex:고정 N_T = ([0-9,]+)#g1"
       ]
     },
@@ -56,7 +63,57 @@
       "sha256": "6cb738938ca22f0a95318a6bf05ecaee841410acf4c042a63e29098eb77397f0",
       "keys": [
         "regex:#E = r = (\\d+)#g1",
-        "regex:package key is d\\* = (\\d+)#g1"
+        "regex:2Q depth [0-9,]+, ~(\\d+)–(\\d+) µs#g1",
+        "regex:2Q depth [0-9,]+, ~(\\d+)–(\\d+) µs#g2",
+        "regex:G = \\((\\d+),\\s*(\\d+)\\)#g1",
+        "regex:G = \\((\\d+),\\s*(\\d+)\\)#g2",
+        "regex:hypothetical (\\d+)-CZ circuit#g1",
+        "regex:package key is d\\* = (\\d+)#g1",
+        "regex:y² = x³ \\+ (\\d+)x \\+ (\\d+) over F_(\\d+)#g1",
+        "regex:y² = x³ \\+ (\\d+)x \\+ (\\d+) over F_(\\d+)#g2",
+        "regex:y² = x³ \\+ (\\d+)x \\+ (\\d+) over F_(\\d+)#g3"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/SPEC_v4.md",
+      "sha256": "553bcf9c2ce123d66da9d8c10d30b40435a74910893d8e274470a6ff1c888d89",
+      "keys": [
+        "regex:CALA/CALB × ([0-9,]+) \\(KF replica optional\\)#g1",
+        "regex:Job B: \\d+ targets × ([0-9,]+),#g1",
+        "regex:KF × ([0-9,]+)\\.#g1"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/verification/v_eval/results.json",
+      "sha256": "e51748b9a3e4f70511dc0fdf2192c8af653d6f43d50585a28a69aa74617638f3",
+      "keys": [
+        "v9_summary/hdirect_max_abs_deta_uniform",
+        "v9_summary/hdirect_max_abs_dp",
+        "v9_summary/other_designs/LD_4.npz/dp/4096",
+        "v9_summary/other_designs/LD_4_r2.npz/dp/4096"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/verification/v_eval2/out/e1_A.json",
+      "sha256": "75651e37b73df6b8f6adecf3c46b9eeec94158281a03c97c3dee9af735bf9309",
+      "keys": [
+        "summary/canary_detection/coordinate_eq",
+        "summary/canary_detection/dlog_search_point_eq",
+        "summary/canary_detection/mixed_ec_op",
+        "summary/canary_detection/table_compare",
+        "summary/canary_inputs",
+        "summary/g_q_comparisons"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/verification/v_eval2/out/e2_B.json",
+      "sha256": "fc1d45971f74c0639ed1f09c8fd8174a78a56f34833a659f18c3ee410d99125f",
+      "keys": [
+        "summary/blocks",
+        "summary/max_dev",
+        "summary/mutations",
+        "summary/mutations_rejected_both",
+        "summary/pass_path2"
       ]
     },
     {
@@ -74,6 +131,13 @@
         "fixed/6144/min_p",
         "fixed/6144/trials_per_key",
         "protocol/K-median/p_all10"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/verification/v_eval2/out/e7_E.json",
+      "sha256": "08e4f4d92ebce30d1183f4a113d6fef87df6bc2fa285ccabdb34bde5ea21e565",
+      "keys": [
+        "worst/base_one/calibration_shots"
       ]
     },
     {
@@ -131,9 +195,116 @@
       ]
     },
     {
+      "path": "r6_m4_redesign/w1a_direct/results.json",
+      "sha256": "0f66e4c3dfc423492bda940c6346f05d46ef0682934a55586930da9d5f9cab2a",
+      "keys": [
+        "per_constant_best/k10|T5/cz",
+        "per_constant_best/k10|path5/cz",
+        "per_constant_best/k1|T5/cz",
+        "per_constant_best/k1|path5/cz",
+        "per_constant_best/k2|T5/cz",
+        "per_constant_best/k2|path5/cz",
+        "per_constant_best/k3|T5/cz",
+        "per_constant_best/k3|path5/cz",
+        "per_constant_best/k4|T5/cz",
+        "per_constant_best/k4|path5/cz",
+        "per_constant_best/k5|T5/cz",
+        "per_constant_best/k5|path5/cz",
+        "per_constant_best/k6|T5/cz",
+        "per_constant_best/k6|path5/cz",
+        "per_constant_best/k7|T5/cz",
+        "per_constant_best/k7|path5/cz",
+        "per_constant_best/k8|T5/cz",
+        "per_constant_best/k8|path5/cz",
+        "per_constant_best/k9|T5/cz",
+        "per_constant_best/k9|path5/cz",
+        "proved_cz_lower_bound/bound/k1/T5/cz_lower_bound",
+        "proved_cz_lower_bound/bound/k1/path5/cz_lower_bound",
+        "proved_cz_lower_bound/bound/k10/T5/cz_lower_bound",
+        "proved_cz_lower_bound/bound/k10/path5/cz_lower_bound",
+        "proved_cz_lower_bound/bound/k2/T5/cz_lower_bound",
+        "proved_cz_lower_bound/bound/k2/path5/cz_lower_bound",
+        "proved_cz_lower_bound/bound/k3/T5/cz_lower_bound",
+        "proved_cz_lower_bound/bound/k3/path5/cz_lower_bound",
+        "proved_cz_lower_bound/bound/k4/T5/cz_lower_bound",
+        "proved_cz_lower_bound/bound/k4/path5/cz_lower_bound",
+        "proved_cz_lower_bound/bound/k5/T5/cz_lower_bound",
+        "proved_cz_lower_bound/bound/k5/path5/cz_lower_bound",
+        "proved_cz_lower_bound/bound/k6/T5/cz_lower_bound",
+        "proved_cz_lower_bound/bound/k6/path5/cz_lower_bound",
+        "proved_cz_lower_bound/bound/k7/T5/cz_lower_bound",
+        "proved_cz_lower_bound/bound/k7/path5/cz_lower_bound",
+        "proved_cz_lower_bound/bound/k8/T5/cz_lower_bound",
+        "proved_cz_lower_bound/bound/k8/path5/cz_lower_bound",
+        "proved_cz_lower_bound/bound/k9/T5/cz_lower_bound",
+        "proved_cz_lower_bound/bound/k9/path5/cz_lower_bound"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/w1b_conj/results.json",
+      "sha256": "9db521b78fee91c7852e51ce5b8855f57fe447d6f17053c463fa7f3d6b27a51b",
+      "keys": [
+        "core_search/T5/min_inner_core_cost",
+        "core_search/path5/min_inner_core_cost",
+        "lconj/T5/per_stage_native/[10]G/cz",
+        "lconj/T5/per_stage_native/[10]G/parts/raw_total",
+        "lconj/T5/per_stage_native/[10]G/parts/sigma",
+        "lconj/T5/per_stage_native/[10]G/parts/tau",
+        "lconj/T5/per_stage_native/[1]G/cz",
+        "lconj/T5/per_stage_native/[1]G/parts/raw_total",
+        "lconj/T5/per_stage_native/[1]G/parts/sigma",
+        "lconj/T5/per_stage_native/[1]G/parts/tau",
+        "lconj/T5/per_stage_native/[2]G/cz",
+        "lconj/T5/per_stage_native/[2]G/parts/raw_total",
+        "lconj/T5/per_stage_native/[2]G/parts/sigma",
+        "lconj/T5/per_stage_native/[2]G/parts/tau",
+        "lconj/T5/per_stage_native/[3]G/cz",
+        "lconj/T5/per_stage_native/[3]G/parts/raw_total",
+        "lconj/T5/per_stage_native/[3]G/parts/sigma",
+        "lconj/T5/per_stage_native/[3]G/parts/tau",
+        "lconj/T5/per_stage_native/[4]G/cz",
+        "lconj/T5/per_stage_native/[4]G/parts/raw_total",
+        "lconj/T5/per_stage_native/[4]G/parts/sigma",
+        "lconj/T5/per_stage_native/[4]G/parts/tau",
+        "lconj/T5/per_stage_native/[5]G/cz",
+        "lconj/T5/per_stage_native/[5]G/parts/raw_total",
+        "lconj/T5/per_stage_native/[5]G/parts/sigma",
+        "lconj/T5/per_stage_native/[5]G/parts/tau",
+        "lconj/T5/per_stage_native/[6]G/cz",
+        "lconj/T5/per_stage_native/[6]G/parts/raw_total",
+        "lconj/T5/per_stage_native/[6]G/parts/sigma",
+        "lconj/T5/per_stage_native/[6]G/parts/tau",
+        "lconj/T5/per_stage_native/[7]G/cz",
+        "lconj/T5/per_stage_native/[7]G/parts/raw_total",
+        "lconj/T5/per_stage_native/[7]G/parts/sigma",
+        "lconj/T5/per_stage_native/[7]G/parts/tau",
+        "lconj/T5/per_stage_native/[8]G/cz",
+        "lconj/T5/per_stage_native/[8]G/parts/raw_total",
+        "lconj/T5/per_stage_native/[8]G/parts/sigma",
+        "lconj/T5/per_stage_native/[8]G/parts/tau",
+        "lconj/T5/per_stage_native/[9]G/cz",
+        "lconj/T5/per_stage_native/[9]G/parts/raw_total",
+        "lconj/T5/per_stage_native/[9]G/parts/sigma",
+        "lconj/T5/per_stage_native/[9]G/parts/tau"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/w1c_reachable/results.json",
+      "sha256": "b054518a0990a1011b4e4b1bef7b50b0d5a8880eda2e1301f4a57a65c0194f78",
+      "keys": [
+        "totals_summary/[]/layout",
+        "totals_summary/[]/m_a",
+        "totals_summary/[]/min_total_cz",
+        "totals_summary/[]/package_full_domain_total_T5",
+        "verification/max_abs_dev_over_all_blocks"
+      ]
+    },
+    {
       "path": "r6_m4_redesign/w2_decoder/results.json",
       "sha256": "c700055d0dfd7df586e1e2e788e31bb1476d7b0515eaab6b391d4534129ea7c2",
       "keys": [
+        "decoder/g_min",
+        "decoder/z_v",
         "null_calibration/all/false_cert_R",
         "null_calibration/all/trials",
         "null_calibration/keyed_dyn/false_cert_M",
@@ -159,9 +330,23 @@
       "sha256": "ca4b97e42da1a3d3f968bb231f04eca71e5984dfa17cd4f819426a67d90ca196",
       "keys": [
         "design_eval/H-direct|T5|4|4|K-layered/n90_worst",
+        "design_eval/H-direct|T5|4|4|K-median/duration_us/[]",
+        "design_eval/H-direct|T5|4|4|K-median/eta_min",
+        "design_eval/H-direct|T5|4|4|K-median/eta_star_min",
         "design_eval/H-direct|T5|4|4|K-median/n90_worst",
+        "design_eval/L-conj|T5|4|4|K-layered/n90_worst",
+        "design_eval/L-conj|T5|4|4|K-median/duration_us/[]",
+        "design_eval/L-conj|T5|4|4|K-median/eta_min",
+        "design_eval/L-conj|T5|4|4|K-median/n90_worst",
         "design_eval/L-direct|T5|4|4|K-layered/n90_worst",
+        "design_eval/L-direct|T5|4|4|K-median/duration_us/[]",
+        "design_eval/L-direct|T5|4|4|K-median/eta_min",
         "design_eval/L-direct|T5|4|4|K-median/n90_worst",
+        "design_eval/L-merged|T5|4|4|K-layered/n90_worst",
+        "design_eval/L-merged|T5|4|4|K-median/duration_us/[]",
+        "design_eval/L-merged|T5|4|4|K-median/eta_min",
+        "design_eval/L-merged|T5|4|4|K-median/n90_worst",
+        "noiseless/cz_by_design/H-direct|T5|4,4/cz_d7",
         "noiseless/cz_by_design/H-direct|T5|4,4/cz_range/[]",
         "noiseless/cz_by_design/L-conj|T5|4,4/cz_range/[]",
         "noiseless/cz_by_design/L-direct|T5|4,4/cz_d7",
@@ -170,9 +355,20 @@
       ]
     },
     {
+      "path": "r6_m4_redesign/w4_eval/w4lib.py",
+      "sha256": "5264803c2cc4d33c8a6e52443910c6e5280513afcea3b6f9681cad3f29f9dad8",
+      "keys": [
+        "<full text>"
+      ]
+    },
+    {
       "path": "r6_m4_redesign/w6_ldirect/results.json",
       "sha256": "bf3d3e7f613dc741359bbeabd76350bf049b6eedc8268d56ca377afb437e7517",
       "keys": [
+        "compiler/library_blocks",
+        "compiler/library_tables",
+        "criterion_A/ec_add_counts/[]",
+        "criterion_A/ec_double_counts/[]",
         "criterion_B/blocks_checked",
         "criterion_B/max_abs_dev",
         "delivery/kats",
@@ -227,14 +423,19 @@
       "path": "r6_m4_redesign/w6_rigorous/out/s5b_margins.json",
       "sha256": "f61b1b9dd323aaf1d1f28ec5e69ede0aa0673f23a895c816b5887112055e9080",
       "keys": [
+        "designs/H-direct/T5/(4,4)/[]/SPEC_default_g/margin_min",
+        "designs/H-direct/T5/(4,4)/[]/f",
         "designs/H-direct/T5/(4,4)/[]/frozen/margin_min",
         "designs/H-direct/T5/(4,4)/[]/frozen/margin_min_normalised",
+        "designs/L-direct/T5/(4,4)/[]/MI_max",
+        "designs/L-direct/T5/(4,4)/[]/MI_min",
         "designs/L-direct/T5/(4,4)/[]/SPEC_default_g/margin_min",
         "designs/L-direct/T5/(4,4)/[]/SPEC_default_g/n_keys_negative",
         "designs/L-direct/T5/(4,4)/[]/f",
         "designs/L-direct/T5/(4,4)/[]/frozen/margin_min",
         "designs/L-direct/T5/(4,4)/[]/frozen/margin_min_normalised",
-        "designs/L-direct/T5/(4,4)/[]/frozen/n_keys_negative"
+        "designs/L-direct/T5/(4,4)/[]/frozen/n_keys_negative",
+        "factors/[]"
       ]
     },
     {
@@ -275,19 +476,58 @@
       "path": "r6_m4_redesign/w6_rigorous/results.json",
       "sha256": "c1cbe70c12c513894889e5fc91620fa9592c2766cd8d5cc3975426b841e45af6",
       "keys": [
+        "amendment/A3_worst_key_P_indep_N16384_p01_002_p10_010/I7",
+        "amendment/A3_worst_key_P_indep_N16384_p01_002_p10_010/I9",
+        "prereg/file_sha256",
+        "prereg/rule/independence/components/[]/eps",
+        "prereg/rule/independence/components/[]/smooth_pseudocounts",
         "prereg/rule/independence/split/den",
         "prereg/rule/independence/split/num",
+        "prereg/rule/statistic/eta0",
         "prereg/rule/theta_grid/K",
         "prereg/rule/theta_grid/hi",
         "prereg/rule/theta_grid/lo",
         "prereg_round1/n_candidates",
         "prereg_round2/n_candidates",
+        "selftest/7_centring_lemma_maxabs",
         "theorem/alpha1",
         "theorem/alpha2",
         "theorem/bound_campaign_10_targets_union",
         "theorem/bound_class_ii",
         "theorem/bound_per_key",
-        "theorem/bound_product_laws"
+        "theorem/bound_product_laws",
+        "validity/0.1/a1_max_anytime",
+        "validity/0.1/a2_max_exact/1024",
+        "visibility_fit/H-direct/T5/(4,4)/Va/[]",
+        "visibility_fit/H-direct/T5/(4,4)/Vb/[]",
+        "visibility_fit/L-direct/T5/(4,4)/Va/[]",
+        "visibility_fit/L-direct/T5/(4,4)/Vb/[]"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/w7_campaign/campaign_v3.json",
+      "sha256": "61bf6b723afc1d9e41640df4a7707eb9e2a4dbcabe36f46d6d6c781e00b62c49",
+      "keys": [
+        "budget/max_execution_time_s/A KAT gate + MCM calibration",
+        "budget/max_execution_time_s/A' KAT escalation (fresh data)",
+        "budget/max_execution_time_s/P1 usage probe",
+        "budget/max_execution_time_s/P2 usage probe",
+        "budget/max_execution_time_s/P3 sub-job split probe",
+        "budget/max_execution_time_s_job_B_by_N_T/20480",
+        "budget/max_execution_time_s_job_B_by_N_T/4096",
+        "budget/max_execution_time_s_job_B_by_N_T/40960",
+        "certification/order_guard/rule",
+        "design/calibration_circuits/CALA/expected_cell",
+        "design/calibration_circuits/CALA/pattern",
+        "design/calibration_circuits/CALB/expected_cell",
+        "design/calibration_circuits/CALB/pattern",
+        "protocol/rule_NT/eta_thresholds/40960",
+        "protocol/rule_NT/eta_thresholds/8192",
+        "protocol/rule_NT/factor",
+        "protocol/rule_NT/grid/[]",
+        "protocol/rule_NT/powerlaw/A",
+        "protocol/rule_NT/powerlaw/p",
+        "protocol/rule_NT/sd_multiplier"
       ]
     },
     {
@@ -296,10 +536,19 @@
       "keys": [
         "max_execution_time_s_job_B_by_N_T/32768",
         "max_execution_time_s_job_B_by_N_T/40960",
+        "paths/[]/base_one",
+        "paths/[]/path",
+        "paths/[]/pess_per_pub",
         "per_shot_cost_threshold/rows/worst allowed (A, A', B at cap)/per_shot_ms_one_subjob_2s",
         "per_shot_cost_threshold/rows/worst allowed (A, A', B at cap)/per_shot_ms_one_subjob_5s",
         "per_shot_cost_threshold/rows/worst allowed (A, A', B at cap)/per_shot_ms_per_pub_2s",
         "per_shot_cost_threshold/rows/worst allowed (A, A', B at cap)/per_shot_ms_per_pub_5s",
+        "variants/base/durations",
+        "variants/base/overhead_s",
+        "variants/base/rep_delay_us",
+        "variants/pess/durations",
+        "variants/pess/overhead_s",
+        "variants/pess/rep_delay_us",
         "worst_allowed/base_one",
         "worst_allowed/base_per_pub",
         "worst_allowed/pess_one",
@@ -325,6 +574,10 @@
         "protocol_rows/[]/p_all10_wilson/[]",
         "protocol_rows/[]/qpu_s/base_one/mean",
         "protocol_rows/[]/scenario",
+        "protocol_rows/[]/stop_reasons/a KAT was not certified at 16,384",
+        "protocol_rows/[]/stop_reasons/needs N_T = 49152 > budget cap 40960",
+        "protocol_rows/[]/stop_reasons/needs N_T = 65536 > budget cap 40960",
+        "protocol_rows/[]/stop_reasons/needs N_T > 65,536 (W6a table STOP)",
         "protocol_rows/[]/tag",
         "protocol_rows/[]/trials",
         "tables_total"
@@ -348,6 +601,23 @@
         "rows/[]/N",
         "rows/[]/p_all10",
         "rows/[]/scenario"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/w7_campaign/results.json",
+      "sha256": "438b2f32190b032365c802a5b31ba389cf00430b0da87ca75b0d2028f3b25fd6",
+      "keys": [
+        "canary/missed_nonidentity",
+        "canary/n_permutations",
+        "kat_errors/gate/[]/error",
+        "kat_errors/gate/[]/outcomes_kat_only/RUN_B",
+        "kat_errors/gate/[]/outcomes_kat_only/STOP_alarm_A",
+        "kat_errors/gate/[]/outcomes_kat_only/STOP_alarm_A2",
+        "kat_errors/gate/[]/outcomes_kat_only/STOP_beyond_table",
+        "kat_errors/gate/[]/outcomes_kat_only/STOP_canary_A",
+        "kat_errors/gate/[]/outcomes_kat_only/STOP_not_certified_A2",
+        "kat_errors/missed_kat_only",
+        "kat_errors/missed_with_canary"
       ]
     },
     {
@@ -1886,6 +2156,1638 @@
       "value": 36,
       "tex": "36",
       "source": "derived: count r7_literature/refs.json :: [] > tier == 'core'",
+      "note": ""
+    },
+    {
+      "name": "numCurveA",
+      "group": "problem_extra",
+      "value": 2,
+      "tex": "2",
+      "source": "r6_m4_redesign/SPEC.md :: regex /y² = x³ \\+ (\\d+)x \\+ (\\d+) over F_(\\d+)/ group 1",
+      "note": ""
+    },
+    {
+      "name": "numCurveB",
+      "group": "problem_extra",
+      "value": 6,
+      "tex": "6",
+      "source": "r6_m4_redesign/SPEC.md :: regex /y² = x³ \\+ (\\d+)x \\+ (\\d+) over F_(\\d+)/ group 2",
+      "note": ""
+    },
+    {
+      "name": "numFieldP",
+      "group": "problem_extra",
+      "value": 7,
+      "tex": "7",
+      "source": "r6_m4_redesign/SPEC.md :: regex /y² = x³ \\+ (\\d+)x \\+ (\\d+) over F_(\\d+)/ group 3",
+      "note": ""
+    },
+    {
+      "name": "numGx",
+      "group": "problem_extra",
+      "value": 1,
+      "tex": "1",
+      "source": "r6_m4_redesign/SPEC.md :: regex /G = \\((\\d+),\\s*(\\d+)\\)/ group 1",
+      "note": ""
+    },
+    {
+      "name": "numGy",
+      "group": "problem_extra",
+      "value": 3,
+      "tex": "3",
+      "source": "r6_m4_redesign/SPEC.md :: regex /G = \\((\\d+),\\s*(\\d+)\\)/ group 2",
+      "note": ""
+    },
+    {
+      "name": "numRegBits",
+      "group": "problem_extra",
+      "value": 4,
+      "tex": "4",
+      "source": "derived: ceil(log2(numGroupOrder))",
+      "note": ""
+    },
+    {
+      "name": "numLabels",
+      "group": "problem_extra",
+      "value": 16,
+      "tex": "16",
+      "source": "derived: 2^numRegBits",
+      "note": ""
+    },
+    {
+      "name": "numUnusedLabels",
+      "group": "problem_extra",
+      "value": 5,
+      "tex": "5",
+      "source": "derived: 2^numRegBits - numGroupOrder",
+      "note": ""
+    },
+    {
+      "name": "numPhysQubits",
+      "group": "problem_extra",
+      "value": 5,
+      "tex": "5",
+      "source": "derived: 1 control + numRegBits",
+      "note": ""
+    },
+    {
+      "name": "numBlockBasis",
+      "group": "problem_extra",
+      "value": 32,
+      "tex": "32",
+      "source": "derived: 2^(1 + numRegBits)",
+      "note": ""
+    },
+    {
+      "name": "numPlacements",
+      "group": "problem_extra",
+      "value": 24,
+      "tex": "24",
+      "source": "derived: numRegBits!",
+      "note": ""
+    },
+    {
+      "name": "numCells",
+      "group": "problem_extra",
+      "value": 256,
+      "tex": "256",
+      "source": "derived: 2^(numMa + numMb)",
+      "note": ""
+    },
+    {
+      "name": "numStages",
+      "group": "problem_extra",
+      "value": 8,
+      "tex": "8",
+      "source": "derived: numMa + numMb",
+      "note": ""
+    },
+    {
+      "name": "numPairTests",
+      "group": "problem_extra",
+      "value": 9,
+      "tex": "9",
+      "source": "derived: numKeys - 1",
+      "note": ""
+    },
+    {
+      "name": "numDelivered",
+      "group": "problem_extra",
+      "value": 12,
+      "tex": "12",
+      "source": "derived: numKeys + numKats",
+      "note": ""
+    },
+    {
+      "name": "czPackageClaimed",
+      "group": "problem_extra",
+      "value": 145,
+      "tex": "145",
+      "source": "r6_m4_redesign/SPEC.md :: regex /hypothetical (\\d+)-CZ circuit/ group 1",
+      "note": ""
+    },
+    {
+      "name": "depthPackage",
+      "group": "problem_extra",
+      "value": 2317,
+      "tex": "2{,}317",
+      "source": "r1_qasm_audit/out_s5_resources.json :: depth_2q",
+      "note": ""
+    },
+    {
+      "name": "durPackageMin",
+      "group": "problem_extra",
+      "value": 225,
+      "tex": "225",
+      "source": "r6_m4_redesign/SPEC.md :: regex /2Q depth [0-9,]+, ~(\\d+)–(\\d+) µs/ group 1",
+      "note": ""
+    },
+    {
+      "name": "durPackageMax",
+      "group": "problem_extra",
+      "value": 334,
+      "tex": "334",
+      "source": "r6_m4_redesign/SPEC.md :: regex /2Q depth [0-9,]+, ~(\\d+)–(\\d+) µs/ group 2",
+      "note": ""
+    },
+    {
+      "name": "noiseKmedianEtwo",
+      "group": "noise",
+      "value": 0.002,
+      "tex": "\\ensuremath{2.00\\times10^{-3}}",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-median > e2",
+      "note": ""
+    },
+    {
+      "name": "noiseKmedianEone",
+      "group": "noise",
+      "value": 0.00025,
+      "tex": "\\ensuremath{2.5\\times10^{-4}}",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-median > e1",
+      "note": ""
+    },
+    {
+      "name": "noiseKmedianEro",
+      "group": "noise",
+      "value": 0.015,
+      "tex": "\\ensuremath{1.5\\times10^{-2}}",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-median > e_ro",
+      "note": ""
+    },
+    {
+      "name": "noiseKmedianTone",
+      "group": "noise",
+      "value": 265.0,
+      "tex": "265",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-median > T1 [us]",
+      "note": ""
+    },
+    {
+      "name": "noiseKmedianTtwo",
+      "group": "noise",
+      "value": 136.0,
+      "tex": "136",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-median > T2 [us]",
+      "note": ""
+    },
+    {
+      "name": "noiseKmedianTmeas",
+      "group": "noise",
+      "value": 0.6,
+      "tex": "0.6",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-median > t_meas [us]",
+      "note": ""
+    },
+    {
+      "name": "noiseKmedianTff",
+      "group": "noise",
+      "value": 0.6,
+      "tex": "0.6",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-median > t_ff [us]",
+      "note": ""
+    },
+    {
+      "name": "noiseKlayeredEtwo",
+      "group": "noise",
+      "value": 0.00335,
+      "tex": "\\ensuremath{3.35\\times10^{-3}}",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-layered > e2",
+      "note": ""
+    },
+    {
+      "name": "noiseKlayeredEone",
+      "group": "noise",
+      "value": 0.00025,
+      "tex": "\\ensuremath{2.5\\times10^{-4}}",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-layered > e1",
+      "note": ""
+    },
+    {
+      "name": "noiseKlayeredEro",
+      "group": "noise",
+      "value": 0.015,
+      "tex": "\\ensuremath{1.5\\times10^{-2}}",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-layered > e_ro",
+      "note": ""
+    },
+    {
+      "name": "noiseKlayeredTone",
+      "group": "noise",
+      "value": 265.0,
+      "tex": "265",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-layered > T1 [us]",
+      "note": ""
+    },
+    {
+      "name": "noiseKlayeredTtwo",
+      "group": "noise",
+      "value": 136.0,
+      "tex": "136",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-layered > T2 [us]",
+      "note": ""
+    },
+    {
+      "name": "noiseKlayeredTmeas",
+      "group": "noise",
+      "value": 0.6,
+      "tex": "0.6",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-layered > t_meas [us]",
+      "note": ""
+    },
+    {
+      "name": "noiseKlayeredTff",
+      "group": "noise",
+      "value": 0.6,
+      "tex": "0.6",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-layered > t_ff [us]",
+      "note": ""
+    },
+    {
+      "name": "noiseKgoodEtwo",
+      "group": "noise",
+      "value": 0.001,
+      "tex": "\\ensuremath{1.00\\times10^{-3}}",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-good > e2",
+      "note": ""
+    },
+    {
+      "name": "noiseKgoodEone",
+      "group": "noise",
+      "value": 0.0002,
+      "tex": "\\ensuremath{2.0\\times10^{-4}}",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-good > e1",
+      "note": ""
+    },
+    {
+      "name": "noiseKgoodEro",
+      "group": "noise",
+      "value": 0.01,
+      "tex": "\\ensuremath{1.0\\times10^{-2}}",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-good > e_ro",
+      "note": ""
+    },
+    {
+      "name": "noiseKgoodTone",
+      "group": "noise",
+      "value": 300.0,
+      "tex": "300",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-good > T1 [us]",
+      "note": ""
+    },
+    {
+      "name": "noiseKgoodTtwo",
+      "group": "noise",
+      "value": 200.0,
+      "tex": "200",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-good > T2 [us]",
+      "note": ""
+    },
+    {
+      "name": "noiseKgoodTmeas",
+      "group": "noise",
+      "value": 0.6,
+      "tex": "0.6",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-good > t_meas [us]",
+      "note": ""
+    },
+    {
+      "name": "noiseKgoodTff",
+      "group": "noise",
+      "value": 0.6,
+      "tex": "0.6",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-good > t_ff [us]",
+      "note": ""
+    },
+    {
+      "name": "noiseKslowEtwo",
+      "group": "noise",
+      "value": 0.002,
+      "tex": "\\ensuremath{2.00\\times10^{-3}}",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-slow > e2",
+      "note": ""
+    },
+    {
+      "name": "noiseKslowEone",
+      "group": "noise",
+      "value": 0.00025,
+      "tex": "\\ensuremath{2.5\\times10^{-4}}",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-slow > e1",
+      "note": ""
+    },
+    {
+      "name": "noiseKslowEro",
+      "group": "noise",
+      "value": 0.015,
+      "tex": "\\ensuremath{1.5\\times10^{-2}}",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-slow > e_ro",
+      "note": ""
+    },
+    {
+      "name": "noiseKslowTone",
+      "group": "noise",
+      "value": 265.0,
+      "tex": "265",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-slow > T1 [us]",
+      "note": ""
+    },
+    {
+      "name": "noiseKslowTtwo",
+      "group": "noise",
+      "value": 136.0,
+      "tex": "136",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-slow > T2 [us]",
+      "note": ""
+    },
+    {
+      "name": "noiseKslowTmeas",
+      "group": "noise",
+      "value": 1.5999999999999999,
+      "tex": "1.6",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-slow > t_meas [us]",
+      "note": ""
+    },
+    {
+      "name": "noiseKslowTff",
+      "group": "noise",
+      "value": 2.0,
+      "tex": "2.0",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-slow > t_ff [us]",
+      "note": ""
+    },
+    {
+      "name": "noiseKmcmThreeEtwo",
+      "group": "noise",
+      "value": 0.002,
+      "tex": "\\ensuremath{2.00\\times10^{-3}}",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm3 > e2",
+      "note": ""
+    },
+    {
+      "name": "noiseKmcmThreeEone",
+      "group": "noise",
+      "value": 0.00025,
+      "tex": "\\ensuremath{2.5\\times10^{-4}}",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm3 > e1",
+      "note": ""
+    },
+    {
+      "name": "noiseKmcmThreeEro",
+      "group": "noise",
+      "value": 0.03,
+      "tex": "\\ensuremath{3.0\\times10^{-2}}",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm3 > e_ro",
+      "note": ""
+    },
+    {
+      "name": "noiseKmcmThreeTone",
+      "group": "noise",
+      "value": 265.0,
+      "tex": "265",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm3 > T1 [us]",
+      "note": ""
+    },
+    {
+      "name": "noiseKmcmThreeTtwo",
+      "group": "noise",
+      "value": 136.0,
+      "tex": "136",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm3 > T2 [us]",
+      "note": ""
+    },
+    {
+      "name": "noiseKmcmThreeTmeas",
+      "group": "noise",
+      "value": 0.6,
+      "tex": "0.6",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm3 > t_meas [us]",
+      "note": ""
+    },
+    {
+      "name": "noiseKmcmThreeTff",
+      "group": "noise",
+      "value": 0.6,
+      "tex": "0.6",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm3 > t_ff [us]",
+      "note": ""
+    },
+    {
+      "name": "noiseKmcmFiveEtwo",
+      "group": "noise",
+      "value": 0.002,
+      "tex": "\\ensuremath{2.00\\times10^{-3}}",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm5 > e2",
+      "note": ""
+    },
+    {
+      "name": "noiseKmcmFiveEone",
+      "group": "noise",
+      "value": 0.00025,
+      "tex": "\\ensuremath{2.5\\times10^{-4}}",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm5 > e1",
+      "note": ""
+    },
+    {
+      "name": "noiseKmcmFiveEro",
+      "group": "noise",
+      "value": 0.05,
+      "tex": "\\ensuremath{5.0\\times10^{-2}}",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm5 > e_ro",
+      "note": ""
+    },
+    {
+      "name": "noiseKmcmFiveTone",
+      "group": "noise",
+      "value": 265.0,
+      "tex": "265",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm5 > T1 [us]",
+      "note": ""
+    },
+    {
+      "name": "noiseKmcmFiveTtwo",
+      "group": "noise",
+      "value": 136.0,
+      "tex": "136",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm5 > T2 [us]",
+      "note": ""
+    },
+    {
+      "name": "noiseKmcmFiveTmeas",
+      "group": "noise",
+      "value": 0.6,
+      "tex": "0.6",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm5 > t_meas [us]",
+      "note": ""
+    },
+    {
+      "name": "noiseKmcmFiveTff",
+      "group": "noise",
+      "value": 0.6,
+      "tex": "0.6",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm5 > t_ff [us]",
+      "note": ""
+    },
+    {
+      "name": "gateTimeTwoQ",
+      "group": "noise",
+      "value": 68.0,
+      "tex": "68",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-median > t2q [ns]",
+      "note": ""
+    },
+    {
+      "name": "gateTimeOneQ",
+      "group": "noise",
+      "value": 32.0,
+      "tex": "32",
+      "source": "r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-median > t1q [ns]",
+      "note": ""
+    },
+    {
+      "name": "facOnePtFive",
+      "group": "noise",
+      "value": 1.5,
+      "tex": "1.5",
+      "source": "r6_m4_redesign/w6_rigorous/out/s5b_margins.json :: factors > 1",
+      "note": "degradation factor (scenario name K-median x f)"
+    },
+    {
+      "name": "facTwo",
+      "group": "noise",
+      "value": 2.0,
+      "tex": "2",
+      "source": "r6_m4_redesign/w6_rigorous/out/s5b_margins.json :: factors > 2",
+      "note": "degradation factor (scenario name K-median x f)"
+    },
+    {
+      "name": "facTwoPtFive",
+      "group": "noise",
+      "value": 2.5,
+      "tex": "2.5",
+      "source": "r6_m4_redesign/w6_rigorous/out/s5b_margins.json :: factors > 3",
+      "note": "degradation factor (scenario name K-median x f)"
+    },
+    {
+      "name": "facThree",
+      "group": "noise",
+      "value": 3.0,
+      "tex": "3",
+      "source": "r6_m4_redesign/w6_rigorous/out/s5b_margins.json :: factors > 4",
+      "note": "degradation factor (scenario name K-median x f)"
+    },
+    {
+      "name": "facFour",
+      "group": "noise",
+      "value": 4.0,
+      "tex": "4",
+      "source": "r6_m4_redesign/w6_rigorous/out/s5b_margins.json :: factors > 5",
+      "note": "degradation factor (scenario name K-median x f)"
+    },
+    {
+      "name": "facSix",
+      "group": "noise",
+      "value": 6.0,
+      "tex": "6",
+      "source": "r6_m4_redesign/w6_rigorous/out/s5b_margins.json :: factors > 6",
+      "note": "degradation factor (scenario name K-median x f)"
+    },
+    {
+      "name": "blockBestTFiveMin",
+      "group": "design_extra",
+      "value": 55,
+      "tex": "55",
+      "source": "derived: min over r6_m4_redesign/w1a_direct/results.json :: per_constant_best > *|T5 > cz",
+      "note": ""
+    },
+    {
+      "name": "blockBestTFiveMax",
+      "group": "design_extra",
+      "value": 72,
+      "tex": "72",
+      "source": "derived: max over r6_m4_redesign/w1a_direct/results.json :: per_constant_best > *|T5 > cz",
+      "note": ""
+    },
+    {
+      "name": "blockBestPathFiveMin",
+      "group": "design_extra",
+      "value": 67,
+      "tex": "67",
+      "source": "derived: min over r6_m4_redesign/w1a_direct/results.json :: per_constant_best > *|path5 > cz",
+      "note": ""
+    },
+    {
+      "name": "blockBestPathFiveMax",
+      "group": "design_extra",
+      "value": 86,
+      "tex": "86",
+      "source": "derived: max over r6_m4_redesign/w1a_direct/results.json :: per_constant_best > *|path5 > cz",
+      "note": ""
+    },
+    {
+      "name": "blockLowerTFiveMin",
+      "group": "design_extra",
+      "value": 9,
+      "tex": "9",
+      "source": "derived: min over r6_m4_redesign/w1a_direct/results.json :: proved_cz_lower_bound > bound > * > T5 > cz_lower_bound",
+      "note": ""
+    },
+    {
+      "name": "blockLowerTFiveMax",
+      "group": "design_extra",
+      "value": 10,
+      "tex": "10",
+      "source": "derived: max over r6_m4_redesign/w1a_direct/results.json :: proved_cz_lower_bound > bound > * > T5 > cz_lower_bound",
+      "note": ""
+    },
+    {
+      "name": "blockLowerPathFiveMin",
+      "group": "design_extra",
+      "value": 10,
+      "tex": "10",
+      "source": "derived: min over r6_m4_redesign/w1a_direct/results.json :: proved_cz_lower_bound > bound > * > path5 > cz_lower_bound",
+      "note": ""
+    },
+    {
+      "name": "blockLowerPathFiveMax",
+      "group": "design_extra",
+      "value": 12,
+      "tex": "12",
+      "source": "derived: max over r6_m4_redesign/w1a_direct/results.json :: proved_cz_lower_bound > bound > * > path5 > cz_lower_bound",
+      "note": ""
+    },
+    {
+      "name": "lconjBlockMin",
+      "group": "design_extra",
+      "value": 103,
+      "tex": "103",
+      "source": "derived: min over r6_m4_redesign/w1b_conj/results.json :: lconj > T5 > per_stage_native > * > cz",
+      "note": ""
+    },
+    {
+      "name": "lconjBlockMax",
+      "group": "design_extra",
+      "value": 119,
+      "tex": "119",
+      "source": "derived: max over r6_m4_redesign/w1b_conj/results.json :: lconj > T5 > per_stage_native > * > cz",
+      "note": ""
+    },
+    {
+      "name": "lconjRelabelPct",
+      "group": "design_extra",
+      "value": 0.7137614688619159,
+      "tex": "71\\%",
+      "source": "derived: mean over r6_m4_redesign/w1b_conj/results.json :: lconj > T5 > per_stage_native > * > parts > (sigma + tau) / raw_total",
+      "note": ""
+    },
+    {
+      "name": "coreMinTFive",
+      "group": "design_extra",
+      "value": 33,
+      "tex": "33",
+      "source": "r6_m4_redesign/w1b_conj/results.json :: core_search > T5 > min_inner_core_cost",
+      "note": ""
+    },
+    {
+      "name": "coreMinPathFive",
+      "group": "design_extra",
+      "value": 40,
+      "tex": "40",
+      "source": "r6_m4_redesign/w1b_conj/results.json :: core_search > path5 > min_inner_core_cost",
+      "note": ""
+    },
+    {
+      "name": "aRegTotalTFive",
+      "group": "design_extra",
+      "value": 66,
+      "tex": "66",
+      "source": "r6_m4_redesign/w1c_reachable/results.json :: totals_summary > 4 > min_total_cz",
+      "note": "R-variant a-register total, T5, m_a = numMa"
+    },
+    {
+      "name": "aRegPackageTFive",
+      "group": "design_extra",
+      "value": 1218,
+      "tex": "1{,}218",
+      "source": "r6_m4_redesign/w1c_reachable/results.json :: totals_summary > 4 > package_full_domain_total_T5",
+      "note": "package full-domain a-stages, T5"
+    },
+    {
+      "name": "rBlocksVerified",
+      "group": "design_extra",
+      "value": 394,
+      "tex": "394",
+      "source": "derived: len(r6_m4_redesign/w1c_reachable/results.json :: blocks)",
+      "note": ""
+    },
+    {
+      "name": "rBlocksMaxDev",
+      "group": "design_extra",
+      "value": 4.729093985377339e-14,
+      "tex": "\\ensuremath{4.7\\times10^{-14}}",
+      "source": "r6_m4_redesign/w1c_reachable/results.json :: verification > max_abs_dev_over_all_blocks",
+      "note": ""
+    },
+    {
+      "name": "compileDoublings",
+      "group": "design_extra",
+      "value": 6,
+      "tex": "6",
+      "source": "r6_m4_redesign/w6_ldirect/results.json :: criterion_A > ec_double_counts > 0",
+      "note": ""
+    },
+    {
+      "name": "compileEcAdds",
+      "group": "design_extra",
+      "value": 88,
+      "tex": "88",
+      "source": "r6_m4_redesign/w6_ldirect/results.json :: criterion_A > ec_add_counts > 0",
+      "note": ""
+    },
+    {
+      "name": "libBlocks",
+      "group": "design_extra",
+      "value": 240,
+      "tex": "240",
+      "source": "r6_m4_redesign/w6_ldirect/results.json :: compiler > library_blocks",
+      "note": ""
+    },
+    {
+      "name": "libTables",
+      "group": "design_extra",
+      "value": 10,
+      "tex": "10",
+      "source": "r6_m4_redesign/w6_ldirect/results.json :: compiler > library_tables",
+      "note": ""
+    },
+    {
+      "name": "vevalTwoGQComparisons",
+      "group": "design_extra",
+      "value": 0,
+      "tex": "0",
+      "source": "r6_m4_redesign/verification/v_eval2/out/e1_A.json :: summary > g_q_comparisons",
+      "note": ""
+    },
+    {
+      "name": "vevalTwoViolDetected",
+      "group": "design_extra",
+      "value": 40,
+      "tex": "40",
+      "source": "derived: sum r6_m4_redesign/verification/v_eval2/out/e1_A.json :: summary > canary_detection > *",
+      "note": ""
+    },
+    {
+      "name": "vevalTwoViolPlanted",
+      "group": "design_extra",
+      "value": 40,
+      "tex": "40",
+      "source": "derived: len(r6_m4_redesign/verification/v_eval2/out/e1_A.json :: summary > canary_detection) x summary > canary_inputs",
+      "note": ""
+    },
+    {
+      "name": "vevalTwoBlocks",
+      "group": "design_extra",
+      "value": 96,
+      "tex": "96",
+      "source": "r6_m4_redesign/verification/v_eval2/out/e2_B.json :: summary > blocks",
+      "note": ""
+    },
+    {
+      "name": "vevalTwoBlocksPathTwo",
+      "group": "design_extra",
+      "value": 96,
+      "tex": "96",
+      "source": "r6_m4_redesign/verification/v_eval2/out/e2_B.json :: summary > pass_path2",
+      "note": ""
+    },
+    {
+      "name": "vevalTwoBlocksMaxDev",
+      "group": "design_extra",
+      "value": 1.305692608071127e-14,
+      "tex": "\\ensuremath{1.3\\times10^{-14}}",
+      "source": "r6_m4_redesign/verification/v_eval2/out/e2_B.json :: summary > max_dev",
+      "note": ""
+    },
+    {
+      "name": "vevalTwoMutations",
+      "group": "design_extra",
+      "value": 120,
+      "tex": "120",
+      "source": "r6_m4_redesign/verification/v_eval2/out/e2_B.json :: summary > mutations",
+      "note": ""
+    },
+    {
+      "name": "vevalTwoMutationsRejected",
+      "group": "design_extra",
+      "value": 120,
+      "tex": "120",
+      "source": "r6_m4_redesign/verification/v_eval2/out/e2_B.json :: summary > mutations_rejected_both",
+      "note": ""
+    },
+    {
+      "name": "czHdirectRefKey",
+      "group": "design_extra",
+      "value": 330,
+      "tex": "330",
+      "source": "r6_m4_redesign/w4_eval/results.json :: noiseless > cz_by_design > H-direct|T5|4,4 > cz_d7",
+      "note": "H-direct circuit for the package key"
+    },
+    {
+      "name": "etaUnifMinHdirectKmedian",
+      "group": "design_extra",
+      "value": 0.1685243284614144,
+      "tex": "0.169",
+      "source": "r6_m4_redesign/w4_eval/results.json :: design_eval > H-direct|T5|4|4|K-median > eta_min",
+      "note": ""
+    },
+    {
+      "name": "durWFourHdirectMin",
+      "group": "design_extra",
+      "value": 41.88800000000019,
+      "tex": "42",
+      "source": "r6_m4_redesign/w4_eval/results.json :: design_eval > H-direct|T5|4|4|K-median > duration_us > 0",
+      "note": ""
+    },
+    {
+      "name": "durWFourHdirectMax",
+      "group": "design_extra",
+      "value": 42.71600000000023,
+      "tex": "43",
+      "source": "r6_m4_redesign/w4_eval/results.json :: design_eval > H-direct|T5|4|4|K-median > duration_us > 1",
+      "note": ""
+    },
+    {
+      "name": "etaUnifMinLdirectKmedian",
+      "group": "design_extra",
+      "value": 0.09028183853763633,
+      "tex": "0.090",
+      "source": "r6_m4_redesign/w4_eval/results.json :: design_eval > L-direct|T5|4|4|K-median > eta_min",
+      "note": ""
+    },
+    {
+      "name": "durWFourLdirectMin",
+      "group": "design_extra",
+      "value": 61.208000000000695,
+      "tex": "61",
+      "source": "r6_m4_redesign/w4_eval/results.json :: design_eval > L-direct|T5|4|4|K-median > duration_us > 0",
+      "note": ""
+    },
+    {
+      "name": "durWFourLdirectMax",
+      "group": "design_extra",
+      "value": 62.52000000000071,
+      "tex": "63",
+      "source": "r6_m4_redesign/w4_eval/results.json :: design_eval > L-direct|T5|4|4|K-median > duration_us > 1",
+      "note": ""
+    },
+    {
+      "name": "etaUnifMinLmergedKmedian",
+      "group": "design_extra",
+      "value": 0.10089664626822398,
+      "tex": "0.101",
+      "source": "r6_m4_redesign/w4_eval/results.json :: design_eval > L-merged|T5|4|4|K-median > eta_min",
+      "note": ""
+    },
+    {
+      "name": "durWFourLmergedMin",
+      "group": "design_extra",
+      "value": 55.712000000000465,
+      "tex": "56",
+      "source": "r6_m4_redesign/w4_eval/results.json :: design_eval > L-merged|T5|4|4|K-median > duration_us > 0",
+      "note": ""
+    },
+    {
+      "name": "durWFourLmergedMax",
+      "group": "design_extra",
+      "value": 59.56000000000059,
+      "tex": "60",
+      "source": "r6_m4_redesign/w4_eval/results.json :: design_eval > L-merged|T5|4|4|K-median > duration_us > 1",
+      "note": ""
+    },
+    {
+      "name": "etaUnifMinLconjKmedian",
+      "group": "design_extra",
+      "value": 0.030205555901752373,
+      "tex": "0.030",
+      "source": "r6_m4_redesign/w4_eval/results.json :: design_eval > L-conj|T5|4|4|K-median > eta_min",
+      "note": ""
+    },
+    {
+      "name": "durWFourLconjMin",
+      "group": "design_extra",
+      "value": 98.4080000000015,
+      "tex": "98",
+      "source": "r6_m4_redesign/w4_eval/results.json :: design_eval > L-conj|T5|4|4|K-median > duration_us > 0",
+      "note": ""
+    },
+    {
+      "name": "durWFourLconjMax",
+      "group": "design_extra",
+      "value": 100.54400000000162,
+      "tex": "101",
+      "source": "r6_m4_redesign/w4_eval/results.json :: design_eval > L-conj|T5|4|4|K-median > duration_us > 1",
+      "note": ""
+    },
+    {
+      "name": "etaStarMinHdirectKmedian",
+      "group": "design_extra",
+      "value": 0.163856988972617,
+      "tex": "0.164",
+      "source": "r6_m4_redesign/w4_eval/results.json :: design_eval > H-direct|T5|4|4|K-median > eta_star_min",
+      "note": ""
+    },
+    {
+      "name": "nNinetyRuleRLmergedKmedian",
+      "group": "design_extra",
+      "value": 3561,
+      "tex": "3{,}561",
+      "source": "r6_m4_redesign/w4_eval/results.json :: design_eval > L-merged|T5|4|4|K-median > n90_worst",
+      "note": ""
+    },
+    {
+      "name": "nNinetyRuleRLmergedKlayered",
+      "group": "design_extra",
+      "value": 10218,
+      "tex": "10{,}218",
+      "source": "r6_m4_redesign/w4_eval/results.json :: design_eval > L-merged|T5|4|4|K-layered > n90_worst",
+      "note": ""
+    },
+    {
+      "name": "nNinetyRuleRLconjKmedian",
+      "group": "design_extra",
+      "value": 39580,
+      "tex": "39{,}580",
+      "source": "r6_m4_redesign/w4_eval/results.json :: design_eval > L-conj|T5|4|4|K-median > n90_worst",
+      "note": ""
+    },
+    {
+      "name": "nNinetyRuleRLconjKlayered",
+      "group": "design_extra",
+      "value": "inf",
+      "tex": "\\ensuremath{\\infty}",
+      "source": "r6_m4_redesign/w4_eval/results.json :: design_eval > L-conj|T5|4|4|K-layered > n90_worst",
+      "note": ""
+    },
+    {
+      "name": "breakevenTargetLow",
+      "group": "design_extra",
+      "value": 2048,
+      "tex": "2{,}048",
+      "source": "derived: min over keys 'N90_worst=<N>' of r6_m4_redesign/w4_eval/out/s5_breakeven.json :: curves > K-median > crossings_worst_key",
+      "note": ""
+    },
+    {
+      "name": "breakevenTargetHigh",
+      "group": "design_extra",
+      "value": 8192,
+      "tex": "8{,}192",
+      "source": "derived: max over keys 'N90_worst=<N>' of r6_m4_redesign/w4_eval/out/s5_breakeven.json :: curves > K-median > crossings_worst_key",
+      "note": ""
+    },
+    {
+      "name": "ruleRGmin",
+      "group": "rule_R_extra",
+      "value": 0.001,
+      "tex": "0.001",
+      "source": "r6_m4_redesign/w2_decoder/results.json :: decoder > g_min",
+      "note": ""
+    },
+    {
+      "name": "ruleRZv",
+      "group": "rule_R_extra",
+      "value": 5.2,
+      "tex": "5.2",
+      "source": "r6_m4_redesign/w2_decoder/results.json :: decoder > z_v",
+      "note": ""
+    },
+    {
+      "name": "statEtaZero",
+      "group": "rule_S_extra",
+      "value": 0.5,
+      "tex": "0.5",
+      "source": "r6_m4_redesign/w6_rigorous/results.json :: prereg > rule > statistic > eta0",
+      "note": ""
+    },
+    {
+      "name": "indepPseudo",
+      "group": "rule_S_extra",
+      "value": 16,
+      "tex": "16",
+      "source": "r6_m4_redesign/w6_rigorous/results.json :: prereg > rule > independence > components > 0 > smooth_pseudocounts",
+      "note": ""
+    },
+    {
+      "name": "indepEps",
+      "group": "rule_S_extra",
+      "value": 0.01,
+      "tex": "0.01",
+      "source": "r6_m4_redesign/w6_rigorous/results.json :: prereg > rule > independence > components > 0 > eps",
+      "note": ""
+    },
+    {
+      "name": "indepOneMinusEps",
+      "group": "rule_S_extra",
+      "value": 0.99,
+      "tex": "0.99",
+      "source": "derived: 1 - indepEps",
+      "note": ""
+    },
+    {
+      "name": "visLdirectVa",
+      "group": "rule_S_extra",
+      "value": "[0.399, 0.5872, 0.8343, 0.9609]",
+      "tex": "(0.399, 0.5872, 0.8343, 0.9609)",
+      "source": "derived: r6_m4_redesign/w6_rigorous/results.json :: visibility_fit > L-direct/T5/(4,4) > Va",
+      "note": ""
+    },
+    {
+      "name": "visLdirectVb",
+      "group": "rule_S_extra",
+      "value": "[0.9606, 0.7245, 0.5273, 0.4415]",
+      "tex": "(0.9606, 0.7245, 0.5273, 0.4415)",
+      "source": "derived: r6_m4_redesign/w6_rigorous/results.json :: visibility_fit > L-direct/T5/(4,4) > Vb",
+      "note": ""
+    },
+    {
+      "name": "visHdirectVa",
+      "group": "rule_S_extra",
+      "value": "[0.797, 0.827, 0.8869, 0.9352]",
+      "tex": "(0.797, 0.827, 0.8869, 0.9352)",
+      "source": "derived: r6_m4_redesign/w6_rigorous/results.json :: visibility_fit > H-direct/T5/(4,4) > Va",
+      "note": ""
+    },
+    {
+      "name": "visHdirectVb",
+      "group": "rule_S_extra",
+      "value": "[0.9749, 0.7003, 0.5269, 0.4385]",
+      "tex": "(0.9749, 0.7003, 0.5269, 0.4385)",
+      "source": "derived: r6_m4_redesign/w6_rigorous/results.json :: visibility_fit > H-direct/T5/(4,4) > Vb",
+      "note": ""
+    },
+    {
+      "name": "validityWSixAFixed",
+      "group": "rule_S_extra",
+      "value": 0.012701389195981997,
+      "tex": "0.0127",
+      "source": "r6_m4_redesign/w6_rigorous/results.json :: validity > 0.1 > a2_max_exact > 1024",
+      "note": "two-point exact, alpha = 0.1, N = 1024"
+    },
+    {
+      "name": "validityWSixAAnytime",
+      "group": "rule_S_extra",
+      "value": 0.0595,
+      "tex": "0.0595",
+      "source": "r6_m4_redesign/w6_rigorous/results.json :: validity > 0.1 > a1_max_anytime",
+      "note": "alpha = 0.1"
+    },
+    {
+      "name": "centringLemmaErr",
+      "group": "rule_S_extra",
+      "value": 1.2073675392798577e-15,
+      "tex": "\\ensuremath{1.2\\times10^{-15}}",
+      "source": "r6_m4_redesign/w6_rigorous/results.json :: selftest > 7_centring_lemma_maxabs",
+      "note": ""
+    },
+    {
+      "name": "miMinLdirectXFour",
+      "group": "rule_S_extra",
+      "value": 3.5651646195077165e-06,
+      "tex": "\\ensuremath{3.6\\times10^{-6}}",
+      "source": "r6_m4_redesign/w6_rigorous/out/s5b_margins.json :: designs > L-direct/T5/(4,4) > 5 > MI_min",
+      "note": ""
+    },
+    {
+      "name": "miMaxLdirectXFour",
+      "group": "rule_S_extra",
+      "value": 0.0001318852294520401,
+      "tex": "\\ensuremath{1.3\\times10^{-4}}",
+      "source": "r6_m4_redesign/w6_rigorous/out/s5b_margins.json :: designs > L-direct/T5/(4,4) > 5 > MI_max",
+      "note": ""
+    },
+    {
+      "name": "gNegFactorHdirect",
+      "group": "rule_S_extra",
+      "value": 2.5,
+      "tex": "2.5",
+      "source": "derived: min f with r6_m4_redesign/w6_rigorous/out/s5b_margins.json :: designs > H-direct > [] > SPEC_default_g > margin_min < 0",
+      "note": ""
+    },
+    {
+      "name": "frozenPosMaxFactorHdirect",
+      "group": "rule_S_extra",
+      "value": 6.0,
+      "tex": "6",
+      "source": "derived: max f with r6_m4_redesign/w6_rigorous/out/s5b_margins.json :: designs > H-direct > [] > frozen > margin_min > 0",
+      "note": ""
+    },
+    {
+      "name": "amendN",
+      "group": "rule_S_extra",
+      "value": 16384,
+      "tex": "16{,}384",
+      "source": "derived: parsed from key name r6_m4_redesign/w6_rigorous/results.json :: amendment > A3_worst_key_P_indep_N16384_p01_002_p10_010",
+      "note": ""
+    },
+    {
+      "name": "amendPzeroOne",
+      "group": "rule_S_extra",
+      "value": 0.02,
+      "tex": "0.02",
+      "source": "derived: parsed from key name A3_worst_key_P_indep_N16384_p01_002_p10_010 (p01 / 100)",
+      "note": ""
+    },
+    {
+      "name": "amendPoneZero",
+      "group": "rule_S_extra",
+      "value": 0.1,
+      "tex": "0.10",
+      "source": "derived: parsed from key name A3_worst_key_P_indep_N16384_p01_002_p10_010 (p10 / 100)",
+      "note": ""
+    },
+    {
+      "name": "amendPowerVOne",
+      "group": "rule_S_extra",
+      "value": 0.0,
+      "tex": "0.000",
+      "source": "r6_m4_redesign/w6_rigorous/results.json :: amendment > A3_worst_key_P_indep_N16384_p01_002_p10_010 > I7",
+      "note": "round-2 choice I7 (frozen v1)"
+    },
+    {
+      "name": "amendPowerVTwo",
+      "group": "rule_S_extra",
+      "value": 0.999,
+      "tex": "0.999",
+      "source": "r6_m4_redesign/w6_rigorous/results.json :: amendment > A3_worst_key_P_indep_N16384_p01_002_p10_010 > I9",
+      "note": "amended choice I9 (frozen v2)"
+    },
+    {
+      "name": "shaPreregShort",
+      "group": "rule_S_extra",
+      "value": "d1dcf0c489c1d350adbe31343c98b2a3766078413db82e9d5dd5a7a2c4b06e23",
+      "tex": "d1dcf0c4\\ldots{}6e23",
+      "source": "derived: r6_m4_redesign/w6_rigorous/results.json :: prereg > file_sha256 (first 8 and last 4 hex digits)",
+      "note": ""
+    },
+    {
+      "name": "ntFactor",
+      "group": "campaign_extra",
+      "value": 1.15,
+      "tex": "1.15",
+      "source": "r6_m4_redesign/w7_campaign/campaign_v3.json :: protocol > rule_NT > factor",
+      "note": ""
+    },
+    {
+      "name": "ntSdMult",
+      "group": "campaign_extra",
+      "value": 2.0,
+      "tex": "2",
+      "source": "r6_m4_redesign/w7_campaign/campaign_v3.json :: protocol > rule_NT > sd_multiplier",
+      "note": ""
+    },
+    {
+      "name": "ntPowA",
+      "group": "campaign_extra",
+      "value": 34.49534081796387,
+      "tex": "34.50",
+      "source": "r6_m4_redesign/w7_campaign/campaign_v3.json :: protocol > rule_NT > powerlaw > A",
+      "note": ""
+    },
+    {
+      "name": "ntPowP",
+      "group": "campaign_extra",
+      "value": -2.0171082785916203,
+      "tex": "\\ensuremath{-}2.017",
+      "source": "r6_m4_redesign/w7_campaign/campaign_v3.json :: protocol > rule_NT > powerlaw > p",
+      "note": ""
+    },
+    {
+      "name": "ntGridMin",
+      "group": "campaign_extra",
+      "value": 4096,
+      "tex": "4{,}096",
+      "source": "derived: min r6_m4_redesign/w7_campaign/campaign_v3.json :: protocol > rule_NT > grid",
+      "note": ""
+    },
+    {
+      "name": "ntGridMax",
+      "group": "campaign_extra",
+      "value": 65536,
+      "tex": "65{,}536",
+      "source": "derived: max r6_m4_redesign/w7_campaign/campaign_v3.json :: protocol > rule_NT > grid",
+      "note": ""
+    },
+    {
+      "name": "ntGridLen",
+      "group": "campaign_extra",
+      "value": 12,
+      "tex": "12",
+      "source": "derived: len r6_m4_redesign/w7_campaign/campaign_v3.json :: protocol > rule_NT > grid",
+      "note": ""
+    },
+    {
+      "name": "ntEtaThrEightK",
+      "group": "campaign_extra",
+      "value": 0.08173673540038136,
+      "tex": "0.0817",
+      "source": "r6_m4_redesign/w7_campaign/campaign_v3.json :: protocol > rule_NT > eta_thresholds > 8192",
+      "note": ""
+    },
+    {
+      "name": "ntEtaThrCap",
+      "group": "campaign_extra",
+      "value": 0.04115110805972283,
+      "tex": "0.0412",
+      "source": "r6_m4_redesign/w7_campaign/campaign_v3.json :: protocol > rule_NT > eta_thresholds > 40960",
+      "note": ""
+    },
+    {
+      "name": "maxExecPOne",
+      "group": "campaign_extra",
+      "value": 8.0,
+      "tex": "8",
+      "source": "r6_m4_redesign/w7_campaign/campaign_v3.json :: budget > max_execution_time_s > P1 usage probe",
+      "note": ""
+    },
+    {
+      "name": "maxExecPTwo",
+      "group": "campaign_extra",
+      "value": 15.0,
+      "tex": "15",
+      "source": "r6_m4_redesign/w7_campaign/campaign_v3.json :: budget > max_execution_time_s > P2 usage probe",
+      "note": ""
+    },
+    {
+      "name": "maxExecPThree",
+      "group": "campaign_extra",
+      "value": 30.0,
+      "tex": "30",
+      "source": "r6_m4_redesign/w7_campaign/campaign_v3.json :: budget > max_execution_time_s > P3 sub-job split probe",
+      "note": ""
+    },
+    {
+      "name": "maxExecA",
+      "group": "campaign_extra",
+      "value": 58.0,
+      "tex": "58",
+      "source": "r6_m4_redesign/w7_campaign/campaign_v3.json :: budget > max_execution_time_s > A KAT gate + MCM calibration",
+      "note": ""
+    },
+    {
+      "name": "maxExecAprime",
+      "group": "campaign_extra",
+      "value": 45.0,
+      "tex": "45",
+      "source": "r6_m4_redesign/w7_campaign/campaign_v3.json :: budget > max_execution_time_s > A' KAT escalation (fresh data)",
+      "note": ""
+    },
+    {
+      "name": "maxExecPreBSum",
+      "group": "campaign_extra",
+      "value": 156.0,
+      "tex": "156",
+      "source": "derived: sum r6_m4_redesign/w7_campaign/campaign_v3.json :: budget > max_execution_time_s > *",
+      "note": ""
+    },
+    {
+      "name": "maxExecJobBMin",
+      "group": "campaign_extra",
+      "value": 153.0,
+      "tex": "153",
+      "source": "r6_m4_redesign/w7_campaign/campaign_v3.json :: budget > max_execution_time_s_job_B_by_N_T > 4096",
+      "note": ""
+    },
+    {
+      "name": "maxExecJobBTwentyK",
+      "group": "campaign_extra",
+      "value": 331.0,
+      "tex": "331",
+      "source": "r6_m4_redesign/w7_campaign/campaign_v3.json :: budget > max_execution_time_s_job_B_by_N_T > 20480",
+      "note": ""
+    },
+    {
+      "name": "capSumAtTwentyK",
+      "group": "campaign_extra",
+      "value": 487.0,
+      "tex": "487",
+      "source": "derived: maxExecPreBSum + maxExecJobBTwentyK",
+      "note": ""
+    },
+    {
+      "name": "capSumAtCap",
+      "group": "campaign_extra",
+      "value": 710.0,
+      "tex": "710",
+      "source": "derived: maxExecPreBSum + max_execution_time_s_job_B_by_N_T > 40960",
+      "note": ""
+    },
+    {
+      "name": "calAPattern",
+      "group": "campaign_extra",
+      "value": "01001101",
+      "tex": "\\texttt{01001101}",
+      "source": "r6_m4_redesign/w7_campaign/campaign_v3.json :: design > calibration_circuits > CALA > pattern",
+      "note": ""
+    },
+    {
+      "name": "calACell",
+      "group": "campaign_extra",
+      "value": 43,
+      "tex": "43",
+      "source": "r6_m4_redesign/w7_campaign/campaign_v3.json :: design > calibration_circuits > CALA > expected_cell",
+      "note": ""
+    },
+    {
+      "name": "calBPattern",
+      "group": "campaign_extra",
+      "value": "10110010",
+      "tex": "\\texttt{10110010}",
+      "source": "r6_m4_redesign/w7_campaign/campaign_v3.json :: design > calibration_circuits > CALB > pattern",
+      "note": ""
+    },
+    {
+      "name": "calBCell",
+      "group": "campaign_extra",
+      "value": 212,
+      "tex": "212",
+      "source": "r6_m4_redesign/w7_campaign/campaign_v3.json :: design > calibration_circuits > CALB > expected_cell",
+      "note": ""
+    },
+    {
+      "name": "orderGuardK",
+      "group": "campaign_extra",
+      "value": 8,
+      "tex": "8",
+      "source": "derived: regex on r6_m4_redesign/w7_campaign/campaign_v3.json :: certification > order_guard > rule",
+      "note": ""
+    },
+    {
+      "name": "orderGuardFrac",
+      "group": "campaign_extra",
+      "value": 0.01,
+      "tex": "0.01",
+      "source": "derived: regex on r6_m4_redesign/w7_campaign/campaign_v3.json :: certification > order_guard > rule",
+      "note": ""
+    },
+    {
+      "name": "canaryMissed",
+      "group": "campaign_extra",
+      "value": 575,
+      "tex": "575",
+      "source": "r6_m4_redesign/w7_campaign/results.json :: canary > missed_nonidentity",
+      "note": ""
+    },
+    {
+      "name": "canaryPerms",
+      "group": "campaign_extra",
+      "value": 40319,
+      "tex": "40{,}319",
+      "source": "derived: r6_m4_redesign/w7_campaign/results.json :: canary > n_permutations - 1 (non-identity)",
+      "note": ""
+    },
+    {
+      "name": "katMissedOnly",
+      "group": "campaign_extra",
+      "value": 54,
+      "tex": "54",
+      "source": "r6_m4_redesign/w7_campaign/results.json :: kat_errors > missed_kat_only",
+      "note": ""
+    },
+    {
+      "name": "katMissedCanary",
+      "group": "campaign_extra",
+      "value": 0,
+      "tex": "0",
+      "source": "r6_m4_redesign/w7_campaign/results.json :: kat_errors > missed_with_canary",
+      "note": ""
+    },
+    {
+      "name": "katTrialsPerError",
+      "group": "campaign_extra",
+      "value": 2000,
+      "tex": "2{,}000",
+      "source": "derived: sum r6_m4_redesign/w7_campaign/results.json :: kat_errors > gate > 0 > outcomes_kat_only > *",
+      "note": ""
+    },
+    {
+      "name": "katErrorTypes",
+      "group": "campaign_extra",
+      "value": 7,
+      "tex": "7",
+      "source": "derived: count distinct single error codes E1.. in r6_m4_redesign/w7_campaign/results.json :: kat_errors > gate > [] > error",
+      "note": ""
+    },
+    {
+      "name": "stopTotalKlayered",
+      "group": "campaign_extra",
+      "value": 22,
+      "tex": "22",
+      "source": "derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol_rows > 1 > stop_reasons (reason strings matched) total",
+      "note": ""
+    },
+    {
+      "name": "stopCapKlayered",
+      "group": "campaign_extra",
+      "value": 20,
+      "tex": "20",
+      "source": "derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol_rows > 1 > stop_reasons (reason strings matched) 'budget cap'",
+      "note": ""
+    },
+    {
+      "name": "stopKatKlayered",
+      "group": "campaign_extra",
+      "value": 2,
+      "tex": "2",
+      "source": "derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol_rows > 1 > stop_reasons (reason strings matched) 'not certified'",
+      "note": ""
+    },
+    {
+      "name": "stopKatShareXOnePtFive",
+      "group": "campaign_extra",
+      "value": 0.797,
+      "tex": "79.7\\%",
+      "source": "derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol_rows > 6 > stop_reasons (reason strings matched) 'not certified' / trials",
+      "note": ""
+    },
+    {
+      "name": "stopTableShareXOnePtFive",
+      "group": "campaign_extra",
+      "value": 0.1943,
+      "tex": "19.4\\%",
+      "source": "derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol_rows > 6 > stop_reasons (reason strings matched) 'table STOP' / trials",
+      "note": ""
+    },
+    {
+      "name": "stopCapShareXOnePtFive",
+      "group": "campaign_extra",
+      "value": 0.0087,
+      "tex": "0.9\\%",
+      "source": "derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol_rows > 6 > stop_reasons (reason strings matched) 'budget cap' / trials",
+      "note": ""
+    },
+    {
+      "name": "calShotsWorst",
+      "group": "campaign_extra",
+      "value": 20680,
+      "tex": "20{,}680",
+      "source": "r6_m4_redesign/verification/v_eval2/out/e7_E.json :: worst > base_one > calibration_shots",
+      "note": ""
+    },
+    {
+      "name": "costFixedLdirectSixteenKBase",
+      "group": "campaign_extra",
+      "value": 84.44730054400017,
+      "tex": "84.4",
+      "source": "r6_m4_redesign/w7_campaign/out/s2_budget.json :: paths > 8 > base_one",
+      "note": "A -> B(N_T=16384)"
+    },
+    {
+      "name": "costFixedLdirectSixteenKPessPub",
+      "group": "campaign_extra",
+      "value": 264.99962632000023,
+      "tex": "265.0",
+      "source": "r6_m4_redesign/w7_campaign/out/s2_budget.json :: paths > 8 > pess_per_pub",
+      "note": "A -> B(N_T=16384)"
+    },
+    {
+      "name": "costFixedLdirectFortyKBase",
+      "group": "campaign_extra",
+      "value": 176.41138067200038,
+      "tex": "176.4",
+      "source": "r6_m4_redesign/w7_campaign/out/s2_budget.json :: paths > 16 > base_one",
+      "note": "A -> B(N_T=40960)"
+    },
+    {
+      "name": "costFixedLdirectFortyKPessPub",
+      "group": "campaign_extra",
+      "value": 443.49413128000043,
+      "tex": "443.5",
+      "source": "r6_m4_redesign/w7_campaign/out/s2_budget.json :: paths > 16 > pess_per_pub",
+      "note": "A -> B(N_T=40960)"
+    },
+    {
+      "name": "qpuOverheadBase",
+      "group": "campaign_extra",
+      "value": 2,
+      "tex": "2",
+      "source": "r6_m4_redesign/w7_campaign/out/s2_budget.json :: variants > base > overhead_s",
+      "note": ""
+    },
+    {
+      "name": "qpuRepDelayBase",
+      "group": "campaign_extra",
+      "value": 250,
+      "tex": "250",
+      "source": "r6_m4_redesign/w7_campaign/out/s2_budget.json :: variants > base > rep_delay_us",
+      "note": ""
+    },
+    {
+      "name": "qpuOverheadPess",
+      "group": "campaign_extra",
+      "value": 5,
+      "tex": "5",
+      "source": "r6_m4_redesign/w7_campaign/out/s2_budget.json :: variants > pess > overhead_s",
+      "note": ""
+    },
+    {
+      "name": "qpuRepDelayPess",
+      "group": "campaign_extra",
+      "value": 500,
+      "tex": "500",
+      "source": "r6_m4_redesign/w7_campaign/out/s2_budget.json :: variants > pess > rep_delay_us",
+      "note": ""
+    },
+    {
+      "name": "durLdirectPessMin",
+      "group": "campaign_extra",
+      "value": 104.4,
+      "tex": "104.4",
+      "source": "derived: regex on r6_m4_redesign/w7_campaign/out/s2_budget.json :: variants > pess > durations",
+      "note": ""
+    },
+    {
+      "name": "durLdirectPessMax",
+      "group": "campaign_extra",
+      "value": 106.0,
+      "tex": "106.0",
+      "source": "derived: regex on r6_m4_redesign/w7_campaign/out/s2_budget.json :: variants > pess > durations",
+      "note": ""
+    },
+    {
+      "name": "durCalBase",
+      "group": "campaign_extra",
+      "value": 10.1,
+      "tex": "10",
+      "source": "derived: regex on r6_m4_redesign/w7_campaign/out/s2_budget.json :: variants > base > durations",
+      "note": ""
+    },
+    {
+      "name": "durCalPess",
+      "group": "campaign_extra",
+      "value": 29.3,
+      "tex": "29",
+      "source": "derived: regex on r6_m4_redesign/w7_campaign/out/s2_budget.json :: variants > pess > durations",
+      "note": ""
+    },
+    {
+      "name": "vevalOneDPHdirect",
+      "group": "verification_v_eval1",
+      "value": 0.04574999999999996,
+      "tex": "0.046",
+      "source": "r6_m4_redesign/verification/v_eval/results.json :: v9_summary > hdirect_max_abs_dp",
+      "note": ""
+    },
+    {
+      "name": "vevalOneDEtaHdirect",
+      "group": "verification_v_eval1",
+      "value": 0.002050626112468673,
+      "tex": "0.0021",
+      "source": "r6_m4_redesign/verification/v_eval/results.json :: v9_summary > hdirect_max_abs_deta_uniform",
+      "note": ""
+    },
+    {
+      "name": "vevalOneLdirectFirstRunDP",
+      "group": "verification_v_eval1",
+      "value": -0.10850000000000004,
+      "tex": "\\ensuremath{-}0.109",
+      "source": "r6_m4_redesign/verification/v_eval/results.json :: v9_summary > other_designs > LD_4.npz > dp > 4096",
+      "note": "one L-direct key, first Aer run, N = 4096"
+    },
+    {
+      "name": "vevalOneLdirectRerunDP",
+      "group": "verification_v_eval1",
+      "value": -0.003750000000000031,
+      "tex": "\\ensuremath{-}0.004",
+      "source": "r6_m4_redesign/verification/v_eval/results.json :: v9_summary > other_designs > LD_4_r2.npz > dp > 4096",
+      "note": "same key, rerun with another seed, N = 4096"
+    },
+    {
+      "name": "hThreeKmedian",
+      "group": "m4h_spec",
+      "value": 0.99,
+      "tex": "0.99",
+      "source": "r6_m4_redesign/MILESTONE_H.md :: regex /K-median ≥ (\\d+\\.\\d+), K-layered ≥ (\\d+\\.\\d+), K-median ×1\\.5 ≥ (\\d+\\.\\d+)/ group 1",
+      "note": ""
+    },
+    {
+      "name": "hThreeKlayered",
+      "group": "m4h_spec",
+      "value": 0.95,
+      "tex": "0.95",
+      "source": "r6_m4_redesign/MILESTONE_H.md :: regex /K-median ≥ (\\d+\\.\\d+), K-layered ≥ (\\d+\\.\\d+), K-median ×1\\.5 ≥ (\\d+\\.\\d+)/ group 2",
+      "note": ""
+    },
+    {
+      "name": "hThreeXOnePtFive",
+      "group": "m4h_spec",
+      "value": 0.9,
+      "tex": "0.90",
+      "source": "r6_m4_redesign/MILESTONE_H.md :: regex /K-median ≥ (\\d+\\.\\d+), K-layered ≥ (\\d+\\.\\d+), K-median ×1\\.5 ≥ (\\d+\\.\\d+)/ group 3",
+      "note": ""
+    },
+    {
+      "name": "hFiveTrials",
+      "group": "m4h_spec",
+      "value": 100000.0,
+      "tex": "\\ensuremath{10^{5}}",
+      "source": "r6_m4_redesign/MILESTONE_H.md :: regex /각 10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)회 이상/ group 1",
+      "note": ""
+    },
+    {
+      "name": "hSevenEta",
+      "group": "m4h_spec",
+      "value": 0.005,
+      "tex": "0.005",
+      "source": "r6_m4_redesign/MILESTONE_H.md :: regex /η 차이 ≤ (\\d+\\.\\d+), P\\(인증\\) 차이 ≤ (\\d+\\.\\d+)/ group 1",
+      "note": ""
+    },
+    {
+      "name": "hSevenP",
+      "group": "m4h_spec",
+      "value": 0.05,
+      "tex": "0.05",
+      "source": "r6_m4_redesign/MILESTONE_H.md :: regex /η 차이 ≤ (\\d+\\.\\d+), P\\(인증\\) 차이 ≤ (\\d+\\.\\d+)/ group 2",
+      "note": ""
+    },
+    {
+      "name": "vFourJobAShots",
+      "group": "m4h_spec",
+      "value": 8192,
+      "tex": "8{,}192",
+      "source": "r6_m4_redesign/SPEC_v4.md :: regex /KF × ([0-9,]+)\\./ group 1",
+      "note": ""
+    },
+    {
+      "name": "vFourCalBShots",
+      "group": "m4h_spec",
+      "value": 2048,
+      "tex": "2{,}048",
+      "source": "r6_m4_redesign/SPEC_v4.md :: regex /CALA/CALB × ([0-9,]+) \\(KF replica optional\\)/ group 1",
+      "note": ""
+    },
+    {
+      "name": "vFourTargetShots",
+      "group": "m4h_spec",
+      "value": 8192,
+      "tex": "8{,}192",
+      "source": "r6_m4_redesign/SPEC_v4.md :: regex /Job B: \\d+ targets × ([0-9,]+),/ group 1",
       "note": ""
     },
     {

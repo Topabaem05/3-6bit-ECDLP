@@ -411,6 +411,430 @@
 % derived: count r7_literature/refs.json :: [] > tier == 'core'
 \newcommand{\litCore}{36}
 
+% ---- problem_extra -----------------------------------------------
+% r6_m4_redesign/SPEC.md :: regex /y² = x³ \+ (\d+)x \+ (\d+) over F_(\d+)/ group 1
+\newcommand{\numCurveA}{2}
+% r6_m4_redesign/SPEC.md :: regex /y² = x³ \+ (\d+)x \+ (\d+) over F_(\d+)/ group 2
+\newcommand{\numCurveB}{6}
+% r6_m4_redesign/SPEC.md :: regex /y² = x³ \+ (\d+)x \+ (\d+) over F_(\d+)/ group 3
+\newcommand{\numFieldP}{7}
+% r6_m4_redesign/SPEC.md :: regex /G = \((\d+),\s*(\d+)\)/ group 1
+\newcommand{\numGx}{1}
+% r6_m4_redesign/SPEC.md :: regex /G = \((\d+),\s*(\d+)\)/ group 2
+\newcommand{\numGy}{3}
+% derived: ceil(log2(numGroupOrder))
+\newcommand{\numRegBits}{4}
+% derived: 2^numRegBits
+\newcommand{\numLabels}{16}
+% derived: 2^numRegBits - numGroupOrder
+\newcommand{\numUnusedLabels}{5}
+% derived: 1 control + numRegBits
+\newcommand{\numPhysQubits}{5}
+% derived: 2^(1 + numRegBits)
+\newcommand{\numBlockBasis}{32}
+% derived: numRegBits!
+\newcommand{\numPlacements}{24}
+% derived: 2^(numMa + numMb)
+\newcommand{\numCells}{256}
+% derived: numMa + numMb
+\newcommand{\numStages}{8}
+% derived: numKeys - 1
+\newcommand{\numPairTests}{9}
+% derived: numKeys + numKats
+\newcommand{\numDelivered}{12}
+% r6_m4_redesign/SPEC.md :: regex /hypothetical (\d+)-CZ circuit/ group 1
+\newcommand{\czPackageClaimed}{145}
+% r1_qasm_audit/out_s5_resources.json :: depth_2q
+\newcommand{\depthPackage}{2{,}317}
+% r6_m4_redesign/SPEC.md :: regex /2Q depth [0-9,]+, ~(\d+)–(\d+) µs/ group 1
+\newcommand{\durPackageMin}{225}
+% r6_m4_redesign/SPEC.md :: regex /2Q depth [0-9,]+, ~(\d+)–(\d+) µs/ group 2
+\newcommand{\durPackageMax}{334}
+
+% ---- noise -------------------------------------------------------
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-median > e2
+\newcommand{\noiseKmedianEtwo}{\ensuremath{2.00\times10^{-3}}}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-median > e1
+\newcommand{\noiseKmedianEone}{\ensuremath{2.5\times10^{-4}}}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-median > e_ro
+\newcommand{\noiseKmedianEro}{\ensuremath{1.5\times10^{-2}}}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-median > T1 [us]
+\newcommand{\noiseKmedianTone}{265}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-median > T2 [us]
+\newcommand{\noiseKmedianTtwo}{136}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-median > t_meas [us]
+\newcommand{\noiseKmedianTmeas}{0.6}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-median > t_ff [us]
+\newcommand{\noiseKmedianTff}{0.6}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-layered > e2
+\newcommand{\noiseKlayeredEtwo}{\ensuremath{3.35\times10^{-3}}}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-layered > e1
+\newcommand{\noiseKlayeredEone}{\ensuremath{2.5\times10^{-4}}}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-layered > e_ro
+\newcommand{\noiseKlayeredEro}{\ensuremath{1.5\times10^{-2}}}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-layered > T1 [us]
+\newcommand{\noiseKlayeredTone}{265}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-layered > T2 [us]
+\newcommand{\noiseKlayeredTtwo}{136}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-layered > t_meas [us]
+\newcommand{\noiseKlayeredTmeas}{0.6}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-layered > t_ff [us]
+\newcommand{\noiseKlayeredTff}{0.6}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-good > e2
+\newcommand{\noiseKgoodEtwo}{\ensuremath{1.00\times10^{-3}}}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-good > e1
+\newcommand{\noiseKgoodEone}{\ensuremath{2.0\times10^{-4}}}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-good > e_ro
+\newcommand{\noiseKgoodEro}{\ensuremath{1.0\times10^{-2}}}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-good > T1 [us]
+\newcommand{\noiseKgoodTone}{300}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-good > T2 [us]
+\newcommand{\noiseKgoodTtwo}{200}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-good > t_meas [us]
+\newcommand{\noiseKgoodTmeas}{0.6}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-good > t_ff [us]
+\newcommand{\noiseKgoodTff}{0.6}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-slow > e2
+\newcommand{\noiseKslowEtwo}{\ensuremath{2.00\times10^{-3}}}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-slow > e1
+\newcommand{\noiseKslowEone}{\ensuremath{2.5\times10^{-4}}}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-slow > e_ro
+\newcommand{\noiseKslowEro}{\ensuremath{1.5\times10^{-2}}}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-slow > T1 [us]
+\newcommand{\noiseKslowTone}{265}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-slow > T2 [us]
+\newcommand{\noiseKslowTtwo}{136}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-slow > t_meas [us]
+\newcommand{\noiseKslowTmeas}{1.6}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-slow > t_ff [us]
+\newcommand{\noiseKslowTff}{2.0}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm3 > e2
+\newcommand{\noiseKmcmThreeEtwo}{\ensuremath{2.00\times10^{-3}}}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm3 > e1
+\newcommand{\noiseKmcmThreeEone}{\ensuremath{2.5\times10^{-4}}}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm3 > e_ro
+\newcommand{\noiseKmcmThreeEro}{\ensuremath{3.0\times10^{-2}}}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm3 > T1 [us]
+\newcommand{\noiseKmcmThreeTone}{265}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm3 > T2 [us]
+\newcommand{\noiseKmcmThreeTtwo}{136}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm3 > t_meas [us]
+\newcommand{\noiseKmcmThreeTmeas}{0.6}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm3 > t_ff [us]
+\newcommand{\noiseKmcmThreeTff}{0.6}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm5 > e2
+\newcommand{\noiseKmcmFiveEtwo}{\ensuremath{2.00\times10^{-3}}}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm5 > e1
+\newcommand{\noiseKmcmFiveEone}{\ensuremath{2.5\times10^{-4}}}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm5 > e_ro
+\newcommand{\noiseKmcmFiveEro}{\ensuremath{5.0\times10^{-2}}}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm5 > T1 [us]
+\newcommand{\noiseKmcmFiveTone}{265}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm5 > T2 [us]
+\newcommand{\noiseKmcmFiveTtwo}{136}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm5 > t_meas [us]
+\newcommand{\noiseKmcmFiveTmeas}{0.6}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-mcm5 > t_ff [us]
+\newcommand{\noiseKmcmFiveTff}{0.6}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-median > t2q [ns]
+\newcommand{\gateTimeTwoQ}{68}
+% r6_m4_redesign/w4_eval/w4lib.py :: SETTINGS (regex + ast.literal_eval) > K-median > t1q [ns]
+\newcommand{\gateTimeOneQ}{32}
+% r6_m4_redesign/w6_rigorous/out/s5b_margins.json :: factors > 1  [degradation factor (scenario name K-median x f)]
+\newcommand{\facOnePtFive}{1.5}
+% r6_m4_redesign/w6_rigorous/out/s5b_margins.json :: factors > 2  [degradation factor (scenario name K-median x f)]
+\newcommand{\facTwo}{2}
+% r6_m4_redesign/w6_rigorous/out/s5b_margins.json :: factors > 3  [degradation factor (scenario name K-median x f)]
+\newcommand{\facTwoPtFive}{2.5}
+% r6_m4_redesign/w6_rigorous/out/s5b_margins.json :: factors > 4  [degradation factor (scenario name K-median x f)]
+\newcommand{\facThree}{3}
+% r6_m4_redesign/w6_rigorous/out/s5b_margins.json :: factors > 5  [degradation factor (scenario name K-median x f)]
+\newcommand{\facFour}{4}
+% r6_m4_redesign/w6_rigorous/out/s5b_margins.json :: factors > 6  [degradation factor (scenario name K-median x f)]
+\newcommand{\facSix}{6}
+
+% ---- design_extra ------------------------------------------------
+% derived: min over r6_m4_redesign/w1a_direct/results.json :: per_constant_best > *|T5 > cz
+\newcommand{\blockBestTFiveMin}{55}
+% derived: max over r6_m4_redesign/w1a_direct/results.json :: per_constant_best > *|T5 > cz
+\newcommand{\blockBestTFiveMax}{72}
+% derived: min over r6_m4_redesign/w1a_direct/results.json :: per_constant_best > *|path5 > cz
+\newcommand{\blockBestPathFiveMin}{67}
+% derived: max over r6_m4_redesign/w1a_direct/results.json :: per_constant_best > *|path5 > cz
+\newcommand{\blockBestPathFiveMax}{86}
+% derived: min over r6_m4_redesign/w1a_direct/results.json :: proved_cz_lower_bound > bound > * > T5 > cz_lower_bound
+\newcommand{\blockLowerTFiveMin}{9}
+% derived: max over r6_m4_redesign/w1a_direct/results.json :: proved_cz_lower_bound > bound > * > T5 > cz_lower_bound
+\newcommand{\blockLowerTFiveMax}{10}
+% derived: min over r6_m4_redesign/w1a_direct/results.json :: proved_cz_lower_bound > bound > * > path5 > cz_lower_bound
+\newcommand{\blockLowerPathFiveMin}{10}
+% derived: max over r6_m4_redesign/w1a_direct/results.json :: proved_cz_lower_bound > bound > * > path5 > cz_lower_bound
+\newcommand{\blockLowerPathFiveMax}{12}
+% derived: min over r6_m4_redesign/w1b_conj/results.json :: lconj > T5 > per_stage_native > * > cz
+\newcommand{\lconjBlockMin}{103}
+% derived: max over r6_m4_redesign/w1b_conj/results.json :: lconj > T5 > per_stage_native > * > cz
+\newcommand{\lconjBlockMax}{119}
+% derived: mean over r6_m4_redesign/w1b_conj/results.json :: lconj > T5 > per_stage_native > * > parts > (sigma + tau) / raw_total
+\newcommand{\lconjRelabelPct}{71\%}
+% r6_m4_redesign/w1b_conj/results.json :: core_search > T5 > min_inner_core_cost
+\newcommand{\coreMinTFive}{33}
+% r6_m4_redesign/w1b_conj/results.json :: core_search > path5 > min_inner_core_cost
+\newcommand{\coreMinPathFive}{40}
+% r6_m4_redesign/w1c_reachable/results.json :: totals_summary > 4 > min_total_cz  [R-variant a-register total, T5, m_a = numMa]
+\newcommand{\aRegTotalTFive}{66}
+% r6_m4_redesign/w1c_reachable/results.json :: totals_summary > 4 > package_full_domain_total_T5  [package full-domain a-stages, T5]
+\newcommand{\aRegPackageTFive}{1{,}218}
+% derived: len(r6_m4_redesign/w1c_reachable/results.json :: blocks)
+\newcommand{\rBlocksVerified}{394}
+% r6_m4_redesign/w1c_reachable/results.json :: verification > max_abs_dev_over_all_blocks
+\newcommand{\rBlocksMaxDev}{\ensuremath{4.7\times10^{-14}}}
+% r6_m4_redesign/w6_ldirect/results.json :: criterion_A > ec_double_counts > 0
+\newcommand{\compileDoublings}{6}
+% r6_m4_redesign/w6_ldirect/results.json :: criterion_A > ec_add_counts > 0
+\newcommand{\compileEcAdds}{88}
+% r6_m4_redesign/w6_ldirect/results.json :: compiler > library_blocks
+\newcommand{\libBlocks}{240}
+% r6_m4_redesign/w6_ldirect/results.json :: compiler > library_tables
+\newcommand{\libTables}{10}
+% r6_m4_redesign/verification/v_eval2/out/e1_A.json :: summary > g_q_comparisons
+\newcommand{\vevalTwoGQComparisons}{0}
+% derived: sum r6_m4_redesign/verification/v_eval2/out/e1_A.json :: summary > canary_detection > *
+\newcommand{\vevalTwoViolDetected}{40}
+% derived: len(r6_m4_redesign/verification/v_eval2/out/e1_A.json :: summary > canary_detection) x summary > canary_inputs
+\newcommand{\vevalTwoViolPlanted}{40}
+% r6_m4_redesign/verification/v_eval2/out/e2_B.json :: summary > blocks
+\newcommand{\vevalTwoBlocks}{96}
+% r6_m4_redesign/verification/v_eval2/out/e2_B.json :: summary > pass_path2
+\newcommand{\vevalTwoBlocksPathTwo}{96}
+% r6_m4_redesign/verification/v_eval2/out/e2_B.json :: summary > max_dev
+\newcommand{\vevalTwoBlocksMaxDev}{\ensuremath{1.3\times10^{-14}}}
+% r6_m4_redesign/verification/v_eval2/out/e2_B.json :: summary > mutations
+\newcommand{\vevalTwoMutations}{120}
+% r6_m4_redesign/verification/v_eval2/out/e2_B.json :: summary > mutations_rejected_both
+\newcommand{\vevalTwoMutationsRejected}{120}
+% r6_m4_redesign/w4_eval/results.json :: noiseless > cz_by_design > H-direct|T5|4,4 > cz_d7  [H-direct circuit for the package key]
+\newcommand{\czHdirectRefKey}{330}
+% r6_m4_redesign/w4_eval/results.json :: design_eval > H-direct|T5|4|4|K-median > eta_min
+\newcommand{\etaUnifMinHdirectKmedian}{0.169}
+% r6_m4_redesign/w4_eval/results.json :: design_eval > H-direct|T5|4|4|K-median > duration_us > 0
+\newcommand{\durWFourHdirectMin}{42}
+% r6_m4_redesign/w4_eval/results.json :: design_eval > H-direct|T5|4|4|K-median > duration_us > 1
+\newcommand{\durWFourHdirectMax}{43}
+% r6_m4_redesign/w4_eval/results.json :: design_eval > L-direct|T5|4|4|K-median > eta_min
+\newcommand{\etaUnifMinLdirectKmedian}{0.090}
+% r6_m4_redesign/w4_eval/results.json :: design_eval > L-direct|T5|4|4|K-median > duration_us > 0
+\newcommand{\durWFourLdirectMin}{61}
+% r6_m4_redesign/w4_eval/results.json :: design_eval > L-direct|T5|4|4|K-median > duration_us > 1
+\newcommand{\durWFourLdirectMax}{63}
+% r6_m4_redesign/w4_eval/results.json :: design_eval > L-merged|T5|4|4|K-median > eta_min
+\newcommand{\etaUnifMinLmergedKmedian}{0.101}
+% r6_m4_redesign/w4_eval/results.json :: design_eval > L-merged|T5|4|4|K-median > duration_us > 0
+\newcommand{\durWFourLmergedMin}{56}
+% r6_m4_redesign/w4_eval/results.json :: design_eval > L-merged|T5|4|4|K-median > duration_us > 1
+\newcommand{\durWFourLmergedMax}{60}
+% r6_m4_redesign/w4_eval/results.json :: design_eval > L-conj|T5|4|4|K-median > eta_min
+\newcommand{\etaUnifMinLconjKmedian}{0.030}
+% r6_m4_redesign/w4_eval/results.json :: design_eval > L-conj|T5|4|4|K-median > duration_us > 0
+\newcommand{\durWFourLconjMin}{98}
+% r6_m4_redesign/w4_eval/results.json :: design_eval > L-conj|T5|4|4|K-median > duration_us > 1
+\newcommand{\durWFourLconjMax}{101}
+% r6_m4_redesign/w4_eval/results.json :: design_eval > H-direct|T5|4|4|K-median > eta_star_min
+\newcommand{\etaStarMinHdirectKmedian}{0.164}
+% r6_m4_redesign/w4_eval/results.json :: design_eval > L-merged|T5|4|4|K-median > n90_worst
+\newcommand{\nNinetyRuleRLmergedKmedian}{3{,}561}
+% r6_m4_redesign/w4_eval/results.json :: design_eval > L-merged|T5|4|4|K-layered > n90_worst
+\newcommand{\nNinetyRuleRLmergedKlayered}{10{,}218}
+% r6_m4_redesign/w4_eval/results.json :: design_eval > L-conj|T5|4|4|K-median > n90_worst
+\newcommand{\nNinetyRuleRLconjKmedian}{39{,}580}
+% r6_m4_redesign/w4_eval/results.json :: design_eval > L-conj|T5|4|4|K-layered > n90_worst
+\newcommand{\nNinetyRuleRLconjKlayered}{\ensuremath{\infty}}
+% derived: min over keys 'N90_worst=<N>' of r6_m4_redesign/w4_eval/out/s5_breakeven.json :: curves > K-median > crossings_worst_key
+\newcommand{\breakevenTargetLow}{2{,}048}
+% derived: max over keys 'N90_worst=<N>' of r6_m4_redesign/w4_eval/out/s5_breakeven.json :: curves > K-median > crossings_worst_key
+\newcommand{\breakevenTargetHigh}{8{,}192}
+
+% ---- rule_R_extra ------------------------------------------------
+% r6_m4_redesign/w2_decoder/results.json :: decoder > g_min
+\newcommand{\ruleRGmin}{0.001}
+% r6_m4_redesign/w2_decoder/results.json :: decoder > z_v
+\newcommand{\ruleRZv}{5.2}
+
+% ---- rule_S_extra ------------------------------------------------
+% r6_m4_redesign/w6_rigorous/results.json :: prereg > rule > statistic > eta0
+\newcommand{\statEtaZero}{0.5}
+% r6_m4_redesign/w6_rigorous/results.json :: prereg > rule > independence > components > 0 > smooth_pseudocounts
+\newcommand{\indepPseudo}{16}
+% r6_m4_redesign/w6_rigorous/results.json :: prereg > rule > independence > components > 0 > eps
+\newcommand{\indepEps}{0.01}
+% derived: 1 - indepEps
+\newcommand{\indepOneMinusEps}{0.99}
+% derived: r6_m4_redesign/w6_rigorous/results.json :: visibility_fit > L-direct/T5/(4,4) > Va
+\newcommand{\visLdirectVa}{(0.399, 0.5872, 0.8343, 0.9609)}
+% derived: r6_m4_redesign/w6_rigorous/results.json :: visibility_fit > L-direct/T5/(4,4) > Vb
+\newcommand{\visLdirectVb}{(0.9606, 0.7245, 0.5273, 0.4415)}
+% derived: r6_m4_redesign/w6_rigorous/results.json :: visibility_fit > H-direct/T5/(4,4) > Va
+\newcommand{\visHdirectVa}{(0.797, 0.827, 0.8869, 0.9352)}
+% derived: r6_m4_redesign/w6_rigorous/results.json :: visibility_fit > H-direct/T5/(4,4) > Vb
+\newcommand{\visHdirectVb}{(0.9749, 0.7003, 0.5269, 0.4385)}
+% r6_m4_redesign/w6_rigorous/results.json :: validity > 0.1 > a2_max_exact > 1024  [two-point exact, alpha = 0.1, N = 1024]
+\newcommand{\validityWSixAFixed}{0.0127}
+% r6_m4_redesign/w6_rigorous/results.json :: validity > 0.1 > a1_max_anytime  [alpha = 0.1]
+\newcommand{\validityWSixAAnytime}{0.0595}
+% r6_m4_redesign/w6_rigorous/results.json :: selftest > 7_centring_lemma_maxabs
+\newcommand{\centringLemmaErr}{\ensuremath{1.2\times10^{-15}}}
+% r6_m4_redesign/w6_rigorous/out/s5b_margins.json :: designs > L-direct/T5/(4,4) > 5 > MI_min
+\newcommand{\miMinLdirectXFour}{\ensuremath{3.6\times10^{-6}}}
+% r6_m4_redesign/w6_rigorous/out/s5b_margins.json :: designs > L-direct/T5/(4,4) > 5 > MI_max
+\newcommand{\miMaxLdirectXFour}{\ensuremath{1.3\times10^{-4}}}
+% derived: min f with r6_m4_redesign/w6_rigorous/out/s5b_margins.json :: designs > H-direct > [] > SPEC_default_g > margin_min < 0
+\newcommand{\gNegFactorHdirect}{2.5}
+% derived: max f with r6_m4_redesign/w6_rigorous/out/s5b_margins.json :: designs > H-direct > [] > frozen > margin_min > 0
+\newcommand{\frozenPosMaxFactorHdirect}{6}
+% derived: parsed from key name r6_m4_redesign/w6_rigorous/results.json :: amendment > A3_worst_key_P_indep_N16384_p01_002_p10_010
+\newcommand{\amendN}{16{,}384}
+% derived: parsed from key name A3_worst_key_P_indep_N16384_p01_002_p10_010 (p01 / 100)
+\newcommand{\amendPzeroOne}{0.02}
+% derived: parsed from key name A3_worst_key_P_indep_N16384_p01_002_p10_010 (p10 / 100)
+\newcommand{\amendPoneZero}{0.10}
+% r6_m4_redesign/w6_rigorous/results.json :: amendment > A3_worst_key_P_indep_N16384_p01_002_p10_010 > I7  [round-2 choice I7 (frozen v1)]
+\newcommand{\amendPowerVOne}{0.000}
+% r6_m4_redesign/w6_rigorous/results.json :: amendment > A3_worst_key_P_indep_N16384_p01_002_p10_010 > I9  [amended choice I9 (frozen v2)]
+\newcommand{\amendPowerVTwo}{0.999}
+% derived: r6_m4_redesign/w6_rigorous/results.json :: prereg > file_sha256 (first 8 and last 4 hex digits)
+\newcommand{\shaPreregShort}{d1dcf0c4\ldots{}6e23}
+
+% ---- campaign_extra ----------------------------------------------
+% r6_m4_redesign/w7_campaign/campaign_v3.json :: protocol > rule_NT > factor
+\newcommand{\ntFactor}{1.15}
+% r6_m4_redesign/w7_campaign/campaign_v3.json :: protocol > rule_NT > sd_multiplier
+\newcommand{\ntSdMult}{2}
+% r6_m4_redesign/w7_campaign/campaign_v3.json :: protocol > rule_NT > powerlaw > A
+\newcommand{\ntPowA}{34.50}
+% r6_m4_redesign/w7_campaign/campaign_v3.json :: protocol > rule_NT > powerlaw > p
+\newcommand{\ntPowP}{\ensuremath{-}2.017}
+% derived: min r6_m4_redesign/w7_campaign/campaign_v3.json :: protocol > rule_NT > grid
+\newcommand{\ntGridMin}{4{,}096}
+% derived: max r6_m4_redesign/w7_campaign/campaign_v3.json :: protocol > rule_NT > grid
+\newcommand{\ntGridMax}{65{,}536}
+% derived: len r6_m4_redesign/w7_campaign/campaign_v3.json :: protocol > rule_NT > grid
+\newcommand{\ntGridLen}{12}
+% r6_m4_redesign/w7_campaign/campaign_v3.json :: protocol > rule_NT > eta_thresholds > 8192
+\newcommand{\ntEtaThrEightK}{0.0817}
+% r6_m4_redesign/w7_campaign/campaign_v3.json :: protocol > rule_NT > eta_thresholds > 40960
+\newcommand{\ntEtaThrCap}{0.0412}
+% r6_m4_redesign/w7_campaign/campaign_v3.json :: budget > max_execution_time_s > P1 usage probe
+\newcommand{\maxExecPOne}{8}
+% r6_m4_redesign/w7_campaign/campaign_v3.json :: budget > max_execution_time_s > P2 usage probe
+\newcommand{\maxExecPTwo}{15}
+% r6_m4_redesign/w7_campaign/campaign_v3.json :: budget > max_execution_time_s > P3 sub-job split probe
+\newcommand{\maxExecPThree}{30}
+% r6_m4_redesign/w7_campaign/campaign_v3.json :: budget > max_execution_time_s > A KAT gate + MCM calibration
+\newcommand{\maxExecA}{58}
+% r6_m4_redesign/w7_campaign/campaign_v3.json :: budget > max_execution_time_s > A' KAT escalation (fresh data)
+\newcommand{\maxExecAprime}{45}
+% derived: sum r6_m4_redesign/w7_campaign/campaign_v3.json :: budget > max_execution_time_s > *
+\newcommand{\maxExecPreBSum}{156}
+% r6_m4_redesign/w7_campaign/campaign_v3.json :: budget > max_execution_time_s_job_B_by_N_T > 4096
+\newcommand{\maxExecJobBMin}{153}
+% r6_m4_redesign/w7_campaign/campaign_v3.json :: budget > max_execution_time_s_job_B_by_N_T > 20480
+\newcommand{\maxExecJobBTwentyK}{331}
+% derived: maxExecPreBSum + maxExecJobBTwentyK
+\newcommand{\capSumAtTwentyK}{487}
+% derived: maxExecPreBSum + max_execution_time_s_job_B_by_N_T > 40960
+\newcommand{\capSumAtCap}{710}
+% r6_m4_redesign/w7_campaign/campaign_v3.json :: design > calibration_circuits > CALA > pattern
+\newcommand{\calAPattern}{\texttt{01001101}}
+% r6_m4_redesign/w7_campaign/campaign_v3.json :: design > calibration_circuits > CALA > expected_cell
+\newcommand{\calACell}{43}
+% r6_m4_redesign/w7_campaign/campaign_v3.json :: design > calibration_circuits > CALB > pattern
+\newcommand{\calBPattern}{\texttt{10110010}}
+% r6_m4_redesign/w7_campaign/campaign_v3.json :: design > calibration_circuits > CALB > expected_cell
+\newcommand{\calBCell}{212}
+% derived: regex on r6_m4_redesign/w7_campaign/campaign_v3.json :: certification > order_guard > rule
+\newcommand{\orderGuardK}{8}
+% derived: regex on r6_m4_redesign/w7_campaign/campaign_v3.json :: certification > order_guard > rule
+\newcommand{\orderGuardFrac}{0.01}
+% r6_m4_redesign/w7_campaign/results.json :: canary > missed_nonidentity
+\newcommand{\canaryMissed}{575}
+% derived: r6_m4_redesign/w7_campaign/results.json :: canary > n_permutations - 1 (non-identity)
+\newcommand{\canaryPerms}{40{,}319}
+% r6_m4_redesign/w7_campaign/results.json :: kat_errors > missed_kat_only
+\newcommand{\katMissedOnly}{54}
+% r6_m4_redesign/w7_campaign/results.json :: kat_errors > missed_with_canary
+\newcommand{\katMissedCanary}{0}
+% derived: sum r6_m4_redesign/w7_campaign/results.json :: kat_errors > gate > 0 > outcomes_kat_only > *
+\newcommand{\katTrialsPerError}{2{,}000}
+% derived: count distinct single error codes E1.. in r6_m4_redesign/w7_campaign/results.json :: kat_errors > gate > [] > error
+\newcommand{\katErrorTypes}{7}
+% derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol_rows > 1 > stop_reasons (reason strings matched) total
+\newcommand{\stopTotalKlayered}{22}
+% derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol_rows > 1 > stop_reasons (reason strings matched) 'budget cap'
+\newcommand{\stopCapKlayered}{20}
+% derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol_rows > 1 > stop_reasons (reason strings matched) 'not certified'
+\newcommand{\stopKatKlayered}{2}
+% derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol_rows > 6 > stop_reasons (reason strings matched) 'not certified' / trials
+\newcommand{\stopKatShareXOnePtFive}{79.7\%}
+% derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol_rows > 6 > stop_reasons (reason strings matched) 'table STOP' / trials
+\newcommand{\stopTableShareXOnePtFive}{19.4\%}
+% derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol_rows > 6 > stop_reasons (reason strings matched) 'budget cap' / trials
+\newcommand{\stopCapShareXOnePtFive}{0.9\%}
+% r6_m4_redesign/verification/v_eval2/out/e7_E.json :: worst > base_one > calibration_shots
+\newcommand{\calShotsWorst}{20{,}680}
+% r6_m4_redesign/w7_campaign/out/s2_budget.json :: paths > 8 > base_one  [A -> B(N_T=16384)]
+\newcommand{\costFixedLdirectSixteenKBase}{84.4}
+% r6_m4_redesign/w7_campaign/out/s2_budget.json :: paths > 8 > pess_per_pub  [A -> B(N_T=16384)]
+\newcommand{\costFixedLdirectSixteenKPessPub}{265.0}
+% r6_m4_redesign/w7_campaign/out/s2_budget.json :: paths > 16 > base_one  [A -> B(N_T=40960)]
+\newcommand{\costFixedLdirectFortyKBase}{176.4}
+% r6_m4_redesign/w7_campaign/out/s2_budget.json :: paths > 16 > pess_per_pub  [A -> B(N_T=40960)]
+\newcommand{\costFixedLdirectFortyKPessPub}{443.5}
+% r6_m4_redesign/w7_campaign/out/s2_budget.json :: variants > base > overhead_s
+\newcommand{\qpuOverheadBase}{2}
+% r6_m4_redesign/w7_campaign/out/s2_budget.json :: variants > base > rep_delay_us
+\newcommand{\qpuRepDelayBase}{250}
+% r6_m4_redesign/w7_campaign/out/s2_budget.json :: variants > pess > overhead_s
+\newcommand{\qpuOverheadPess}{5}
+% r6_m4_redesign/w7_campaign/out/s2_budget.json :: variants > pess > rep_delay_us
+\newcommand{\qpuRepDelayPess}{500}
+% derived: regex on r6_m4_redesign/w7_campaign/out/s2_budget.json :: variants > pess > durations
+\newcommand{\durLdirectPessMin}{104.4}
+% derived: regex on r6_m4_redesign/w7_campaign/out/s2_budget.json :: variants > pess > durations
+\newcommand{\durLdirectPessMax}{106.0}
+% derived: regex on r6_m4_redesign/w7_campaign/out/s2_budget.json :: variants > base > durations
+\newcommand{\durCalBase}{10}
+% derived: regex on r6_m4_redesign/w7_campaign/out/s2_budget.json :: variants > pess > durations
+\newcommand{\durCalPess}{29}
+
+% ---- verification_v_eval1 ----------------------------------------
+% r6_m4_redesign/verification/v_eval/results.json :: v9_summary > hdirect_max_abs_dp
+\newcommand{\vevalOneDPHdirect}{0.046}
+% r6_m4_redesign/verification/v_eval/results.json :: v9_summary > hdirect_max_abs_deta_uniform
+\newcommand{\vevalOneDEtaHdirect}{0.0021}
+% r6_m4_redesign/verification/v_eval/results.json :: v9_summary > other_designs > LD_4.npz > dp > 4096  [one L-direct key, first Aer run, N = 4096]
+\newcommand{\vevalOneLdirectFirstRunDP}{\ensuremath{-}0.109}
+% r6_m4_redesign/verification/v_eval/results.json :: v9_summary > other_designs > LD_4_r2.npz > dp > 4096  [same key, rerun with another seed, N = 4096]
+\newcommand{\vevalOneLdirectRerunDP}{\ensuremath{-}0.004}
+
+% ---- m4h_spec ----------------------------------------------------
+% r6_m4_redesign/MILESTONE_H.md :: regex /K-median ≥ (\d+\.\d+), K-layered ≥ (\d+\.\d+), K-median ×1\.5 ≥ (\d+\.\d+)/ group 1
+\newcommand{\hThreeKmedian}{0.99}
+% r6_m4_redesign/MILESTONE_H.md :: regex /K-median ≥ (\d+\.\d+), K-layered ≥ (\d+\.\d+), K-median ×1\.5 ≥ (\d+\.\d+)/ group 2
+\newcommand{\hThreeKlayered}{0.95}
+% r6_m4_redesign/MILESTONE_H.md :: regex /K-median ≥ (\d+\.\d+), K-layered ≥ (\d+\.\d+), K-median ×1\.5 ≥ (\d+\.\d+)/ group 3
+\newcommand{\hThreeXOnePtFive}{0.90}
+% r6_m4_redesign/MILESTONE_H.md :: regex /각 10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)회 이상/ group 1
+\newcommand{\hFiveTrials}{\ensuremath{10^{5}}}
+% r6_m4_redesign/MILESTONE_H.md :: regex /η 차이 ≤ (\d+\.\d+), P\(인증\) 차이 ≤ (\d+\.\d+)/ group 1
+\newcommand{\hSevenEta}{0.005}
+% r6_m4_redesign/MILESTONE_H.md :: regex /η 차이 ≤ (\d+\.\d+), P\(인증\) 차이 ≤ (\d+\.\d+)/ group 2
+\newcommand{\hSevenP}{0.05}
+% r6_m4_redesign/SPEC_v4.md :: regex /KF × ([0-9,]+)\./ group 1
+\newcommand{\vFourJobAShots}{8{,}192}
+% r6_m4_redesign/SPEC_v4.md :: regex /CALA/CALB × ([0-9,]+) \(KF replica optional\)/ group 1
+\newcommand{\vFourCalBShots}{2{,}048}
+% r6_m4_redesign/SPEC_v4.md :: regex /Job B: \d+ targets × ([0-9,]+),/ group 1
+\newcommand{\vFourTargetShots}{8{,}192}
+
 % ---- M4H ---------------------------------------------------------
 % placeholder (M4H running)  [final M4H verdict]
 \newcommand{\MfourHVerdict}{\MfourHPending}
