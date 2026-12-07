@@ -118,11 +118,17 @@ def main():
     groups["constructed_ties"] = acc
     res = {}
     for g, lst in groups.items():
-        full = np.concatenate([x[0] for x in lst])
-        d0 = np.concatenate([x[1] for x in lst])
-        d1 = np.concatenate([x[2] for x in lst])
-        # constructed ties: v2 argmax may differ from v3; v3 must equal v3
-        res[g] = compare_v3(rs, rg, full, d0, d1)
+        parts = [compare_v3(rs, rg, *x) for x in lst]          # one call per N (v3 checks the split sizes)
+        res[g] = dict(tables=sum(p["tables"] for p in parts),
+                      max_abs_pair_log_e=max(p["max_abs_pair_log_e"] for p in parts),
+                      pair_log_e_bitwise_equal=all(p["pair_log_e_bitwise_equal"] for p in parts),
+                      max_abs_log_EI=max(p["max_abs_log_EI"] for p in parts),
+                      log_EI_bitwise_equal=all(p["log_EI_bitwise_equal"] for p in parts),
+                      d0_key_equal=all(p["d0_key_equal"] for p in parts),
+                      tie_size_equal=all(p["tie_size_equal"] for p in parts),
+                      max_tie_size=max(p["max_tie_size"] for p in parts),
+                      decisions_equal=all(p["decisions_equal"] for p in parts),
+                      n_certified=sum(p["n_certified"] for p in parts))
     eq["groups"] = res
     eq["all_decisions_equal"] = all(v["decisions_equal"] and v["d0_key_equal"] for v in res.values())
     eq["max_abs_log_e_any"] = max(max(v["max_abs_pair_log_e"], v["max_abs_log_EI"]) for v in res.values())

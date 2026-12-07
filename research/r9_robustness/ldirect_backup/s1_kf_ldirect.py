@@ -93,31 +93,34 @@ def main():
     while sum(cz) < med - 1:
         i = int(np.argmin(np.array(cz) - tgt_cz_mean))
         cz[i] += 2
-    # greedy fit, stage by stage: (CZ in {c - 2, c, c + 2}, x count) minimising |stage measurement time - target mean|,
-    # ties -> smallest |cumulative CZ - cumulative target mean CZ|; total CZ kept at the even numbers next to the target median
-    cz0 = list(cz)
-    nx = [len(KB._units(n)) + (len(KB._units(n)) % 2) for n in cz]
-    cum_tgt = np.cumsum(tgt_cz_mean)
-    lo_tot, hi_tot = int(2 * (med // 2)), int(2 * (med // 2)) + 2     # 522 or 524 (target median 522.5)
-    for s in range(8):
-        best = None
-        for c in (cz0[s] - 2, cz0[s], cz0[s] + 2):
-            if c < 4:
-                continue
-            lo = len(KB._units(c))
+    # Candidates: the median-CZ vector (total 522) and the 8 vectors with +2 CZ at one stage (total 524; target median
+    # 522.5).  For each, x counts fitted greedily stage by stage (x <= CZ, the pinned kf_block constraint) minimising
+    # |stage measurement time - key-averaged target time|.  Chosen: smallest max deviation, ties -> smaller total CZ.
+    def fit_x(czv):
+        nxv = [len(KB._units(n)) + (len(KB._units(n)) % 2) for n in czv]
+        for s in range(8):
+            best = None
+            lo = len(KB._units(czv[s]))
             lo += lo % 2
-            for x in range(lo, c + 1, 2):
-                tc, tx = list(cz), list(nx)
-                tc[s], tx[s] = c, x
-                tot = sum(tc[:s + 1]) + sum(cz0[s + 1:])
-                if not (lo_tot <= tot <= hi_tot):
-                    continue
-                ops, _ = LD.build_kf_from_counts(tc, tx)
-                mt = LD.meas_times(ops, km)[0]
-                key = (round(abs(mt[s] - tgt_mt[s]), 6), abs(sum(tc[:s + 1]) - cum_tgt[s]))
-                if best is None or key < best[0]:
-                    best = (key, c, x)
-        cz[s], nx[s] = best[1], best[2]
+            for x in range(lo, czv[s] + 1, 2):
+                tx = list(nxv)
+                tx[s] = x
+                ops, _ = LD.build_kf_from_counts(czv, tx)
+                err = abs(LD.meas_times(ops, km)[0][s] - tgt_mt[s])
+                if best is None or err < best[0] - 1e-9:
+                    best = (err, x)
+            nxv[s] = best[1]
+        ops, _ = LD.build_kf_from_counts(czv, nxv)
+        return nxv, float(np.abs(np.array(LD.meas_times(ops, km)[0]) - tgt_mt).max())
+
+    cands = [list(cz)] + [[c + (2 if i == p else 0) for i, c in enumerate(cz)] for p in range(8)]
+    fits = []
+    for cv in cands:
+        nxv, dev = fit_x(cv)
+        fits.append((round(dev, 6), sum(cv), cv, nxv))
+    fits.sort(key=lambda t: (t[0], t[1]))
+    cz, nx = fits[0][2], fits[0][3]
+    fit_table = [dict(cz=f[2], x=f[3], max_dev_ns=f[0]) for f in fits]
     spec = dict(cz_per_stage=cz, x_control_per_stage=nx, phi_a=KB.KF_PHI_A, phi_b=KB.KF_PHI_B,
                 construction="kf_build.kf_block per stage, compile_strict.assemble template")
     LD.dumpj(spec, LD.KFL_SPEC_FILE)
@@ -138,7 +141,7 @@ def main():
     mt = LD.meas_times(ops, km)
     mts = LD.meas_times(ops, L8.SETTINGS["K-slow"])
     tr = transpile_counts(ops)
-    res = dict(spec=spec, cz=L8.cz_count(ops), cz_depth=L8.cz_depth(ops), cz_target_median=med,
+    res = dict(spec=spec, fit_candidates=fit_table, cz=L8.cz_count(ops), cz_depth=L8.cz_depth(ops), cz_target_median=med,
                cz_targets_min_max=[min(s0["cz_by_key"]), max(s0["cz_by_key"])],
                blocks=chk, blocks_max_abs_dev=max(r["max_abs_dev"] for r in chk),
                kf0_blocks_max_abs_dev=max(r["max_abs_dev"] for r in chk0), same_template_as_hdirect=same_template,
