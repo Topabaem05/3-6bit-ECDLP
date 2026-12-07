@@ -140,3 +140,8 @@ Purpose: give MILESTONE F an analytic false-certification bound that needs no as
   g-maximizer (E_Q[g_d] ≥ E_Q[g_j] for all j), P(certify some j ≠ d) ≤ 9 α1. Defaults α1 = α2 = 1e-7, so both bounds are ≤ 1e-6.
   Laws outside both classes (noise that makes another key the g-maximizer) are not covered by any test; report the margin
   min_j E_Q[g_d − g_j] for every simulated law to show membership in class (ii).
+- **Correction (2026-12-07, after V-proof):** guarantee (i) needs **i.i.d.** shots from a product law and a row order that does not depend on
+  the outcomes; "for every product law" above is too broad (a sequence of non-identical product-law shots can be certified). The normative
+  definition of the frozen rule is `w6_rigorous/THEOREM.md` §0.0–§0.1 together with `w6_rigorous/prereg_rule_s.json` (sha256 d1dcf0c4…6e23)
+  and `w6_rigorous/rule_s.py`. The frozen statistic is a double-centred log visibility-model statistic, not g_j, and Y_ji can exceed 1
+  (only Y_ji ≥ −1 is needed). The text of this section is the design intent, not the specification.
