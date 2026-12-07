@@ -530,7 +530,38 @@ FIG_KO = {
         "세 귀무(균일, 주변분포 곱, 다른 키 회로)에서 두 검정의 최대 로그 e-값을 문턱 {logThreshold} "
         "nats와 비교했습니다. 원은 독립성 검정이고, 네모는 최선의 틀린 키 쌍 검정입니다. 모든 행에서 둘 "
         "중 하나는 늘 문턱 아래였습니다. 거짓 인증은 V-eval2 {vevalNullTrialsTotal}회 중 "
-        "{ev_vevalFalse}회, W6a {nullTrialsWSixA}회 중 {ev_w6aFalse}회입니다.",
+                "{ev_vevalFalse}회, W6a {nullTrialsWSixA}회 중 {ev_w6aFalse}회입니다.",
+    ),
+    "fig8_reeval": (
+        "공개 소형 키 주장 재평가 (후속 연구 F1)",
+        "다른 연구의 공개 데이터와 코드를 다시 분석한 결과입니다(그들의 코드는 텍스트로만 읽고 실행하지 "
+        "않았습니다). (a) 키 정보가 없는 데이터(균일 결과, 관측 주변분포 안의 치환, 키 무작위화 귀무, 키와 "
+        "무관한 공통 복사 잡음)에서 각 주장의 성공 기준이 통과할 확률입니다. 음영은 우리 기준(주장당 "
+        "{critFbound} 이하)이고, 실선은 규칙 S의 키당 상한 {boundPerKey}입니다(클래스 (i)/(ii)에서만 "
+        "성립). 균일 결과에서 Tippeconnic의 상위 {apxTippTopK}개 기준은 {apxTippFivePassUnif}, Lelli의 "
+        "{icLelliBitsHi}비트 실행 기준은 {apxLelliPassSeventeen}의 확률로 통과합니다. TEYGU의 전체 정답은 "
+        "균일 결과에서 나오지 않지만, 공개 요약으로 얻을 수 있는 가장 작은 p 값은 {apxTeyguRandP}입니다. "
+        "마지막 행은 KAT 관문이 없는 규칙 S형 검정도 같은 복사 잡음에서 틀린 키를 {apxGeoRuleSCopy}의 "
+        "확률로 인증함을 보입니다(생산자 값 {apxGeoRuleSCopyProd}). (b) 공개 데이터에서 키 정보를 찾는 "
+        "검정의 순열 p 값입니다. Tippeconnic은 {apxTippBitsLo}비트 {apxTippFivePerm}, {apxTippBitsHi}비트 "
+        "{apxTippSixPerm}입니다. IBM 하드웨어 데이터에서는 참 키 방향의 신호를 찾지 못했습니다. ibm_fez "
+        "실행 하나는 두 레지스터가 의존하지만 가장 잘 맞는 키가 참 키가 아닙니다. Quantinuum H2-1E 자료는 "
+        "에뮬레이터 출력입니다. Lelli와 TEYGU는 샷 단위 데이터를 공개하지 않아 신호 유무를 판단할 수 "
+        "없습니다. 채운 표시는 검증자(V-F1, V-F1b), 빈 표시는 생산자 값입니다.",
+    ),
+    "fig9_kfgap": (
+        "키 무관 의존 스트레스 (캠페인 v4)",
+        "동결한 캠페인 v4 개정 {rhRevOne}(H-direct, N_T = {vFourTargetShots})에 키와 무관한 잡음을 넣고, "
+        "캠페인이 거짓 인증을 보고할 확률을 그렸습니다. (a) 모든 PUB에 걸리는 공통 복사 잡음(K-median)입니다. "
+        "KAT 관문이 없으면 이 확률이 최대 {apxKfNoKatMax}까지 오릅니다. 동결 v4와 v4 + KF-G "
+        "(α_KF = {apxKfAlphaKF})는 거짓 인증을 보고하지 않았습니다. (b) 모든 PUB에 걸리는 구성한 기록 "
+        "사상입니다. 찾은 최악 칸(K-good, 세기 {apxKfWorstEps})에서 동결 v4는 캠페인 {apxKfWorstTrials}회 "
+        "중 {apxKfWorstFc}회({apxKfWorstPct}) 거짓 인증을 보고했고, KF-G를 더하면 보고하지 않았습니다. "
+        "(c) 표적 회로에만 걸리는 잡음입니다. 세기 {apxKfTgtEps}에서 이미 v4와 v4 + KF-G 모두 캠페인 "
+        "{apxKfTgtTrials}회 중 {apxKfTgtFc}회 거짓 인증을 보고했습니다. 프레임 검사(채택하지 않음)는 이를 "
+        "막지만, 회로에 묶인 반례를 캠페인의 최대 {apxKfCTwoFramePct}에서 통과시킵니다. 점선은 V-proof2의 "
+        "캠페인 상한 {apxKfCampBound}이며 클래스 (i)/(ii)에만 해당합니다. 잡음 형태는 가정이고 일부는 "
+        "관문을 피하도록 구성했습니다. 하드웨어 근거는 없습니다. v4.1 자체는 그리지 않았습니다.",
     ),
 }
 
@@ -940,7 +971,10 @@ def main(argv=None) -> int:
     ap.add_argument("--readme", type=Path, default=DEFAULT_README)
     ap.add_argument("--numbers", type=Path, default=DEFAULT_NUMBERS)
     ap.add_argument("--figures", type=Path, default=DEFAULT_FIGURES)
-    ap.add_argument("--v-eval3", type=Path, default=DEFAULT_V_EVAL3, dest="v_eval3")
+        ap.add_argument("--v-eval3", type=Path, default=DEFAULT_V_EVAL3, dest="v_eval3",
+                    help="ignored since v0.3 (kept for compatibility): the M4H status comes from "
+                         "numbers_manifest.json, whose M4H macros make_numbers.py fills only from "
+                         "an agreed final verdict")
     ap.add_argument("--dry-run", action="store_true", help="print the block; do not write README")
     ap.add_argument("--allow-warnings", action="store_true",
                     help="write README even if there are warnings (missing values shown as '—')")
@@ -969,33 +1003,35 @@ def main(argv=None) -> int:
               "README left unchanged", file=sys.stderr)
         return 2
 
-    # M4H verdict: v_eval3 final AND the same verdict in MILESTONE_H.md's record.
+        # M4H verdict: the paper's gated macros (three agreeing records, see m4h_from_manifest) AND
+    # the same verdict in the latest V-eval3 final record of MILESTONE_H.md, read here again.
     info = milestone_info()
     try:
-        v3_label, v3_data = m4h_final(args.v_eval3)
+        mf_label, _cc = m4h_from_manifest(nums, macros)
     except InputError as exc:
         print(f"ERROR: {exc}; README left unchanged", file=sys.stderr)
         return 2
     rec_empty, rec_label = info.get("m4h_record_empty", True), info.get("m4h_record_verdict")
     m4h_verdict = None
-    if v3_label:
-        if rec_empty:
-            warn("v_eval3 has a final verdict but the 판정 기록 of MILESTONE_H.md is empty; "
-                 "M4H shown as in progress")
-        elif rec_label is None:
-            print("ERROR: v_eval3 has a final verdict but MILESTONE_H.md's 판정 기록 has no verdict "
-                  "heading to confirm it; README left unchanged", file=sys.stderr)
+    if info.get("m4h_record_conflict"):
+        print("ERROR: MILESTONE_H.md holds V-eval3 final records with different verdicts; "
+              "README left unchanged", file=sys.stderr)
+        return 2
+    if mf_label:
+        if rec_empty or rec_label is None:
+            print("ERROR: the M4H macros are filled but MILESTONE_H.md's 판정 기록 has no final V-eval3 "
+                  "verdict heading to confirm it; README left unchanged", file=sys.stderr)
             return 2
-        elif rec_label != v3_label:
-            print(f"ERROR: M4H verdict conflict: v_eval3 '{v3_label}' vs MILESTONE_H.md '{rec_label}'; "
+        if rec_label != mf_label:
+            print(f"ERROR: M4H verdict conflict: paper macros '{mf_label}' vs MILESTONE_H.md '{rec_label}'; "
                   "README left unchanged", file=sys.stderr)
             return 2
-        else:
-            m4h_verdict = v3_label
-    elif not rec_empty:
-        warn("MILESTONE_H.md has a verdict record but v_eval3 has no final verdict; M4H shown as in progress")
+        m4h_verdict = mf_label
+    elif rec_label is not None:
+        warn("MILESTONE_H.md has a final verdict record but the paper's M4H macros are placeholders "
+             "(run paper/scripts/build_all.sh); M4H shown as in progress")
 
-    extras = evidence_extras(macros, info, m4h_verdict, v3_data, figs)
+    extras = evidence_extras(macros, info, m4h_verdict, figs)
     date = args.date or _dt.date.today().isoformat()
     ctx = Ctx(macros, extras)
     block = build_block(ctx, figs, args.figures, args.numbers, date, args.v_eval3, len(macros))
