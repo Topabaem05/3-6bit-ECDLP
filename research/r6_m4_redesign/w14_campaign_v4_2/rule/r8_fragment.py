@@ -164,7 +164,7 @@ def main():
             "randomisation_statistic block must be removed before freezing",
             "re-verify H3 (success unchanged), H5 (blocking lemma) and H8 (duplicate block on the pipeline error "
             "list) on the frozen files"],
-        design_screens={s: sha(os.path.join(HERE, s)) for s in screens},
+        design_screens={f"{REL}/{s}": sha(os.path.join(HERE, s)) for s in screens},
         design_screens_note="simulation evidence of this part (no target data exist): r1 self-test (exact null by "
                             "three methods, rule (a) lemmas), r2 honest OC (same samples as w13 p3) and stress / "
                             "target-only / slot / exact-null families (same samples as w13 p4 where listed)")
