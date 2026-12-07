@@ -9,3 +9,27 @@ happy: success steps_ok True
 [FAIL] B27b_C1_wrong_public_commitment (0.3 s)
 [ok] B28_seed_missing_invalidates_B (1.0 s)
 [ok] B29_wrong_submission_order_invalidates_B (39.2 s)
+[ok] B30_duplicate_key_block_and_randomisation (38.4 s)
+[ok] B31_job_B_window_expired (1.2 s)
+[ok] B32_rehearsal_ws_deletion_guard (0.0 s)
+!! preflight s0_preflight.py --ws <path> --rehearsal --instance <path> --campaign-sha256 64ef0c807da197638646e749bd58d8113121b26f77b566c04a09c36c30134426 --prior-attempt-ws <path> exit 1 expected 0
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/460337186513/scratchpad/w14i2/fin/s2/suite/run/_runner.py", line 8, in <module>
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 291, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w14_campaign_v4_2/integrate/chain/guide/ref/s0_preflight.py", line 365, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w14_campaign_v4_2/integrate/chain/guide/ref/s0_preflight.py", line 321, in main
+    cfg["prior_attempts"] = prior_attempts(cfg, campaign, BV, R, a.prior_attempt_ws)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w14_campaign_v4_2/integrate/chain/guide/ref/s0_preflight.py", line 273, in prior_attempts
+    pc = H.load_json(os.path.join(d, "run_config.json"))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w14_campaign_v4_2/integrate/chain/guide/ref/hwlib.py", line 131, in load_json
+    with open(path) as fh:
+         ^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/claude-501/s/460337186513/scratchpad/w14i2/fin/s2/suite/run/ws/b14/run_config.json'
+[FAIL] B34_same_window_retry_refused_by_rule_H (1.0 s)
