@@ -246,10 +246,10 @@ def main(out):
         sims.append(L)
     sims = np.array(sims)
     res["kf_ideal"] = dict(
-        n_ops=len(ops), n_qubits=nq, control_qubits=ctrl, n_register_qubits=len(regq),
+        n_ops=len(ops), n_qubits=nq, control_qubits=ctrl, n_register_qubits_touched=len(regq), n_register_basis_inputs=1 << len(regq),
         n_measure=sum(o[0] == "measure" for o in ops), n_if=sum(o[0] == "if" for o in ops),
         max_branches=nbr_max,
-        max_abs_sim_minus_closed_over_16_register_inputs=float(np.abs(sims - closed[None]).max()),
+        max_abs_sim_minus_closed_over_all_register_basis_inputs=float(np.abs(sims - closed[None]).max()),
         max_tvd_sim_vs_closed=float(0.5 * np.abs(sims - closed[None]).sum((1, 2)).max()),
         register_identity_max_dev=reg_identity_dev,
         p_v0=float(closed[0, 0]), p_v1=float(closed[0, 1]),
