@@ -146,7 +146,8 @@ def main():
     os.makedirs(d, exist_ok=True)
     t0 = time.time()
     if sc["type"] == "fixed":
-        jobs = [(i, [(name, i, min(FIXED_CHUNK, n - i * FIXED_CHUNK))]) for i in range((n + FIXED_CHUNK - 1) // FIXED_CHUNK)]
+        tasks = [(name, i, min(FIXED_CHUNK, n - i * FIXED_CHUNK)) for i in range((n + FIXED_CHUNK - 1) // FIXED_CHUNK)]
+        jobs = [(k, tasks[2 * k:2 * k + 2]) for k in range((len(tasks) + 1) // 2)]
         fn = fixed_task
     else:
         jobs = [(k, [(name, i) for i in range(k * chunk, min(n, (k + 1) * chunk))]) for k in range((n + chunk - 1) // chunk)]
@@ -161,9 +162,10 @@ def main():
             res = pool.map(fn, a, chunksize=1)
             H.dumpj(dict(scenario=name, chunk=k, items=res), os.path.join(d, f"chunk_{k:04d}.json"))
             if sc["type"] == "fixed":
-                s = res[0]["stage1"]
-                print(f"chunk {k} T {s['T']} succ {s['n_success']} runB {s['n_run_b']} start {s['prejob']['n_start']}"
-                      f" sec {time.time() - t0:.0f}", flush=True)
+                for r in res:
+                    s = r["stage1"]
+                    print(f"chunk {k}/{r['chunk']} T {s['T']} succ {s['n_success']} runB {s['n_run_b']} "
+                          f"start {s['prejob']['n_start']} sec {time.time() - t0:.0f}", flush=True)
             else:
                 ps = [r["p_success_est"] for r in res]
                 print(f"chunk {k} devices {len(res)} mean P {np.mean(ps):.3f} good {np.mean(np.array(ps) >= 0.9):.2f}"
