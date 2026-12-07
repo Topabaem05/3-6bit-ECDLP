@@ -8,8 +8,8 @@
   3. `w15_campaign_v4_3/fix_sigma/` (H-D8 item 3): S1–S5 σ hygiene (`r6-hw-run-files/3` public-only run files, private `audit_binding_{A,B}.json`, `verdict_due` SIGMA-closed guard on stopped close-outs & `s6_package`, `USE_LEDGER.jsonl` burn/reuse rule + `s0_preflight`/`submit_job` refusal, split `SHA256SUMS` + `hygiene_scan`), plus unpinned verification tool `tools/t_sigma_leak_enum.py` (placed outside `USER_PACKAGE/` at `w15_campaign_v4_3/integrate/tools/t_sigma_leak_enum.py`).
   4. `w15_campaign_v4_3/fix_package/` (H-D8 item 4): single `w15_campaign_v4_3/USER_PACKAGE/` layout (`guide/`, `protocol42/`, `secrets/`, `rule/`, `tools/`), `tools/check_user_package.py`, `tools/r6env.sh`, G1–G8 fixes in `OPERATOR_GUIDE_KO.md` and `CHECKLIST_KO.md`, `s5_publish.py readback-instance`, `s4g_referee.py require_refetch()`, `s3_probe.py` `PUBLISH NOW` sha256, `rehearsal_v42.py` (`--phase stubenv`, B10/B15/B25 30-read alignment, B39–B41).
 - **Integrated outputs:**
-  - `w15_campaign_v4_3/USER_PACKAGE/` (36 pinned regular files; `tree_digest = 8e832ef32adfaa91d72801a76dd910704c21ac04d3e1b06a7b0a36f13c44e3c4`; `draft/` excluded; 0 `__pycache__`/`.pyc`/symlinks)
-  - `w15_campaign_v4_3/campaign_v4_3_DRAFT.json` + `.sha256` (`sha256: 6518025850efa040a3c1b707aeec81b0c9f1d969990f03f82eea84cf14f1e2ec`, 75 total pins including all 36 `USER_PACKAGE/` files)
+  - `w15_campaign_v4_3/USER_PACKAGE/` (36 pinned regular files; `tree_digest = 2a839499f49d9335f9d6924be61d46dceedd4bf0f09759e05030ec2fe51e40ff`; `draft/` excluded; 0 `__pycache__`/`.pyc`/symlinks)
+  - `w15_campaign_v4_3/campaign_v4_3_DRAFT.json` + `.sha256` (`sha256: 0ac88bd3a413797b68ae34caad1e3d4e650e74ecd13516c16adb93d3dded3965`, 75 total pins including all 36 `USER_PACKAGE/` files)
   - `w15_campaign_v4_3/integrate/tools/t_sigma_leak_enum.py` (unpinned verification tool, outside `USER_PACKAGE/`)
   - `w15_campaign_v4_3/integrate/out/theory_edits_unified.json` (23 conflict-free verbatim edits dry-verified against `w14_campaign_v4_2/theory/THEOREM_v4_2.md`, leaving `THEOREM_v4_2.md` untouched)
 
@@ -39,12 +39,13 @@
   - Applied `fix_sigma`: S1 `RUN_FILES_FORM = "r6-hw-run-files/3"` public-only inventory (omitting unsalted operator manifest sha256 from `RUN_FILES.sha256` and `preflight.json`), S3 `verdict_due(ws)` (only True when Job B shots and decoded outputs exist) + `load_sigma_checked` burn-before-open, S4 `USE_LEDGER.jsonl` (`record_instance_use`, `instance_burn_reasons`, `submit_job` foreign-attempt burn refusal before `sampler.run`), S5 `sigma_dependent_digests` + `hygiene_scan`.
   - **Interaction verified:** `run_files_inventory` automatically includes `guide/ref/verified_run.py` as part of the pinned package files while excluding unsalted σ-dependent operator manifest digests (`r6-hw-run-files/3`).
 
-### 2.2 `guide/ref/s3_probe.py` (`f04be9b11b5a8a91...`)
-- **Fixers:** `fix_probe` + `fix_integrity` + `fix_package`
+### 2.2 `guide/ref/s3_probe.py` (`3ad98705d469bfff...`)
+- **Fixers:** `fix_probe` + `fix_integrity` + `fix_package` (+ integration bug fix found in V6)
 - **Resolution:**
   - Kept `fix_integrity` top-of-file `verified_run.py` re-exec guard (`_os.path.abspath(__file__)`).
   - Kept `fix_probe` exact 6-statistic F8 integer counts (`F8_STAT_KEYS = ("first_1", "first_0", "pooled_0", "pooled_1", "fresh_0", "fresh_1")`), `f8_counts()`, `probe_constants()` strict validation of `F8_expected_shots` / `F8_do_not_start_counts` / `F8_other_placement_counts`, and exact-count `DO_NOT_START` + advisory `other_placement_advised` logic.
   - Applied `fix_package` G8: both `fetch`/`usage` and `skip` print `PUBLISH NOW: publish/probe_<J>.json (sha256 <publish_sha>)` distinct from `operator/probe/<J>_report.json`.
+  - **Integration bug fix (line 387, found by V6 real Qiskit Aer CLI smoke test):** `build()` returns `(plan, out)` where `out` is a `dict` `{cid: QuantumCircuit}`, whereas the pre-existing `offline` CLI branch iterated `[(c, None, s) for c, (_cid, s) in zip(circs, pubs)]`, passing string keys to `SamplerV2.run()` and raising `TypeError: circuit must be QuantumCircuit`. Fixed to `[(circs[cid], None, s) for cid, s in pubs]`, matching `submit` and enabling `s3_probe.py --ws $WS offline --job P1` on real Qiskit Aer through `verified_run.py`.
 
 ### 2.3 `guide/ref/s0_preflight.py` (`4c6478c21750bf65...`)
 - **Fixers:** `fix_integrity` + `fix_sigma` + `fix_package`
