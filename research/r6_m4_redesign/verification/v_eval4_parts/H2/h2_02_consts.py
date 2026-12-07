@@ -109,7 +109,9 @@ def main():
     ok("prejob_rule_circuits", [rl[k]["circuit"] for k in ("S_leak", "S_q0", "S_q1")] == ["KF0", "CALZ", "CALT"])
     # calibration patterns vs analyst view; pattern cells vs own simulation of the CAL circuits
     view = L.loadj(L.ab("w11_campaign_v4/analyst_view.json"))
-    ok("cal_patterns_equal_view", view.get("cal_patterns") == c["calibration"]["patterns"])
+    vp = {k: v for k, v in view.get("cal_patterns", {}).items() if k != "order"}
+    ok("cal_patterns_equal_view", vp == c["calibration"]["patterns"] and
+       view["cal_patterns"].get("order") == c["calibration"]["order"], "view has an extra 'order' entry (equal)")
     sim = {}
     for nm, rel in c["calibration"]["circuits"].items():
         P, info = T.simulate(open(L.ab(rel)).read())
