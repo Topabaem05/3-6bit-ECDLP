@@ -1,0 +1,177 @@
+{
+ "format": "w15-campaign-v4.3-integrate-results/1",
+ "decision": "H-D8 (items 1-5)",
+ "date_utc": "2026-12-07",
+ "draft_registration": {
+  "file": "w15_campaign_v4_3/campaign_v4_3_DRAFT.json",
+  "sha256": "0ac88bd3a413797b68ae34caad1e3d4e650e74ecd13516c16adb93d3dded3965",
+  "sha256_file": "w15_campaign_v4_3/campaign_v4_3_DRAFT.sha256",
+  "campaign_version": "v4.3-DRAFT",
+  "pins_total": 75,
+  "all_pins_verified_on_disk": true,
+  "stale_active_paths": []
+ },
+ "user_package": {
+  "root": "w15_campaign_v4_3/USER_PACKAGE",
+  "n_files": 36,
+  "tree_digest": "2a839499f49d9335f9d6924be61d46dceedd4bf0f09759e05030ec2fe51e40ff",
+  "n_overlapping_files_merged": 11,
+  "integration_bug_fixes": [
+   "guide/ref/s3_probe.py line 387: fixed pre-existing offline CLI bug (build() returns dict circs; iterated circs[cid] instead of zip(circs, pubs))"
+  ]
+ },
+ "unpinned_tools_outside_package": [
+  "w15_campaign_v4_3/integrate/tools/t_sigma_leak_enum.py"
+ ],
+ "baseline_preserved": {
+  "w14_campaign_v4_2.json_sha256": "6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3",
+  "THEOREM_v4_2.md_sha256": "68c9b361da4607534e3371d13757b0cf393cb8f04f237a08c6c1b98838b9ccdb",
+  "theory_supplement_preserved_in_draft": {
+   "file": "w14_campaign_v4_2/theory/THEOREM_v4_2.md",
+   "sha256": "68c9b361da4607534e3371d13757b0cf393cb8f04f237a08c6c1b98838b9ccdb"
+  }
+ },
+ "verifications": {
+  "V1_package_readback_stubenv_ux": {
+   "ok": true,
+   "n_ok": 30,
+   "n_total": 30,
+   "part_a_check_user_package": "12/12",
+   "part_b_readback_instance": "9/9",
+   "part_c_stubenv_and_ux": "9/9",
+   "seconds": 7.36,
+   "artifact": "w15_campaign_v4_3/integrate/out/v1_package_and_ux.json"
+  },
+  "V2_mandatory_rehearsal": {
+   "ok": true,
+   "happy_outcome": "success",
+   "happy_steps": 58,
+   "happy_n_certified_correct": 10,
+   "happy_n_false_reported": 0,
+   "happy_p": "1/3628800",
+   "n_branches": 39,
+   "n_branches_ok": 39,
+   "n_package_all": 37,
+   "n_package_all_ok": 37,
+   "usage_max_reads": 30,
+   "seconds": 381.2,
+   "artifact": "w15_campaign_v4_3/integrate/out/v2_rehearsal.json"
+  },
+  "V3a_bytecode_and_tamper": {
+   "ok": true,
+   "summary": {
+    "A": "52/52 refused (26 modules x 2), forged executed 0",
+    "B": "36/36 refused; modified script run directly 18/18",
+    "C": "9/9 refused",
+    "D": "20/20 refused",
+    "E": "5/5 refused (launcher), load_config 4/4",
+    "F": "8/8 refused + control ok True; temp dirs left 0",
+    "G": "6/6 as expected",
+    "H": {
+     "rows": [
+      {
+       "chain": "v4.2 pinned chain (w14 integrate)",
+       "flags": "-I -B",
+       "forged_hwlib_pyc_executed": true,
+       "refused_integrity": false,
+       "exit": 1
+      },
+      {
+       "chain": "v4.3 integrated USER_PACKAGE",
+       "flags": "-I -B",
+       "forged_hwlib_pyc_executed": false,
+       "refused_integrity": true,
+       "exit": 1
+      }
+     ],
+     "reproduces_H2_c2": true,
+     "fixed": true
+    },
+    "I": "5/5 as expected"
+   },
+   "seconds": 15.5,
+   "artifact": "w15_campaign_v4_3/integrate/out/v3_tamper.json"
+  },
+  "V3b_pvalue_exception_fallback": {
+   "ok": true,
+   "J1_not_computed": "57/57",
+   "J2_same_statuses": "285/285",
+   "J3_unseal_fallback": "35/35",
+   "J3_statuses_fail_stops": "5/5",
+   "J4_random_v2_eq_v3": "10000/10000",
+   "seconds": 65.4,
+   "artifact": "w15_campaign_v4_3/integrate/out/v3_pvalue.json"
+  },
+  "V4_sigma_enumeration_7257600": {
+   "ok": true,
+   "n_instances": 3,
+   "n_workspaces_packaged": 36,
+   "workspaces_without_return_package": {
+    "b04": "no return package"
+   },
+   "all_every_assignment_enumerated": true,
+   "all_validation_ok": true,
+   "total_enumerated_matches": 0,
+   "total_per_id_hits": 0,
+   "sigma_recoverable_anywhere": false,
+   "seconds": 165.3,
+   "artifact": "w15_campaign_v4_3/integrate/out/v4_sigma_enum.json"
+  },
+  "V5_full_procedure_OC": {
+   "ok": true,
+   "trials_per_scenario": 10000,
+   "total_campaigns": 30000,
+   "K_median_P_success": 1.0,
+   "K_layered_P_success": 1.0,
+   "K_median_x15_P_success": 0.9999,
+   "total_reported_false": 0,
+   "total_ruleS_false": 0,
+   "total_raw_kat_kf_false": 0,
+   "f8_counts_crosscheck_200_mismatches": 0,
+   "h3_verdict": {
+    "K_median_ge_099": true,
+    "K_layered_ge_095": true,
+    "K_median_x15_ge_090": true,
+    "zero_false_all": true,
+    "all_H3_targets_met": true
+   },
+   "seconds": 194.3,
+   "artifact": "w15_campaign_v4_3/integrate/out/v5_oc_check.json"
+  },
+  "V6_offline_aer_smoke": {
+   "ok": true,
+   "checks": {
+    "s2_backend_fake": true,
+    "s4a_layout_fake": true,
+    "s3_probe_offline_P1_aer": true,
+    "s3c_calib_offline_PRE_aer": true,
+    "s4b_prepare_and_s4c_audit_AB": true,
+    "aer_jobA_isa_circuits_smoke": true,
+    "layout_sim_region_floor": true,
+    "pycache_and_tmp_clean": true
+   },
+   "seconds": 145.3,
+   "artifact": "w15_campaign_v4_3/integrate/out/v6_aer_smoke.json"
+  }
+ },
+ "theory_edits_unified": {
+  "file": "w15_campaign_v4_3/integrate/out/theory_edits_unified.json",
+  "n_edits": 23,
+  "dry_apply_verification": {
+   "all_exact_once_in_orig": true,
+   "all_exact_once_in_sequence": true,
+   "residual_stale_package_refs": 0,
+   "dry_applied_sha256": "e643a76223d826e63780de7b0369d6efaefd2078a7a29c1486ab5af9685440a2",
+   "target_file_untouched": true
+  }
+ },
+ "hygiene": {
+  "pycache_or_pyc_in_w15": 0,
+  "tmp_v43_integrate_dirs_left": 0
+ },
+ "all_verifications_ok": true,
+ "open_issues_before_freeze": [
+  "Apply w15_campaign_v4_3/integrate/out/theory_edits_unified.json (23 verbatim edits) to w14_campaign_v4_2/theory/THEOREM_v4_2.md in the main session, then re-hash theory.supplement and freeze campaign_v4_3.json (campaign_version: v4.3).",
+  "Verify whether any final Freeze-stage text edit updates campaign_v4_3.json sha256 referenced in U23 (row 47) of THEOREM_v4_2.md."
+ ]
+}
