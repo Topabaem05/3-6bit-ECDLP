@@ -97,7 +97,8 @@ def main():
     s6a = J("s6a_proxy_calib.json")
     s6b = J("s6b_proxy_sweep.json")
     meta = J("s6b_meta.json")
-    global alt_rows, m44_rows
+    global alt_rows, m44_rows, extra_rows
+    extra_rows = (J("s6e_extra_keys.json") or {}).get("rows", {}) if os.path.exists(os.path.join(HERE, "out", "s6e_extra_keys.json")) else {}
     alt_rows = (J("s6c_stage_alternatives.json") or {}).get("rows", {}) if os.path.exists(os.path.join(HERE, "out", "s6c_stage_alternatives.json")) else {}
     m44_rows = (J("s6d_m44_sweep.json") or {}).get("rows", {}) if os.path.exists(os.path.join(HERE, "out", "s6d_m44_sweep.json")) else {}
     grid = s6b["grid"]
@@ -238,10 +239,15 @@ def main():
             # ---- (4,4) alternative for L = 5 (s6c + s6d)
             if L == 5:
                 pts = {}
-                for src in (alt_rows, m44_rows):
+                for src in (alt_rows, m44_rows, extra_rows):
                     for kk, v in src.items():
                         if kk.startswith(f"{r}|4,4|{st}|"):
-                            pts[v["B"]] = v
+                            if v["B"] in pts:
+                                a0 = float(pts[v["B"]]["n90_worst"])
+                                a1 = float(v["n90_worst"])
+                                if not (a1 > a0 or (a1 != a1)):
+                                    continue
+                            pts[v["B"]] = dict(v)
                 B44 = sorted(pts)
                 n44 = [math.inf if not math.isfinite(float(pts[b]["n90_worst"])) else float(pts[b]["n90_worst"]) for b in B44]
                 tot44 = [pts[b]["budget_cz"] for b in B44]
@@ -294,7 +300,7 @@ def main():
 
 
 LCORR = {}
-alt_rows, m44_rows = {}, {}
+alt_rows, m44_rows, extra_rows = {}, {}, {}
 
 if __name__ == "__main__":
     main()
