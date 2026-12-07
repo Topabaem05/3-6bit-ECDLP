@@ -20,6 +20,21 @@ import numpy as np
 import h5lib as H
 
 ALPHAS = [0.5, 0.2, 0.1, 0.05, 0.02, 0.01]
+Z99 = 2.5758293035489004
+
+
+def wilson_lo(k, n, z=Z99):
+    p = k / n
+    den = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / den
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den
+    return max(0.0, c - h)
+
+
+def viol(pdict, n):
+    """alpha levels where the bound P <= alpha is REJECTED: two-sided 99 % Wilson lower bound of the MC estimate > alpha
+    (an estimate slightly above alpha is expected when the bound is tight, e.g. Ville for a martingale's running max)."""
+    return [al for al in ALPHAS if wilson_lo(round(pdict[str(al)] * n), n) > al]
 
 
 def main():
@@ -68,8 +83,9 @@ def main():
                            mean_E_fixed=float(np.exp(LE).mean()), max_logE_fixed=float(LE.max()),
                            p_fixed={str(al): float((LE >= math.log(1 / al)).mean()) for al in ALPHAS},
                            p_anytime={str(al): float((runmax >= math.log(1 / al)).mean()) for al in ALPHAS})
-                row["violations_fixed"] = [al for al in ALPHAS if row["p_fixed"][str(al)] > al]
-                row["violations_anytime"] = [al for al in ALPHAS if row["p_anytime"][str(al)] > al]
+                row["violations_fixed"] = viol(row["p_fixed"], T)
+                row["violations_anytime"] = viol(row["p_anytime"], Ts)
+                row["estimate_above_alpha_anytime"] = [al for al in ALPHAS if row["p_anytime"][str(al)] > al]
                 out["pair_boundary"].append(row)
                 print(json.dumps({k: v for k, v in row.items()}), flush=True)
     # ---------------- (b) independence test on i.i.d. product laws
@@ -96,9 +112,17 @@ def main():
             row = dict(law=name, N=Nn, tables=T, mean_E_I=float(np.exp(np.minimum(LI, 700)).mean()),
                        max_log_EI=float(LI.max()),
                        p={str(al): float((LI >= math.log(1 / al)).mean()) for al in ALPHAS})
-            row["violations"] = [al for al in ALPHAS if row["p"][str(al)] > al]
+            row["violations"] = viol(row["p"], T)
             out["indep_product"].append(row)
             print(json.dumps(row), flush=True)
+    pooled = {}
+    for al in ALPHAS:
+        k = sum(round(r["p_anytime"][str(al)] * r["sequences"]) for r in out["pair_boundary"])
+        n = sum(r["sequences"] for r in out["pair_boundary"])
+        kf = sum(round(r["p_fixed"][str(al)] * r["tables"]) for r in out["pair_boundary"])
+        nf = sum(r["tables"] for r in out["pair_boundary"])
+        pooled[str(al)] = dict(anytime=k / n, anytime_n=n, anytime_wilson99_lo=wilson_lo(k, n), fixed=kf / nf, fixed_n=nf)
+    out["pair_boundary_pooled"] = pooled
     out["any_violation"] = bool(any(r["violations_fixed"] or r["violations_anytime"] for r in out["pair_boundary"]) or
                                 any(r["violations"] for r in out["indep_product"]))
     out["seconds"] = round(time.time() - t0, 1)
