@@ -226,6 +226,11 @@ def main():
         pins_note=("sha256 of every code / data file the decision path reads (paths relative to "
                    "research/r6_m4_redesign).  Per-ID circuit hashes are NOT written here (analyst-visible file); the "
                    "circuit bundle is pinned through the operator-side manifest."),
+        design_screens={f"w11_campaign_v4/out/{f}": L.sha256_file(os.path.join(L.OUT, f))
+                        for f in ("s0_prefreeze.json", "s0b_stage_errors.json", "s0c_second_attempt.json")},
+        design_screens_note=("pre-freeze simulations (no target data exist): s0 -> register CALC/CALD (canary-invisible "
+                             "bit permutations gave false certifications with CALA/CALB only); s0b -> mandatory delivery "
+                             "audit (one-stage-wrong compile errors that keep the KATs); s0c -> no second attempt"),
         theory=dict(document="w9_rules3/THEOREM_v4.md", per_key_bound=9.0e-7, campaign_bound=9.0e-6,
                     assumption="(C_tau): each target's data, given F_0, is i.i.d. product-law or has the true key as weak "
                                "f-maximiser"),
