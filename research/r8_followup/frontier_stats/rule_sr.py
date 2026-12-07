@@ -312,7 +312,7 @@ class RuleSR:
         else:
             raise ValueError(stat)
         self.stat = stat
-        self.pt = PairTests(f)
+        self.pt = PairTests(f, normalize=(stat == "vis"))     # indicator statistics: b = 1 (Y in {-1, 0, 1})
         self.ind = Independence(r, self.ma, self.mb, Va, Vb) if indep else None
 
     def decide_from_parts(self, Lm, LI, thr1=None, thr2=None):

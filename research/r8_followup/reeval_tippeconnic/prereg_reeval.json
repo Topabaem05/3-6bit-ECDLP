@@ -1,0 +1,35 @@
+{
+ "id": "F-A/RE-T prereg v1",
+ "written": "2026-12-07",
+ "timing_note": "Written before any test statistic was computed on the data by this track. Already seen at writing time: the printed top entries in the paper/web pages, the ideal-law simulation (out/ideal_law.json), the parse check, and the authors' Codex notes (which report a raw ridge rank of 26 for k=7).",
+ "data": {
+  "5bit_counts": {"file": "external/SteveTipp_Qwork.github.io/Shors_ECC_5_Bit_Key_0.json", "sha256": "529c9b278a525231aa0abbdbc7540e5798ef43c5fc1cda2a9b6de409ea8ec5d2", "n": 5, "M": 32, "shot_order": "not available (counts only)"},
+  "6bit_counts": {"file": "external/SteveTipp_Qwork.github.io/Shors_ECC_6_Bit_Key_0.json", "sha256": "f29f1656098c94b26db519fb3c40fee4fdb4b8ea1983ef5cd8daefbc93452bc2", "n": 6, "M": 64},
+  "6bit_bitarray": {"file": "external/SteveTipp_Qwork.github.io/unzipped_6bit_full_results/job-d23dgqd30n1c73engvv0-result.json", "sha256": "5503ae673f31ab5571bef21717b3fc66cb69be8ae0c52fa68dfc862993c5b9ef", "shot_order": "BitArray row order"}
+ },
+ "parsing": "published: a = int(key[n:][::-1],2), b = int(key[:n][::-1],2); cell x = (u,v) = (a,b)",
+ "families": {
+  "A_keys": "candidate s in Z_M (discrete log of Q relative to P; oracle a*P_IDX + b*Q_IDX with Q_IDX = s*P_IDX). Ideal law m_s = uniform on the M cells {(u, s*u mod M)} (exact for register size = group order; checked by sim_ideal.py)",
+  "B_ridges": "candidate k in Z_M, the authors' stated ridge family {(u,v): u + k*v = 0 mod M}; ideal law = uniform on that set (M cells). Reported because the authors' success criterion uses this family."
+ },
+ "claimed": {"5bit": 7, "6bit": 42},
+ "rule": {
+  "statistic": "f_j = C[log(0.5*m_j + 0.5/M^2)], C = uniform-weight double centering",
+  "pair_scale": "b_ji = max_x (f_i - f_j)",
+  "theta_grid": "12 geometric points 0.05..0.95, equal weights",
+  "pair_evalue": "E_ji = sum_k w_k prod_t (1 + theta_k*(f_j - f_i)(x_t)/b_ji) over all N shots (fixed N = 16384)",
+  "alpha1": "1e-6/(K-1), K = M (5-bit: 3.2258e-8; 6-bit: 1.5873e-8)",
+  "alpha2": 1e-6,
+  "decision": "certify j iff log E_ji >= log(1/alpha1) for all i != j, no other key satisfies this, and log E_I >= log(1/alpha2). Per-claim false-certification bound max(alpha2, (K-1)*alpha1) = 1e-6 (THEOREM.md Thm 2-4 with K-1 pairs).",
+  "independence_split": "D0 = 1/4 of shots. 5-bit: numpy default_rng(20261207).permutation of the expanded shot list, first N/4 = 4096 -> D0 (valid under iid by exchangeability). 6-bit: BitArray row index t mod 8 < 2 -> D0.",
+  "independence_numerator_keyshaped": "1/2*c1 + 1/2*c2; c1 background uniform, c2 background = product of D0 marginals smoothed (count + 16/M)/(n0 + 16); each component fits (key s in family A, eta in [0,1] continuous) by profile ML on D0; Qhat = 0.99*[eta*m_s + (1-eta)*bg] + 0.01/M^2",
+  "independence_numerator_generic": "Qhat = (D0 joint count + 0.5)/(n0 + 0.5*M^2) (reported separately; detects any dependence)",
+  "denominator": "product of D1 empirical marginals (exact product MLE)"
+ },
+ "tests": {
+  "permutation_independence": "G statistic on the M x M table; 100000 random permutations of the v column against u (fixed margins); seed 1; p = (1 + #{G_perm >= G_obs})/(1 + B)",
+  "support_fraction": "fraction of shots on the compiled ideal line (family A, s = compiled) and on the claimed lines; one-sided exact binomial vs 1/M; permutation p vs product of margins (same 100000 permutations)",
+  "top100_criterion": "authors' rule (top 100 cells with odd b by count, ties in the order of a stable sort by descending count over (a,b) ascending, decode k = -a*b^-1 mod M); pass rate for the claimed key and for every k under (i) uniform multinomial N shots, 20000 trials, seed 2; (ii) permutation null (v shuffled against u), 20000 trials, seed 3",
+  "profile_likelihood": "descriptive only: for each s in family A, eta_hat = argmax_{eta in [0,1]} sum_x n_x log(eta*m_s + (1-eta)*B), B = product of full-data marginals"
+ }
+}
