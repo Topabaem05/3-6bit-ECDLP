@@ -112,24 +112,32 @@ def mode_aer(M, chunk, threads):
 
 
 # ------------------------------------------------------------------ analysis helpers
-def conv_power(pmf, n):
-    out = np.array([1.0])
-    base = np.clip(np.asarray(pmf, float), 0, None)
-    base = base / base.sum()
+def conv_trunc(pmf, n, K):
+    """pmf of the sum of n i.i.d. copies of a non-negative integer variable, EXACT on 0..K-1 (truncated
+    repeated squaring; a non-negative summand never moves mass below its value, so no renormalisation)."""
+    base = np.clip(np.asarray(pmf, float), 0, None)[:K]
+    out = np.zeros(K)
+    out[0] = 1.0
     while n:
         if n & 1:
-            out = np.clip(np.convolve(out, base), 0, None)
-            out /= out.sum()
+            out = np.convolve(out, base)[:K]
         n >>= 1
         if n:
-            base = np.clip(np.convolve(base, base), 0, None)
-            base /= base.sum()
+            base = np.convolve(base, base)[:K]
     return out
 
 
 def p_exceed(pmf, thr, n=NSHOT):
-    pm = conv_power(pmf, n)
-    return float(max(0.0, 1.0 - pm[: thr + 1].sum()))
+    """P(sum of n shots > thr)."""
+    return float(max(0.0, 1.0 - conv_trunc(pmf, n, thr + 1).sum()))
+
+
+def quantile_count(pmf, alpha, n=NSHOT, K=1200):
+    """smallest k with P(S > k) <= alpha (as p1_prejob.quantile_count)."""
+    cdf = np.cumsum(conv_trunc(pmf, n, K))
+    ok = np.nonzero(1.0 - cdf <= alpha)[0]
+    assert len(ok), "increase K"
+    return int(ok[0])
 
 
 def h_pmf(cells_dist, hvec):
@@ -212,7 +220,6 @@ def mode_analyze():
             boot = np.array(boot)
             # null: Aer-sized samples from the exact per-shot pmf (spread of P_exceed estimates under H0)
             nullp = np.array([p_exceed(rng.multinomial(M, pe) / M, thr) for _ in range(200)])
-            cnts = (reps @ np.zeros(256, np.int64) if False else None)
             hs = h[reps].sum(1)
             o["rules"][r] = dict(threshold=thr, per_shot_mean_aer=mean_a, per_shot_mean_exact=mean_e,
                                  d_mean=mean_a - mean_e, se_mean=se, z_mean=(mean_a - mean_e) / se if se > 0 else 0.0,
@@ -273,9 +280,7 @@ def mode_analyze():
             files = sorted(glob.glob(os.path.join(chunk_dir("corner", s, rv["circuit"]), "c[0-9][0-9][0-9][0-9].npy")))
             C = np.sum([L.rec_counts_to_cells(np.load(f)) for f in files], axis=0)
             for tag, dist, store in (("aer", C / C.sum(), qa), ("exact", exact(rv["circuit"], s, CORNER), qe)):
-                pm = conv_power(h_pmf(dist, hv[r]), NSHOT)
-                tail = 1.0 - np.cumsum(pm)
-                store[s] = int(np.argmax(tail <= alpha))
+                store[s] = quantile_count(h_pmf(dist, hv[r]), alpha)
         if qa:
             thr_re[r] = dict(registered=int(rv["count_threshold"]), max_aer=max(qa.values()), max_exact=max(qe.values()),
                              per_setting_aer=qa, per_setting_exact=qe)
