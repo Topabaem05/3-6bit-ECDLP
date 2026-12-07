@@ -96,6 +96,18 @@ try:
         frozen_signature_outcome=sf["outcome"], hardened_signature_outcome=sh["outcome"])
     log("honest", res["honest"]["identical_decisions"], shot_eq, dec_eq)
     if MODE == "frames":
+        # the frozen referee counts frames as independent targets (20 rows); the hardened referee executes the same
+        # frozen per-PUB decisions and then applies the F-C rule to the 10 original targets
+        fv = fz["verdict"]
+        per_pub = hv.get("per_pub_rows_frozen") or {}
+        res["honest"]["frames_equivalence"] = dict(
+            trail_identical=[(t["job"], t.get("action"), t.get("validity"), sorted(t.get("reasons", [])))
+                             for t in fv["trail"]] ==
+            [(t["job"], t.get("action"), t.get("validity"), sorted(t.get("reasons", []))) for t in hv["trail"]],
+            per_pub_rows_identical={c: r["outcome"] for c, r in fv.get("targets", {}).items()} ==
+            {c: r["outcome"] for c, r in per_pub.items()},
+            n_per_pub_rows=len(per_pub), n_original_targets=hv.get("n_targets"),
+            frozen_outcome=fv["outcome"], hardened_outcome=hv["outcome"])
         raise SystemExit(0)                                  # tamper matrix is mode-independent; run it once
 
     # ------------------------------------------------------------------ tamper matrix
@@ -361,7 +373,10 @@ finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
 h = res.get("honest", {})
-res["all_ok"] = bool(h.get("identical_decisions") and all(h.get("shot_files_byte_identical", {0: 0}).values()) and
+fe = h.get("frames_equivalence")
+decisions_ok = (bool(fe["trail_identical"] and fe["per_pub_rows_identical"] and fe["hardened_outcome"] == "success")
+                if MODE == "frames" and fe else bool(h.get("identical_decisions")))
+res["all_ok"] = bool(decisions_ok and all(h.get("shot_files_byte_identical", {0: 0}).values()) and
                      all(h.get("decode_files_byte_identical", {0: 0}).values()) and
                      (MODE == "frames" or all(res.get("tamper_checks", {0: False}).values())))
 res["sec"] = round(time.time() - t0, 1)

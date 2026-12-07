@@ -6,7 +6,7 @@ Independent path: own deferred-measurement transform + qiskit-aer statevector (n
     qubits_initially_zero=False semantics);
   * measurement of local q into record bit k -> CX(system q -> ancilla k); a classical condition on bit k -> the
     block's gates quantum-controlled by ancilla k (deferred measurement principle; exact for the instrument);
-  * the statevector block of ancilla value r is K_r / sqrt(32) (rows: system, columns: reference).
+  * the statevector block of ancilla value r is K_r^T / sqrt(32) (array order [ancilla, reference, system]).
 Two circuits are instrument-equivalent iff for every r the blocks agree up to one phase (tolerance 1e-9).
 Instances: the 17 baseline ISA circuits (primary snapshot, O1) and, from the t2 fault runs, every applied fault whose
 ground-truth law is unchanged (P: deviations, N: semantically null) except placement faults that use other qubits,
@@ -113,6 +113,9 @@ def task(args):
     pin = RN.pinned(name, cfg)
     pq = {int(p): i for i, p in enumerate(cfg["pinned_physical_local0to4"])}
     B0 = choi_blocks(pin.prog, pq, bp)
+    # the own branch simulator's Kraus operators vs this independent path (transpose, one phase per record)
+    own = {r: K.T for r, K in pin.inst.items()}
+    own_vs_aer = dist(np.stack([own.get(r, np.zeros((32, 32), complex)) for r in range(1 << NA)]), B0)
     _, base_txt, _, _ = RN.transpile_variant(name, si, phys, 1, 11)
     base_prog = A.parse_qasm3(base_txt)
     out = []
@@ -133,7 +136,8 @@ def task(args):
             d, eq, err = None, False, str(ex)[:120]
         e = RN.circuits()[name]
         out.append(dict(role=e["role"], key=e["key"], family=fam, params=par, cls=cls, s_ok=s_ok, indep_equiv=eq,
-                        indep_dist=d, error=err, agree=(eq == s_ok), sec=time.perf_counter() - t0))
+                        indep_dist=d, error=err, agree=(eq == s_ok), sec=time.perf_counter() - t0,
+                        own_vs_aer_pinned=own_vs_aer if fam == "baseline" else None))
     return out
 
 
@@ -198,6 +202,8 @@ def main():
                summary=summ, by_class_role_family=fam, disagreements=disagree,
                max_baseline_dist=max([r["indep_dist"] for r in res if r["cls"] == "B" and r["indep_dist"] is not None],
                                      default=None),
+               max_own_vs_aer_kraus_pinned=max([r["own_vs_aer_pinned"] for r in res if r["own_vs_aer_pinned"] is not None],
+                                               default=None),
                sec_per_instance=C.stats([r["sec"] for r in res]), sec=round(time.time() - t0, 1),
                note="CAL faults are excluded (their rows carry no CAL name); CAL laws are deterministic and checked exactly")
     C.dumpj(out, os.path.join(C.OUT, "t4_instrument_xcheck.json"))

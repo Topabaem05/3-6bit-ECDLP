@@ -121,7 +121,7 @@
 
 ### 3.5 이 파트 자체의 누설 검사
 
-`s9_results.py`가 이 디렉터리 전체를 옛 심판 지도로 검사한다(고정 검사기 + 추가 검사). 결과는 `results.json`의 `self_scan_of_this_part`에 있다.
+`s9_results.py`가 이 디렉터리 전체를 옛 심판 지도로 검사한다(고정 검사기 + 추가 검사). 파일 21개, 발견 0, 추가 검사 실패 0(`results.json`의 `self_scan_of_this_part`). 따로 확인한 것: 이 디렉터리의 어떤 파일에도 옛 ID 형식 토큰과 새 ID 형식(대문자 8자) 토큰이 없다. `PROVENANCE.json`의 읽은 파일 15개 중 등록 고정값이 있는 13개가 모두 고정값과 같다(나머지 2개, 등록 파일 자체와 옛 심판 지도는 `reblind_config.json`의 sha256으로 고정).
 
 ## 4. 역할
 
