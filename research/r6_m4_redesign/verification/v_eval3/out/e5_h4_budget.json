@@ -1,0 +1,139 @@
+{
+ "limit_s": 480.0,
+ "paths": [
+  "A",
+  "A->B"
+ ],
+ "paths_registered": [
+  [
+   "A"
+  ],
+  [
+   "A",
+   "B"
+  ]
+ ],
+ "caps": {
+  "A": 133.0,
+  "B": 336.0
+ },
+ "cap_sums": {
+  "A": 133.0,
+  "A->B": 469.0
+ },
+ "all_cap_sums_le_limit": true,
+ "expected_costs": {
+  "base/per_job": {
+   "A": 14.5181952,
+   "B": 35.301299199999995
+  },
+  "base/per_pub": {
+   "A": 26.5181952,
+   "B": 67.30129919999999
+  },
+  "pess/per_job": {
+   "A": 30.244467200000003,
+   "B": 71.76316160000002
+  },
+  "pess/per_pub": {
+   "A": 60.2444672,
+   "B": 151.76316160000002
+  }
+ },
+ "path_expected_costs": {
+  "base/per_job|A": 14.5181952,
+  "base/per_job|A->B": 49.819494399999996,
+  "base/per_pub|A": 26.5181952,
+  "base/per_pub|A->B": 93.8194944,
+  "pess/per_job|A": 30.244467200000003,
+  "pess/per_job|A->B": 102.00762880000002,
+  "pess/per_pub|A": 60.2444672,
+  "pess/per_pub|A->B": 212.00762880000002
+ },
+ "all_path_expected_le_limit": true,
+ "cap_ge_expected_cost_every_job_variant": true,
+ "break_even_ms_per_shot": {
+  "base/per_job/job A": 2.9074928977272725,
+  "base/per_job/job B": 2.9122488839285716,
+  "base/per_job/path A reaches limit": 10.609019886363637,
+  "base/per_job/path A->B reaches limit": 2.979767628205128,
+  "base/per_pub/job A": 2.6411576704545454,
+  "base/per_pub/job B": 2.6332310267857144,
+  "base/per_pub/path A reaches limit": 10.34268465909091,
+  "base/per_pub/path A->B reaches limit": 2.704326923076923,
+  "pess/per_job/job A": 2.840909090909091,
+  "pess/per_job/job B": 2.8860909598214284,
+  "pess/per_job/path A reaches limit": 10.542436079545453,
+  "pess/per_job/path A->B reaches limit": 2.942207532051282,
+  "pess/per_pub/job A": 2.1750710227272725,
+  "pess/per_pub/job B": 2.1885463169642856,
+  "pess/per_pub/path A reaches limit": 9.876598011363637,
+  "pess/per_pub/path A->B reaches limit": 2.253605769230769
+ },
+ "min_break_even_job_ms": 2.1750710227272725,
+ "rolling_cap_B_if_A_spent_its_full_cap": 336.0,
+ "rolling_rule": "before B: cap_B' = min(cap_B, floor(limit - U_A - margin)); if U_A > cap_A + margin (the platform did not honour max_execution_time) do not submit B (no conclusion)",
+ "second_attempt_registered": false,
+ "x3_hard_cap_table": {
+  "limit_s": 480.0,
+  "n_paths": 2,
+  "rows": [
+   {
+    "path": [
+     "A"
+    ],
+    "sum_caps_s": 133.0,
+    "caps": [
+     133
+    ],
+    "within_limit": true
+   },
+   {
+    "path": [
+     "A",
+     "B"
+    ],
+    "sum_caps_s": 469.0,
+    "caps": [
+     133,
+     336
+    ],
+    "within_limit": true
+   }
+  ],
+  "worst_path": [
+   "A",
+   "B"
+  ],
+  "worst_sum_caps_s": 469.0,
+  "ok": true
+ },
+ "x3_expected_costs_sample": {
+  "A": {
+   "shots": 45056,
+   "n_pubs": 7,
+   "cap_s": 133,
+   "cost_s": {
+    "base_per_job": 14.5181952,
+    "base_per_pub": 26.5181952,
+    "pess_per_job": 30.244467200000003,
+    "pess_per_pub": 60.2444672
+   },
+   "cap_covers_all_variants": true,
+   "cap_covers_base": true
+  },
+  "B": {
+   "shots": 114688,
+   "n_pubs": 17,
+   "cap_s": 336,
+   "cost_s": {
+    "base_per_job": 35.301299199999995,
+    "base_per_pub": 67.30129919999999,
+    "pess_per_job": 71.76316160000002,
+    "pess_per_pub": 151.76316160000002
+   },
+   "cap_covers_all_variants": true,
+   "cap_covers_base": true
+  }
+ }
+}
