@@ -71,7 +71,7 @@ def _rules_v42(campaign, b):
         kind = "probe_cap_honour" if abs(jtol - p2tol) < 1e-9 and abs(p2tol - tol) > 1e-9 else \
             ("prejob" if name == "PRE" else ("probe" if name.startswith("P") else "campaign"))
         jobs[name] = dict(name=name, cap_s=cap, reserve_s=res, counted_in_480=bool(j.get("counted_in_480", True)),
-                          optional=bool(j.get("optional", False)), cont_s=cont, tol_s=jtol, kind=kind,
+                          optional=bool(j.get("optional", False)), cont_s=cont, tol_s=jtol, u1_tol_s=tol, kind=kind,
                           n_pubs=j.get("n_pubs"), shots=j.get("shots"), r5_cost_s=j.get("r5_cost_s"))
     for reg in campaign.get("jobs", []):
         if reg["name"] in jobs and int(reg["max_execution_time_s"]) != jobs[reg["name"]]["cap_s"]:
@@ -94,11 +94,11 @@ def _rules_v41(campaign, b):
     pre = campaign["calibration_prejob"]["budget"]
     jobs = {"PRE": dict(name="PRE", cap_s=int(pre["cap_s"]), reserve_s=float(pre["cap_s"]), counted_in_480=False,
                         optional=False, cont_s=float(pre["cap_s"]) + float(pre.get("overrun_margin_s", tol)),
-                        tol_s=float(pre.get("overrun_margin_s", tol)), kind="prejob")}
+                        tol_s=float(pre.get("overrun_margin_s", tol)), u1_tol_s=tol, kind="prejob")}
     for j in campaign["jobs"]:
         c = int(j["max_execution_time_s"])
         jobs[j["name"]] = dict(name=j["name"], cap_s=c, reserve_s=float(c), counted_in_480=True, optional=False,
-                               cont_s=c + tol, tol_s=tol, kind="campaign")
+                               cont_s=c + tol, tol_s=tol, u1_tol_s=tol, kind="campaign")
     return dict(format=FORMAT, mode="v4.1", limit=limit, allowance=_num(a6.get("limit_s", 600.0), "allowance"),
                 tol=tol, p2tol=tol, jobs=jobs, order=["PRE", "A", "B"], capB_min=0,
                 v41_need=dict(PRE=float(pre["remaining_needed_before_prejob_s"]),
@@ -118,7 +118,7 @@ def counted_usage(job, submitted_cap, usage):
     """U1.  Returns (counted seconds, reported?)."""
     if valid_number(usage):
         return float(usage), True
-    return float(max(float(submitted_cap), job["reserve_s"])) + job["tol_s"], False
+    return float(max(float(submitted_cap), job["reserve_s"])) + job.get("u1_tol_s", job["tol_s"]), False
 
 
 def honoured(job, submitted_cap, usage, cut=None):
