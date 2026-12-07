@@ -305,7 +305,7 @@ $PY -I $G/s3_probe.py --ws $WS fetch  --job P1
 | F8 회로 속 측정 오류(경고) | 첫 주기·묶음 e ≤ 3e-2 | 3e-2 초과: 다른 배치를 고르고(§4.1) 필요하면 P1 재실행. 5e-2 초과: 시뮬레이션 영역 밖(K-mcm5) → U-8 |
 | F9 사용량(경고) | 보고됨, ≤ P1의 비관 PUB마다 예측 + 1 s | 보고 안 됨: 순차 cap에 cap_A(133 s)를 최악값으로 씀(그래도 cap_B = 336). 예측 초과: 비율만큼 캠페인 비용을 늘려 §5 cap과 비교, cap을 넘으면 시작 안 함 |
 | F10 실행 구간(기록) | `result.metadata["execution"]["execution_spans"]` 개수 | sub-job 수 추정에 기록만 |
-| F11 cap 수락 | max_execution_time 20 s로 제출됨 | 거부되면 오류 문구의 최솟값을 기록. 최솟값 ≤ 133 s이면 그 값으로 P1 재제출 가능, **> 133 s이면 등록 cap을 설정할 수 없으므로 시작 안 함 → 등록 개정** |
+| F11 cap 수락 | max_execution_time 20 s로 제출됨 | 거부되면 오류 문구의 최솟값을 기록. 최솟값 ≤ 133 s이면 `$WS/run_config.json`의 `probe.P1_cap_s`를 그 값으로 바꿔 P1을 다시 빌드·제출할 수 있다(편차 기록). **> 133 s이면 등록 cap을 설정할 수 없으므로 시작 안 함 → 등록 개정** |
 | F12 cap 준수 (P2) | 취소·중단 상태이고 사용량 ≤ 3 s + 1 s | 지키지 않으면 하드 상한(H4)을 주장할 수 없다. 등록 규칙 "U_A > cap_A + 5 s이면 B 미제출"이 B를 막는다. 계속할지는 사용자 결정. P2가 3 s cap으로 거부되면(최솟값) 준수는 미확인으로 남는다 |
 | F13 획득 순서 (P1b) | "1 다음 1" 비율 < π1²/3 | 실패: 행이 획득 순서는 아님. F6이 통과했으면 결과와 무관한 순서이므로 타당성 조건은 만족(기록). π1 < 0.05이면 판정 불가(init_qubits=False 무시 가능성) |
 
@@ -403,7 +403,7 @@ $PY -I $G/s4f_analyst.py --ws $WS run     --job A      # 고정 analyst.py 를 p
 $PY -I $G/s4g_referee.py --ws $WS gate --i-published-the-commitments
 ```
 
-- 별도 분석자를 두면: `prepare`가 만든 `$WS/analyst_A/` 디렉터리(파일 6개: analyst.py, rule_s_v3.py, prereg_rule_s_v3.json, analyst_view.json, campaign_v4.json, shots_A.json)만 그 사람에게 준다. 그 사람은 화면에 찍힌 명령(`python -I -B analyst.py ... --campaign-sha256 6763d569…`)을 그 디렉터리에서 실행하고, 약속값을 공개하고, `out/decode_A.json`을 돌려준다. 운영자는 그것을 `$WS/handoff/decode_A.json`에 두고 약속값 기록을 `$WS/publish/commitment_A.txt`에 같은 형식으로 남긴다.
+- 별도 분석자를 두면: `prepare`가 만든 `$WS/analyst_A/` 디렉터리(파일 6개: analyst.py, rule_s_v3.py, prereg_rule_s_v3.json, analyst_view.json, campaign_v4.json, shots_A.json)만 그 사람에게 준다. 그 사람은 화면에 찍힌 명령(`python -I -B analyst.py ... --campaign-sha256 6763d569…`)을 그 디렉터리에서 실행하고, 약속값을 공개하고, `out/decode_A.json`을 돌려준다. 운영자는 `$PY -I $G/s4f_analyst.py --ws $WS record --job A --decode <받은 decode_A.json>`으로 결과와 약속값 기록을 남긴다(약속값이 실제로 공개되었는지 눈으로 확인한다).
 - 심판 단계는 봉인을 열기 **전에** decode의 약속값이 공개 기록과 같고 재계산되는지, decode의 입력 해시(등록, 분석자 모듈, 보기, prereg, 규칙 모듈, 샷 파일)가 등록·공개 해시와 같은지 확인한다. 다르면 판정하지 않는다(결론 없음) [오프라인 확인: 입력 해시 변조와 표 변조 모두 거부].
 - 관문 [등록 규칙]: job 불완전, 카나리아 실패(분석자 또는 심판 재계산), SWAP_ALARM, PIPELINE_ERROR, KF 없음·인증·독립성 e값 ≥ 1/α2·KF 순서 가드, 관문 job의 순서 가드 경보 중 하나라도 있으면 STOP. KAT 두 개 모두 PASS이면 RUN_B. 그 밖에는 STOP(두 번째 시도는 등록되지 않음).
 - cap_B [등록 규칙]: U_A > 133 + 5 = 138 s이면 **B를 내지 않는다**(플랫폼이 cap을 지키지 않음, 결론 없음). 아니면 cap_B = min(336, floor(480 − U_A − 5)). U_A ≤ 138이면 항상 336이다. U_A가 보고되지 않으면 U_A = 133(최악)으로 계산한다. 고정 `budget.next_job_cap`과 같은 값인지도 확인한다 [오프라인·스텁 확인: U_A = 21 → 336, U_A = 140 → STOP 후 B 제출 거부].

@@ -186,9 +186,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--ws", required=True)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--config-template", default=None, help="amended run configuration (guide 0.4)")
     a = ap.parse_args(argv)
     py = sys.executable
     ws = os.path.abspath(a.ws)
+    tpl = ["--config-template", os.path.abspath(a.config_template)] if a.config_template else []
     if os.path.exists(ws):
         shutil.rmtree(ws)
     T0 = time.time()
@@ -198,7 +200,7 @@ def main(argv=None):
     r["dir_not_created"] = not os.path.exists(inside_repo)
     r["ok"] = r["ok"] and r["dir_not_created"]
     steps.append(dict(name="workspace_inside_repo_refused", **r))
-    steps.append(dict(name="preflight", **run(py, "s0_preflight.py", "--ws", ws)))
+    steps.append(dict(name="preflight", **run(py, "s0_preflight.py", "--ws", ws, *tpl)))
     steps.append(dict(name="backend_fake", **run(py, "s2_backend.py", "--ws", ws, "--fake")))
     snap = sorted(f for f in os.listdir(os.path.join(ws, "operator")) if f.startswith("calib_"))[-1]
     steps.append(dict(name="layout", **run(py, "s4a_layout.py", "--ws", ws, "--snapshot",

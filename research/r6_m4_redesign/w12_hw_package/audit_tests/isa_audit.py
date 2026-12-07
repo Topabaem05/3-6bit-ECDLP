@@ -12,7 +12,9 @@ What the audit checks for ONE circuit (ISA OpenQASM 3 text exported from exactly
   E2_edges      every two-qubit gate is a CZ on one of the 4 T5 edges under the exact local -> physical map.
   E3_control    every measurement is on the control (hub) qubit.
   C1_cz_count   number of CZ (inside if-blocks too) = the pinned delivered count (registered operator rule).
-  C2_cz_sequence  the program-order sequence of local CZ edges = the pinned sequence (hardening; same noise skeleton).
+  C2_cz_sequence  for every local qubit, the ordered list of its CZ partners = the pinned list (canonical CZ DAG;
+                the transpiler may print commuting CZs on disjoint pairs in another program order).  Hardening: same
+                two-qubit noise skeleton as the pinned circuit.
   R_registered  the REGISTERED audit (vendor copy of circuit_audit.audit_qasm_text) on the same text: exact noiseless
                 law vs the sealed key (key-free control: product law).  Not defined for CAL circuits (see config).
   L1_expected_law  own exact law vs the expected law of the role (key law; KF: pinned law and product; CAL: pattern).

@@ -3,6 +3,7 @@
 Usage:
   $PY -I s4f_analyst.py --ws $WS prepare --job A    # makes $WS/analyst_A/ with the allow-list files + shots_A.json
   $PY -I s4f_analyst.py --ws $WS run     --job A    # runs the PINNED analyst there with python -I -B (same machine)
+  $PY -I s4f_analyst.py --ws $WS record  --job A --decode /path/decode_A.json   # separate analyst: file the result
 
 A separate analyst (recommended, guide 0.2) receives only the prepared directory and runs the printed command
 themselves.  Either way the commitment_sha256 of decode_<job>.json is PUBLISHED before the referee opens the sealed
@@ -57,12 +58,30 @@ def prepare(cfg, ws, job, campaign, csha, cpath):
     return d, cmd, copied
 
 
+def record(cfg, ws, job, decode_path, csha):
+    """Separate analyst: file the returned decode and the commitment record (the analyst publishes the commitment)."""
+    P = H.ws_paths(ws)
+    dec = H.load_json(decode_path)
+    if dec.get("job") != job or dec.get("inputs", {}).get("campaign_sha256") != csha:
+        raise SystemExit("REFUSED: the returned decode is not for this job / campaign")
+    dst = os.path.join(P["handoff"], f"decode_{job}.json")
+    if os.path.exists(dst):
+        raise SystemExit("REFUSED: a decode for this job is already filed")
+    shutil.copyfile(decode_path, dst)
+    com = dec["commitment_sha256"]
+    with open(os.path.join(P["publish"], f"commitment_{job}.txt"), "w") as fh:
+        fh.write(f"job {job} commitment_sha256 {com} decode_file_sha256 {H.sha256_file(dst)} "
+                 f"campaign_sha256 {csha} time_utc {H.now_utc()}\n")
+    return com
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--ws", required=True)
-    ap.add_argument("cmd", choices=["prepare", "run"])
+    ap.add_argument("cmd", choices=["prepare", "run", "record"])
     ap.add_argument("--job", required=True)
     ap.add_argument("--python", default=sys.executable, help="interpreter for the analyst (stdlib + numpy suffice)")
+    ap.add_argument("--decode", default=None, help="record: decode_<job>.json returned by a separate analyst")
     a = ap.parse_args(argv)
     ws = os.path.abspath(os.path.expanduser(a.ws))
     cfg = H.load_config(ws)
@@ -72,6 +91,12 @@ def main(argv=None):
         d, cmd, copied = prepare(cfg, ws, a.job, campaign, csha, cpath)
         H.say(f"analyst directory {d}: {len(copied)} files ({', '.join(sorted(copied))})")
         H.say("analyst command (run inside that directory):\n  cd " + d + " && " + " ".join(cmd))
+        return 0
+    if a.cmd == "record":
+        if not a.decode:
+            raise SystemExit("record needs --decode <decode_<job>.json returned by the analyst>")
+        com = record(cfg, ws, a.job, a.decode, csha)
+        H.say(f"filed decode_{a.job}.json; commitment {com} (the analyst publishes it; check it is public)")
         return 0
     d = adir(ws, a.job)
     prep = H.load_json(os.path.join(P["operator"], f"analyst_{a.job}_prepared.json"))
