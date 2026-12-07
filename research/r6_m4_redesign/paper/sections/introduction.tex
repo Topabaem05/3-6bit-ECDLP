@@ -21,8 +21,8 @@ Section~\ref{sec:background} reviews them. As described in Tippeconnic's
 preprint~\citep{Tippeconnic2025}, the group is replaced by arithmetic on discrete-log indices, so
 that the controlled addition of $Q$ carries the key as a constant, and a run counts as successful
 if the key is among the decodings of the most frequent outcomes. A Q-Day Prize submission by Lelli
-runs dynamic and static circuits on IBM devices, several of them with a similar index encoding,
-and counts a run as successful if any measured candidate passes the classical check
+runs circuits of several strategies on IBM devices, among them semiclassical circuits with qubit
+recycling and, in several strategies, a similar index encoding, and counts a run as successful if any measured candidate passes the classical check
 $[d]G=Q$~\citep{Lelli2026}. Aoki proposes a permutation test with a pre-registered confirmation
 run to separate genuine signal from such check-based recovery, and reports no significant signal
 on an IBM device~\citep{Aoki2026}. A repository by TEYGU Security Research reports recovering all
@@ -78,8 +78,9 @@ We state what the code and data show and mark our interpretations.
   enumeration order, so the circuit does not use the key. The same script holds the true keys and
   decides the outcome, and the result file lists each true key next to $Q$. Only per-circuit
   summaries are published, without counts; from them \icTeyguCertified{} of \icTeyguKeys{} keys
-  can be certified, because the smallest distribution-free $p$-value for all keys jointly is
-  \icTeyguJointP. This does not show that the decoded keys are wrong.
+  can be certified, because even for all keys jointly the smallest distribution-free $p$-value
+  that this information allows is \icTeyguJointP. This does not show that the decoded keys are
+  wrong.
 \item \emph{Aoki (geoAlpine)}~\citep{Aoki2026}. In every run the controlled additions use the index
   constants of $2^iQ$, that is $2^i d \bmod n$, and the published test statistics read the
   expected key from the result files. We reproduced the reported test values. In the IBM hardware
@@ -87,7 +88,7 @@ We state what the code and data show and mark our interpretations.
   only on emulator data (a noise-model simulation) and only in an index-space analysis chosen after
   seeing those data, not in the analysis fixed beforehand.
 \end{itemize}
-No claimed key is certifiable under our standard. For Lelli and TEYGU this means that the public
+None of the claims yields a certified key under our standard. For Lelli and TEYGU this means that the public
 data cannot show a signal, not that there was none; for the Tippeconnic data, a signal below the
 stated upper limits is not excluded. Separate verifier sessions recomputed these results with
 their own code: they confirmed the Tippeconnic and Lelli re-evaluations and reproduced every
@@ -145,10 +146,11 @@ contributions are:
   twofold noise increase, and a double-centred statistic repairs this (Section~\ref{sec:cert}).
   For the whole procedure of campaign v4, including its blocking gates, the per-key bound stays at
   \MfourHHFiveBound{} under assumption $(C_\tau)$---conditional on the data available before the
-  targets, the target data follow a law of one of the two classes; a separate proof-check session
-  found no error apart from a stale remark on the law of the key-free control circuit. Splitting
-  the error budget over the $r-2$ pair tests of each key keeps the same per-key bound for every
-  prime group order up to \icFrRMax.
+  targets, the target data follow a law of one of the two classes. A separate proof-check session
+  found no error in the proof and noted that statements about the noisy law of the key-free
+  control circuit rest on Monte Carlo only. Splitting the error budget over the $r-2$ pair tests
+  of each key keeps the same per-key bound for every prime group order up to \icFrRMax{}
+  (checked by a verifier session within its scope; not yet pre-registered for any other order).
 \item \textbf{A campaign protocol that is blind by design.} Known-answer tests (KATs) gate the
   run; bit-pattern canaries detect record-mapping errors; a key-free control circuit (KF) has the
   same layout as the targets but no key; a referee holds the sealed file-to-key map; and \ruleS{}
@@ -212,8 +214,8 @@ contributions are:
     general-alternative KF gate (KF-G) that revision v4.1 adds. A frame check that blocked this
     case in simulation was not adopted, because it costs QPU time, lowers the per-shot cost at
     which the budget is reached, and its proof covers only a narrow class of laws. Revision v4.1
-    (KF-G, randomised order of the second job, a calibration job before the campaign, and fixes
-    to the hardware package) is being re-verified: \icVFourOnePending.
+    (KF-G, a randomised circuit order in the second job, a calibration job before the campaign,
+    and fixes to the hardware package) is being re-verified: \icVFourOnePending.
   \item The pipeline result (H8) holds only if the pre-submission audit is run: transpiling at an
     optimisation level above \MfourHHEightIsaMaxSafeLevel{} removed CZ gates from
     \MfourHHEightIsaCzChanged{} of \MfourHHEightIsaFiles{} circuits without changing their law,
@@ -246,7 +248,8 @@ cryptanalysis, and nothing here bears on the security of elliptic-curve cryptogr
 discrete-log indices, so the controlled addition of a stage constant is a label permutation
 computed from that constant's coordinates, not the addition of a key-dependent integer to an
 index register (Section~\ref{sec:design}). This is the difference from the circuits whose
-constants carry $d$ in the claims above; it does not make our oracle cheaper to build. We also
+constants carry $d$ in the claims above; it does not change the classical cost of building the
+oracle. We also
 avoid the structure-exposing compilation class criticised in~\citep{Smolin2013}: the \Lmerged{}
 variant, whose transition block reveals $d$, is reported only as a lower bound and never used for
 any verdict.

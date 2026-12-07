@@ -224,7 +224,7 @@ def main():
     rows_b.append((f"geoAlpine, ibm_fez, order 7, {gr['IBM-P0-t3']['N']:,} shots",
                    [(gr["IBM-P0-t3"]["MI_full"][1], "ind")],
                    [(reg["runs"]["P0-IBM-fez-4bit-t3"]["independence"]["p_uv_full"], "ind")],
-                   f"dependent, but the best-fitting key is not the true key (η̂ toward it {eta_true:.3f})", C_THEIR))
+                   f"dependent, but the best-fitting key is not the true key ($\\hat{{\\eta}}$ toward it {eta_true:.3f})", C_THEIR))
     if gr["H2-230"]["platform"] != "quantinuum.sim.h2-1e":
         raise ValueError("H2-230 run is not the emulator run")
     rows_b.append((f"geoAlpine, Quantinuum H2-1E emulator, {gr['H2-230']['N']:,} shots",
@@ -302,11 +302,9 @@ def main():
         ax.plot([xb / 1.05, xb * 1.05], [-0.018, 0.018], transform=xt, color="black", lw=1.6, clip_on=False,
                 zorder=6)
     ax.set_xlabel("Probability that the criterion passes without key information (log scale; exact zero at '0')")
-    lab_t = f"{claim_target:.0e}".replace("e-0", "e-").replace("1e-", "10$^{-") + "}$"
-    lab_b = f"{bound_key:.0e}".replace("e-0", "e-")
-    ax.text(claim_target * 1.25, n_a - 0.4, f"our standard ≤ {lab_t} per claim", color=C_OURS, fontsize=12,
-            va="top", ha="left", bbox=dict(facecolor="white", edgecolor="none", alpha=0.85, pad=1.5))
-    ax.text(bound_key / 1.25, n_a - 0.4, f"rule S bound {lab_b.replace('9e-', '9×10$^{-') + '}$'}", color=C_OURS,
+    ax.text(claim_target * 1.25, n_a - 0.4, f"our standard ≤ {fmt(claim_target)} per claim", color=C_OURS,
+            fontsize=12, va="top", ha="left", bbox=dict(facecolor="white", edgecolor="none", alpha=0.85, pad=1.5))
+    ax.text(bound_key / 1.25, n_a - 0.4, f"rule S bound {fmt(bound_key)}", color=C_OURS,
             fontsize=12, va="top", ha="right")
     ax.text(1.012, n_a - 0.4, "verifier\n(producer)", transform=ax.get_yaxis_transform(), ha="left",
             va="top", fontsize=11.5, fontstyle="italic", color=fl.PALETTE["grey_2"], linespacing=1.0)

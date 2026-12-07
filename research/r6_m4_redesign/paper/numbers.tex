@@ -1267,6 +1267,196 @@
 % placeholder (campaign v4.1 is being built in r6_m4_redesign/w13_campaign_v4_1 and re-verified in verification/v_eval4; to be filled only from a final v4.1 verdict; no partial output used)
 \newcommand{\icVFourOnePending}{\textbf{[pending v4.1]}}
 
+% ---- limcert-v0.3 ------------------------------------------------
+% derived: r6_m4_redesign/kf_gap/stress/results.json :: inputs_sha256 > campaign_v4.json [:8] (= r6_m4_redesign/kf_gap/check/results.json :: campaign_v4_sha256 = r6_m4_redesign/verification/v_eval3/results.json :: campaign_sha256)
+\newcommand{\lcKfCampaignSha}{6763d569}
+% r6_m4_redesign/kf_gap/stress/results.json :: N_T  [target shots per circuit in the studied campaign]
+\newcommand{\lcKfNT}{8{,}192}
+% r6_m4_redesign/kf_gap/check/results.json :: c0_selftest > rule_s_equivalence > tables
+\newcommand{\lcKfCheckTables}{15{,}900}
+% r6_m4_redesign/kf_gap/check/results.json :: c0_selftest > rule_s_equivalence > decision_mismatches
+\newcommand{\lcKfCheckMismatch}{0}
+% derived: r6_m4_redesign/kf_gap/physics/results.json :: p2_mechanism_laws > combo > [name = combo_plausible|K-median] > min_margin
+\newcommand{\lcKfComboPlausible}{0.0877}
+% derived: r6_m4_redesign/kf_gap/physics/results.json :: p2_mechanism_laws > combo > [name = combo_pessimistic|K-median] > min_margin
+\newcommand{\lcKfComboPess}{0.0674}
+% derived: count of r6_m4_redesign/kf_gap/physics/results.json :: class_ii_thresholds > * (without 'copy')
+\newcommand{\lcKfPhysFamilies}{11}
+% derived: r6_m4_redesign/kf_gap/physics/results.json :: class_ii_thresholds > leak_cz_worst > first_negative ('...|pL=x')
+\newcommand{\lcKfLeakWorst}{\ensuremath{1.0\times10^{-2}}}
+% derived: r6_m4_redesign/kf_gap/physics/results.json :: class_ii_thresholds > leak_cz_def > first_negative ('...|pL=x')
+\newcommand{\lcKfLeakDef}{\ensuremath{1.5\times10^{-2}}}
+% derived: r6_m4_redesign/kf_gap/physics/results.json :: magnitudes > [control leakage per CZ] > range ('plausible a - b', b)
+\newcommand{\lcKfLeakPlausHi}{\ensuremath{2\times10^{-3}}}
+% derived: lcKfLeakWorst / lcKfLeakPlausHi
+\newcommand{\lcKfLeakRatioLo}{5}
+% derived: lcKfLeakDef / lcKfLeakPlausHi
+\newcommand{\lcKfLeakRatioHi}{7.5}
+% derived: count of r6_m4_redesign/kf_gap/physics/results.json :: p3_gate_mc > * (without 'copy') > [] (all KF_alarm = 0)
+\newcommand{\lcKfPhysLaws}{59}
+% derived: sum r6_m4_redesign/kf_gap/stress/results.json :: grid > * > * > * > T
+\newcommand{\lcKfGridCampaigns}{504{,}000}
+% derived: sum r6_m4_redesign/kf_gap/stress/results.json :: grid > * > * > * > fc_reported
+\newcommand{\lcKfGridFalseCert}{0}
+% derived: max r6_m4_redesign/kf_gap/stress/results.json :: eps_grid
+\newcommand{\lcKfGridEpsMax}{0.2}
+% derived: count of r6_m4_redesign/kf_gap/stress/results.json :: grid > * > * > * (= markov_combined > grid_cells)
+\newcommand{\lcKfGridCells}{168}
+% r6_m4_redesign/kf_gap/stress/results.json :: markov_combined > grid_max_upper > upper  [largest analytic/factorised per-campaign bound over the grid cells]
+\newcommand{\lcKfGridUpper}{\ensuremath{3.1\times10^{-11}}}
+% r6_m4_redesign/kf_gap/stress/results.json :: markov_combined > max_upper_physical_maps > upper_combined  [largest combined 95% bound, physically motivated record maps]
+\newcommand{\lcKfPhysMapsUpper}{\ensuremath{6.2\times10^{-7}}}
+% r6_m4_redesign/kf_gap/stress/results.json :: markov_combined > n_cells  [cells of the full danger-window search]
+\newcommand{\lcKfFactCells}{231}
+% r6_m4_redesign/kf_gap/stress/RESULTS.md :: regex /위험 창 전체 탐색\(4개 설정, ε ≤ ([0-9.]+), 사상 (\d+)종, 위험 창 (\d+)개, 칸 (\d+)개\)/ group 1
+\newcommand{\lcKfFactEpsMax}{0.5}
+% derived: key of r6_m4_redesign/kf_gap/stress/results.json :: grid > K-median > copy_id > 0.2000
+\newcommand{\lcKfCopyEps}{0.2}
+% derived: r6_m4_redesign/kf_gap/stress/results.json :: grid > K-median > copy_id > 0.2000 > T
+\newcommand{\lcKfCopyTrials}{4{,}000}
+% derived: r6_m4_redesign/kf_gap/stress/results.json :: grid > K-median > copy_id > 0.2000 > defence_fires > KF_A
+\newcommand{\lcKfCopyKfAlarms}{0}
+% derived: r6_m4_redesign/kf_gap/stress/results.json :: grid > K-median > copy_id > 0.2000 > fc_if_kat_gate_and_replicas_removed
+\newcommand{\lcKfCopyNoKat}{3{,}999}
+% derived: r6_m4_redesign/kf_gap/stress/results.json :: grid > K-median > copy_id > 0.2000 > wilson95 > 1
+\newcommand{\lcKfZeroCellUpper}{\ensuremath{9.6\times10^{-4}}}
+% derived: key of r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-good|copy_mul10|0.4725
+\newcommand{\lcKfWorstEps}{0.4725}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-good|copy_mul10|0.4725 > T
+\newcommand{\lcKfWorstTrials}{40{,}000}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-good|copy_mul10|0.4725 > configs > v4 > fc
+\newcommand{\lcKfWorstFc}{264}
+% derived: lcKfWorstFc / lcKfWorstTrials
+\newcommand{\lcKfWorstRate}{0.66\%}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-good|copy_mul10|0.4725 > configs > v4 > fc_wilson95 > 0
+\newcommand{\lcKfWorstLo}{0.59\%}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-good|copy_mul10|0.4725 > configs > v4 > fc_wilson95 > 1
+\newcommand{\lcKfWorstHi}{0.74\%}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-good|copy_mul10|0.4725 > defence_fire > KAT_A / T
+\newcommand{\lcKfWorstKatFire}{75\%}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-good|copy_mul10|0.4725 > defence_fire > KF_A / T
+\newcommand{\lcKfWorstKfFire}{6.5\%}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-good|copy_mul10|0.4725 > defence_fire > CAN_A / T
+\newcommand{\lcKfWorstCanA}{21\%}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-good|copy_mul10|0.4725 > defence_fire > CAN_B / T
+\newcommand{\lcKfWorstCanB}{35\%}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-good|copy_mul10|0.4725 > configs > v4_noKAT > fc_rate
+\newcommand{\lcKfWorstNoKat}{11.7\%}
+% derived: r6_m4_redesign/kf_gap/stress/results.json :: extra_runs > [tag worst, K-good, copy_mul10, eps = lcKfWorstEps] > fc_reported / T
+\newcommand{\lcKfWorstStressRate}{0.78\%}
+% derived: r6_m4_redesign/kf_gap/stress/results.json :: extra_runs > [tag ctl, copy_id_targets_only, eps = lcKfCopyEps] > fc_reported
+\newcommand{\lcKfTgtFc}{2{,}000}
+% derived: r6_m4_redesign/kf_gap/stress/results.json :: extra_runs > [same] > T
+\newcommand{\lcKfTgtTrials}{2{,}000}
+% derived: key of r6_m4_redesign/kf_gap/check/results.json :: c3_counter > vneg_circuits_noKAT|K-median|0.62
+\newcommand{\lcKfCTwoEps}{0.62}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c3_counter > vneg_circuits_noKAT|K-median|0.62 > configs > v4 > fc
+\newcommand{\lcKfCTwoFc}{3{,}254}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c3_counter > vneg_circuits_noKAT|K-median|0.62 > T
+\newcommand{\lcKfCTwoTrials}{4{,}000}
+% derived: key of r6_m4_redesign/kf_gap/check/results.json :: c3_counter > slot_copy_mirror_tgt|K-median|0.18
+\newcommand{\lcKfCThreeEps}{0.18}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c3_counter > slot_copy_mirror_tgt|K-median|0.18 > configs > v4 > fc
+\newcommand{\lcKfCThreeFc}{874}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c3_counter > slot_copy_mirror_tgt|K-median|0.18 > T
+\newcommand{\lcKfCThreeTrials}{2{,}000}
+% r6_m4_redesign/MILESTONE_H.md :: regex /α_KF = ([0-9.eE-]+)/ group 1
+\newcommand{\lcVfoAlphaKF}{\ensuremath{10^{-3}}}
+% derived: log(1 / lcVfoAlphaKF) (KF-G threshold, nats)
+\newcommand{\lcVfoKfgThr}{6.9}
+% r6_m4_redesign/MILESTONE_H.md :: regex /CALZ-XT, 각 ([0-9,]+)샷; 기준 누설 ≤ ([0-9.eE-]+), 비QND ≤ ([0-9.]+) %/([0-9.]+) %/ group 1
+\newcommand{\lcVfoCalShots}{2{,}048}
+% r6_m4_redesign/MILESTONE_H.md :: regex /CALZ-XT, 각 ([0-9,]+)샷; 기준 누설 ≤ ([0-9.eE-]+), 비QND ≤ ([0-9.]+) %/([0-9.]+) %/ group 2
+\newcommand{\lcVfoLeakMax}{\ensuremath{10^{-3}}}
+% r6_m4_redesign/MILESTONE_H.md :: regex /CALZ-XT, 각 ([0-9,]+)샷; 기준 누설 ≤ ([0-9.eE-]+), 비QND ≤ ([0-9.]+) %/([0-9.]+) %/ group 3
+\newcommand{\lcVfoNqZero}{1\%}
+% r6_m4_redesign/MILESTONE_H.md :: regex /CALZ-XT, 각 ([0-9,]+)샷; 기준 누설 ≤ ([0-9.eE-]+), 비QND ≤ ([0-9.]+) %/([0-9.]+) %/ group 4
+\newcommand{\lcVfoNqOne}{2\%}
+% derived: settings of r6_m4_redesign/kf_gap/physics/results.json :: p2_mechanism_laws > robust > [robust_leak1e-3 | robust_nq_high] (all margins > 0)
+\newcommand{\lcVfoRobustSettings}{9}
+% derived: sum r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > [all-PUB noise rows] > T
+\newcommand{\lcVfoKfgTrials}{143{,}000}
+% derived: sum r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > [all-PUB noise rows] > configs > v4+KFG > fc
+\newcommand{\lcVfoKfgFc}{0}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-good|copy_mul10|0.4725 > defence_fire > KFG_A / T
+\newcommand{\lcVfoKfgWorstFire}{100\%}
+% derived: count of r6_m4_redesign/kf_gap/check/results.json :: c6_kfg_honest > *
+\newcommand{\lcVfoKfgHonestSettings}{9}
+% derived: sum r6_m4_redesign/kf_gap/check/results.json :: c6_kfg_honest > * > tables
+\newcommand{\lcVfoKfgHonestTables}{90{,}000}
+% derived: sum r6_m4_redesign/kf_gap/check/results.json :: c6_kfg_honest > * > kfg_alarms
+\newcommand{\lcVfoKfgHonestAlarms}{0}
+% derived: max r6_m4_redesign/kf_gap/check/results.json :: c6_kfg_honest > * > kfg_max_logE
+\newcommand{\lcVfoKfgHonestMaxLogE}{\ensuremath{-}15.1}
+% r6_m4_redesign/kf_gap/mitigation/results.json :: worst_by_config > solo_KFG_a1e-3 > by_family > N1bit > max_campaign_fc  [KF-G alone (no KAT gate), bitwise copies]
+\newcommand{\lcVfoKfgSoloLeak}{\ensuremath{1.7\times10^{-2}}}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|N1_copy|0.2|targets_only > configs > v4+KFG > fc
+\newcommand{\lcVfoTgtKfgFc}{1{,}000}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|N1_copy|0.2|targets_only > T
+\newcommand{\lcVfoTgtKfgTrials}{1{,}000}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|N1_copy|0.2|targets_only > defence_fire > FRAME_ALARM
+\newcommand{\lcVfoFrameAlarm}{990}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|N1_copy|0.2|targets_only > T
+\newcommand{\lcVfoFrameTrials}{1{,}000}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c4_budget_guard > F-C 2x8192 > path_AB_pess - v4 > path_AB_pess
+\newcommand{\lcVfoFramePessS}{98}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c4_budget_guard > v4 > c_star_ms
+\newcommand{\lcVfoBreakEvenVFour}{2.19}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c4_budget_guard > F-C 2x8192 > c_star_ms
+\newcommand{\lcVfoBreakEvenFrame}{1.24}
+% derived: check c3_counter > vneg_circuits_noKAT|K-median|0.62 > configs > recommended > fc / T
+\newcommand{\lcVfoCTwoRec}{10.5\%}
+% derived: check c3_counter > slot_copy_mirror_tgt|K-median|0.18 > configs > recommended > fc / T
+\newcommand{\lcVfoCThreeRec}{1.65\%}
+% placeholder (campaign v4.1 is being built and re-verified; filled only from a final v4.1 verdict; no partial output used)
+\newcommand{\lcVFourOnePending}{\textbf{[pending v4.1]}}
+% derived: max r8_followup/frontier_stats/out/f1_alpha.json :: rows > [] > r
+\newcommand{\lcGenRMax}{31}
+% derived: r8_followup/frontier_stats/out/f1_alpha.json :: rows > [r = 11] > A_per_key_bound (equal for all r)
+\newcommand{\lcGenBeta}{\ensuremath{9.0\times10^{-7}}}
+% derived: r8_followup/frontier_stats/out/f1_alpha.json :: rows > [r = 31] > A_thr1_nats
+\newcommand{\lcGenThrRMax}{17.288}
+% derived: r8_followup/frontier_stats/out/f1_alpha.json :: rows > [r = 31] > thr1_increase_vs_r11_nats
+\newcommand{\lcGenThrRise}{1.17}
+% derived: r8_followup/frontier_stats/out/f1_alpha.json :: rows > [] > cells (smaller value)
+\newcommand{\lcGenCellsSmall}{256}
+% derived: r8_followup/frontier_stats/out/f1_alpha.json :: rows > [] > cells (larger value)
+\newcommand{\lcGenCellsLarge}{1{,}024}
+% derived: largest r with cells = lcGenCellsSmall (r8_followup/frontier_stats/out/f1_alpha.json)
+\newcommand{\lcGenRSmallMax}{13}
+% derived: smallest r with cells = lcGenCellsLarge (r8_followup/frontier_stats/out/f1_alpha.json)
+\newcommand{\lcGenRLargeMin}{17}
+% derived: r8_followup/frontier_stats/out/f1_alpha.json :: rows > [r = 31] > m
+\newcommand{\lcGenMLarge}{5}
+% derived: r8_followup/frontier_stats/out/f1_alpha.json :: rows > [r = 31] > campaign_all_keys_bound_A
+\newcommand{\lcGenCampaignRMax}{\ensuremath{2.7\times10^{-5}}}
+% derived: r8_followup/frontier_stats/out/f1_alpha.json :: rows > [r = 31] > campaign_1e6_thr1
+\newcommand{\lcGenCampThrRMax}{20.58}
+% derived: sum r8_followup/frontier_stats/results.json :: selftest_f0 > equivalence_r11 > * > tables
+\newcommand{\lcGenEquivTables}{2{,}500}
+% derived: sum r8_followup/frontier_stats/results.json :: selftest_f0 > equivalence_r11 > * > decision_mismatches
+\newcommand{\lcGenEquivMismatch}{0}
+% derived: max r8_followup/frontier_stats/results.json :: selftest_f0 > equivalence_r11 > * > max_abs_(f|b|pair_log_e|log_EI)
+\newcommand{\lcGenEquivMaxDiff}{0}
+% r8_followup/frontier_stats/results.json :: selftest_f0 > double_centering_max_err
+\newcommand{\lcGenCentringErr}{\ensuremath{2.2\times10^{-16}}}
+% r8_followup/frontier_stats/results.json :: selftest_f0 > swap_max_err
+\newcommand{\lcGenSwapErr}{\ensuremath{2.8\times10^{-17}}}
+% derived: max over r8_followup/frontier_stats/results.json :: power > *|31 > alpha_factor, minus 1
+\newcommand{\lcGenAlphaFactorPct}{6\%}
+% derived: count of r8_followup/frontier_stats/results.json :: validity_f5 > max_rates
+\newcommand{\lcGenValidChecks}{130}
+% derived: len r8_followup/frontier_stats/results.json :: validity_f5 > violations
+\newcommand{\lcGenValidViol}{0}
+% derived: largest alpha/beta in the keys of r8_followup/frontier_stats/results.json :: validity_f5 > max_rates (a1, a2, b, c)
+\newcommand{\lcGenLooseHi}{0.1}
+% derived: smallest alpha/beta in the same keys
+\newcommand{\lcGenLooseLo}{0.01}
+% derived: smaller r in the keys of r8_followup/frontier_stats/results.json :: validity_f5 > max_rates
+\newcommand{\lcGenValidRA}{13}
+% derived: larger r in the same keys
+\newcommand{\lcGenValidRB}{17}
+
 % ---- M4H ---------------------------------------------------------
 % r6_m4_redesign/verification/v_eval3/results.json :: verdict > overall (anchored); = r6_m4_redesign/verification/v_eval3/results_parallel.json :: verdict; = r6_m4_redesign/MILESTONE_H.md :: 판정 기록 > 최종 판정  [final M4H verdict (V-eval3 = parallel judge = MILESTONE_H.md final record)]
 \newcommand{\MfourHVerdict}{REACHED}

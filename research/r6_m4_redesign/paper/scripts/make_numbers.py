@@ -2922,5 +2922,388 @@ def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (see block commen
     build_intro_v03(nb)
 
 
+# ===========================================================================
+# v0.3 block -- owner: sections/limitations.tex, sections/certification.tex.  Added 2026-12-07.
+# Macro names start with "lc".  Three topics, each read from evidence files with consistency
+# asserts (any failed assert stops the build):
+#  (1) key-free u-v dependence of the frozen campaign v4 rev 1 (r6_m4_redesign/kf_gap/: stress,
+#      mitigation, physics and the independent check; simulation only).  The campaign sha256 of
+#      the study must equal the one judged by V-eval3; selected values are compared with the
+#      recommendation's cited list (kf_gap/recommend/results.json) and with decision H-D6 in
+#      MILESTONE_H.md.
+#  (2) decision H-D6 (scope of campaign v4.1) from MILESTONE_H.md.  v4.1 results
+#      (w13_campaign_v4_1, verification/v_eval4) are NOT read: \lcVFourOnePending is a placeholder.
+#  (3) rule S generalised to prime r <= 31 (r8_followup/frontier_stats/: THEOREM_F.md,
+#      results.json, out/f1_alpha.json).
+# Only aggregates and key-labelled summaries are read: no file IDs, no per-key lists.
+# Chained onto build_paper(); must stay above the __main__ guard.
+# ===========================================================================
+
+def build_limcert_v03(nb: Numbers):
+    g = "limcert-v0.3"
+    have = {it["name"]: it["value"] for it in nb.items}
+    tex = {it["name"]: it["tex"] for it in nb.items}
+    R = "r6_m4_redesign/"
+    KF = R + "kf_gap/"
+    ST, MI, PH, CK, RC = (KF + p + "/results.json" for p in ("stress", "mitigation", "physics", "check",
+                                                              "recommend"))
+    STMD = KF + "stress/RESULTS.md"
+    PHPY = KF + "physics/p2_laws.py"
+    MSH = R + "MILESTONE_H.md"
+    FS = "r8_followup/frontier_stats/results.json"
+    F1A = "r8_followup/frontier_stats/out/f1_alpha.json"
+    fg = lambda v: f"{v:g}"  # noqa: E731
+
+    def need(cond, msg):
+        if not cond:
+            raise ValueError(f"limcert-v0.3: {msg}")
+
+    def close(a, b, rel=1e-9):
+        return abs(a - b) <= rel * max(abs(a), abs(b), 1e-300)
+
+    # values cited by the kf_gap recommendation (its own cross-check found 0 mismatches)
+    need(nb.get(RC, ("n_mismatch",)) == 0, "kf_gap/recommend reports mismatches")
+    cited = {}
+    for c in nb.node(RC)["cited"]:
+        v = c["value"]
+        cited[c["id"]] = v.raw() if isinstance(v, ev.Node) else v
+
+    # ---- (1) key-free dependence, campaign v4 --------------------------------------------
+    sha = nb.get(ST, ("inputs_sha256", "campaign_v4.json"))
+    need(sha == nb.get(CK, ("campaign_v4_sha256",)) == nb.get(V_EVAL3, ("campaign_sha256",)),
+         "kf_gap studied a different registration from the one V-eval3 judged")
+    nb.derived(g, "lcKfCampaignSha", sha[:8], str,
+               f"{ST} :: inputs_sha256 > campaign_v4.json [:8] (= {CK} :: campaign_v4_sha256 = "
+               f"{V_EVAL3} :: campaign_sha256)")
+    nb.num(g, "lcKfNT", ST, ("N_T",), f_int, "target shots per circuit in the studied campaign")
+    need(nb.get(ST, ("N_T",)) == have["vFourTargetShots"], "N_T of the study differs from vFourTargetShots")
+
+    # independent check: re-implementation of rule S v3
+    nb.num(g, "lcKfCheckTables", CK, ("c0_selftest", "rule_s_equivalence", "tables"), f_int)
+    nb.num(g, "lcKfCheckMismatch", CK, ("c0_selftest", "rule_s_equivalence", "decision_mismatches"), f_int)
+
+    # (1a) physical mechanisms (physics part)
+    combo = nb.node(PH)["p2_mechanism_laws"]["combo"]
+    cm = {combo[i]["name"]: combo[i]["min_margin"] for i in range(len(combo))}
+    for nm, key in (("lcKfComboPlausible", "combo_plausible|K-median"),
+                    ("lcKfComboPess", "combo_pessimistic|K-median")):
+        nb.derived(g, nm, cm[key], f_fix(4),
+                   f"{PH} :: p2_mechanism_laws > combo > [name = {key}] > min_margin")
+    need(all(v > 0 for k, v in cm.items() if k.startswith(("combo_plausible|", "combo_pessimistic|"))),
+         "a plausible or pessimistic combined set leaves class (ii)")
+    drift = nb.node(PH)["p2b_reference"]["drift"]
+    need(all(drift[i]["min_margin"] > 0 for i in range(len(drift))), "a drift law leaves class (ii)")
+    thr = nb.node(PH)["class_ii_thresholds"]
+    fams = [k for k in thr.keys() if k != "copy"]
+    neg = {k for k in fams if thr[k]["first_negative"] is not None}
+    need(neg == {"leak_cz_def", "leak_cz_worst"}, "the text names control leakage per CZ as the only "
+         f"mechanism that leaves class (ii); found {sorted(neg)}")
+    nb.derived(g, "lcKfPhysFamilies", len(fams), f_int,
+               f"count of {PH} :: class_ii_thresholds > * (without 'copy')")
+    pl = {}
+    for k, nm in (("leak_cz_worst", "lcKfLeakWorst"), ("leak_cz_def", "lcKfLeakDef")):
+        s = thr[k]["first_negative"]
+        law = [x for x in nb.node(PH)["p2_mechanism_laws"]["leak"] if x["name"] == s]
+        need(len(law) == 1 and law[0]["setting"] == "K-median" and law[0]["min_margin"] < 0,
+             f"{s} is not a K-median law with a negative margin")
+        pl[k] = float(re.fullmatch(r".*\|pL=([0-9.eE+-]+)", s).group(1))
+        nb.derived(g, nm, pl[k], f_sci(1), f"{PH} :: class_ii_thresholds > {k} > first_negative ('...|pL=x')")
+    mag = [x for x in nb.node(PH)["magnitudes"] if x["component"].startswith("control leakage per CZ")]
+    need(len(mag) == 1, "no unique magnitude entry for control leakage per CZ")
+    hi = float(re.search(r"plausible\s+([0-9.eE+-]+)\s*-\s*([0-9.eE+-]+)", mag[0]["range"]).group(2))
+    need(hi < min(pl.values()), "plausible leakage range reaches the class-(ii) threshold")
+    nb.derived(g, "lcKfLeakPlausHi", hi, f_sci(0),
+               f"{PH} :: magnitudes > [control leakage per CZ] > range ('plausible a - b', b)")
+    nb.derived(g, "lcKfLeakRatioLo", pl["leak_cz_worst"] / hi, fg, "lcKfLeakWorst / lcKfLeakPlausHi")
+    nb.derived(g, "lcKfLeakRatioHi", pl["leak_cz_def"] / hi, fg, "lcKfLeakDef / lcKfLeakPlausHi")
+    gm = nb.node(PH)["p3_gate_mc"]
+    laws = [e for grp in gm.keys() if grp != "copy" for e in gm[grp]]
+    need(max(e["KF_alarm"] for e in laws) == 0, "the frozen KF gate alarmed on a physical-mechanism law")
+    nb.derived(g, "lcKfPhysLaws", len(laws), f_int,
+               f"count of {PH} :: p3_gate_mc > * (without 'copy') > [] (all KF_alarm = 0)")
+    need(len(laws) == cited["physics.frozen_KF_alarm_laws"], "law count differs from kf_gap/recommend")
+
+    # (1b) common-mode grid (stress part): record copy on every circuit
+    grid = nb.node(ST)["grid"]
+    tot = fc = ncell = 0
+    for s in grid.keys():
+        for var in grid[s].keys():
+            for e in grid[s][var].keys():
+                tot += grid[s][var][e]["T"]
+                fc += grid[s][var][e]["fc_reported"]
+                ncell += 1
+    nb.derived(g, "lcKfGridCampaigns", tot, f_int, f"sum {ST} :: grid > * > * > * > T")
+    nb.derived(g, "lcKfGridFalseCert", fc, f_int, f"sum {ST} :: grid > * > * > * > fc_reported")
+    need(tot == cited["stress.grid_campaigns"] and fc == cited["stress.grid_false_cert"],
+         "grid totals differ from kf_gap/recommend")
+    eps_grid = [float(x) for x in nb.node(ST)["eps_grid"]]
+    nb.derived(g, "lcKfGridEpsMax", max(eps_grid), fg, f"max {ST} :: eps_grid")
+    mc = nb.node(ST)["markov_combined"]
+    need(len(mc["grid_cells"]) == ncell, "grid cell counts differ")
+    nb.derived(g, "lcKfGridCells", ncell, f_int, f"count of {ST} :: grid > * > * > * (= markov_combined > grid_cells)")
+    nb.num(g, "lcKfGridUpper", ST, ("markov_combined", "grid_max_upper", "upper"), f_sci(1),
+           "largest analytic/factorised per-campaign bound over the grid cells")
+    nb.num(g, "lcKfPhysMapsUpper", ST, ("markov_combined", "max_upper_physical_maps", "upper_combined"),
+           f_sci(1), "largest combined 95% bound, physically motivated record maps")
+    nb.num(g, "lcKfFactCells", ST, ("markov_combined", "n_cells"), f_int, "cells of the full danger-window search")
+    pe = r"위험 창 전체 탐색\(4개 설정, ε ≤ ([0-9.]+), 사상 (\d+)종, 위험 창 (\d+)개, 칸 (\d+)개\)"
+    nb.regex(g, "lcKfFactEpsMax", STMD, pe, fg, 1, float)
+    need(int(nb.rec.regex(STMD, pe, 4, cast=int)) == nb.get(ST, ("markov_combined", "n_cells")),
+         "stress RESULTS.md cell count differs from results.json")
+    bp = nb.node(ST)["factorised"]["by_point_estimate"]
+    need(max(bp[i]["eps"] for i in range(len(bp))) <= nb.rec.regex(STMD, pe, 1, cast=float),
+         "a factorised cell lies above the stated epsilon range")
+    cell_key = [k for k in grid["K-median"]["copy_id"].keys() if float(k) == max(eps_grid)]
+    need(len(cell_key) == 1, "no unique K-median copy_id cell at the largest grid epsilon")
+    ck = cell_key[0]
+    cell = grid["K-median"]["copy_id"][ck]
+    p = f"{ST} :: grid > K-median > copy_id > {ck}"
+    nb.derived(g, "lcKfCopyEps", float(ck), fg, f"key of {p}")
+    nb.derived(g, "lcKfCopyTrials", cell["T"], f_int, f"{p} > T")
+    nb.derived(g, "lcKfCopyKfAlarms", cell["defence_fires"]["KF_A"], f_int, f"{p} > defence_fires > KF_A")
+    need(cell["defence_fires"]["KAT_A"] == cell["T"], "the KAT gate did not stop every campaign of the copy cell")
+    nb.derived(g, "lcKfCopyNoKat", cell["fc_if_kat_gate_and_replicas_removed"], f_int,
+               f"{p} > fc_if_kat_gate_and_replicas_removed")
+    need(cell["fc_reported"] == 0, "the copy cell reported a false certification")
+    nb.derived(g, "lcKfZeroCellUpper", cell["wilson95"][1], f_sci(1), f"{p} > wilson95 > 1")
+    need(cell["defence_fires"]["KF_A"] == cited["stress.copy_id_0.2_KF_alarm"][0]
+         and cell["fc_if_kat_gate_and_replicas_removed"] == cited["stress.copy_id_0.2_fc_without_KAT"],
+         "copy cell differs from kf_gap/recommend")
+
+    # (1c) worst constructed case (independent check, c1); the largest v4 rate over all-PUB rows
+    c1 = nb.node(CK)["c1_protocol"]
+    allpub = [k for k in c1.keys() if "targets_only" not in k and k.split("|")[1] != "none"]
+    worst = max(allpub, key=lambda k: c1[k]["configs"]["v4"]["fc"] / c1[k]["T"])
+    need(worst.startswith("K-good|copy_mul10|"), f"the worst all-PUB row is {worst}, not the K-good map")
+    w = c1[worst]
+    p = f"{CK} :: c1_protocol > {worst}"
+    T = w["T"]
+    weps = float(worst.split("|")[2])
+    nb.derived(g, "lcKfWorstEps", weps, fg, f"key of {p}")
+    nb.derived(g, "lcKfWorstTrials", T, f_int, f"{p} > T")
+    wf = nb.derived(g, "lcKfWorstFc", w["configs"]["v4"]["fc"], f_int, f"{p} > configs > v4 > fc")
+    nb.derived(g, "lcKfWorstRate", wf / T, f_pct(2), "lcKfWorstFc / lcKfWorstTrials")
+    nb.derived(g, "lcKfWorstLo", w["configs"]["v4"]["fc_wilson95"][0], f_pct(2), f"{p} > configs > v4 > fc_wilson95 > 0")
+    nb.derived(g, "lcKfWorstHi", w["configs"]["v4"]["fc_wilson95"][1], f_pct(2), f"{p} > configs > v4 > fc_wilson95 > 1")
+    df = w["defence_fire"]
+    for nm, k, fmt in (("lcKfWorstKatFire", "KAT_A", f_pct(0)), ("lcKfWorstKfFire", "KF_A", f_pct(1)),
+                       ("lcKfWorstCanA", "CAN_A", f_pct(0)), ("lcKfWorstCanB", "CAN_B", f_pct(0))):
+        nb.derived(g, nm, df[k] / T, fmt, f"{p} > defence_fire > {k} / T")
+    nb.derived(g, "lcKfWorstNoKat", w["configs"]["v4_noKAT"]["fc_rate"], f_pct(1), f"{p} > configs > v4_noKAT > fc_rate")
+    hist = w["wrong_cert_key_hist"]
+    wrong = {int(k) for k in hist.keys() if hist[k] > 0}
+    need(wrong and wrong <= {have["katKeyA"], have["katKeyB"]}, "wrongly certified keys are not KAT keys")
+    need([wf, T] == cited["check.Kgood_mul10_v4"], "worst case differs from kf_gap/recommend")
+    xr = nb.node(ST)["extra_runs"]
+    sw = [x for x in xr if x["tag"] == "worst" and x["setting"] == "K-good" and x["variant"] == "copy_mul10"
+          and x["eps"] == weps]
+    need(len(sw) == 1, "no unique stress run of the worst case")
+    nb.derived(g, "lcKfWorstStressRate", sw[0]["fc_reported"] / sw[0]["T"], f_pct(2),
+               f"{ST} :: extra_runs > [tag worst, K-good, copy_mul10, eps = lcKfWorstEps] > fc_reported / T")
+    mw = r"최악 구성 사상, ε ≈ ([0-9.]+)에서 ([0-9.]+)–([0-9.]+) %"
+    need(f"{100 * wf / T:.2f}" == nb.rec.regex(MSH, mw, 2, cast=str)
+         and f"{100 * sw[0]['fc_reported'] / sw[0]['T']:.2f}" == nb.rec.regex(MSH, mw, 3, cast=str)
+         and abs(weps - nb.rec.regex(MSH, mw, 1, cast=float)) < 0.005,
+         "MILESTONE_H.md H-D6 quotes a different worst case")
+
+    # (1d) target-only noise (stress control run) and constructed counterexamples (check, c3)
+    tg = [x for x in xr if x["tag"] == "ctl" and x["variant"] == "copy_id_targets_only" and x["eps"] == float(ck)]
+    need(len(tg) == 1, "no unique target-only control run at lcKfCopyEps")
+    need(all(tg[0]["defence_fires"][k] == 0 for k in tg[0]["defence_fires"].keys()),
+         "a gate fired on target-only noise")
+    nb.derived(g, "lcKfTgtFc", tg[0]["fc_reported"], f_int,
+               f"{ST} :: extra_runs > [tag ctl, copy_id_targets_only, eps = lcKfCopyEps] > fc_reported")
+    nb.derived(g, "lcKfTgtTrials", tg[0]["T"], f_int, f"{ST} :: extra_runs > [same] > T")
+    c3 = nb.node(CK)["c3_counter"]
+    cx = {}
+    for nm, key, cid in (("CTwo", "vneg_circuits_noKAT|K-median|0.62", "check.C2_0.62_v4"),
+                         ("CThree", "slot_copy_mirror_tgt|K-median|0.18", None)):
+        e = c3[key]
+        p = f"{CK} :: c3_counter > {key}"
+        nb.derived(g, f"lcKf{nm}Eps", float(key.split("|")[2]), fg, f"key of {p}")
+        f4 = nb.derived(g, f"lcKf{nm}Fc", e["configs"]["v4"]["fc"], f_int, f"{p} > configs > v4 > fc")
+        nb.derived(g, f"lcKf{nm}Trials", e["T"], f_int, f"{p} > T")
+        cx[nm] = (f4, e["configs"]["recommended"]["fc"], e["T"])
+        if cid:
+            need([f4, e["T"]] == cited[cid], f"{key} differs from kf_gap/recommend")
+    need([cx["CThree"][0], cx["CThree"][1]] == cited["check.C3_0.18_v4_vs_rec"], "C3 differs from kf_gap/recommend")
+
+    # ---- (2) decision H-D6: campaign v4.1 ----------------------------------------------
+    for pat, msg in ((r"### 결정 H-D6 — 캠페인 v4\.1 개정 범위", "decision H-D6 heading"),
+                     (r"\*\*채택하지 않음:\*\* 프레임 일관성\(F-C", "frames not adopted"),
+                     (r"바뀐 기준\(H1–H6, H8\)을 다시 검증한다", "criteria to re-verify (H1-H6, H8)")):
+        need(re.search(pat, nb.rec.text(MSH)), f"MILESTONE_H.md lacks: {msg}")
+    akf = nb.regex(g, "lcVfoAlphaKF", MSH, r"α_KF = ([0-9.eE-]+)", f_sci(0), 1, float)
+    nb.derived(g, "lcVfoKfgThr", math.log(1 / akf), f_fix(1), "log(1 / lcVfoAlphaKF) (KF-G threshold, nats)")
+    pc = r"CALZ-XT, 각 ([0-9,]+)샷; 기준 누설 ≤ ([0-9.eE-]+), 비QND ≤ ([0-9.]+) %/([0-9.]+) %"
+    nb.regex(g, "lcVfoCalShots", MSH, pc, f_int, 1, int)
+    lmax = nb.regex(g, "lcVfoLeakMax", MSH, pc, f_sci(0), 2, float)
+    q0 = nb.regex(g, "lcVfoNqZero", MSH, pc, lambda v: f"{v:g}\\%", 3, float)
+    q1 = nb.regex(g, "lcVfoNqOne", MSH, pc, lambda v: f"{v:g}\\%", 4, float)
+    # the registered limits are the robust laws that stayed in class (ii) in every setting
+    rob = nb.node(PH)["p2_mechanism_laws"]["robust"]
+    lname = f"robust_leak{lmax:.0e}".replace("e-0", "e-") + "|"
+    lk = {rob[i]["setting"]: rob[i]["min_margin"] for i in range(len(rob)) if rob[i]["name"].startswith(lname)}
+    nq = {rob[i]["setting"]: rob[i]["min_margin"] for i in range(len(rob)) if rob[i]["name"].startswith("robust_nq_high|")}
+    need(lk and set(lk) == set(nq) and all(v > 0 for v in lk.values()) and all(v > 0 for v in nq.values()),
+         "the registered leakage / non-QND limits leave class (ii) in some setting")
+    pq = r'robust_nq_high\|\{s\}", s, E\(q0=([0-9.]+), q1=([0-9.]+)\)'
+    need(close(nb.rec.regex(PHPY, pq, 1, cast=float), q0 / 100) and close(nb.rec.regex(PHPY, pq, 2, cast=float), q1 / 100),
+         "robust non-QND law differs from the registered limits")
+    nb.derived(g, "lcVfoRobustSettings", len(lk), f_int,
+               f"settings of {PH} :: p2_mechanism_laws > robust > [robust_leak1e-3 | robust_nq_high] (all margins > 0)")
+    # KF-G in the independent check
+    tk = sum(c1[k]["T"] for k in allpub)
+    fk = sum(c1[k]["configs"]["v4+KFG"]["fc"] for k in allpub)
+    need(tk == cited["check.c1_stress_campaigns_all_PUB_noise"] and fk == cited["check.v4_KFG_fc_all_PUB_noise"],
+         "KF-G totals differ from kf_gap/recommend")
+    nb.derived(g, "lcVfoKfgTrials", tk, f_int, f"sum {CK} :: c1_protocol > [all-PUB noise rows] > T")
+    nb.derived(g, "lcVfoKfgFc", fk, f_int, f"sum {CK} :: c1_protocol > [all-PUB noise rows] > configs > v4+KFG > fc")
+    need(w["configs"]["v4+KFG"]["gate_pass"] == 0, "KF-G did not stop every worst-case campaign")
+    nb.derived(g, "lcVfoKfgWorstFire", w["defence_fire"]["KFG_A"] / T, f_pct(0),
+               f"{CK} :: c1_protocol > {worst} > defence_fire > KFG_A / T")
+    hon = nb.node(CK)["c6_kfg_honest"]
+    hs = hon.keys()
+    nb.derived(g, "lcVfoKfgHonestSettings", len(hs), f_int, f"count of {CK} :: c6_kfg_honest > *")
+    nb.derived(g, "lcVfoKfgHonestTables", sum(hon[s]["tables"] for s in hs), f_int,
+               f"sum {CK} :: c6_kfg_honest > * > tables")
+    nb.derived(g, "lcVfoKfgHonestAlarms", sum(hon[s]["kfg_alarms"] for s in hs), f_int,
+               f"sum {CK} :: c6_kfg_honest > * > kfg_alarms")
+    nb.derived(g, "lcVfoKfgHonestMaxLogE", max(hon[s]["kfg_max_logE"] for s in hs), f_fixs(1),
+               f"max {CK} :: c6_kfg_honest > * > kfg_max_logE")
+    solo = [k for k in nb.node(MI)["worst_by_config"].keys() if k.startswith("solo_KFG_a")]
+    need(len(solo) == 1 and close(float(solo[0][len("solo_KFG_a"):]), akf), "solo KF-G entry at another level")
+    nb.num(g, "lcVfoKfgSoloLeak", MI, ("worst_by_config", solo[0], "by_family", "N1bit", "max_campaign_fc"),
+           f_sci(1), "KF-G alone (no KAT gate), bitwise copies")
+    # target-only noise with KF-G (minimal v4.1 without frames)
+    # (same row of the check as the intro-v0.3 block, which quotes it in the abstract/introduction)
+    ko = [k for k in c1.keys() if k.startswith("K-median|N1_copy|") and k.endswith("|targets_only")
+          and float(k.split("|")[2]) == float(ck)]
+    need(len(ko) == 1, "no unique target-only row of the check at lcKfCopyEps")
+    tgo = c1[ko[0]]
+    nb.derived(g, "lcVfoTgtKfgFc", tgo["configs"]["v4+KFG"]["fc"], f_int,
+               f"{CK} :: c1_protocol > {ko[0]} > configs > v4+KFG > fc")
+    nb.derived(g, "lcVfoTgtKfgTrials", tgo["T"], f_int, f"{CK} :: c1_protocol > {ko[0]} > T")
+    need(tgo["configs"]["v4"]["fc"] == tgo["configs"]["v4+KFG"]["fc"] == tgo["T"],
+         "v4 and v4 + KF-G do not both fail on every target-only campaign")
+    # frames (not adopted)
+    nb.derived(g, "lcVfoFrameAlarm", tgo["defence_fire"]["FRAME_ALARM"], f_int,
+               f"{CK} :: c1_protocol > {ko[0]} > defence_fire > FRAME_ALARM")
+    nb.derived(g, "lcVfoFrameTrials", tgo["T"], f_int, f"{CK} :: c1_protocol > {ko[0]} > T")
+    need(tgo["configs"]["recommended"]["fc"] == 0, "frames did not block target-only copies")
+    bud = nb.node(CK)["c4_budget_guard"]
+    dq = bud["F-C 2x8192"]["path_AB_pess"] - bud["v4"]["path_AB_pess"]
+    nb.derived(g, "lcVfoFramePessS", dq, f_fix(0),
+               f"{CK} :: c4_budget_guard > F-C 2x8192 > path_AB_pess - v4 > path_AB_pess")
+    c4v = nb.derived(g, "lcVfoBreakEvenVFour", bud["v4"]["c_star_ms"], f_fix(2), f"{CK} :: c4_budget_guard > v4 > c_star_ms")
+    c4f = nb.derived(g, "lcVfoBreakEvenFrame", bud["F-C 2x8192"]["c_star_ms"], f_fix(2),
+                     f"{CK} :: c4_budget_guard > F-C 2x8192 > c_star_ms")
+    pf = r"비관 QPU가 \+([0-9]+) s 늘고 손익분기 샷당 비용이 ([0-9.]+) → ([0-9.]+) ms로 떨어져 R5 기록값\(([0-9.]+)–([0-9.]+) ms\)"
+    need(f"{dq:.0f}" == nb.rec.regex(MSH, pf, 1, cast=str) and f"{c4v:.2f}" == nb.rec.regex(MSH, pf, 2, cast=str)
+         and f"{c4f:.2f}" == nb.rec.regex(MSH, pf, 3, cast=str), "MILESTONE_H.md quotes other frame costs")
+    lo, hi5 = nb.rec.regex(MSH, pf, 4, cast=float), nb.rec.regex(MSH, pf, 5, cast=float)
+    need(close(lo, have["rlShotCostRFiveLo"]) and close(hi5, have["rlShotCostRFiveHi"]) and lo <= c4f <= hi5,
+         "the frame break-even does not lie in the recorded per-shot cost range")
+    two = nb.derived(g, "lcVfoCTwoRec", cx["CTwo"][1] / cx["CTwo"][2], f_pct(1),
+                     "check c3_counter > vneg_circuits_noKAT|K-median|0.62 > configs > recommended > fc / T")
+    three = nb.derived(g, "lcVfoCThreeRec", cx["CThree"][1] / cx["CThree"][2], f_pct(2),
+                       "check c3_counter > slot_copy_mirror_tgt|K-median|0.18 > configs > recommended > fc / T")
+    px = r"구성 반례\(C2 ([0-9.]+) %, C3 ([0-9.]+) %\)"
+    need(f"{100 * two:.1f}" == nb.rec.regex(MSH, px, 1, cast=str)
+         and f"{100 * three:.2f}" == nb.rec.regex(MSH, px, 2, cast=str), "MILESTONE_H.md quotes other counterexamples")
+    need(close(nb.rec.regex(MSH, r"클래스 \(ii\)에 머문다\(상한 ([0-9.eE-]+) 적용\)", 1, cast=float),
+               have["boundPerKey"]), "MILESTONE_H.md quotes another per-key bound")
+    nb.add(g, "lcVFourOnePending", None, r"\textbf{[pending v4.1]}",
+           "placeholder (campaign v4.1 is being built and re-verified; filled only from a final v4.1 verdict; "
+           "no partial output used)")
+
+    # ---- (3) rule S for prime r <= 31 ----------------------------------------------------
+    rows = nb.node(F1A)["rows"]
+    rr = {rows[i]["r"]: rows[i] for i in range(len(rows))}
+    rs = sorted(rr)
+    rmin, rmax = rs[0], rs[-1]
+    primes = [n for n in range(rmin, rmax + 1) if n > 1 and all(n % q for q in range(2, int(n ** 0.5) + 1))]
+    need(rs == primes, "the alpha table does not cover every prime in its range")
+    need(rmin == have["numGroupOrder"], "the alpha table does not start at the frozen r")
+    nb.derived(g, "lcGenRMax", rmax, f_int, f"max {F1A} :: rows > [] > r")
+    beta = rr[rmin]["A_per_key_bound"]
+    for r in rs:
+        e = rr[r]
+        need(close(e["A_per_key_bound"], beta) and close((r - 2) * e["A_alpha1"], beta)
+             and e["A_per_key_bound"] >= e["A_alpha2"], f"allocation A at r={r} is not beta/(r-2)")
+        need(close(e["A_alpha2"], have["alphaTwo"]), f"alpha2 at r={r} differs from alphaTwo")
+        need(e["tests_per_key"] == r - 2 and e["keys"] == r - 1, f"pair-test counts at r={r}")
+        need(e["cells"] == 4 ** e["m"] and 2 ** (e["m"] - 1) < r < 2 ** e["m"], f"stages at r={r}")
+    nb.derived(g, "lcGenBeta", beta, f_sci(1), f"{F1A} :: rows > [r = {rmin}] > A_per_key_bound (equal for all r)")
+    need(f_sci(1)(beta) == tex["boundPerKey"], "beta prints unlike boundPerKey")
+    need(f_fix(3)(rr[rmin]["A_thr1_nats"]) == tex["logThreshold"], "r = 11 threshold differs from logThreshold")
+    nb.derived(g, "lcGenThrRMax", rr[rmax]["A_thr1_nats"], f_fix(3), f"{F1A} :: rows > [r = {rmax}] > A_thr1_nats")
+    need(close(rr[rmax]["B_thr1_nats"], rr[rmax]["A_thr1_nats"]), "allocation B threshold is not the r_max threshold")
+    nb.derived(g, "lcGenThrRise", rr[rmax]["thr1_increase_vs_r11_nats"], f_fix(2),
+               f"{F1A} :: rows > [r = {rmax}] > thr1_increase_vs_r11_nats")
+    cells = sorted({rr[r]["cells"] for r in rs})
+    need(len(cells) == 2 and cells[0] == have["numCells"], "expected two cell counts, the smaller = numCells")
+    nb.derived(g, "lcGenCellsSmall", cells[0], f_int, f"{F1A} :: rows > [] > cells (smaller value)")
+    nb.derived(g, "lcGenCellsLarge", cells[1], f_int, f"{F1A} :: rows > [] > cells (larger value)")
+    nb.derived(g, "lcGenRSmallMax", max(r for r in rs if rr[r]["cells"] == cells[0]), f_int,
+               f"largest r with cells = lcGenCellsSmall ({F1A})")
+    nb.derived(g, "lcGenRLargeMin", min(r for r in rs if rr[r]["cells"] == cells[1]), f_int,
+               f"smallest r with cells = lcGenCellsLarge ({F1A})")
+    nb.derived(g, "lcGenMLarge", rr[rmax]["m"], f_int, f"{F1A} :: rows > [r = {rmax}] > m")
+    camp = nb.derived(g, "lcGenCampaignRMax", rr[rmax]["campaign_all_keys_bound_A"], f_sci(1),
+                      f"{F1A} :: rows > [r = {rmax}] > campaign_all_keys_bound_A")
+    need(close(camp, (rmax - 1) * beta), "campaign bound is not (r-1) beta")
+    nb.derived(g, "lcGenCampThrRMax", rr[rmax]["campaign_1e6_thr1"], f_fix(2),
+               f"{F1A} :: rows > [r = {rmax}] > campaign_1e6_thr1")
+    sf = nb.node(FS)["selftest_f0"]
+    need(sf["ALL_PASS"] is True, "frontier_stats self-test not passed")
+    eq = sf["equivalence_r11"]
+    ds = eq.keys()
+    nb.derived(g, "lcGenEquivTables", sum(eq[d]["tables"] for d in ds), f_int,
+               f"sum {FS} :: selftest_f0 > equivalence_r11 > * > tables")
+    nb.derived(g, "lcGenEquivMismatch", sum(eq[d]["decision_mismatches"] for d in ds), f_int,
+               f"sum {FS} :: selftest_f0 > equivalence_r11 > * > decision_mismatches")
+    md = max(eq[d][k] for d in ds for k in ("max_abs_f", "max_abs_b", "max_abs_pair_log_e", "max_abs_log_EI"))
+    nb.derived(g, "lcGenEquivMaxDiff", md, f_sci(1),
+               f"max {FS} :: selftest_f0 > equivalence_r11 > * > max_abs_(f|b|pair_log_e|log_EI)")
+    need({d.split("/")[0] for d in ds} == {"L-direct", "H-direct"}, "equivalence not run on both designs")
+    nb.num(g, "lcGenCentringErr", FS, ("selftest_f0", "double_centering_max_err"), f_sci(1))
+    nb.num(g, "lcGenSwapErr", FS, ("selftest_f0", "swap_max_err"), f_sci(1))
+    pw = nb.node(FS)["power"]
+    af = [pw[k]["alpha_factor"] for k in pw.keys() if k.endswith(f"|{rmax}")]
+    need(len(af) == 4, "expected four design/extension configurations at r_max")
+    nb.derived(g, "lcGenAlphaFactorPct", max(af) - 1, f_pct(0),
+               f"max over {FS} :: power > *|{rmax} > alpha_factor, minus 1")
+    va = nb.node(FS)["validity_f5"]
+    need(va["ALL_PASS"] is True, "frontier_stats loose-level validity not passed")
+    mr = va["max_rates"]
+    nb.derived(g, "lcGenValidChecks", len(mr), f_int, f"count of {FS} :: validity_f5 > max_rates")
+    nb.derived(g, "lcGenValidViol", len(va["violations"]), f_int, f"len {FS} :: validity_f5 > violations")
+    lv = {float(m.group(1)) for k in mr.keys() if k.split("|")[0] in ("a1", "a2", "b", "c")
+          for m in [re.search(r"\|(?:alpha|beta)([0-9.]+)\|", k + "|")] if m}
+    rv = sorted({int(m.group(1)) for k in mr.keys() for m in [re.search(r"\|r(\d+)\|", k)] if m})
+    need(len(lv) == 2 and len(rv) == 2, "expected two loose levels and two orders")
+    nb.derived(g, "lcGenLooseHi", max(lv), fg, f"largest alpha/beta in the keys of {FS} :: validity_f5 > max_rates (a1, a2, b, c)")
+    nb.derived(g, "lcGenLooseLo", min(lv), fg, f"smallest alpha/beta in the same keys")
+    nb.derived(g, "lcGenValidRA", rv[0], f_int, f"smaller r in the keys of {FS} :: validity_f5 > max_rates")
+    nb.derived(g, "lcGenValidRB", rv[1], f_int, f"larger r in the same keys")
+
+    # ---- macros of other v0.3 blocks for the same quantity must print alike ---------------
+    tex = {it["name"]: it["tex"] for it in nb.items}
+    for mine, other in (("lcVFourOnePending", "icVFourOnePending"), ("lcGenRMax", "icFrRMax"),
+                        ("lcVfoTgtKfgTrials", "icKfTargetOnlyCampaigns"),
+                        ("lcVfoTgtKfgFc", "icKfTargetOnlyFalseCert"), ("lcKfCopyEps", "icKfTargetOnlyEps")):
+        if other in tex:
+            need(tex[mine] == tex[other], f"{mine} = {tex[mine]} but {other} = {tex[other]}")
+
+
+_build_paper_before_limcert_v03 = build_paper
+
+
+def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (see block comment above)
+    _build_paper_before_limcert_v03(nb)
+    build_limcert_v03(nb)
+
+
 if __name__ == "__main__":
     main()
