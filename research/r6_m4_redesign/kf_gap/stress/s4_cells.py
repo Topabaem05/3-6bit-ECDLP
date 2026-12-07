@@ -4,7 +4,8 @@ Reads out/s2_margins_fine.npz.  A 'danger' eps is one where some target d not in
 both KAT keys keep theirs (only there no analytic bound applies).  For every (setting, variant) with a danger window the
 score  min(N_T * g_wrong_max, N_T * min_k g_KAT(k)) / ln(1/alpha1)  measures how close BOTH the wrong key and the two
 KATs are to certifiable at N_T (g = expected weakest-pair log-growth at the best theta).  We take every window whose
-maximum score is >= SCORE_MIN, and in each window up to 4 points: start, middle, end, arg-max score.  We also add every
+maximum score is >= SCORE_MIN, and in each window up to 4 points: start, middle, end, arg-max score; every
+other window contributes its arg-max-score point.  We also add every
 eps of the main grid that lies in a danger window of a setting that s3 simulates.
 Output: out/s4_cells.json (list of {setting, variant, eps, score, why}).
 Run: /Users/topamini/code/양자연구/.venv/bin/python -I -B s4_cells.py [score_min]
@@ -45,7 +46,7 @@ def main():
         best = max(pts, key=lambda p: p[1])
         windows.append(dict(setting=st, variant=v, window=[min(es), max(es)], n_points=len(es), max_score=best[1],
                             argmax_eps=best[0]))
-        chosen = {}
+        chosen = {best[0]: best[1]}                       # every window: its arg-max-score point
         if best[1] >= smin:
             for e in (es[0], es[len(es) // 2], es[-1], best[0]):
                 chosen[e] = dict(pts)[e]
