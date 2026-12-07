@@ -58,10 +58,12 @@ def main():
             r = dict(duration_us=dur * 1e6, total=float(P.sum()))
             if info["role"] == "kf":
                 Ef = rule.f @ P.ravel()
-                adv = max(min(float(Ef[j] - Ef[i]) for i in range(10) if i != j) for j in range(10))
+                advs = [min(float(Ef[j] - Ef[i]) for i in range(10) if i != j) for j in range(10)]
+                adv = max(advs)
+                adv_key = int(np.argmax(advs)) + 1
                 mi = L.mutual_information(P)
                 r.update(mi_nats_per_shot=mi, tvd_to_product=L.product_tvd(P), n_times_mi_at_8192=N_KF * mi,
-                         max_key_advantage_pair_stat=adv, p00=float(P[0, 0]))
+                         max_key_advantage_pair_stat=adv, max_key_advantage_key=adv_key, p00=float(P[0, 0]))
             else:
                 d = info["key"]
                 pr = D.projection(P, 4, 4)
