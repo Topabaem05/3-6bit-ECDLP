@@ -1,3 +1,5 @@
+> **w13 사본 주의 (2026-12-07):** 아래는 w12 `w12_hw_package/check/`의 점검 기록을 그대로 복사한 것이다(그 점검이 찾은 FAIL 다섯 건이 이 패키지에서 고친 대상이다). 고친 사본으로 다시 돌린 점검 결과는 `results.json`, `out/`과 패키지 `../RESULTS.md`에 있다.
+
 # w12 하드웨어 패키지 — PART check: 네 파트(tools, audit_tests, secrets, guide)의 독립 점검
 
 - 작성일: 2026-12-07 · 디렉터리 `research/r6_m4_redesign/w12_hw_package/check/` · 작성: check 파트(Claude 에이전트, 같은 모델, 사람 검토 없음)
