@@ -61,7 +61,13 @@ def _s7_summary():
     nm = [c for c in cells if not c["variant"].endswith("mul10")]
     le = [c for c in cells if c["eps"] <= 0.2 + 1e-12]
     pick = lambda xs, k: max(xs, key=lambda c: c[k]) if xs else None  # noqa: E731
+    gcount = {}
+    for g in r.get("grid_cells", []):
+        gcount.setdefault(g["setting"], {}).setdefault(g["analytic_class"], 0)
+        gcount[g["setting"]][g["analytic_class"]] += 1
     return dict(n_cells=len(cells), cells_upper_above_1e6=r["cells_upper_above_1e6"],
+                grid_max_upper=r.get("grid_max_upper"), grid_class_counts=gcount,
+                grid_cells=r.get("grid_cells"),
                 max_upper_eps_le_0p2=pick(le, "upper_combined"), max_point_eps_le_0p2=pick(le, "point_estimate"),
                 max_upper_physical_maps=pick(ph, "upper_combined"), max_point_physical_maps=pick(ph, "point_estimate"),
                 max_upper_without_mul10=pick(nm, "upper_combined"),
