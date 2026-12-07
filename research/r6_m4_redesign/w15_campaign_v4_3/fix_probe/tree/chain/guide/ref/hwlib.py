@@ -67,8 +67,8 @@ DEFAULT_SETTINGS = {
     "control_local": 3,
     "transpile": {"levels_allowed": [0, 1], "default_level": 1, "seed_transpiler": 11, "qubits_initially_zero": False},
     "layout": {"cz_error_max": 5.0e-3, "readout_error_max_control": 3.0e-2, "t1_min_us": 100.0, "t2_min_us": 50.0,
-               "sim_region": {"cz_error_max": 3.35e-3, "readout_error_max": 5.0e-2, "t1_min_us": 176.7,
-                              "t2_min_us": 90.7, "sq_error_max": 3.75e-4},
+               "sim_region": {"cz_error_max": 3.35e-3, "readout_error_max": 5.0e-2, "t1_min_us": 176.6,
+                              "t2_min_us": 90.6, "sq_error_max": 3.75e-4},
                "outside_sim_region": "do_not_run"},
     "windows_h": {"prejob_verdict_max_age": 2.0, "job_b_after_a_results": 2.0},
     "sampler": {"twirling": False, "dynamical_decoupling": False, "init_qubits": True, "rep_delay": None},
@@ -579,9 +579,9 @@ def score_layout(snap, emb, weights, st):
         if t2 is not None and t2 < L["t2_min_us"]:
             reasons.append(f"qubit {lq} T2 {t2:.0f} us < {L['t2_min_us']:.0f}")
         if t1 is not None and t1 < L["sim_region"]["t1_min_us"]:
-            sim_out.append(f"qubit {lq} T1 {t1:.0f} us < simulated {L['sim_region']['t1_min_us']:.0f}")
+            sim_out.append(f"qubit {lq} T1 {t1:.1f} us < simulated {L['sim_region']['t1_min_us']:.1f}")
         if t2 is not None and t2 < L["sim_region"]["t2_min_us"]:
-            sim_out.append(f"qubit {lq} T2 {t2:.0f} us < simulated {L['sim_region']['t2_min_us']:.0f}")
+            sim_out.append(f"qubit {lq} T2 {t2:.1f} us < simulated {L['sim_region']['t2_min_us']:.1f}")
         sqe = r.get("sx_error")
         if sqe is not None and sqe > L["sim_region"]["sq_error_max"]:
             sim_out.append(f"qubit {lq} sx error {sqe:.1e} > simulated {L['sim_region']['sq_error_max']:.2e}")

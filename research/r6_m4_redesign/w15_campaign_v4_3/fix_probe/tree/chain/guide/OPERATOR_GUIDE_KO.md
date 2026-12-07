@@ -229,7 +229,7 @@ $PY -I $G/s4c_audit.py --ws $WS --job B
 $PY -I $G/s4p_order.py --ws $WS check                               # 심판: 봉인 시드가 등록 약속값을 여는가
 ```
 - **백엔드 점검:** operational, `if_else`, CZ, T5 배치 수, 기본 rep_delay ≤ 등록 한도(초안 값 1.60 ms; 이보다 크면 비관 모형에서 B가 cap에 끊김 → 시작 안 함), 모든 등록 cap으로 sampler 생성.
-- **배치 [등록 규칙]:** 필터(CZ ≤ 5e-3, 제어 판독 ≤ 3e-2, T1 ≥ 100 µs, T2 ≥ 50 µs)를 통과하고 **시뮬레이션 영역 안**(CZ ≤ 3.35e-3, 판독 ≤ 5e-2, T1 ≥ 177 µs, T2 ≥ 91 µs, sx ≤ 3.75e-4)이어야 한다. 아니면 그날은 실행하지 않는다(덮어쓰기 옵션 없음). `--pick 2` 등으로 다른 순위를 고를 수는 있다.
+- **배치 [등록 규칙]:** 필터(CZ ≤ 5e-3, 제어 판독 ≤ 3e-2, T1 ≥ 100 µs, T2 ≥ 50 µs)를 통과하고 **시뮬레이션 영역 안**(CZ ≤ 3.35e-3, 판독 ≤ 5e-2, T1 ≥ 176.6 µs, T2 ≥ 90.6 µs, sx ≤ 3.75e-4; x1.5 경계 내림)이어야 한다. 아니면 그날은 실행하지 않는다(덮어쓰기 옵션 없음). `--pick 2` 등으로 다른 순위를 고를 수는 있다.
 - **ISA 준비가 구조 검사에서 실패하면** `--force --level 0`으로 한 번 더 준비하고 감사를 다시 한다(등록이 0과 1을 허용). Job A를 제출한 뒤에는 다시 준비할 수 없다.
 - **감사 경보**(등록 감사 또는 강화 감사)면 제출하지 않는다. 시도가 끝난다(결론 없음, 고친 뒤 재등록) [등록 규칙].
 - **감사의 키(F9):** KAT·KF 키는 PSI 봉인에서 읽는다. 표적 키는 봉인에서 읽지 않는다. 표적 회로마다 노출된 기반 회로(v4.1 납품) 중 ID 주석 줄만 다른 것을 찾아 그 키로 감사하고(라벨 불변 결합), 표적 키들이 1..10의 전단사인지 확인한다. 표적 행은 키 없이 기록한다. 최종 판정은 SIGMA를 연 뒤 이 결합이 SIGMA와 같은지 확인한다(다르면 결론 없음, `AUDIT_BINDING_NOT_SIGMA`).
@@ -266,7 +266,7 @@ $PY -I $G/s3_probe.py --ws $WS usage  --job P1      # 사용량만 다시 읽기
 
 ### 4.3 판정 [등록 규칙: operator_chain.probe_rules]
 
-F5 문턱(0.5), F13 문턱(π1 ≥ 0.05, p11 < π1²/3), PAT/PATC 기대 패턴은 등록 `operator_chain.probe_rules.thresholds`, `expected_patterns`에서 읽는다(F3). 보고서의 `constants_source`가 "registration operator_chain.probe_rules"여야 한다.
+F5 문턱(0.5), F8 계수 문턱(`F8_expected_shots`, `F8_do_not_start_counts`, `F8_other_placement_counts`), F13 문턱(π1 ≥ 0.05, p11 < π1²/3), PAT/PATC 기대 패턴은 등록 `operator_chain.probe_rules.thresholds`, `expected_patterns`에서 읽는다(F3, H-D8 (1)). 보고서의 `constants_source`가 "registration operator_chain.probe_rules"여야 한다.
 
 
 | 항목 | 통과 기준 | 실패하면 |
@@ -274,7 +274,7 @@ F5 문턱(0.5), F13 문턱(π1 ≥ 0.05, p11 < π1²/3), PAT/PATC 기대 패턴�
 | F1 완료, F2 레지스터·shots | DONE, ca·cb 4비트, shots = 등록 | 시작 안 함 |
 | F3 메타데이터 반환, F4 고정 내보내기 | 모든 PUB의 `circuit_metadata.id` = ID | 시작 안 함(Job B 순서 되돌리기와 내보내기가 이것에 기댄다) |
 | F5 행 맞춤, F6 순서 가드, F7 비트 규약 | u = v ≥ 0.5, 경보 없음, PAT 30 / PATC 225 | 시작 안 함 |
-| F8 회로 속 측정 오류 | e ≤ 5e-2(시뮬레이션 영역) | 영역 밖 → 시작 안 함. 3e-2 초과면 다른 배치 권고(PRE 전, 배치를 바꾸면 ISA·감사 다시) |
+| F8 회로 속 측정 오류 | PRB_PAT(512샷)+PRB_PATC(1,024샷) 6개 정확 계수 ≤ 시뮬레이션 영역 모서리 문턱(α = 0.01): `first_1` ≤ 41/512, `first_0` ≤ 73/1,024, `pooled_0` ≤ 583/5,120, `pooled_1` ≤ 659/5,632, `fresh_0` ≤ 303/5,120, `fresh_1` ≤ 357/5,632 | 하나라도 초과 → 시작 안 함. 배치 통제 문턱(e_ro = 0.03 모서리, α = 0.01: 28 / 48 / 381 / 442 / 202 / 250) 초과 → PRE 전 다른 배치 권고(배치를 바꾸면 ISA·감사 다시) |
 | F9 사용량 | **보고되어야 함**(아니면 사전 job이 P5로 끝나므로 시작 안 함). 사용량 ÷ 비관 예측 ≤ 등록 최대비(초안 1.43, 묶는 job PRE) | 시작 안 함 |
 | F11 cap 수락 | P1 cap 21 s로 제출됨 | P1 거부 → 시작 안 함(등록 개정). P1b·P2 거부 → `reconcile`(§5.3) 뒤 `skip --job P2`(0 s, 기록) |
 | F12 cap 준수(P2) | P2가 cap으로 끊기고 사용량 ≤ 3 + 1 s | 시작 안 함(규칙 U2) |

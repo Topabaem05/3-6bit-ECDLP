@@ -12,8 +12,9 @@ Usage:
   $PY -I s3_probe.py --ws $WS skip    --job P2                   # optional probe without an IBM job: 0 s, recorded
   $PY -I s3_probe.py --ws $WS offline --job P1                   # rehearsal: fake backend + qiskit-aer, no IBM
 
-Registered decisions (operator_chain.probe_rules): F1-F7 must pass; F8 readout above the filter -> other placement,
-above the simulated region -> do not run; F9 usage NOT reported -> do not start (the pre-job would end
+Registered decisions (operator_chain.probe_rules): F1-F7 must pass; F8 exact-law count thresholds on PRB_PAT + PRB_PATC
+(first_1, first_0, pooled_0, pooled_1, fresh_0, fresh_1): above control-filter counts -> other placement advised,
+above simulated-region counts -> DO_NOT_START (H-D8 item 1); F9 usage NOT reported -> do not start (the pre-job would end
 P5_USAGE_NOT_REPORTED), reported usage / pessimistic prediction > budget_v42.f9_ratio_max -> do not start; F11 P1
 refused for its cap -> do not start, P1b / P2 refused -> skipped (0 s); F12 P2 not cut or usage > cap + p2 tolerance ->
 do not start (rule U2); budget rules U1, U2, H, W before and after every probe (protocol42/budget_v42.py).
@@ -28,11 +29,39 @@ import hwlib as H  # noqa: E402
 
 PAT = "10000111"
 PATC = "01111000"
-# w14 PART integrate fix F3: the probe verdict constants are READ FROM THE REGISTRATION
+F8_STAT_KEYS = ("first_1", "first_0", "pooled_0", "pooled_1", "fresh_0", "fresh_1")
+# w14 PART integrate fix F3 / w15 H-D8 item 1: the probe verdict constants are READ FROM THE REGISTRATION
 # (operator_chain.probe_rules.thresholds / expected_patterns) when it carries them; the values below are used only for a
-# registration without that block (v4.1 shape) and equal the v4.2 DRAFT values.
-PROBE_DEFAULTS = {"F5_min_frac_u_equals_v": 0.5, "F13_min_pi1": 0.05, "F13_max_p11_over_pi1_squared": 1.0 / 3.0,
-                  "expected_patterns": {"PRB_PAT": PAT, "PRB_PATC": PATC}}
+# registration without that block (v4.1 shape) and equal the v4.3 exact-law calibrated values.
+PROBE_DEFAULTS = {
+    "F5_min_frac_u_equals_v": 0.5,
+    "F13_min_pi1": 0.05,
+    "F13_max_p11_over_pi1_squared": 1.0 / 3.0,
+    "F8_expected_shots": {"PRB_PAT": 512, "PRB_PATC": 1024},
+    "F8_do_not_start_counts": {
+        "first_1": 41, "first_0": 73,
+        "pooled_0": 583, "pooled_1": 659,
+        "fresh_0": 303, "fresh_1": 357,
+    },
+    "F8_other_placement_counts": {
+        "first_1": 28, "first_0": 48,
+        "pooled_0": 381, "pooled_1": 442,
+        "fresh_0": 202, "fresh_1": 250,
+    },
+    "expected_patterns": {"PRB_PAT": PAT, "PRB_PATC": PATC},
+}
+
+
+def _valid_int_dict(obj, keys, label, positive=False):
+    if not isinstance(obj, dict) or set(obj) != set(keys):
+        raise SystemExit(f"REFUSED: registration {label} must have exact keys {sorted(keys)}")
+    out = {}
+    for k in keys:
+        v = obj.get(k)
+        if not H.valid_number(v) or int(v) != v or (positive and v <= 0):
+            raise SystemExit(f"REFUSED: registration {label}.{k} is not a valid {'positive ' if positive else ''}integer")
+        out[k] = int(v)
+    return out
 
 
 def probe_constants(campaign):
@@ -46,13 +75,58 @@ def probe_constants(campaign):
         if not H.valid_number(v):
             raise SystemExit(f"REFUSED: registration operator_chain.probe_rules.thresholds.{k} is not a valid number")
         out[k] = float(v)
+    out["F8_expected_shots"] = _valid_int_dict(
+        th.get("F8_expected_shots"), ("PRB_PAT", "PRB_PATC"),
+        "operator_chain.probe_rules.thresholds.F8_expected_shots", positive=True)
+    out["F8_do_not_start_counts"] = _valid_int_dict(
+        th.get("F8_do_not_start_counts"), F8_STAT_KEYS,
+        "operator_chain.probe_rules.thresholds.F8_do_not_start_counts")
+    out["F8_other_placement_counts"] = _valid_int_dict(
+        th.get("F8_other_placement_counts"), F8_STAT_KEYS,
+        "operator_chain.probe_rules.thresholds.F8_other_placement_counts")
+    for k in F8_STAT_KEYS:
+        if out["F8_other_placement_counts"][k] > out["F8_do_not_start_counts"][k]:
+            raise SystemExit(f"REFUSED: registration F8_other_placement_counts.{k} > F8_do_not_start_counts.{k}")
     pats = pr.get("expected_patterns")
     if not isinstance(pats, dict) or set(pats) != {"PRB_PAT", "PRB_PATC"} or \
-            not all(isinstance(v, str) and len(v) == 8 and set(v) <= {"0", "1"} for v in pats.values()):
+            not all(isinstance(v, str) and len(v) == 8 and set(v) <= {"0", "1"} for v in pats.values()) or \
+            {pats["PRB_PAT"][0], pats["PRB_PATC"][0]} != {"0", "1"}:
         raise SystemExit("REFUSED: registration operator_chain.probe_rules.expected_patterns is malformed")
     out["expected_patterns"] = dict(pats)
     out["source"] = "registration operator_chain.probe_rules"
     return out
+
+
+def f8_counts(per, expected_patterns):
+    """Exact integer F8 error counts and denominators across PRB_PAT + PRB_PATC (H-D8 item 1):
+      first_1 / first_0 : cycle-0 errors (direct e10 / e01, zero carry-over)
+      pooled_0 / pooled_1 : cycles 1..7 errors summed across both circuits (matches analyst.cal_check)
+      fresh_0 / fresh_1 : cycles 1..7 carry-stripped errors (err_i = 1 and err_{i-1} = 0)
+    """
+    import numpy as np
+    counts = {k: 0 for k in F8_STAT_KEYS}
+    samples = {k: 0 for k in F8_STAT_KEYS}
+    for cid in ("PRB_PAT", "PRB_PATC"):
+        bits = expected_patterns[cid]
+        x = np.asarray(per[cid][0], dtype=np.int64)
+        n = int(len(x))
+        p = np.array([int(b) for b in bits], dtype=np.int64)
+        u, v = x >> 4, x & 15
+        rec = np.stack([(u >> i) & 1 for i in range(4)] + [(v >> i) & 1 for i in range(4)], axis=1) if n else np.zeros((0, 8), dtype=np.int64)
+        err = rec != p[None, :]
+        fresh = err.copy()
+        if n:
+            fresh[:, 1:] &= ~err[:, :-1]
+        fk = f"first_{int(p[0])}"
+        counts[fk] += int(err[:, 0].sum()) if n else 0
+        samples[fk] += n
+        for b in (0, 1):
+            cols = [i for i in range(1, 8) if int(p[i]) == b]
+            counts[f"pooled_{b}"] += int(err[:, cols].sum()) if (n and cols) else 0
+            counts[f"fresh_{b}"] += int(fresh[:, cols].sum()) if (n and cols) else 0
+            samples[f"pooled_{b}"] += n * len(cols)
+            samples[f"fresh_{b}"] += n * len(cols)
+    return counts, samples
 
 
 def decl_path(ws):
@@ -176,12 +250,42 @@ def analyse(cfg, campaign, BV, R, job, plan, result, record, ws):
     if conv:
         F["F7_bit_convention"] = dict(ok=all(c["ok"] for c in conv.values()), per_pub=conv)
         F["F6b_order_guard_PAT"] = dict(ok=not any(c["order_guard_flag"] for c in conv.values()))
-        worst = max(max(m["first_cycle"]["e_hat"], m["pooled"]["prepared_0"]["e_hat"], m["pooled"]["prepared_1"]["e_hat"])
-                    for m in mcm.values())
-        L = st["layout"]
-        F["F8_mcm_readout_control"] = dict(ok=worst <= L["sim_region"]["readout_error_max"], worst_e_hat=worst,
-                                           other_placement_advised=worst > L["readout_error_max_control"],
-                                           inside_simulated_region=worst <= L["sim_region"]["readout_error_max"])
+        both = "PRB_PAT" in per and "PRB_PATC" in per
+        exp_sh = K["F8_expected_shots"]
+        obs_sh = {c: int(len(per[c][0])) for c in ("PRB_PAT", "PRB_PATC") if c in per}
+        shots_ok = both and all(obs_sh.get(c) == exp_sh[c] for c in ("PRB_PAT", "PRB_PATC"))
+        if not shots_ok:
+            F["F8_mcm_readout_control"] = dict(
+                ok=False, inside_simulated_region=False, other_placement_advised=True,
+                shots_ok=False, expected_shots=dict(exp_sh), observed_shots=obs_sh,
+                reason="MISSING_OR_WRONG_SHOTS", per_pub=mcm)
+        else:
+            counts, samples = f8_counts(per, K["expected_patterns"])
+            # Cross-check pooled / first counts against pinned analyst.cal_check
+            cc_check = (
+                counts[f"first_{mcm['PRB_PAT']['first_cycle']['prepared']}"] == mcm["PRB_PAT"]["first_cycle"]["errors"]
+                and counts[f"first_{mcm['PRB_PATC']['first_cycle']['prepared']}"] == mcm["PRB_PATC"]["first_cycle"]["errors"]
+                and counts["pooled_0"] == mcm["PRB_PAT"]["pooled"]["prepared_0"]["errors"] + mcm["PRB_PATC"]["pooled"]["prepared_0"]["errors"]
+                and counts["pooled_1"] == mcm["PRB_PAT"]["pooled"]["prepared_1"]["errors"] + mcm["PRB_PATC"]["pooled"]["prepared_1"]["errors"]
+            )
+            rates = {k: counts[k] / max(1, samples[k]) for k in F8_STAT_KEYS}
+            thr_dns = K["F8_do_not_start_counts"]
+            thr_adv = K["F8_other_placement_counts"]
+            ex_dns = [k for k in F8_STAT_KEYS if counts[k] > thr_dns[k]]
+            ex_adv = [k for k in F8_STAT_KEYS if counts[k] > thr_adv[k]]
+            inside_sim = cc_check and not ex_dns
+            F["F8_mcm_readout_control"] = dict(
+                ok=inside_sim, inside_simulated_region=inside_sim,
+                other_placement_advised=(not cc_check) or bool(ex_adv),
+                shots_ok=True, cal_check_consistent=cc_check,
+                expected_shots=dict(exp_sh), observed_shots=obs_sh,
+                counts=counts, samples=samples, rates=rates,
+                do_not_start_counts=dict(thr_dns), other_placement_counts=dict(thr_adv),
+                exceeded_do_not_start=ex_dns, exceeded_other_placement=ex_adv,
+                worst_first_cycle_e_hat=max(rates["first_0"], rates["first_1"]),
+                worst_pooled_e_hat=max(rates["pooled_0"], rates["pooled_1"]),
+                worst_fresh_e_hat=max(rates["fresh_0"], rates["fresh_1"]),
+                per_pub=mcm)
     if "PRB_MEMORY" in per:
         _, rows = per["PRB_MEMORY"]
         b = (rows["ca"] & 1).astype(int)
