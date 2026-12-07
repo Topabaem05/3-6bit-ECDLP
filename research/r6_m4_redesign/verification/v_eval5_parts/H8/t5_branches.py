@@ -525,6 +525,11 @@ def edit_shots(ws, job, how):
         a, b = cells(recs[t[0]]), cells(recs[t[1]])
         put(recs[t[0]], b)
         put(recs[t[1]], a)
+    elif how == "swap_kats":
+        t = sorted(c for c, r in roles.items() if r == "kat")[:2]
+        a, b = cells(recs[t[0]]), cells(recs[t[1]])
+        put(recs[t[0]], b)
+        put(recs[t[1]], a)
     elif how == "one_cell":
         t = sorted(c for c, r in roles.items() if r == "target")[0]
         a = cells(recs[t])
@@ -642,7 +647,7 @@ def jobs_list(groups):
     if "CLO" in groups:
         J.append(("closeouts", ()))
     if "EXF" in groups:
-        for n in ("A:swap_targets_kat", "A:kf_independent", "B:swap_targets", "B:one_cell", "B:inconsistent_edit",
+        for n in ("A:swap_kats", "A:kf_independent", "B:swap_targets", "B:one_cell", "B:inconsistent_edit",
                   "B:no_refetch", "B:foreign_refetch"):
             J.append(("exf", (n,)))
     if "C3" in groups:

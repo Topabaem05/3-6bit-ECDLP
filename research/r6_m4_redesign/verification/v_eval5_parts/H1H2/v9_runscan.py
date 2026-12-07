@@ -7,7 +7,7 @@ v8_sealsplit.py, re-blinded throw-away instance, stub runtime), plus an ID-ORDER
    The full return/public package (post-verdict) is scanned separately (reported only).
 2  ID-order audit (own code): in every public / analyst file of the instance and of the run, every container (JSON list,
    JSON object keys, text lines) holding >= 2 re-blinded IDs is classified: REGISTERED (= the registered PUB order of a
-   job restricted to those IDs; inside each role block the IDs are sorted), SEED (= pub_order_v41.derive_order with the
+   job restricted to those IDs; inside each role block the IDs are sorted), SORTED (lexicographic ID order), SEED (= pub_order_v41.derive_order with the
    seed published AFTER the verdict, restricted; seed = PSI material, independent of sigma), or OTHER (flag).
    decode / dupblock files pair IDs with CERTIFIED keys by design (data, not sigma); they are order-audited too.
 Prints counts only.
@@ -58,7 +58,7 @@ def enum(label, extra):
 
 def id_order_audit(files, ids_all, reg_orders, seed_order):
     idset = set(ids_all)
-    rows = {"REGISTERED": 0, "SEED": 0, "SINGLE": 0, "OTHER": 0}
+    rows = {"REGISTERED": 0, "SORTED": 0, "SEED": 0, "SINGLE": 0, "OTHER": 0}
     other = []
 
     def classify(seq, where):
@@ -70,6 +70,9 @@ def id_order_audit(files, ids_all, reg_orders, seed_order):
             if r == seq:
                 rows["REGISTERED"] += 1
                 return
+        if seq == sorted(seq):                       # lexicographic ID order (IDs are random, independent of sigma)
+            rows["SORTED"] += 1
+            return
         if seed_order is not None and [x for x in seed_order if x in set(seq)] == seq:
             rows["SEED"] += 1
             return

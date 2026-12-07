@@ -153,10 +153,11 @@ def gate(R, stub, ws, expect=0, refetch=True):
     return R.call(stub, "s4g_referee.py", "--ws", ws, "gate", *pf, expect=expect, tag="gate A")
 
 
-def job_b(R, stub, ws, expect_submit=0):
+def job_b(R, stub, ws, expect_submit=0, reaudit=False):
     rfh = rf_hex(ws)
     R.call(stub, "s4p_order.py", "--ws", ws, "release", tag="order release")
-    R.call(stub, "s4c_audit.py", "--ws", ws, "--job", "B", tag="audit B again")
+    if reaudit:                                   # guide 7.1: recommended, not required (receipt B exists)
+        R.call(stub, "s4c_audit.py", "--ws", ws, "--job", "B", tag="audit B again")
     R.call(stub, "s4d_submit.py", "--ws", ws, "submit", "--job", "B", "--confirm", "B", "--public-run-files", rfh,
            expect=expect_submit, tag="B submit")
     if expect_submit == 0:
