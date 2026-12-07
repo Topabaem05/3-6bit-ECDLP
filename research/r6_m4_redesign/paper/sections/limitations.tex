@@ -1,0 +1,86 @@
+% sections/limitations.tex
+\section{Limitations}\label{sec:limits}
+
+\paragraph{Not cryptanalysis.} Every oracle is a lookup that needs the enumeration of the group;
+criterion A is met formally (Section~\ref{sec:design:compile}). The work benchmarks dynamic
+circuits and certification, nothing more.
+
+\paragraph{Assumed noise.} All noisy results rest on the assumed settings of
+Table~\ref{tab:settings}. Crosstalk, leakage, coherent errors, drift, measurement-induced phases
+and dynamical decoupling are absent, so hardware is likely to perform worse. The R-variant blocks
+of \Hdirect{} act arbitrarily outside the reachable domain, which leakage could populate.
+
+\paragraph{Class membership on hardware.} Theorem~\ref{thm:rules} holds only for data laws in
+class (i) or (ii). We showed membership only for simulated laws, through their margins. On
+hardware, a passing KAT is partial evidence of class (ii) for the KAT circuits only; the targets
+remain unchecked. Campaign v3 has no key-free control circuit; v4 adds one (KF). Recomputing
+margins with device calibration data is a check within the model and cannot settle membership.
+
+\paragraph{Small margins.} The class-(ii) margin of \Ldirect{} stays positive up to
+\Kx{\facThree} but is already tiny at \xf{\facTwo} (\marginFrozenLdirectXTwo), and at \xf{\facFour}
+\negKeysFrozenLdirectXFour{} keys are outside class (ii), where no bound holds. The registered
+adaptive procedure stops from \Kx{\facOnePtFive} on, and no plan after a stop was registered in
+v3.
+
+\paragraph{Pipeline errors that KATs and canaries miss.} Of the \canaryPerms{} non-identity
+permutations of the \numStages-bit record, \canaryMissed{} (those exchanging equal bits of the
+canary patterns) evade the canaries. Errors that leave the results of the two KAT keys intact but
+change other keys, such as a single wrong stage constant, are neither detected nor in the
+simulated error list. Such errors can make another key the $f$-maximiser, and \ruleS{} would then
+certify a wrong key with confidence (Remark~\ref{rem:uncovered}a).
+
+\paragraph{Shot order.} The independence test assumes i.i.d.\ shots and an outcome-independent
+row order. Aer's shot branching returns outcome-grouped rows, which we had to shuffle before
+splitting; the row order of IBM Runtime results was not checked. The order guard catches sorted or
+grouped orders but not subtle order dependence. Drift within a job also breaks the i.i.d.\
+assumption of part (i), and, in the adaptive campaign, the target job may run long after the KAT
+job that fixed $\NT$.
+
+\paragraph{Budget model.} Criterion E is a statement about an assumed usage model. If the true cost
+per shot exceeds \perShotThrOneTwoS~ms the worst allowed v3 path exceeds the limit; the v3 budget
+guard extrapolates from small probe jobs, and the registered per-job caps of v3 can sum to more
+than the budget (Section~\ref{sec:results:campaign}). Actual billing was not observed.
+
+\paragraph{In-sample power.} Visibilities, the $\theta$ grid and the shot table were fitted to the
+simulated laws used for judging. On hardware only validity carries over; power must be re-estimated
+from KAT data.
+
+\paragraph{Blinding and leaks.} In the repository the current file IDs are linked to keys in
+several places: verifier reports, result files, logs and scripts, a review record, and the
+registered campaign file itself, which lists per-key results in file-ID order. We therefore treat
+all current IDs as exposed; generating v4 with the same code would leak the new IDs in the same
+way. Renaming is not enough: anyone holding a circuit, its gate list or its law can find the key
+by enumeration or noiseless simulation, per-file CZ counts pair the keys, and the KAT files equal
+the target files of the KAT keys. Blinding can hold only by role separation, giving the analyst
+nothing but allow-listed files. The v3 analysis tool imports modules that can compute keys and
+contain absolute paths, and the v3 isolation test recorded opened files but not imports, so the
+v3 tools cannot run on allow-listed files alone (milestone criterion H6 addresses this). If the
+user is both operator and analyst, the campaign is pre-registered but not blind. Because \ruleS{}
+is pre-registered and applied mechanically, knowledge of the key cannot change a verdict;
+blinding is a second safeguard. This paper and its generated files contain no file-ID-to-key
+mapping and no per-key data in file-ID order.
+
+\paragraph{Campaign-wide bound.} Criterion F is per key. The bound for any false certification
+among the \numKeys{} targets is \boundCampaign; a campaign-wide \critFbound{} would need
+re-registration at $\alpha_1=\alpha_2=\alphaWide$ and somewhat more shots (estimated, not run).
+
+\paragraph{No minimality.} We do not claim that \czLdirectMin--\czLdirectMax{} CZ is minimal; the
+proved lower bounds are far below.
+
+\paragraph{Hardware-path components not independently verified in M4R.} The KAT pipeline-error list
+and canary detection power were simulated only by the campaign producer (the verifier confirmed
+only the absence of canary false alarms); the end-to-end user tools, their record export and
+joining, and the budget guard were not re-verified; layout and preparation were tested only on a
+synthetic heavy-hex backend; and a conversion path to the fast mid-circuit measurement
+instruction was not tested. Milestone criterion H8 targets these items.
+
+\paragraph{Same-model verification and no human review.} All producer and verifier sessions, and
+the agents that reviewed the internal report, are agents of the same model launched by the same
+orchestrating agent. They are separated by context, code and data, not by model, organisation or
+person, and may share misconceptions. Criterion F rests entirely on the analytic proof, because
+the $\alphaOne$ level cannot be checked by Monte Carlo, and that proof has not been reviewed by a
+human expert or an external body.
+
+\paragraph{Unconfirmed decisions.} The M4R verdict uses seven interpretation decisions, and M4H
+five design decisions, that were taken under a standing instruction to proceed without approval
+and have not been confirmed by the user (Appendix~\ref{app:decisions}).

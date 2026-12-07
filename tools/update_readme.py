@@ -298,7 +298,7 @@ def milestone_info() -> dict:
     hids = table_ids(mh, r"^\|\s*ID\s*\|\s*기준")
     out["m4h_crit"] = id_range(hids)
     out["m4h_crit_n"] = len(hids) if hids else None
-    mo = re.search(r"주 설계:\s*([^,|]+?),\s*고정 N_T\s*=\s*([\d,]+)", mh)
+    mo = re.search(r"주 설계:\s*([^|\n]+?\([^)]*\)),\s*고정 N_T\s*=\s*([\d,]+)", mh)
     out["m4h_design"] = mo.group(1).strip() if mo else None
     out["m4h_nt"] = mo.group(2) if mo else None
     _, rec = section(mh, r"^판정 기록")
@@ -407,7 +407,7 @@ FIG_KO = {
         "캠페인 운용 특성과 QPU 예산",
         "(a) 표적 {numKeys}개가 모두 인증될 확률입니다. 등록된 L-direct 적응형 캠페인 v3는 K-median "
         "{pAllTenKmedian}, K-layered {pAllTenKlayered}이고 ×{facOnePtFive} 이상에서는 인증 없이 멈춥니다. "
-        "H-direct 고정 N = {numHDirectFixedNT}(표적만, KAT 관문 제외)은 ×{facOnePtFive}에서도 "
+        "H-direct 고정 N = {numHDirectFixedNT} 계획(표적만, KAT 관문 제외)은 ×{facOnePtFive}에서도 "
         "{pAllTenFixedHdirectKmedianXOnePtFive}입니다. (b) 캠페인 경로별 모형 QPU 시간입니다. 허용된 "
         "최악 경로는 {qpuWorstBase} s(비관·PUB마다 {qpuWorstPessPerPub} s)이고 한도 {critElimitS} s "
         "아래입니다. job별 max_execution_time 상한은 그림에 없습니다.",
@@ -508,8 +508,8 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
                     ""]
     fp = ctx.value("numFieldP")
     field = f"E(F{fp.translate(_SUB)})" if fp.isdigit() and not ctx.audit else t("E(F_{numFieldP})")
-    L.append(t("대상은 {field}의 소형 ECDLP입니다. 군의 위수는 r = {numGroupOrder}이고, 키 d는 "
-               "{numKeys}개입니다.", field=field))
+    L.append(t("대상은 {field}의 소형 ECDLP입니다(군의 위수 r = {numGroupOrder}, 키 d {numKeys}개).",
+               field=field))
     L.append("")
     if ex.get("m4r_verdict") == "도달":
         L.append(t("- **M4R 도달 (시뮬레이션).** 판정 대상 설계는 {m4r_design}입니다. 기준 {m4r_crit} "
