@@ -36,7 +36,8 @@ The compiler used for the judged design takes only the coordinates of the curve,
 It forms the stage constants with \compileDoublings{} point doublings, computes for each stage the
 translation table $\ell\mapsto\mathrm{label}(P_\ell+C)$ (\compileEcAdds{} point additions per
 key in total), and uses the table itself as the key into a fixed library of \libBlocks{}
-verified blocks indexed by \libTables{} tables, whose file is pinned by its sha256. The register
+verified blocks (one per translation table and placement, \libTables{} tables), whose file is
+pinned by its sha256. The register
 placement is the one with the smallest (total CZ, total CZ depth) over the \numPlacements{}
 placements, ties broken by the placement tuple, which is a public function of the tables. The
 compiled circuits are bit-for-bit identical to the \Ldirect{} circuits assembled in the first
