@@ -1,0 +1,61 @@
+!!  s4p_order.py --ws <path> release exit 1 expected 0
+REFUSED: release the order of job B only after the gate says SUBMIT
+!!  s4d_submit.py --ws <path> submit --job B --confirm B --public-run-files b51e1fb0c40f01ffc2dbb7a40cf33017f2ccc2fe0dd72c8c4d49c9a3bf9fa9fa exit 1 expected 0
+REFUSED: this attempt has stopped (gate STOP: EXPORT_FIDELITY_NOT_CHECKED -> no conclusion (no second attempt is registered)); close it out (s4g final)
+!!  s4e_fetch.py --ws <path> fetch --job B exit 1 expected 0
+REFUSED: no job record for B
+!!  s4f_analyst.py --ws <path> prepare --job B exit 1 expected 0
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/460337186513/scratchpad/naive_op/r6_rehearsal_tmp/run/_runner.py", line 8, in <module>
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 291, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w14_campaign_v4_2/package/guide/ref/s4f_analyst.py", line 186, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w14_campaign_v4_2/package/guide/ref/s4f_analyst.py", line 122, in main
+    exp, cname = expected_files(cfg, campaign, ws, a.job)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w14_campaign_v4_2/package/guide/ref/s4f_analyst.py", line 51, in expected_files
+    pub = open(os.path.join(P["publish"], f"shots_{job}.sha256")).read().split()[0]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/claude-501/s/460337186513/scratchpad/naive_op/r6_rehearsal_tmp/run/ws/happy/publish/shots_B.sha256'
+!!  s4f_analyst.py --ws <path> run --job B exit 1 expected 0
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/460337186513/scratchpad/naive_op/r6_rehearsal_tmp/run/_runner.py", line 8, in <module>
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 291, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w14_campaign_v4_2/package/guide/ref/s4f_analyst.py", line 186, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w14_campaign_v4_2/package/guide/ref/s4f_analyst.py", line 122, in main
+    exp, cname = expected_files(cfg, campaign, ws, a.job)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w14_campaign_v4_2/package/guide/ref/s4f_analyst.py", line 51, in expected_files
+    pub = open(os.path.join(P["publish"], f"shots_{job}.sha256")).read().split()[0]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/claude-501/s/460337186513/scratchpad/naive_op/r6_rehearsal_tmp/run/ws/happy/publish/shots_B.sha256'
+!!  s4p_order.py --ws <path> verify exit 1 expected 0
+PUB ORDER verify: {'ok': False, 'reasons': ['PUB_ORDER_ID_SET_MISMATCH']}
+Traceback (most recent call last):
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w14_campaign_v4_2/package/guide/ref/rehearsal_v42.py", line 802, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w14_campaign_v4_2/package/guide/ref/rehearsal_v42.py", line 785, in main
+    ws, st, rfh = R.happy()
+                  ^^^^^^^^^
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w14_campaign_v4_2/package/guide/ref/rehearsal_v42.py", line 245, in happy
+    self.call(st, "s4g_referee.py", "--ws", ws, "final", *self.pubfiles(ws, ["A", "B"]))
+                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w14_campaign_v4_2/package/guide/ref/rehearsal_v42.py", line 183, in pubfiles
+    out += ["--public-file", self.readback(None, ws, f)]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w14_campaign_v4_2/package/guide/ref/rehearsal_v42.py", line 147, in readback
+    shutil.copyfile(os.path.join(ws, "publish", name), os.path.join(rb, name))
+  File "/Users/topamini/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/shutil.py", line 256, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/claude-501/s/460337186513/scratchpad/naive_op/r6_rehearsal_tmp/run/ws/happy/publish/commitments_B.txt'

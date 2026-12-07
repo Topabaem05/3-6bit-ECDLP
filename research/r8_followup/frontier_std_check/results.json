@@ -144,9 +144,9 @@
    {
     "r": 13,
     "m": 4,
-    "T": 300,
-    "N": 4096,
-    "n_cert": 300,
+    "T": 600,
+    "N": 2048,
+    "n_cert": 463,
     "fc_rules_decision_equal": true,
     "fc_rules_max_abs_LI": 0.0,
     "fc_rules_max_abs_Lm": 0.0,
@@ -168,9 +168,9 @@
    {
     "r": 17,
     "m": 4,
-    "T": 300,
-    "N": 4096,
-    "n_cert": 300,
+    "T": 600,
+    "N": 2048,
+    "n_cert": 446,
     "fc_rules_decision_equal": true,
     "fc_rules_max_abs_LI": 0.0,
     "fc_rules_max_abs_Lm": 0.0,
@@ -198,8 +198,8 @@
   },
   "curve_tables_equal_fc_lib": true,
   "laws": "upstream FR-C fc_sim.py (not the producer's fs_sim.py); own KF proxy and curve tables",
-  "laws_vs_producer_max_abs": 7.632783294297951e-15,
-  "laws_vs_producer_n_files": 24
+  "laws_vs_producer_max_abs": 8.396061623727746e-15,
+  "laws_vs_producer_n_files": 54
  },
  "designs": {
   "r11_m44_K-good_B66": {
@@ -236,11 +236,88 @@
    },
    "kf_max_pair_margin_x1": 7.994359772500736e-06,
    "kf_MI_x1": 1.2013394211814798e-07,
-   "mc_x1.5": {},
-   "mc_x1": {},
+   "mc_x1.5": {
+    "1024": 0.6535,
+    "2048": 1.0
+   },
+   "mc_x1": {
+    "2048": 1.0
+   },
    "mc_x2": {},
    "false_cert_all_points": 0,
-   "verdict": "undetermined (no MC point at the H4 limit)"
+   "N_sel": 2048,
+   "N_sel_minimal_checked": true,
+   "P_x15_at_N": 1.0,
+   "P_x15_below": 0.653492640968907,
+   "P_x1_at_N": 1.0,
+   "budget_P": {
+    "rule_c_star_ms": 5.126953125,
+    "caps": {
+     "A": 171,
+     "B": 263,
+     "PRE": 35
+    },
+    "cap_sum": 469,
+    "binding_c_star_ms": 1.8310546875,
+    "binding_job": "PRE",
+    "binding_by_job_ms": {
+     "A": 5.108173076923077,
+     "B": 5.112591911764706,
+     "PRE": 1.8310546875
+    },
+    "H4": true,
+    "pess_over_cap": {
+     "A": 0.28907962330667764,
+     "B": 0.3989042000136177,
+     "PRE": 0.6985601331946845
+    }
+   },
+   "budget_S": {
+    "rule_c_star_ms": 4.39453125,
+    "caps": {
+     "A": 152,
+     "B": 238,
+     "PRE": 35
+    },
+    "cap_sum": 425,
+    "binding_c_star_ms": 1.8310546875,
+    "binding_job": "PRE",
+    "binding_by_job_ms": {
+     "A": 4.39453125,
+     "B": 4.39453125,
+     "PRE": 1.8310546875
+    },
+    "H4": true,
+    "pess_over_cap": {
+     "A": 0.3252145762200123,
+     "B": 0.4408059016957204,
+     "PRE": 0.6985601331946845
+    }
+   },
+   "budget_v41": {
+    "rule_c_star_ms": 5.696614583333333,
+    "caps": {
+     "A": 186,
+     "B": 283
+    },
+    "cap_sum": 469,
+    "binding_c_star_ms": 5.671574519230769,
+    "binding_job": "A",
+    "binding_by_job_ms": {
+     "A": 5.671574519230769,
+     "B": 5.68704044117647
+    },
+    "H4": true,
+    "pess_over_cap": {
+     "A": 0.26576675045936493,
+     "B": 0.3707130904720193
+    }
+   },
+   "base_total": 25.223116840960003,
+   "pess_total": 178.79402485083727,
+   "feasible_H4": true,
+   "feasible_cstar_1p5": true,
+   "verdict": "feasible (H4); c* >= 1.5 ms"
   },
   "r11_m44_K-median_B66": {
    "r": 11,
@@ -281,7 +358,8 @@
     "6144": 0.99
    },
    "mc_x1": {
-    "5120": 1.0
+    "5120": 1.0,
+    "6144": 1.0
    },
    "mc_x2": {},
    "false_cert_all_points": 0,
@@ -289,7 +367,7 @@
    "N_sel_minimal_checked": true,
    "P_x15_at_N": 0.9900367142066864,
    "P_x15_below": 0.8951463108584597,
-   "P_x1_at_N": null,
+   "P_x1_at_N": 1.0,
    "budget_P": {
     "rule_c_star_ms": 2.4807837701612905,
     "caps": {
@@ -355,9 +433,9 @@
    },
    "base_total": 44.36844736512001,
    "pess_total": 217.13642042888398,
-   "feasible_H4": false,
-   "feasible_cstar_1p5": false,
-   "verdict": "infeasible; c* < 1.5 ms"
+   "feasible_H4": true,
+   "feasible_cstar_1p5": true,
+   "verdict": "feasible (H4); c* >= 1.5 ms"
   },
   "r13_m44_K-good_B243": {
    "r": 13,
@@ -395,6 +473,7 @@
    "kf_MI_x1": 1.438777903010801e-07,
    "mc_x1.5": {
     "21504": 0.0,
+    "73728": 0.8464,
     "81920": 0.9432,
     "98304": 0.999
    },
@@ -862,11 +941,20 @@
    },
    "kf_max_pair_margin_x1": 4.868199429686193e-07,
    "kf_MI_x1": 3.2413385411517973e-07,
-   "mc_x1.5": {},
-   "mc_x1": {},
+   "mc_x1.5": {
+    "16384": 0.0,
+    "65536": 0.6314,
+    "81920": 0.9615
+   },
+   "mc_x1": {
+    "10240": 0.9694,
+    "11264": 0.993,
+    "81920": 1.0
+   },
    "mc_x2": {},
    "false_cert_all_points": 0,
-   "verdict": "undetermined (no MC point at the H4 limit)"
+   "verdict": "infeasible: P(success | x1.5) = 0 < 0.9 at the H4 limit N = 16384",
+   "N_needed_upper": 81920
   },
   "r17_m55_K-median_B201": {
    "r": 17,
@@ -902,7 +990,9 @@
    },
    "kf_max_pair_margin_x1": 3.8702230355236455e-07,
    "kf_MI_x1": 1.4943063452612452e-07,
-   "mc_x1.5": {},
+   "mc_x1.5": {
+    "16384": 0.0
+   },
    "mc_x1": {},
    "mc_x2": {},
    "false_cert_all_points": 0,
@@ -1044,6 +1134,83 @@
    "kf_MI_x1": 3.473921203574416e-10,
    "verdict": "not evaluated at x1.5 (B_cons x1 only)"
   },
+  "r19_m55_K-good_B316.25": {
+   "r": 19,
+   "m": 5,
+   "setting": "K-good",
+   "B": 316.25,
+   "N_max_H4": 12288,
+   "len_base_us": 161.64991999999077,
+   "min_margin": {
+    "x1": 0.003976498756028932,
+    "x1.5": 0.0007035838833914856
+   },
+   "min_margin_key": {
+    "x1": 17,
+    "x1.5": 17
+   },
+   "n_negative": {
+    "x1": 0,
+    "x1.5": 0
+   },
+   "min_growth": {
+    "x1": 0.0003443330578624021,
+    "x1.5": -5.676480622629029e-05
+   },
+   "min_growth_key": {
+    "x1": 17,
+    "x1.5": 17
+   },
+   "kf_max_pair_margin_x1": 2.3803140486028385e-06,
+   "kf_MI_x1": 2.4921562113482044e-07,
+   "mc_x1.5": {
+    "12288": 0.0
+   },
+   "mc_x1": {},
+   "mc_x2": {},
+   "false_cert_all_points": 0,
+   "verdict": "infeasible: x1.5 weakest pair test has non-positive expected growth on the registered theta grid"
+  },
+  "r19_m55_K-median_B316.25": {
+   "r": 19,
+   "m": 5,
+   "setting": "K-median",
+   "B": 316.25,
+   "N_max_H4": 12288,
+   "len_base_us": 161.64991999999077,
+   "min_margin": {
+    "x1": 0.00022925728618142759,
+    "x1.5": 1.8364601386271174e-05,
+    "x2": -0.00015554037414907768
+   },
+   "min_margin_key": {
+    "x1": 17,
+    "x1.5": 17,
+    "x2": 3
+   },
+   "n_negative": {
+    "x1": 0,
+    "x1.5": 0,
+    "x2": 6
+   },
+   "min_growth": {
+    "x1": -8.706647687669157e-05,
+    "x1.5": -0.0002899541981867394,
+    "x2": -0.0003240984175874371
+   },
+   "min_growth_key": {
+    "x1": 17,
+    "x1.5": 8,
+    "x2": 8
+   },
+   "kf_max_pair_margin_x1": 1.0240765410396424e-06,
+   "kf_MI_x1": 6.443741928810923e-08,
+   "mc_x1.5": {},
+   "mc_x1": {},
+   "mc_x2": {},
+   "false_cert_all_points": 0,
+   "verdict": "infeasible: x1.5 weakest pair test has non-positive expected growth on the registered theta grid"
+  },
   "r23_m44_K-good_B353.6": {
    "r": 23,
    "m": 4,
@@ -1113,6 +1280,83 @@
    "mc_x2": {},
    "false_cert_all_points": 0,
    "verdict": "infeasible: x1.5 weakest pair test has non-positive expected growth on the registered theta grid"
+  },
+  "r23_m55_K-good_B353.6": {
+   "r": 23,
+   "m": 5,
+   "setting": "K-good",
+   "B": 353.6,
+   "N_max_H4": 9216,
+   "len_base_us": 178.14127999998698,
+   "min_margin": {
+    "x1": 0.0017118589879289922,
+    "x1.5": 0.00026090137641181146
+   },
+   "min_margin_key": {
+    "x1": 21,
+    "x1.5": 2
+   },
+   "n_negative": {
+    "x1": 0,
+    "x1.5": 0
+   },
+   "min_growth": {
+    "x1": 0.00013771713749729592,
+    "x1.5": -0.00010247433016941978
+   },
+   "min_growth_key": {
+    "x1": 21,
+    "x1.5": 2
+   },
+   "kf_max_pair_margin_x1": 1.4169459494894898e-06,
+   "kf_MI_x1": 2.2657043187478606e-07,
+   "mc_x1.5": {
+    "9216": 0.0
+   },
+   "mc_x1": {},
+   "mc_x2": {},
+   "false_cert_all_points": 0,
+   "verdict": "infeasible: x1.5 weakest pair test has non-positive expected growth on the registered theta grid"
+  },
+  "r23_m55_K-median_B353.6": {
+   "r": 23,
+   "m": 5,
+   "setting": "K-median",
+   "B": 353.6,
+   "N_max_H4": 9216,
+   "len_base_us": 178.14127999998698,
+   "min_margin": {
+    "x1": 0.00012233579328819154,
+    "x1.5": 6.984765606699484e-06,
+    "x2": -5.5842371901993425e-05
+   },
+   "min_margin_key": {
+    "x1": 2,
+    "x1.5": 2,
+    "x2": 2
+   },
+   "n_negative": {
+    "x1": 0,
+    "x1.5": 0,
+    "x2": 10
+   },
+   "min_growth": {
+    "x1": -7.207695591502196e-05,
+    "x1.5": -0.000148357422628072,
+    "x2": -0.00017470894602553906
+   },
+   "min_growth_key": {
+    "x1": 15,
+    "x1.5": 15,
+    "x2": 12
+   },
+   "kf_max_pair_margin_x1": 6.279405147593953e-08,
+   "kf_MI_x1": 4.703419480484974e-08,
+   "mc_x1.5": {},
+   "mc_x1": {},
+   "mc_x2": {},
+   "false_cert_all_points": 0,
+   "verdict": "infeasible: x1.5 weakest pair test has non-positive expected growth on the registered theta grid"
   }
  },
  "summary": {
@@ -1143,35 +1387,39 @@
    "feasible_cstar_1p5": false,
    "layouts": {
     "r17_m44_K-good_B201": "infeasible: P(success | x1.5) = 1.3e-12 < 0.9 at the H4 limit N = 17408",
-    "r17_m55_K-good_B201": "undetermined (no MC point at the H4 limit)"
+    "r17_m55_K-good_B201": "infeasible: P(success | x1.5) = 0 < 0.9 at the H4 limit N = 16384"
    }
   },
   "r19|K-median": {
    "feasible_H4": false,
    "feasible_cstar_1p5": false,
    "layouts": {
-    "r19_m44_K-median_B316.25": "infeasible: x1.5 weakest pair test has non-positive expected growth on the registered theta grid"
+    "r19_m44_K-median_B316.25": "infeasible: x1.5 weakest pair test has non-positive expected growth on the registered theta grid",
+    "r19_m55_K-median_B316.25": "infeasible: x1.5 weakest pair test has non-positive expected growth on the registered theta grid"
    }
   },
   "r19|K-good": {
    "feasible_H4": false,
    "feasible_cstar_1p5": false,
    "layouts": {
-    "r19_m44_K-good_B316.25": "infeasible: x1.5 weakest pair test has non-positive expected growth on the registered theta grid"
+    "r19_m44_K-good_B316.25": "infeasible: x1.5 weakest pair test has non-positive expected growth on the registered theta grid",
+    "r19_m55_K-good_B316.25": "infeasible: x1.5 weakest pair test has non-positive expected growth on the registered theta grid"
    }
   },
   "r23|K-median": {
    "feasible_H4": false,
    "feasible_cstar_1p5": false,
    "layouts": {
-    "r23_m44_K-median_B353.6": "infeasible: x1.5 weakest pair test has non-positive expected growth on the registered theta grid"
+    "r23_m44_K-median_B353.6": "infeasible: x1.5 weakest pair test has non-positive expected growth on the registered theta grid",
+    "r23_m55_K-median_B353.6": "infeasible: x1.5 weakest pair test has non-positive expected growth on the registered theta grid"
    }
   },
   "r23|K-good": {
    "feasible_H4": false,
    "feasible_cstar_1p5": false,
    "layouts": {
-    "r23_m44_K-good_B353.6": "infeasible: x1.5 weakest pair test has non-positive expected growth on the registered theta grid"
+    "r23_m44_K-good_B353.6": "infeasible: x1.5 weakest pair test has non-positive expected growth on the registered theta grid",
+    "r23_m55_K-good_B353.6": "infeasible: x1.5 weakest pair test has non-positive expected growth on the registered theta grid"
    }
   }
  },
@@ -1832,11 +2080,27 @@
     "N_max_cstar_1p28": 7168,
     "N_max_cstar_1p5": 6144
    },
+   "r19_m55_B316.25": {
+    "len_proxy_us": 171.96799999999018,
+    "len_kf_proxy_us": 171.96799999999018,
+    "len_base_us": 161.64991999999077,
+    "N_max_H4": 12288,
+    "N_max_cstar_1p28": 7168,
+    "N_max_cstar_1p5": 6144
+   },
    "r23_m44_B353.6": {
     "len_proxy_us": 135.59199999999905,
     "len_kf_proxy_us": 135.59199999999905,
     "len_base_us": 127.45647999999909,
     "N_max_H4": 10240,
+    "N_max_cstar_1p28": 5120,
+    "N_max_cstar_1p5": 4096
+   },
+   "r23_m55_B353.6": {
+    "len_proxy_us": 189.51199999998616,
+    "len_kf_proxy_us": 189.5119999999861,
+    "len_base_us": 178.14127999998698,
+    "N_max_H4": 9216,
     "N_max_cstar_1p28": 5120,
     "N_max_cstar_1p5": 4096
    }
@@ -2321,29 +2585,30 @@
   }
  },
  "mc_total_false_cert": 0,
- "mc_total_target_tables": 858000,
- "mc_kf_tables": 71500,
+ "mc_total_target_tables": 1324800,
+ "mc_kf_tables": 109400,
  "mc_kf_alarms": {
   "cert": 0,
   "indep": 0,
   "kfg": 0
  },
  "files_sha256": {
-  "c3_power.py": "480b517eac943975181bf5e622f87fe4587fb9d8e98e0ed6fefc745bceaa21ae",
-  "c9_results.py": "f00ed0a60f84e0d87f77f4269e1ee572dfa8d209313721b8ab3691b72888e428",
+  "c3_power.py": "433985e685bb48c559f6d0ddc82a7ab55b78362cc78a625afa077c593dc693bb",
+  "c9_results.py": "b4eb52c9b6c6f06533a5bd717d9c56f24e64adf81182a80713fb5947bc9a42ae",
   "COMMANDS.md": "2bb87828662418415d65546a25af64d4a077cb4dffe68d903a4a457095f8f20a",
-  "c1_laws.py": "70a45b1cb4e6a686d7ec709e0fdc1d8cb730f4ca27fcd2b7c451bac1b315d0f0",
+  "c1_laws.py": "cb98faade1350e4f6d696f40f2a365152f89380652306969ed1649cfcf4e3a8c",
   "rule_g.py": "6e73525c8e240ceb67de9d05bcfee70d44b179c92ae9cfeb84bc61218423edd7",
   "c2_margins.py": "2efa3be7a009103f82032c3886347bc3fad552a8665436637fd0f4208585cde6",
   "c1b_compare_laws.py": "2e779fa8c8d6f2938a7afaf372e18ae47c4208103014e084ae0ec74b368ab5c9",
   "c4_budget.py": "961269e5c837093a4772dd2bc1ceec23af6f27f6fc50df0d5a26486c39ebc9d9",
-  "ck_lib.py": "e8149132462579ad40e00e439b022f3f9b0e796c6b42506637e995084fda8603",
+  "ck_lib.py": "59fd6a1931b42c54a91c381fc2b95b54eaa9bd5fd973365d0094c18f5b89c1d3",
   "c0_selftest.py": "0d19692f45b58d1be8a3f6a16ba4fa71b0b0ed4fc5907c98c4726df9a61e7d4a",
-  "out/c0_selftest.json": "793b044f34f972e0374985cb4e6c0dfe0747bf6549533603fa9c0db1f3f1f62b",
-  "out/c4_budget.json": "985e836040f55ca9211586863b4e36664fae235222bdc6927945394dbf2d77e6",
-  "out/c3_power.json": "3058e7d73a1c76ba44c446df72ec0ccfee00d12f7e0a85008da3838d2c884ba0",
-  "out/c1b_compare_laws.json": "de296e273d628dc753dacfb2facf05dbfa53ae62768c4179821af42046b98dd9",
-  "out/c2_margins.json": "86bf1892f3335f94f110f8f7d19cfe0a31c0b0553551b311b263d5d8edab77d7",
-  "out/c1_index.json": "93a2ec27afb364a127a2db0ae4b4a898088b42aa3e4a5853a6fa7bd4411c0108"
+  "out/c0_selftest.json": "dd9c2608d8e88521e98977c5effa44656d1d126be75d6775e575d4160811b99f",
+  "out/c1_index_b.json": "a3d84759ff4c9e3ff2c9e5b9f14766185bcb57da166e484ec0a729596678692c",
+  "out/c4_budget.json": "29a02951276f49e2979a19619f51e7f49023f5e5a09eec748b1220b375501eb8",
+  "out/c3_power.json": "3df3240b03f9b0ce3c876b75eab63d1797b9639a74d2d3547863d4a2e5351fa3",
+  "out/c1b_compare_laws.json": "3ea94c123dffab3df4b725181e8740e00bd96095d1fda20bac6d0d5c1ba480a9",
+  "out/c2_margins.json": "9adecc7d6de386005fc08001ae54b49dc91b7190b8203afe6aec07dda5a68259",
+  "out/c1_index.json": "611f0fdd94c7cf92dafbc6364533cb10e93e37cc10b6ca37ecf5b627bb0e3ddc"
  }
 }
