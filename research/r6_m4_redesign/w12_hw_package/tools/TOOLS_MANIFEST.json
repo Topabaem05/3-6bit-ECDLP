@@ -1,0 +1,51 @@
+{
+ "title": "w12 hardened tools manifest (sha256 of every file; PROPOSED pins for a registration revision)",
+ "created_utc": "2026-12-07T07:22:56Z",
+ "status": "PROPOSAL ONLY - not a registration; the registration step must freeze its own copy",
+ "hardened": {
+  "common/pinning.py": "02a5ec0b61779631c2a3a31490fd8ae99e8d77275ab545cea91772adfd42ad61",
+  "common/amendment.py": "f8f48dbf163d27b153edc8456a488a035303571de5de3e37fc82970d1959ae4a",
+  "common/commitment.py": "557e0be586c44fab12300a1ece7e82adabca871e7174033bb4239b4e860f9741",
+  "operator/export_hw.py": "382f73018daae5d530f968c2ecedcb63061b6accbfdf3b8f67cdef467850869c",
+  "preflight/run_analyst.py": "05ae6167820c0648fd09375d193804d2e6fc4f17ab0094d60b272eec5a53adfc",
+  "referee/referee_hw.py": "b6eafc379e67a88b77c82d0e136fabd5e9394d339c0276e327030437213036a3",
+  "budget/budget_hw.py": "a6e1c4d08b17b484ba9b065e13cf544262bec236af4fe52e1e67df0ed066c36e"
+ },
+ "frozen_copies": {
+  "w10_tools/analyst/analyst.py": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+  "w10_tools/analyst/prereg_rule_s_v3.json": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+  "w10_tools/analyst/rule_s_v3.py": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+  "w10_tools/budget/budget.py": "291c789c3bb54d44343b2e049054ca722002e1e1aaf3e92acb2c96a3c41b2481",
+  "w10_tools/leakscan.py": "19c9815234ca4419a661ed7f617ae09d15e2de16ccdf3bd017955dec4f07a1c9",
+  "w10_tools/operator/export_shots.py": "5391f7403990158ca2fa9737f85d6c6fff3b52bd396587ba48ef3ea84b5994e1",
+  "w10_tools/referee/circuit_audit.py": "6ace7c30d758c7c00ec5a2bafdbb9d9000ae2b5b75df624d3d593b33630a8757",
+  "w10_tools/referee/referee.py": "3acbbaae3e522063bde32e3f7c1a309b868bfb40712a8796de4da497e495e433",
+  "w11_campaign_v4/referee_v4.py": "42bd3f6e87ddb5d598e6a30179b49776712ab2c152d14964f9edec5112f88c1f"
+ },
+ "tests": {
+  "tests/hwlib.py": "661651f918b4d9030ea8e053c86aa9af413317abaf734ef8618133b935c05bb4",
+  "tests/t1_pinning.py": "52d7228b153ade1ee58e598d6cbc0c6bacb1343cb0fea4356e74f89f164fa4b5",
+  "tests/t2_referee_inputs.py": "775c67c1f23a2bd415277b727c274a668eb577ada895153a60f85c9c28cabb73",
+  "tests/t3_export.py": "dc1371bf8ef3656470381203339b5539316db0aadc5bc4ad86667f36fc95872b",
+  "tests/t4_budget.py": "7dc8f482278e598ad548b3158a1fd3f5b237a0da71a0753eb7df00a5e8e2a2c7",
+  "tests/t5_preflight.py": "a3b81442e6aa6367f8a20fa5a7cca249ffe47ff134556ac87e7707391816d015",
+  "tests/t7_equivalence.py": "afd73341d264bd4231fe9a0eb79a7e2a42f35be103c46024cd16d28450a7f2e2",
+  "tests/t8_e2e_aer.py": "e36fa8516080bbaa2ea5c3a6c8e245ee4a8840d1ee5a7c434988594b38106897"
+ },
+ "proposed_pins": {
+  "w12_hw_package/tools/common/pinning.py": "02a5ec0b61779631c2a3a31490fd8ae99e8d77275ab545cea91772adfd42ad61",
+  "w12_hw_package/tools/common/amendment.py": "f8f48dbf163d27b153edc8456a488a035303571de5de3e37fc82970d1959ae4a",
+  "w12_hw_package/tools/common/commitment.py": "557e0be586c44fab12300a1ece7e82adabca871e7174033bb4239b4e860f9741",
+  "w12_hw_package/tools/operator/export_hw.py": "382f73018daae5d530f968c2ecedcb63061b6accbfdf3b8f67cdef467850869c",
+  "w12_hw_package/tools/preflight/run_analyst.py": "05ae6167820c0648fd09375d193804d2e6fc4f17ab0094d60b272eec5a53adfc",
+  "w12_hw_package/tools/referee/referee_hw.py": "b6eafc379e67a88b77c82d0e136fabd5e9394d339c0276e327030437213036a3",
+  "w12_hw_package/tools/budget/budget_hw.py": "a6e1c4d08b17b484ba9b065e13cf544262bec236af4fe52e1e67df0ed066c36e"
+ },
+ "proposed_operator_procedure": [
+  "budget: python -I -B budget/budget_hw.py CAMPAIGN --campaign-sha256-file campaign_v4.sha256 (--usage-window <remaining s> before A; --next-job B --manifest operator_manifest.json before B)",
+  "export: operator/export_hw.prepare_pubs(pinned, job, circuits) -> sampler.run -> export_hw.export_shots(result, ids, shots_<job>.json, job, pinned, operator_manifest.json) (circuit metadata ids required); record_usage(...) after each job",
+  "analyst: python -I -B preflight/run_analyst.py --analyst-dir DIR --allowlist analyst_allowlist_v4.json --campaign-sha256-file campaign_v4.sha256 --manifest operator_manifest.json --out OUT_<job>; publish OUT_<job>/commitments.json before the referee opens the sealed map",
+  "referee: python -I -B referee/referee_hw.py --campaign CAMPAIGN --campaign-sha256-file campaign_v4.sha256 --sealed SEALED --decode ... --shots ... --manifest operator_manifest.json --commitments ... --preflight-record ... --out referee_sealed/verdict_<job>.json"
+ ],
+ "note": "Decision code is the rev-1 pinned code executed byte-identically; the hardened files only add refusals, the NOT_ANALYZED relabel of invalid-job rows, and the optional amendment hook."
+}

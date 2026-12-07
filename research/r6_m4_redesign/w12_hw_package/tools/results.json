@@ -1,0 +1,166 @@
+{
+ "part": "w12_hw_package/tools",
+ "date": "2026-12-07",
+ "simulation_only": true,
+ "ibm_submissions": 0,
+ "credentials_used": false,
+ "qiskit_ibm_runtime_installed": false,
+ "git_used": false,
+ "frozen_registration": {
+  "campaign_v4_sha256": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+  "published_sha256": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+  "rev1": true,
+  "pins_on_disk_equal": 20,
+  "pins_total": 20
+ },
+ "provenance": {
+  "n_copies": 9,
+  "all_byte_identical": true,
+  "all_equal_rev1_pins": true
+ },
+ "tool_sha256": {
+  "common/pinning.py": "02a5ec0b61779631c2a3a31490fd8ae99e8d77275ab545cea91772adfd42ad61",
+  "common/amendment.py": "f8f48dbf163d27b153edc8456a488a035303571de5de3e37fc82970d1959ae4a",
+  "common/commitment.py": "557e0be586c44fab12300a1ece7e82adabca871e7174033bb4239b4e860f9741",
+  "operator/export_hw.py": "382f73018daae5d530f968c2ecedcb63061b6accbfdf3b8f67cdef467850869c",
+  "preflight/run_analyst.py": "05ae6167820c0648fd09375d193804d2e6fc4f17ab0094d60b272eec5a53adfc",
+  "referee/referee_hw.py": "b6eafc379e67a88b77c82d0e136fabd5e9394d339c0276e327030437213036a3",
+  "budget/budget_hw.py": "a6e1c4d08b17b484ba9b065e13cf544262bec236af4fe52e1e67df0ed066c36e"
+ },
+ "tests": {
+  "t1_pinning": {
+   "all_ok": true,
+   "sec": 2.7
+  },
+  "t2_referee_inputs": {
+   "all_ok": true,
+   "sec": 5.5
+  },
+  "t3_export": {
+   "all_ok": true,
+   "sec": 151.0
+  },
+  "t4_budget": {
+   "all_ok": true,
+   "sec": 10.9
+  },
+  "t5_preflight": {
+   "all_ok": true,
+   "sec": 3.0
+  },
+  "t7_equivalence": {
+   "all_ok": true,
+   "sec": 70.4
+  },
+  "t8_e2e_aer_frames": {
+   "all_ok": true,
+   "sec": 314.6
+  },
+  "t8_e2e_aer_noiseless": {
+   "all_ok": true,
+   "sec": 251.3
+  }
+ },
+ "headline": {
+  "item1_pinning": true,
+  "item2_referee_inputs": {
+   "all_ok": true,
+   "tamper_cases": 25,
+   "frozen_accepted": 14
+  },
+  "item3_export": {
+   "all_ok": true,
+   "mispaired_no_metadata": {
+    "frozen_false_reported_trials": 20,
+    "frozen_outcomes": {
+     "failure-false-certification": 20
+    },
+    "hardened_refused": 20,
+    "trials": 20
+   }
+  },
+  "item4_budget": {
+   "all_ok": true,
+   "grid": {
+    "CAP_NOT_HONOURED:A": 248
+   },
+   "worst_total_submitted_s": 474.0
+  },
+  "item5_preflight": true,
+  "item6_amendment": {
+   "frames_aer_e2e": true,
+   "frames_equivalence": {
+    "frozen_outcome": "success",
+    "hardened_outcome": "success",
+    "n_original_targets": 10,
+    "n_per_pub_rows": 20,
+    "per_pub_rows_identical": true,
+    "trail_identical": true
+   },
+   "budget_override_t4g": {
+    "factor": 2.0,
+    "frozen_margin_s": 5.0,
+    "overrun_tolerance_s": 5.0,
+    "reserve_s": 8.0
+   },
+   "dedicated_unit_test": "NOT WRITTEN (the file write was stopped; see RESULTS.md section 7)"
+  },
+  "equivalence_law_level": {
+   "campaigns": 216,
+   "identical": 216,
+   "refused": 0
+  },
+  "e2e_aer": {
+   "noiseless": {
+    "all_ok": true,
+    "honest": true,
+    "outcome": "success",
+    "tamper_checks": {
+     "T00_honest_accepted": true,
+     "T01": true,
+     "T02": true,
+     "T03": true,
+     "T04": true,
+     "T05": true,
+     "T06": true,
+     "T07": true,
+     "T08": true,
+     "T09": true,
+     "T10": true,
+     "T11": true,
+     "T12": true,
+     "T13": true,
+     "T14": true,
+     "T15": true,
+     "T16": true
+    }
+   },
+   "noisy": {
+    "all_ok": null,
+    "honest": null,
+    "outcome": null,
+    "tamper_checks": null
+   },
+   "frames": {
+    "all_ok": true,
+    "honest": false,
+    "outcome": "success",
+    "tamper_checks": null
+   }
+  }
+ },
+ "id_hygiene": {
+  "real_ids_checked": 13,
+  "files_with_real_ids": [],
+  "persisted_referee_sealed_dirs": []
+ },
+ "reproduce": [
+  "cd research/r6_m4_redesign/w12_hw_package/tools",
+  "PY=/Users/topamini/code/\uc591\uc790\uc5f0\uad6c/.venv/bin/python; export OMP_NUM_THREADS=1",
+  "$PY -I -B tests/t1_pinning.py; $PY -I -B tests/t2_referee_inputs.py; $PY -I -B tests/t3_export.py",
+  "$PY -I -B tests/t4_budget.py; $PY -I -B tests/t5_preflight.py; $PY -I -B tests/t7_equivalence.py 6 6",
+  "$PY -I -B tests/t8_e2e_aer.py noiseless; $PY -I -B tests/t8_e2e_aer.py noisy; $PY -I -B tests/t8_e2e_aer.py frames",
+  "$PY -I -B s9_results.py"
+ ],
+ "all_tests_ok": true
+}
