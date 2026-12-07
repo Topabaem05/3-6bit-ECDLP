@@ -4,7 +4,7 @@
 - 대상: 동결 등록 campaign v4 **rev 1** (`w11_campaign_v4/campaign_v4.json`, sha256 `6763d569…1d1a`)의 operator_procedure 1·2번. 곧 (가) 등록 납품 감사 `w10_tools/referee/circuit_audit.referee_circuit_audit`을 **실제로 제출할 ISA 회로**(OpenQASM 3로 내보낸 것)에 돌리는 일과 (나) "CZ 수는 납품 값과 같아야 한다"는 운영 규칙이다. 병렬 검증 종합(`verification/v_eval3/VERIFICATION_PARALLEL.md` §4의 2번)이 "독립 검증자가 ISA 감사를 시험하지 않았다"고 적은 열린 문제를 다룬다.
 - **시뮬레이션만 했다.** IBM에 아무것도 제출하지 않았고 IBM 서비스에 연결하지 않았다. 자격 증명을 쓰지 않았다. qiskit-ibm-runtime을 설치하지 않았다(가져오는 코드도 없다). git을 실행하지 않았다.
 - w8–w11과 `verification/`은 읽기만 했다. 등록 감사 코드는 `vendor/circuit_audit_w10.py`로 바이트 복사했고, 불러올 때마다 sha256이 등록 고정값 `6ace7c30…8757`과 같은지 검사한다. 읽은 파일 18개의 sha256은 `vendor/PROVENANCE.json`에 있다.
-- **ID 위생:** 봉인 대응표(`w8_hdirect/referee_sealed/sealed_manifest.json`)는 메모리에서만 읽었다. 이 디렉터리의 어떤 파일도 파일 ID와 키를 잇지 않는다. 표는 역할·오류 유형별 합계이거나 ID 없이 키 라벨만 쓴다. ID 이름의 ISA 회로는 저장소에 쓰지 않았다(CLI 시험은 저장소 밖 임시 디렉터리). 고정된 `w10_tools/leakscan.py`로 이 디렉터리 파일 44개를 검사해 **발견 0건**이다(`out/t9_leakscan.json`).
+- **ID 위생:** 봉인 대응표(`w8_hdirect/referee_sealed/sealed_manifest.json`)는 메모리에서만 읽었다. 이 디렉터리의 어떤 파일도 파일 ID와 키를 잇지 않는다. 표는 역할·오류 유형별 합계이거나 ID 없이 키 라벨만 쓴다. ID 이름의 ISA 회로는 저장소에 쓰지 않았다(CLI 시험은 저장소 밖 임시 디렉터리). 고정된 `w10_tools/leakscan.py`로 이 디렉터리 파일 45개를 검사해 **발견 0건**이다(`out/t9_leakscan.json`).
 - 지식 저장소: llm-wiki CLI가 설치되어 있지 않고(`…/llm-wiki-drive/.venv/bin/llm-wiki` 없음) Hindsight 끝점은 연결을 거부했다. 프로젝트 파일만 근거로 썼다.
 - 결합 지도와 보정값은 **합성**이다(qiskit `GenericBackendV2`, 156큐비트 Heron r2형 heavy-hex). 실제 ibm_kingston 타깃이 아니다.
 
