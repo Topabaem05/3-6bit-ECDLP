@@ -126,7 +126,7 @@ We redesigned the circuit, the certification rule and the campaign, and judged t
 two simulation milestones whose criteria were fixed before their first verdicts and not changed
 afterwards: M4R (criteria A--G, Table~\ref{tab:criteria}) for the \Ldirect{} design with the
 adaptive campaign v3, and M4H (criteria H1--H8, Table~\ref{tab:m4h}) for the \Hdirect{} design
-with the fixed-$N$ campaign v4. The orchestrating agent defined both sets of criteria in response to
+with the fixed-$N$ campaign v4 and its revision v4.1. The orchestrating agent defined both sets of criteria in response to
 the user's instructions and took the M4H design decisions under the user's standing
 auto-approval; the user has not yet confirmed these decisions or the seven interpretation
 decisions behind the M4R verdict. Separate
@@ -134,7 +134,9 @@ agent sessions of the same model, which did not write the producer code, checked
 with largely separate code. For M4R the final verifier reused the producer's signal-fraction
 estimator and the density-matrix code of the first-iteration verifier
 (Section~\ref{sec:results:verify}); for M4H a single verifier with its own code and a parallel
-panel of criterion verifiers with a judge reached the same verdict (Section~\ref{sec:hardware}).
+panel of criterion verifiers with a judge reached the same verdict for revision
+\MfourHCampaignRev{} of v4, and a second panel with a judge re-verified revision v4.1
+(Section~\ref{sec:hardware}); a final evaluation of v4.1 used reviewer sessions of another model.
 All work used the same family of AI agents under the author's direction (Acknowledgments). We do
 not claim priority for running small ECDLP circuits on hardware, for key-free small-curve oracles,
 for the one-qubit semiclassical QFT, or for judging such runs statistically; each has antecedents
@@ -192,20 +194,28 @@ contributions are:
 \item \textbf{Simulation verification.} Under the assumed noise model the \Ldirect{} design
   meets criteria A--G of M4R (Section~\ref{sec:results}); the registered adaptive campaign v3
   certifies all \numKeys{} keys with probability \pAllTenKmedian{} in \campaignTrials{} simulated
-  campaigns at the median setting. The \Hdirect{} design in campaign v4, revision
-  \MfourHCampaignRev{} (registration sha256 beginning \MfourHCampaignShaShort), meets criteria
-  H1--H8 of M4H (verdict \MfourHVerdict; Section~\ref{sec:hardware},
-  Table~\ref{tab:m4hres}). In \MfourHHThreeTrials{} simulated campaigns per main setting, all
-  \numKeys{} targets were certified correctly with probability \MfourHPallKmedian,
-  \MfourHPallKlayered{} and \MfourHPallKmedianXOnePtFive{} at \Kmedian, \Klayered{} and
-  \Kx{\facOnePtFive} (Wilson lower limit \MfourHHThreeWilsonLow); \MfourHFalseCert{} of
-  \MfourHHThreeTrialsAll{} campaigns over all simulated settings and \MfourHHFiveNullFalseCert{}
-  of \MfourHNullTrials{} null tables ended in a false certification. The job caps sum to at most
-  \MfourHCapSumMax~s on any allowed path, below the \critElimitS~s budget, and a job reaches its
-  cap only if a shot costs more than \MfourHHFourBreakEven~ms. An Aer re-simulation of the same
-  noise model agrees with the exact laws within \MfourHAerDeltaEta{} in the signal fraction. At
-  \Kx{\facTwo} the campaign stops without certifying, with probability of success
-  \MfourHHThreePKmedianXTwo{} and no false certification.
+  campaigns at the median setting. The \Hdirect{} design in campaign v4.1 (registration sha256
+  beginning \vfoShaShort) meets criteria H1--H8 of M4H in the assumed model, conditionally
+  (\vfoVerdict; Section~\ref{sec:hardware:vfourone}, Table~\ref{tab:vfourone}): all \numKeys{}
+  targets were certified correctly in \vfoHThreeKmedS{} of \vfoHThreeKmedT, \vfoHThreeKlayS{} of
+  \vfoHThreeKlayT{} and \vfoHThreeXS{} of \vfoHThreeXT{} simulated campaigns at \Kmedian, \Klayered{}
+  and \Kx{\facOnePtFive} (smallest Wilson lower limit \vfoHThreeWilsonLow); \vfoHThreeFalse{} of
+  \vfoHThreeTrialsAll{} campaigns over all simulated settings and \vfoNullFalse{} of \vfoNullTables{}
+  null tables ended in a false certification. The job caps sum to \vfoCapSum~s on the path
+  A$\to$B, below the \critElimitS~s budget, but with the calibration pre-job counted the worst path
+  needs \vfoCapSumPre~s. An Aer re-simulation of the same noise model (criterion H7, carried over
+  because the circuits are unchanged) agrees with the exact laws within \MfourHAerDeltaEta{} in the
+  signal fraction. H2, H6 and H8 hold only under conditions that the frozen code does not enforce
+  (among them referee integrity, load-time hash checks of the audit code and a pre-run check of the
+  analyst directory; conditions \vfoConds), and the fifth item of decision H-D6, a corrected theory
+  document, was not included in the frozen registration. The earlier revision v4 rev~\MfourHCampaignRev{}
+  had met the same criteria (verdict \MfourHVerdict, Table~\ref{tab:m4hres}) and is superseded:
+  on the v4.1 pipeline verifier's samples its rules reported \vfoRevOneFalse{} false certifications
+  in \vfoHEightCamp{} campaigns with common-mode key-free noise. A final evaluation by
+  \fblModel{} reviewers judged the hardware package \fblPackageVerdict{} (operator scripts not aligned
+  with the frozen registration); a revision v4.2 is being prepared (\VFourTwoPending). At
+  \Kx{\facTwo} the campaign stops without certifying, with \vfoHThreeXTwoS{} successes in
+  \vfoHThreeXTwoT{} campaigns and no false certification.
 \item \textbf{An honest account} of what this does not show (Section~\ref{sec:limits}).
   \begin{itemize}
   \item Hardware laws are not shown to satisfy $(C_\tau)$. Like any test based on outcomes alone,
@@ -220,7 +230,10 @@ contributions are:
     case in simulation was not adopted, because it costs QPU time, lowers the per-shot cost at
     which the budget is reached, and its proof covers only a narrow class of laws. Revision v4.1
     (KF-G, a randomised circuit order in the second job, a calibration job before the campaign,
-    and fixes to the hardware package) is being re-verified: \icVFourOnePending.
+    and fixes to the hardware package) was re-verified (\vfoVerdict) and still let target-only
+    copy noise through in \vfoTgtFc{} of \vfoTgtT{} simulated campaigns. An exact randomisation
+    test over the sealed key assignment, proposed for v4.2, would cover such noise for the joint
+    outcome only; its theory is \thqStatus.
   \item The pipeline result (H8) holds only if the pre-submission audit is run: transpiling at an
     optimisation level above \MfourHHEightIsaMaxSafeLevel{} removed CZ gates from
     \MfourHHEightIsaCzChanged{} of \MfourHHEightIsaFiles{} circuits without changing their law,
@@ -231,7 +244,8 @@ contributions are:
     compares two implementations of the same model; in the steep region the first-run difference
     in certification probability was \MfourHAerDeltaP{} against a tolerance of \hSevenP{}
     (\MfourHHSevenRecheckDP{} on recomputation); and performance falls sharply between
-    \Kx{\facOnePtFive} and \Kx{\facTwo}.
+    \Kx{\facOnePtFive} and \Kx{\facTwo}; the final evaluation estimates that the feasibility
+    conclusion tolerates noise-model errors of only about a factor \fblTolerance.
   \item Budget: the hard caps of v4 turn a costlier shot into ``no conclusion'' rather than an
     overrun, but whether IBM enforces the caps as modelled is unverified, and for the adaptive
     campaign v3 the only recorded per-shot cost, \icShotCostRFiveLo--\icShotCostRFiveHi~ms from
@@ -239,7 +253,7 @@ contributions are:
     its worst allowed path.
   \item The M4R verdict uses seven interpretation decisions and the M4H criteria use design
     decisions, all taken without user confirmation; the role separation that blinding needs has not
-    been set up; all verifiers
+    been set up; the v4.1 hardware package is \fblPackageVerdict{} for a hardware run; all verifiers
     are agents of the same model, and no human has reviewed the theorem.
   \end{itemize}
 \end{enumerate}
