@@ -1,15 +1,20 @@
-% sections/backmatter.tex  (v0.2: consistent research/-relative paths, M4H directories listed as
-% running, literature and prior-art files, files that must not reach an analyst or a public archive)
+% sections/backmatter.tex  (v0.3: research/-relative paths; M4H directories with the final verdict
+% records; key-free dependence study, hardware package and follow-up F1 directories; campaign v4.1
+% directories listed as in progress and not used; files that must not reach an analyst or a public
+% archive)
 \section*{Acknowledgments}
 The computations, analysis, figures and drafting of this work were carried out with AI agents
-(Claude) under the author's direction. Producer and verifier roles were separate agent sessions
-with largely separate code (the final verifier reused the producer's signal-fraction estimator and
-the first verifier's density-matrix code), but all used the same underlying model; no human or external party has
-reviewed the certification theorem (\path{r6_m4_redesign/w6_rigorous/THEOREM.md}) or the verdicts.
+(Claude) under the author's direction. Producer and verifier roles were separate agent sessions with largely separate code (the final
+M4R verifier reused the producer's signal-fraction estimator and the first verifier's
+density-matrix code), but all used the same underlying model; no human or external party has
+reviewed the certification theorem (\path{r6_m4_redesign/w6_rigorous/THEOREM.md}), its extension
+to campaign v4 (\path{r6_m4_redesign/w9_rules3/THEOREM_v4.md}), its generalisation to other prime
+orders (\path{r8_followup/frontier_stats/THEOREM_F.md}) or the verdicts.
 The adversarial audit of draft v0.1 (\path{r6_m4_redesign/paper/AUDIT_v0.1.md}) was also done by an
 agent session of the same model family and is not a human review. The figure style follows the
 conventions of figures4papers by Chen Liu (CC BY-NC 4.0); the plotting helpers are an independent
-implementation and no upstream code was copied. Nothing was submitted to any quantum-computing
+implementation and no upstream code was copied. The re-evaluation of public claims read other
+groups' code as text and never executed it. Nothing was submitted to any quantum-computing
 service.
 
 \section*{Data and code availability}
@@ -34,11 +39,26 @@ before submission \todo{archive}.
 \item Verification of milestone M4R: \path{r6_m4_redesign/verification/v_synth/},
   \path{r6_m4_redesign/verification/v_eval/}, \path{r6_m4_redesign/verification/v_proof/},
   \path{r6_m4_redesign/verification/v_eval2/}, \path{r6_m4_redesign/verification/orch_recheck/}.
-\item Milestone M4H (running; nothing in these directories is reported as a result here):
+\item Milestone M4H (campaign v4 rev~\MfourHCampaignRev): producers
   \path{r6_m4_redesign/w8_hdirect/}, \path{r6_m4_redesign/w9_rules3/},
-  \path{r6_m4_redesign/w10_tools/}, \path{r6_m4_redesign/w11_campaign_v4/},
-  \path{r6_m4_redesign/verification/v_proof2/}, \path{r6_m4_redesign/verification/v_eval3_parts/};
-  the final verdict is expected in \path{r6_m4_redesign/verification/v_eval3/results.json}.
+  \path{r6_m4_redesign/w10_tools/}, \path{r6_m4_redesign/w11_campaign_v4/}; proof review
+  \path{r6_m4_redesign/verification/v_proof2/}; single verifier
+  \path{r6_m4_redesign/verification/v_eval3/} (\path{VERIFICATION.md}, \path{results.json});
+  parallel judge \path{r6_m4_redesign/verification/v_eval3/VERIFICATION_PARALLEL.md},
+  \path{results_parallel.json} and \path{r6_m4_redesign/verification/v_eval3_parts/}; orchestrator
+  re-check \path{r6_m4_redesign/verification/orch_recheck_m4h/}; verdict records in
+  \path{r6_m4_redesign/MILESTONE_H.md}.
+\item Key-free dependence study (stress, mitigation, physics, recommendation and its check):
+  \path{r6_m4_redesign/kf_gap/}; hardware package (operator guide, tools, tests of the delivery
+  audit, re-blinding before submission): \path{r6_m4_redesign/w12_hw_package/}.
+\item Campaign v4.1 (in progress; nothing in these directories is used here):
+  \path{r6_m4_redesign/w13_campaign_v4_1/} and, once it exists,
+  \path{r6_m4_redesign/verification/v_eval4/}.
+\item Follow-up F1 (re-evaluation of public claims and frontier prediction):
+  \path{r8_followup/REPORT_F1.md}, \path{r8_followup/DATA_SOURCES.md} (pinned commits, URLs,
+  sizes and sha256 of the public material), the producer tracks \path{r8_followup/reeval_*/},
+  \path{r8_followup/frontier_curves/} and \path{r8_followup/frontier_stats/}, and the verifier
+  sessions \path{r8_followup/verification_f1/} and \path{r8_followup/verification_f1b/}.
 \item Literature survey and prior-art check: \path{r7_literature/LITERATURE.md};
   \path{r7_literature/refs.json} (\litDoiVerified{} of \litCount{} entries DOI-verified; only
   verified entries are cited); \path{r7_literature/PRIOR_ART_CHECK.md} (prior-art check; its
@@ -52,7 +72,7 @@ before submission \todo{archive}.
 Some files link file IDs to keys and must be given neither to an analyst nor to a public archive in
 their present form: the sealed and referee-side directories (\path{r6_m4_redesign/w5_campaign/referee_sealed/},
 \path{r6_m4_redesign/w6_ldirect/referee_sealed/}, \path{r6_m4_redesign/w7_campaign/referee_sim/}, and
-in the running M4H tracks \path{r6_m4_redesign/w8_hdirect/referee_sealed/} and
+in the M4H tracks \path{r6_m4_redesign/w8_hdirect/referee_sealed/} and
 \path{r6_m4_redesign/w11_campaign_v4/referee_sealed/}) and, as discussed in
 Section~\ref{sec:limits}, several verifier outputs, result files, logs and scripts, a review record
 and the registered campaign-v3 file. The current file IDs are therefore treated as exposed; a
