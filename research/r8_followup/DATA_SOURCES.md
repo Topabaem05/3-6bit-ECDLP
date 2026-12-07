@@ -295,8 +295,8 @@
 
 | 파일 | 저장소@커밋 | 크기(B) | git blob SHA | 읽은 이유 | 읽은 시각(UTC) |
 |:--|:--|--:|:--|:--|:--|
-| experiment78.html | SteveTipp/Qwork.github.io@854f5391eb083e2f3df0a50e99cf9e68e3b30d8b | 42602 | 5c4c92d7c1f961a9b5547d544dbafc4f3e512d0a | RE-T가 인용한 5비트 대조 실행 6개의 회로 설명 확인(이 파일은 RE-T 표에 기록되어 있지 않다) | 2026-12-07T06:3xZ |
-| projecteleven.py | GiancarloLelli/quantum@7925f6ec5b57f185d865eae71ea356c31965e8ad | 19903 | eac9f042b885bd37ff8c778af5947ea6b93165f6 | 추출 절차, 레지스터 배치, 인용 행 번호 확인 | 2026-12-07T06:3xZ |
+| experiment78.html | SteveTipp/Qwork.github.io@854f5391eb083e2f3df0a50e99cf9e68e3b30d8b | 42602 | 5c4c92d7c1f961a9b5547d544dbafc4f3e512d0a | RE-T가 인용한 5비트 대조 실행 6개의 회로 설명 확인(이 파일은 RE-T 표에 기록되어 있지 않다) | 2026-12-07 06:25–06:40Z(대략) |
+| projecteleven.py | GiancarloLelli/quantum@7925f6ec5b57f185d865eae71ea356c31965e8ad | 19903 | eac9f042b885bd37ff8c778af5947ea6b93165f6 | 추출 절차, 레지스터 배치, 인용 행 번호 확인 | 2026-12-07 06:25–06:40Z(대략) |
 | ripple_carry_shor.py | 같음 | 9076 | 4c5467c04dfb7c7df53b4bda351ce87b901b92e4 | 상수 적재(CMA_c), 측정 배치 확인 | 같음 |
 | google_semiclassical.py | 같음 | 7625 | bccb04e74087d4e5c4ff5f4b3c4a85ee7971d07a | 반고전 저장 순서, 추출 위임 확인 | 같음 |
 | quantum_oracle.py | 같음 | 16357 | bb879bed87d70f8965c20aef92ba265be794325f | 좌표 부호화의 decode(id 비트 → O), 349행 확인 | 같음 |

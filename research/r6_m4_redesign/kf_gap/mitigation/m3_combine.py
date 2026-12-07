@@ -56,13 +56,32 @@ def load_all():
     for p in sorted(glob.glob(os.path.join(M.OUT, "m2_*.json"))):
         res.update(json.load(open(p))["results"])
     circ, kf, inv = {}, {}, {}
-    for v in res.values():
+    for v in res.values():                       # repetitions ("repX" extras) of the same setting are merged
+        swap = v["extra"] == "swapdir"
+        k = (v["family"], float(v["eps"]), v["setting"], int(v["N"]))
         if v["kind"] == "circ":
-            P = {int(e): np.array(h, float) / v["T"] for e, h in v["label_hist"].items()}
-            k = (v["family"], float(v["eps"]), v["setting"], int(v["N"]))
-            (inv if v["extra"] == "swapdir" else circ)[k] = dict(P=P, T=v["T"])
+            tgt = inv if swap else circ
+            H = {int(e): np.array(h, float) for e, h in v["label_hist"].items()}
+            if k in tgt:
+                for e in H:
+                    tgt[k]["H"][e] += H[e]
+                tgt[k]["T"] += v["T"]
+            else:
+                tgt[k] = dict(H=H, T=v["T"])
         elif v["kind"] == "kf":
-            kf[(v["family"], float(v["eps"]), v["setting"], int(v["N"]))] = v
+            if k in kf:
+                kf[k]["T"] += v["T"]
+                c0, c1 = kf[k]["counts"], v["counts"]
+                for a in ("frozen_alarm", "cert_any"):
+                    c0[a] += c1[a]
+                for a in ("ruleEI_ge", "kfg_ge", "frozen_or_kfg"):
+                    for t in c0[a]:
+                        c0[a][t] += c1[a][t]
+            else:
+                kf[k] = json.loads(json.dumps(v))
+    for tgt in (circ, inv):
+        for k, v in tgt.items():
+            v["P"] = {e: h / v["T"] for e, h in v["H"].items()}
     return circ, kf, inv
 
 

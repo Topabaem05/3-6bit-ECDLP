@@ -141,11 +141,13 @@ def plan(name):
             for eps in g2:
                 jobs.append(("kf", fam, eps, "K-median", 32768, 1000, ""))
     elif name == "honest":
-        for setting in ("K-median", "K-layered", "K-median-x1.5"):
-            for N in (8192, 4096):
-                jobs.append(("circ", "none", 0.0, setting, N, 20000, ""))
-            for N in (8192, 32768):
-                jobs.append(("kf", "none", 0.0, setting, N, 20000 if N == 8192 else 5000, ""))
+        for rep in range(4):                       # 4 independent repetitions of T = 5,000 (merged in m3)
+            for setting in ("K-median", "K-layered", "K-median-x1.5"):
+                for N in (8192, 4096):
+                    jobs.append(("circ", "none", 0.0, setting, N, 5000, f"rep{rep}"))
+                jobs.append(("kf", "none", 0.0, setting, 8192, 5000, f"rep{rep}"))
+                if rep == 0:
+                    jobs.append(("kf", "none", 0.0, setting, 32768, 5000, f"rep{rep}"))
     elif name == "inversion":
         grid = [round(x, 2) for x in np.arange(0.04, 0.601, 0.02)]
         for fam in ("N1", "N2"):
