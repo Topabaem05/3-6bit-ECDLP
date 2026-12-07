@@ -22,6 +22,21 @@ the two H-D7 (3) rules:
       public decode BEFORE unsealing (preseal) and published; applied after unsealing (target_statuses_v42).
   H-D7 (3b) randomisation p-value (rule_v42_extras.perm_pvalue) for every valid Job B: report only.
 Blocking only: every addition turns a verdict into no-conclusion or removes a certification, never the reverse.
+
+w14 PART integrate fixes (orchestrator items 2, 3, 5; THEOREM_v4_2 sections B0, B3, B4):
+  F9  TWO SEALS.  gate() and the validity phase of unseal() receive the PSI seal only (KAT keys, KF; S0) as a dict;
+      unseal() computes Rep (gate RUN_B and Job B VALID) from the PSI seal FIRST, records it, and only then calls
+      open_sigma() (the SIGMA seal; s4g_referee.py final, after the decode commitments and the duplicate-key block are
+      public).  The pinned v4.1 walk is then repeated on the merged map and must give the same gate action and Job B
+      validity (else RuntimeError: fail closed).  The audits' label-invariant target binding must equal SIGMA
+      (else no conclusion, reason AUDIT_BINDING_NOT_SIGMA; the p-value is not computed).
+  F10 the per-target statuses, the duplicate block and the outcome never depend on the p computation: a failure of
+      the exact computation is recorded as p = "NOT COMPUTED" (rule_v42_extras v2).
+  F11 outcome label "partial (DUPLICATE_KEY)" when rule (a) blocked >= 1 target of a partial result.
+  F13 EXPORT FIDELITY (INT-E): preseal() takes the referee's re-fetch records (s4g_referee.py refetch: the IBM job of
+      the recorded ibm_job_id re-fetched and re-exported with the pinned exporter); a job with data whose record is
+      missing or whose re-exported sha256 differs from the published shot file has no verdict: Job A -> gate STOP /
+      no conclusion; Job B -> INVALID (no conclusion).
 """
 from __future__ import annotations
 
@@ -155,12 +170,35 @@ def target_ids(ctx, job="B"):
     return [p["id"] for j in ctx.c["jobs"] if j["name"] == job for p in j["pubs"] if p["role"] == "target"]
 
 
-def preseal(ctx, decodes, shot_paths, published, published_shots):
-    """Everything that does NOT need the sealed map: C1 for every job with data and the duplicate-key block of the
-    targets job (from the public decode).  Returns dict(c1={job: ...}, ok_jobs=[...], dup=... or None)."""
-    c1, ok_jobs = {}, []
+def export_check(job, refetch, published_shots_sha256):
+    """F13 (INT-E).  refetch = the referee's re-fetch record of this job (s4g_referee.py refetch) or None."""
+    if not isinstance(refetch, dict):
+        return dict(ok=False, reasons=["EXPORT_FIDELITY_NOT_CHECKED"])
+    reasons = []
+    if refetch.get("job") != job:
+        reasons.append("EXPORT_FIDELITY_RECORD_OF_ANOTHER_JOB")
+    if refetch.get("state") != "DONE":
+        reasons.append("EXPORT_FIDELITY_REFETCH_FAILED")
+    if not published_shots_sha256 or refetch.get("reexport_sha256") != published_shots_sha256:
+        reasons.append("EXPORT_FIDELITY_MISMATCH")
+    if refetch.get("ibm_job_id") is None or refetch.get("ibm_job_id") != refetch.get("recorded_ibm_job_id"):
+        reasons.append("EXPORT_FIDELITY_JOB_ID")
+    return dict(ok=not reasons, reasons=sorted(set(reasons)), ibm_job_id=refetch.get("ibm_job_id"),
+                reexport_sha256=refetch.get("reexport_sha256"), published_sha256=published_shots_sha256)
+
+
+def preseal(ctx, decodes, shot_paths, published, published_shots, refetch=None):
+    """Everything that does NOT need any seal: export fidelity (F13) and C1 for every job with data, and the
+    duplicate-key block of the targets job (from the public decode).  Returns dict(c1={job: ...}, export={job: ...},
+    ok_jobs=[...], dup=... or None).  refetch=None (no export-fidelity block requested) skips F13."""
+    c1, ok_jobs, exp = {}, [], {}
     for j, dec in decodes.items():
         r = check_decode(ctx, j, dec, shot_paths.get(j, ""), published.get(j), published_shots.get(j))
+        if refetch is not None:
+            e = export_check(j, refetch.get(j), published_shots.get(j))
+            exp[j] = e
+            if not e["ok"]:
+                r = dict(r, ok=False, reasons=sorted(set(r["reasons"] + e["reasons"])))
         c1[j] = r
         if r["ok"]:
             ok_jobs.append(j)
@@ -173,7 +211,7 @@ def preseal(ctx, decodes, shot_paths, published, published_shots):
                    n_certified_in=b["n_certified_in"], n_certified_out=b["n_certified_out"],
                    note="computed from the public decode BEFORE the sealed map was opened (H-D7 item 3a); "
                         "IDs here carry CERTIFIED keys only, no sealed key")
-    return dict(c1=c1, ok_jobs=ok_jobs, dup=dup)
+    return dict(c1=c1, export=exp, ok_jobs=ok_jobs, dup=dup)
 
 
 def _no_conclusion(reason, trail=None, **kw):
@@ -181,40 +219,94 @@ def _no_conclusion(reason, trail=None, **kw):
                 n_false_raw=0, n_certified_correct=0, **kw)
 
 
-def gate(ctx, decode_A, kfg_A, shot_A, sealed_path, published_A, published_shots_A):
-    """Gate of the first job (after C1).  Returns dict(action, reasons, c1, gate41)."""
-    r = check_decode(ctx, decode_A["job"] if isinstance(decode_A, dict) else "A", decode_A, shot_A, published_A,
-                     published_shots_A)
+def gate(ctx, decode_A, kfg_A, shot_A, psi_map, published_A, published_shots_A, refetch_A=None):
+    """Gate of the first job (after F13 and C1).  psi_map: the PSI seal (dict; F9: the gate never sees sigma).
+    refetch_A: the referee's re-fetch record of job A (F13; None = not requested).  Returns dict(action, reasons, c1,
+    export, gate41)."""
+    job = decode_A["job"] if isinstance(decode_A, dict) else "A"
+    r = check_decode(ctx, job, decode_A, shot_A, published_A, published_shots_A)
+    e = export_check(job, refetch_A, published_shots_A) if refetch_A is not None or getattr(ctx, "export_required",
+                                                                                            False) else None
+    if e is not None and not e["ok"]:
+        r = dict(r, ok=False, reasons=sorted(set(r["reasons"] + e["reasons"])))
     if not r["ok"]:
-        return dict(action="STOP", reasons=r["reasons"], c1=r, gate41=None)
-    g = ctx.RV41.gate_decision_v41(ctx.ctx41, decode_A, sealed_path, shot_A, kfg_A, published_A)
-    return dict(action=g["action"], reasons=g["reasons"], c1=r, gate41=g)
+        return dict(action="STOP", reasons=r["reasons"], c1=r, export=e, gate41=None)
+    _psi_only(psi_map, ctx)
+    g = ctx.RV41.gate_decision_v41(ctx.ctx41, decode_A, psi_map, shot_A, kfg_A, published_A)
+    return dict(action=g["action"], reasons=g["reasons"], c1=r, export=e, gate41=g)
 
 
-def unseal(ctx, pre, decodes, kfgs, shot_paths, sealed_path, sealed_order, submission_record_B, published):
-    """Verdict after preseal.  Opens the sealed map (sealed_path) and uses the sealed Job B order block."""
+def _psi_only(psi_map, ctx):
+    """F9: the map handed to gate / validity code holds no target entry."""
+    tids = set(target_ids(ctx, [j["name"] for j in ctx.c["jobs"] if j.get("kind") == "targets"][0]))
+    circ = psi_map.get("circuits", psi_map) if isinstance(psi_map, dict) else None
+    if not isinstance(circ, dict) or set(circ) & tids:
+        raise RuntimeError("the gate / validity phase received a map with target entries (PSI seal expected)")
+
+
+def unseal(ctx, pre, decodes, kfgs, shot_paths, psi_map, open_sigma, sealed_order, submission_record_B, published,
+           binding=None):
+    """Verdict after preseal.  F9: (1) PSI phase -- gate and Job B validity from the PSI seal only (Rep is fixed here);
+    (2) open_sigma() -> SIGMA seal; (3) the pinned v4.1 walk on the merged map (must agree with (1)); (4) v4.2 statuses
+    (duplicate block, outcome, then the p-value).  binding: the audits' label-invariant target binding {ID: key}
+    (computed before the SIGMA seal is opened) or None."""
     RF = ctx.ctx41.RF
     first = RF.first_job(ctx.c)
     bad = {j: r for j, r in pre["c1"].items() if not r["ok"]}
     if first not in decodes:
         return _no_conclusion(f"job {first} has no analysed data")
     if first in bad:
-        return _no_conclusion(f"job {first}: decode integrity failed (C1): " + ",".join(bad[first]["reasons"]), c1=pre["c1"])
-    dec_ok = {j: d for j, d in decodes.items() if j not in bad}
-    res = ctx.RV41.campaign_referee_v41(ctx.ctx41, dec_ok, kfgs, sealed_path, shot_paths, submission_record_B,
-                                        sealed_order, published)
-    res = dict(res, format=FORMAT, c1=pre["c1"], v41_outcome=res.get("outcome"))
+        return _no_conclusion(f"job {first}: decode integrity / export fidelity failed (C1 / F13): " +
+                              ",".join(bad[first]["reasons"]), c1=pre["c1"], export=pre.get("export"))
+    _psi_only(psi_map, ctx)
+    # ---------------------------------------------------------------- (1) PSI phase: Rep before sigma
+    gA = ctx.RV41.gate_decision_v41(ctx.ctx41, decodes[first], psi_map, shot_paths[first], kfgs.get(first),
+                                    published.get(first))
     second = RF.next_job(ctx.c, first, "RUN_B")
-    if second in bad and res.get("trail") and res["trail"][-1].get("job") == first:
-        # A said RUN_B but B's decode failed C1: no verdict on B
-        return dict(_no_conclusion(f"job {second}: decode integrity failed (C1): " + ",".join(bad[second]["reasons"]),
-                                   trail=res.get("trail")), c1=pre["c1"], v41_outcome=res.get("v41_outcome"))
-    last = (res.get("trail") or [{}])[-1]
+    psi_phase = dict(gate_action=gA["action"], gate_reasons=gA["reasons"], validity=None, validity_reasons=None)
+    if gA["action"] == "RUN_B" and second in decodes and second not in bad:
+        vB, _kat = ctx.RV41.job_b_validity_v41(ctx.ctx41, decodes[second], psi_map, shot_paths[second],
+                                               kfgs.get(second), submission_record_B, sealed_order,
+                                               published.get(second))
+        psi_phase.update(validity=vB["validity"], validity_reasons=vB["reasons"])
+    psi_phase["sigma_opened_after"] = True
+    # ---------------------------------------------------------------- (2) SIGMA seal
+    sigma = open_sigma()
+    merged = {"circuits": dict(psi_map.get("circuits", psi_map))}
+    for k, v in sigma.get("circuits", sigma).items():
+        if k in merged["circuits"]:
+            raise RuntimeError("an ID is in both seals")
+        merged["circuits"][k] = v
+    dec_ok = {j: d for j, d in decodes.items() if j not in bad}
+    res = ctx.RV41.campaign_referee_v41(ctx.ctx41, dec_ok, kfgs, merged, shot_paths, submission_record_B,
+                                        sealed_order, published)
+    res = dict(res, format=FORMAT, c1=pre["c1"], export=pre.get("export"), v41_outcome=res.get("outcome"),
+               psi_phase=psi_phase)
+    tr = res.get("trail") or []
+    if tr and tr[0].get("action") != psi_phase["gate_action"]:
+        raise RuntimeError("gate action differs between the PSI phase and the merged map (fail closed)")
+    if len(tr) > 1 and tr[1].get("validity") != psi_phase["validity"]:
+        raise RuntimeError("Job B validity differs between the PSI phase and the merged map (fail closed)")
+    if second in bad and tr and tr[-1].get("job") == first:
+        # A said RUN_B but B's decode failed C1 or its export fidelity (F13): B INVALID, no verdict on B
+        why = ",".join(bad[second]["reasons"])
+        kind = "export fidelity (F13)" if any(x.startswith("EXPORT_FIDELITY") for x in bad[second]["reasons"]) \
+            else "decode integrity (C1)"
+        out = dict(_no_conclusion(f"job {second} INVALID: {kind} failed: {why}", trail=tr + [dict(
+            job=second, kind="targets", validity="INVALID", reasons=bad[second]["reasons"])]), c1=pre["c1"],
+            export=pre.get("export"), v41_outcome=res.get("v41_outcome"), psi_phase=psi_phase)
+        return out
+    last = tr[-1] if tr else {}
     if last.get("kind") == "targets" and last.get("validity") != "INVALID" and ctx.RX is not None:
-        keys = RF.load_sealed(sealed_path)
         tids = target_ids(ctx, last["job"])
+        true_map = {t: merged["circuits"][t]["key"] for t in tids}
+        if binding is not None and any(binding.get(t) != true_map[t] for t in tids):
+            return dict(_no_conclusion("audit target binding differs from the SIGMA seal (AUDIT_BINDING_NOT_SIGMA): "
+                                       "the instance's circuits do not carry the sealed keys; randomisation NOT "
+                                       "COMPUTED", trail=tr), c1=pre["c1"], export=pre.get("export"),
+                        v41_outcome=res.get("v41_outcome"), psi_phase=psi_phase,
+                        randomisation=dict(computed=False, p="NOT COMPUTED", reason="AUDIT_BINDING_NOT_SIGMA"))
         cert = ctx.RX.certified_keys_from_decode(decodes[last["job"]], tids)
-        true_map = {t: keys[t]["key"] for t in tids}
         st = ctx.RX.target_statuses_v42(cert, true_map)
         if not ctx.dup_enabled:
             raise RuntimeError("randomisation without duplicate block is not a registered combination")
@@ -224,12 +316,19 @@ def unseal(ctx, pre, decodes, kfgs, shot_paths, sealed_path, sealed_order, submi
             rows[t] = dict(r0, outcome=st["status"][t], cert_key_v41=r0.get("cert_key"),
                            cert_key=st["blocked"]["cert"][t])
         rand = st["randomisation"] if ctx.rand_enabled else None
+        partial_dup = getattr(ctx.RX, "PARTIAL_DUP", "partial (DUPLICATE_KEY)")
         reason = {"success": "all targets CERTIFIED_CORRECT after the duplicate-key block, no false certification",
                   "failure-false-certification": f"{st['n_false']} false certification(s) in a valid job (after the "
                                                  "duplicate-key block)",
                   "partial": f"{st['n_correct']}/{len(tids)} targets certified correctly, none false",
+                  partial_dup: f"{st['n_correct']}/{len(tids)} targets certified correctly, none false after the "
+                               f"duplicate-key block; DUPLICATE_KEY: {st['n_blocked']} target(s) blocked "
+                               f"({st['n_false_removed']} false / {st['n_correct_removed']} correct certification(s) "
+                               "removed): evidence that the v4.1 path or (C_tau) failed for >= 1 target; no "
+                               "conditional per-key guarantee for the remaining certifications",
                   "no-conclusion": "valid job, no certification left after the duplicate-key block"}[st["outcome"]]
-        res.update(outcome=st["outcome"], reason=reason, targets=rows, n_certified_correct=st["n_correct"],
+        res.update(outcome=st["outcome"], outcome_base=st.get("outcome_base", st["outcome"]),
+                   flags=st.get("flags", []), reason=reason, targets=rows, n_certified_correct=st["n_correct"],
                    n_false_reported=st["n_false"], n_false_raw=res.get("n_false_raw"),
                    duplicate=dict(flag=st["duplicate_flag"], n_blocked=st["n_blocked"],
                                   duplicate_keys=st["blocked"]["duplicate_keys"],
@@ -249,10 +348,13 @@ def public_summary(ctx, res):
     by_key.sort(key=lambda r: r["key"])
     trail = [{k: v for k, v in t.items() if k != "kat"} for t in res.get("trail", [])]
     rand = res.get("randomisation")
+    keys_r = ("M_obs", "r_certified", "p", "p_float", "log10_p", "tail_count", "n_factorial", "computed", "error")
     return dict(format=FORMAT + "/public", campaign_sha256=ctx.sha, outcome=res["outcome"], reason=res.get("reason"),
+                outcome_base=res.get("outcome_base", res["outcome"]), flags=res.get("flags", []),
+                psi_phase=res.get("psi_phase"),
+                export={j: dict(ok=r["ok"], reasons=r["reasons"]) for j, r in (res.get("export") or {}).items()},
                 n_targets=res.get("n_targets"), n_certified_correct=res.get("n_certified_correct"),
                 n_false_reported=res.get("n_false_reported"), trail=trail, per_target_sorted_by_key=by_key,
                 duplicate=res.get("duplicate"),
-                randomisation=None if not rand else {k: rand[k] for k in ("M_obs", "r_certified", "p", "p_float",
-                                                                         "log10_p", "tail_count", "n_factorial")},
+                randomisation=None if not rand else {k: rand.get(k) for k in keys_r if k in rand},
                 c1={j: dict(ok=r["ok"], reasons=r["reasons"]) for j, r in (res.get("c1") or {}).items()})
