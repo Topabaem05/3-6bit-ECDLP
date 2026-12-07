@@ -217,7 +217,25 @@ def main():
         except ValueError:
             raised += 1
     out["validation"] = dict(n=len(bad_inputs), raised_ValueError=raised)
-    out["all_ok"] = bool(out["classes"]["all_three_methods_equal"] and out["random_labelled"]["mismatches"] == 0
+    # ---------------------------------------------------------------- 6 post-block table p(r, M) and the 1e-6 reading
+    tab, equiv, min_p_false = [], True, None
+    for r in range(N + 1):
+        cert = {IDS[i]: (i + 1 if i < r else 0) for i in range(N)}
+        Nc = R.null_counts(cert)
+        for M in range(r + 1):
+            if Nc[M] == 0:
+                continue                                  # not attainable (e.g. r = 10, M = 9)
+            pf = Fraction(sum(Nc[M:]), NF)
+            f = r - M
+            tab.append(dict(r=r, M=M, f=f, p=f"{pf.numerator}/{pf.denominator}", p_float=float(pf)))
+            if (pf <= Fraction(1, 10 ** 6)) != (f == 0 and r >= 8):
+                equiv = False
+            if f >= 1 and (min_p_false is None or pf < min_p_false):
+                min_p_false = pf
+    out["post_block_table"] = dict(rows=tab, p_le_1e6_iff_no_false_and_r_ge_8=equiv,
+                                   min_p_given_a_false_certification=f"{min_p_false.numerator}/{min_p_false.denominator}",
+                                   min_p_given_a_false_certification_float=float(min_p_false))
+    out["all_ok"] = bool(out["post_block_table"]["p_le_1e6_iff_no_false_and_r_ge_8"] and out["classes"]["all_three_methods_equal"] and out["random_labelled"]["mismatches"] == 0
                          and out["known_values"]["all_ok"] and out["rule_a_unit"]["all_ok"]
                          and out["rule_a_vectorised"]["mismatches"] == 0
                          and all(v for k, v in out["rule_a_vectorised"].items() if k.startswith("L"))
@@ -229,6 +247,7 @@ def main():
     print("classes", out["classes"]["n_classes"], out["classes"]["all_three_methods_equal"], "| random", bad,
           "| known", out["known_values"]["all_ok"], kv, "| unit", out["rule_a_unit"], "| vec",
           {k: v for k, v in out["rule_a_vectorised"].items()}, "| validation", raised, "/", len(bad_inputs),
+          "| 1e-6 reading", equiv, "min p with a false", out["post_block_table"]["min_p_given_a_false_certification"],
           "| ALL", out["all_ok"], "| sec", out["sec"])
 
 

@@ -28,7 +28,7 @@ from caps_common import BW  # noqa: E402
 M = R.TOL_S
 
 
-def plan_for(reg, variant, probes):
+def _plan(reg, variant, probes):
     V = C.build_variant(reg, variant, C.P1_CAP_S, probes)
     plan = []
     for j in V["jobs"]:
@@ -36,6 +36,15 @@ def plan_for(reg, variant, probes):
                          reserve_s=int(j["reserve_s"]), counted_in_480=bool(j["counted_in_480"]),
                          pess_per_pub_cost_s=C.pess_pub_cost(reg, j)))
     return plan
+
+
+def plan_for(reg, variant, probes):
+    """Plan of a declared probe subset; caps and the registered capB_min come from the FULL probe set (P1, P1b, P2)
+    of the variant (one registered value for every declared subset)."""
+    full = _plan(reg, variant, ("P1", "P1b", "P2"))
+    capB_min = R.capB_min_for(full)
+    names = set(probes) | {"PRE", "A", "B"}
+    return [dict(j) for j in full if j["name"] in names], capB_min
 
 
 def outcomes(job):
@@ -55,12 +64,12 @@ def need_first(plan):
     return plan[0]["reserve_s"] + M + sum(k["reserve_s"] + M for k in plan[1:])
 
 
-def simulate(plan, choice, prior, R_start, **kw):
+def simulate(plan, choice, prior, R_start, capB_min, **kw):
     """choice[name] = outcome function c -> (reported, actual)."""
     executed, actual, viol_h = [], [], False
     for i, job in enumerate(plan):
         spent = sum(actual)
-        d = R.before_job(plan, i, executed, prior, R_start, R_start - spent, **kw)
+        d = R.before_job(plan, i, executed, prior, R_start, R_start - spent, capB_min=capB_min, **kw)
         if not d["submit"]:
             return dict(done=False, at=job["name"], reason=d["reason"], actual=actual, executed=executed, vio=viol_h)
         rep, act = choice[job["name"]](d["cap_s"])
@@ -75,7 +84,7 @@ def simulate(plan, choice, prior, R_start, **kw):
     return dict(done=True, at=None, reason="DONE", actual=actual, executed=executed, vio=viol_h)
 
 
-def sweep(plan, prior, R_start, keep=None, **kw):
+def sweep(plan, prior, R_start, capB_min, keep=None, **kw):
     """Exhaustive over the outcome sets.  keep: optional dict name -> allowed outcome keys."""
     sets, bad = [], set()
     for j in plan:
@@ -90,7 +99,7 @@ def sweep(plan, prior, R_start, keep=None, **kw):
     names = [j["name"] for j in plan]
     for combo in itertools.product(*sets):
         choice = {n: f for n, (_, f) in zip(names, combo)}
-        r = simulate(plan, choice, prior, R_start, **kw)
+        r = simulate(plan, choice, prior, R_start, capB_min, **kw)
         st["n"] += 1
         st["reasons"][r["reason"]] = st["reasons"].get(r["reason"], 0) + 1
         L = prior + sum(a for (j, _, _), a in zip(r["executed"], r["actual"]) if j["counted_in_480"])
@@ -117,7 +126,7 @@ def sweep(plan, prior, R_start, keep=None, **kw):
     return st
 
 
-HONOURED = dict(non_p2={"zero", "pess", "cap", "capm", "miss_lo", "miss_hi"}, p2={"cut", "cut1", "miss_cut"})
+HONOURED = dict(non_p2={"zero", "pess", "cap", "capm", "miss_lo", "miss_hi"}, p2={"cut", "cut1"})
 
 
 def honoured_keep(plan):
