@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import cklib as K  # noqa: E402
 
-OUT = os.path.join(HERE, "out", "s1_validate.json")
+OUT = os.environ.get("CK_OUT", os.path.join(HERE, "out", "s1_validate.json"))
 
 
 def test_ops():
