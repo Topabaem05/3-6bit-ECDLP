@@ -53,8 +53,7 @@ def carry_eps(ops, setting, extra):
         idx = [slice(None)] * 11
         idx[ar] = 1
         idx[ac] = 1
-        p1 = float(np.real(np.einsum("b...->b", R[tuple(idx)].reshape(B, 16, 16)[:, np.arange(16), np.arange(16)]
-                                     [..., None]).sum()))
+        p1 = float(np.real(np.einsum("bii->b", R[tuple(idx)].reshape(B, 16, 16))).sum())
         tot = float(np.real(np.einsum("bii->b", sim.R.reshape(B, 32, 32)).sum()))
         leak = sim.leaked_mass()
         eps.append(dict(stage=s, P_ctrl_1=p1 / (tot + leak), P_leaked=leak / (tot + leak)))

@@ -55,7 +55,8 @@ def groups():
     g["combo"] = [("p2_combo_laws.npz", f"combo_{n}|{s}") for n in ("plausible", "pessimistic", "extreme")
                   for s in ("K-median", "K-mcm3", "K-median-x2")]
     g["copy"] = [("p2b_reference_laws.npz", f"copy|eps={e}") for e in ("0.02", "0.05", "0.1", "0.2", "0.3")]
-    rob = json.load(open(os.path.join(HERE, "out", "p2_robust.json")))
+    rp = os.path.join(HERE, "out", "p2_robust.json")
+    rob = json.load(open(rp)) if os.path.exists(rp) else dict(configs=[])
     g["robust"] = [("p2_robust_laws.npz", c["name"]) for c in rob["configs"] if c["summary"]["max_wrong_adv"] > -0.03
                    or "robust_leak3e-3w" in c["name"]]
     return g
