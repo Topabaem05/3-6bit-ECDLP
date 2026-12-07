@@ -10,18 +10,32 @@ Inputs (read only):
   research/r6_m4_redesign/paper/figures/manifest.json   figures, outputs, caption drafts
   research/r6_m4_redesign/MILESTONE.md, MILESTONE_H.md, REPORT_M4_재설계.md (labels, verdicts)
   research/r6_m4_redesign/w6_rigorous/out/s6_nulls_N*.json (aggregate null-test counts)
-  research/r6_m4_redesign/verification/v_eval3/results.json  only if it carries a FINAL
-      M4H verdict; partial outputs are never used.
+  the evidence file named in a macro's source path, for one aggregate sibling field
+      (the trial count next to a probability), never for per-key fields
+  research/r6_m4_redesign/verification/v_eval3/results.json  only if it carries an explicit
+      status "final" and an exact verdict that MILESTONE_H.md's verdict record repeats;
+      partial outputs are never used.
 
 Rules:
   * Every number in the block comes from a macro value or an evidence file read here.
     The static Korean templates carry no result numbers; a self-audit warns if one does.
-  * A missing macro prints a warning and shows "—"; the README is never left half-written.
-  * No file-ID -> key mapping and no per-key data are read or written.
+  * Any warning (missing macro, unreadable milestone, missing figure, ...) stops the run:
+    README is left unchanged and the exit code is 3.  --allow-warnings writes anyway and
+    shows missing values as "—".
+  * A missing or incomplete figures manifest (for example during build_all.sh, which
+    rebuilds it figure by figure) is an error: README is left unchanged, exit code 2.
+  * An M4H verdict is shown only if v_eval3 says status "final", its verdict is exactly
+    REACHED / NOT REACHED / 도달 / 미도달, and MILESTONE_H.md's 판정 기록 holds the same
+    verdict.  If the two disagree, README is left unchanged and the exit code is 2.
+  * Without --date, the "마지막 갱신" date changes only when the rest of the block changes.
+  * No file-ID -> key mapping and no per-key data are written.
   * All results are simulation-only under an assumed noise model.
 
+Exit codes: 0 written or already up to date; 2 input error or M4H verdict conflict;
+3 warnings (README unchanged unless --allow-warnings).
+
 Usage:
-  .venv/bin/python -I tools/update_readme.py [--date YYYY-MM-DD] [--dry-run]
+  .venv/bin/python -I tools/update_readme.py [--date YYYY-MM-DD] [--dry-run] [--allow-warnings]
 Regenerate the evidence first with research/r6_m4_redesign/paper/scripts/build_all.sh.
 """
 from __future__ import annotations
@@ -53,8 +67,13 @@ REPORT = R6 / "REPORT_M4_재설계.md"
 BEGIN = "<!-- RESULTS:BEGIN -->"
 END = "<!-- RESULTS:END -->"
 DASH = "—"
+DATE_LINE = re.compile(r"(마지막 갱신: )\d{4}-\d{2}-\d{2}")
 
 WARNINGS: list[str] = []
+
+
+class InputError(Exception):
+    """An input problem that must stop the run without touching README (exit 2)."""
 
 
 def warn(msg: str) -> None:
@@ -161,6 +180,36 @@ def fmt_value(v) -> str | None:
 
 def fmt_int(n) -> str | None:
     return None if n is None else f"{int(n):,}"
+
+
+def num(macros: dict, name: str):
+    """Numeric value of a macro, or None."""
+    v = (macros.get(name) or {}).get("value")
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
+def source_dig(macros: dict, name: str, last_key: str | None = None):
+    """Follow a macro's 'file :: a > b > c' source path; optionally swap the last key.
+
+    Used only to read one aggregate sibling field (e.g. the trial count stored next to
+    the probability the macro reports).  Returns None (with a warning) on any failure.
+    """
+    m = macros.get(name)
+    mo = re.match(r"^\s*(\S+\.json)\s*::\s*(.+?)\s*$", (m or {}).get("source", ""))
+    if not mo:
+        warn(f"macro '{name}' has no file :: key-path source")
+        return None
+    keys = [k.strip() for k in mo.group(2).split(">")]
+    if last_key is not None:
+        keys[-1] = last_key
+    try:
+        cur = read_json(RESEARCH / mo.group(1))
+        for k in keys:
+            cur = cur[int(k)] if isinstance(cur, list) else cur[k]
+    except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
+        warn(f"cannot follow source of macro '{name}' ({exc})")
+        return None
+    return cur
 
 
 # ---------------------------------------------------------------------------
@@ -271,6 +320,24 @@ def id_range(ids: list[str]) -> str | None:
     return f"{ids[0]}–{ids[-1]}" if ids else None
 
 
+def table_rows(body: str) -> list[list[str]]:
+    """Cells of numbered Markdown table rows ('| 3 | ... |'); escaped pipes kept inside cells."""
+    rows = []
+    for line in body.splitlines():
+        if re.match(r"^\|\s*\d+\s*\|", line):
+            cells = re.split(r"(?<!\\)\|", line.strip().strip("|"))
+            rows.append([c.strip() for c in cells])
+    return rows
+
+
+VERDICT_WORD = r"(미도달|도달|NOT[ _]REACHED|REACHED)"
+
+
+def m4h_label(verdict: str) -> str:
+    """'도달' / '미도달' for an exact verdict word (see VERDICT_WORD)."""
+    return "미도달" if re.fullmatch(r"NOT[ _]REACHED|미도달", verdict.strip(), re.I) else "도달"
+
+
 def milestone_info() -> dict:
     out: dict = {}
     md = read_text(MILESTONE)
@@ -286,13 +353,25 @@ def milestone_info() -> dict:
     mo = re.search(r"판정 대상:\s*([^,，\n]+?\([^)]*\))", md)
     out["m4r_design"] = mo.group(1).strip() if mo else None
     head, body = section(md, r"^결정 보완")
+    out.update(dec_n=None, dec_anchor="", dec_pending=False, dec_subst=None, dec_strict=None, dec_hd=None)
     if head:
-        out["dec_n"] = len(re.findall(r"^\|\s*\d+\s*\|", body, re.M)) or None
+        rows = table_rows(body)
+        out["dec_n"] = len(rows) or None
         out["dec_anchor"] = gh_slug(head)
         out["dec_pending"] = "사후 확인은 아직 없다" in body
+        # Last column: "문구대로 읽으면 판정이 바뀌는가".
+        subst = [r[0] for r in rows if not (r[-1] in ("—", "-", "") or r[-1].startswith("아니다")
+                                             or r[-1].startswith("아마 아니다"))]
+        strict = [r[0] for r in rows if "더 엄격한 쪽" in r[-1]]
+        hd = [r[0] for r in rows if "H-direct" in r[-1] and "Aer" in r[-1]]
+        out["dec_subst"] = ", ".join(subst) or None
+        out["dec_strict"] = ", ".join(strict) or None
+        if len(hd) == 1:
+            out["dec_hd"] = hd[0]
+        else:
+            warn(f"expected one decision about the H-direct Aer comparison in MILESTONE.md, found {len(hd)}")
     else:
         warn("section '결정 보완' not found in MILESTONE.md")
-        out.update(dec_n=None, dec_anchor="", dec_pending=False)
 
     mh = read_text(MILESTONE_H)
     hids = table_ids(mh, r"^\|\s*ID\s*\|\s*기준")
@@ -301,8 +380,15 @@ def milestone_info() -> dict:
     mo = re.search(r"주 설계:\s*([^|\n]+?\([^)]*\)),\s*고정 N_T\s*=\s*([\d,]+)", mh)
     out["m4h_design"] = mo.group(1).strip() if mo else None
     out["m4h_nt"] = mo.group(2) if mo else None
-    _, rec = section(mh, r"^판정 기록")
-    out["m4h_record_empty"] = (not rec.strip()) or ("아직 없음" in rec)
+    out["m4h_auto"] = "자동승인으로 정했다" in mh
+    out["m4h_post_pending"] = bool(re.search(r"사후 확인은 (따로 남는다|아직 없)", mh))
+    head, rec = section(mh, r"^판정 기록")
+    rec_s = rec.strip()
+    if head is None:
+        warn("section '판정 기록' not found in MILESTONE_H.md")
+    out["m4h_record_empty"] = (not rec_s) or bool(re.fullmatch(r"\(?\s*아직 없음\s*\)?", rec_s))
+    rv = re.findall(r"^###\s*\d+차 판정\s*[—-]\s*" + VERDICT_WORD, rec, re.M | re.I)
+    out["m4h_record_verdict"] = m4h_label(rv[-1]) if rv else None
 
     rp = read_text(REPORT)
     mo = re.search(r"^###\s+((\d+\.\d+)\s+한계[^\n]*)$", rp, re.M)
@@ -312,11 +398,31 @@ def milestone_info() -> dict:
     else:
         warn("limitations section not found in REPORT_M4_재설계.md")
         out.update(rep_lim_sec=None, rep_lim_anchor="")
+    mo = re.search(r"^###\s+((\d+\.\d+)\s+용어)\s*$", rp, re.M)
+    if mo:
+        out["rep_term_sec"] = mo.group(2)
+        out["rep_term_anchor"] = gh_slug(mo.group(1))
+    else:
+        warn("glossary section not found in REPORT_M4_재설계.md")
+        out.update(rep_term_sec=None, rep_term_anchor="")
+    # R5 recorded per-shot cost (the report marks its origin as unknown).
+    mo = re.search(r"R5 기록값\s*\(\s*([0-9.]+)\s*[–-]\s*([0-9.]+)\s*ms", rp)
+    out["r5_lo"], out["r5_hi"] = (mo.group(1), mo.group(2)) if mo else (None, None)
+    if not mo:
+        warn("R5 recorded per-shot cost not found in REPORT_M4_재설계.md")
+    # Cross-check the decisions that can change the verdict against REPORT §7.1.
+    _, judg = section(rp, r"^\d+\.\d+\s+판정\s*$")
+    mo = re.search(r"실질적인 차이를 만드는 것은(.*?)이다\.", judg, re.S)
+    if mo and out.get("dec_subst"):
+        rep_set = set(re.findall(r"결정\s*(\d+)", mo.group(1)))
+        if rep_set != set(out["dec_subst"].split(", ")):
+            warn(f"decisions that can change the verdict differ: MILESTONE.md {out['dec_subst']} "
+                 f"vs REPORT {sorted(rep_set)}")
+    elif out.get("dec_subst"):
+        warn("could not cross-check the substantive decisions against the REPORT verdict section")
     return out
 
 
-M4H_FINAL = re.compile(r"(NOT[ _]REACHED|REACHED|미도달|도달)", re.I)
-M4H_NONFINAL = {"running", "partial", "in_progress", "in progress", "draft", "pending"}
 M4H_VERDICT_PATHS = [("verdict", "overall"), ("verdict", "milestone"), ("overall_verdict",), ("verdict",)]
 # Same candidate key paths as paper/scripts/make_numbers.py (not imported on purpose).
 M4H_FIELDS = {
@@ -337,7 +443,12 @@ def _dig(data, path):
 
 
 def m4h_final(path: Path):
-    """(verdict string, data) if v_eval3 results carry a FINAL verdict, else (None, None)."""
+    """(label '도달'/'미도달', data) if v_eval3 results carry a FINAL verdict, else (None, None).
+
+    Final means: top-level status is exactly "final" (allow-list), and every verdict string
+    found at the candidate paths is exactly one of REACHED / NOT REACHED / 도달 / 미도달.
+    Conflicting verdict strings raise InputError.
+    """
     if not path.exists():
         return None, None
     try:
@@ -346,9 +457,12 @@ def m4h_final(path: Path):
         warn(f"{exc}; M4H treated as in progress")
         return None, None
     if not isinstance(data, dict):
+        warn(f"{path}: not a JSON object; M4H treated as in progress")
         return None, None
-    if str(data.get("status", "final")).strip().lower() in M4H_NONFINAL:
+    status = data.get("status")
+    if not (isinstance(status, str) and status.strip().lower() == "final"):
         return None, None
+    labels = set()
     for p in M4H_VERDICT_PATHS:
         try:
             cur = _dig(data, p)
@@ -357,15 +471,15 @@ def m4h_final(path: Path):
         cands = [cur] if isinstance(cur, str) else (
             [cur.get(k) for k in ("overall", "milestone", "M4H", "final")] if isinstance(cur, dict) else [])
         for c in cands:
-            if isinstance(c, str) and M4H_FINAL.search(c):
-                return c, data
-    return None, None
-
-
-def m4h_label(verdict: str) -> str:
-    if re.search(r"NOT[ _]REACHED|미도달", verdict, re.I):
-        return "미도달"
-    return "도달"
+            if isinstance(c, str) and re.fullmatch(VERDICT_WORD, c.strip(), re.I):
+                labels.add(m4h_label(c))
+    if len(labels) > 1:
+        raise InputError(f"{path}: conflicting M4H verdict strings {sorted(labels)}")
+    if not labels:
+        warn(f"{path}: status 'final' but no exact verdict (REACHED / NOT REACHED / 도달 / 미도달); "
+             "M4H treated as in progress")
+        return None, None
+    return labels.pop(), data
 
 
 # ---------------------------------------------------------------------------
@@ -375,57 +489,63 @@ def m4h_label(verdict: str) -> str:
 FIG_KO = {
     "fig1_concept": (
         "개념: 동적 회로와 블라인드 인증 절차",
-        "(a) 제어 큐비트 하나를 재활용하는 반고전 위상 추정 회로입니다. 레지스터 a는 G의 배수 "
-        "{numMa}단계, 레지스터 b는 Q = [d]G의 배수 {numMb}단계를 더하고, 단계마다 중간 측정·피드포워드 "
-        "위상 보정·조건부 리셋을 씁니다. (b) KAT 관문, KAT 데이터로만 정한 샷 수, 블라인드 표적, "
-        "분석자의 규칙 S, 봉인 대응표를 가진 심판으로 이어지는 인증 절차입니다.",
+        "(a) 제어 큐비트 하나를 재활용하는 반고전 위상 추정 회로입니다. 앞 {numMa}단계(a-단계)는 G의 배수를, "
+        "뒤 {numMb}단계(b-단계)는 Q = [d]G의 배수를 같은 {numRegBits}큐비트 점 레지스터에 더합니다. "
+        "단계마다 중간 측정, 피드포워드 위상 보정, 조건부 리셋을 씁니다. (b) 인증 절차입니다. KAT 관문, "
+        "KAT 데이터로만 정한 샷 수, 블라인드 표적, 분석자의 규칙 S, 봉인 대응표를 가진 심판 순서로 "
+        "이어집니다.",
     ),
     "fig2_resources": (
         "자원: CZ 수와 손익분기",
-        "(a) 키당 회로의 CZ 수입니다. 원본 {czPackage}개(키 {numPackageKey}만)가 판정 설계 L-direct "
-        "{czLdirectMin}–{czLdirectMax}개, 하드웨어 권고 설계 H-direct {czHdirectMin}–{czHdirectMax}개로 "
-        "줄었고, 빗금 친 L-merged는 회로에서 키가 드러나므로 판정에 쓰지 않습니다. (b) H-direct에 항등 CZ "
-        "쌍을 넣어 키울 때 규칙 R의 최악 키 N90입니다. K-median에서 N90 기준선({breakevenTargetLow}, "
-        "{breakevenTargetHigh})과 만나는 CZ 수는 약 {breakevenKmedianLow}, {breakevenKmedianHigh}입니다"
-        "(규칙 S로는 다시 계산하지 않음).",
+        "(a) 키당 회로의 CZ 수입니다. 원본은 {czPackage}개입니다(키 {numPackageKey}만). 판정 설계 "
+        "L-direct는 {czLdirectMin}–{czLdirectMax}개입니다. 하드웨어 권고 설계 H-direct는 "
+        "{czHdirectMin}–{czHdirectMax}개입니다. 빗금 친 L-merged는 회로에서 키가 드러나므로 판정에 쓰지 "
+        "않습니다. (b) H-direct에 항등 CZ 쌍을 넣어 키울 때 규칙 R의 최악 키 N90입니다. K-median에서 "
+        "N90 기준선({breakevenTargetLow}, {breakevenTargetHigh})과 만나는 CZ 수는 약 "
+        "{breakevenKmedianLow}, {breakevenKmedianHigh}입니다. 이 손익분기는 규칙 S로 다시 계산하지 "
+        "않았습니다.",
     ),
     "fig3_power": (
         "규칙 S의 검정력",
-        "규칙 S로 정답 키가 인증될 확률을 키당 샷 수 N에 대해 그렸습니다. 굵은 선은 최악 키, 가는 선은 "
-        "키별 몬테카를로 점입니다. 최악 키 N90은 K-median에서 L-direct {nNinetyLdirectKmedian}, "
-        "H-direct {nNinetyHdirectKmedian}, K-layered에서 L-direct {nNinetyLdirectKlayered}, "
-        "H-direct {nNinetyHdirectKlayered}입니다(시뮬레이션 법칙에 맞춘 표본 내 값).",
+        "규칙 S로 정답 키가 인증될 확률을 키당 샷 수 N에 대해 그렸습니다. 굵은 선은 최악 키입니다. 가는 "
+        "선은 키별 몬테카를로 점입니다. 최악 키 N90은 K-median에서 L-direct {nNinetyLdirectKmedian}, "
+        "H-direct {nNinetyHdirectKmedian}입니다. K-layered에서는 L-direct {nNinetyLdirectKlayered}, "
+        "H-direct {nNinetyHdirectKlayered}입니다. 모두 시뮬레이션 법칙에 맞춘 표본 내 값입니다. H-direct는 "
+        "M4R 판정 대상이 아닙니다.",
     ),
     "fig4_margins": (
         "잡음 열화와 클래스 (ii) 여유",
         "모든 오류율을 K-median의 f배로 키울 때 키 {numKeys}개 중 가장 작은 클래스 (ii) 여유입니다. "
         "음수 구간(분홍)에서는 거짓 인증 상한이 성립하지 않습니다. L-direct의 동결 통계량은 "
-        "×{facThree}까지 양수지만 ×{facFour}에서 키 {negKeysFrozenLdirectXFour}개가 음수가 되고, "
-        "처음 제안한 통계량 g는 ×{facTwo}에서 이미 키 {negKeysSpecGLdirectXTwo}개가 음수입니다.",
+        "×{facThree}까지 양수입니다. ×{facFour}에서는 키 {negKeysFrozenLdirectXFour}개의 여유가 "
+        "음수입니다. 처음 제안한 통계량 g는 ×{facTwo}에서 이미 키 {negKeysSpecGLdirectXTwo}개의 여유가 "
+        "음수입니다.",
     ),
     "fig5_campaign": (
         "캠페인 운용 특성과 QPU 예산",
         "(a) 표적 {numKeys}개가 모두 인증될 확률입니다. 등록된 L-direct 적응형 캠페인 v3는 K-median "
-        "{pAllTenKmedian}, K-layered {pAllTenKlayered}이고 ×{facOnePtFive} 이상에서는 인증 없이 멈춥니다. "
-        "H-direct 고정 N = {numHDirectFixedNT} 계획(표적만, KAT 관문 제외)은 ×{facOnePtFive}에서도 "
-        "{pAllTenFixedHdirectKmedianXOnePtFive}입니다. (b) 캠페인 경로별 모형 QPU 시간입니다. 허용된 "
-        "최악 경로는 {qpuWorstBase} s(비관·PUB마다 {qpuWorstPessPerPub} s)이고 한도 {critElimitS} s "
-        "아래입니다. job별 max_execution_time 상한은 그림에 없습니다.",
+        "{pAllTenKmedian}, K-layered {pAllTenKlayered}입니다. 이 절차는 ×{facOnePtFive} 이상에서 인증 "
+        "없이 멈춥니다. H-direct 고정 N = {numHDirectFixedNT} 계획은 ×{facOnePtFive}에서도 "
+        "{hFixedXOnePtFive}입니다(키당 {hFixedTrials}회, 표적만, KAT 관문 제외). H-direct는 M4R 판정 "
+        "대상이 아닙니다. (b) 캠페인 경로별 모형 QPU 시간입니다. 허용된 최악 경로는 기준 모형 "
+        "{qpuWorstBase} s입니다. 비관 모형, PUB마다 sub-job 가정에서는 {qpuWorstPessPerPub} s입니다. "
+        "{fig5_limit_sentence} job별 max_execution_time 상한은 그림에 없습니다.",
     ),
     "fig6_agreement": (
         "독립 재시뮬레이션: Aer 대 dmsim",
-        "(a) Aer 데이터와 dmsim 정확 법칙에서 얻은 규칙 S 인증 확률의 차이입니다. 캠페인 N "
-        "{nCampA} / {nCampB}에서 차이는 {aerMaxdPSixK} / {aerMaxdPEightK}이고, 가파른 구간에서도 "
-        "최대 {aerMaxdPSteepDirect}(허용 {critGtol})입니다. (b) 신호 비율 추정의 차이입니다. "
-        "\\|Δη\\|는 V-eval2 자체 Aer에서 {aerMaxdEtaOwn}, W6b 파일 전체에서 {aerMaxdEtaAllW} "
-        "이하입니다. 두 시뮬레이터는 같은 잡음 모형 정의를 쓰므로 구현만 확인합니다.",
+        "(a) Aer 데이터와 dmsim 정확 법칙에서 얻은 규칙 S 인증 확률의 차이입니다(L-direct). K-median, "
+        "캠페인 N {nCampA}, {nCampB}에서 차이는 각각 {aerMaxdPSixK}, {aerMaxdPEightK}입니다. 가파른 "
+        "구간에서도 최대 {aerMaxdPSteepDirect}입니다(허용 {critGtol}). (b) 신호 비율 추정의 차이입니다. "
+        "\\|Δη\\|는 V-eval2 자체 Aer, K-median에서 최대 {aerMaxdEtaOwn}입니다. 자체 Aer의 K-layered "
+        "점은 이 값에 들지 않습니다. W6b 파일 전체에서는 최대 {aerMaxdEtaAllW}입니다. 두 시뮬레이터는 "
+        "같은 잡음 모형 정의를 씁니다. 그래서 이 비교는 구현만 확인합니다.",
     ),
     "fig7_nulls": (
         "귀무 검정",
-        "세 귀무(균일, 주변분포 곱, 다른 키 회로)에서 독립성 검정(원)과 최선의 틀린 키 쌍 검정(네모)의 "
-        "최대 로그 e-값을 문턱 {logThreshold} nats와 비교했습니다. 모든 행에서 둘 중 하나는 늘 문턱 "
-        "아래였고, 거짓 인증은 V-eval2 {vevalNullTrialsTotal}회 중 {ev_vevalFalse}회, W6a "
-        "{nullTrialsWSixA}회 중 {ev_w6aFalse}회입니다.",
+        "세 귀무(균일, 주변분포 곱, 다른 키 회로)에서 두 검정의 최대 로그 e-값을 문턱 {logThreshold} "
+        "nats와 비교했습니다. 원은 독립성 검정이고, 네모는 최선의 틀린 키 쌍 검정입니다. 모든 행에서 둘 "
+        "중 하나는 늘 문턱 아래였습니다. 거짓 인증은 V-eval2 {vevalNullTrialsTotal}회 중 "
+        "{ev_vevalFalse}회, W6a {nullTrialsWSixA}회 중 {ev_w6aFalse}회입니다.",
     ),
 }
 
@@ -434,7 +554,7 @@ FIG_KO = {
 # Block assembly
 # ---------------------------------------------------------------------------
 
-def evidence_extras(macros: dict, v3_verdict, v3_data) -> dict:
+def evidence_extras(macros: dict, info: dict, m4h_verdict, v3_data, figs: dict) -> dict:
     ex: dict = {}
 
     def src_n(name: str, pattern: str):
@@ -447,6 +567,19 @@ def evidence_extras(macros: dict, v3_verdict, v3_data) -> dict:
     ex["nS"] = src_n("vevalMinPFiveK", r"fixed > (\d+) > min_p")
     ex["nCampA"] = src_n("aerMaxdPSixK", r"max_abs_dP > (\d+)")
     ex["nCampB"] = src_n("aerMaxdPEightK", r"max_abs_dP > (\d+)")
+    ex["nTwentyK"] = src_n("maxExecJobBTwentyK", r"by_N_T > (\d+)")
+    # Overheads per sub-job behind the per-shot cost thresholds (key names end in _<n>s).
+    ovh = [src_n(n, r"_(\d+)s\s*$") for n in ("perShotThrOneTwoS", "perShotThrPubTwoS",
+                                               "perShotThrOneFiveS", "perShotThrPubFiveS")]
+    if ovh[0] != ovh[1] or ovh[2] != ovh[3]:
+        warn(f"per-shot threshold macros disagree on the overhead: {ovh}")
+    ex["ovhA"], ex["ovhB"] = ovh[0], ovh[2]
+
+    # H-direct fixed-N value at x1.5: 3 decimals and the trial count stored next to it.
+    v = num(macros, "pAllTenFixedHdirectKmedianXOnePtFive")
+    ex["hFixedXOnePtFive"] = f"{v:.3f}" if v is not None else None
+    tr = source_dig(macros, "pAllTenFixedHdirectKmedianXOnePtFive", "trials")
+    ex["hFixedTrials"] = fmt_int(tr) if isinstance(tr, int) and not isinstance(tr, bool) else None
 
     # V-eval2 false certifications: sum of the three null-family macros.
     parts = [macros.get(n, {}).get("value") for n in
@@ -470,11 +603,15 @@ def evidence_extras(macros: dict, v3_verdict, v3_data) -> dict:
     if ok and m and m.get("value") is not None and int(m["value"]) != trial_sum:
         warn(f"W6a null trials differ: macro {m['value']} vs evidence {trial_sum}")
 
-    ex.update(milestone_info())
+    ex.update(info)
 
-    # M4H values: only with a FINAL v_eval3 verdict; macros first, else the file itself.
-    if v3_verdict:
-        ex["m4h_verdict"] = m4h_label(v3_verdict)
+    # Figure numbers as rendered (sorted manifest keys).
+    fig_no = {name: i for i, name in enumerate(sorted(figs), start=1)}
+    ex["fig_campaign"] = fmt_int(fig_no.get("fig5_campaign"))
+
+    # M4H values: only with a confirmed FINAL verdict; macros first, else the file itself.
+    if m4h_verdict:
+        ex["m4h_verdict"] = m4h_verdict
         for name, (paths, kind) in M4H_FIELDS.items():
             mm = macros.get(name)
             val = tex_to_md(mm.get("tex")) if mm else None
@@ -496,6 +633,8 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
                 v3_path: Path, n_macros: int) -> str:
     t = ctx.t
     ex = ctx.extras
+    mac = ctx.macros
+    final = bool(ex.get("m4h_verdict"))
     L: list[str] = [BEGIN,
                     "<!-- 이 블록은 tools/update_readme.py가 만듭니다. 직접 고치지 말고 스크립트를 다시 실행하십시오. -->",
                     "",
@@ -517,24 +656,90 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
                    "(검증자 {m4r_verifier}, {m4r_date})."))
     else:
         L.append(t("- **M4R: {m4r_verdict}.** 자세한 판정은 MILESTONE.md를 보십시오."))
-    if ex.get("m4h_verdict"):
+
+    # M4H approval status, read from MILESTONE_H.md.
+    if ex.get("m4h_auto") and ex.get("m4h_post_pending"):
+        m4h_auto = "기준과 결정은 자동승인으로 정했습니다. 사용자의 사후 확인은 아직 없습니다."
+    elif ex.get("m4h_auto"):
+        warn("could not confirm the user-confirmation status of the M4H decisions")
+        m4h_auto = "기준과 결정은 자동승인으로 정했습니다. 확인 상태는 MILESTONE_H.md를 보십시오."
+    else:
+        warn("could not confirm how the M4H criteria were approved")
+        m4h_auto = "기준과 결정의 승인 상태는 MILESTONE_H.md를 보십시오."
+    if final:
         L.append(t("- **M4H 최종 판정: {m4h_verdict}.** M4H는 하드웨어 실행 준비가 시뮬레이션에서 "
                    "증명되었는지를 판정합니다. 주 설계는 {m4h_design}, 고정 N_T = {m4h_nt}입니다. 기준은 "
-                   "{m4h_crit} {m4h_crit_n}개입니다. 근거는 `verification/v_eval3/results.json`입니다."))
+                   "{m4h_crit} {m4h_crit_n}개입니다. {m4h_auto} 근거는 `verification/v_eval3/results.json`과 "
+                   "MILESTONE_H.md의 판정 기록입니다.", m4h_auto=m4h_auto))
+        L.append(t("- **H-direct의 위치.** H-direct는 M4R 판정 대상이 아닙니다. 규칙 S 아래의 독립 검증은 "
+                   "M4H에서 했습니다. 결과는 위 M4H 최종 판정입니다."))
     else:
         L.append(t("- **M4H 진행 중.** M4H는 하드웨어 실행 준비가 시뮬레이션에서 증명되었는지를 판정합니다. "
                    "주 설계는 {m4h_design}, 고정 N_T = {m4h_nt}입니다. 기준은 {m4h_crit} {m4h_crit_n}개입니다. "
-                   "아직 최종 판정이 없습니다. 진행 중인 중간 결과는 여기에 싣지 않습니다."))
+                   "{m4h_auto} 아직 최종 판정이 없습니다. 진행 중인 중간 결과는 여기에 싣지 않습니다.",
+                   m4h_auto=m4h_auto))
+        L.append(t("- **H-direct의 위치.** H-direct는 M4R 판정 대상이 아닙니다. 규칙 S 기준의 Aer "
+                   "재시뮬레이션이 없습니다(해석 결정 {dec_hd}). 기준 {m4r_crit}의 독립 검증도 없습니다. "
+                   "규칙 S 아래의 독립 검증은 M4H에서 진행 중입니다."))
     L += [
         "- **원본 패키지 대비 핵심 변화.**",
         t("  - 같은 키(d\\* = {numPackageKey}) 회로의 CZ 수: 원본 {czPackage}개 → L-direct "
-          "{czLdirectRefKey}개(약 {czReductionFactor}배 감소) → H-direct {czHdirectRefKey}개."),
+          "{czLdirectRefKey}개(원본의 약 {czReductionFactor}분의 1) → H-direct {czHdirectRefKey}개."),
         t("  - 원본 회로의 신호 비율 η는 R1의 잡음 설정 {numROneSettings}개 모두에서 {etaPackageMax} "
           "이하였습니다. 이 수준에서는 예산 안에 인증할 수 없었습니다."),
-        t("  - 재설계 회로(L-direct)는 K-median 잡음에서 키당 {nD}샷으로 키 {numKeys}개를 모두 인증합니다."),
+        t("  - 재설계 회로(L-direct)를 K-median 잡음, 키당 {nD}샷으로 시뮬레이션했습니다. 키별 인증 확률 "
+          "추정값의 최솟값은 {vevalMinPSixK}입니다(키 {numKeys}개, 키당 {vevalTrialsPerKey}회 몬테카를로)."),
         "  - 거짓 인증 상한을 대표본 근사(규칙 R)에서 유한표본 증명(규칙 S)으로 바꿨습니다.",
         "  - 블라인드 절차(KAT 관문, 카나리아, 봉인 대응표를 가진 심판)를 사전 등록했습니다.",
         "",
+    ]
+
+    # ---- glossary
+    rp = rel(REPORT)
+    term_link = f"{rp}#{ex.get('rep_term_anchor', '')}" if ex.get("rep_term_anchor") else rp
+    L += [
+        "### 용어",
+        "",
+        "- **L-direct, H-direct**: 재설계 회로입니다. L-direct는 M4R 판정 대상입니다. H-direct는 a-단계 "
+        "블록이 도달 가능한 입력에서만 정확합니다. CZ가 더 적고 잡음 여유가 커서 보고서가 하드웨어에 "
+        "권합니다.",
+        t("- **T5, ({numMa},{numMb})**: T5는 제어 큐비트가 가운데에 있는 {numPhysQubits}큐비트 T자형 "
+          "레이아웃입니다. ({numMa},{numMb})는 a-단계와 b-단계의 수입니다."),
+        t("- **K-median, K-layered, ×f**: 가정 잡음 설정입니다. K-median은 M4R 기준 D에 쓴 설정입니다. "
+          "K-layered는 두 큐비트 게이트 오류만 더 큽니다. ×f는 K-median의 오류율을 f배로 키우고 T1, T2를 "
+          "f로 나눈 설정입니다."),
+        "- **η**: 신호 비율입니다. 기록 분포에서 이상 분포가 차지하는 몫입니다. 나머지는 키와 무관한 "
+        "배경입니다.",
+        "- **규칙 R, 규칙 S**: 인증 규칙입니다. 규칙 R의 거짓 인증 상한은 대표본 근사입니다. 규칙 S의 "
+        "상한은 유한표본 증명입니다.",
+        t("- **N90, N_T**: N90은 가장 불리한 키에서 P(인증) ≥ {critDpcert}가 되는 키당 샷 수입니다. "
+          "N_T는 캠페인에서 표적 회로마다 쓰는 샷 수입니다."),
+        "- **KAT**: 알려진 키로 같은 파이프라인을 돌리는 점검 회로입니다. KAT 관문은 KAT 결과로 캠페인을 "
+        "계속할지 정하는 단계입니다.",
+        "- **PUB, sub-job**: PUB은 한 job 안의 (회로, 샷 수) 묶음입니다. sub-job은 IBM이 과금 오버헤드를 "
+        "매기는 실행 단위입니다. 예산은 \"job당 sub-job 하나\"와 \"PUB마다 sub-job 하나\" 두 가정으로 "
+        "계산합니다.",
+        "- **W6a, W6b, W7, V-eval2**: 작업 트랙 이름입니다. W6a는 규칙 S의 검정력, W6b는 L-direct 납품, "
+        "W7은 캠페인 v3, V-eval2는 M4R 독립 판정을 맡았습니다.",
+        t("- 전체 용어는 [보고서 §{rep_term_sec}]({term_link})에 있습니다.", term_link=term_link),
+        "",
+    ]
+
+    # ---- key numbers
+    thr = [num(mac, n) for n in ("perShotThrOneTwoS", "perShotThrPubTwoS",
+                                 "perShotThrOneFiveS", "perShotThrPubFiveS")]
+    if ex.get("r5_lo") and all(x is not None for x in thr):
+        if float(ex["r5_lo"]) > max(thr):
+            r5 = t(" R5 기록값 {r5_lo}–{r5_hi} ms(출처 미상)는 이 문턱들보다 모두 큽니다.")
+        else:
+            r5 = t(" R5 기록값 {r5_lo}–{r5_hi} ms(출처 미상)와 비교하십시오.")
+    else:
+        r5 = ""
+    if final:
+        hd_row_tail = "KAT 관문을 포함한 끝에서 끝까지 값은 아래 M4H 행에 있습니다."
+    else:
+        hd_row_tail = "KAT 관문을 포함한 끝에서 끝까지 성능은 M4H에서 검증합니다."
+    L += [
         "### 핵심 수치",
         "",
         t("값은 `paper/numbers_manifest.json`의 매크로에서 가져옵니다. 매크로마다 근거 파일과 키 경로가 "
@@ -544,37 +749,43 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
         "|:--|:--|:--|",
         t("| CZ 수 (키당 회로) | 원본 {czPackage} → L-direct {czLdirectMin}–{czLdirectMax}, H-direct "
           "{czHdirectMin}–{czHdirectMax} | 원본은 키 {numPackageKey} 회로 하나입니다. 재설계는 T5 레이아웃, "
-          "({numMa},{numMb})이고, 범위는 키 {numKeys}개의 최소–최대입니다. |"),
+          "({numMa},{numMb})입니다. 범위는 키 {numKeys}개의 최소–최대입니다. |"),
         t("| 키당 거짓 인증 상한 | ≤ {boundPerKey} (기준 ≤ {critFbound}) | 규칙 S, α₁ = α₂ = {alphaOne}. "
           "데이터 법칙이 클래스 (i)(독립동일 곱 법칙) 또는 (ii)(진짜 키의 여유가 음수가 아님)에 속할 때만 "
           "성립합니다. 하드웨어 법칙이 여기에 속하는지는 보이지 않았습니다. 표적 {numKeys}개를 합한 상한은 "
           "{boundCampaign}입니다. |"),
-        t("| K-median 최소 P(인증), N = {nD} | {vevalMinPSixK} | 키별 최소, 키당 {vevalTrialsPerKey}회"
-          "(V-eval2, L-direct). N = {nS}에서는 {vevalMinPFiveK}입니다. |"),
+        t("| K-median 최소 P(인증), N = {nD} | {vevalMinPSixK} | 키별 추정값의 최솟값입니다. 키당 "
+          "{vevalTrialsPerKey}회 몬테카를로입니다(V-eval2, L-direct). N = {nS}에서는 {vevalMinPFiveK}입니다. |"),
         t("| 최악 키 N90 (K-median, 규칙 S) | L-direct {nNinetyLdirectKmedian}, H-direct "
-          "{nNinetyHdirectKmedian} | 키당 샷 수입니다. 시뮬레이션 법칙에 맞춘 표본 내 값입니다(W6a). |"),
+          "{nNinetyHdirectKmedian} | 키당 샷 수입니다. 시뮬레이션 법칙에 맞춘 표본 내 값입니다(W6a). "
+          "H-direct는 M4R 판정 대상이 아닙니다. |"),
         t("| 등록 절차 P(표적 {numKeys}개 모두 인증) | K-median {pAllTenKmedian} (Wilson 하한 "
           "{pAllTenKmedianWilsonLo}), K-layered {pAllTenKlayered}, K-median ×{facOnePtFive} "
           "{pAllTenKmedianXOnePtFive} | L-direct 적응형 캠페인 v3, 시나리오당 {campaignTrials}회(W7). "
-          "V-eval2 재구현의 K-median 값도 {vevalProtocolPAll}입니다. ×{facOnePtFive}에서는 거짓 인증 없이 "
+          "V-eval2 재구현의 K-median 값은 {vevalProtocolPAll}입니다. ×{facOnePtFive}에서는 거짓 인증 없이 "
           "멈춥니다(STOP). |"),
-        t("| 허용 최악 QPU 경로 | {qpuWorstBase} s (PUB마다 {qpuWorstBasePerPub} s, 비관 {qpuWorstPess} / "
-          "{qpuWorstPessPerPub} s) | 한도는 {critElimitS} s({critEtotalS} s의 {critEpct}%)입니다. R5 시간 "
-          "모형(가정)의 값이고, 보정 샷을 포함합니다. 실제 샷당 비용이 {perShotThrOneTwoS} ms를 넘으면 "
-          "한도를 넘습니다. |"),
-        t("| H-direct 고정 N_T = {numHDirectFixedNT} 계획 비용 | {qpuHdirectFixedBase} s (비관 PUB마다 "
-          "{qpuHdirectFixedPessPerPub} s) | M4H 주 설계의 계획입니다. KAT 관문을 포함한 끝에서 끝까지 "
-          "성능은 M4H에서 검증합니다. |"),
+        t("| 허용 최악 QPU 경로 | 기준 모형 {qpuWorstBase} s (job당 sub-job 하나), {qpuWorstBasePerPub} s "
+          "(PUB마다). 비관 모형 {qpuWorstPess} s (job당 sub-job 하나), {qpuWorstPessPerPub} s (PUB마다) | "
+          "한도는 {critElimitS} s({critEtotalS} s의 {critEpct}%)입니다. R5 시간 모형(가정)의 값이고, 보정 "
+          "샷을 포함합니다. 실제 샷당 비용이 문턱을 넘으면 허용 최악 경로가 한도를 넘습니다. 오버헤드 "
+          "{ovhA} s 가정의 문턱은 job당 sub-job 하나이면 {perShotThrOneTwoS} ms, PUB마다이면 "
+          "{perShotThrPubTwoS} ms입니다. 오버헤드 {ovhB} s이면 각각 {perShotThrOneFiveS} ms, "
+          "{perShotThrPubFiveS} ms입니다.{r5} |", r5=r5),
+        t("| H-direct 고정 N_T = {numHDirectFixedNT} 계획 비용 | 기준 모형 {qpuHdirectFixedBase} s (job당 "
+          "sub-job 하나), 비관 모형 {qpuHdirectFixedPessPerPub} s (PUB마다) | M4H 주 설계의 계획입니다. "
+          "{hd_row_tail} |", hd_row_tail=hd_row_tail),
         t("| 귀무 시행의 거짓 인증 | V-eval2 {vevalNullTrialsTotal}회 중 {ev_vevalFalse}회, W6a "
-          "{nullTrialsWSixA}회 중 {ev_w6aFalse}회 | 귀무는 균일, 주변분포 곱, 다른 키 회로입니다. W7 운용 "
-          "특성 표 {ocTables}개에서도 거짓 인증은 {ocFalseCert}회입니다. 상한 수준({boundPerKey})은 "
-          "몬테카를로로 확인할 수 없으므로 일관성 점검입니다. |"),
-        t("| Aer 대 dmsim 차이 | 캠페인 N {nCampA} / {nCampB}에서 \\|ΔP(인증)\\| = {aerMaxdPSixK} / "
-          "{aerMaxdPEightK}, 가파른 구간 최대 {aerMaxdPSteepDirect}(허용 {critGtol}), \\|Δη\\| ≤ "
-          "{aerMaxdEtaOwn} | V-eval2가 로더, 규칙 S, Aer 회로를 다시 구현했습니다. 두 경로는 같은 잡음 "
-          "모형 정의를 쓰므로 구현만 확인합니다. |"),
+          "{nullTrialsWSixA}회 중 {ev_w6aFalse}회 | 귀무는 균일, 주변분포 곱, 다른 키 회로입니다. 캠페인 "
+          "v3 절차와 L-direct 고정 N 시뮬레이션의 표 {ocTables}개에서도 거짓 인증은 {ocFalseCert}회입니다"
+          "(W7). 그림 {fig_campaign}(a)의 합계에는 H-direct 고정 N 표도 들어 있습니다. 상한 수준"
+          "({boundPerKey})은 몬테카를로로 확인할 수 없습니다. 그래서 이 수치는 일관성 점검입니다. |"),
+        t("| Aer 대 dmsim 차이 (L-direct, K-median) | 캠페인 N {nCampA}, {nCampB}에서 \\|ΔP(인증)\\| = "
+          "{aerMaxdPSixK}, {aerMaxdPEightK}. 가파른 구간 최대 {aerMaxdPSteepDirect}(허용 {critGtol}). "
+          "\\|Δη\\| 최대 {aerMaxdEtaOwn}(V-eval2 자체 Aer, K-median) | V-eval2가 로더, 규칙 S, Aer 회로를 "
+          "다시 구현했습니다. 두 경로는 같은 잡음 모형 정의를 씁니다. 그래서 구현만 확인합니다. H-direct는 "
+          "규칙 S 기준으로 Aer와 비교하지 않았습니다. |"),
     ]
-    if ex.get("m4h_verdict"):
+    if final:
         L.append(t("| M4H 끝에서 끝까지 (캠페인 v4) | K-median {MfourHPallKmedian}, K-layered "
                    "{MfourHPallKlayered}, ×{facOnePtFive} {MfourHPallKmedianXOnePtFive}; 거짓 인증 "
                    "{MfourHFalseCert}회; job 상한 합 최대 {MfourHCapSumMax} s | V-eval3 최종 판정"
@@ -585,6 +796,12 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
                  "싣지 않습니다. |")
 
     # ---- figures
+    worst_pp, limit = num(mac, "qpuWorstPessPerPub"), num(mac, "critElimitS")
+    if worst_pp is not None and limit is not None and worst_pp <= limit:
+        fig5_limit = t("두 값 모두 한도 {critElimitS} s 아래입니다.")
+    else:
+        warn("worst allowed path (pessimistic, per PUB) is not below the limit; figure caption adjusted")
+        fig5_limit = t("한도는 {critElimitS} s입니다.")
     L += ["", "### 그림", "",
           t("그림은 `paper/figures/`에 있고, 모두 시뮬레이션 결과입니다. 캡션은 `figures/manifest.json`의 "
             "초안과 그림 내용을 짧게 옮긴 것입니다."),
@@ -604,7 +821,7 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
             warn(f"{name}: PNG sha256 differs from figures manifest (figure rebuilt since?)")
         if name in FIG_KO:
             title, cap = FIG_KO[name]
-            cap = t(cap)
+            cap = t(cap, fig5_limit_sentence=fig5_limit)
         else:
             title = name
             draft = str(entry.get("caption_draft", "")).strip()
@@ -616,17 +833,41 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
 
     # ---- decisions and limitations
     ms = rel(MILESTONE)
-    rp = rel(REPORT)
     dec_link = f"{ms}#{ex.get('dec_anchor', '')}" if ex.get("dec_anchor") else ms
     lim_link = f"{rp}#{ex.get('rep_lim_anchor', '')}" if ex.get("rep_lim_anchor") else rp
+    mh_link = rel(MILESTONE_H)
     if ex.get("dec_pending"):
-        dec_status = "사용자의 사후 확인은 아직 없습니다."
+        dec_status = "모두 자동승인이고, 사용자의 사후 확인은 아직 없습니다."
     else:
         warn("could not confirm the user-confirmation status of the interpretation decisions")
         dec_status = "확인 상태는 MILESTONE.md를 보십시오."
+    dec_strict = t(" 결정 {dec_strict}는 기준보다 더 엄격한 쪽입니다.") if ex.get("dec_strict") else ""
+
+    cap20, capmax = num(mac, "capSumAtTwentyK"), num(mac, "capSumAtCap")
+    total = num(mac, "critEtotalS")
+    budget = [t("- 예산 한도는 R5 시간 모형의 예측입니다. 실제로 지출을 끊는 것은 job별 max_execution_time "
+                "등록값입니다. 캠페인 v3에서 앞선 job들도 각자 상한까지 쓰면(합계 {maxExecPreBSum} s), "
+                "N_T ≥ {nTwentyK}에서 상한의 합은 {capSumAtTwentyK}–{capSumAtCap} s입니다.")]
+    if None in (cap20, capmax, limit, total):
+        warn("cap-sum or limit macros missing; budget comparison sentence omitted")
+    else:
+        if cap20 > limit:
+            budget.append(t("이 값은 한도 {critElimitS} s보다 큽니다."))
+        elif capmax > limit:
+            budget.append(t("이 값은 한도 {critElimitS} s를 넘을 수 있습니다."))
+        if capmax > total:
+            budget.append(t("상한의 합이 {critEtotalS} s를 넘는 경우도 있습니다."))
+    if final:
+        budget.append("캠페인 v4의 상한 합은 M4H 기준 H4로 판정했습니다. 값은 위 M4H 행에 있습니다.")
+        blind_tail = f"캠페인 v4의 처리는 [M4H 판정 기록]({mh_link})을 보십시오."
+    else:
+        budget.append("캠페인 v4에서 고칩니다(M4H 기준 H4).")
+        blind_tail = "이것은 캠페인 v4의 일입니다."
+
     L += ["### 해석 결정과 한계", "",
-          t("- M4R 판정은 기준 문구와 다르게 적용한 자동승인 해석 결정 {dec_n}개에 기댑니다. {dec_status} "
-            "([결정 보완 표]({dec_link}))", dec_status=dec_status, dec_link=dec_link),
+          t("- M4R 판정에는 자동승인 해석 결정 {dec_n}개를 썼습니다. {dec_status} 그중 판정에 실질적인 "
+            "영향을 줄 수 있는 것은 결정 {dec_subst}입니다.{dec_strict} ([결정 보완 표]({dec_link}))",
+            dec_status=dec_status, dec_strict=dec_strict, dec_link=dec_link),
           "- 모든 결과는 가정 잡음 모형의 시뮬레이션입니다. 크로스토크, 누설, 결맞는 오류, 드리프트는 "
           "모형에 없습니다. 하드웨어 성공을 보장하지 않습니다.",
           t("- 암호 해독이 아닙니다. 오라클을 만들려면 점 {numGroupOrder}개를 고전적으로 열거해야 합니다."),
@@ -634,21 +875,18 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
           "수준의 분리이며, 모델 수준의 독립은 아닙니다.",
           "- 규칙 S 증명(`w6_rigorous/THEOREM.md`)은 사람이나 외부 기관이 검토하지 않았습니다.",
           "- 현재 파일 ID는 키와 연결되어 모두 노출된 것으로 봅니다. 블라인드 실행에는 새 ID와 분석자 "
-          "격리가 필요합니다. 이것은 캠페인 v4의 일입니다.",
-          t("- 예산 한도는 R5 시간 모형의 예측입니다. 실제로 지출을 끊는 것은 job별 max_execution_time "
-            "등록값입니다. 캠페인 v3의 등록값은 N_T가 크면 합이 {capSumAtTwentyK}–{capSumAtCap} s가 될 수 "
-            "있어 한도 {critElimitS} s를 넘습니다. 캠페인 v4에서 고칩니다(M4H 기준 H4)."),
+          "격리가 필요합니다. " + blind_tail,
+          " ".join(budget),
           t("- 전체 한계 목록은 [보고서 §{rep_lim_sec}]({lim_link})에 있습니다.", lim_link=lim_link),
           ""]
 
-    # ---- documents
+    # ---- documents (the review log is not linked: it quotes parts of the exposed ID-key map)
     docs = [
         (rp, "M4 재설계 보고서(목표, 결과, 한계, 후속 작업)"),
         (ms, t("M4R 기준 {m4r_crit}, 판정 기록, 해석 결정 표")),
-        (rel(MILESTONE_H), t("M4H 기준 {m4h_crit}과 자동승인 결정")),
+        (mh_link, t("M4H 기준 {m4h_crit}과 자동승인 결정")),
         (rel(PAPER) + "/", "논문 LaTeX 초안(`main.tex`), 수치 매크로(`numbers.tex`, "
                            "`numbers_manifest.json`), 그림(`figures/`), 생성 스크립트(`scripts/`)"),
-        (rel(R6 / "goldfish_review_report.md"), "보고서 검토 기록"),
         ("REPORT_v5_재검증과_연구진행.md", "원본 패키지 재검증 종합 보고서"),
     ]
     L += ["### 문서 안내", ""]
@@ -659,7 +897,7 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
         L.append(f"- [`{label}`]({target}): {desc}.")
     L.append("")
 
-    m4h_used = "반영함" if ex.get("m4h_verdict") else "없음(진행 중)"
+    m4h_used = "반영함" if final else "없음(진행 중)"
     L += [t("마지막 갱신: {date}. 생성: `tools/update_readme.py`. 근거: `{nums}`(매크로 {n_macros}개), "
             "`{figsp}`(그림 {n_figs}개). M4H 최종 판정: {m4h_used}.",
             date=date, nums=rel(nums_path) if nums_path.is_relative_to(REPO) else nums_path.name,
@@ -674,17 +912,27 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
 # README splice
 # ---------------------------------------------------------------------------
 
-def splice(readme: str, block: str) -> str:
+def _markers(readme: str) -> tuple[int, int]:
     # Markers count only when they stand alone on a line, so quoting them elsewhere is harmless.
     bs = [m.start() for m in re.finditer(r"^" + re.escape(BEGIN) + r"[ \t]*$", readme, re.M)]
     es = [m.start() for m in re.finditer(r"^" + re.escape(END) + r"[ \t]*$", readme, re.M)]
     if len(bs) > 1 or len(es) > 1:
         raise ValueError("README has more than one RESULTS marker pair; fix it by hand")
     b, e = (bs[0] if bs else -1), (es[0] if es else -1)
-    if b >= 0 and e > b:
-        return readme[:b] + block + readme[e + len(END):]
     if (b >= 0) != (e >= 0) or (b >= 0 and e < b):
         raise ValueError("README has an unmatched or misordered RESULTS marker; fix it by hand")
+    return b, e
+
+
+def current_block(readme: str) -> str | None:
+    b, e = _markers(readme)
+    return readme[b:e + len(END)] if b >= 0 else None
+
+
+def splice(readme: str, block: str) -> str:
+    b, e = _markers(readme)
+    if b >= 0:
+        return readme[:b] + block + readme[e + len(END):]
     lines = readme.splitlines(keepends=True)
     seen_title = False
     for i, line in enumerate(lines):
@@ -712,15 +960,20 @@ def atomic_write(path: Path, text: str) -> None:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--date", default=_dt.date.today().isoformat(), help="date for the '마지막 갱신' line")
+    ap.add_argument("--date", default=None,
+                    help="date for the '마지막 갱신' line (default: keep the old date if nothing else "
+                         "changed, else today)")
     ap.add_argument("--readme", type=Path, default=DEFAULT_README)
     ap.add_argument("--numbers", type=Path, default=DEFAULT_NUMBERS)
     ap.add_argument("--figures", type=Path, default=DEFAULT_FIGURES)
     ap.add_argument("--v-eval3", type=Path, default=DEFAULT_V_EVAL3, dest="v_eval3")
     ap.add_argument("--dry-run", action="store_true", help="print the block; do not write README")
+    ap.add_argument("--allow-warnings", action="store_true",
+                    help="write README even if there are warnings (missing values shown as '—')")
     args = ap.parse_args(argv)
+    WARNINGS.clear()
 
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.date):
+    if args.date is not None and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.date):
         print("ERROR: --date must be YYYY-MM-DD", file=sys.stderr)
         return 2
     try:
@@ -730,45 +983,86 @@ def main(argv=None) -> int:
         print(f"ERROR: numbers manifest unusable ({exc}); README left unchanged", file=sys.stderr)
         return 2
     try:
-        figs = read_json(args.figures).get("figures", {})
+        figs = read_json(args.figures).get("figures")
+        if not isinstance(figs, dict):
+            raise ValueError("no 'figures' object")
     except (OSError, ValueError, AttributeError) as exc:
-        warn(f"figures manifest unusable ({exc}); figures section left empty")
-        figs = {}
+        print(f"ERROR: figures manifest unusable ({exc}); README left unchanged", file=sys.stderr)
+        return 2
+    missing = sorted(set(FIG_KO) - set(figs))
+    if missing:
+        print(f"ERROR: figures manifest lacks {', '.join(missing)} (build in progress?); "
+              "README left unchanged", file=sys.stderr)
+        return 2
 
-    v3_verdict, v3_data = m4h_final(args.v_eval3)
-    extras = evidence_extras(macros, v3_verdict, v3_data)
-    if not v3_verdict and not extras.get("m4h_record_empty", True):
+    # M4H verdict: v_eval3 final AND the same verdict in MILESTONE_H.md's record.
+    info = milestone_info()
+    try:
+        v3_label, v3_data = m4h_final(args.v_eval3)
+    except InputError as exc:
+        print(f"ERROR: {exc}; README left unchanged", file=sys.stderr)
+        return 2
+    rec_empty, rec_label = info.get("m4h_record_empty", True), info.get("m4h_record_verdict")
+    m4h_verdict = None
+    if v3_label:
+        if rec_empty:
+            warn("v_eval3 has a final verdict but the 판정 기록 of MILESTONE_H.md is empty; "
+                 "M4H shown as in progress")
+        elif rec_label is None:
+            print("ERROR: v_eval3 has a final verdict but MILESTONE_H.md's 판정 기록 has no verdict "
+                  "heading to confirm it; README left unchanged", file=sys.stderr)
+            return 2
+        elif rec_label != v3_label:
+            print(f"ERROR: M4H verdict conflict: v_eval3 '{v3_label}' vs MILESTONE_H.md '{rec_label}'; "
+                  "README left unchanged", file=sys.stderr)
+            return 2
+        else:
+            m4h_verdict = v3_label
+    elif not rec_empty:
         warn("MILESTONE_H.md has a verdict record but v_eval3 has no final verdict; M4H shown as in progress")
 
+    extras = evidence_extras(macros, info, m4h_verdict, v3_data, figs)
+    date = args.date or _dt.date.today().isoformat()
     ctx = Ctx(macros, extras)
-    block = build_block(ctx, figs, args.figures, args.numbers, args.date, args.v_eval3, len(macros))
+    block = build_block(ctx, figs, args.figures, args.numbers, date, args.v_eval3, len(macros))
     ctx.audit = True
     saved = list(WARNINGS)
-    audit_text = build_block(ctx, figs, args.figures, args.numbers, args.date, args.v_eval3, len(macros))
+    audit_text = build_block(ctx, figs, args.figures, args.numbers, date, args.v_eval3, len(macros))
     WARNINGS[:] = saved
     for snip in audit_digits(audit_text):
         warn(f"literal number in template text (no provenance): ...{snip}...")
 
-    if args.dry_run:
-        print(block)
-    else:
-        try:
-            old = args.readme.read_text(encoding="utf-8")
-        except OSError as exc:
+    try:
+        old = args.readme.read_text(encoding="utf-8")
+        old_block = current_block(old)
+    except OSError as exc:
+        if not args.dry_run:
             print(f"ERROR: cannot read {args.readme}: {exc}", file=sys.stderr)
             return 2
-        try:
-            new = splice(old, block)
-        except ValueError as exc:
-            print(f"ERROR: {exc}; README left unchanged", file=sys.stderr)
-            return 2
+        old, old_block = None, None
+    except ValueError as exc:
+        print(f"ERROR: {exc}; README left unchanged", file=sys.stderr)
+        return 2
+    # Without --date, keep the old date when nothing but the date would change.
+    if (args.date is None and old_block is not None
+            and DATE_LINE.sub(r"\1DATE", old_block) == DATE_LINE.sub(r"\1DATE", block)):
+        block = old_block
+
+    blocked = bool(WARNINGS) and not args.allow_warnings
+    if args.dry_run:
+        print(block)
+    elif blocked:
+        print(f"ERROR: {len(WARNINGS)} warning(s); README left unchanged "
+              "(fix the inputs, or use --allow-warnings)", file=sys.stderr)
+    else:
+        new = splice(old, block)
         if new != old:
             atomic_write(args.readme, new)
             print(f"updated {args.readme} (results block, {len(block.splitlines())} lines)")
         else:
             print(f"{args.readme} already up to date")
-    print(f"M4H final verdict used: {'yes' if v3_verdict else 'no'}; warnings: {len(WARNINGS)}")
-    return 0
+    print(f"M4H final verdict used: {'yes' if m4h_verdict else 'no'}; warnings: {len(WARNINGS)}")
+    return 3 if blocked else 0
 
 
 if __name__ == "__main__":
