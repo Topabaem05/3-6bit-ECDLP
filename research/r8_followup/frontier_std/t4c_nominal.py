@@ -120,6 +120,28 @@ def main():
             print(o["name"], json.dumps({k: o.get(k) for k in ("nominal_mode", "nominal_N", "nominal_bracket",
                                                                 "nominal_p_success_x1")}, default=str),
                   {sc: (round(v["g_any_min"], 7), v["n_cross"]) for sc, v in o["any_theta"].items()}, flush=True)
+    # post-pass: if the independent final estimate (T_FINAL, fresh seeds) misses 0.99, raise N by 1,024 and re-estimate
+    for name, o in res.items():
+        if o.get("nominal_mode") != "selected" or o["nominal_p_success_x1"] >= T4.P10 or o.get("nominal_confirm"):
+            continue
+        s = sp[name]
+        rule = RG.RuleSgV3(s["r"], s["ma"], s["mb"], s["Va"], s["Vb"])
+        L10 = dict(np.load(s["laws"]["x1"]))
+        order = [("target", d) for d in range(1, s["r"])] + [("kf", "KF")]
+        N = o["nominal_N"]
+        steps = []
+        for _ in range(6):
+            N += 1024
+            a = T4.campaign(rule, L10, N, T4.T_FINAL, f"{name}|nom|confirm", order)
+            steps.append((N, a["p"]))
+            print(name, "confirm", N, a["p"], flush=True)
+            if a["p"] >= T4.P10:
+                break
+        o["nominal_confirm"] = dict(steps=steps, N_confirmed=N if steps[-1][1] >= T4.P10 else None,
+                                    first_estimate=dict(N=o["nominal_N"], p=o["nominal_p_success_x1"]))
+        o["nominal_N"] = N if steps[-1][1] >= T4.P10 else o["nominal_N"]
+        o["nominal_p_success_x1"] = steps[-1][1]
+        FS.dumpj(res, path)
 
 
 if __name__ == "__main__":
