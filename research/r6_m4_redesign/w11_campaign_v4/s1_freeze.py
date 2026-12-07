@@ -194,8 +194,9 @@ def main():
         second_attempt=dict(registered=False,
                             reason=("pre-freeze screen out/s0c_second_attempt.json: the three H3 scenarios pass the gate "
                                     "in ~all trials at 8,192, so a post-STOP attempt cannot raise P(success); where it "
-                                    "could matter (x2) all-10 stays low even at large N2; omitting it lets the two caps "
-                                    "use the hard budget (higher per-shot break-even)")),
+                                    "could matter (x2) no second-attempt size fits the hard cap (A + A2 + B2 caps at "
+                                    "1.5 x pessimistic cost: 511 s at N2 = 16,384, more for larger N2); omitting it lets "
+                                    "the two caps use the hard budget (higher per-shot break-even)")),
         probes=dict(registered=False, note="no usage probes; if ever added they may only LOWER caps"),
         jobs=jobs, paths=[["A"], ["A", "B"]], budget=budget,
         operator_procedure=[

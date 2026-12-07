@@ -82,8 +82,9 @@ def main():
                rows=rows, caps_with_second_attempt_1p5x_pess=caps,
                decision=("OMIT the second attempt" if not helps_h3 else "consider a second attempt"),
                reason=("in the three H3 scenarios the gate passes in ~all trials at N = 8,192, so a post-STOP attempt "
-                       "cannot raise P(success); where it could matter (x2) the all-10 probability stays low even at "
-                       "large N2 and only N2 = 16,384 fits the hard cap; omitting it lets the two caps use the budget"),
+                       "cannot raise P(success); where it could matter (x2: all-10 0.32 / 0.97 / 1.0 at N2 = 16,384 / "
+                       "24,576 / 32,768) no N2 fits the hard cap (A + A2 + B2 caps 511-712 s > 480 s with CALC/CALD and "
+                       "the KF replica); omitting it lets the two caps use the budget"),
                sec=round(time.time() - t0, 1))
     L.dumpj(out, os.path.join(L.OUT, "s0c_second_attempt.json"))
     for r in rows:
