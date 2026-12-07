@@ -48,3 +48,6 @@ $P -I -B c9_results.py
 
 - 모든 출력(`out/`, `logs/`)은 개수·판정만 담는다. 파일 ID와 키를 잇는 정보는 없다(`c5`가 확인).
 - `c4b`의 H1은 미러 B의 참조 스크립트 하나를 잠시 고쳤다가 되돌린다(실제 패키지는 건드리지 않음).
+
+- 네 파트 자체 시험의 재실행 출력(미러 A의 `out/`, `logs/`)은 `out/rerun_parts/<part>/`에 복사해 두었다(집계값만; `c5`가 ID 0을 확인). audit t4의 입력으로 쓴 w12 출력 `t2_targets_b/c`, `t2_placement_extra`는 복사하지 않았다(원본은 `w12_hw_package/audit_tests/out/`).
+- 실제로 돈 순서(2026-12-07): 위 1)–5)를 한 번 돌린 뒤 안내서 파일 두 개(자체 시험의 KF-G 사례, 안내서 문장)를 고쳤고, 미러 A·B의 `guide/`를 다시 맞춘 다음(`diff -rq` 동일) 안내서 자체 시험 4개, c4, c4b를 다시 돌렸다. 그 뒤 `c0_integrity.py snapshot before2` → c3, c3b, c3c, c7, c5 → `snapshot after2` → `compare before2 after2`(모든 트리 불변). audit t4는 w12 점검의 미러처럼 w12의 `t2_targets_b/c`, `t2_placement_extra` 출력을 미러 A의 `audit_tests/out/`에 넣고 다시 돌렸다(이번에 그 t2 묶음은 다시 돌리지 않음). c9는 두 스냅숏 쌍을 모두 읽는다.

@@ -10,7 +10,7 @@
 
 ## 0. 결론
 
-**PACKAGE FIXES: DONE (시뮬레이션 안에서).** w12 점검이 찾은 FAIL 다섯 건을 고친 사본에서 모두 다시 시험해 통과했고, 강화 ISA 감사(KF·CAL·배치 검사 포함)를 운영 절차의 필수 단계로 만들었고, 운영 안내서와 점검표를 v4.1(보정 사전 job, KF-G, Job B PUB 순서 무작위화)에 맞춰 다시 썼다. w12 점검 묶음 전체를 고친 사본으로 다시 돌려 모두 통과했고, 안내서 부록 A(v4.1)를 Aer 대역으로 **제출 직전까지** 끝까지 실행했다(44단계 모두 기대대로, 성공 10/10, 거짓 인증 0). 판정 항목별 결과는 `check/results.json`(19개 모두 PASS)에 있다.
+**PACKAGE FIXES: DONE (시뮬레이션 안에서).** w12 점검이 찾은 FAIL 다섯 건을 고친 사본에서 모두 다시 시험해 통과했고, 강화 ISA 감사(KF·CAL·배치 검사 포함)를 운영 절차의 필수 단계로 만들었고, 운영 안내서와 점검표를 v4.1(보정 사전 job, KF-G, Job B PUB 순서 무작위화)에 맞춰 다시 썼다. w12 점검 묶음 전체를 고친 사본으로 다시 돌려 모두 통과했고, 안내서 부록 A(v4.1)를 Aer 대역으로 **제출 직전까지** 끝까지 실행했다(44단계 모두 기대대로, 성공 10/10, 거짓 인증 0). 판정 항목별 결과는 `check/results.json`(21개 모두 PASS)에 있다.
 
 단, **v4.1 등록은 아직 동결되지 않았다.** 이 패키지의 v4.1 기능은 protocol 파트의 등록 블록 **초안**에 맞춘 리허설 구현이고, 리허설 설정은 rev 1 등록 + v4.1 운영 기능이다(`guide/v41_rehearsal_config.json`). 하드웨어 실행 전에 동결 등록과 그 고정 모듈로 설정을 바꾸고 리허설을 다시 통과시켜야 한다(§5).
 
@@ -139,7 +139,7 @@
 | `guide/ref/` | 참조 스크립트(새: `s3c_calib.py`, `s4p_order.py`, `kfg_v41.py`) |
 | `guide/calib/` | 사전 job 회로·생성기·리허설 블록 |
 | `guide/v41_config_template.json`, `guide/v41_rehearsal_config.json` | 설정 틀, 리허설 설정 |
-| `check/` | 고친 점검 묶음(c0–c9), `results.json`, `out/`, `logs/`, `COMMANDS.md` |
+| `check/` | 고친 점검 묶음(c0–c9), `results.json`, `out/`(파트 자체 시험의 재실행 출력은 `out/rerun_parts/`), `logs/`, `COMMANDS.md` |
 | `PROVENANCE_COPY.json`, `PROVENANCE.json`, `provenance_reasons.json`, `p0_provenance.py` | 복사 출처와 바뀐 파일 |
 | `results.json`, `COMMANDS.md` | 요약, 재현 명령 |
 

@@ -1,0 +1,64 @@
+{
+ "purpose": "referee CLI end to end (operator export -> referee audit -> exit code)",
+ "runs": [
+  {
+   "label": "A",
+   "exit_code": 0,
+   "verdict": "SUBMIT_ALLOWED",
+   "n_circuits": 7,
+   "n_alarm": 0,
+   "failed_checks": {},
+   "wall_s": 6.0,
+   "public_has_no_id": true
+  },
+  {
+   "label": "B",
+   "exit_code": 0,
+   "verdict": "SUBMIT_ALLOWED",
+   "n_circuits": 17,
+   "n_alarm": 0,
+   "failed_checks": {},
+   "wall_s": 29.2,
+   "public_has_no_id": true
+  },
+  {
+   "label": "B_one_faulty_target",
+   "exit_code": 2,
+   "verdict": "DO_NOT_SUBMIT",
+   "n_circuits": 17,
+   "n_alarm": 1,
+   "failed_checks": {
+    "R_registered": 1,
+    "C1_cz_count": 1,
+    "C2_cz_sequence": 1,
+    "L1_expected_law": 1,
+    "L2_pinned_law": 1,
+    "S_instrument": 1
+   },
+   "wall_s": 31.0,
+   "public_has_no_id": true
+  },
+  {
+   "label": "A_wrong_placement_argument",
+   "exit_code": 2,
+   "verdict": "DO_NOT_SUBMIT",
+   "n_circuits": 7,
+   "n_alarm": 3,
+   "failed_checks": {
+    "C2_cz_sequence": 3,
+    "S_instrument": 2
+   },
+   "wall_s": 5.7,
+   "public_has_no_id": true
+  }
+ ],
+ "expected_exit_codes": {
+  "A": 0,
+  "B": 0,
+  "B_one_faulty_target": 2,
+  "A_wrong_placement_argument": 2
+ },
+ "ok": true,
+ "note": "ISA files and sealed outputs were written outside the repository (WORK_DIR); not kept here",
+ "sec": 98.7
+}
