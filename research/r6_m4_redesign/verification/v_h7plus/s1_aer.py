@@ -3,7 +3,7 @@
 Chunked and resumable: one file per chunk, out/aer/<setting>/<label>/c<k>.npy = 256 record counts (bit i = clbit i).
 Labels are role + key (decoded in memory); no file ID is written anywhere.
 Seeds: hplib.aer_seed(config index, chunk) -- [seed, seed + shots) ranges never overlap (Aer per-shot seed = seed + i).
-Usage: python -I s1_aer.py M_K-median,M_K-layered,M_x1.5 chunk threads [labels-filter]
+Usage: python -I s1_aer.py M_K-median,M_K-layered,M_x1.5 chunk threads [filter|all] [rev]
 """
 import os
 import sys
@@ -21,12 +21,15 @@ def main():
     Ms = [int(float(x)) for x in sys.argv[1].split(",")]
     chunk = int(float(sys.argv[2]))
     threads = int(sys.argv[3])
-    filt = sys.argv[4].split(",") if len(sys.argv) > 4 else None
+    filt = sys.argv[4].split(",") if len(sys.argv) > 4 and sys.argv[4] != "all" else None
+    rev = len(sys.argv) > 5 and sys.argv[5] == "rev"
     Mset = dict(zip(L.H7_SETTINGS, Ms))
-    cfgs = L.config_list()
+    cfgs = list(enumerate(L.config_list()))
+    if rev:
+        cfgs = cfgs[::-1]
     t0 = time.time()
     done_shots = 0
-    for i, (s, lab) in enumerate(cfgs):
+    for i, (s, lab) in cfgs:
         if filt and lab not in filt and s not in filt:
             continue
         M = Mset[s]
