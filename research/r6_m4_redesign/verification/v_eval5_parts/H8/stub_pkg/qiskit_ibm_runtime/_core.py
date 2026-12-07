@@ -224,8 +224,7 @@ def to_result(rows, drop_metadata=False):
 # ------------------------------------------------------------------------------------------------ job store
 def store(job, tags, cap, rows, init_qubits):
     c = control()
-    n = len([f for f in os.listdir(JOBS) if f.endswith(".json")])
-    jid = f"stub-{job}-{n}-{os.urandom(3).hex()}"
+    jid = f"stub-{os.urandom(6).hex()}"
     np.savez_compressed(os.path.join(JOBS, jid + ".npz"), **{f"c{i}": r["cells"] for i, r in enumerate(rows)})
     meta = dict(job=job, tags=list(tags), cap=cap, init_qubits=init_qubits,
                 created=now_utc().strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
