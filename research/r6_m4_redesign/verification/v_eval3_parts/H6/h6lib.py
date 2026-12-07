@@ -54,7 +54,7 @@ def frozen_campaign_sha():
     return line[0]
 
 
-def stage_analyst_dir(dst, extra_files=None):
+def stage_analyst_dir(dst, extra_files=None, campaign_src=None, campaign_pin=None):
     """Copy ONLY the allow-list members (fixed members + campaign_v4.json) into the EMPTY directory dst; verify every
     source and every copy against the pinned sha256.  extra_files: {name: bytes} (per-campaign shot files) written
     next to them.  Returns a staging record."""
@@ -69,11 +69,12 @@ def stage_analyst_dir(dst, extra_files=None):
         s_dst = sha256_file(os.path.join(dst, name))
         rec["members"].append(dict(file=name, source_rel=os.path.relpath(src, R6), pinned=pin, source_sha256=s_src,
                                    copy_sha256=s_dst, ok=(s_src == pin == s_dst)))
-    cs = frozen_campaign_sha()
-    shutil.copyfile(CAMPAIGN, os.path.join(dst, "campaign_v4.json"))
+    csrc = campaign_src or CAMPAIGN
+    cs = campaign_pin or frozen_campaign_sha()
+    shutil.copyfile(csrc, os.path.join(dst, "campaign_v4.json"))
     c_dst = sha256_file(os.path.join(dst, "campaign_v4.json"))
-    rec["members"].append(dict(file="campaign_v4.json", source_rel="w11_campaign_v4/campaign_v4.json",
-                               pinned=cs, source_sha256=sha256_file(CAMPAIGN), copy_sha256=c_dst, ok=(c_dst == cs)))
+    rec["members"].append(dict(file="campaign_v4.json", source_rel=os.path.relpath(csrc, R6),
+                               pinned=cs, source_sha256=sha256_file(csrc), copy_sha256=c_dst, ok=(c_dst == cs)))
     for name, data in (extra_files or {}).items():
         with open(os.path.join(dst, name), "wb") as fh:
             fh.write(data)

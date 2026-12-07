@@ -59,14 +59,20 @@ def static_reads(path):
 
 
 def main():
+    """argv: [campaign_path expected_sha256 tag]; default = the current frozen file vs campaign_v4.sha256."""
     rows = []
-    t0_sha = L.sha256_file(os.path.join(W11, "campaign_v4.json"))
-    with open(os.path.join(W11, "campaign_v4.sha256")) as fh:
-        published = fh.read().split()
-    with open(os.path.join(W11, "campaign_v4.json"), "rb") as fh:
+    if len(sys.argv) >= 4:
+        cpath, want, tag = sys.argv[1], sys.argv[2], sys.argv[3]
+        published = [want]
+    else:
+        cpath, tag = os.path.join(W11, "campaign_v4.json"), "current"
+        with open(os.path.join(W11, "campaign_v4.sha256")) as fh:
+            published = fh.read().split()
+    t0_sha = L.sha256_file(cpath)
+    with open(cpath, "rb") as fh:
         raw = fh.read()
     C = json.loads(raw.decode())
-    rows.append(dict(group="registration", what="campaign_v4.json vs campaign_v4.sha256", path="w11_campaign_v4/campaign_v4.json",
+    rows.append(dict(group="registration", what="campaign file vs published sha256", path=L.rel(cpath),
                      expected=published[0], actual=t0_sha, exists=True, match=t0_sha == published[0]))
     # ---- 1. campaign pins
     for p, h in C["pins"].items():
@@ -148,8 +154,13 @@ def main():
     # ---- 10. operator-side manifest -> circuit files; lib side file
     with open(os.path.join(R6, "w8_hdirect", "qasm", "manifest.json")) as fh:
         MF = json.load(fh)
-    for c in MF["circuits"]:
-        chk(rows, "w8 manifest circuit (operator side)", "w8_hdirect/" + c["file"], c["sha256"], "operator_manifest")
+    man_rows = []
+    for c in MF["circuits"]:                    # operator side: aggregated only (no per-ID hash in the output)
+        chk(man_rows, "w8 manifest circuit (operator side)", "w8_hdirect/" + c["file"], c["sha256"], "operator_manifest")
+    rows.append(dict(group="operator_manifest", what=f"{len(man_rows)} manifest circuits: sha256 of qasm file == manifest",
+                     path="w8_hdirect/qasm/*.qasm (aggregated)", expected=f"{len(man_rows)} matches",
+                     actual=f"{sum(r['match'] for r in man_rows)} matches", exists=True,
+                     match=all(r["match"] for r in man_rows)))
     with open(os.path.join(R6, "w8_hdirect", "lib", "LIB_SHA256")) as fh:
         lib_txt = fh.read().split()
     chk(rows, "w8 lib/LIB_SHA256", "w8_hdirect/lib/lib_hdirect_T5_by_table.json", lib_txt[0], "w8_lib")
@@ -164,12 +175,12 @@ def main():
     # code fields of the campaign must point at pinned files
     code_fields = {k: C[k]["code"].split(":")[0] for k in ("gate", "job_b_validity", "outcome_table")}
     code_pinned = {k: v in C["pins"] for k, v in code_fields.items()}
-    t1_sha = L.sha256_file(os.path.join(W11, "campaign_v4.json"))
+    t1_sha = L.sha256_file(cpath)
     n_bad = sum(not r["match"] for r in rows)
     dec_rows = [r for r in rows if r["group"] in ("registration", "campaign.pins", "campaign.rule", "campaign.analyst",
                                                     "allowlist_v4", "w9_side_files", "prereg")]
     out = dict(
-        campaign_sha256_start=t0_sha, campaign_sha256_end=t1_sha, campaign_sha256_published=published[0],
+        tag=tag, campaign_file=L.rel(cpath), campaign_sha256_start=t0_sha, campaign_sha256_end=t1_sha, campaign_sha256_published=published[0],
         n_checks=len(rows), n_mismatch=n_bad,
         n_decision_pins=len(dec_rows), n_decision_pin_mismatch=sum(not r["match"] for r in dec_rows),
         mismatches=[r for r in rows if not r["match"]],
@@ -179,7 +190,7 @@ def main():
         rule_v3_vs_v2_changed_rule_keys=diff_keys, rule_v3_vs_v2_changed_independence_keys=ind_diff,
         decision_path_static=dp, decision_path_repo_imports=repo_imports,
         rows=rows)
-    L.dumpj(out, os.path.join(HERE, "out", "h2_pins.json"))
+    L.dumpj(out, os.path.join(HERE, "out", f"h2_pins_{tag}.json"))
     print("campaign sha256 start/end", t0_sha[:12], t1_sha[:12], "published", published[0][:12])
     print("checks", len(rows), "mismatches", n_bad, "| decision pins", len(dec_rows), "mismatch",
           out["n_decision_pin_mismatch"])

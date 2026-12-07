@@ -279,6 +279,8 @@ def main(res_path, out_path, reps):
             "modelB_uv_depol": {"mu_fit_margin": muB, "fit_flag": flagB, "mu_2se_interval": [mu_lo, mu_hi],
                                 "margin_se": se_margin, "runner_up": jB, "pred_single_shot": ssB,
                                 "mu_from_single_shot": mu_ss, "single_shot_flag": flag_ss,
+                                "single_shot_z_vs_modelB": ((ss_rep - ssB) / math.sqrt(ssB * (1 - ssB) / 200.0)) if 0 < ssB < 1 else None,
+                                "single_shot_z_vs_modelA": ((ss_rep - ssA) / math.sqrt(ssA * (1 - ssA) / 200.0)) if 0 < ssA < 1 else None,
                                 "P_decoder_correct_at_n": float(piB[d - 1])},
             "our_standard_under_modelB": {
                 "teygu_stat_min_pair_growth_per_shot": g_t, "teygu_stat_weakest_pair": i_t,

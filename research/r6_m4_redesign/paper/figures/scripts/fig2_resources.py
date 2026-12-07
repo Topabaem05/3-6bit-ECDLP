@@ -78,7 +78,7 @@ def main():
             fontsize=12.5, color=fl.PALETTE["grey_2"], ha="left", va="center")
     fl.panel_label(ax, "(a)", x=-0.2)
     ax.set_title(f"Exact circuits, T5 layout, $(m_a, m_b)$ = ({be['design']['ma']}, {be['design']['mb']})",
-                 fontsize=13, pad=8)
+                 fontsize=13, pad=26)
 
     # ---------------- (b) break-even curve (rule R, padded H-direct) --------
     ax = axes[1]
@@ -87,6 +87,7 @@ def main():
               "K-good": ("--", "s", fl.PALETTE["teal"])}
     ymax_plot = 8.0e6
     base_cz = be["design"]["base_cz_d7"]
+    top = transforms.blended_transform_factory(ax.transData, ax.transAxes)
     for setting, (ls, mk, col) in styles.items():
         pts = curves[setting]["points"]
         czs = np.array([p["cz_d7"] for p in pts], dtype=float)
@@ -95,8 +96,12 @@ def main():
         ax.plot(czs[fin], n90[fin], ls, marker=mk, color=col, lw=2.4, ms=6.5, zorder=4,
                 label=f"{setting}, padded circuits")
         if (~fin).any():
-            ax.plot(czs[~fin], np.full((~fin).sum(), ymax_plot * 0.22), linestyle="none",
-                    marker="^", ms=10, color=col, mec="black", mew=0.8, zorder=4)
+            # N90 = infinity has no position on the log axis: upward arrows ABOVE the axis top, apart
+            # from all finite points (audit v0.1 m12; previously triangles at an arbitrary finite y).
+            for xc in czs[~fin]:
+                ax.annotate("", xy=(xc, 1.075), xytext=(xc, 1.005), xycoords=top, textcoords=top,
+                            annotation_clip=False,
+                            arrowprops=dict(arrowstyle="-|>", color=col, lw=2.2, mutation_scale=16))
         em = curves[setting]["emulated_below_base"]
         ecz = np.array([p["cz_effective_d7"] for p in em], dtype=float)
         en = np.array([p["n90_worst"] for p in em], dtype=float)
@@ -104,9 +109,10 @@ def main():
         ax.plot(ecz, en, linestyle="none", marker=mk, mfc="white", mec=col, mew=1.8, ms=6.5,
                 zorder=4)
     ninf = [p["cz_d7"] for p in curves["K-median"]["points"] if not np.isfinite(p["n90_worst"])]
-    ax.text(2950, ymax_plot * 0.85,
-            f"▲ K-median, ≥ {min(ninf):,} CZ:\nN90 = ∞ (not certifiable)", fontsize=11,
+    ax.text(2950, ymax_plot * 0.75,
+            f"arrows above the axis: K-median,\n≥ {min(ninf):,} CZ, N90 = ∞ (not certifiable)", fontsize=11,
             color=fl.ROLE["H-direct-line"], ha="right", va="top")
+    ax.text(-0.012, 1.04, "∞", transform=ax.transAxes, ha="right", va="center", fontsize=15)
 
     # reference shot budgets and crossings
     cross_keys = sorted(curves["K-median"]["crossings_worst_key"].keys(),
@@ -157,7 +163,7 @@ def main():
                       mew=2, label="interpolated crossing")]
     ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.0, 0.83), fontsize=11, ncol=1)
     fl.panel_label(ax, "(b)", x=-0.12)
-    ax.set_title("Break-even: identity CZ pairs added to H-direct (W4, rule R)", fontsize=13, pad=8)
+    ax.set_title("Break-even: identity CZ pairs added to H-direct (W4, rule R)", fontsize=13, pad=26)
 
     fl.add_caveat(fig, fl.SIM_CAVEAT, y=-0.07)
     outs = fl.finalize_figure(fig, PAPER / "figures" / NAME, formats=["png", "pdf"], dpi=300)
@@ -174,7 +180,7 @@ def main():
         f"{rng[designs[3][0]][0]}-{rng[designs[3][0]][1]}). (b) Worst-key N90 under rule R for H-direct circuits "
         f"padded with logically trivial CZ pairs (W4); K-median crossings at about {cross[cross_keys[0]]['cz']:.0f} "
         f"CZ (N90 = {int(cross_keys[0].split('=')[1]):,}) and {cross[cross_keys[1]]['cz']:.0f} CZ (N90 = {int(cross_keys[1].split('=')[1]):,}). Points below {base_cz} CZ (the unpadded key-{dstar} circuit) are an "
-        f"error-scaled emulation (estimate); arrows mark N90 = infinity (rule R margin below its floor). The curve "
+        f"error-scaled emulation (estimate); arrows above the axis mark N90 = infinity (rule R margin below its floor), which has no position on the log axis. The curve "
         f"was not recomputed under rule S. Simulation only, assumed noise model."
     )
     ev.update_manifest(NAME, Path(__file__), outs, rec, caption,

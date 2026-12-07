@@ -274,6 +274,53 @@ def main():
     r6 = REF.campaign_referee(res22, fake_sealed, C)
     ref["R6_job_B_cut_one_target_short"] = dict(outcome=r6["outcome"], reason=r6["reason"][:80],
                                                 n_false_reported=r6.get("n_false_reported"))
+    # ------------------------------------------------------------------ referee_v4 (campaign rev 1 wrapper)
+    rv4p = os.path.join(W11, "referee_v4.py")
+    if os.path.exists(rv4p) and "w11_campaign_v4/referee_v4.py" in C.get("pins", {}):
+        RV4 = load_module(rv4p, "referee_v4_under_test")
+        ref["R7_v4_pin_of_referee_v4_matches"] = dict(ok=L.sha256_file(rv4p) == C["pins"]["w11_campaign_v4/referee_v4.py"])
+        r7 = RV4.campaign_referee(base_res, fake_sealed, C)
+        ref["R7_v4_baseline"] = dict(outcome=r7["outcome"], n_correct=r7.get("n_certified_correct"))
+        tmp_r6 = tempfile.mkdtemp(prefix="r6copy_", dir=root)
+        os.makedirs(os.path.join(tmp_r6, "w10_tools", "referee"))
+        tp = os.path.join(tmp_r6, "w10_tools", "referee", "referee.py")
+        shutil.copyfile(os.path.join(R6, "w10_tools", "referee", "referee.py"), tp)
+        try:
+            RV4.load_x3(C, r6_dir=tmp_r6)
+            ok_copy = "ACCEPTED"
+        except Exception as e:                                  # noqa: BLE001
+            ok_copy = "REFUSED " + str(e)[:80]
+        append(tp, "\n# tamper\n")
+        try:
+            RV4.load_x3(C, r6_dir=tmp_r6)
+            st8 = "ACCEPTED"
+        except Exception as e:                                  # noqa: BLE001
+            st8 = "REFUSED: " + str(e)[:90]
+        ref["R8_v4_untampered_copy_of_referee_py"] = ok_copy
+        ref["R8_v4_tampered_referee_py"] = st8
+        r9 = RV4.campaign_referee(base_res, fake_sealed, C2)
+        ref["R9_v4_campaign_dict_tampered_require_kf"] = dict(outcome=r9["outcome"], detected=False)
+        r10 = RV4.campaign_referee(dec_bad, fake_sealed, C)
+        ref["R10_v4_decode_inputs_hashes_wrong"] = dict(outcome=r10["outcome"], detected=r10["outcome"] != r7["outcome"])
+        C4 = copy.deepcopy(C)
+        C4["pins"]["w10_tools/referee/referee.py"] = "0" * 64
+        try:
+            RV4._X3.clear()
+            RV4.campaign_referee(base_res, fake_sealed, C4)
+            st11 = "ACCEPTED"
+        except Exception as e:                                  # noqa: BLE001
+            st11 = "REFUSED: " + str(e)[:90]
+        ref["R11_v4_campaign_pin_of_referee_changed"] = st11
+        # strict replica rule reads the registration: a decode whose replica KAT is not certified
+        dec_nc = copy.deepcopy(base_res)
+        for c in kat_ids:
+            dec_nc["B"]["tables"][c]["certified"] = False
+            dec_nc["B"]["tables"][c]["cert_key"] = 0
+        r12 = RV4.campaign_referee(dec_nc, fake_sealed, C)
+        C5 = copy.deepcopy(C)
+        C5["job_b_validity"]["strict_replica"] = False
+        r12b = RV4.campaign_referee(dec_nc, fake_sealed, C5)
+        ref["R12_v4_strict_replica_read_from_registration"] = dict(strict_true=r12["outcome"], strict_false=r12b["outcome"])
     shutil.rmtree(root)
     out = dict(published_campaign_sha256=PUBLISHED, n_cases=len(cases),
                n_as_expected=sum(c["as_expected"] for c in cases), cases=cases, referee=ref,

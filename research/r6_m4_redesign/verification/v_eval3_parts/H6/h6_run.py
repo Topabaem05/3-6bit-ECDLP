@@ -75,7 +75,12 @@ def run_audited(py, harness_driver, adir, mode, log_path, exp_sha, shots):
     t0 = time.time()
     p = subprocess.run([py, "-I", "-B", harness_driver, mode, adir, log_path, exp_sha or "-"] + shots, cwd=adir,
                        env=env, capture_output=True, text=True, timeout=900)
-    dyld = [ln.split(": ", 1)[1].strip() for ln in p.stderr.splitlines() if ln.startswith("dyld[") and ": " in ln]
+    dyld = []
+    for ln in p.stderr.splitlines():
+        if ln.startswith("dyld[") and ": " in ln:
+            rest = ln.split(": ", 1)[1]
+            i = rest.find("/")
+            dyld.append(rest[i:].strip() if i >= 0 else rest.strip())
     other_err = [ln for ln in p.stderr.splitlines() if not ln.startswith("dyld[")]
     log = json.load(open(log_path)) if os.path.exists(log_path) else None
     return dict(rc=p.returncode, seconds=round(time.time() - t0, 2), dyld=dyld, stderr_tail=other_err[-6:],
@@ -141,6 +146,8 @@ def main():
     base = os.path.abspath(sys.argv[1])
     os.makedirs(base, exist_ok=True)
     res = dict(part="H6", criterion="H6 analyst isolation", started=now())
+    if len(sys.argv) > 3:
+        res["campaign_sha256_at_work_start"] = dict(sha256=sys.argv[2], observed=sys.argv[3])
     res["campaign_sha256_start"] = L.sha256_file(L.CAMPAIGN)
     frozen = L.frozen_campaign_sha()
     res["campaign_sha256_file_value"] = frozen
@@ -207,9 +214,9 @@ def main():
     py_r2, r2info = make_r2_runtime(base)
     res["runtime_R2"] = dict(numpy=r2info["np"], any_path_inside_repo=r2info["inside_repo"])
 
-    def one_run(tag, py, mode, files, exp, marker=None, mutate=None):
+    def one_run(tag, py, mode, files, exp, marker=None, mutate=None, campaign_src=None, campaign_pin=None):
         adir = tempfile.mkdtemp(prefix=f"{tag}_", dir=runs_root)
-        st = L.stage_analyst_dir(adir, files)
+        st = L.stage_analyst_dir(adir, files, campaign_src=campaign_src, campaign_pin=campaign_pin)
         if mutate:
             mutate(adir)
         log_path = os.path.join(logs_dir, f"{tag}.json")
@@ -230,6 +237,15 @@ def main():
         a["sys_path_at_start_classes"] = [L.classify_path(p, L.roots_for(log), adir) for p in log["info"]["sys_path_at_start"]]
         out.update(a)
         out["decode"] = decode_summary(adir)
+        post = []
+        for root, dirs, fs in os.walk(adir):
+            for f in fs:
+                post.append(os.path.relpath(os.path.join(root, f), adir))
+        out["post_run_listing"] = sorted(post)
+        out["post_run_extra_files"] = sorted(f for f in post if f not in st["listing"] and
+                                             not (f.startswith("out/decode_") and f.endswith(".json")))
+        if marker is None and out["post_run_extra_files"]:
+            out["violations"].append(f"files created in analyst dir besides decodes: {out['post_run_extra_files']}")
         return out, adir
 
     # ---------------------------------------------------------------- 3./4. clean runs
@@ -244,6 +260,18 @@ def main():
     o, _ = one_run("null_R1_exec", PY_R1, "exec", shots_nul, frozen)
     clean.append(o)
     res["clean_runs"] = clean
+    # same isolation run against the rev-0 campaign file (X4 re-froze the campaign during this verification)
+    rev0 = os.path.join(L.W11, "out", "rev0", "campaign_v4_rev0.json")
+    rev = []
+    if os.path.exists(rev0):
+        r0sha = L.sha256_file(rev0)
+        r0 = json.load(open(rev0))
+        sig0 = {f"shots_{j}.json": L.make_shot_file(r0, j, sig[j], r0sha) for j in ("A", "B")}
+        for rt, py in (("R1", PY_R1), ("R2", py_r2)):
+            o, _ = one_run(f"rev0_{rt}_exec", py, "exec", sig0, r0sha, campaign_src=rev0, campaign_pin=r0sha)
+            o["campaign_sha256_used"] = r0sha
+            rev.append(o)
+    res["rev0_runs"] = rev
 
     # ---------------------------------------------------------------- 5. tamper tests
     def append(name, data):
