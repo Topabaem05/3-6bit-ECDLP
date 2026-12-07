@@ -196,7 +196,56 @@ def main():
               f"rawFC {r['false_cert_raw_target_tables']}/{r['target_tables_raw']}"
               + (f" | good {r['p_good_day']:.3f} [{r['good_day_uncertain_devices']} unc] Pst {r['p_start_exact_device_mean']:.3f}"
                  if sc["type"] == "random" else ""), flush=True)
+    res["pooled_random"] = pooled(SC.RANDOM)
+    print("pooled", {k: v for k, v in res["pooled_random"].items() if k in ("devices", "auc_good_day")})
     H.dumpj(res, os.path.join(H.OUT, "s2_summary.json"))
+
+
+def pooled(names):
+    """All random-scenario devices together: cliff in eta*, single-defect attribution, predictors."""
+    items = []
+    for name in names:
+        for it in load(name):
+            it["_scenario"] = name
+            items.append(it)
+    if not items:
+        return {}
+    p = np.array([it["p_success_est"] for it in items])
+    good = p >= GOOD
+    eta = np.array([min(it["eta_star_by_key"]) for it in items])
+    eb = [0, 0.02, 0.03, 0.035, 0.04, 0.045, 0.05, 0.055, 0.06, 0.07, 0.08, 0.1, 1]
+    cliff = []
+    for a, b in zip(eb[:-1], eb[1:]):
+        m = (eta >= a) & (eta < b)
+        if m.any():
+            cliff.append(dict(eta_min_range=[a, b], devices=int(m.sum()), mean_p_success=float(p[m].mean()),
+                              frac_good=float(good[m].mean())))
+    # single bad element attribution (kind x position)
+    att = {}
+    for it, g in zip(items, good):
+        tags = it["params_A"]["tags"] or [[]] * 5
+        et = it["params_A"]["etags"] or [[]] * 4
+        bad = [(t, f"q{q}") for q, ts in enumerate(tags) for t in ts if t in ("tls", "ro")]
+        bad += [("cz", f"{H.EDGES[i][0]}{H.EDGES[i][1]}") for i, ts in enumerate(et) for t in ts if t == "bad_cz"]
+        if it.get("params_B"):
+            continue
+        k = "none" if not bad else ("+".join(f"{a}@{b}" for a, b in bad) if len(bad) == 1 else "multiple")
+        a = att.setdefault(k, dict(devices=0, good=0, mean_p=0.0))
+        a["devices"] += 1
+        a["good"] += int(g)
+        a["mean_p"] += float(it["p_success_est"])
+    for a in att.values():
+        a["frac_good"] = a["good"] / a["devices"]
+        a["mean_p"] /= a["devices"]
+    pst = np.array([it["prejob_exact"]["p_start"] for it in items])
+    kf0 = np.array([it["kf0_p_expected"] for it in items])
+    score = np.array([it["info"]["score_A"] for it in items])
+    return dict(devices=len(items), scenarios=list(names), cliff_eta_star_min=cliff,
+                single_bad_element_attribution=dict(sorted(att.items())),
+                auc_good_day=dict(kf0_p_expected=auc(kf0, good), eta_star_min=auc(eta, good),
+                                  neg_placement_score=auc(-score, good), prejob_p_start=auc(pst, good)),
+                prejob=dict(bad_days=int((~good).sum()), expected_dns_on_bad_days=float((1 - pst[~good]).sum()),
+                            good_days=int(good.sum()), expected_dns_on_good_days=float((1 - pst[good]).sum())))
 
 
 if __name__ == "__main__":
