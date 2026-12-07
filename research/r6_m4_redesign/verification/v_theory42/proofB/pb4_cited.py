@@ -43,10 +43,16 @@ def main(r6, outpath):
     }
     got = {}
     ok = True
+    mism = []
     for rel, (a, b) in pins.items():
         h = sha(os.path.join(W, rel))
         got[rel] = h
+        if not (h.startswith(a) and h.endswith(b)):
+            mism.append({"file": rel, "doc": a + "..." + b, "actual": h})
         ok &= h.startswith(a) and h.endswith(b)
+    res["sha256_mismatches"] = mism
+    dc = sha(os.path.join(W, "package/secrets/derive_check.py"))
+    res["derive_check_py_sha256"] = dc
     h12 = sha(os.path.join(r6, "w12_hw_package/secrets/reblind.py"))
     got["w12_hw_package/secrets/reblind.py"] = h12
     ok &= h12.startswith("017bbe53") and h12.endswith("d656")
