@@ -201,7 +201,9 @@ def forge_pyc(rel, payload):
     timestamp of the (unchanged) source path as Python's import system sees it (os.stat follows the symlink)."""
     p = os.path.join(MR6, rel)
     src = V.read_bytes(p).decode("utf-8")
-    code = compile(payload + src, p, "exec")
+    fut = "from __future__ import annotations\n"
+    forged = src.replace(fut, fut + payload, 1) if fut in src else payload + src
+    code = compile(forged, p, "exec")
     st = os.stat(p)
     data = importlib._bootstrap_external._code_to_timestamp_pyc(code, int(st.st_mtime), st.st_size)
     cp = importlib.util.cache_from_source(p)

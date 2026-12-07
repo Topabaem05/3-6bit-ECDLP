@@ -184,14 +184,21 @@ def mode_analyze():
         rng = np.random.default_rng(L.seed_of(f"s3|{mech}|{s}|{cid}"))
         obs = H.tvd(emp, law)
         null = np.array([H.tvd(rng.multinomial(M, law) / M, law) for _ in range(400)])
-        m = law > 1e-300
-        chi = float((((C - M * law) ** 2)[m] / (M * law[m])).sum())
-        lumped = C[~m].sum()
+        # chi2 on cells with expected count >= 5; all other cells pooled into one bin (the CAL laws put ~all mass on a
+        # few cells, so the raw 256-cell chi2 is not chi2-distributed: one count in a cell of expected 1e-6 adds 1e6)
+        Ex = M * law
+        m = Ex >= 5
+        Ob = np.r_[C[m], C[~m].sum()]
+        Eb = np.r_[Ex[m], Ex[~m].sum()]
+        keep = Eb > 0
+        chi = float((((Ob - Eb) ** 2)[keep] / Eb[keep]).sum())
+        lumped = int(C[law <= 1e-300].sum())
         o = dict(aer_shots=M, tvd=obs, tvd_null_q99=float(np.quantile(null, 0.99)),
                  tvd_ratio_to_q99=obs / float(np.quantile(null, 0.99)),
                  tvd_p_null=(1 + int((null >= obs).sum())) / (len(null) + 1),
-                 chi2=chi, df=int(m.sum() - 1), p_chi2=float(C2.sf(chi, m.sum() - 1)),
-                 aer_counts_in_zero_law_cells=int(lumped))
+                 chi2=chi, df=int(keep.sum() - 1), p_chi2=float(C2.sf(chi, keep.sum() - 1)),
+                 chi2_bins=int(keep.sum()), aer_counts_in_pooled_bin=int(C[~m].sum()),
+                 expected_in_pooled_bin=float(Ex[~m].sum()), aer_counts_in_zero_law_cells=lumped)
         exp_cell = circ[cid]["expected_cell"]
         o["modal_cell_aer"] = int(np.argmax(C))
         o["modal_cell_exact"] = int(np.argmax(law))
