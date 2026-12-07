@@ -317,7 +317,7 @@ class OwnSim:
                 continue
             if len(lq) != 1:
                 raise ValueError(f"own simulator: unsupported multi-qubit gate {name}")
-            S = self._apply1(S, gate_mat(name, op.params), self.n - 1 - lq[0])
+            S = self._apply1(S, gate_mat(name, op.params), lq[0])
         return S, rec
 
 
