@@ -22,7 +22,7 @@
 | 재블라인드 | 도구 `chain/secrets/reblind_v4x.py` 판 2 `e3b11324…37e68`, 규칙 `REBLIND_V4X_RULE.json` 형식 2 `38ca4205…bb34e`, 검사기 `derive_check.py` `5d0950dc…2fae` |
 | 이론 보충 | `w14_campaign_v4_2/theory/THEOREM_v4_2.md`, sha256 `68c9b361…ccdb` |
 
-- 1회차 초안(판 1, `e3778b48…` 이전의 `68e6c682…`)은 더 이상 쓰지 않는다. 판 2 안에서도 마지막에 한 번 다시 만들었다(감사의 자리표 키 고침과 `item_5.resolution` 설명; §3 F9). 아래 모든 끝에서 끝까지 실행과 검사는 sha256 `c91c9e1b…348c`에 대한 것이다.
+- 1회차 초안(판 1, sha256 `68e6c682…`)과 판 2의 첫 빌드(`e3778b48…`, 예비 실행 1회에만 씀)는 더 이상 쓰지 않는다. 판 2는 마지막에 한 번 다시 만들었다(감사에서 결합이 실패한 표적의 자리표 키 고침과 `item_5.resolution` 설명; §3 F9). 아래 모든 끝에서 끝까지 실행과 검사는 sha256 `c91c9e1b…348c`에 대한 것이다.
 
 - 입력: v4.1 등록(`ef50bd3b…4a56487`), PART caps 조각, PART rule 조각의 integrate 개정본(`rule/campaign_v4_2_rule_fragment.json`), PART chain 조각, integrate 체인 R 사본(`chain/`), API 사실(`../api/API_FACTS.md`), 정리 문서 `../theory/THEOREM_v4_2.md`.
 - 고정(pins): v4.1 고정값, 규칙 모듈과 NOTE(integrate 사본), 체인 R의 모든 파일(참조 스크립트, 예행연습 도구, `protocol42`의 예산 모듈과 심판 래퍼, 프로브 회로와 매니페스트, 재블라인드 도구·검사기·규칙, 안내서 두 문서). `operator_chain.run_files_pinned = true`: 사전 점검이 실행 파일마다 등록 고정값과 같은지 확인하고, 다르면 아무것도 쓰지 않고 거부한다(F1).
