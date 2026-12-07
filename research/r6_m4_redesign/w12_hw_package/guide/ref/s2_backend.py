@@ -82,8 +82,23 @@ def main(argv=None):
     )
     rd = basics.get("default_rep_delay_s")
     checks["rep_delay_within_pessimistic_model"] = (rd is None) or (rd <= 500e-6)
+    if not a.fake:
+        # ZERO-COST client-side check: can the registered caps (and the probe caps) be set as SamplerV2 options?
+        # (no job is created; a server-side minimum can only show up at submission, guide 3.4 F11)
+        campaign, _, _ = H.load_campaign(cfg)
+        caps = {j["name"]: int(j["max_execution_time_s"]) for j in campaign["jobs"]}
+        caps.update({f"probe_{k}": int(cfg["probe"][f"{k}_cap_s"]) for k in ("P1", "P1b", "P2")})
+        opt = {}
+        for name, cap in caps.items():
+            try:
+                H.make_sampler(backend, cfg, cap)
+                opt[name] = dict(cap_s=cap, client_side_ok=True)
+            except Exception as exc:
+                opt[name] = dict(cap_s=cap, client_side_ok=False, error=f"{type(exc).__name__}: {exc}"[:300])
+        checks["max_execution_time_client_side"] = opt
+        checks["registered_caps_settable"] = all(v["client_side_ok"] for k, v in opt.items() if not k.startswith("probe_"))
     ok = checks["operational"] and checks["if_else"] and checks["two_qubit_gate_is_cz"] and checks["enough_qubits"] \
-        and checks["t5_placements"] > 0
+        and checks["t5_placements"] > 0 and checks.get("registered_caps_settable", True)
     out = dict(step="s2_backend", time_utc=H.now_utc(), backend=name, status=st, basics=basics, checks=checks, ok=ok,
                offline_fake=bool(a.fake))
     sha_b = H.dump_json(out, os.path.join(P["operator"], f"backend_{name}_{stamp}.json"))
@@ -93,6 +108,10 @@ def main(argv=None):
           f"2q={basics.get('two_qubit_gate')} qubits={basics.get('num_qubits')} T5 placements={len(t5)}")
     H.say(f"measure_2 present={checks['measure_2_present']} (record only: the registration forbids converting to measure_2)")
     H.say(f"default rep_delay={rd} s range={checks['rep_delay_range_s']}  (R5 model: base 250 us, pessimistic 500 us)")
+    if "max_execution_time_client_side" in checks:
+        H.say("max_execution_time settable (client side, no job): " + ", ".join(
+            f"{k}={v['cap_s']}s:{'ok' if v['client_side_ok'] else 'REJECTED'}"
+            for k, v in checks["max_execution_time_client_side"].items()))
     H.say(f"snapshot -> {snap_path}  sha256 {sha_c}   properties last update: {snap.get('properties_last_update')}")
     H.say(f"BACKEND CHECK {'OK' if ok else 'FAILED'} -> backend_{name}_{stamp}.json sha256 {sha_b}")
     return 0 if ok else 1
