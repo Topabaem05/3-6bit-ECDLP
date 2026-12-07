@@ -1,0 +1,106 @@
+{
+ "campaign_rev1_sha256": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+ "n_pubs": 24,
+ "shots": 159744,
+ "c_star_ms": 2.191005608974359,
+ "caps": {
+  "A": 133,
+  "B": 336
+ },
+ "caps_equal_rev1": true,
+ "jobs": {
+  "A": {
+   "n_pubs": 7,
+   "shots": 45056,
+   "cap_s": 133,
+   "registered_rev1_cap_s": 133,
+   "cost_s": {
+    "base_per_job": 14.518,
+    "base_per_pub": 26.518,
+    "pess_per_job": 30.244,
+    "pess_per_pub": 60.244
+   },
+   "pess_per_pub_within_cap": true
+  },
+  "B": {
+   "n_pubs": 17,
+   "shots": 114688,
+   "cap_s": 336,
+   "registered_rev1_cap_s": 336,
+   "cost_s": {
+    "base_per_job": 35.301,
+    "base_per_pub": 67.301,
+    "pess_per_job": 71.763,
+    "pess_per_pub": 151.763
+   },
+   "pess_per_pub_within_cap": true
+  }
+ },
+ "paths": {
+  "A": {
+   "cap_sum_s": 133,
+   "base_per_job_s": 14.518,
+   "base_per_pub_s": 26.518,
+   "pess_per_job_s": 30.244,
+   "pess_per_pub_s": 60.244,
+   "within_480": true
+  },
+  "A->B": {
+   "cap_sum_s": 469,
+   "base_per_job_s": 49.819,
+   "base_per_pub_s": 93.819,
+   "pess_per_job_s": 102.008,
+   "pess_per_pub_s": 212.008,
+   "within_480": true
+  }
+ },
+ "hard_budget_ok": true,
+ "prejob": {
+  "cost_s": {
+   "base": {
+    "per_pub": {
+     "KF0": 2.5994496,
+     "CALZ": 2.53248,
+     "CALT": 2.53248,
+     "CALZXT": 2.53248
+    },
+    "per_pub_total": 10.196889599999999,
+    "per_job_total": 4.1968896
+   },
+   "pess": {
+    "per_pub": {
+     "KF0": 6.2005376000000005,
+     "CALZ": 6.0838016,
+     "CALT": 6.0838016,
+     "CALZXT": 6.0838016
+    },
+    "per_pub_total": 24.451942400000004,
+    "per_job_total": 9.4519424
+   }
+  },
+  "cap_s": 30.0,
+  "counted": "against the 600 s allowance, not the 480 s"
+ },
+ "allowance": {
+  "limit_s": 600.0,
+  "campaign_cap_sum_s": 469,
+  "campaign_safety_s": 10.0,
+  "prejob_cap_s": 30.0,
+  "probes_s": {
+   "P1": 20.0,
+   "P1b": 10.0,
+   "P2_pess_if_cap_not_honoured": 13.7
+  },
+  "total_worst_s": 552.7,
+  "within_600": true,
+  "total_without_probes_s": 509.0
+ },
+ "rules": {
+  "before_prejob": "remaining allowance >= cap_PRE + campaign caps + safety = 509 s (else do not run the pre-job: no campaign)",
+  "prejob_overrun": "U_PRE > cap_PRE + 5 s = 35 s -> DO_NOT_START (cap not honoured)",
+  "before_job_A": "remaining allowance >= campaign caps + safety = 479 s (rev 1 rule)",
+  "before_job_B": "U_A > cap_A + 5 s = 138 s -> do not submit B (no conclusion); else cap_B' = min(cap_B, floor(480 - U_A - 5))",
+  "with_all_probes": "before the probes: remaining >= 552.7 s"
+ },
+ "note": "v4.1 adds no PUB / shot to A or B; KF-G costs 0 QPU s; PUB-order randomisation costs 0 QPU s"
+}

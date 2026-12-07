@@ -76,6 +76,16 @@ def main(argv=None):
             plan.append((src, os.path.join(ops, "probe", f)))
     for f in sorted(os.listdir(P["isa"])):
         plan.append((os.path.join(P["isa"], f), os.path.join(ops, "isa", f)))
+    # w13 (v4.1): calibration pre-job (outside the campaign; no key): plan / record / report public, ISA files and the
+    # raw result operator side
+    cdir = os.path.join(op, "calib")
+    if os.path.isdir(cdir):
+        for dp, _dn, fs in os.walk(cdir):
+            for f in sorted(fs):
+                src = os.path.join(dp, f)
+                rel = os.path.relpath(src, cdir)
+                dst = pub if f in ("calib_plan.json", "calib_record.json", "calib_report.json") else ops
+                plan.append((src, os.path.join(dst, "calib", rel)))
     for d in (P["publish"], P["handoff"]):
         for f in sorted(os.listdir(d)):
             plan.append((os.path.join(d, f), os.path.join(pub, f)))
