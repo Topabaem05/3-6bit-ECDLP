@@ -271,3 +271,18 @@
 | code_text/tests/test_lattice_hnp.py.txt | https://raw.githubusercontent.com/geoAlpine/ai-quantum-cryptanalysis/5bfcf78f865963549fe85a66b5b1edddcdab5a9c/tests/test_lattice_hnp.py | 8570 | d45500dd3b1b91eed96d0cde59c0adb15c3ffb8bcbc6093e9e17ccd104af0f88 | 2026-12-07T04:38Z | code |
 | code_text/tests/test_ripple_oracle.py.txt | https://raw.githubusercontent.com/geoAlpine/ai-quantum-cryptanalysis/5bfcf78f865963549fe85a66b5b1edddcdab5a9c/tests/test_ripple_oracle.py | 4314 | a38f2a0af7796bc6490d7dafd3dca5eb61ab9dbd614e088de4f2f78707cb445a | 2026-12-07T04:38Z | code |
 | code_text/tests/test_shor_iterative.py.txt | https://raw.githubusercontent.com/geoAlpine/ai-quantum-cryptanalysis/5bfcf78f865963549fe85a66b5b1edddcdab5a9c/tests/test_shor_iterative.py | 3689 | c6dbe8e893137e3758880c31f3c1803b086abca32d1b15d522792d40c5a33100 | 2026-12-07T04:38Z | code |
+
+## V-F1b (독립 재계산: RE-TEYGU, RE-GEO 검증) — 2026-12-07
+
+- 받은 이: V-F1b 트랙(Claude 에이전트). 디렉터리 `verification_f1b/`. 받은 코드는 실행하지 않았다.
+- 받기 전 확인: `gh api repos/teygu/teygu-secp256k1-quantum-research/git/trees/8e8210f…?recursive=1` (blob 41개, 합계 547,218 B, 최대 93,815 B; 커밋 1개, 릴리스 0개, 포크 0개, 브랜치 main 하나). 트리에 비트열별 counts 파일은 없다(`verification_f1b/logs/teygu_tree.tsv`).
+- RE-TEYGU 코드 텍스트: 회로·판정 주장을 확인하려고 아래 두 파일을 읽었다. 세션 임시 폴더(scratchpad)에 `.txt`로 잠시 저장해 텍스트로만 읽고, 작업 끝에 지웠다. sha256과 git blob SHA는 RE-TEYGU 절의 값과 같다.
+
+| 파일 | URL | 크기(B) | sha256 | git blob SHA | 받은 시각(UTC) |
+|:--|:--|--:|:--|:--|:--|
+| ibm-fez-qpu/run_live_ibm_stage8_metal.py | https://raw.githubusercontent.com/teygu/teygu-secp256k1-quantum-research/8e8210f59fecf52690fddc400d157cbb72c987af/ibm-fez-qpu/run_live_ibm_stage8_metal.py | 34950 | a34f3cf8624b30befb1e3ecbe281115f51b42481a0d1afe3f60cc61dd1c06258 | 58138ff66b252b7b2721768abcd9891c191177a8 | 2026-12-07T05:33Z |
+| ibm-fez-qpu/test_ibm_fez_verification.py | https://raw.githubusercontent.com/teygu/teygu-secp256k1-quantum-research/8e8210f59fecf52690fddc400d157cbb72c987af/ibm-fez-qpu/test_ibm_fez_verification.py | 6794 | c7f2dcb3697da2af0bff20aba640738cc574578dd9063478737abccfeba659bb | 8ec04fe0f344765309de998ccf3d0c907befef51 | 2026-12-07T05:33Z |
+
+- RE-TEYGU 데이터: 새로 받지 않았다. `external/teygu_teygu-secp256k1-quantum-research/`의 6개 파일 sha256을 다시 계산해 위 RE-TEYGU 표와 같음을 확인했다.
+- RE-GEO 데이터: 새로 받지 않았다. `external/geoAlpine_ai-quantum-cryptanalysis/`의 151개 파일(4,464,652 B)의 크기와 sha256을 위 RE-GEO 표와 대조해 모두 같음을 확인했다.
+- 메타데이터 조회만 함(파일 받지 않음): `gh api repos/geoAlpine/ai-quantum-cryptanalysis/commits/main` (HEAD = 5bfcf78…, 2026-06-11T04:20:02Z), `gh api …/compare/8403a8e…5bfcf78` (ahead 2, behind 0, 바뀐 파일 README.md 하나), `https://zenodo.org/api/records/20636287` (개념 DOI 10.5281/zenodo.20636286, 판 DOI 10.5281/zenodo.20636287, 판 v1.0-framework, 파일은 코드 zip 1,940,212 B 하나).
