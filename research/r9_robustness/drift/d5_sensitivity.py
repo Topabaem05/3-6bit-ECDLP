@@ -71,7 +71,7 @@ def main():
     t0 = time.time()
     bad = {"x2": D.scaled(2), "x3": D.scaled(3), "ro_6pct": dict(D.BASE, e_ro=0.06),
            "tlsc20": tls_control(20 * US), "tlsc5": tls_control(5 * US), "tlsc1": tls_control(1 * US),
-           "e10_0.5": dict(D.BASE, e01=0.015, e10=0.5), "e01_0.4": dict(D.BASE, e01=0.4, e10=0.015),
+           "e10_0.5": dict(D.BASE, e01=0.015, e10=0.5), "e01_0.4": dict(D.BASE, e01=0.4, e10=0.015), "e01_0.6": dict(D.BASE, e01=0.6, e10=0.015),
            "x12": D.scaled(12)}
     good = D.law_set(D.BASE)
     sets = dict(zip(bad, D.law_grid(list(bad.values()), None, procs=2)))

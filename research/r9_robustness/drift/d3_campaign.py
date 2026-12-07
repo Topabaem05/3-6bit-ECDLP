@@ -156,17 +156,26 @@ def scenarios(group):
         S.append(CS.Scenario("AB_A2_B1", GX, L, by_job(const(2), const(1)), desc="Job A at x2, Job B at K-median"))
         S.append(CS.Scenario("AB_A1.5_B1", GX, L, by_job(const(1.5), const(1)), desc="Job A x1.5, Job B K-median"))
     elif group == "extreme":
-        for nm, bad in (("tlsc1", tls_control(1 * US)), ("tlsc1.5", tls_control(1.5 * US)),
-                        ("e10_0.5", dict(D.BASE, e01=0.015, e10=0.5)), ("e01_0.4", dict(D.BASE, e01=0.4, e10=0.015)),
-                        ("x12", D.scaled(12))):
+        for nm, bad in (("tlsc1", tls_control(1 * US)), ("e10_0.5", dict(D.BASE, e01=0.015, e10=0.5)),
+                        ("x12", D.scaled(12)), ("e01_0.5", dict(D.BASE, e01=0.5, e10=0.015)),
+                        ("e01_0.6", dict(D.BASE, e01=0.6, e10=0.015)), ("e01_0.7", dict(D.BASE, e01=0.7, e10=0.015))):
             Lb = two_laws(bad)
             S.append(CS.Scenario(f"X_{nm}_pubwin_B", [0, 1], Lb, by_job(const(0), window("ws", W_PUB)),
                                  trial_params=tp_uniform("ws", hi=1 - W_PUB),
                                  desc=f"{nm} during a window of one PUB length at a uniform start in Job B"))
-        for nm, bad in (("tlsc1", tls_control(1 * US)), ("e01_0.4", dict(D.BASE, e01=0.4, e10=0.015))):
+        for nm, bad in (("tlsc1", tls_control(1 * US)), ("e01_0.6", dict(D.BASE, e01=0.6, e10=0.015))):
             Lb = two_laws(bad)
             S.append(CS.Scenario(f"X_{nm}_whole_B", [0, 1], Lb, by_job(const(0), const(1)),
                                  desc=f"{nm} for the whole Job B (between-job event)"))
+        for e in (0.5, 0.6):
+            Lb = two_laws(dict(D.BASE, e01=e, e10=0.015))
+            S.append(CS.Scenario(f"X_e01_{e}_shotmix0.7_B", [0, 1], Lb, by_job(const(0), const(0.7)),
+                                 desc=f"readout state flips shot by shot: every Job B shot (all PUBs) independently "
+                                      f"at e01 = {e} with prob 0.7, else K-median"))
+            S.append(CS.Scenario(f"X_e01_{e}_telegraph_B", [0, 1], Lb, by_job(const(0), telegraph),
+                                 trial_params=tp_telegraph(20.0),
+                                 desc=f"slow telegraph readout state in Job B (e01 = {e} vs K-median), mean dwell 5 % "
+                                      f"of the job (~1.4 s), all PUBs"))
     elif group == "adv":
         L = gx_laws()
         S.append(CS.Scenario("ADV_D0x3_D1x1_all", GX, L, rows_d0(3, 1),
@@ -185,6 +194,13 @@ def scenarios(group):
                              desc="outside family: e01 = 0.4 on every row of the targets only (reference)"))
         S.append(CS.Scenario("ADV_e01_0.4_D1rows_allB", [0, 1], Lb, only_pubs(allB, rows_d0(0, 1)),
                              desc="outside family: e01 = 0.4 on the D1 rows of every Job B PUB"))
+        Lm = two_laws(dict(D.BASE, e01=0.6, e10=0.015))
+        S.append(CS.Scenario("ADV_e01_0.6_shotmix0.7_targets", [0, 1], Lm, only_pubs(tgt, const(0.7)),
+                             desc="role-aware: every target shot independently at e01 = 0.6 w.p. 0.7 (others clean)"))
+        S.append(CS.Scenario("ADV_e01_0.6_D1rows_mix_targets", [0, 1], Lm,
+                             only_pubs(tgt, lambda job, pub, tau, rows, P: np.where((rows % 8) < 2, 0.0, 0.93)[None, :]),
+                             desc="role- and split-aware: target D0 rows clean, D1 rows at e01 = 0.6 w.p. 0.93 "
+                                  "(overall bad share 0.7, same as the unaligned mixture)"))
         Lc = two_laws(tls_control(1 * US))
         S.append(CS.Scenario("ADV_tlsc1_D1rows_targets", [0, 1], Lc, only_pubs(tgt, rows_d0(0, 1)),
                              desc="outside family: TLS T1c = 1 us on the D1 rows of the targets only"))
