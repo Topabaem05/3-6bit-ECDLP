@@ -110,6 +110,8 @@ class Ctx42:
                                     "rule_v42_extras_pinned_by_v42")
         self.dup_enabled = bool(dk.get("enabled"))
         self.rand_enabled = bool(rs.get("enabled"))
+        ef = ((self.c.get("operator_chain") or {}).get("export_fidelity") or {})
+        self.export_required = bool(ef.get("required"))                   # F13 (registration block)
 
 
 # ============================================================================================ C1 decode integrity

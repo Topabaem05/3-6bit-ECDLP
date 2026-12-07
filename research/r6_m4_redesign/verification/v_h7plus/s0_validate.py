@@ -7,7 +7,8 @@
   F  pinned modules: KF-G (kfg_v41.py) and prejob_v41.py sha256 = campaign v4.1 pins; campaign sha256
   G  point set: the 57 steep points of the V-eval3 H7 grid (verification/v_eval3/out/e8_h7_aer.json, exact-law P in
      [0.2, 0.9] at 2,000 tables; labels role_k<key>) + boundary candidates (2,000-table P in [0.15, 0.2) or (0.9, 0.95]);
-     P(dmsim) of every candidate at 20,000 tables -> out/points.json (steep57 + boundary points inside [0.2, 0.9])
+     P(dmsim) of every boundary candidate at 20,000 tables (same CRN seeds as s2) -> out/points.json
+     (all 57 + boundary candidates inside [0.2, 0.9]; the 57 are classified again from their s2 20,000-table P)
 Usage: python -I s0_validate.py [A,B,D,F,G]
 """
 import json
@@ -117,6 +118,10 @@ def part_G(T=20000):
     assert sum(c["set"] == "steep57" for c in cand) == 57
     t0 = time.time()
     for c in cand:
+        if c["set"] == "steep57":          # all 57 are analysed in s2; their 20,000-table P comes from s2
+            c["P_dmsim_20000"] = None
+            c["in_steep_at_20000"] = None
+            continue
         key = L.by_label()[c["label"]]["key"]
         law = L.dmsim_law(c["label"], c["setting"])
         dec = L.crn_decisions([law], c["N"], T, L.seed_of(f"s2crn|{c['setting']}|{c['label']}|{c['N']}"), key=key)
@@ -131,8 +136,6 @@ def part_G(T=20000):
     L.dumpj(dict(source=os.path.relpath(src, L.ROOT), source_sha256=L.sha256_file(src), T=T, candidates=cand,
                  points=pts), os.path.join(L.OUT, "points.json"))
     return dict(n_candidates=len(cand), n_points=len(pts),
-                steep57_now_outside=[(c["setting"], c["label"], c["N"], round(c["P_dmsim_20000"], 4)) for c in cand
-                                     if c["set"] == "steep57" and not c["in_steep_at_20000"]],
                 boundary_now_inside=[(c["setting"], c["label"], c["N"], round(c["P_dmsim_20000"], 4)) for c in pts
                                      if c["set"] == "boundary_in"])
 
