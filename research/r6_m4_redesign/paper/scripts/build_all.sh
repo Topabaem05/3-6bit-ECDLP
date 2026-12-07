@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # build_all.sh -- regenerate numbers.tex and every paper figure from evidence files, verify the
 # curated references.bib, then run all static checks.  Does not compile the PDF (see build_pdf.sh).
-# Usage: paper/scripts/build_all.sh   (v0.3 default M4H_MODE=require: the M4H macros must be filled,
+# Usage: paper/scripts/build_all.sh   (v0.4: also V41_MODE=require by default, see below; v0.3 default M4H_MODE=require: the M4H macros must be filled,
 #            i.e. v_eval3/results.json, results_parallel.json and the final-verdict record of
 #            MILESTONE_H.md must agree; see make_numbers.py.  The build also fails unless the
 #            filled verdict equals M4H_TEXT_VERDICT (default REACHED), the verdict for which the
@@ -20,8 +20,13 @@ PY="${PY:-$(cd "$PAPER/../../.." && pwd)/.venv/bin/python}"
 export MPLBACKEND=Agg
 M4H_MODE="${M4H_MODE:-require}"
 M4H_TEXT_VERDICT="${M4H_TEXT_VERDICT:-REACHED}"
+# v0.4: campaign v4.1 macros (vfo...) are gated like M4H (see make_numbers.py, v0.4 block).  Default
+# require: the v0.4 prose reports v4.1 as V41_TEXT_VERDICT ("criteria met in-model, conditionally");
+# V41_MODE=auto keeps placeholders with a WARNING if the records disagree; off is for tests only.
+export V41_MODE="${V41_MODE:-require}"
+V41_TEXT_VERDICT="${V41_TEXT_VERDICT:-criteria met in-model, conditionally}"
 
-echo "== numbers (M4H mode: $M4H_MODE)"
+echo "== numbers (M4H mode: $M4H_MODE; v4.1 mode: $V41_MODE)"
 "$PY" -I -B "$HERE/make_numbers.py" --m4h "$M4H_MODE"
 if [ "$M4H_MODE" != "off" ]; then
   if grep -Fqx '\newcommand{\MfourHVerdict}{\MfourHPending}' "$PAPER/numbers.tex"; then
@@ -29,6 +34,15 @@ if [ "$M4H_MODE" != "off" ]; then
   elif ! grep -Fqx "\\newcommand{\\MfourHVerdict}{$M4H_TEXT_VERDICT}" "$PAPER/numbers.tex"; then
     echo "ERROR: the filled M4H verdict is not $M4H_TEXT_VERDICT, the verdict the v0.3 text is written for;" >&2
     echo "       rewrite the M4H prose (abstract, introduction, hardware, conclusion) first." >&2
+    exit 1
+  fi
+fi
+
+if [ "$V41_MODE" != "off" ]; then
+  if grep -Fqx '\newcommand{\vfoVerdict}{\VFourOnePending}' "$PAPER/numbers.tex"; then
+    echo "WARNING: campaign v4.1 macros are placeholders (mode $V41_MODE); the v0.4 prose states v4.1 results" >&2
+  elif ! grep -Fqx "\\newcommand{\\vfoVerdict}{$V41_TEXT_VERDICT}" "$PAPER/numbers.tex"; then
+    echo "ERROR: the filled v4.1 verdict is not '$V41_TEXT_VERDICT', the wording the v0.4 text is written for" >&2
     exit 1
   fi
 fi
