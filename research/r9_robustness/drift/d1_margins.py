@@ -11,8 +11,8 @@ Parts (each writes out/d1_<part>.json; resumable by part):
   families : one-parameter scans of the SPEC model and of per-qubit TLS-type T1 drops, readout asymmetry, gate error
   random   : log-uniform random search over incoherent boxes (per-qubit T1 / T2, e1, e2, e01, e10, t_meas, t_ff):
              random_wide_0, random_plausible_0, random_tls_0 (1,000 points each, seed fixed; boxes in random_prm)
-  refine   : random-perturbation hill climb (minimise the worst margin) from the 6 worst plausible / tls points,
-             kept inside the plausible box (plus the one TLS qubit)
+  refine   : random-perturbation hill climb (minimise the worst margin) from the 4 worst 'plausible' points,
+             10 rounds x 12 candidates, kept inside the plausible box
   detuning : coherent Z detuning of one qubit (OUTSIDE the SPEC model: TLS frequency jumps), K-median otherwise
 Margin = min_{j != d} E_P[f_d - f_j] with the frozen rule-S-v3 statistic f (raw units, as THEOREM_v4_2 / V-proof2).
 Run: OMP_NUM_THREADS=1 python -I -B d1_margins.py <part>      (2 worker processes)
@@ -173,13 +173,14 @@ def _restore(prm_pub):
     return p
 
 
-def run_refine(rounds=12, pop=16):
+def run_refine(rounds=10, pop=12):
+    """Hill climb inside the PLAUSIBLE box only (no TLS qubit), from its 4 worst random points."""
     starts = []
-    for ch in ("plausible_0", "tls_0"):
+    for ch in ("plausible_0",):
         path = os.path.join(D.OUT, f"d1_random_{ch}.json")
         if os.path.exists(path):
             starts += D.loadj(path)["worst10"]
-    starts = sorted(starts, key=lambda r: r["min_margin"])[:6]
+    starts = sorted(starts, key=lambda r: r["min_margin"])[:4]
     rng = np.random.default_rng(D.seed_of("d1-refine"))
     trace = []
     best_all = None
