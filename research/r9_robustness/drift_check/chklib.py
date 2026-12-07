@@ -247,6 +247,8 @@ _X = np.array([[0, 1], [1, 0]], dtype=complex)
 class DM:
     """Branch density matrix, 5 qubits, local qubit q = bit q of the basis index (little endian).
     rho shape (B, 2,2,2,2,2, 2,2,2,2,2): row axes 1..5 = bits 4..0, column axes 6..10 = bits 4..0.
+    Single-qubit channels are kept as a pending 4x4 Liouville matrix per qubit (vec index 2 r + c) and applied
+    when the qubit meets a CZ, a measurement, a conditional, or the end.
     Noise semantics (SPEC section 6 / R1 dmsim documentation, re-implemented):
       sx/x: U, then uniform Pauli channel p1 = 1.5 e1, then relaxation for t1q;  rz: virtual (no error, no time)
       cz:  both qubits relax idle up to the later clock; CZ, 2Q uniform Pauli p2 = 1.25 e2, relaxation t2q on both
@@ -271,8 +273,13 @@ class DM:
         self.T1, self.T2 = T1, T2
         self.e01 = prm.get("e01", prm["e_ro"])
         self.e10 = prm.get("e10", prm["e_ro"])
-        self.p1 = 1.5 * prm["e1"]
+        p1 = 1.5 * prm["e1"]
         self.p2 = 1.25 * prm["e2"]
+        D = (1.0 - 4.0 * p1 / 3.0) * np.eye(4, dtype=complex)
+        for i in (0, 3):
+            for j in (0, 3):
+                D[i, j] += 2.0 * p1 / 3.0
+        self.Dep1 = D
         R = np.zeros((1, 32, 32), dtype=complex)
         if init_diag is not None:
             R[0] = np.diag(np.asarray(init_diag, dtype=complex))
@@ -282,72 +289,69 @@ class DM:
         self.rec = np.zeros(1, dtype=np.int64)
         self.clock = [0.0] * n
         self.bit_t = {}
+        self.pend = [np.eye(4, dtype=complex) for _ in range(n)]
+        self.I4 = np.eye(4, dtype=complex)
 
     @staticmethod
     def ax(q):
         return 1 + (4 - q), 6 + (4 - q)
 
-    def _view1(self, q, R=None):
-        R = self.R if R is None else R
-        ar, ac = self.ax(q)
-        return np.moveaxis(R, (ar, ac), (-2, -1))
-
-    # ---- channels (in place on views)
-    def relax(self, q, dt, R=None):
+    # ---- 4x4 Liouville matrices
+    def S_relax(self, q, dt):
+        S = np.eye(4, dtype=complex)
         if dt <= 0:
-            return
-        V = self._view1(q, R)
+            return S
         g = 1.0 - math.exp(-dt / self.T1[q])
         c = math.exp(-dt / self.T2[q])
-        V[..., 0, 0] += g * V[..., 1, 1]
-        V[..., 1, 1] *= (1.0 - g)
-        V[..., 0, 1] *= c
-        V[..., 1, 0] *= c
+        S[0, 3] = g
+        S[3, 3] = 1.0 - g
+        S[1, 1] = c
+        S[2, 2] = c
+        return S
 
-    def dep1(self, q, R=None):
-        p = self.p1
-        if p <= 0:
-            return
-        V = self._view1(q, R)
-        tr = V[..., 0, 0] + V[..., 1, 1]
-        V *= (1.0 - 4.0 * p / 3.0)
-        V[..., 0, 0] += (2.0 * p / 3.0) * tr
-        V[..., 1, 1] += (2.0 * p / 3.0) * tr
+    @staticmethod
+    def S_unitary(U):
+        return np.kron(U, U.conj())
 
-    def unitary1(self, q, U, R=None):
-        V = self._view1(q, R)
-        # rows: new_r = sum_s U[r,s] old_s ; cols: new_c = sum_s conj(U[c,s]) old_s
-        a0, a1 = V[..., 0, :].copy(), V[..., 1, :].copy()
-        V[..., 0, :] = U[0, 0] * a0 + U[0, 1] * a1
-        V[..., 1, :] = U[1, 0] * a0 + U[1, 1] * a1
-        b0, b1 = V[..., :, 0].copy(), V[..., :, 1].copy()
-        Uc = U.conj()
-        V[..., :, 0] = Uc[0, 0] * b0 + Uc[0, 1] * b1
-        V[..., :, 1] = Uc[1, 0] * b0 + Uc[1, 1] * b1
-
-    def rzph(self, q, th, R=None):
-        V = self._view1(q, R)
-        V[..., 0, 1] *= np.exp(-1j * th)
-        V[..., 1, 0] *= np.exp(1j * th)
-
-    def gate1(self, op, R=None, timed=True):
+    def S_gate(self, op):
         k, q = op[0], op[1]
         if k == "rz":
-            self.rzph(q, op[2], R)
-            return 0.0
-        self.unitary1(q, _SX if k == "sx" else _X, R)
-        self.dep1(q, R)
-        self.relax(q, self.p["t1q"], R)
-        if timed:
-            self.clock[q] += self.p["t1q"]
-        return self.p["t1q"]
+            th = op[2]
+            return np.diag([1.0, np.exp(-1j * th), np.exp(1j * th), 1.0]).astype(complex), 0.0
+        U = _SX if k == "sx" else _X
+        return self.S_relax(q, self.p["t1q"]) @ self.Dep1 @ self.S_unitary(U), self.p["t1q"]
+
+    def apply_S(self, q, S, R=None):
+        R = self.R if R is None else R
+        ar, ac = self.ax(q)
+        V = np.moveaxis(R, (ar, ac), (-2, -1))
+        sh = V.shape
+        W = V.reshape(sh[:-2] + (4,)) @ S.T
+        V[...] = W.reshape(sh)
+
+    def flush(self, q):
+        if not np.array_equal(self.pend[q], self.I4):
+            self.apply_S(q, self.pend[q])
+            self.pend[q] = self.I4.copy()
+
+    def idle(self, q, t0):
+        dt = t0 - self.clock[q]
+        if dt > 1e-15:
+            self.pend[q] = self.S_relax(q, dt) @ self.pend[q]
+            self.clock[q] = t0
+
+    def gate1(self, op):
+        S, dt = self.S_gate(op)
+        q = op[1]
+        self.pend[q] = S @ self.pend[q]
+        self.clock[q] += dt
 
     def cz(self, a, b):
         t0 = max(self.clock[a], self.clock[b])
-        for q in (a, b):
-            if t0 - self.clock[q] > 1e-15:
-                self.relax(q, t0 - self.clock[q])
-            self.clock[q] = t0
+        self.idle(a, t0)
+        self.idle(b, t0)
+        self.flush(a)
+        self.flush(b)
         ara, aca = self.ax(a)
         arb, acb = self.ax(b)
         V = np.moveaxis(self.R, (ara, arb, aca, acb), (-4, -3, -2, -1))
@@ -360,18 +364,18 @@ class DM:
             for i in (0, 1):
                 for j in (0, 1):
                     V[..., i, j, i, j] += (4.0 * p / 15.0) * tr
-        self.relax(a, self.p["t2q"])
-        self.relax(b, self.p["t2q"])
+        self.pend[a] = self.S_relax(a, self.p["t2q"])
+        self.pend[b] = self.S_relax(b, self.p["t2q"])
         self.clock[a] = self.clock[b] = t0 + self.p["t2q"]
 
     def measure(self, q, bit):
-        V = self._view1(q)
+        self.flush(q)
+        ar, ac = self.ax(q)
+        V = np.moveaxis(self.R, (ar, ac), (-2, -1))
         R0 = np.zeros_like(self.R)
         R1 = np.zeros_like(self.R)
-        W0 = self._view1(q, R0)
-        W1 = self._view1(q, R1)
-        W0[..., 0, 0] = V[..., 0, 0]
-        W1[..., 1, 1] = V[..., 1, 1]
+        np.moveaxis(R0, (ar, ac), (-2, -1))[..., 0, 0] = V[..., 0, 0]
+        np.moveaxis(R1, (ar, ac), (-2, -1))[..., 1, 1] = V[..., 1, 1]
         e01, e10 = self.e01, self.e10
         self.R = np.concatenate([(1 - e01) * R0 + e10 * R1, e01 * R0 + (1 - e10) * R1], axis=0)
         self.rec = np.concatenate([self.rec, self.rec | (1 << bit)])
@@ -385,17 +389,22 @@ class DM:
         bt = self.bit_t[bit]
         fresh = abs(bt - self.clock[q]) < 1e-15
         t0 = max(self.clock[q], bt + self.p["t_ff"]) if fresh else self.clock[q]
-        if t0 - self.clock[q] > 1e-15:
-            self.relax(q, t0 - self.clock[q])
-        m = ((self.rec >> bit) & 1) == 1
-        Rm = self.R[m]
+        self.idle(q, t0)
+        self.flush(q)
+        Sb = np.eye(4, dtype=complex)
         dur = 0.0
         for o in body:
-            dur += self.gate1(o, R=Rm, timed=False)
-        self.R[m] = Rm
+            S, dt = self.S_gate(o)
+            Sb = S @ Sb
+            dur += dt
+        m = ((self.rec >> bit) & 1) == 1
+        if m.any():
+            Rm = self.R[m]
+            self.apply_S(q, Sb, Rm)
+            self.R[m] = Rm
         if dur > 0 and (~m).any():
             Rn = self.R[~m]
-            self.relax(q, dur, R=Rn)
+            self.apply_S(q, self.S_relax(q, dur), Rn)
             self.R[~m] = Rn
         self.clock[q] = t0 + dur
 
@@ -412,6 +421,8 @@ class DM:
                 self.cond(o[1][1] + (4 if o[1][0] == "cb" else 0), o[2])
             else:
                 raise ValueError(o)
+        for q in range(5):
+            self.flush(q)
         return self
 
     def law(self):
