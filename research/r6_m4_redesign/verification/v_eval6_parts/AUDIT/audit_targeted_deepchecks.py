@@ -160,7 +160,7 @@ def check_unseal_fallback_and_binding():
 
     decB = {
         "job": "B",
-        "tables": {t: {"role": "target", "status": "CERTIFIED", "certified": True, "cert_key": cert_map[t]} for t in tids},
+        "tables": {t: {"role": "target", "status": "ANALYZED", "certified": True, "cert_key": cert_map[t]} for t in tids},
     }
     pre = {
         "c1": {"A": {"ok": True, "reasons": []}, "B": {"ok": True, "reasons": []}},
@@ -284,13 +284,8 @@ def check_budget_and_guide_numbers():
     chk_txt = open(os.path.join(PKG, "guide/CHECKLIST_KO.md"), "r", encoding="utf-8").read()
     reh_txt = open(os.path.join(PKG, "guide/ref/rehearsal_v42.py"), "r", encoding="utf-8").read()
 
-    # Count distinct branch definitions in rehearsal_v42.py
-    # Look for branches list or `branch(` calls
-    b_ids = sorted(set(re.findall(r'\bB\d+[a-z]?\b', reh_txt)))
-    # Check exact branch registration pattern in rehearsal_v42.py
-    branch_calls = re.findall(r'def (b\d+_[a-zA-Z0-9_]+)\(', reh_txt)
-    add_calls = re.findall(r'add\("([^"]+)"', reh_txt)
-    run_branch_calls = re.findall(r'branch\("([^"]+)"', reh_txt)
+    # Count exact R.B(...) calls in rehearsal_v42.py
+    rb_branches = re.findall(r'R\.B\("([^"]+)"', reh_txt)
 
     # Check exact lines in OPERATOR_GUIDE_KO.md mentioning 499, 465, 458, 469, 480, 274, 85, 39
     hits = {}
@@ -316,10 +311,8 @@ def check_budget_and_guide_numbers():
         "tol": R["tol"],
         "pre_retry_capB_if_p1_pre_used_full_caps": R["limit"] - (21 + 35 + 35 + 111) - R["tol"],
         "pre_retry_deficit_vs_274": (R["limit"] - (21 + 35 + 35 + 111) - R["tol"]) - R["capB_min"],
-        "rehearsal_b_ids_regex": b_ids,
-        "rehearsal_n_b_ids": len(b_ids),
-        "rehearsal_add_calls": len(add_calls),
-        "rehearsal_branch_calls": len(run_branch_calls),
+        "rehearsal_n_branches": len(rb_branches),
+        "rehearsal_branches": rb_branches,
         "guide_number_hits": hits,
         "budget_accounting_85_context": ba_85,
         "checklist_mentions_499_465": ("499" in chk_txt and "465" in chk_txt),
