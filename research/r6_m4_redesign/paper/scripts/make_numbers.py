@@ -5070,6 +5070,12 @@ def build_fig_stress_v41(nb: Numbers):
     i, src = row("mul10 eps=0.4725", "K-good")
     nb.derived(g, "sfvMulRaw", nb.get(F, ("stress", i, "raw_false_v4")), f_int, src + " > raw_false_v4 (rule S alone)")
     need(nb.get(F, ("stress", i, "raw_false_v41")) == nb.get(F, ("stress", i, "raw_false_v4")), "raw counts differ")
+    # common-mode points (same map on every PUB; not slot-bound, not the target-only control) where rev 1 leaks
+    cm = [p for p in pts if not p.startswith("slot:") and not p.startswith("positive control")]
+    leak = [p for p in cm if nb.get(F, ("stress", pts[p], "v4_false_cert")) > 0]
+    need(all(nb.get(F, ("stress", pts[p], "v41_false_cert")) == 0 for p in cm), "v4.1 leaks on a common-mode point")
+    nb.derived(g, "sfvLeakPoints", len(leak), f_int, f"count of common-mode points of {F} :: stress with "
+               "v4_false_cert > 0 (all have v41_false_cert = 0)")
     # every common-mode point: v4.1 <= rev 1 (blocking only) -- checked, not printed
     for p, i in pts.items():
         need(nb.get(F, ("stress", i, "v41_false_cert")) <= nb.get(F, ("stress", i, "v4_false_cert")),
