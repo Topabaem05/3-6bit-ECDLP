@@ -294,7 +294,7 @@ def limit_maximiser(P):
 
 def main():
     group, scn, T, seed = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
-    rng = np.random.default_rng([seed, abs(hash(group)) % (2 ** 31), list(H.SETTINGS).index(scn)])
+    rng = np.random.default_rng([seed, int.from_bytes(group.encode()[:8].ljust(8, b"_"), "little") % (2 ** 31), list(H.SETTINGS).index(scn)])
     t0 = time.time()
     res = dict(group=group, scenario=scn, campaign_sha256=CAMP_SHA, trials_per_error=T, seed=seed, rows=[])
     if group == "main":

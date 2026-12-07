@@ -43,7 +43,7 @@
 | campaign.analyst | 3/3 | 3/3 | 모듈, analyst_view, allow-list |
 | design_screens | 3/3 | 3/3 | 동결 전 선별 시뮬레이션 s0, s0b, s0c |
 | allow-list 고정 구성원(X4 v4, X3) | 4/4 + 3/3 | 4/4 + 3/3 | 원본 파일과 일치. w10 사본과 w9 원본은 바이트 단위로 같음 |
-| prereg v3 내부 | 10/10 | 10/10 | rule_canonical_sha256, v2 파일·rule_s.py·v2 정준 해시, provenance(v2 out/*.json 3개 + rule_s.py), amendment(s5c_stress.json, v1 파일), w9 *.sha256 2개 |
+| prereg v3 내부 + w9 *.sha256 | 12/12 | 12/12 | rule_canonical_sha256, v2 파일·rule_s.py·v2 정준 해시, provenance(v2 out/*.json 3개 + rule_s.py), amendment(s5c_stress.json, v1 파일), w9 *.sha256 2개 |
 | 운영자 쪽 | 2/2 | 2/2 | manifest의 회로 13개 해시 = QASM 파일(합계로만 기록), LIB_SHA256 |
 | **합계** | **52/52** | **53/53** | 불일치 0 |
 
