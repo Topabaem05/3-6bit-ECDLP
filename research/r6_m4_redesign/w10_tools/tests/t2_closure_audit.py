@@ -148,12 +148,17 @@ def audit(py, adir, npo, tag, tmp):
                 viol.append(["open_forbidden_path", cls, os.path.basename(a)])
         elif ev == "NETWORK_OR_PROCESS":
             viol.append(["network_or_process", a, ""])
-    imported = sorted({a for ev, a, b in info["events"] if ev == "import"} | set(info["new_modules"]))
+    attempted = {a for ev, a, b in info["events"] if ev == "import"}
+    loaded = set(info["new_modules"])
+    imported = sorted(loaded)
     stdlib_names = set(sys.stdlib_module_names)
     third = sorted({m for m in imported if m.split(".")[0] not in stdlib_names})
+    attempted_not_loaded = sorted(attempted - loaded - set(sys.builtin_module_names))
     allowed_third = {m for m in third if m.split(".")[0] == "numpy" or m in ("analyst_isolated", "rule_s_v3_pinned")}
     bad_mod = sorted(set(third) - allowed_third)
     forb = sorted(m for m in imported if m.split(".")[0] in FORBIDDEN_MODULES)
+    forb_attempt = sorted(m for m in attempted if m.split(".")[0] in FORBIDDEN_MODULES)
+    forb = sorted(set(forb) | set(forb_attempt))
     code_cls = {}
     bad_code = []
     for f in info["code_files"]:
@@ -168,6 +173,7 @@ def audit(py, adir, npo, tag, tmp):
                 scipy_importable=info["scipy_importable"], qiskit_importable=info["qiskit_importable"],
                 n_events=len(info["events"]), opened_by_class=opened, open_violations=viol,
                 third_party_modules_top=sorted({m.split(".")[0] for m in third}), disallowed_modules=bad_mod,
+                n_modules_loaded=len(loaded), import_attempts_that_failed=attempted_not_loaded,
                 forbidden_modules_imported=forb, code_files_by_class=code_cls, code_violations=bad_code,
                 commitments=info["commitments"], sec=round(time.time() - t0, 1),
                 closure_ok=not viol and not bad_mod and not forb and not bad_code)
