@@ -193,6 +193,13 @@ cite("physics.A2_r_q99_pessimistic_Kmedian", a6["combo_pessimistic|K-median"]["r
 cite("physics.A2_r_expected_leak_def_0.015", a6["leak_cz_def|pL=0.015"]["r_expected"], "physics",
      "p6_proposed_kf_alarms.laws['leak_cz_def|pL=0.015'].r_expected", 0.55, rel=0.01)
 
+rob = P["p2_mechanism_laws"]["robust"]
+cite("physics.robust_settings_positive_leak1e-3_nq12", [sum(1 for r in rob if r["name"].startswith("robust_leak1e-3|") and r["min_margin"] > 0),
+                                                       sum(1 for r in rob if r["name"].startswith("robust_nq_high|") and r["min_margin"] > 0)],
+     "physics", "p2_mechanism_laws.robust[leak1e-3 | nq_high].min_margin > 0 (count of SPEC settings)", [9, 9], absol=0)
+cite("physics.robust_settings_negative_leak3e-3w", sum(1 for r in rob if r["name"].startswith("robust_leak3e-3w|") and r["min_margin"] < 0),
+     "physics", "p2_mechanism_laws.robust[leak3e-3w].min_margin < 0 (count; K-median-x2, x2.5)", 2, absol=0)
+
 bad = [o["id"] for o in OUT if not o["ok"]]
 res = {
     "part": "kf_gap/recommend",
