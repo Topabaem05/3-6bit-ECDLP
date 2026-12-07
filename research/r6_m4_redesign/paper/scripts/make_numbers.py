@@ -3126,7 +3126,9 @@ def build_limcert_v03(nb: Numbers):
     need(len(sw) == 1, "no unique stress run of the worst case")
     nb.derived(g, "lcKfWorstStressRate", sw[0]["fc_reported"] / sw[0]["T"], f_pct(2),
                f"{ST} :: extra_runs > [tag worst, K-good, copy_mul10, eps = lcKfWorstEps] > fc_reported / T")
-    mw = r"최악 구성 사상, ε ≈ ([0-9.]+)에서 ([0-9.]+)–([0-9.]+) %"
+    # v0.4: MILESTONE_H.md H-D6 was reworded after the Fable 5.2 Max evaluation ("최악 구성 사상(ε ≈ 0.47)에서는
+    # 캠페인의 0.66–0.78 %에서 ..."); both wordings are accepted, the three numbers are still checked.
+    mw = r"최악 구성 사상(?:, |\()ε ≈ ([0-9.]+)\)?에서(?:는 캠페인의)? ([0-9.]+)–([0-9.]+) %"
     need(f"{100 * wf / T:.2f}" == nb.rec.regex(MSH, mw, 2, cast=str)
          and f"{100 * sw[0]['fc_reported'] / sw[0]['T']:.2f}" == nb.rec.regex(MSH, mw, 3, cast=str)
          and abs(weps - nb.rec.regex(MSH, mw, 1, cast=float)) < 0.005,
