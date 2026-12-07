@@ -3541,6 +3541,7 @@ def build_results_hw_v03(nb: Numbers):
     kfadd("rhKfCopyKfTrials", "stress.copy_id_0.2_KF_alarm", f_int, 1)
     kfadd("rhKfPhysLaws", "physics.frozen_KF_alarm_laws", f_int)
     need(kfv("physics.frozen_KF_alarm_max_non_copy")[0] == 0, "frozen KF never alarmed on the mechanism laws")
+    kfadd("rhKfgHonestSettings", "check.KFG_honest_settings_tables_alarms", f_int, 0)
     kfadd("rhKfgHonestTables", "check.KFG_honest_settings_tables_alarms", f_int, 1)
     kfadd("rhKfgHonestAlarms", "check.KFG_honest_settings_tables_alarms", f_int, 2)
     # key-free copy noise on target circuits only (constructed positive control), v4 and v4 + KF-G
