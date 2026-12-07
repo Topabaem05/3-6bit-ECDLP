@@ -233,8 +233,7 @@ def main():
                             frozen_reasons[r] = frozen_reasons.get(r, 0) + 1
                         if not slot_dep:
                             fr_valid = last.get("frozen_validity") == "VALID"
-                            kfg_inv = bool(b["per"]["v41"]["kfgB"][t])
-                            want = bool(b["per"]["v41"]["valid"][t]) or kfg_inv
+                            want = bool(b["per"]["v4"]["valid"][t])          # same Job B data (not slot-dependent)
                             mism[var]["frozen_rules_validity"] += int(fr_valid != want)
                 elif var == "TESTCOPY":
                     mism[var]["outcome"] += int(res["outcome"] != b["per"]["v41"]["outcome"][t])
