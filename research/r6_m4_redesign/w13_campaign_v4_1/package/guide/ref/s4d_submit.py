@@ -158,7 +158,7 @@ def main(argv=None):
         rep = H.load_json(cr)
         age_h = (datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.strptime(
             rep["time_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)).total_seconds() / 3600
-        if rep.get("offline") and not a.offline:
+        if rep.get("offline") and a.submit:
             raise SystemExit("REFUSED (v4.1): the calibration pre-job report is an OFFLINE rehearsal report")
         if rep.get("verdict") != "START":
             raise SystemExit(f"REFUSED (v4.1): calibration pre-job says {rep.get('verdict')}: {rep.get('reasons')} "

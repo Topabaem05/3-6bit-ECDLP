@@ -3617,8 +3617,9 @@ def build_results_hw_v03(nb: Numbers):
              and nb.get(VF1, t + ("ruleS_B_ridge", "certified")) is None
              and nb.get(VF1, t + ("ruleS_A_line", "max_pair_logE")) < thr
              and nb.get(VF1, t + ("ruleS_B_ridge", "max_pair_logE")) < thr, f"no key certified ({b})")
-        nb.num(g, f"rhTipp{nm}KeysPass", VF1, t + ("top100_distinct_keys_author_order",), f_int,
-               "keys that pass the authors' top-100 criterion on the published data")
+        kp = nb.num(g, f"rhTipp{nm}KeysPass", VF1, t + ("top100_distinct_keys_author_order",), f_int,
+                    "keys that pass the authors' top-100 criterion on the published data")
+        need(b != "5bit" or kp == order, "5-bit: every key passes (text says 'every')")
         nb.num(g, f"rhTipp{nm}UnifPass", VF1, t + ("null_uniform_pass_claimed",), f_fix(2 if b == "6bit" else 3))
         nb.num(g, f"rhTipp{nm}Shots", VF1, ("RE-T", "parse_and_printed_counts", b, "total"), f_int)
         need(nb.get(VF1, ("RE-T", "ideal_law", b, "P_decode_to_claimed")) < 1e-30, f"noiseless P(claimed) = 0 ({b})")
@@ -3669,6 +3670,7 @@ def build_results_hw_v03(nb: Numbers):
     nb.derived(g, "rhLelliCtlRuns", n6, f_int, f"len({VF1} :: RE-L > logs > challenge_6-multirun.txt)")
     nb.derived(g, "rhLelliCtlSucc", s6, f_int, "entries with failed = false")
     nb.num(g, "rhLelliCtlShots", VF1, nu + ("6ctl_8shots", "shots"), f_int)
+    need(nb.get(VF1, nu + ("6ctl_8shots", "n")) == have["bgLelliOrderB"], "control group order = bgLelliOrderB")
     p6 = nb.num(g, "rhLelliCtlUnif", VF1, nu + ("6ctl_8shots", "P_success_direct_plus_pair_MC"), f_fix(3),
                 "uniform-bit pass rate per control run (code-exact procedure)")
     tail = sum(math.comb(n6, x) * p6 ** x * (1 - p6) ** (n6 - x) for x in range(s6, n6 + 1))
@@ -3731,7 +3733,14 @@ def build_results_hw_v03(nb: Numbers):
     sf = ("RE-GEO", "success_flag_uniform", "n7_t6_N1024")
     need(nb.get(VF1B, sf + ("success",)) == nb.get(VF1B, sf + ("reps",)), "n = 7 success flag always set")
     nb.num(g, "rhGeoFlagReps", VF1B, sf + ("reps",), f_int)
-    nb.num(g, "rhGeoFlagThirtyOne", VF1B, ("RE-GEO", "success_flag_uniform", "n31_t8_N1024", "rate"), f_fix(3))
+    fk = [k for k in nb.node(VF1B)["RE-GEO"]["success_flag_uniform"].keys() if k != "n7_t6_N1024"]
+    need(len(fk) == 1, "one further success-flag setting")
+    nb.num(g, "rhGeoFlagThirtyOne", VF1B, ("RE-GEO", "success_flag_uniform", fk[0], "rate"), f_fix(3))
+    nb.derived(g, "rhGeoFlagOrder", int(re.match(r"n(\d+)_", fk[0]).group(1)), f_int,
+               f"parsed from key name {VF1B} :: RE-GEO > success_flag_uniform > {fk[0]}")
+    need(int(re.match(r"n(\d+)_", "n7_t6_N1024").group(1)) == have["bgAokiN"], "flag at order bgAokiN")
+    nb.derived(g, "rhConfLevel", int(re.search(r"eta_up(\d+)_", "eta_up95_compiled").group(1)) / 100, f_pct(0),
+               f"parsed from key name {VF1} :: RE-T > tests > * > eta_up95_compiled")
     th = ("RE-GEO", "null_pass_rates", "their_rule")
     u1 = [nb.get(VF1B, th + (k, "S1_LR", "rate")) for k in ("N1_N294", "N1_N512")]
     nb.derived(g, "rhGeoSOneUnifLo", min(u1), f_pct(1),
@@ -3793,6 +3802,8 @@ def build_results_hw_v03(nb: Numbers):
         nb.num(g, f"rhFr{scn}{bln}SecPess", FC, e + ("budget_B_all_keys_pess", "seconds"), f_int, "pessimistic model")
         nb.num(g, f"rhFr{scn}{bln}B", FC, e + ("B",), f_int, "CZ per block")
         if bl == "opt":
+            need(d_ == "H-direct-like-(4,4)" and nb.get(FC, e + ("ma",)) == have["numMa"]
+                 and nb.get(FC, e + ("mb",)) == have["numMb"], "opt limits use (numMa, numMb) stages (text)")
             bk = "breakeven_B_Hlike44_allkeys" if "(4,4)" in d_ else "breakeven_B_Hlike_allkeys"
             nb.num(g, f"rhFr{scn}{bln}BStar", FC, ("prediction", "rows", str(r), bk, sc_, "B_star"), f_int,
                    "break-even CZ per block (all keys, base budget)")
