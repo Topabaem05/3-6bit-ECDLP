@@ -1,0 +1,170 @@
+{
+ "format": "r6-v41-calib-prejob-manifest/1",
+ "status": "PROVISIONAL reference set of the w13 PART fixes.  The v4.1 registration must pin these circuits (or its own) and FIX the thresholds before any target data.  Thresholds only ever lead to 'do not start'.",
+ "decision": "MILESTONE_H H-D6 item 3",
+ "shots_per_pub": 2048,
+ "cap_s": 30,
+ "cap_note": "R5 model: base per-job 4.2 s, pessimistic per-PUB 24.5 s (4 PUBs x 2,048 shots); cap 30 s",
+ "circuits": [
+  {
+   "id": "KF0",
+   "file": "KF0.qasm",
+   "sha256": "51386891b699e3317158bfbcd6dc6d3fa2bd2cf1b9f34fdc2a88967c0780a328",
+   "pattern": "00000000",
+   "pattern_cell": 0,
+   "shots": 2048,
+   "kind": "KF",
+   "ideal_p_pattern": 0.9999999999999996,
+   "ideal_point_mass_ok": true,
+   "cz": 330,
+   "emitter_reproduces_delivered_kf": true,
+   "blocks_identity_ok": true,
+   "same_non_rz_skeleton_as_delivered_kf": true
+  },
+  {
+   "id": "CALZ",
+   "file": "CALZ.qasm",
+   "sha256": "381da84375d81e49a14e792a73739bb1894e4f0d109d2a9fa238ce91dd2372bc",
+   "pattern": "00000000",
+   "pattern_cell": 0,
+   "shots": 2048,
+   "kind": "CAL",
+   "ideal_p_pattern": 1.0,
+   "ideal_point_mass_ok": true,
+   "cz": 0
+  },
+  {
+   "id": "CALT",
+   "file": "CALT.qasm",
+   "sha256": "d4eabd743e4cf4452e61f4ef411b4eaaa1687b142fa83567202b05e889a194f7",
+   "pattern": "10101010",
+   "pattern_cell": 85,
+   "shots": 2048,
+   "kind": "CAL",
+   "ideal_p_pattern": 1.0,
+   "ideal_point_mass_ok": true,
+   "cz": 0
+  },
+  {
+   "id": "CALZXT",
+   "file": "CALZXT.qasm",
+   "sha256": "e761357415b9140658ee28c3ca671b01f705e5fdf553c6a488a7930ebf0eba49",
+   "pattern": "00000000",
+   "pattern_cell": 0,
+   "shots": 2048,
+   "kind": "CAL",
+   "ideal_p_pattern": 1.0,
+   "ideal_point_mass_ok": true,
+   "cz": 0
+  }
+ ],
+ "thresholds": {
+  "L1_leak_cz_KF0_sticky": {
+   "statistic": "KF0 sticky = P(u in {8,12,14,15}, v = 15)",
+   "stop_if_ge": 0.025462342647077234,
+   "base": 0.007649581724008531,
+   "boundary": "CZ leakage pL_cz = 1e-3 (default leakage model)",
+   "boundary_worst_model": 0.043261337363901045
+  },
+  "L2_leak_cz_KF0_c_ab": {
+   "statistic": "KF0 c_ab = P(cb0 = 1 | ca3 = 1)",
+   "stop_if_ge": 0.3613931999559698,
+   "base": 0.21310389695750487,
+   "boundary": "CZ leakage pL_cz = 1e-3 (default leakage model)",
+   "boundary_worst_model": 0.4071056848663836
+  },
+  "L3_leak_meas_CALT_sticky": {
+   "statistic": "CALT sticky = P(b_i = b_i+1 = b_i+2 = 1 | p_i+2 = 0)",
+   "stop_if_ge": 0.0019401556490352496,
+   "base": 0.0005121164735399775,
+   "boundary": "measurement leakage pL_meas = 1e-3 (default leakage model)",
+   "boundary_worst_model": 0.0025447252591212144
+  },
+  "Q1_nonQND_CALZ_base_next": {
+   "statistic": "CALZ base = P(err_i+1 | no err_i), pooled i = 0..6",
+   "stop_if_ge": 0.02498881641479145,
+   "base": 0.015192221666759627,
+   "boundary": "non-QND q0 = 1 %, q1 = 2 % at every boundary"
+  }
+ },
+ "boundary_values_K_median": {
+  "base": {
+   "CALZ_base_next": 0.015192221666759627,
+   "CALZ_carry": 0.5383544199946997,
+   "CALZ_err": 0.027753226717265884,
+   "CALT_sticky": 0.0005121164735399775,
+   "CALT_sticky_cond_mass": 3.0000000000000013,
+   "KF0_c_ab": 0.21310389695750487,
+   "KF0_sticky": 0.007649581724008531,
+   "KF0_P_ca3": 0.11812322454989334
+  },
+  "nonQND_1pct_2pct": {
+   "CALZ_base_next": 0.02498881641479145,
+   "CALZ_carry": 0.42232265768041805,
+   "CALZ_err": 0.03615941587561447,
+   "CALT_sticky": 0.001501986641313863,
+   "CALT_sticky_cond_mass": 3.000000000000003,
+   "KF0_c_ab": 0.21494635144529428,
+   "KF0_sticky": 0.008365741444807681,
+   "KF0_P_ca3": 0.13278682726096566
+  },
+  "leak_cz_1e-3_default": {
+   "CALZ_base_next": 0.015192221666759627,
+   "CALZ_carry": 0.5383544199946997,
+   "CALZ_err": 0.027753226717265884,
+   "CALT_sticky": 0.0005121164735399775,
+   "CALT_sticky_cond_mass": 3.0000000000000013,
+   "KF0_c_ab": 0.3613931999559698,
+   "KF0_sticky": 0.025462342647077234,
+   "KF0_P_ca3": 0.14312158760702068
+  },
+  "leak_cz_1e-3_worst": {
+   "CALZ_base_next": 0.015192221666759627,
+   "CALZ_carry": 0.5383544199946997,
+   "CALZ_err": 0.027753226717265884,
+   "CALT_sticky": 0.0005121164735399775,
+   "CALT_sticky_cond_mass": 3.0000000000000013,
+   "KF0_c_ab": 0.4071056848663836,
+   "KF0_sticky": 0.043261337363901045,
+   "KF0_P_ca3": 0.14676065012410422
+  },
+  "leak_meas_1e-3_default": {
+   "CALZ_base_next": 0.01519507237664654,
+   "CALZ_carry": 0.5391231788751545,
+   "CALZ_err": 0.027786711823929326,
+   "CALT_sticky": 0.0019401556490352496,
+   "CALT_sticky_cond_mass": 2.999999999999997,
+   "KF0_c_ab": 0.21424785439823213,
+   "KF0_sticky": 0.007754082050870532,
+   "KF0_P_ca3": 0.11814752519740343
+  },
+  "leak_meas_1e-3_worst": {
+   "CALZ_base_next": 0.015192223666988388,
+   "CALZ_carry": 0.5393488515864355,
+   "CALZ_err": 0.02779146220197845,
+   "CALT_sticky": 0.0025447252591212144,
+   "CALT_sticky_cond_mass": 3.000000000000002,
+   "KF0_c_ab": 0.21453154361319862,
+   "KF0_sticky": 0.007853673344454689,
+   "KF0_P_ca3": 0.11815817002634504
+  }
+ },
+ "report_only": {
+  "kappa": "CALZXT - CALZ error rate (kappa = 3e-3: +0.0163, 1e-2: +0.053; physics 6.2)",
+  "CALZ_carry": "carry c (base 0.538; non-QND lowers it)"
+ },
+ "threshold_rule": "stop if the point estimate >= the model value of the statistic at the H-D6 boundary (leakage 1e-3; non-QND 1 %/2 %); at 2,048 shots the base point lies >= 4 standard errors below every threshold under the model.  Hardware baselines can differ from the model (readout asymmetry etc.); a stop is always safe (no data, no conclusion).",
+ "generator": {
+  "file": "guide/calib/build_calib.py",
+  "sha256": "540d8e6dd2e9d5bc1e02de79a28f02cd5014bd5a3b3459245a93ea3e731f635d"
+ },
+ "read_only_inputs": {
+  "w8_hdirect/kf_build.py": "096eb0d75ecf2c293a2715c32675b57253318fd58e23c31965745b01bc121aaf",
+  "w8_hdirect/compile_hdirect.py": "cd6daf6692be397b71c4104124d8cca394c96e843267c25d2b7f8283d55cb3f2",
+  "w8_hdirect/w8lib.py": "7477eabecb19e8948592c23764bf2c3d9a7a4201a037179137dfd60af7f0b761",
+  "w8_hdirect/qasm/manifest.json": "6071e3fc031ac65dc977dd5065c5b8fc2cfd89a8f4c7b02ddff86869dc237a02",
+  "w10_tools/referee/circuit_audit.py": "6ace7c30d758c7c00ec5a2bafdbb9d9000ae2b5b75df624d3d593b33630a8757",
+  "kf_gap/physics/physlib.py": "381676c4bd0a884e92b020ec634e4f38801317c5badf63df48b1cd45c2a6ad1c",
+  "kf_gap/physics/p4_calibration.py": "f51788580ceccf5ffb4f955daaeb369f800c0d49c35ab11a70ef2216b89e8a7c"
+ }
+}

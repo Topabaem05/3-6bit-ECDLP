@@ -63,6 +63,7 @@ def sha_t(t):
 def load(path, name):
     spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
     spec.loader.exec_module(mod)
     return mod
 
@@ -122,8 +123,8 @@ def boundary_values():
     model K-median, computed with kf_gap/physics/physlib.py (read-only)."""
     pdir = os.path.join(R6, "kf_gap", "physics")
     sys.path.insert(0, pdir)
-    P = load(os.path.join(pdir, "physlib.py"), "physlib_calib")
-    p4 = load(os.path.join(pdir, "p4_calibration.py"), "p4_calibration_calib")
+    import physlib as P                     # noqa: E402  (read-only; -B: no bytecode written into kf_gap/)
+    import p4_calibration as p4             # noqa: E402
     E = P.PhysExtra
     INF = math.inf
     mech = {
