@@ -1,41 +1,30 @@
-% sections/abstract.tex  (v0.2)
+% sections/abstract.tex  (v0.3)
 \begin{abstract}
-Several preprints and public repositories already report Shor-type circuits for small
-elliptic-curve discrete-logarithm (ECDLP) instances run on IBM processors, and some of their
-success criteria are met with substantial probability by data that carry no key information: by
-our re-computation, a ``true key among the \icTippTopK{} most frequent outcomes'' criterion is met
-by uniformly random outcomes with probability \icTippPassUniform, and an ``any candidate passes
-$[d]G=Q$'' criterion with probability \icLelliPassLo{} or \icLelliPassHi, depending on the
-setting. We describe a
-benchmarking method that bounds this null pass rate, and we test it in classical simulation
-only. The method combines a key-free compiler that selects verified point-addition blocks by
-permutation tables computed from the coordinates of $G$ and $Q$; \ruleS, a
-pre-registered rule built from betting e-processes and a split universal-inference independence
-test, with a proved finite-sample per-key false-certification bound of \boundPerKey{} for two
-stated classes of data laws (i.i.d.\ product laws, which include uniform noise, and laws whose
-true key weakly maximises the statistic); and a campaign with known-answer tests and canaries
-that is blind by design but needs an isolated analyst, which is not yet implemented. For the
-group of order $r=\numGroupOrder$ of $E(\mathbb{F}_{\numFieldP})\colon
-y^2=x^3+\numCurveA x+\numCurveB$, all \numKeys{} keys and one recycled control qubit, the circuit
-of the package we started from (\czPackage{} CZ) cannot be certified within its shot budget under
-any of \numROneSettings{} assumed noise settings (two model variants). The compiler gives
-\Ldirect{} circuits with \czLdirectMin--\czLdirectMax{} CZ, every block exact on all
-\numBlockBasis{} basis states. Under an assumed Heron~r2-class noise model, \Ldirect{} meets all
-seven criteria of a simulation milestone fixed before the first verdict: worst-key certification
-probability \vevalMinPSixK{} at \nDeval{} shots per key, no false certification in
-\vevalNullTrialsTotal{} null trials, a modelled worst-case QPU time of \qpuWorstBase~s against a
-\critElimitS~s limit, and agreement within \aerMaxdPSixK{} at the campaign shot counts with an
-Aer re-simulation of the same noise model (an implementation check). The budget margin is
-fragile: a pessimistic variant of the usage model leaves \icPessPubMargin~s, and the only
-recorded per-shot cost
-(\icShotCostRFiveLo--\icShotCostRFiveHi~ms, from unsourced job times) exceeds the
-\perShotThrOneTwoS~ms break-even. The verdict uses seven interpretation decisions not confirmed by
-the user; the verifiers were separate sessions of the same AI model with largely separate code;
-the theorem has had no human expert review; and the bound limits the probability of certifying a
-wrong key without showing that a correct key came from a quantum computation. The circuits are
-hardware benchmarks, not cryptanalysis. A smaller \Hdirect{} design
-(\czHdirectMin--\czHdirectMax{} CZ; first-register blocks exact only on reachable inputs) was
-assembled by an earlier, point-keyed compiler and is not part of the verdict; its table-keyed
-compilation and a fixed-$N$ campaign v4, which is not yet registered, are the subject of a
-running milestone (\MfourHPending).
+Self-published reports describe Shor-type circuits for small elliptic-curve discrete-logarithm
+(ECDLP) instances run on IBM processors. We re-evaluated \icReevalClaims{} such claims from
+\icReevalSources{} sources with their public code and data. In \icReevalConstD{} claims the
+oracle constants are computed from the discrete logarithm; for both Tippeconnic circuits the
+noiseless law gives the claimed key probability \icTippClaimedIdealProb{} under the authors'
+decoding; the public hardware shot data show no detectable key information; two claims publish no
+shot-level data. No claimed key can be certified by a pre-fixed test with false-certification
+probability at most \icReevalTarget{} per claim. We describe a benchmarking method built for that
+standard and test it in classical simulation only, under an assumed Heron~r2-class noise model:
+a key-free compiler that selects exactly verified point-addition blocks by permutation tables
+computed from the coordinates of $G$ and $Q$; \ruleS, a pre-registered e-value rule with a proved
+per-key false-certification bound of \boundPerKey{} for two stated classes of data laws; and a
+campaign with known-answer tests, canaries and a key-free control circuit. For all \numKeys{}
+keys of the order-\numGroupOrder{} group of $E(\mathbb{F}_{\numFieldP})$, the circuit we started
+from (\czPackage{} CZ) cannot be certified within its shot budget; rebuilt \Ldirect{} circuits
+met a first milestone (M4R); and \Hdirect{} circuits (\czHdirectMin--\czHdirectMax{} CZ, one
+recycled control qubit) in campaign v4, revision \MfourHCampaignRev, met all criteria of the
+hardware-readiness milestone M4H (verdict \MfourHVerdict): a fully correct campaign had
+probability at least \MfourHHThreeWilsonLow{} (Wilson lower limit) in each main noise setting,
+\MfourHNullTrials{} null tables gave \MfourHHFiveNullFalseCert{} false certifications, and the
+hard QPU caps sum to \MfourHCapSumMax~s of a \critElimitS~s budget. The bound needs an
+assumption, $(C_\tau)$, not shown for hardware; the pipeline result needs a pre-submission audit
+of the transpiled circuits; at twice the median noise the campaign stops without certifying.
+Constructed key-free noise on target circuits alone passed every gate of v4, including the gate
+adopted for revision v4.1 (\icVFourOnePending). All verifiers are sessions of one AI model; the
+theorem has no human review. Nothing ran on hardware; the circuits are benchmarks, not
+cryptanalysis.
 \end{abstract}

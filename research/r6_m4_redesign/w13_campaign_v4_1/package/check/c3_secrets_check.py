@@ -1,4 +1,5 @@
-"""c3_secrets_check.py -- check PART: independent test of the re-blinding tool (w12 secrets part) in SCRATCH git
+"""c3_secrets_check.py -- w13 package check (copy of w12 check c3, adapted to the fixed package; T2 now expects no
+leftover .gitignore): independent test of the re-blinding tool (package secrets part) in SCRATCH git
 repositories (never the real repository), an attacker's-eye analysis of the public files, extra tamper cases, and the
 integration of the re-blinded registration with the guide scripts (chain R) and the hardened tools (chain T).
 
@@ -18,6 +19,7 @@ import time
 
 REPO = "/Users/topamini/code/양자연구"
 R6REL = "research/r6_m4_redesign"
+PKGREL = "w13_campaign_v4_1/package"
 PY = "/Users/topamini/code/양자연구/.venv/bin/python"
 SCR = os.path.abspath(sys.argv[1])
 OUT = os.path.abspath(sys.argv[2])
@@ -63,7 +65,7 @@ def make_repo(name, root_rule=False):
     os.makedirs(sr)
     ign = shutil.ignore_patterns("__pycache__", "*.pyc")
     for d in ("w7_campaign", "w8_hdirect", "w9_rules3", "w10_tools", "w11_campaign_v4", "w4_eval/out",
-              "w4_eval/circuits", "w12_hw_package/secrets", "w12_hw_package/guide", "w12_hw_package/tools"):
+              "w4_eval/circuits", f"{PKGREL}/secrets", f"{PKGREL}/guide", f"{PKGREL}/tools", f"{PKGREL}/audit_tests"):
         shutil.copytree(os.path.join(REPO, R6REL, d), os.path.join(sr, R6REL, d), ignore=ign)
     os.makedirs(os.path.join(sr, "tools"))
     shutil.copy2(os.path.join(REPO, "tools", "autosync.sh"), os.path.join(sr, "tools", "autosync.sh"))
@@ -83,7 +85,7 @@ def make_repo(name, root_rule=False):
 
 
 def reblind(sr, *args, env=None):
-    cmd = [PY, "-I", "-B", f"{R6REL}/w12_hw_package/secrets/reblind.py", *args]
+    cmd = [PY, "-I", "-B", f"{R6REL}/{PKGREL}/secrets/reblind.py", *args]
     r = run(cmd, cwd=sr, env=env)
     out = None
     try:
@@ -344,7 +346,7 @@ try:
            "allowlist": rel(os.path.join(pub, [f for f in files if "allowlist" in f][0]))}
     cpath = os.path.join(SCR, "r1", "guide_reblinded_config.json")
     json.dump(cfg, open(cpath, "w"), indent=1)
-    gref = os.path.join(sr, R6REL, "w12_hw_package", "guide", "ref")
+    gref = os.path.join(sr, R6REL, PKGREL, "guide", "ref")
     ws = os.path.join(SCR, "r1", "ws_pre")
     r = run([PY, "-I", "-B", "s0_preflight.py", "--ws", ws, "--config-template", cpath], cwd=gref)
     pre_ok = r.returncode == 0
@@ -363,7 +365,7 @@ try:
          failed_steps=failed_steps[:6])
 
     # ====================================================================== 6. integration with the tools (chain T)
-    tools = os.path.join(sr, R6REL, "w12_hw_package", "tools")
+    tools = os.path.join(sr, R6REL, PKGREL, "tools")
     adir = os.path.join(SCR, "r1", "adir_chainT")
     os.makedirs(adir)
     allow = json.load(open(os.path.join(pub, [f for f in files if "allowlist" in f][0])))
