@@ -1,0 +1,146 @@
+{
+ "part": "w13_campaign_v4_1/package (PART fixes)",
+ "date": "2026-12-07",
+ "simulation_only": true,
+ "ibm_submissions": 0,
+ "credentials_used": false,
+ "git_used_in_repository": false,
+ "overall": "PACKAGE FIXES: DONE -- the five w12 findings are fixed and re-tested, the hardened ISA audit is mandatory, the w12 check suite passes on the fixed copies and the v4.1 Aer dry run runs end to end up to submission",
+ "n_checks": 21,
+ "n_fail": 0,
+ "checks": [
+  {
+   "item": "0",
+   "target": "registration rev 1 and read-only trees (w7-w11, verification, kf_gap, w12_hw_package) unchanged during the whole check; package parts unchanged from the last package edit to the end",
+   "status": "PASS",
+   "notes": "campaign = rev 1, pins 20/20, design screens 3/3 at all four snapshots; read-only trees unchanged over the whole check: {'kf_gap': True, 'verification': True, 'w10_tools': True, 'w11_campaign_v4': True, 'w12_hw_package': True, 'w7_campaign': True, 'w8_hdirect': True, 'w9_rules3': True}; package changes during the check (deliberate fix of the guide KF-G test dependence and of the guide wording, after which the guide self-tests, c3/c3b/c3c/c4/c4b/c5/c7 were repeated on byte-identical mirrors): {'w13_campaign_v4_1/package/guide': {'added': 0, 'changed': 2, 'removed': 0}}; second snapshot pair (after that edit): every tree unchanged {'kf_gap': True, 'verification': True, 'w10_tools': True, 'w11_campaign_v4': True, 'w12_hw_package': True, 'w13_campaign_v4_1/package/audit_tests': True, 'w13_campaign_v4_1/package/guide': True, 'w13_campaign_v4_1/package/secrets': True, 'w13_campaign_v4_1/package/tools': True, 'w7_campaign': True, 'w8_hdirect': True, 'w9_rules3': True}"
+  },
+  {
+   "item": "fix 1",
+   "target": "budget_hw refuses submitted caps above the registered cap (w12 check E2 FAIL)",
+   "status": "PASS",
+   "notes": "E2 (w12 case): submitted 200 s, U_A = 150 s -> stop True ['CAP_NOT_HONOURED:A', 'SUBMITTED_CAP_ABOVE_REGISTERED:A']; E3: cap 134 s with U_A = 30 s -> stop True; 133 s / 137 s -> submit; bool/str/NaN/0 caps refused; record_usage and record_export refuse caps above the registered cap; CLI exit 4 (above) / 0 (registered); forged manifest entry -> STOP"
+  },
+  {
+   "item": "fix 2",
+   "target": "reblind.py leaves no .gitignore after a refused prepare (w12 check S6/T2 FAIL)",
+   "status": "PASS",
+   "notes": "symlinked sealed root into a tracked directory: refused, leftover []; existing tracked directory as sealed root: rc 2, leftover [], git status unchanged True; S6 all cases True"
+  },
+  {
+   "item": "fix 3",
+   "target": "reblind.py refuses a git-ignored public directory (w12 check c3c FAIL)",
+   "status": "PASS",
+   "notes": "--git-check require: rc 2, sealed root unchanged True, public run directory created False; --git-check warn: completes with warning_public True"
+  },
+  {
+   "item": "fix 4",
+   "target": "hardened ISA audit CLI accepts the derived / re-blinded registration and renamed circuits (w12 c3b FAIL)",
+   "status": "PASS",
+   "notes": "CLI with --campaign (derived) --campaign-sha256-file --manifest (operator manifest) --sealed (fresh map): {'A': (0, 'SUBMIT_ALLOWED', 7), 'B': (0, 'SUBMIT_ALLOWED', 17)}; negatives {'campaign_without_sha256': (1, None), 'kf_one_cz_removed': (2, 'DO_NOT_SUBMIT'), 'rev1_manifest_with_derived_registration': (1, None), 'rev1_sealed_map_with_derived_registration': (1, None), 'wrong_sha256': (1, None)}"
+  },
+  {
+   "item": "fix 5",
+   "target": "guide records and publishes the sha256 of guide/ref (and of every package file chain R runs) with the registration sha (w12 guide FAIL)",
+   "status": "PASS",
+   "notes": "RUN_FILES.sha256: 28 files + registration; a reference script changed after the preflight -> audit and submit refused; RUN_FILES edited after publication / a value never published -> submit refused"
+  },
+  {
+   "item": "fix 6",
+   "target": "both chains state (and check) that the referee reads commitments from the PUBLIC record",
+   "status": "PASS",
+   "notes": "chain R: gate/final need --public-commitment JOB=HEX (without it, or with a value that differs from the local copy, no verdict); chain T: referee_hw --public-commitment mismatch -> exit 2, TOOLS_MANIFEST procedure text says the commitments file is downloaded from the public record"
+  },
+  {
+   "item": "rerun tools",
+   "target": "tools own tests (t1-t5, t7, t8 noiseless / frames / noisy) on the fixed copy",
+   "status": "PASS",
+   "notes": "{'t1_pinning': {'all_ok': True, 'sec': 0.9}, 't2_referee_inputs': {'all_ok': True, 'sec': 1.5}, 't3_export': {'all_ok': True, 'sec': 24.4}, 't4_budget': {'all_ok': True, 'sec': 1.0}, 't5_preflight': {'all_ok': True, 'sec': 0.5}, 't7_counts': {}, 't7_equivalence': {'all_ok': True, 'sec': 13.4}, 't8_e2e_aer_frames': {'all_ok': True, 'sec': 68.1}, 't8_e2e_aer_noiseless': {'all_ok': True, 'sec': 44.4}, 't8_e2e_aer_noisy': {'all_ok': True, 'sec': 218.1}, 't8_noiseless_outcome': 'success', 't8_noiseless_tamper_checks': {'n': 17, 'passed': 17}, 't8_noisy_outcome': 'success', 't8_noisy_tamper_checks': {'n': 17, 'passed': 17}}"
+  },
+  {
+   "item": "rerun c1",
+   "target": "tools amendment-hook negative paths and extra tampers (w12 c1)",
+   "status": "PASS",
+   "notes": "cases ok: 14/14; nits {'E1_bool_or_numeric_string_usage_accepted': True}"
+  },
+  {
+   "item": "rerun audit",
+   "target": "audit_tests own tests (t0, t1, t2, t4, t5) on the fixed copy vs the w12 outputs",
+   "status": "PASS",
+   "notes": "{'t0_selftest.json': True, 't1_baseline_benign.json': True, 't1_in_protocol': {'cz_rule_false_alarms': 0, 'hardened_false_alarms': 13, 'law_changed': 0, 'max_registered_tvd': 4.659941594924166e-15, 'n': 447, 'registered_applicable': 351, 'registered_false_alarms': 13}, 't2_others.json': True, 't2_prescreen.json': True, 't2_targets_a.json': True, 't4_disagreements': 0, 't4_instrument_xcheck_summary': True, 't5_cli_e2e.json': True}"
+  },
+  {
+   "item": "rerun c2",
+   "target": "independent audit re-implementation on own backend and faults (w12 c2), fixed audit copy",
+   "status": "PASS",
+   "notes": "rows 300; benign false alarms {'hard': 0, 'own': 0, 'reg': 0}; law-changing detected {'hard': 132, 'n_keyed': 110, 'n_reg_applicable': 116, 'own': 132, 'reg_all_applicable': 112, 'reg_keyed': 110}; law-invariant detected None"
+  },
+  {
+   "item": "rerun secrets",
+   "target": "secrets own tests (t1-t4) on the fixed copy",
+   "status": "PASS",
+   "notes": "{'t1_reblind_unit': True, 't2_git_autosync': True, 't3_leakscan_public': True, 't4_pipeline_compat': True}"
+  },
+  {
+   "item": "rerun c3",
+   "target": "secrets scratch git repo + autosync, attacker view, prepare tampers, chain R / chain T integration",
+   "status": "PASS",
+   "notes": "{'I1_guide_chainR_with_reblinded_registration': True, 'I2_tools_chainT_preflight_with_reblinded_registration': True, 'S1_prepare_in_scratch_repo': True, 'S2_autosync_pushes_no_sealed_material': True, 'S3_verify_public': True, 'S4_public_files_attacker_view': True, 'S5_opening': True, 'S6_extra_prepare_tampers': True}"
+  },
+  {
+   "item": "rerun guide",
+   "target": "guide self-tests (offline + stub; rev-1 procedure and v4.1 rehearsal) on the fixed copy",
+   "status": "PASS",
+   "notes": "{'selftest_offline_r1': (True, 'success', False), 'selftest_offline_v41': (True, 'success', True), 'selftest_stub_r1': (True, 'success', False), 'selftest_stub_v41': (True, 'success', True)}"
+  },
+  {
+   "item": "rerun c5",
+   "target": "ID hygiene of every package part and of this check part, pinned leak scan",
+   "status": "PASS",
+   "notes": "{'.': 0, 'audit_tests': 0, 'check': 0, 'guide': 0, 'secrets': 0, 'tools': 0}; leakscan {'n_files': 50, 'n_findings': 0, 'rc': 0}"
+  },
+  {
+   "item": "dry run",
+   "target": "full Aer dry run of appendix A (v4.1) up to (not including) submission",
+   "status": "PASS",
+   "notes": "steps as expected True (44 steps; IBM steps stop at the qiskit-ibm-runtime import after their local checks); outcome success 10/10, false 0; pre-job START; PUB order {'opening_published': True, 'reordered_for_export': True, 'submission_record_published': True, 'submitted_shuffled': True}; writes outside $WS {'added': 0, 'changed': 0, 'where': []}; leakscan publish {'n_files': 12, 'n_findings': 0, 'rc': 0}"
+  },
+  {
+   "item": "tampers",
+   "target": "guide tampers (w12 G1-G7 + w13 H1-H12: run files, hardened receipt, pre-job, PUB order, public commitments)",
+   "status": "PASS",
+   "notes": "all refused True; G5 copy change accepted as designed True; no traceback True; H11 (B not in the committed order) -> no-conclusion"
+  },
+  {
+   "item": "hardened audit",
+   "target": "hardened ISA audit mandatory: clean runs pass, KF / CAL / placement faults block submission",
+   "status": "PASS",
+   "notes": "dry run: {'A': {'hardened': 'SUBMIT_ALLOWED', 'hardened_by_role': {'cal': {'n': 4, 'n_alarm': 0}, 'kat': {'n': 2, 'n_alarm': 0}, 'kf': {'n': 1, 'n_alarm': 0}}, 'hardened_n': 7, 'registered_ok': True, 'verdict': 'ALL_CIRCUITS_MATCH_SEALED_KEYS'}, 'B': {'hardened': 'SUBMIT_ALLOWED', 'hardened_by_role': {'cal': {'n': 4, 'n_alarm': 0}, 'kat': {'n': 2, 'n_alarm': 0}, 'kf': {'n': 1, 'n_alarm': 0}, 'target': {'n': 10, 'n_alarm': 0}}, 'hardened_n': 17, 'registered_ok': True, 'verdict': 'ALL_CIRCUITS_MATCH_SEALED_KEYS'}}; receipt with a hardened alarm or without the hardened block -> submit refused; self-test tamper (KF CZ removed: registered audit clean, hardened alarm; qubit outside the placement: E1) ok True"
+  },
+  {
+   "item": "KF-G",
+   "target": "KF-G module = kf_gap sources; honest noisy KF no alarm; dependent KF alarm; gate STOP end to end",
+   "status": "PASS",
+   "notes": "K1 {'max_abs_vs_clib': 3.637978807091713e-12, 'max_abs_vs_m2_mc': 0.0, 'max_abs_vs_protocol_draft': 0.0, 'ok': True, 'source_sha256_now': '73fce52d53c408d3fe3809fa0c63b3ebf0636ff692c7ffe2f0e67679437c82b4', 'source_sha256_recorded': '73fce52d53c408d3fe3809fa0c63b3ebf0636ff692c7ffe2f0e67679437c82b4'}; K2 {'K-layered': {'alarms': 0, 'max_log_e': -20.14, 'tables': 2000}, 'K-median': {'alarms': 0, 'max_log_e': -28.84, 'tables': 2000}, 'K-median-x1.5': {'alarms': 0, 'max_log_e': -23.5, 'tables': 2000}, 'copy_eps_0.05': {'alarms': 498, 'tables': 500}, 'copy_eps_0.1': {'alarms': 500, 'tables': 500}, 'ok': True}"
+  },
+  {
+   "item": "pre-job",
+   "target": "calibration pre-job: circuits = protocol draft (except comments), evaluator = draft evaluator, START on noiseless Aer, DO_NOT_START on injected faults, Job A refused without START",
+   "status": "PASS",
+   "notes": "P1 {'agree': 400, 'circuits_equal_except_comments': {'CALT': True, 'CALZ': True, 'CALZXT': True, 'KF0': True}, 'disagree': 0, 'draft_sha256': 'd015a0e3f9e457e6f5e230f85dfd96757e2db9b7ec84498d32bd28d7c37365d1', 'examples': [], 'n': 400, 'note': \"the draft's P0_EXPORTER_NOT_PINNED check is satisfied by construction here (exports carry the pinned exporter sha256); s3c_calib exports with the pinned exporter itself\", 'ok': True, 'reasons': {'P0_METADATA_ID_NOT_VERIFIED': 11, 'P0_PUB_LIST_OR_ORDER_MISMATCH': 10, 'P0_PUB_MISSING': 10, 'P2_LEAKAGE': 33, 'P3_NONQND_Q0': 200, 'P4_NONQND_Q1': 96, 'P5_CAP_NOT_HONOURED': 33, 'P5_USAGE_NOT_REPORTED': 33, 'P5_USAGE_WINDOW': 57}, 'verdicts': {'DO_NOT_START': 274, 'START': 126}}"
+  },
+  {
+   "item": "PUB order",
+   "target": "Job B PUB order: commitment before data, release after RUN_B only, shuffled submission, registered-order export by metadata id, verification at the verdict (mismatch -> INVALID)",
+   "status": "PASS",
+   "notes": "dry run {'opening_published': True, 'reordered_for_export': True, 'submission_record_published': True, 'submitted_shuffled': True}; wrong public order commitment -> submission refused; an edited released order is NOT caught before submission (the operator holds no salt) but the verdict makes Job B INVALID (no conclusion, targets NOT_ANALYZED); job record order changed -> same"
+  }
+ ],
+ "seconds": {
+  "c1": 3.3,
+  "c2": 217.7,
+  "c3": 198.9,
+  "c4": 207.5,
+  "c7": 0.8
+ }
+}
