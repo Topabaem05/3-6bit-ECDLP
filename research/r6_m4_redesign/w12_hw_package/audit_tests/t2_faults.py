@@ -193,7 +193,9 @@ def build_variant(name, fam, par, si, phys, base_prog):
     else:
         ops = None
     if ops is not None:
-        isa, txt, dt, _ = RN.transpile_ops(ops, si, phys, 1, 11)
+        isa, txt, dt, same = RN.transpile_ops(ops, si, phys, 1, 11)
+        if not same:
+            raise RuntimeError("direct circuit differs from the W8 emitter text")
         return txt, None, True, fam, dt
     # placement
     if fam == "place_rank2":

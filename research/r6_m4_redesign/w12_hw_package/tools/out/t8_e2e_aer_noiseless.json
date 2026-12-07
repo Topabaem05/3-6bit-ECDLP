@@ -1,0 +1,263 @@
+{
+ "all_ok": false,
+ "credentials_used": false,
+ "honest": {
+  "aer_sec": {
+   "A": 15.7,
+   "B": 101.5
+  },
+  "decode_files_byte_identical": {
+   "A": true,
+   "B": true
+  },
+  "frames": null,
+  "frozen_signature_outcome": "success",
+  "hardened_signature_outcome": "success",
+  "identical_decisions": true,
+  "inputs_verified_jobs": [
+   "A",
+   "B"
+  ],
+  "n_certified_correct": 10,
+  "n_false_reported": 0,
+  "n_targets": 10,
+  "outcome_frozen": "success",
+  "outcome_hardened": "success",
+  "shot_files_byte_identical": {
+   "A": true,
+   "B": true
+  },
+  "tables_by_role": {
+   "cal": {
+    "certified": 0,
+    "n": 8
+   },
+   "kat": {
+    "certified": 4,
+    "n": 4
+   },
+   "kf": {
+    "certified": 0,
+    "n": 2
+   },
+   "target": {
+    "certified": 10,
+    "n": 10
+   }
+  },
+  "trail": [
+   {
+    "decision": "RUN_B",
+    "job": "A"
+   },
+   {
+    "decision": "VALID",
+    "job": "B"
+   }
+  ]
+ },
+ "ibm_submissions": 0,
+ "mode": "noiseless",
+ "sec": 220.3,
+ "simulation_only": true,
+ "tamper": {
+  "T00_honest_inputs_referee_again": {
+   "hardened": {
+    "outcome": "success",
+    "refused": false
+   }
+  },
+  "T01_missing_campaign_sha256": {
+   "budget_plain_dict": true,
+   "cli_rc": {
+    "budget": 2,
+    "referee": 2,
+    "run_analyst": 2
+   },
+   "export_plain_dict": true,
+   "load_campaign": true,
+   "referee_plain_dict": true
+  },
+  "T02_wrong_campaign_sha256": {
+   "cli_rc": {
+    "budget": 2,
+    "run_analyst": 2
+   },
+   "cli_rc_correct_sha_file": {
+    "budget": 0
+   },
+   "load_campaign": true
+  },
+  "T03_campaign_tampered_on_disk": {
+   "frozen_outcome": "success",
+   "hardened_refused": true,
+   "stage": "load_campaign"
+  },
+  "T04_no_circuit_metadata": {
+   "frozen_default_outcome": "success",
+   "frozen_with_registered_flag_refused": true,
+   "hardened_refused": true,
+   "stage": "export:A"
+  },
+  "T05_mispaired_results": {
+   "with_metadata": {
+    "frozen_export_refused": true,
+    "hardened_refused": true
+   },
+   "without_metadata": {
+    "frozen_n_false_reported": 2,
+    "frozen_outcome": "failure-false-certification",
+    "hardened_refused": true,
+    "stage": "export:A"
+   }
+  },
+  "T06_shot_file_tampered_after_export": {
+   "frozen_analyst_accepted": true,
+   "hardened_refused": true,
+   "problems": [
+    "SHOT_FILE_NOT_IN_OPERATOR_MANIFEST:A"
+   ],
+   "stage": "analyst:A"
+  },
+  "T07_planted_module_in_analyst_dir": {
+   "hardened_refused": true,
+   "planted_code_executed": false,
+   "problems": [
+    "FILE_NOT_ON_ALLOWLIST"
+   ],
+   "stage": "analyst:A"
+  },
+  "T08_analyst_module_tampered": {
+   "hardened_refused": true,
+   "problems": [
+    "PACKAGE_SHA256_NOT_ALLOWLISTED:analyst",
+    "PACKAGE_SHA256_NOT_REGISTERED:analyst"
+   ],
+   "stage": "analyst:A",
+   "tampered_code_executed": false
+  },
+  "T09_decode_tampered_after_commitment": {
+   "frozen": {
+    "n_false_reported": 1,
+    "outcome": "failure-false-certification"
+   },
+   "hardened": {
+    "problems": [
+     "PREFLIGHT_COMMITMENT:B",
+     "PUBLISHED_COMMITMENT_MISMATCH:B"
+    ],
+    "refused": true
+   }
+  },
+  "T10_decode_from_tampered_campaign": {
+   "frozen": {
+    "n_false_reported": 0,
+    "outcome": "success"
+   },
+   "hardened": {
+    "problems": [
+     "DECODE_CAMPAIGN_SHA256:A",
+     "DECODE_CAMPAIGN_SHA256:B",
+     "MANIFEST_SHOT_FILE_SHA256:A",
+     "MANIFEST_SHOT_FILE_SHA256:B",
+     "SHOT_FILE_CAMPAIGN_SHA256:A",
+     "SHOT_FILE_CAMPAIGN_SHA256:B"
+    ],
+    "refused": true
+   },
+   "note": "shot files exported without campaign_path (H6 gap T5c)"
+  },
+  "T11_manifest_altered": {
+   "hardened": {
+    "problems": [
+     "MANIFEST_SHOT_FILE_SHA256:B"
+    ],
+    "refused": true
+   }
+  },
+  "T12_decode_withheld": {
+   "frozen": {
+    "n_false_reported": 0,
+    "outcome": "no-conclusion"
+   },
+   "hardened": {
+    "problems": [
+     "DECODED_JOBS_DIFFER_FROM_EXPORTED_JOBS",
+     "PUBLISHED_COMMITMENT_JOBS_DIFFER"
+    ],
+    "refused": true
+   }
+  },
+  "T13_shot_files_swapped": {
+   "hardened": {
+    "problems": [
+     "DECODE_SHOT_FILE_SHA256:A",
+     "DECODE_SHOT_FILE_SHA256:B",
+     "MANIFEST_SHOT_FILE_SHA256:A",
+     "MANIFEST_SHOT_FILE_SHA256:B",
+     "PREFLIGHT_SHOT_FILE:A",
+     "PREFLIGHT_SHOT_FILE:B",
+     "SHOT_FILE_FORMAT_OR_JOB:A",
+     "SHOT_FILE_FORMAT_OR_JOB:B",
+     "SHOT_FILE_PUB_ORDER_DIFFERS_FROM_MANIFEST:A",
+     "SHOT_FILE_PUB_ORDER_DIFFERS_FROM_MANIFEST:B",
+     "SHOT_FILE_PUB_ORDER_NOT_REGISTERED:A",
+     "SHOT_FILE_PUB_ORDER_NOT_REGISTERED:B"
+    ],
+    "refused": true
+   }
+  },
+  "T14_budget_cap_not_honoured": {
+   "cap_A": 133,
+   "over": {
+    "U_A": 139.0,
+    "reasons": [
+     "CAP_BELOW_FORECAST",
+     "CAP_NOT_HONOURED:A"
+    ],
+    "stop": true
+   },
+   "under": {
+    "U_A": 137.0,
+    "cap_B": 336,
+    "stop": true,
+    "total_worst": 473.0
+   }
+  },
+  "T15_preflight_record_other_allowlist": {
+   "hardened": {
+    "problems": [
+     "PREFLIGHT_ALLOWLIST_SHA256:0"
+    ],
+    "refused": true
+   }
+  },
+  "T16_commitments_other_campaign": {
+   "hardened": {
+    "problems": [
+     "PUBLISHED_COMMITMENTS_FORMAT_OR_CAMPAIGN"
+    ],
+    "refused": true
+   }
+  }
+ },
+ "tamper_checks": {
+  "T00_honest_accepted": true,
+  "T01": true,
+  "T02": true,
+  "T03": true,
+  "T04": true,
+  "T05": true,
+  "T06": true,
+  "T07": true,
+  "T08": true,
+  "T09": true,
+  "T10": true,
+  "T11": true,
+  "T12": true,
+  "T13": true,
+  "T14": false,
+  "T15": true,
+  "T16": true
+ }
+}

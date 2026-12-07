@@ -174,16 +174,61 @@ def transpile_variant(name, snapinfo, phys, level=1, seed=11, **kw):
     return isa, txt, t1 - t0, time.perf_counter() - t1
 
 
+def ops_to_circuit(ops, pinned_phys=H.PINNED_PHYS):
+    """W8 local ops -> qiskit circuit with qubit index = delivery physical qubit (same object qasm3.loads gives for
+    the W8 emitter's text; checked in t2 against parse(emit) for every compile-level variant)."""
+    from qiskit import ClassicalRegister, QuantumCircuit
+    ca, cb = ClassicalRegister(4, "ca"), ClassicalRegister(4, "cb")
+    used = set()
+    for o in ops:
+        if o[0] in ("rz", "sx", "x"):
+            used.add(o[1])
+        elif o[0] == "cz":
+            used.update(o[1:3])
+        elif o[0] == "measure":
+            used.add(o[1])
+        elif o[0] == "if":
+            for g in o[2]:
+                used.add(g[1])
+    n = max(pinned_phys[q] for q in used) + 1
+    qc = QuantumCircuit(n)
+    qc.add_register(ca)
+    qc.add_register(cb)
+    reg = {"ca": ca, "cb": cb}
+
+    def g(c, o):
+        if o[0] == "rz":
+            c.rz(o[2], pinned_phys[o[1]])
+        elif o[0] in ("sx", "x"):
+            getattr(c, o[0])(pinned_phys[o[1]])
+        elif o[0] == "cz":
+            c.cz(pinned_phys[o[1]], pinned_phys[o[2]])
+        else:
+            raise ValueError(o)
+    for o in ops:
+        if o[0] == "measure":
+            qc.measure(pinned_phys[o[1]], reg[o[2][0]][o[2][1]])
+        elif o[0] == "if":
+            with qc.if_test((reg[o[1][0]][o[1][1]], 1)):
+                for gg in o[2]:
+                    g(qc, gg)
+        else:
+            g(qc, o)
+    return qc
+
+
 def transpile_ops(ops, snapinfo, phys, level=1, seed=11):
-    """Compile-level variant: logical ops -> W8 emitter -> qasm3.loads -> transpile -> dumps."""
+    """Compile-level variant: logical ops -> qiskit circuit (direct) -> transpile -> dumps.  Returns also whether
+    the direct circuit equals the W8 emitter's text (exactness of the shortcut)."""
     import qiskit.qasm3 as Q3
     CH = C.compiler()
     text = CH.emit_qasm3(ops, CH.HEADER)
-    qc = Q3.loads(text)
+    qc = ops_to_circuit(ops)
+    same = A.programs_equal(A.from_qiskit(qc), A.parse_qasm3(text))
     t0 = time.perf_counter()
     isa = H.transpile_to(qc, snapinfo["backend"], phys, level, seed)
     dt = time.perf_counter() - t0
-    return isa, Q3.dumps(isa), dt, text
+    return isa, Q3.dumps(isa), dt, same
 
 
 def run_audit(txt, name, phys, cfg, reg, entry, prog=None):
