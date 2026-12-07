@@ -1,6 +1,6 @@
 # RE-L step 4: statistical tests on what the published files actually contain (binary success per run and
 # the "Unique outcomes" count), combining the outputs of s1-s3b into results.json.
-# Usage: python -I s4_tests.py <s1.json> <s2.json> <s3.json> <s3b.json> <results.json>
+# Usage: python -I s4_tests.py <s1.json> <s2.json> <s3.json> <s3b.json> <results.json> [s0_selftest.json]
 import sys, json, math
 import numpy as np
 from scipy import stats, special, integrate
@@ -114,6 +114,9 @@ res = dict(
                   note="e-values assume every attempted run is reported and the success rule was fixed in advance; "
                        "unknown unreported attempts would invalidate them."),
     noiseless_structure=dict(exact=s3, importance_sampling=s3b),
+    selftest=(json.load(open(sys.argv[6])) if len(sys.argv) > 6 else None),
+    meta=dict(track="RE-L", date="2026-12-07", source_repo="github.com/GiancarloLelli/quantum",
+              source_commit="7925f6ec5b57f185d865eae71ea356c31965e8ad", external_code_executed=False),
 )
 json.dump(res, open(out_path, "w"), indent=1)
 print("multirun:", json.dumps(test_c, indent=1))
