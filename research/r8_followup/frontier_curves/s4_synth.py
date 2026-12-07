@@ -88,8 +88,9 @@ def make_candidate(pi_used, r, L, rng):
     N = 1 << L
     comp = rng.permutation(np.arange(r, N))
     f = np.concatenate([pi_used, comp]).astype(np.int64)
-    a = int(rng.integers(N))
-    s = list(rng.permutation(L))
+    plain = bool(rng.random() < 0.4)
+    a = 0 if plain else int(rng.integers(N))
+    s = list(range(L)) if plain else list(rng.permutation(L))
     inv_dir = bool(rng.integers(2))
     bidir = bool(rng.random() < 0.75)
     # frame: register value y represents label y ^ a ... we synthesise pi' = X^a pi X^a, then relabel bits by s
@@ -164,39 +165,19 @@ def best_lift(gates, L, r, a, costs_u, costs_c):
         Qinv = np.argsort(Q, axis=1)
         kL = np.ascontiguousarray(P[:, used].astype(np.int8))
         kR = np.ascontiguousarray(Qinv[:, used].astype(np.int8))
-        dR = {}
         bR = kR.view(np.dtype((np.void, kR.shape[1])))[:, 0]
+        bL = kL.view(np.dtype((np.void, kL.shape[1])))[:, 0]
+        dR = {}
         for idx in np.argsort(-T, kind="stable"):
             key = bR[idx].tobytes()
             if key not in dR:
-                dR[key] = idx
-        bL = kL.view(np.dtype((np.void, kL.shape[1])))[:, 0]
-        for idx in np.argsort(-S, kind="stable"):
-            key = bL[idx].tobytes()
-            j = dR.get(key)
-            if j is not None:
-                tot = int(S[idx] + T[j])
-                if tot > best[0]:
-                    mask = 0
-                    for b in range(mid - lo):
-                        if (idx >> b) & 1:
-                            mask |= 1 << (lo + b)
-                    for b in range(hi - mid):
-                        if (j >> b) & 1:
-                            mask |= 1 << (mid + b)
-                    best = (tot, mask)
-                break  # S sorted descending: first match in this order is not necessarily best overall
-        # full scan for the best combined saving (vectorised over left entries)
-        keysR = np.array(list(dR.keys()), dtype=object)
-        valsR = np.array([T[v] for v in dR.values()])
-        lookup = dict(zip(dR.keys(), valsR))
-        best_tot = best[0]
-        best_pair = None
+                dR[key] = int(idx)                    # best right saving for this key
+        best_tot, best_pair = best[0], None
         for idx in range(len(S)):
-            v = lookup.get(bL[idx].tobytes())
-            if v is not None and S[idx] + v > best_tot:
-                best_tot = int(S[idx] + v)
-                best_pair = (idx, dR[bL[idx].tobytes()])
+            j = dR.get(bL[idx].tobytes())
+            if j is not None and S[idx] + T[j] > best_tot:
+                best_tot = int(S[idx] + T[j])
+                best_pair = (idx, j)
         if best_pair is not None:
             idx, j = best_pair
             mask = 0
@@ -370,9 +351,8 @@ def job(args):
     assert lay["n"] == L + 1
     pi_used = C.perm(C.mul(k))
     rng = np.random.default_rng(seed_of(f"{tag}|{k}|{layout}"))
-    cu = mcx_costs(L)            # uncontrolled: register-only MCX (L qubits + the control as possible dirty anc.)
-    cu = mcx_costs(L + 1)
-    cc = mcx_costs(L + 1)
+    cc = mcx_costs(L + 1)        # MCX cost by number of controls on an (L+1)-qubit block (idle qubits = dirty anc.)
+    cu = cc
     hl = []
     for _ in range(N_HL):
         cand = make_candidate(pi_used, r, L, rng)

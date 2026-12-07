@@ -969,6 +969,7 @@ def main():
     nb = Numbers()
     build(nb)
     build_paper(nb)
+    build_appendix_v02(nb)  # appendix / back-matter block at the end of this file (v0.2)
     m4h = add_m4h(nb, args.m4h)
     write(nb, m4h)
     print(f"wrote {OUT_TEX} ({len(nb.items)} macros; M4H used={m4h['used']})")
