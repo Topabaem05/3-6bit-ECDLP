@@ -27,6 +27,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import multiprocessing as mp
 import os
 import sys
 import time
@@ -357,12 +358,40 @@ def merge(parts):
     return out
 
 
+_WORKER_W = None
+
+
+def _init_worker():
+    global _WORKER_W
+    reg = make_v43_reg()
+    load_py(os.path.join(FIX_DIR, "tree", "chain", "guide", "ref", "hwlib.py"), "hwlib")
+    sp = load_py(os.path.join(FIX_DIR, "tree", "chain", "guide", "ref", "s3_probe.py"), "s3_probe_oc")
+    K = sp.probe_constants(reg)
+    _WORKER_W = dict(
+        reg=reg, laws=dict(np.load(LAWS_NPZ)), rs=L.RuleS3(), pj=L.prejob_vectors(),
+        pats={k: L.pattern_cell(v) for k, v in reg["calibration"]["patterns"].items()},
+        probe_K=K, f8_vec=build_f8_vectors(K["expected_patterns"]), f8_keys=sp.F8_STAT_KEYS,
+        pre_rules=reg["calibration_prejob"]["rules"],
+        pre_exp={p["id"]: int(p["expected_cell"]) for p in reg["calibration_prejob"]["pubs"]},
+        idsB=[p["id"] for j in reg["jobs"] if j["name"] == "B" for p in j["pubs"]],
+        kfg_thr=float(reg["kf_g"]["threshold_log_E"]),
+        og=(float(reg["order_guard"]["z"]), float(reg["order_guard"]["frac"])),
+    )
+
+
+def _worker_run(args):
+    scen, sz, seed = args
+    return run_chunk(_WORKER_W, scen, sz, seed)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--trials", type=int, default=10000)
     ap.add_argument("--chunk", type=int, default=250)
+    ap.add_argument("--workers", type=int, default=2, help="worker processes (capped at 2 so total CPU cores <= 3)")
     ap.add_argument("--only", default=None, help="comma-separated subset of settings")
     a = ap.parse_args()
+    n_workers = max(1, min(2, int(a.workers)))
 
     t0 = time.time()
     reg = make_v43_reg()
@@ -406,39 +435,52 @@ def main():
     scens = [s.strip() for s in a.only.split(",")] if a.only else list(L.SETTING_ORDER)
     all_rows = {}
     os.makedirs(os.path.join(FIX_DIR, "out"), exist_ok=True)
-    for scen in scens:
-        ts = time.time()
-        n = a.trials
-        base = int(hashlib.sha256(f"{scen}|honest|v43_fix_probe".encode()).hexdigest()[:8], 16)
-        n_chunks = (n + a.chunk - 1) // a.chunk
-        seeds = np.random.SeedSequence(base).spawn(n_chunks)
-        parts = []
-        for i in range(n_chunks):
-            sz = min(a.chunk, n - i * a.chunk)
-            parts.append(run_chunk(W, scen, sz, seeds[i]))
-        agg = merge(parts)
-        p_succ = agg["n_success"] / n
-        p_dns = agg["probe_dns"] / n
-        p_adv = agg["probe_other_placement_advised"] / n
-        row = dict(
-            scenario=scen, n_trials=n, seconds=round(time.time() - ts, 1),
-            P_success=p_succ, P_success_wilson95=wilson(agg["n_success"], n),
-            P_probe_DO_NOT_START=p_dns, P_probe_DNS_wilson95=wilson(agg["probe_dns"], n),
-            P_probe_CHOOSE_ANOTHER_PLACEMENT=p_adv, P_probe_ADV_wilson95=wilson(agg["probe_other_placement_advised"], n),
-            reported_false=agg["reported_false"],
-            ruleS_false=agg["ruleS_false"],
-            raw_false_kat_A=agg["raw_false_kat_A"],
-            raw_false_kat_B=agg["raw_false_kat_B"],
-            raw_kf_cert_A=agg["raw_kf_cert_A"],
-            raw_kf_cert_B=agg["raw_kf_cert_B"],
-            aggregate=agg,
-        )
-        all_rows[scen] = row
-        with open(os.path.join(FIX_DIR, "out", f"oc_{scen}.json"), "w") as fh:
-            json.dump(row, fh, indent=1)
-        print(f"[{scen:14s}] n={n} ({row['seconds']:5.1f}s) P(succ)={p_succ:.4f} "
-              f"P(DNS)={p_dns:.4f} P(ADV)={p_adv:.4f} false={agg['reported_false']}/{agg['ruleS_false']} "
-              f"outcomes={agg['outcomes']}", flush=True)
+    pool = None
+    if n_workers > 1:
+        # Ensure spawned workers each use 1 BLAS/OMP thread -> <= 2 CPU cores total
+        os.environ["OMP_NUM_THREADS"] = "1"
+        os.environ["OPENBLAS_NUM_THREADS"] = "1"
+        os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
+        pool = mp.get_context("spawn").Pool(n_workers, initializer=_init_worker)
+    try:
+        for scen in scens:
+            ts = time.time()
+            n = a.trials
+            base = int(hashlib.sha256(f"{scen}|honest|v43_fix_probe".encode()).hexdigest()[:8], 16)
+            n_chunks = (n + a.chunk - 1) // a.chunk
+            seeds = np.random.SeedSequence(base).spawn(n_chunks)
+            tasks = [(scen, min(a.chunk, n - i * a.chunk), seeds[i]) for i in range(n_chunks)]
+            if pool is not None:
+                parts = pool.map(_worker_run, tasks, chunksize=1)
+            else:
+                parts = [run_chunk(W, sc, sz, sd) for sc, sz, sd in tasks]
+            agg = merge(parts)
+            p_succ = agg["n_success"] / n
+            p_dns = agg["probe_dns"] / n
+            p_adv = agg["probe_other_placement_advised"] / n
+            row = dict(
+                scenario=scen, n_trials=n, seconds=round(time.time() - ts, 1),
+                P_success=p_succ, P_success_wilson95=wilson(agg["n_success"], n),
+                P_probe_DO_NOT_START=p_dns, P_probe_DNS_wilson95=wilson(agg["probe_dns"], n),
+                P_probe_CHOOSE_ANOTHER_PLACEMENT=p_adv, P_probe_ADV_wilson95=wilson(agg["probe_other_placement_advised"], n),
+                reported_false=agg["reported_false"],
+                ruleS_false=agg["ruleS_false"],
+                raw_false_kat_A=agg["raw_false_kat_A"],
+                raw_false_kat_B=agg["raw_false_kat_B"],
+                raw_kf_cert_A=agg["raw_kf_cert_A"],
+                raw_kf_cert_B=agg["raw_kf_cert_B"],
+                aggregate=agg,
+            )
+            all_rows[scen] = row
+            with open(os.path.join(FIX_DIR, "out", f"oc_{scen}.json"), "w") as fh:
+                json.dump(row, fh, indent=1)
+            print(f"[{scen:14s}] n={n} ({row['seconds']:5.1f}s) P(succ)={p_succ:.4f} "
+                  f"P(DNS)={p_dns:.4f} P(ADV)={p_adv:.4f} false={agg['reported_false']}/{agg['ruleS_false']} "
+                  f"outcomes={agg['outcomes']}", flush=True)
+    finally:
+        if pool is not None:
+            pool.close()
+            pool.join()
 
     # Aggregate summary
     total_campaigns = sum(r["n_trials"] for r in all_rows.values())
