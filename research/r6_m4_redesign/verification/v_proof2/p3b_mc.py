@@ -17,7 +17,7 @@ Parts
     target law class from the KF statistic, i.e. from F_0) and honest laws.  FC^v4 per target is counted.
  M3 KF gate STOP rate on product laws (class (i): must be <= alpha2) and on the X1 KF / KF0 / KF-sym noisy laws.
 Output: out/p3b_mc_<part>.json (aggregates only; laws indexed by key or kind; no file IDs).
-usage: python -I p3b_mc.py M1|M2|M3 [scale]
+usage: python -I p3b_mc.py M1H|M1L|M2|M3 [scale]   (M1 = M1H + M1L in one process)
 """
 import importlib.util
 import json
@@ -168,12 +168,14 @@ def run_law(eng, q, T, rng, chunk=500):
     return np.concatenate(Ls), np.concatenate(Is)
 
 
-def part_M1(scale):
+def part_M1(scale, only=None):
     KL = V.load_key_laws()
     KF = V.load_kf_laws()
     res = dict(N=N_T, alphas=ALPHAS)
     for tag, des, settings in [("H", V.DESIGN_H, ["K-median", "K-layered", "K-median-x1.5", "K-median-x2"]),
                                ("L", V.DESIGN_L, ["K-median", "K-median-x2"])]:
+        if only is not None and tag != only:
+            continue
         eng = Engine(des)
         f = eng.mine.f
         rng = V.rng_of(f"p3b|M1|{tag}")
@@ -399,7 +401,9 @@ def main():
     part = sys.argv[1]
     scale = float(sys.argv[2]) if len(sys.argv) > 2 else 1.0
     t0 = time.time()
-    res = {"M1": part_M1, "M2": part_M2, "M3": part_M3}[part](scale)
+    fn = {"M1": part_M1, "M1H": lambda sc: part_M1(sc, "H"), "M1L": lambda sc: part_M1(sc, "L"),
+          "M2": part_M2, "M3": part_M3}[part]
+    res = fn(scale)
     res["seconds"] = round(time.time() - t0, 1)
     res["scale"] = scale
 

@@ -32,6 +32,9 @@ import evlib as ev  # noqa: E402
 OUT_TEX = PAPER / "numbers.tex"
 OUT_JSON = PAPER / "numbers_manifest.json"
 V_EVAL3 = "r6_m4_redesign/verification/v_eval3/results.json"
+# Key of verification/v_eval2/out/e6_D.json > fixed at which criterion D is quoted (audit v0.1 M7):
+# \vevalMinPSixK, \vevalTrialsPerKey and the printed N (\nDeval) all come from this one key.
+E6_D_N_KEY = "6144"
 
 _DIG = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"]
 
@@ -478,9 +481,18 @@ def build(nb: Numbers):
     nb.num(g, "durHdirectPess", HD, ("durations_us", "pess"), f_fix(1))
 
     g = "verification_v_eval2"
-    nb.num(g, "vevalMinPSixK", E6, ("fixed", "6144", "min_p"), f_fix(4))
+    # Audit v0.1 M7: the N printed next to \vevalMinPSixK (\nDeval) is the e6_D key that
+    # \vevalMinPSixK and \vevalTrialsPerKey are read from (E6_D_N_KEY), not a value taken from
+    # another file.  build_paper() asserts that this key is also the smallest N_T that the
+    # campaign-v3 rule chose at K-median (the linkage the text states).
+    if E6_D_N_KEY not in nb.node(E6)["fixed"].keys():
+        raise SystemExit(f"{E6} :: fixed has no key {E6_D_N_KEY}")
+    nb.num(g, "vevalMinPSixK", E6, ("fixed", E6_D_N_KEY, "min_p"), f_fix(4))
+    nb.derived(g, "nDeval", int(E6_D_N_KEY), f_int,
+               f"key name {E6} :: fixed > {E6_D_N_KEY} (the key vevalMinPSixK and vevalTrialsPerKey are "
+               f"read from; asserted equal to the smallest K-median N_T in w7_campaign/out/s3_oc.json)")
     nb.num(g, "vevalMinPFiveK", E6, ("fixed", "5120", "min_p"), f_fix(4))
-    nb.num(g, "vevalTrialsPerKey", E6, ("fixed", "6144", "trials_per_key"), f_int)
+    nb.num(g, "vevalTrialsPerKey", E6, ("fixed", E6_D_N_KEY, "trials_per_key"), f_int)
     nb.num(g, "vevalProtocolPAll", E6, ("protocol", "K-median", "p_all10"), f_fix(4))
     tsum = 0
     for fam in ("uniform", "product", "otherkey"):
@@ -670,6 +682,9 @@ def build_paper(nb: Numbers):
     nb.derived(g, "vevalTwoViolPlanted", len(cd) * cin, f_int,
                f"len({E1} :: summary > canary_detection) x summary > canary_inputs")
     nb.num(g, "vevalTwoBlocks", E2, ("summary", "blocks"), f_int)
+    # Audit v0.1 M7: the verifier's own-path pass count is read, not the block total.
+    nb.num(g, "vevalTwoBlocksPathOne", E2, ("summary", "pass_path1"), f_int,
+           "blocks passing the verifier's own unitary path")
     nb.num(g, "vevalTwoBlocksPathTwo", E2, ("summary", "pass_path2"), f_int)
     nb.num(g, "vevalTwoBlocksMaxDev", E2, ("summary", "max_dev"), f_sci(1))
     nb.num(g, "vevalTwoMutations", E2, ("summary", "mutations"), f_int)
@@ -882,8 +897,12 @@ def build_paper(nb: Numbers):
     prot = list(nb.get(OC, ("protocol_rows",)))
     i0 = _first(range(len(prot)), lambda i: prot[i]["tag"] == "main" and prot[i]["scenario"] == "K-median")
     hk = nb.node(OC)["protocol_rows"][i0]["N_T_hist"].keys()
-    nb.derived(g, "nDeval", min(int(k) for k in hk), f_int,
-               f"min key of {OC} :: protocol_rows > {i0} > N_T_hist (smallest N_T chosen at K-median)")
+    # Audit v0.1 M7: \nDeval is defined in build() from the e6_D key; here only the linkage
+    # "N = smallest N_T chosen by the campaign-v3 rule at K-median" is checked.
+    nt_min = min(int(k) for k in hk if int(k) > 0)
+    if nt_min != int(E6_D_N_KEY):
+        raise SystemExit(f"M7 linkage broken: smallest K-median N_T in {OC} is {nt_min}, "
+                         f"but criterion D is quoted at e6_D key {E6_D_N_KEY}; re-read the text")
     grid = list(nb.get(OC, ("protocol", "NT_grid")))
     for v in grid:
         nb.derived(g, mname("nGrid", v), v, f_int, f"{OC} :: protocol > NT_grid contains {v}")
