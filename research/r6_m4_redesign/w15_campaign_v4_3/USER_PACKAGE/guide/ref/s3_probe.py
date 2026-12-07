@@ -384,7 +384,7 @@ def main(argv=None):
         plan, circs = build(cfg, campaign, R, ws, a.job, backend, a.qubit if a.qubit is not None else 38)
         pubs, over, cap = plan_for(campaign, R, a.job)
         sampler, opts = H.make_sampler(backend, campaign, cap, over, offline=True)
-        res = sampler.run([(c, None, s) for c, (_cid, s) in zip(circs, pubs)]).result()
+        res = sampler.run([(circs[cid], None, s) for cid, s in pubs]).result()
         with open(os.path.join(P["probe"], f"{a.job}_result_offline.pkl"), "wb") as fh:
             pickle.dump(res, fh)
         record = dict(job=a.job, offline=True, submitted=True, options=opts, usage_s=None)
