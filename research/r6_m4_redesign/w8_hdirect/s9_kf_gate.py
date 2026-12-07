@@ -56,6 +56,23 @@ def main():
                                                   "max_log_EI", "gate_stop_rate")},
               "| KF0", {k: row["KF0"][k] for k in ("n_certify", "n_indep_reject", "max_log_EI", "gate_stop_rate")},
               flush=True)
+    # sensitivity of the KF gate to an injected key-free dependence (K-median KF law mixed with a dependent law R):
+    #   R = ideal law of key 1 / key 7 (Shor-like u-v dependence) or the KF0 K-median law (readout-coupling type).
+    P = laws[f"{kf_id}|K-median"]
+    sens = {}
+    for rname, R in (("ideal_key1", L.fejer_joint(1)), ("ideal_key7", L.fejer_joint(7)),
+                     ("KF0_K-median", laws0["KF0|K-median"])):
+        for eps in (0.01, 0.02, 0.05, 0.1, 0.2):
+            Qm = (1 - eps) * P + eps * R
+            rng = np.random.default_rng(int(hashlib.sha256(f"sens|{rname}|{eps}".encode()).hexdigest()[:8], 16))
+            full, d0, d1 = RS.sample_split(Qm.ravel(), N, max(200, T // 4), rng, rule.split_num, rule.split_den)
+            r = rule.decide_batch(full, d0, d1, return_pairs=False)
+            sens[f"{rname}|{eps}"] = dict(mi=L.mutual_information(Qm), gate_stop_rate=float(
+                (r["certified"] | r["indep_reject"]).mean()), p_certify=float(r["certified"].mean()),
+                most_common_cert_key=int(np.bincount(r["cert_key"]).argmax()))
+        print("sensitivity", rname, {e: sens[f"{rname}|{e}"]["gate_stop_rate"] for e in (0.01, 0.02, 0.05, 0.1, 0.2)},
+              flush=True)
+    out["sensitivity_K_median"] = sens
     out["seconds"] = time.time() - t0
     L.dumpj(out, os.path.join(HERE, "out", "s9_kf_gate.json"))
 
