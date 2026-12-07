@@ -1,0 +1,70 @@
+{
+ "title": "R6 campaign v4.1 analyst allow-list (DRAFT, w13 PART protocol)",
+ "rule": "The analyst receives ONLY these files, copied into an empty directory, and runs analyst_v41.analyze_v41() with python -I -B (standard library + numpy).  analyst_v41 runs the pinned rev-1 analyst.analyze() unchanged and adds KF-G on the KF tables.  No sealed map, no circuit file, no noise model, no law file, no pre-job file, no submission record, no other repository file.",
+ "fixed_members": [
+  {
+   "file": "analyst.py",
+   "source": "w10_tools/analyst/analyst.py",
+   "sha256": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+   "kind": "code"
+  },
+  {
+   "file": "rule_s_v3.py",
+   "source": "w10_tools/analyst/rule_s_v3.py (= w9_rules3/rule_s_v3.py)",
+   "sha256": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+   "kind": "code"
+  },
+  {
+   "file": "prereg_rule_s_v3.json",
+   "source": "w10_tools/analyst/prereg_rule_s_v3.json (= w9_rules3)",
+   "sha256": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+   "kind": "pre-registration"
+  },
+  {
+   "file": "analyst_view.json",
+   "source": "w11_campaign_v4/analyst_view.json",
+   "sha256": "b9c31ea2ad30e9673778e9db13d4559f3386d9aa0e8225b6fbc03981b8bd859f",
+   "kind": "ids and roles"
+  },
+  {
+   "file": "kfg_v41.py",
+   "source": "w13_campaign_v4_1/protocol/kfg_v41.py",
+   "sha256": "e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4",
+   "kind": "code"
+  },
+  {
+   "file": "analyst_v41.py",
+   "source": "w13_campaign_v4_1/protocol/analyst_v41.py",
+   "sha256": "071ae9f79834df9e13ab97980a134a19f7eb40ec31a1725d19842976ab94334c",
+   "kind": "code"
+  }
+ ],
+ "per_campaign_members": [
+  {
+   "file": "campaign_v4_1.json",
+   "sha256": "published before any data (freeze step)"
+  },
+  {
+   "file": "shots_A.json",
+   "sha256": "per-PUB cells_sha256 inside; file sha256 published by the operator"
+  },
+  {
+   "file": "shots_B.json",
+   "sha256": "exported in the REGISTERED order after the operator re-ordered the results by metadata ID"
+  }
+ ],
+ "outputs": "out_dir/decode_<job>.json (rev-1 format) and out_dir/kfg_<job>.json; publish both commitment_sha256 before the referee opens the sealed map",
+ "runtime": {
+  "python": ">= 3.11",
+  "third_party": [
+   "numpy (tested 2.4.6)"
+  ],
+  "not_needed": [
+   "scipy",
+   "qiskit",
+   "qiskit-aer",
+   "W2 decoder",
+   "dmsim"
+  ]
+ }
+}

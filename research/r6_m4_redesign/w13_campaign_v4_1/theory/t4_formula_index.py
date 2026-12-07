@@ -117,7 +117,8 @@ def main(out_json, out_md):
                "| 번호 | 절 | 줄 | 식 | 검토할 점 | 상한 경로 |", "|:--|:--|--:|:--|:--|:--|"]
         for r in rows:
             if r["doc"] == DOCS[k][0]:
-                md.append(f"| {r['id']} | {r['section']} | {r['line']} | {r['formula']} | {r['check']} | {'예' if r['critical'] else '아니오'} |")
+                esc = lambda z: str(z).replace("|", "\\|")
+                md.append(f"| {r['id']} | {r['section']} | {r['line']} | {esc(r['formula'])} | {esc(r['check'])} | {'예' if r['critical'] else '아니오'} |")
         md.append("")
     md += ["## THEOREM_FRAME.md에 대한 기존 검토 지적 (kf_gap/check §3.4)", "",
            "1. m_f는 𝒢-가측이어야 한다(FR-5, FR-9). 다른 프레임 데이터에 따라 argmax가 바뀌면 정리 F 2단계가 성립하지 않는다.",
