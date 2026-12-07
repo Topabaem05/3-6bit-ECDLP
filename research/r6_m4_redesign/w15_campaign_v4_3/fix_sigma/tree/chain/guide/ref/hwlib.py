@@ -1280,6 +1280,85 @@ def load_sigma_checked(cfg, campaign, ws):
     return _canonical_rehearsal_map(cfg, campaign, ("target",))
 
 
+def sigma_dependent_digests(cfg, campaign, ws, exclude=()):
+    """w15 FIXER sigma S5: {value: label} of every UNSALTED sigma-dependent digest the operator / referee side of this
+    attempt holds, computed WITHOUT opening the SIGMA seal: the plain and canonical sha256 of the instance's operator
+    manifest, every per-ID delivered circuit sha256 of the instance, the v4.2-style run-file digest with the plain
+    manifest hash inside, the plain / canonical sha256 of operator/isa/isa_manifest.json and its per-ID ISA / QPY /
+    delivered hashes, and the sha256 of every referee-side file in $WS/referee_sealed/ (files under `exclude` skipped).
+    None of these may occur in a file that can become public (return package of every attempt, stopped or not)."""
+    out = {}
+
+    def add(v, label):
+        if isinstance(v, str) and len(v) == 64:
+            out.setdefault(v.lower(), label)
+    P = ws_paths(ws)
+    if cfg.get("instance"):
+        with open(rp(cfg, cfg["manifest"]), "rb") as fh:
+            raw = fh.read()
+        add(sha256_bytes(raw), "operator manifest: plain sha256")
+        man = json.loads(raw.decode("utf-8"))
+        add(sha256_bytes(canonical(man)), "operator manifest: canonical sha256")
+        for c in man.get("circuits", []):
+            add(c.get("sha256"), "per-ID delivered circuit sha256")
+        full = {k: v for k, v in inventory(cfg, campaign, ws).items() if not k.startswith("INSTANCE:")}
+        for k in ("analyst_view", "allowlist"):
+            full[cfg[k]] = sha256_file(rp(cfg, cfg[k]))
+        full[cfg["manifest"]] = sha256_bytes(raw)
+        add(inventory_digest(full), "v4.2 full run-file digest (plain operator-manifest sha256 inside)")
+    im = os.path.join(P["isa"], "isa_manifest.json")
+    if os.path.exists(im):
+        add(sha256_file(im), "ISA manifest: plain sha256")
+        m = load_json(im)
+        add(sha256_bytes(canonical(m)), "ISA manifest: canonical sha256")
+        for row in (m.get("circuits") or {}).values():
+            for k in ("isa_qasm_sha256", "qpy_sha256", "delivered_sha256"):
+                add(row.get(k), f"per-ID ISA manifest value ({k})")
+    ex = {os.path.realpath(x) for x in exclude}
+    for dp, dn, fs in os.walk(P["sealed"]):
+        if os.path.realpath(dp) in ex:
+            dn[:] = []
+            continue
+        for f in fs:
+            fp = os.path.join(dp, f)
+            if os.path.realpath(fp) not in ex and os.path.isfile(fp):
+                add(sha256_file(fp), "referee-side file sha256 ($WS/referee_sealed)")
+    return out
+
+
+def hygiene_scan(paths, forbidden, rel_to=None):
+    """Search files for the forbidden values: a value occurring anywhere in the (lower-cased) text, or a hex run of >= 12
+    characters that is a prefix of a value (truncated hashes).  Returns dict(n_files, n_findings, findings=[{path,
+    label, kind}]) -- no value, no ID, no key."""
+    import re as _re
+    hexrun = _re.compile(r"(?<![0-9a-f])[0-9a-f]{12,}(?![0-9a-f])")
+    pre = {}
+    for v in forbidden:
+        pre.setdefault(v[:12], []).append(v)
+    files = []
+    for p in paths:
+        if os.path.isdir(p):
+            for dp, _dn, fs in os.walk(p):
+                files += [os.path.join(dp, f) for f in sorted(fs)]
+        elif os.path.isfile(p):
+            files.append(p)
+    findings = []
+    for fp in files:
+        with open(fp, "rb") as fh:
+            text = fh.read().decode("utf-8", errors="ignore").lower()
+        where = os.path.relpath(fp, rel_to) if rel_to else fp
+        hit = set()
+        for v, label in forbidden.items():
+            if v in text:
+                hit.add((label, "full value"))
+        for t in set(hexrun.findall(text)):
+            for v in pre.get(t[:12], ()):
+                if len(t) < 64 and v.startswith(t):
+                    hit.add((forbidden[v], "truncated prefix"))
+        findings += [dict(path=where, label=lb, kind=k) for lb, k in sorted(hit)]
+    return dict(n_files=len(files), n_forbidden_values=len(forbidden), n_findings=len(findings), findings=findings)
+
+
 def merged_map(psi, sigma):
     out = dict(psi["circuits"])
     for k, v in sigma["circuits"].items():
