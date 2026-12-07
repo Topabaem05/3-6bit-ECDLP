@@ -1,0 +1,167 @@
+{
+ "format": "r6-campaign-v4.3-fixer-registration-changes/1",
+ "fixer": "probe",
+ "decision": "MILESTONE_H.md H-D8 item 1",
+ "base_registration": {
+  "file": "w14_campaign_v4_2/campaign_v4_2.json",
+  "sha256": "6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3"
+ },
+ "calibration_evidence": {
+  "file": "w15_campaign_v4_3/fix_probe/out/p1_f8_calibration.json",
+  "sha256": "35300714fad604101cdff0330c8395184c3864d2deae9f77acc867914b0b9f63"
+ },
+ "field_updates": {
+  "operator_chain.settings.layout.sim_region.t1_min_us": {
+   "old": 176.7,
+   "new": 176.6,
+   "reason": "floor(265 / 1.5 * 10) / 10 = 176.6 < 176.6666... so an exact K-median-x1.5 device is inside sim_region"
+  },
+  "operator_chain.settings.layout.sim_region.t2_min_us": {
+   "old": 90.7,
+   "new": 90.6,
+   "reason": "floor(136 / 1.5 * 10) / 10 = 90.6 < 90.6666... so an exact K-median-x1.5 device is inside sim_region"
+  },
+  "operator_chain.probe_rules.F8": {
+   "old": "MCM readout e_hat > layout.readout_error_max_control -> choose another placement before PRE; > sim_region.readout_error_max -> outside the simulated region -> do not run",
+   "new": "exact integer count checks on PRB_PAT (512 shots, 10000111) + PRB_PATC (1,024 shots, 01111000) for six statistics (first_1 /512, first_0 /1024, pooled_0 /5120, pooled_1 /5632, fresh_0 /5120, fresh_1 /5632; fresh = cycle i>=1 error with err_{i-1}=0): any count > thresholds.F8_do_not_start_counts (calibrated at sim_region corner e_ro=0.05, T1=176.6 us, T2=90.6 us, sx=3.75e-4, nominal+slow timing, exact convolution alpha=0.01) -> DO_NOT_START; any count > thresholds.F8_other_placement_counts (calibrated at control-filter corner e_ro=0.03, same T1/T2/sx/timing, alpha=0.01) -> choose another placement before PRE (advisory only)"
+  },
+  "operator_chain.probe_rules.thresholds": {
+   "old": {
+    "F5_min_frac_u_equals_v": 0.5,
+    "F13_min_pi1": 0.05,
+    "F13_max_p11_over_pi1_squared": 0.3333333333333333
+   },
+   "new": {
+    "F5_min_frac_u_equals_v": 0.5,
+    "F13_min_pi1": 0.05,
+    "F13_max_p11_over_pi1_squared": 0.3333333333333333,
+    "F8_expected_shots": {
+     "PRB_PAT": 512,
+     "PRB_PATC": 1024
+    },
+    "F8_do_not_start_counts": {
+     "first_1": 41,
+     "first_0": 73,
+     "pooled_0": 583,
+     "pooled_1": 659,
+     "fresh_0": 303,
+     "fresh_1": 357
+    },
+    "F8_other_placement_counts": {
+     "first_1": 28,
+     "first_0": 48,
+     "pooled_0": 381,
+     "pooled_1": 442,
+     "fresh_0": 202,
+     "fresh_1": 250
+    }
+   }
+  },
+  "operator_chain.probe_rules.F8_calibration": {
+   "old": null,
+   "new": {
+    "decision": "H-D8 item 1",
+    "method": "exact convolution power (conv_power) of exact branch density-matrix per-shot pmfs (cross-checked against h3h5lib.Sim and producer dmsim.BranchDM to <= 8.9e-16)",
+    "denominators": {
+     "first_1": 512,
+     "first_0": 1024,
+     "pooled_0": 5120,
+     "pooled_1": 5632,
+     "fresh_0": 5120,
+     "fresh_1": 5632
+    },
+    "alpha_do_not_start_total": 0.01,
+    "alpha_do_not_start_per_stat": 0.0016666666666666668,
+    "do_not_start_corners": [
+     "K-good",
+     "K-median",
+     "K-layered",
+     "K-slow",
+     "K-median-x1.5",
+     "K-mcm3",
+     "K-mcm5",
+     "sim_corner",
+     "sim_corner_slow"
+    ],
+    "do_not_start_exact_union_bound_at_worst_corner": 0.009097579925519577,
+    "alpha_other_placement_total": 0.01,
+    "alpha_other_placement_per_stat": 0.0016666666666666668,
+    "other_placement_corners": [
+     "K-good",
+     "K-median",
+     "K-layered",
+     "K-slow",
+     "K-median-x1.5",
+     "K-mcm3",
+     "ctrl_corner",
+     "ctrl_corner_slow"
+    ],
+    "other_placement_exact_union_bound_at_worst_corner": 0.008343843017545014,
+    "do_not_start_rates": {
+     "first_1": 0.080078125,
+     "first_0": 0.0712890625,
+     "pooled_0": 0.1138671875,
+     "pooled_1": 0.11700994318181818,
+     "fresh_0": 0.0591796875,
+     "fresh_1": 0.06338778409090909
+    },
+    "other_placement_rates": {
+     "first_1": 0.0546875,
+     "first_0": 0.046875,
+     "pooled_0": 0.0744140625,
+     "pooled_1": 0.07848011363636363,
+     "fresh_0": 0.039453125,
+     "fresh_1": 0.044389204545454544
+    }
+   }
+  },
+  "operator_chain.probe_rules.constants_note": {
+   "old": "F5 / F13 thresholds and the PAT / PATC patterns are read from here by s3_probe.py (integrate fix F3); F6 uses order_guard, F8 operator_chain.settings.layout, F9 / F12 the budget block",
+   "new": "F5 / F8 / F13 thresholds and the PAT / PATC patterns are read from here by s3_probe.py (integrate fix F3, H-D8 item 1); F6 uses order_guard, F9 / F12 the budget block"
+  }
+ },
+ "changed_chain_files": {
+  "guide/ref/hwlib.py": {
+   "base_v4_2_sha256": "fd825c81637f9447c36bdd074ea9ebd7964e65245bfcd0ae4d35e5dbc7da0dca",
+   "patched_fix_probe_sha256": "fcbc85acd6e5bd8846f2c500df0ab8e0572bf83927079f19d15a11db016958cf",
+   "v4_2_pin_key": "w14_campaign_v4_2/integrate/chain/guide/ref/hwlib.py",
+   "v4_2_pin_matches_base": true
+  },
+  "guide/ref/s3_probe.py": {
+   "base_v4_2_sha256": "17dc357d4e7f08592e2f8765f1c2a31f079ab7e02c795ab4ef2be44087c70553",
+   "patched_fix_probe_sha256": "7b223de61223e8d112ad002bccd2471c1d8d933987f48a115fe97a2cc4c6e0fa",
+   "v4_2_pin_key": "w14_campaign_v4_2/integrate/chain/guide/ref/s3_probe.py",
+   "v4_2_pin_matches_base": true
+  },
+  "guide/OPERATOR_GUIDE_KO.md": {
+   "base_v4_2_sha256": "d00d1021857a37036e3afa6e6b7f440f776a71a295e475eb53625ef1b0ba9fe7",
+   "patched_fix_probe_sha256": "d3f63d2141785458eb8160432e70462830690edffc255eb7be8971655f241d76",
+   "v4_2_pin_key": "w14_campaign_v4_2/integrate/chain/guide/OPERATOR_GUIDE_KO.md",
+   "v4_2_pin_matches_base": true
+  }
+ },
+ "guide_text_updates": [
+  {
+   "file": "guide/OPERATOR_GUIDE_KO.md",
+   "line": 232,
+   "change": "T1 ≥ 177 µs, T2 ≥ 91 µs -> T1 ≥ 176.6 µs, T2 ≥ 90.6 µs (x1.5 경계 내림)"
+  },
+  {
+   "file": "guide/OPERATOR_GUIDE_KO.md",
+   "line": 269,
+   "change": "Add F8 count thresholds (F8_expected_shots, F8_do_not_start_counts, F8_other_placement_counts) to the registered constants list read by s3_probe.py"
+  },
+  {
+   "file": "guide/OPERATOR_GUIDE_KO.md",
+   "line": 277,
+   "change": "Update F8 pass/advisory row to list the 6 exact-law calibrated integer count thresholds for DO_NOT_START and CHOOSE_ANOTHER_PLACEMENT"
+  }
+ ],
+ "theory_edits_needed": {
+  "substantive_changes_needed": false,
+  "document": "w14_campaign_v4_2/theory/THEOREM_v4_2.md",
+  "sha256": "68c9b361da4607534e3371d13757b0cf393cb8f04f237a08c6c1b98838b9ccdb",
+  "reason": "THEOREM_v4_2.md does not hardcode any F8 threshold value, sim_region T1/T2 value, or s3_probe/hwlib sha256. Lines 824 and 854 already state that probe rules F1-F12 and layout/sim_region filters are pre-data F_0-measurable blocking-only rules that leave the per-key bound b = 9.0e-7, campaign bound 9.0e-6, and randomisation Theorem B2 unchanged. The recalibrated F8 count thresholds and floored sim_region T1/T2 remain strictly pre-data F_0-measurable blocking-only rules."
+ },
+ "merge_notes": "Only 3 chain files are touched (hwlib.py: 4 lines; s3_probe.py: F8 constants/counts/check only; OPERATOR_GUIDE_KO.md: lines 232, 269, 277). Final v4.3 pins and operator_chain.documents digests must be recomputed after merging with fix_integrity, fix_sigma, and fix_package."
+}
