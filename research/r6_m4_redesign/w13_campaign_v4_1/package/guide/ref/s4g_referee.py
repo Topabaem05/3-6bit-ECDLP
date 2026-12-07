@@ -166,14 +166,15 @@ def main(argv=None):
             continue
         sp = os.path.join(P["sealed"], f"pub_order_{j}.json")
         if not os.path.exists(sp):
-            raise SystemExit(f"REFUSED: job {j} was submitted but no sealed PUB order exists (no verdict)")
+            order_check[j] = False                 # missing seal -> job j INVALID
+            continue
         od = H.load_json(sp)
         com_pub = open(os.path.join(P["publish"], f"PUB_ORDER_{j}.commitment")).read().split()[0]
+        jrec = H.load_json(jr)
         ok = (H.order_commitment(j, od["order"], od["salt_hex"]) == od["commitment_sha256"] == com_pub
-              and H.load_json(jr).get("ids_submission_order") == od["order"])
-        if not ok:
-            raise SystemExit(f"REFUSED: job {j} was not submitted in the committed PUB order (no verdict)")
-        order_check[j] = True
+              and jrec.get("ids_submission_order") == od["order"]
+              and jrec.get("returned_metadata_order") in (None, od["order"]))
+        order_check[j] = bool(ok)              # False -> job j INVALID (v4.1 block job_b_pub_order; blocking only)
     # ---- final verdict
     res = RV.campaign_referee(decodes, sealed, campaign, shot_files=shots or None)
     kfg_all = {j: H.kfg_job(cfg, campaign, j, shots[j]) for j in shots} if H.v41(cfg) else {}
@@ -189,6 +190,10 @@ def main(argv=None):
         if k["alarm"]:
             kfg_reason = (f"KF-G alarm on job {j} (v4.1, alpha_KF = {k['alpha_kf']}): "
                           + ("gate STOP" if j == first else f"job {j} INVALID") + " -> no conclusion")
+    for j, okj in sorted(order_check.items()):
+        if not okj:
+            kfg_reason = (f"job {j} INVALID: the submitted / returned PUB order does not verify against the sealed, "
+                          "committed order (v4.1) -> no conclusion")
     if kfg_reason is not None:
         invalid = True
         res = dict(res, outcome="no-conclusion", reason=kfg_reason, n_certified_correct=0, n_false_reported=0)

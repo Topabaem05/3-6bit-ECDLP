@@ -3025,6 +3025,7 @@ def build_limcert_v03(nb: Numbers):
 
     # (1b) common-mode grid (stress part): record copy on every circuit
     grid = nb.node(ST)["grid"]
+    need(set(grid.keys()) == {"K-median", "K-layered"}, "the text names K-median and K-layered as the grid settings")
     tot = fc = ncell = 0
     for s in grid.keys():
         for var in grid[s].keys():
@@ -3090,6 +3091,20 @@ def build_limcert_v03(nb: Numbers):
                        ("lcKfWorstCanA", "CAN_A", f_pct(0)), ("lcKfWorstCanB", "CAN_B", f_pct(0))):
         nb.derived(g, nm, df[k] / T, fmt, f"{p} > defence_fire > {k} / T")
     nb.derived(g, "lcKfWorstNoKat", w["configs"]["v4_noKAT"]["fc_rate"], f_pct(1), f"{p} > configs > v4_noKAT > fc_rate")
+    wl = [k for k in w["configs"]["v4"].keys() if re.fullmatch(r"fc_wilson\d+", k)]
+    need(len(wl) == 1, "one Wilson interval field")
+    lev = int(wl[0][len("fc_wilson"):]) / 100
+    need(f"{100 * lev:.0f}" == nb.rec.regex(STMD, r"(\d+) % 결합 상한", 1, cast=str),
+         "the combined upper bounds of the stress part use another level")
+    nb.derived(g, "lcConfLevel", lev, f_pct(0), f"level in the key name {p} > configs > v4 > {wl[0]} "
+               f"(= level of the combined bounds, {STMD})")
+    kmed = [k for k in allpub if k.startswith("K-median|")]
+    mw_ = max(kmed, key=lambda k: c1[k]["configs"]["v4"]["fc"] / c1[k]["T"])
+    pm = f"{CK} :: c1_protocol > {mw_}"
+    nb.derived(g, "lcKfMedWorstEps", float(mw_.split("|")[2]), fg, f"key of {pm} (largest v4 rate at K-median)")
+    nb.derived(g, "lcKfMedWorstFc", c1[mw_]["configs"]["v4"]["fc"], f_int, f"{pm} > configs > v4 > fc")
+    nb.derived(g, "lcKfMedWorstTrials", c1[mw_]["T"], f_int, f"{pm} > T")
+    need(c1[mw_]["configs"]["v4"]["fc"] / c1[mw_]["T"] < wf / T, "the K-median worst exceeds the overall worst")
     hist = w["wrong_cert_key_hist"]
     wrong = {int(k) for k in hist.keys() if hist[k] > 0}
     need(wrong and wrong <= {have["katKeyA"], have["katKeyB"]}, "wrongly certified keys are not KAT keys")

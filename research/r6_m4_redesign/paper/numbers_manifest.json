@@ -97,6 +97,12 @@
       "sha256": "610772a4429bd391d768b14aaf640c9df787df158b3477cb375bf014421d7712",
       "keys": [
         "<full text>",
+        "regex:C2 ([0-9.]+) %, C3 ([0-9.]+) %#g1",
+        "regex:C2 ([0-9.]+) %, C3 ([0-9.]+) %#g2",
+        "regex:CALZ-XT, 각 ([0-9,]+)샷; 기준 누설 ≤ (1e-\\d+), 비QND ≤ (\\d+) %/(\\d+) %#g1",
+        "regex:CALZ-XT, 각 ([0-9,]+)샷; 기준 누설 ≤ (1e-\\d+), 비QND ≤ (\\d+) %/(\\d+) %#g2",
+        "regex:CALZ-XT, 각 ([0-9,]+)샷; 기준 누설 ≤ (1e-\\d+), 비QND ≤ (\\d+) %/(\\d+) %#g3",
+        "regex:CALZ-XT, 각 ([0-9,]+)샷; 기준 누설 ≤ (1e-\\d+), 비QND ≤ (\\d+) %/(\\d+) %#g4",
         "regex:CALZ-XT, 각 ([0-9,]+)샷; 기준 누설 ≤ ([0-9.eE-]+), 비QND ≤ ([0-9.]+) %/([0-9.]+) %#g1",
         "regex:CALZ-XT, 각 ([0-9,]+)샷; 기준 누설 ≤ ([0-9.eE-]+), 비QND ≤ ([0-9.]+) %/([0-9.]+) %#g2",
         "regex:CALZ-XT, 각 ([0-9,]+)샷; 기준 누설 ≤ ([0-9.eE-]+), 비QND ≤ ([0-9.]+) %/([0-9.]+) %#g3",
@@ -108,6 +114,7 @@
         "regex:P가 (\\d\\.\\d)–(\\d\\.\\d)인 구간#g2",
         "regex:\\*\\*채택:\\*\\* \\(1\\) (KF-G)#g1",
         "regex:\\*\\*채택하지 않음:\\*\\* (프레임 일관성)#g1",
+        "regex:α_KF = (1e-\\d+)#g1",
         "regex:α_KF = ([0-9.eE-]+)#g1",
         "regex:η 차이 ≤ (\\d+\\.\\d+), P\\(인증\\) 차이 ≤ (\\d+\\.\\d+)#g1",
         "regex:η 차이 ≤ (\\d+\\.\\d+), P\\(인증\\) 차이 ≤ (\\d+\\.\\d+)#g2",
@@ -120,12 +127,16 @@
         "regex:비관 QPU가 \\+([0-9]+) s 늘고 손익분기 샷당 비용이 ([0-9.]+) → ([0-9.]+) ms로 떨어져 R5 기록값\\(([0-9.]+)–([0-9.]+) ms\\)#g3",
         "regex:비관 QPU가 \\+([0-9]+) s 늘고 손익분기 샷당 비용이 ([0-9.]+) → ([0-9.]+) ms로 떨어져 R5 기록값\\(([0-9.]+)–([0-9.]+) ms\\)#g4",
         "regex:비관 QPU가 \\+([0-9]+) s 늘고 손익분기 샷당 비용이 ([0-9.]+) → ([0-9.]+) ms로 떨어져 R5 기록값\\(([0-9.]+)–([0-9.]+) ms\\)#g5",
+        "regex:비관 QPU가 \\+(\\d+) s 늘고 손익분기 샷당 비용이 ([0-9.]+) → ([0-9.]+) ms#g1",
+        "regex:비관 QPU가 \\+(\\d+) s 늘고 손익분기 샷당 비용이 ([0-9.]+) → ([0-9.]+) ms#g2",
+        "regex:비관 QPU가 \\+(\\d+) s 늘고 손익분기 샷당 비용이 ([0-9.]+) → ([0-9.]+) ms#g3",
         "regex:상대 (1e-\\d+) 안이면 작은 키#g1",
         "regex:시나리오마다 10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)회 이상#g1",
         "regex:최악 구성 사상, ε ≈ ([0-9.]+)에서 ([0-9.]+)–([0-9.]+) %#g1",
         "regex:최악 구성 사상, ε ≈ ([0-9.]+)에서 ([0-9.]+)–([0-9.]+) %#g2",
         "regex:최악 구성 사상, ε ≈ ([0-9.]+)에서 ([0-9.]+)–([0-9.]+) %#g3",
-        "regex:클래스 \\(ii\\)에 머문다\\(상한 ([0-9.eE-]+) 적용\\)#g1"
+        "regex:클래스 \\(ii\\)에 머문다\\(상한 ([0-9.eE-]+) 적용\\)#g1",
+        "regex:하드웨어 패키지 수정 (\\d+)건#g1"
       ]
     },
     {
@@ -345,8 +356,12 @@
       "sha256": "22ba5b281764b1954d3fb1e2915fbe2afa07889388f0667ef769583d9eaffae9",
       "keys": [
         "cited/[]/id",
+        "cited/[]/ok",
+        "cited/[]/path",
+        "cited/[]/source",
         "cited/[]/value",
         "cited/[]/value/*",
+        "cited/[]/value/[]",
         "n_mismatch"
       ]
     },
@@ -354,6 +369,7 @@
       "path": "r6_m4_redesign/kf_gap/stress/RESULTS.md",
       "sha256": "180f3ce7d714349f5e37e689e6e13835dc390b86356be35432722beed80c9080",
       "keys": [
+        "regex:(\\d+) % 결합 상한#g1",
         "regex:위험 창 전체 탐색\\(4개 설정, ε ≤ ([0-9.]+), 사상 (\\d+)종, 위험 창 (\\d+)개, 칸 (\\d+)개\\)#g1",
         "regex:위험 창 전체 탐색\\(4개 설정, ε ≤ ([0-9.]+), 사상 (\\d+)종, 위험 창 (\\d+)개, 칸 (\\d+)개\\)#g4"
       ]
@@ -1163,7 +1179,9 @@
       "keys": [
         "campaign_revision",
         "campaign_sha256_published",
+        "criteria/H1/deciding_numbers",
         "criteria/H1/verdict",
+        "criteria/H2/deciding_numbers",
         "criteria/H2/verdict",
         "criteria/H3/deciding_numbers",
         "criteria/H3/verdict",
@@ -1171,11 +1189,14 @@
         "criteria/H4/verdict",
         "criteria/H5/deciding_numbers",
         "criteria/H5/verdict",
+        "criteria/H6/deciding_numbers",
         "criteria/H6/verdict",
         "criteria/H7/deciding_numbers",
         "criteria/H7/verdict",
         "criteria/H8/deciding_numbers",
         "criteria/H8/verdict",
+        "disagreements/[]",
+        "open_issues/[]",
         "status",
         "verdict"
       ]
@@ -1234,6 +1255,104 @@
         "verdict/campaign_bound_10_targets",
         "verdict/line",
         "verdict/per_key_bound_v4"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/w11_campaign_v4/campaign_v4.json",
+      "sha256": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+      "keys": [
+        "N_T",
+        "budget/c_star_ms",
+        "budget/limit_s",
+        "constants/N_CAL_A_CALA_CALB",
+        "constants/N_CAL_canary",
+        "constants/caps_safety_s",
+        "constants/rolling_cap_margin_s",
+        "design/transpile",
+        "job_b_validity/rules/[]",
+        "job_b_validity/strict_replica",
+        "jobs/[]/max_execution_time_s",
+        "jobs/[]/name",
+        "jobs/[]/pubs/[]/role",
+        "jobs/[]/pubs/[]/shots",
+        "kat_key_set/[]",
+        "operator_procedure/[]",
+        "order_guard/frac",
+        "order_guard/z",
+        "probes/registered",
+        "revision",
+        "revision_note",
+        "second_attempt/registered",
+        "theory/per_key_bound"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/w11_campaign_v4/campaign_v4.sha256",
+      "sha256": "c48709518ce2e690fbf31fda87b02ed66a9054f58c02547ba984db2b46b4ee39",
+      "keys": [
+        "regex:(?m)^([0-9a-f]{64})\\s+campaign_v4\\.json#g1"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/w11_campaign_v4/campaign_v4_revisions.json",
+      "sha256": "b44d94b7c7be738d71d5270081ba45acaa20a5ed14cd77bbeeee894d090431bd",
+      "keys": [
+        "[]/new_sha256",
+        "[]/old_sha256"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/w11_campaign_v4/out/rev0/campaign_v4_rev0.json",
+      "sha256": "a3252589b412947c14eb1d624a4f99db7285000b29f1a44564991358e27a18d2",
+      "keys": [
+        "job_b_validity/rules/[]"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/w11_campaign_v4/out/rev0/s5_pipeline_errors_rev0.json",
+      "sha256": "72139eef7259705592eaef101bbe6acee735d0eeaf6b218d32c2edeafdbedb11",
+      "keys": [
+        "campaign_sha256",
+        "part1_E_list/E1_compile_GQ_swap|B|K-layered/false_certification_campaigns",
+        "part1_E_list/E1_compile_GQ_swap|B|K-layered/trials"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/w11_campaign_v4/out/s0_prefreeze.json",
+      "sha256": "270c37bc1a166e85cdd16577c835089454309112d49b14c09b6e246ed3ee2335",
+      "keys": [
+        "invisible_to_CALA_CALB",
+        "invisible_to_CALA_to_CALD",
+        "mc_totals/K-good/max_p_campaign_false_cert",
+        "mc_totals/K-good/n_sigma_with_false_cert",
+        "n_dangerous_union",
+        "n_nonidentity_permutations"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/w11_campaign_v4/out/s0b_stage_errors.json",
+      "sha256": "66d21e8d509fe7569c5ae82ec41a24cfd2c322f9a20541fc2840c6d60dd6c548",
+      "keys": [
+        "audit/alarms",
+        "audit/circuits",
+        "summary/K-median/single_target_dangerous"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/w11_campaign_v4/out/s0c_second_attempt.json",
+      "sha256": "84a7510a926fe612570b28ca6a85ef8321069c2aca6b6f148a99bab0e9718d97",
+      "keys": [
+        "caps_with_second_attempt_1p5x_pess/16384/sum_A_A2_B2",
+        "caps_with_second_attempt_1p5x_pess/16384/within_480"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/w11_campaign_v4/out/s5_pipeline_errors.json",
+      "sha256": "027bfae7da580f393d7e9be8d209c2980a5245b8c4fca9feed9a951e2654eae0",
+      "keys": [
+        "campaign_sha256",
+        "part1_E_list/E1_compile_GQ_swap|B|K-layered/false_certification_campaigns",
+        "part1_E_list/E1_compile_GQ_swap|B|K-layered/trials"
       ]
     },
     {
@@ -1808,12 +1927,98 @@
       ]
     },
     {
+      "path": "r8_followup/MILESTONE_F.md",
+      "sha256": "b2f152410792ded13d11a1bb4e758a28b01db8e852bbf8382720a61ede83c0d9",
+      "keys": [
+        "regex:\\*\\*F-A: (완료)\\.\\*\\*#g1"
+      ]
+    },
+    {
       "path": "r8_followup/REPORT_F1.md",
       "sha256": "3a03c9f16521110fe44dff8121643353063f9efccd42499e564d96a5b6c2ed94",
       "keys": [
         "<full text>",
         "regex:(색인 부호화 전략\\(dense, permutation, semiclassical, ripple\\): 예\\.)#g1",
+        "regex:검증된 블록으로는 r = (\\d+)\\(측정 회로\\)과 r = (\\d+)\\(K-good\\)만#g1",
+        "regex:검증된 블록으로는 r = (\\d+)\\(측정 회로\\)과 r = (\\d+)\\(K-good\\)만#g2",
+        "regex:낙관 블록 가정이면 K-median에서 r ≤ (\\d+), K-good에서 r ≤ (\\d+)가 인증 후보다#g1",
+        "regex:낙관 블록 가정이면 K-median에서 r ≤ (\\d+), K-good에서 r ≤ (\\d+)가 인증 후보다#g2",
         "regex:주장당 거짓 인증 확률 ≤ 10⁻([⁰¹²³⁴⁵⁶⁷⁸⁹]+)#g1"
+      ]
+    },
+    {
+      "path": "r8_followup/frontier_curves/results.json",
+      "sha256": "cfd2a78e1564a67ac0317b7591bc36a98f55f7f1885ff53720aef2f3db8ec3ac",
+      "keys": [
+        "prediction/rows/11/designs/H-direct-like/K-good/cons/budget_B_all_keys/fits",
+        "prediction/rows/11/designs/H-direct-like/K-good/opt/budget_B_all_keys/fits",
+        "prediction/rows/11/designs/H-direct-like/K-median/cons/budget_B_all_keys/fits",
+        "prediction/rows/11/designs/H-direct-like/K-median/opt/budget_B_all_keys/fits",
+        "prediction/rows/13/designs/H-direct-like/K-good/cons/B",
+        "prediction/rows/13/designs/H-direct-like/K-good/cons/budget_B_all_keys/fits",
+        "prediction/rows/13/designs/H-direct-like/K-good/cons/budget_B_all_keys/seconds",
+        "prediction/rows/13/designs/H-direct-like/K-good/cons/budget_B_all_keys_pess/seconds",
+        "prediction/rows/13/designs/H-direct-like/K-good/cons/methodB_extrapolated",
+        "prediction/rows/13/designs/H-direct-like/K-good/cons/n90_methodB",
+        "prediction/rows/13/designs/H-direct-like/K-good/opt/budget_B_all_keys/fits",
+        "prediction/rows/13/designs/H-direct-like/K-median/cons/budget_B_all_keys/fits",
+        "prediction/rows/13/designs/H-direct-like/K-median/opt/budget_B_all_keys/fits",
+        "prediction/rows/17/breakeven_B_Hlike44_allkeys/K-median/B_star",
+        "prediction/rows/17/designs/H-direct-like-(4,4)/K-good/cons/budget_B_all_keys/fits",
+        "prediction/rows/17/designs/H-direct-like-(4,4)/K-good/opt/budget_B_all_keys/fits",
+        "prediction/rows/17/designs/H-direct-like-(4,4)/K-median/cons/budget_B_all_keys/fits",
+        "prediction/rows/17/designs/H-direct-like-(4,4)/K-median/opt/B",
+        "prediction/rows/17/designs/H-direct-like-(4,4)/K-median/opt/budget_B_all_keys/fits",
+        "prediction/rows/17/designs/H-direct-like-(4,4)/K-median/opt/budget_B_all_keys/seconds",
+        "prediction/rows/17/designs/H-direct-like-(4,4)/K-median/opt/budget_B_all_keys_pess/fits",
+        "prediction/rows/17/designs/H-direct-like-(4,4)/K-median/opt/budget_B_all_keys_pess/seconds",
+        "prediction/rows/17/designs/H-direct-like-(4,4)/K-median/opt/methodB_extrapolated",
+        "prediction/rows/17/designs/H-direct-like-(4,4)/K-median/opt/n90_methodB",
+        "prediction/rows/17/designs/H-direct-like/K-good/cons/budget_B_all_keys/fits",
+        "prediction/rows/17/designs/H-direct-like/K-good/opt/budget_B_all_keys/fits",
+        "prediction/rows/17/designs/H-direct-like/K-median/cons/B",
+        "prediction/rows/17/designs/H-direct-like/K-median/cons/budget_B_all_keys/fits",
+        "prediction/rows/17/designs/H-direct-like/K-median/opt/B",
+        "prediction/rows/17/designs/H-direct-like/K-median/opt/budget_B_all_keys/fits",
+        "prediction/rows/19/breakeven_B_Hlike44_allkeys/K-good/B_star",
+        "prediction/rows/19/designs/H-direct-like-(4,4)/K-good/cons/budget_B_all_keys/fits",
+        "prediction/rows/19/designs/H-direct-like-(4,4)/K-good/opt/B",
+        "prediction/rows/19/designs/H-direct-like-(4,4)/K-good/opt/budget_B_all_keys/fits",
+        "prediction/rows/19/designs/H-direct-like-(4,4)/K-good/opt/budget_B_all_keys/seconds",
+        "prediction/rows/19/designs/H-direct-like-(4,4)/K-good/opt/budget_B_all_keys_pess/fits",
+        "prediction/rows/19/designs/H-direct-like-(4,4)/K-good/opt/budget_B_all_keys_pess/seconds",
+        "prediction/rows/19/designs/H-direct-like-(4,4)/K-good/opt/methodB_extrapolated",
+        "prediction/rows/19/designs/H-direct-like-(4,4)/K-good/opt/n90_methodB",
+        "prediction/rows/19/designs/H-direct-like-(4,4)/K-median/cons/budget_B_all_keys/fits",
+        "prediction/rows/19/designs/H-direct-like-(4,4)/K-median/opt/budget_B_all_keys/fits",
+        "prediction/rows/19/designs/H-direct-like/K-good/cons/budget_B_all_keys/fits",
+        "prediction/rows/19/designs/H-direct-like/K-good/opt/budget_B_all_keys/fits",
+        "prediction/rows/19/designs/H-direct-like/K-median/cons/budget_B_all_keys/fits",
+        "prediction/rows/19/designs/H-direct-like/K-median/opt/budget_B_all_keys/fits",
+        "prediction/rows/23/designs/H-direct-like-(4,4)/K-good/cons/budget_B_all_keys/fits",
+        "prediction/rows/23/designs/H-direct-like-(4,4)/K-good/opt/budget_B_all_keys/fits",
+        "prediction/rows/23/designs/H-direct-like-(4,4)/K-median/cons/budget_B_all_keys/fits",
+        "prediction/rows/23/designs/H-direct-like-(4,4)/K-median/opt/budget_B_all_keys/fits",
+        "prediction/rows/23/designs/H-direct-like/K-good/cons/budget_B_all_keys/fits",
+        "prediction/rows/23/designs/H-direct-like/K-good/opt/budget_B_all_keys/fits",
+        "prediction/rows/23/designs/H-direct-like/K-median/cons/budget_B_all_keys/fits",
+        "prediction/rows/23/designs/H-direct-like/K-median/opt/budget_B_all_keys/fits",
+        "prediction/rows/29/designs/H-direct-like-(4,4)/K-good/cons/budget_B_all_keys/fits",
+        "prediction/rows/29/designs/H-direct-like-(4,4)/K-good/opt/budget_B_all_keys/fits",
+        "prediction/rows/29/designs/H-direct-like-(4,4)/K-median/cons/budget_B_all_keys/fits",
+        "prediction/rows/29/designs/H-direct-like-(4,4)/K-median/opt/budget_B_all_keys/fits",
+        "prediction/rows/29/designs/H-direct-like/K-good/cons/budget_B_all_keys/fits",
+        "prediction/rows/29/designs/H-direct-like/K-good/opt/budget_B_all_keys/fits",
+        "prediction/rows/29/designs/H-direct-like/K-median/cons/budget_B_all_keys/fits",
+        "prediction/rows/29/designs/H-direct-like/K-median/opt/budget_B_all_keys/fits",
+        "prediction/rows/31/designs/H-direct-like-(4,4)/K-good/cons/budget_B_all_keys/fits",
+        "prediction/rows/31/designs/H-direct-like-(4,4)/K-good/opt/budget_B_all_keys/fits",
+        "prediction/rows/31/designs/H-direct-like-(4,4)/K-median/cons/budget_B_all_keys/fits",
+        "prediction/rows/31/designs/H-direct-like-(4,4)/K-median/opt/budget_B_all_keys/fits",
+        "prediction/rows/31/designs/H-direct-like/K-good/cons/budget_B_all_keys/fits",
+        "prediction/rows/31/designs/H-direct-like/K-good/opt/budget_B_all_keys/fits",
+        "prediction/rows/31/designs/H-direct-like/K-median/cons/budget_B_all_keys/fits",
+        "prediction/rows/31/designs/H-direct-like/K-median/opt/budget_B_all_keys/fits"
       ]
     },
     {
@@ -1839,7 +2044,9 @@
       "path": "r8_followup/frontier_stats/results.json",
       "sha256": "288c015f4f83da7961b095bfd7a67f7f8ef45e2629e27538d9907c8c48e4d594",
       "keys": [
+        "alpha_allocation/[]/A_alpha1",
         "alpha_allocation/[]/A_per_key_bound",
+        "alpha_allocation/[]/A_thr1_nats",
         "alpha_allocation/[]/r",
         "power/H|profile|31/alpha_factor",
         "power/H|uniform|31/alpha_factor",
@@ -1875,7 +2082,9 @@
         "runs/H2E-16-rep4/platform",
         "runs/H2E-230/platform",
         "summary/circuit_constants_contain_d_all_runs",
-        "summary/upstream_numbers_reproduced_at_reported_precision"
+        "summary/rule_s_B_cert_rates_keyfree/N4_N512_eps0.2",
+        "summary/upstream_numbers_reproduced_at_reported_precision",
+        "summary/upstream_statistics_read_expected_d"
       ]
     },
     {
@@ -1908,7 +2117,9 @@
         "b_per_key/joint_randomisation_p_6of6",
         "b_per_key/per_claim_target",
         "code_findings/circuit_uses_d_or_index",
-        "data_availability/raw_counts_published"
+        "data_availability/raw_counts_published",
+        "problem/curve",
+        "problem/group_order"
       ]
     },
     {
@@ -1916,11 +2127,19 @@
       "sha256": "cdcdd5a844706c8e4063171d90f5b43772c57b97cc04705f66806d9f27357073",
       "keys": [
         "5bit/independence/p_perm",
+        "5bit/top100_null_uniform_ab_ties/pass_rate_claimed",
         "6bit/independence/p_perm",
         "problem_reconstruction/5bit/ORDER",
+        "problem_reconstruction/5bit/P_IDX",
+        "problem_reconstruction/5bit/Q_IDX",
+        "problem_reconstruction/5bit/claimed_k",
         "problem_reconstruction/5bit/discrete_log_encoded_by_oracle",
         "problem_reconstruction/6bit/ORDER",
+        "problem_reconstruction/6bit/P_IDX",
+        "problem_reconstruction/6bit/Q_IDX",
+        "problem_reconstruction/6bit/claimed_k",
         "problem_reconstruction/6bit/discrete_log_encoded_by_oracle",
+        "top100_uniform_tie_sensitivity/5bit/[]/pass_rate_claimed",
         "verdict/5bit/any_key_certified/[]",
         "verdict/5bit/authors_criterion_passes_for_n_of_32_keys_on_observed_data",
         "verdict/5bit/ideal_prob_of_cells_decoding_to_7",
@@ -1935,15 +2154,154 @@
       "path": "r8_followup/verification_f1/results.json",
       "sha256": "17c16485ed5c49564cd69b88360e20ca3f7b7c2ccf6d0ad377700e9b5e969628",
       "keys": [
+        "RE-L/logs/challenge_6-multirun.txt/[]/failed",
+        "RE-L/noise_null_uniform_bits/16/P_direct_only",
+        "RE-L/noise_null_uniform_bits/16/n_times_h",
+        "RE-L/noise_null_uniform_bits/16/shots",
+        "RE-L/noise_null_uniform_bits/17/P_direct_only",
+        "RE-L/noise_null_uniform_bits/17/n_times_h",
+        "RE-L/noise_null_uniform_bits/17/shots",
+        "RE-L/noise_null_uniform_bits/6ctl_8shots/P_success_direct_plus_pair_MC",
+        "RE-L/noise_null_uniform_bits/6ctl_8shots/shots",
+        "RE-L/noiseless/mc_ch16_ripple/n_P_direct_hit",
+        "RE-L/noiseless/mc_ch16_ripple/se",
+        "RE-L/noiseless/mc_ch17_ripple/n_P_direct_hit",
+        "RE-L/noiseless/mc_ch17_ripple/se",
+        "RE-L/reconstruction/10/dG_eq_Q",
+        "RE-L/reconstruction/10/d_public",
+        "RE-L/reconstruction/10/index_eq_d",
+        "RE-L/reconstruction/10/k_gate_constants/[]",
+        "RE-L/reconstruction/16/dG_eq_Q",
+        "RE-L/reconstruction/16/d_public",
+        "RE-L/reconstruction/16/index_eq_d",
+        "RE-L/reconstruction/16/k_gate_constants/[]",
+        "RE-L/reconstruction/17/dG_eq_Q",
+        "RE-L/reconstruction/17/d_public",
+        "RE-L/reconstruction/17/index_eq_d",
+        "RE-L/reconstruction/17/k_gate_constants/[]",
+        "RE-L/reconstruction/4/dG_eq_Q",
+        "RE-L/reconstruction/4/d_public",
+        "RE-L/reconstruction/4/index_eq_d",
+        "RE-L/reconstruction/4/k_gate_constants/[]",
+        "RE-L/reconstruction/6/dG_eq_Q",
+        "RE-L/reconstruction/6/d_public",
+        "RE-L/reconstruction/6/index_eq_d",
+        "RE-L/reconstruction/6/k_gate_constants/[]",
+        "RE-L/reconstruction/7/dG_eq_Q",
+        "RE-L/reconstruction/7/d_public",
+        "RE-L/reconstruction/7/index_eq_d",
+        "RE-L/reconstruction/7/k_gate_constants/[]",
+        "RE-L/reconstruction/8/dG_eq_Q",
+        "RE-L/reconstruction/8/d_public",
+        "RE-L/reconstruction/8/index_eq_d",
+        "RE-L/reconstruction/8/k_gate_constants/[]",
+        "RE-L/reconstruction/9/dG_eq_Q",
+        "RE-L/reconstruction/9/d_public",
+        "RE-L/reconstruction/9/index_eq_d",
+        "RE-L/reconstruction/9/k_gate_constants/[]",
+        "RE-T/controls/Shor_style_ECC_5_Bit_DualQFT_Random_Noise_0.json/k7_in_top100",
+        "RE-T/controls/Shor_style_ECC_5_Bit_Key_Noise_Baseline_Scramble_IF_Single_QFT_0.json/k7_in_top100",
+        "RE-T/controls/Shor_style_ECC_5_Bit_NoQFT_Noise_0.json/k7_in_top100",
+        "RE-T/controls/Shor_style_ECC_5_Bit_QFT_Scrambled_1QFT_Noise_0.json/k7_in_top100",
+        "RE-T/controls/Shor_style_ECC_5_Bit_QFT_Scrambled_Noise_0.json/k7_in_top100",
+        "RE-T/controls/Shors_ECC_5_Bit_SingleQFT_RealOracle_0.json/k7_in_top100",
         "RE-T/ideal_law/5bit/P_decode_to_claimed",
+        "RE-T/ideal_law/5bit/author_decode_distribution/25",
+        "RE-T/ideal_law/6bit/P_b_odd",
         "RE-T/ideal_law/6bit/P_decode_to_claimed",
+        "RE-T/parse_and_printed_counts/5bit/total",
+        "RE-T/parse_and_printed_counts/6bit/total",
         "RE-T/tests/5bit/eta_up95_compiled",
+        "RE-T/tests/5bit/null_uniform_pass_claimed",
         "RE-T/tests/5bit/perm_p",
+        "RE-T/tests/5bit/ruleS_A_line/certified",
+        "RE-T/tests/5bit/ruleS_A_line/claimed_min_logE",
+        "RE-T/tests/5bit/ruleS_A_line/max_pair_logE",
+        "RE-T/tests/5bit/ruleS_A_line/threshold",
+        "RE-T/tests/5bit/ruleS_B_ridge/certified",
+        "RE-T/tests/5bit/ruleS_B_ridge/max_pair_logE",
+        "RE-T/tests/5bit/top100_distinct_keys_author_order",
         "RE-T/tests/6bit/eta_up95_compiled",
+        "RE-T/tests/6bit/null_uniform_pass_claimed",
         "RE-T/tests/6bit/perm_p",
+        "RE-T/tests/6bit/ruleS_A_line/certified",
+        "RE-T/tests/6bit/ruleS_A_line/claimed_min_logE",
+        "RE-T/tests/6bit/ruleS_A_line/max_pair_logE",
+        "RE-T/tests/6bit/ruleS_A_line/threshold",
+        "RE-T/tests/6bit/ruleS_B_ridge/certified",
+        "RE-T/tests/6bit/ruleS_B_ridge/max_pair_logE",
+        "RE-T/tests/6bit/top100_distinct_keys_author_order",
+        "verdicts/FR-C",
         "verdicts/FR-S",
         "verdicts/RE-L",
         "verdicts/RE-T"
+      ]
+    },
+    {
+      "path": "r8_followup/verification_f1b/results.json",
+      "sha256": "1701266af4c0605452e48aec035f4ad148e913f8ae6c3731bd166c3832befeb1",
+      "keys": [
+        "RE-GEO/independence_and_rule_s/runs/IBM-P1/MI_full/[]",
+        "RE-GEO/independence_and_rule_s/runs/IBM-P1/platform",
+        "RE-GEO/independence_and_rule_s/runs/IBM-P1/rule_A/frac_splits_certify_other",
+        "RE-GEO/independence_and_rule_s/runs/IBM-P1/rule_A/frac_splits_certify_true",
+        "RE-GEO/independence_and_rule_s/runs/IBM-P1/rule_B/frac_splits_certify_other",
+        "RE-GEO/independence_and_rule_s/runs/IBM-P1/rule_B/frac_splits_certify_true",
+        "RE-GEO/independence_and_rule_s/runs/IBM-R1/MI_full/[]",
+        "RE-GEO/independence_and_rule_s/runs/IBM-R1/platform",
+        "RE-GEO/independence_and_rule_s/runs/IBM-R1/rule_A/frac_splits_certify_other",
+        "RE-GEO/independence_and_rule_s/runs/IBM-R1/rule_A/frac_splits_certify_true",
+        "RE-GEO/independence_and_rule_s/runs/IBM-R1/rule_B/frac_splits_certify_other",
+        "RE-GEO/independence_and_rule_s/runs/IBM-R1/rule_B/frac_splits_certify_true",
+        "RE-GEO/independence_and_rule_s/runs/IBM-R2/MI_full/[]",
+        "RE-GEO/independence_and_rule_s/runs/IBM-R2/platform",
+        "RE-GEO/independence_and_rule_s/runs/IBM-R2/rule_A/frac_splits_certify_other",
+        "RE-GEO/independence_and_rule_s/runs/IBM-R2/rule_A/frac_splits_certify_true",
+        "RE-GEO/independence_and_rule_s/runs/IBM-R2/rule_B/frac_splits_certify_other",
+        "RE-GEO/independence_and_rule_s/runs/IBM-R2/rule_B/frac_splits_certify_true",
+        "RE-GEO/independence_and_rule_s/runs/IBM-R3/MI_full/[]",
+        "RE-GEO/independence_and_rule_s/runs/IBM-R3/platform",
+        "RE-GEO/independence_and_rule_s/runs/IBM-R3/rule_A/frac_splits_certify_other",
+        "RE-GEO/independence_and_rule_s/runs/IBM-R3/rule_A/frac_splits_certify_true",
+        "RE-GEO/independence_and_rule_s/runs/IBM-R3/rule_B/frac_splits_certify_other",
+        "RE-GEO/independence_and_rule_s/runs/IBM-R3/rule_B/frac_splits_certify_true",
+        "RE-GEO/large_runs_exact_law/19bit_t12/true_key/p",
+        "RE-GEO/large_runs_exact_law/19bit_t14/true_key/p",
+        "RE-GEO/large_runs_exact_law/22bit_t12/true_key/p",
+        "RE-GEO/null_pass_rates/rule_s_B/N4_N512_eps0.2/cert_other",
+        "RE-GEO/null_pass_rates/rule_s_B/N4_N512_eps0.2/reps",
+        "RE-GEO/null_pass_rates/their_rule/N1_N294/S1_LR/rate",
+        "RE-GEO/null_pass_rates/their_rule/N1_N512/S1_LR/rate",
+        "RE-GEO/null_pass_rates/their_rule/N4_N512_eps0.2/S1_LR/rate",
+        "RE-GEO/reconstruction/19/dG_eq_Q",
+        "RE-GEO/reconstruction/19/first_constant_equals_d",
+        "RE-GEO/reconstruction/22/dG_eq_Q",
+        "RE-GEO/reconstruction/22/first_constant_equals_d",
+        "RE-GEO/reconstruction/4/dG_eq_Q",
+        "RE-GEO/reconstruction/4/first_constant_equals_d",
+        "RE-GEO/reconstruction/6/dG_eq_Q",
+        "RE-GEO/reconstruction/6/first_constant_equals_d",
+        "RE-GEO/success_flag_uniform/n31_t8_N1024/rate",
+        "RE-GEO/success_flag_uniform/n7_t6_N1024/reps",
+        "RE-GEO/success_flag_uniform/n7_t6_N1024/success",
+        "RE-GEO/verdict",
+        "RE-TEYGU/key2_bound_below_log1e7",
+        "RE-TEYGU/key_bounds_lp_max_theta/1",
+        "RE-TEYGU/key_bounds_lp_max_theta/2",
+        "RE-TEYGU/key_bounds_lp_max_theta/3",
+        "RE-TEYGU/key_bounds_lp_max_theta/4",
+        "RE-TEYGU/key_bounds_lp_max_theta/5",
+        "RE-TEYGU/key_bounds_lp_max_theta/6",
+        "RE-TEYGU/noise_pass_rates/uniform128/P_6of6_exact_product",
+        "RE-TEYGU/noise_pass_rates/uniform128/pass_rate_by_true_key/1",
+        "RE-TEYGU/noise_pass_rates/uniform128/pass_rate_by_true_key/2",
+        "RE-TEYGU/noise_pass_rates/uniform128/pass_rate_by_true_key/3",
+        "RE-TEYGU/noise_pass_rates/uniform128/pass_rate_by_true_key/4",
+        "RE-TEYGU/noise_pass_rates/uniform128/pass_rate_by_true_key/5",
+        "RE-TEYGU/noise_pass_rates/uniform128/pass_rate_by_true_key/6",
+        "RE-TEYGU/noise_pass_rates/uniform128/reps",
+        "RE-TEYGU/p_joint_randomization",
+        "RE-TEYGU/verdict"
       ]
     }
   ],
@@ -7077,6 +7435,38 @@
       "note": ""
     },
     {
+      "name": "lcConfLevel",
+      "group": "limcert-v0.3",
+      "value": 0.95,
+      "tex": "95\\%",
+      "source": "derived: level in the key name r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-good|copy_mul10|0.4725 > configs > v4 > fc_wilson95 (= level of the combined bounds, r6_m4_redesign/kf_gap/stress/RESULTS.md)",
+      "note": ""
+    },
+    {
+      "name": "lcKfMedWorstEps",
+      "group": "limcert-v0.3",
+      "value": 0.45,
+      "tex": "0.45",
+      "source": "derived: key of r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|map2_8|0.45 (largest v4 rate at K-median)",
+      "note": ""
+    },
+    {
+      "name": "lcKfMedWorstFc",
+      "group": "limcert-v0.3",
+      "value": 5,
+      "tex": "5",
+      "source": "derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|map2_8|0.45 > configs > v4 > fc",
+      "note": ""
+    },
+    {
+      "name": "lcKfMedWorstTrials",
+      "group": "limcert-v0.3",
+      "value": 5000,
+      "tex": "5{,}000",
+      "source": "derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|map2_8|0.45 > T",
+      "note": ""
+    },
+    {
       "name": "lcKfWorstStressRate",
       "group": "limcert-v0.3",
       "value": 0.00775,
@@ -7530,6 +7920,1414 @@
       "value": 17,
       "tex": "17",
       "source": "derived: larger r in the same keys",
+      "note": ""
+    },
+    {
+      "name": "rhRevOne",
+      "group": "results-hw-v0.3",
+      "value": 1,
+      "tex": "1",
+      "source": "r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: revision",
+      "note": ""
+    },
+    {
+      "name": "rhRevZero",
+      "group": "results-hw-v0.3",
+      "value": 0,
+      "tex": "0",
+      "source": "derived: r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: revision minus the number of entries of r6_m4_redesign/w11_campaign_v4/campaign_v4_revisions.json (first registration)",
+      "note": ""
+    },
+    {
+      "name": "rhRevOneSha",
+      "group": "results-hw-v0.3",
+      "value": "6763d569",
+      "tex": "6763d569",
+      "source": "sha256 of r6_m4_redesign/w11_campaign_v4/campaign_v4.json recomputed (first 8 hex digits) = r6_m4_redesign/w11_campaign_v4/campaign_v4.sha256 = r6_m4_redesign/w11_campaign_v4/campaign_v4_revisions.json :: [-1] > new_sha256",
+      "note": ""
+    },
+    {
+      "name": "rhRevOneShaTail",
+      "group": "results-hw-v0.3",
+      "value": "241d1a",
+      "tex": "241d1a",
+      "source": "sha256 of r6_m4_redesign/w11_campaign_v4/campaign_v4.json recomputed (last 6 hex digits)",
+      "note": ""
+    },
+    {
+      "name": "rhRevZeroSha",
+      "group": "results-hw-v0.3",
+      "value": "a3252589",
+      "tex": "a3252589",
+      "source": "r6_m4_redesign/w11_campaign_v4/campaign_v4_revisions.json :: [0] > old_sha256 (first 8 hex digits) = sha256 of r6_m4_redesign/w11_campaign_v4/out/rev0/campaign_v4_rev0.json",
+      "note": ""
+    },
+    {
+      "name": "rhRevZeroSwapFalse",
+      "group": "results-hw-v0.3",
+      "value": 9,
+      "tex": "9",
+      "source": "r6_m4_redesign/w11_campaign_v4/out/rev0/s5_pipeline_errors_rev0.json :: part1_E_list > E1_compile_GQ_swap|B|K-layered > false_certification_campaigns",
+      "note": "G<->Q compile swap in Job B only, K-layered, rev 0"
+    },
+    {
+      "name": "rhRevZeroSwapTrials",
+      "group": "results-hw-v0.3",
+      "value": 400,
+      "tex": "400",
+      "source": "r6_m4_redesign/w11_campaign_v4/out/rev0/s5_pipeline_errors_rev0.json :: part1_E_list > E1_compile_GQ_swap|B|K-layered > trials",
+      "note": ""
+    },
+    {
+      "name": "rhRevOneSwapFalse",
+      "group": "results-hw-v0.3",
+      "value": 0,
+      "tex": "0",
+      "source": "r6_m4_redesign/w11_campaign_v4/out/s5_pipeline_errors.json :: part1_E_list > E1_compile_GQ_swap|B|K-layered > false_certification_campaigns",
+      "note": "same scenario, rev 1"
+    },
+    {
+      "name": "rhJobAPubs",
+      "group": "results-hw-v0.3",
+      "value": 7,
+      "tex": "7",
+      "source": "derived: r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: jobs > 0 (name A) > pubs > [] > role|shots (IDs not read): count",
+      "note": ""
+    },
+    {
+      "name": "rhJobAShots",
+      "group": "results-hw-v0.3",
+      "value": 45056,
+      "tex": "45{,}056",
+      "source": "derived: r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: jobs > 0 (name A) > pubs > [] > role|shots (IDs not read): sum of shots",
+      "note": ""
+    },
+    {
+      "name": "rhJobACap",
+      "group": "results-hw-v0.3",
+      "value": 133,
+      "tex": "133",
+      "source": "r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: jobs > 0 > max_execution_time_s",
+      "note": ""
+    },
+    {
+      "name": "rhJobACals",
+      "group": "results-hw-v0.3",
+      "value": 4,
+      "tex": "4",
+      "source": "derived: r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: jobs > 0 (name A) > pubs > [] > role|shots (IDs not read): role cal",
+      "note": ""
+    },
+    {
+      "name": "rhJobBPubs",
+      "group": "results-hw-v0.3",
+      "value": 17,
+      "tex": "17",
+      "source": "derived: r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: jobs > 1 (name B) > pubs > [] > role|shots (IDs not read): count",
+      "note": ""
+    },
+    {
+      "name": "rhJobBShots",
+      "group": "results-hw-v0.3",
+      "value": 114688,
+      "tex": "114{,}688",
+      "source": "derived: r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: jobs > 1 (name B) > pubs > [] > role|shots (IDs not read): sum of shots",
+      "note": ""
+    },
+    {
+      "name": "rhJobBCap",
+      "group": "results-hw-v0.3",
+      "value": 336,
+      "tex": "336",
+      "source": "r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: jobs > 1 > max_execution_time_s",
+      "note": ""
+    },
+    {
+      "name": "rhJobBCals",
+      "group": "results-hw-v0.3",
+      "value": 4,
+      "tex": "4",
+      "source": "derived: r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: jobs > 1 (name B) > pubs > [] > role|shots (IDs not read): role cal",
+      "note": ""
+    },
+    {
+      "name": "rhCapSum",
+      "group": "results-hw-v0.3",
+      "value": 469,
+      "tex": "469",
+      "source": "derived: rhJobACap + rhJobBCap (path A -> B)",
+      "note": ""
+    },
+    {
+      "name": "rhCapSafety",
+      "group": "results-hw-v0.3",
+      "value": 10.0,
+      "tex": "10",
+      "source": "r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: constants > caps_safety_s",
+      "note": ""
+    },
+    {
+      "name": "rhCStar",
+      "group": "results-hw-v0.3",
+      "value": 2.191005608974359,
+      "tex": "2.191",
+      "source": "r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: budget > c_star_ms",
+      "note": "per-shot cost at which a job reaches its cap"
+    },
+    {
+      "name": "rhRollMargin",
+      "group": "results-hw-v0.3",
+      "value": 5.0,
+      "tex": "5",
+      "source": "r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: constants > rolling_cap_margin_s",
+      "note": ""
+    },
+    {
+      "name": "rhNoBThreshold",
+      "group": "results-hw-v0.3",
+      "value": 138.0,
+      "tex": "138",
+      "source": "derived: rhJobACap + rhRollMargin (usage of A above which B is not submitted)",
+      "note": ""
+    },
+    {
+      "name": "rhCanaryShots",
+      "group": "results-hw-v0.3",
+      "value": 2048,
+      "tex": "2{,}048",
+      "source": "r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: constants > N_CAL_canary",
+      "note": ""
+    },
+    {
+      "name": "rhCalABShots",
+      "group": "results-hw-v0.3",
+      "value": 8192,
+      "tex": "8{,}192",
+      "source": "r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: constants > N_CAL_A_CALA_CALB",
+      "note": ""
+    },
+    {
+      "name": "rhCanaries",
+      "group": "results-hw-v0.3",
+      "value": 4,
+      "tex": "4",
+      "source": "derived: len(r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: calibration > patterns)",
+      "note": ""
+    },
+    {
+      "name": "rhPaths",
+      "group": "results-hw-v0.3",
+      "value": 2,
+      "tex": "2",
+      "source": "derived: len(r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: paths)",
+      "note": ""
+    },
+    {
+      "name": "rhPins",
+      "group": "results-hw-v0.3",
+      "value": 20,
+      "tex": "20",
+      "source": "derived: len(r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: pins)",
+      "note": ""
+    },
+    {
+      "name": "rhDesignScreens",
+      "group": "results-hw-v0.3",
+      "value": 3,
+      "tex": "3",
+      "source": "derived: len(r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: design_screens)",
+      "note": ""
+    },
+    {
+      "name": "rhTranspileLevelMax",
+      "group": "results-hw-v0.3",
+      "value": 1,
+      "tex": "1",
+      "source": "derived: regex on r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: design > transpile ('optimization_level a or b only', b)",
+      "note": ""
+    },
+    {
+      "name": "rhSubmitHours",
+      "group": "results-hw-v0.3",
+      "value": 2,
+      "tex": "2",
+      "source": "derived: regex on r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: operator_procedure > []",
+      "note": ""
+    },
+    {
+      "name": "rhScreenPerms",
+      "group": "results-hw-v0.3",
+      "value": 40319,
+      "tex": "40{,}319",
+      "source": "r6_m4_redesign/w11_campaign_v4/out/s0_prefreeze.json :: n_nonidentity_permutations",
+      "note": ""
+    },
+    {
+      "name": "rhScreenInvisibleTwo",
+      "group": "results-hw-v0.3",
+      "value": 575,
+      "tex": "575",
+      "source": "r6_m4_redesign/w11_campaign_v4/out/s0_prefreeze.json :: invisible_to_CALA_CALB",
+      "note": ""
+    },
+    {
+      "name": "rhScreenInvisibleFour",
+      "group": "results-hw-v0.3",
+      "value": 0,
+      "tex": "0",
+      "source": "r6_m4_redesign/w11_campaign_v4/out/s0_prefreeze.json :: invisible_to_CALA_to_CALD",
+      "note": ""
+    },
+    {
+      "name": "rhScreenDangerous",
+      "group": "results-hw-v0.3",
+      "value": 32,
+      "tex": "32",
+      "source": "r6_m4_redesign/w11_campaign_v4/out/s0_prefreeze.json :: n_dangerous_union",
+      "note": ""
+    },
+    {
+      "name": "rhScreenDangerousFc",
+      "group": "results-hw-v0.3",
+      "value": 4,
+      "tex": "4",
+      "source": "r6_m4_redesign/w11_campaign_v4/out/s0_prefreeze.json :: mc_totals > K-good > n_sigma_with_false_cert",
+      "note": ""
+    },
+    {
+      "name": "rhScreenDangerousMaxP",
+      "group": "results-hw-v0.3",
+      "value": 0.016,
+      "tex": "0.016",
+      "source": "r6_m4_redesign/w11_campaign_v4/out/s0_prefreeze.json :: mc_totals > K-good > max_p_campaign_false_cert",
+      "note": ""
+    },
+    {
+      "name": "rhScreenStageCircuits",
+      "group": "results-hw-v0.3",
+      "value": 720,
+      "tex": "720",
+      "source": "r6_m4_redesign/w11_campaign_v4/out/s0b_stage_errors.json :: audit > circuits",
+      "note": ""
+    },
+    {
+      "name": "rhScreenStageAlarms",
+      "group": "results-hw-v0.3",
+      "value": 700,
+      "tex": "700",
+      "source": "r6_m4_redesign/w11_campaign_v4/out/s0b_stage_errors.json :: audit > alarms",
+      "note": ""
+    },
+    {
+      "name": "rhScreenStageDangerous",
+      "group": "results-hw-v0.3",
+      "value": 31,
+      "tex": "31",
+      "source": "r6_m4_redesign/w11_campaign_v4/out/s0b_stage_errors.json :: summary > K-median > single_target_dangerous",
+      "note": ""
+    },
+    {
+      "name": "rhScreenSecondNTwo",
+      "group": "results-hw-v0.3",
+      "value": 16384,
+      "tex": "16{,}384",
+      "source": "derived: smallest key of r6_m4_redesign/w11_campaign_v4/out/s0c_second_attempt.json :: caps_with_second_attempt_1p5x_pess",
+      "note": ""
+    },
+    {
+      "name": "rhScreenSecondCapSum",
+      "group": "results-hw-v0.3",
+      "value": 511,
+      "tex": "511",
+      "source": "r6_m4_redesign/w11_campaign_v4/out/s0c_second_attempt.json :: caps_with_second_attempt_1p5x_pess > 16384 > sum_A_A2_B2",
+      "note": ""
+    },
+    {
+      "name": "rhVFourOnePending",
+      "group": "results-hw-v0.3",
+      "value": null,
+      "tex": "\\textbf{[pending v4.1]}",
+      "source": "placeholder: campaign v4.1 (decision H-D6) is being built and re-verified; nothing of it is read",
+      "note": ""
+    },
+    {
+      "name": "rhKfPhysUpper",
+      "group": "results-hw-v0.3",
+      "value": 6.197167687227994e-07,
+      "tex": "\\ensuremath{6.2\\times10^{-7}}",
+      "source": "r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = stress.physical_maps_max_upper] > value (re-read there from kf_gap/stress/results.json :: markov_combined.max_upper_physical_maps.upper_combined)",
+      "note": ""
+    },
+    {
+      "name": "rhKfWorstFc",
+      "group": "results-hw-v0.3",
+      "value": 264,
+      "tex": "264",
+      "source": "r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.Kgood_mul10_v4] > value > 0 (re-read there from kf_gap/check/results.json :: c1_protocol['K-good|copy_mul10|0.4725'].configs.v4.fc)",
+      "note": ""
+    },
+    {
+      "name": "rhKfWorstTrials",
+      "group": "results-hw-v0.3",
+      "value": 40000,
+      "tex": "40{,}000",
+      "source": "r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.Kgood_mul10_v4] > value > 1 (re-read there from kf_gap/check/results.json :: c1_protocol['K-good|copy_mul10|0.4725'].configs.v4.fc)",
+      "note": ""
+    },
+    {
+      "name": "rhKfWorstPct",
+      "group": "results-hw-v0.3",
+      "value": 0.0066,
+      "tex": "0.66\\%",
+      "source": "derived: rhKfWorstFc / rhKfWorstTrials",
+      "note": ""
+    },
+    {
+      "name": "rhKfWorstEps",
+      "group": "results-hw-v0.3",
+      "value": 0.4725,
+      "tex": "0.4725",
+      "source": "derived: parsed from r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.Kgood_mul10_v4] > path",
+      "note": ""
+    },
+    {
+      "name": "rhKfWorstKatShare",
+      "group": "results-hw-v0.3",
+      "value": 0.75265,
+      "tex": "75\\%",
+      "source": "r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.Kgood_mul10_fire_KAT_A] > value (re-read there from kf_gap/check/results.json :: ...defence_fire.KAT_A / T)",
+      "note": ""
+    },
+    {
+      "name": "rhKfWorstKfShare",
+      "group": "results-hw-v0.3",
+      "value": 0.065225,
+      "tex": "6.5\\%",
+      "source": "r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.Kgood_mul10_fire_KF_A] > value (re-read there from kf_gap/check/results.json :: ...defence_fire.KF_A / T)",
+      "note": ""
+    },
+    {
+      "name": "rhKfWorstNoKat",
+      "group": "results-hw-v0.3",
+      "value": 0.116625,
+      "tex": "11.7\\%",
+      "source": "r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.Kgood_mul10_v4_noKAT_rate] > value (re-read there from kf_gap/check/results.json :: ...configs.v4_noKAT.fc_rate)",
+      "note": ""
+    },
+    {
+      "name": "rhKfCopyKfAlarm",
+      "group": "results-hw-v0.3",
+      "value": 0,
+      "tex": "0",
+      "source": "r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = stress.copy_id_0.2_KF_alarm] > value > 0 (re-read there from kf_gap/stress/results.json :: grid.K-median.copy_id.0.2000.defence_fires.KF_A)",
+      "note": ""
+    },
+    {
+      "name": "rhKfCopyKfTrials",
+      "group": "results-hw-v0.3",
+      "value": 4000,
+      "tex": "4{,}000",
+      "source": "r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = stress.copy_id_0.2_KF_alarm] > value > 1 (re-read there from kf_gap/stress/results.json :: grid.K-median.copy_id.0.2000.defence_fires.KF_A)",
+      "note": ""
+    },
+    {
+      "name": "rhKfPhysLaws",
+      "group": "results-hw-v0.3",
+      "value": 59,
+      "tex": "59",
+      "source": "r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = physics.frozen_KF_alarm_laws] > value (re-read there from kf_gap/physics/results.json :: p3_gate_mc[*] (non-copy) count)",
+      "note": ""
+    },
+    {
+      "name": "rhKfgHonestTables",
+      "group": "results-hw-v0.3",
+      "value": 90000,
+      "tex": "90{,}000",
+      "source": "r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.KFG_honest_settings_tables_alarms] > value > 1 (re-read there from kf_gap/check/results.json :: c6_kfg_honest[*].{tables,kfg_alarms})",
+      "note": ""
+    },
+    {
+      "name": "rhKfgHonestAlarms",
+      "group": "results-hw-v0.3",
+      "value": 0,
+      "tex": "0",
+      "source": "r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.KFG_honest_settings_tables_alarms] > value > 2 (re-read there from kf_gap/check/results.json :: c6_kfg_honest[*].{tables,kfg_alarms})",
+      "note": ""
+    },
+    {
+      "name": "rhKfTargetsOnlyTrials",
+      "group": "results-hw-v0.3",
+      "value": 1000,
+      "tex": "1{,}000",
+      "source": "r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|N1_copy|0.2|targets_only > T",
+      "note": ""
+    },
+    {
+      "name": "rhKfTargetsOnlyFcKfg",
+      "group": "results-hw-v0.3",
+      "value": 1000,
+      "tex": "1{,}000",
+      "source": "r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|N1_copy|0.2|targets_only > configs > v4+KFG > fc",
+      "note": "false-certification campaigns under v4 + KF-G (gates adopted for v4.1)"
+    },
+    {
+      "name": "rhKfTargetsOnlyEps",
+      "group": "results-hw-v0.3",
+      "value": 0.2,
+      "tex": "0.2",
+      "source": "derived: parsed from key name r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|N1_copy|0.2|targets_only",
+      "note": ""
+    },
+    {
+      "name": "rhKfPessVFour",
+      "group": "results-hw-v0.3",
+      "value": 212.01,
+      "tex": "212.0",
+      "source": "r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.budget_v4] > value > 1 (re-read there from kf_gap/check/results.json :: c4_budget_guard.v4)",
+      "note": ""
+    },
+    {
+      "name": "rhKfPessFrames",
+      "group": "results-hw-v0.3",
+      "value": 310.03,
+      "tex": "310.0",
+      "source": "r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.budget_FC] > value > 1 (re-read there from kf_gap/check/results.json :: c4_budget_guard['F-C 2x8192'])",
+      "note": ""
+    },
+    {
+      "name": "rhKfPessDelta",
+      "group": "results-hw-v0.3",
+      "value": 98.01999999999998,
+      "tex": "98",
+      "source": "derived: rhKfPessFrames - rhKfPessVFour",
+      "note": ""
+    },
+    {
+      "name": "rhKfCStarVFour",
+      "group": "results-hw-v0.3",
+      "value": 2.191,
+      "tex": "2.19",
+      "source": "r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.budget_v4] > value > 4 (re-read there from kf_gap/check/results.json :: c4_budget_guard.v4)",
+      "note": ""
+    },
+    {
+      "name": "rhKfCStarFrames",
+      "group": "results-hw-v0.3",
+      "value": 1.2414,
+      "tex": "1.24",
+      "source": "r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.budget_FC] > value > 4 (re-read there from kf_gap/check/results.json :: c4_budget_guard['F-C 2x8192'])",
+      "note": ""
+    },
+    {
+      "name": "rhKfCTwoFc",
+      "group": "results-hw-v0.3",
+      "value": 419,
+      "tex": "419",
+      "source": "r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.C2_0.62_recommended] > value > 0 (re-read there from kf_gap/check/results.json :: ...configs.recommended.fc)",
+      "note": ""
+    },
+    {
+      "name": "rhKfCTwoTrials",
+      "group": "results-hw-v0.3",
+      "value": 4000,
+      "tex": "4{,}000",
+      "source": "r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.C2_0.62_recommended] > value > 1 (re-read there from kf_gap/check/results.json :: ...configs.recommended.fc)",
+      "note": ""
+    },
+    {
+      "name": "rhKfCTwoPct",
+      "group": "results-hw-v0.3",
+      "value": 0.10475,
+      "tex": "10.5\\%",
+      "source": "derived: rhKfCTwoFc / rhKfCTwoTrials",
+      "note": ""
+    },
+    {
+      "name": "rhKfCThreePct",
+      "group": "results-hw-v0.3",
+      "value": 1.65,
+      "tex": "1.65\\%",
+      "source": "r6_m4_redesign/MILESTONE_H.md :: regex /C2 ([0-9.]+) %, C3 ([0-9.]+) %/ group 2",
+      "note": ""
+    },
+    {
+      "name": "rhKfgAlpha",
+      "group": "results-hw-v0.3",
+      "value": 0.001,
+      "tex": "\\ensuremath{10^{-3}}",
+      "source": "r6_m4_redesign/MILESTONE_H.md :: regex /α_KF = (1e-\\d+)/ group 1",
+      "note": ""
+    },
+    {
+      "name": "rhPreJobShots",
+      "group": "results-hw-v0.3",
+      "value": 2048,
+      "tex": "2{,}048",
+      "source": "r6_m4_redesign/MILESTONE_H.md :: regex /CALZ-XT, 각 ([0-9,]+)샷; 기준 누설 ≤ (1e-\\d+), 비QND ≤ (\\d+) %/(\\d+) %/ group 1",
+      "note": ""
+    },
+    {
+      "name": "rhPreJobLeak",
+      "group": "results-hw-v0.3",
+      "value": 0.001,
+      "tex": "\\ensuremath{10^{-3}}",
+      "source": "r6_m4_redesign/MILESTONE_H.md :: regex /CALZ-XT, 각 ([0-9,]+)샷; 기준 누설 ≤ (1e-\\d+), 비QND ≤ (\\d+) %/(\\d+) %/ group 2",
+      "note": ""
+    },
+    {
+      "name": "rhPreJobNonQndLo",
+      "group": "results-hw-v0.3",
+      "value": 1.0,
+      "tex": "1\\%",
+      "source": "r6_m4_redesign/MILESTONE_H.md :: regex /CALZ-XT, 각 ([0-9,]+)샷; 기준 누설 ≤ (1e-\\d+), 비QND ≤ (\\d+) %/(\\d+) %/ group 3",
+      "note": ""
+    },
+    {
+      "name": "rhPreJobNonQndHi",
+      "group": "results-hw-v0.3",
+      "value": 2.0,
+      "tex": "2\\%",
+      "source": "r6_m4_redesign/MILESTONE_H.md :: regex /CALZ-XT, 각 ([0-9,]+)샷; 기준 누설 ≤ (1e-\\d+), 비QND ≤ (\\d+) %/(\\d+) %/ group 4",
+      "note": ""
+    },
+    {
+      "name": "rhPackageFixes",
+      "group": "results-hw-v0.3",
+      "value": 5,
+      "tex": "5",
+      "source": "r6_m4_redesign/MILESTONE_H.md :: regex /하드웨어 패키지 수정 (\\d+)건/ group 1",
+      "note": ""
+    },
+    {
+      "name": "rhTippFiveOrder",
+      "group": "results-hw-v0.3",
+      "value": 32,
+      "tex": "32",
+      "source": "r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 5bit > ORDER",
+      "note": ""
+    },
+    {
+      "name": "rhTippFiveQidx",
+      "group": "results-hw-v0.3",
+      "value": 23,
+      "tex": "23",
+      "source": "r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 5bit > Q_IDX",
+      "note": ""
+    },
+    {
+      "name": "rhTippFivePidx",
+      "group": "results-hw-v0.3",
+      "value": 1,
+      "tex": "1",
+      "source": "r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 5bit > P_IDX",
+      "note": ""
+    },
+    {
+      "name": "rhTippFiveClaimed",
+      "group": "results-hw-v0.3",
+      "value": 7,
+      "tex": "7",
+      "source": "r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 5bit > claimed_k",
+      "note": ""
+    },
+    {
+      "name": "rhTippFiveBits",
+      "group": "results-hw-v0.3",
+      "value": 5,
+      "tex": "5",
+      "source": "derived: log2 of r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 5bit > ORDER",
+      "note": ""
+    },
+    {
+      "name": "rhTippFiveDlog",
+      "group": "results-hw-v0.3",
+      "value": 23,
+      "tex": "23",
+      "source": "r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 5bit > discrete_log_encoded_by_oracle",
+      "note": ""
+    },
+    {
+      "name": "rhTippFiveIndepP",
+      "group": "results-hw-v0.3",
+      "value": 0.696365181740913,
+      "tex": "0.696",
+      "source": "r8_followup/verification_f1/results.json :: RE-T > tests > 5bit > perm_p",
+      "note": "V-F1, permutation G-test"
+    },
+    {
+      "name": "rhTippFiveEtaUp",
+      "group": "results-hw-v0.3",
+      "value": 0.0030461209758578106,
+      "tex": "0.0030",
+      "source": "r8_followup/verification_f1/results.json :: RE-T > tests > 5bit > eta_up95_compiled",
+      "note": "V-F1, 95% upper limit of eta"
+    },
+    {
+      "name": "rhTippFiveClaimedLogE",
+      "group": "results-hw-v0.3",
+      "value": -321.5340888168395,
+      "tex": "\\ensuremath{-}321.5",
+      "source": "r8_followup/verification_f1/results.json :: RE-T > tests > 5bit > ruleS_A_line > claimed_min_logE",
+      "note": ""
+    },
+    {
+      "name": "rhTippFiveThr",
+      "group": "results-hw-v0.3",
+      "value": 17.24949776244942,
+      "tex": "17.25",
+      "source": "r8_followup/verification_f1/results.json :: RE-T > tests > 5bit > ruleS_A_line > threshold",
+      "note": ""
+    },
+    {
+      "name": "rhTippFiveKeysPass",
+      "group": "results-hw-v0.3",
+      "value": 32,
+      "tex": "32",
+      "source": "r8_followup/verification_f1/results.json :: RE-T > tests > 5bit > top100_distinct_keys_author_order",
+      "note": "keys that pass the authors' top-100 criterion on the published data"
+    },
+    {
+      "name": "rhTippFiveUnifPass",
+      "group": "results-hw-v0.3",
+      "value": 0.9698,
+      "tex": "0.970",
+      "source": "r8_followup/verification_f1/results.json :: RE-T > tests > 5bit > null_uniform_pass_claimed",
+      "note": ""
+    },
+    {
+      "name": "rhTippFiveShots",
+      "group": "results-hw-v0.3",
+      "value": 16384,
+      "tex": "16{,}384",
+      "source": "r8_followup/verification_f1/results.json :: RE-T > parse_and_printed_counts > 5bit > total",
+      "note": ""
+    },
+    {
+      "name": "rhTippSixOrder",
+      "group": "results-hw-v0.3",
+      "value": 64,
+      "tex": "64",
+      "source": "r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 6bit > ORDER",
+      "note": ""
+    },
+    {
+      "name": "rhTippSixQidx",
+      "group": "results-hw-v0.3",
+      "value": 14,
+      "tex": "14",
+      "source": "r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 6bit > Q_IDX",
+      "note": ""
+    },
+    {
+      "name": "rhTippSixPidx",
+      "group": "results-hw-v0.3",
+      "value": 11,
+      "tex": "11",
+      "source": "r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 6bit > P_IDX",
+      "note": ""
+    },
+    {
+      "name": "rhTippSixClaimed",
+      "group": "results-hw-v0.3",
+      "value": 42,
+      "tex": "42",
+      "source": "r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 6bit > claimed_k",
+      "note": ""
+    },
+    {
+      "name": "rhTippSixBits",
+      "group": "results-hw-v0.3",
+      "value": 6,
+      "tex": "6",
+      "source": "derived: log2 of r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 6bit > ORDER",
+      "note": ""
+    },
+    {
+      "name": "rhTippSixDlog",
+      "group": "results-hw-v0.3",
+      "value": 42,
+      "tex": "42",
+      "source": "r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 6bit > discrete_log_encoded_by_oracle",
+      "note": ""
+    },
+    {
+      "name": "rhTippSixIndepP",
+      "group": "results-hw-v0.3",
+      "value": 0.9419529023548823,
+      "tex": "0.942",
+      "source": "r8_followup/verification_f1/results.json :: RE-T > tests > 6bit > perm_p",
+      "note": "V-F1, permutation G-test"
+    },
+    {
+      "name": "rhTippSixEtaUp",
+      "group": "results-hw-v0.3",
+      "value": 0.0015111570764849418,
+      "tex": "0.0015",
+      "source": "r8_followup/verification_f1/results.json :: RE-T > tests > 6bit > eta_up95_compiled",
+      "note": "V-F1, 95% upper limit of eta"
+    },
+    {
+      "name": "rhTippSixClaimedLogE",
+      "group": "results-hw-v0.3",
+      "value": -162.9967732260459,
+      "tex": "\\ensuremath{-}163.0",
+      "source": "r8_followup/verification_f1/results.json :: RE-T > tests > 6bit > ruleS_A_line > claimed_min_logE",
+      "note": ""
+    },
+    {
+      "name": "rhTippSixThr",
+      "group": "results-hw-v0.3",
+      "value": 17.958645284355807,
+      "tex": "17.96",
+      "source": "r8_followup/verification_f1/results.json :: RE-T > tests > 6bit > ruleS_A_line > threshold",
+      "note": ""
+    },
+    {
+      "name": "rhTippSixKeysPass",
+      "group": "results-hw-v0.3",
+      "value": 49,
+      "tex": "49",
+      "source": "r8_followup/verification_f1/results.json :: RE-T > tests > 6bit > top100_distinct_keys_author_order",
+      "note": "keys that pass the authors' top-100 criterion on the published data"
+    },
+    {
+      "name": "rhTippSixUnifPass",
+      "group": "results-hw-v0.3",
+      "value": 0.8037,
+      "tex": "0.80",
+      "source": "r8_followup/verification_f1/results.json :: RE-T > tests > 6bit > null_uniform_pass_claimed",
+      "note": ""
+    },
+    {
+      "name": "rhTippSixShots",
+      "group": "results-hw-v0.3",
+      "value": 16384,
+      "tex": "16{,}384",
+      "source": "r8_followup/verification_f1/results.json :: RE-T > parse_and_printed_counts > 6bit > total",
+      "note": ""
+    },
+    {
+      "name": "rhTippFiveDecodeMass",
+      "group": "results-hw-v0.3",
+      "value": 0.5,
+      "tex": "0.5",
+      "source": "r8_followup/verification_f1/results.json :: RE-T > ideal_law > 5bit > author_decode_distribution > 25",
+      "note": ""
+    },
+    {
+      "name": "rhTippFiveUnifProdLo",
+      "group": "results-hw-v0.3",
+      "value": 0.96895,
+      "tex": "0.969",
+      "source": "derived: min of r8_followup/reeval_tippeconnic/results.json :: 5bit > top100_null_uniform_ab_ties and top100_uniform_tie_sensitivity > 5bit > [] > pass_rate_claimed",
+      "note": ""
+    },
+    {
+      "name": "rhTippFiveUnifProdHi",
+      "group": "results-hw-v0.3",
+      "value": 0.97145,
+      "tex": "0.971",
+      "source": "derived: max of the same (tie-breaking variants)",
+      "note": ""
+    },
+    {
+      "name": "rhTippControls",
+      "group": "results-hw-v0.3",
+      "value": 6,
+      "tex": "6",
+      "source": "derived: len(r8_followup/verification_f1/results.json :: RE-T > controls)",
+      "note": ""
+    },
+    {
+      "name": "rhTippControlsPass",
+      "group": "results-hw-v0.3",
+      "value": 6,
+      "tex": "6",
+      "source": "derived: count of r8_followup/verification_f1/results.json :: RE-T > controls > * > k7_in_top100",
+      "note": ""
+    },
+    {
+      "name": "rhLelliLogs",
+      "group": "results-hw-v0.3",
+      "value": 14,
+      "tex": "14",
+      "source": "derived: len(r8_followup/verification_f1/results.json :: RE-L > logs)",
+      "note": ""
+    },
+    {
+      "name": "rhLelliRuns",
+      "group": "results-hw-v0.3",
+      "value": 23,
+      "tex": "23",
+      "source": "derived: entries of r8_followup/verification_f1/results.json :: RE-L > logs > *",
+      "note": ""
+    },
+    {
+      "name": "rhLelliCurves",
+      "group": "results-hw-v0.3",
+      "value": 8,
+      "tex": "8",
+      "source": "derived: len(r8_followup/verification_f1/results.json :: RE-L > reconstruction) (index_eq_d for all)",
+      "note": ""
+    },
+    {
+      "name": "rhLelliUnifLo",
+      "group": "results-hw-v0.3",
+      "value": 0.45958247419985687,
+      "tex": "0.460",
+      "source": "r8_followup/verification_f1/results.json :: RE-L > noise_null_uniform_bits > 16 > P_direct_only",
+      "note": "uniform-bit pass rate per run"
+    },
+    {
+      "name": "rhLelliUnifNhLo",
+      "group": "results-hw-v0.3",
+      "value": 0.9999388222168046,
+      "tex": "0.9999",
+      "source": "r8_followup/verification_f1/results.json :: RE-L > noise_null_uniform_bits > 16 > n_times_h",
+      "note": "uniform: n x per-shot direct-hit rate"
+    },
+    {
+      "name": "rhLelliNoiselessNPLo",
+      "group": "results-hw-v0.3",
+      "value": 1.0001294681784845,
+      "tex": "1.0001",
+      "source": "r8_followup/verification_f1/results.json :: RE-L > noiseless > mc_ch16_ripple > n_P_direct_hit",
+      "note": "noiseless circuit: n x per-shot direct-hit rate (V-F1 estimator)"
+    },
+    {
+      "name": "rhLelliNoiselessSeLo",
+      "group": "results-hw-v0.3",
+      "value": 0.0004982598469585181,
+      "tex": "0.0005",
+      "source": "r8_followup/verification_f1/results.json :: RE-L > noiseless > mc_ch16_ripple > se",
+      "note": ""
+    },
+    {
+      "name": "rhLelliShotsLo",
+      "group": "results-hw-v0.3",
+      "value": 20000,
+      "tex": "20{,}000",
+      "source": "r8_followup/verification_f1/results.json :: RE-L > noise_null_uniform_bits > 16 > shots",
+      "note": ""
+    },
+    {
+      "name": "rhLelliUnifHi",
+      "group": "results-hw-v0.3",
+      "value": 0.2642526681820867,
+      "tex": "0.264",
+      "source": "r8_followup/verification_f1/results.json :: RE-L > noise_null_uniform_bits > 17 > P_direct_only",
+      "note": "uniform-bit pass rate per run"
+    },
+    {
+      "name": "rhLelliUnifNhHi",
+      "group": "results-hw-v0.3",
+      "value": 0.9999694258373859,
+      "tex": "1.0000",
+      "source": "r8_followup/verification_f1/results.json :: RE-L > noise_null_uniform_bits > 17 > n_times_h",
+      "note": "uniform: n x per-shot direct-hit rate"
+    },
+    {
+      "name": "rhLelliNoiselessNPHi",
+      "group": "results-hw-v0.3",
+      "value": 0.999385041187069,
+      "tex": "0.9994",
+      "source": "r8_followup/verification_f1/results.json :: RE-L > noiseless > mc_ch17_ripple > n_P_direct_hit",
+      "note": "noiseless circuit: n x per-shot direct-hit rate (V-F1 estimator)"
+    },
+    {
+      "name": "rhLelliNoiselessSeHi",
+      "group": "results-hw-v0.3",
+      "value": 0.0003770247221978243,
+      "tex": "0.0004",
+      "source": "r8_followup/verification_f1/results.json :: RE-L > noiseless > mc_ch17_ripple > se",
+      "note": ""
+    },
+    {
+      "name": "rhLelliShotsHi",
+      "group": "results-hw-v0.3",
+      "value": 20000,
+      "tex": "20{,}000",
+      "source": "r8_followup/verification_f1/results.json :: RE-L > noise_null_uniform_bits > 17 > shots",
+      "note": ""
+    },
+    {
+      "name": "rhLelliCtlRuns",
+      "group": "results-hw-v0.3",
+      "value": 10,
+      "tex": "10",
+      "source": "derived: len(r8_followup/verification_f1/results.json :: RE-L > logs > challenge_6-multirun.txt)",
+      "note": ""
+    },
+    {
+      "name": "rhLelliCtlSucc",
+      "group": "results-hw-v0.3",
+      "value": 4,
+      "tex": "4",
+      "source": "derived: entries with failed = false",
+      "note": ""
+    },
+    {
+      "name": "rhLelliCtlShots",
+      "group": "results-hw-v0.3",
+      "value": 8,
+      "tex": "8",
+      "source": "r8_followup/verification_f1/results.json :: RE-L > noise_null_uniform_bits > 6ctl_8shots > shots",
+      "note": ""
+    },
+    {
+      "name": "rhLelliCtlUnif",
+      "group": "results-hw-v0.3",
+      "value": 0.24387,
+      "tex": "0.244",
+      "source": "r8_followup/verification_f1/results.json :: RE-L > noise_null_uniform_bits > 6ctl_8shots > P_success_direct_plus_pair_MC",
+      "note": "uniform-bit pass rate per control run (code-exact procedure)"
+    },
+    {
+      "name": "rhLelliCtlTail",
+      "group": "results-hw-v0.3",
+      "value": 0.20998476764235355,
+      "tex": "0.21",
+      "source": "derived: binomial P(X >= rhLelliCtlSucc | rhLelliCtlRuns, rhLelliCtlUnif)",
+      "note": ""
+    },
+    {
+      "name": "rhTeyguOrder",
+      "group": "results-hw-v0.3",
+      "value": 7,
+      "tex": "7",
+      "source": "r8_followup/reeval_teygu/results.json :: problem > group_order",
+      "note": ""
+    },
+    {
+      "name": "rhTeyguField",
+      "group": "results-hw-v0.3",
+      "value": 13,
+      "tex": "13",
+      "source": "derived: parsed from r8_followup/reeval_teygu/results.json :: problem > curve",
+      "note": ""
+    },
+    {
+      "name": "rhTeyguKeys",
+      "group": "results-hw-v0.3",
+      "value": 6,
+      "tex": "6",
+      "source": "derived: len(r8_followup/reeval_teygu/results.json :: problem > keys)",
+      "note": ""
+    },
+    {
+      "name": "rhTeyguCertified",
+      "group": "results-hw-v0.3",
+      "value": 0,
+      "tex": "0",
+      "source": "derived: len(r8_followup/reeval_teygu/results.json :: d_certified_keys_under_our_standard)",
+      "note": ""
+    },
+    {
+      "name": "rhTeyguJointP",
+      "group": "results-hw-v0.3",
+      "value": 0.001388888888888889,
+      "tex": "\\ensuremath{1.4\\times10^{-3}}",
+      "source": "r8_followup/verification_f1b/results.json :: RE-TEYGU > p_joint_randomization",
+      "note": ""
+    },
+    {
+      "name": "rhTeyguPerms",
+      "group": "results-hw-v0.3",
+      "value": 720,
+      "tex": "720",
+      "source": "derived: rhTeyguKeys factorial",
+      "note": ""
+    },
+    {
+      "name": "rhTeyguWeakKey",
+      "group": "results-hw-v0.3",
+      "value": 2,
+      "tex": "2",
+      "source": "derived: argmin over r8_followup/verification_f1b/results.json :: RE-TEYGU > key_bounds_lp_max_theta",
+      "note": ""
+    },
+    {
+      "name": "rhTeyguWeakBound",
+      "group": "results-hw-v0.3",
+      "value": 14.91672586969586,
+      "tex": "14.92",
+      "source": "r8_followup/verification_f1b/results.json :: RE-TEYGU > key_bounds_lp_max_theta > 2",
+      "note": ""
+    },
+    {
+      "name": "rhTeyguUnifLo",
+      "group": "results-hw-v0.3",
+      "value": 0.247235,
+      "tex": "0.247",
+      "source": "derived: min of positive r8_followup/verification_f1b/results.json :: RE-TEYGU > noise_pass_rates > uniform128 > pass_rate_by_true_key",
+      "note": ""
+    },
+    {
+      "name": "rhTeyguUnifHi",
+      "group": "results-hw-v0.3",
+      "value": 0.254015,
+      "tex": "0.254",
+      "source": "derived: max of the same",
+      "note": ""
+    },
+    {
+      "name": "rhTeyguUnifZeroKeys",
+      "group": "results-hw-v0.3",
+      "value": 2,
+      "tex": "2",
+      "source": "derived: keys with pass rate 0",
+      "note": ""
+    },
+    {
+      "name": "rhTeyguUnifReps",
+      "group": "results-hw-v0.3",
+      "value": 200000,
+      "tex": "200{,}000",
+      "source": "r8_followup/verification_f1b/results.json :: RE-TEYGU > noise_pass_rates > uniform128 > reps",
+      "note": ""
+    },
+    {
+      "name": "rhGeoRuns",
+      "group": "results-hw-v0.3",
+      "value": 18,
+      "tex": "18",
+      "source": "derived: len(r8_followup/reeval_geoalpine/results.json :: runs) (constants contain d in all)",
+      "note": ""
+    },
+    {
+      "name": "rhGeoIbmRuns",
+      "group": "results-hw-v0.3",
+      "value": 4,
+      "tex": "4",
+      "source": "derived: runs IBM-P1, IBM-R1, IBM-R2, IBM-R3 of r8_followup/verification_f1b/results.json :: RE-GEO > independence_and_rule_s",
+      "note": ""
+    },
+    {
+      "name": "rhGeoIbmPLo",
+      "group": "results-hw-v0.3",
+      "value": 0.21008949552522374,
+      "tex": "0.21",
+      "source": "derived: min over r8_followup/verification_f1b/results.json :: RE-GEO > independence_and_rule_s > runs > IBM-* > MI_full > [1]",
+      "note": ""
+    },
+    {
+      "name": "rhGeoIbmPHi",
+      "group": "results-hw-v0.3",
+      "value": 0.944252787360632,
+      "tex": "0.94",
+      "source": "derived: max of the same",
+      "note": ""
+    },
+    {
+      "name": "rhGeoNineteenPA",
+      "group": "results-hw-v0.3",
+      "value": 0.640871825634873,
+      "tex": "0.64",
+      "source": "r8_followup/verification_f1b/results.json :: RE-GEO > large_runs_exact_law > 19bit_t12 > true_key > p",
+      "note": ""
+    },
+    {
+      "name": "rhGeoNineteenPB",
+      "group": "results-hw-v0.3",
+      "value": 0.5618876224755049,
+      "tex": "0.56",
+      "source": "r8_followup/verification_f1b/results.json :: RE-GEO > large_runs_exact_law > 19bit_t14 > true_key > p",
+      "note": ""
+    },
+    {
+      "name": "rhGeoTwentyTwoP",
+      "group": "results-hw-v0.3",
+      "value": 0.09298140371925614,
+      "tex": "0.093",
+      "source": "r8_followup/verification_f1b/results.json :: RE-GEO > large_runs_exact_law > 22bit_t12 > true_key > p",
+      "note": ""
+    },
+    {
+      "name": "rhGeoNineteenBits",
+      "group": "results-hw-v0.3",
+      "value": 19,
+      "tex": "19",
+      "source": "derived: parsed from key name r8_followup/verification_f1b/results.json :: RE-GEO > large_runs_exact_law > 19bit_t12",
+      "note": ""
+    },
+    {
+      "name": "rhGeoTwentyTwoBits",
+      "group": "results-hw-v0.3",
+      "value": 22,
+      "tex": "22",
+      "source": "derived: parsed from key name r8_followup/verification_f1b/results.json :: RE-GEO > large_runs_exact_law > 22bit_t12",
+      "note": ""
+    },
+    {
+      "name": "rhGeoFlagReps",
+      "group": "results-hw-v0.3",
+      "value": 2000,
+      "tex": "2{,}000",
+      "source": "r8_followup/verification_f1b/results.json :: RE-GEO > success_flag_uniform > n7_t6_N1024 > reps",
+      "note": ""
+    },
+    {
+      "name": "rhGeoFlagThirtyOne",
+      "group": "results-hw-v0.3",
+      "value": 0.535,
+      "tex": "0.535",
+      "source": "r8_followup/verification_f1b/results.json :: RE-GEO > success_flag_uniform > n31_t8_N1024 > rate",
+      "note": ""
+    },
+    {
+      "name": "rhGeoSOneUnifLo",
+      "group": "results-hw-v0.3",
+      "value": 0.045,
+      "tex": "4.5\\%",
+      "source": "derived: min of r8_followup/verification_f1b/results.json :: RE-GEO > null_pass_rates > their_rule > N1_N294|N1_N512 > S1_LR > rate",
+      "note": ""
+    },
+    {
+      "name": "rhGeoSOneUnifHi",
+      "group": "results-hw-v0.3",
+      "value": 0.065,
+      "tex": "6.5\\%",
+      "source": "derived: max of the same",
+      "note": ""
+    },
+    {
+      "name": "rhGeoSOneCopy",
+      "group": "results-hw-v0.3",
+      "value": 0.505,
+      "tex": "50.5\\%",
+      "source": "r8_followup/verification_f1b/results.json :: RE-GEO > null_pass_rates > their_rule > N4_N512_eps0.2 > S1_LR > rate",
+      "note": "key-free copy noise"
+    },
+    {
+      "name": "rhGeoCopyEps",
+      "group": "results-hw-v0.3",
+      "value": 0.2,
+      "tex": "0.2",
+      "source": "derived: parsed from key name r8_followup/verification_f1b/results.json :: RE-GEO > null_pass_rates > their_rule > N4_N512_eps0.2",
+      "note": ""
+    },
+    {
+      "name": "rhGeoRuleSWrong",
+      "group": "results-hw-v0.3",
+      "value": 0.365,
+      "tex": "36.5\\%",
+      "source": "derived: r8_followup/verification_f1b/results.json :: RE-GEO > null_pass_rates > rule_s_B > N4_N512_eps0.2 > cert_other / reps (our rule-S-type decision, wrong key)",
+      "note": ""
+    },
+    {
+      "name": "rhGeoRuleSWrongProd",
+      "group": "results-hw-v0.3",
+      "value": 0.255,
+      "tex": "25.5\\%",
+      "source": "r8_followup/reeval_geoalpine/results.json :: summary > rule_s_B_cert_rates_keyfree > N4_N512_eps0.2",
+      "note": ""
+    },
+    {
+      "name": "rhFrRLo",
+      "group": "results-hw-v0.3",
+      "value": 11,
+      "tex": "11",
+      "source": "derived: min key of r8_followup/frontier_curves/results.json :: prediction > rows",
+      "note": ""
+    },
+    {
+      "name": "rhFrRHi",
+      "group": "results-hw-v0.3",
+      "value": 31,
+      "tex": "31",
+      "source": "derived: max key of r8_followup/frontier_curves/results.json :: prediction > rows",
+      "note": ""
+    },
+    {
+      "name": "rhFrROrders",
+      "group": "results-hw-v0.3",
+      "value": 7,
+      "tex": "7",
+      "source": "derived: number of keys of r8_followup/frontier_curves/results.json :: prediction > rows",
+      "note": ""
+    },
+    {
+      "name": "rhFrMaxKmedianOpt",
+      "group": "results-hw-v0.3",
+      "value": 17,
+      "tex": "17",
+      "source": "derived: largest r of r8_followup/frontier_curves/results.json :: prediction > rows > r > designs > H-direct-like* > K-median > opt > budget_B_all_keys > fits",
+      "note": ""
+    },
+    {
+      "name": "rhFrMaxKmedianCons",
+      "group": "results-hw-v0.3",
+      "value": 11,
+      "tex": "11",
+      "source": "derived: largest r of r8_followup/frontier_curves/results.json :: prediction > rows > r > designs > H-direct-like* > K-median > cons > budget_B_all_keys > fits",
+      "note": ""
+    },
+    {
+      "name": "rhFrMaxKgoodOpt",
+      "group": "results-hw-v0.3",
+      "value": 19,
+      "tex": "19",
+      "source": "derived: largest r of r8_followup/frontier_curves/results.json :: prediction > rows > r > designs > H-direct-like* > K-good > opt > budget_B_all_keys > fits",
+      "note": ""
+    },
+    {
+      "name": "rhFrMaxKgoodCons",
+      "group": "results-hw-v0.3",
+      "value": 13,
+      "tex": "13",
+      "source": "derived: largest r of r8_followup/frontier_curves/results.json :: prediction > rows > r > designs > H-direct-like* > K-good > cons > budget_B_all_keys > fits",
+      "note": ""
+    },
+    {
+      "name": "rhFrKmedianOptNNinety",
+      "group": "results-hw-v0.3",
+      "value": 20411.679033162214,
+      "tex": "20{,}412",
+      "source": "r8_followup/frontier_curves/results.json :: prediction > rows > 17 > designs > H-direct-like-(4,4) > K-median > opt > n90_methodB",
+      "note": "r = 17, H-direct-like-(4,4)"
+    },
+    {
+      "name": "rhFrKmedianOptSec",
+      "group": "results-hw-v0.3",
+      "value": 174.06730864835006,
+      "tex": "174",
+      "source": "r8_followup/frontier_curves/results.json :: prediction > rows > 17 > designs > H-direct-like-(4,4) > K-median > opt > budget_B_all_keys > seconds",
+      "note": "base R5 model, all keys and two KATs"
+    },
+    {
+      "name": "rhFrKmedianOptSecPess",
+      "group": "results-hw-v0.3",
+      "value": 438.9983247021951,
+      "tex": "439",
+      "source": "r8_followup/frontier_curves/results.json :: prediction > rows > 17 > designs > H-direct-like-(4,4) > K-median > opt > budget_B_all_keys_pess > seconds",
+      "note": "pessimistic model"
+    },
+    {
+      "name": "rhFrKmedianOptB",
+      "group": "results-hw-v0.3",
+      "value": 200.7624375672687,
+      "tex": "201",
+      "source": "r8_followup/frontier_curves/results.json :: prediction > rows > 17 > designs > H-direct-like-(4,4) > K-median > opt > B",
+      "note": "CZ per block"
+    },
+    {
+      "name": "rhFrKmedianOptBStar",
+      "group": "results-hw-v0.3",
+      "value": 258.45614035087715,
+      "tex": "258",
+      "source": "r8_followup/frontier_curves/results.json :: prediction > rows > 17 > breakeven_B_Hlike44_allkeys > K-median > B_star",
+      "note": "break-even CZ per block (all keys, base budget)"
+    },
+    {
+      "name": "rhFrKgoodOptNNinety",
+      "group": "results-hw-v0.3",
+      "value": 24471.605297803508,
+      "tex": "24{,}472",
+      "source": "r8_followup/frontier_curves/results.json :: prediction > rows > 19 > designs > H-direct-like-(4,4) > K-good > opt > n90_methodB",
+      "note": "r = 19, H-direct-like-(4,4)"
+    },
+    {
+      "name": "rhFrKgoodOptSec",
+      "group": "results-hw-v0.3",
+      "value": 252.9523523142142,
+      "tex": "253",
+      "source": "r8_followup/frontier_curves/results.json :: prediction > rows > 19 > designs > H-direct-like-(4,4) > K-good > opt > budget_B_all_keys > seconds",
+      "note": "base R5 model, all keys and two KATs"
+    },
+    {
+      "name": "rhFrKgoodOptSecPess",
+      "group": "results-hw-v0.3",
+      "value": 594.9300989341641,
+      "tex": "595",
+      "source": "r8_followup/frontier_curves/results.json :: prediction > rows > 19 > designs > H-direct-like-(4,4) > K-good > opt > budget_B_all_keys_pess > seconds",
+      "note": "pessimistic model"
+    },
+    {
+      "name": "rhFrKgoodOptB",
+      "group": "results-hw-v0.3",
+      "value": 316.20911689402135,
+      "tex": "316",
+      "source": "r8_followup/frontier_curves/results.json :: prediction > rows > 19 > designs > H-direct-like-(4,4) > K-good > opt > B",
+      "note": "CZ per block"
+    },
+    {
+      "name": "rhFrKgoodOptBStar",
+      "group": "results-hw-v0.3",
+      "value": 375.1127819548872,
+      "tex": "375",
+      "source": "r8_followup/frontier_curves/results.json :: prediction > rows > 19 > breakeven_B_Hlike44_allkeys > K-good > B_star",
+      "note": "break-even CZ per block (all keys, base budget)"
+    },
+    {
+      "name": "rhFrKgoodConsNNinety",
+      "group": "results-hw-v0.3",
+      "value": 6994.735415125423,
+      "tex": "6{,}995",
+      "source": "r8_followup/frontier_curves/results.json :: prediction > rows > 13 > designs > H-direct-like > K-good > cons > n90_methodB",
+      "note": "r = 13, H-direct-like"
+    },
+    {
+      "name": "rhFrKgoodConsSec",
+      "group": "results-hw-v0.3",
+      "value": 62.87162877146244,
+      "tex": "63",
+      "source": "r8_followup/frontier_curves/results.json :: prediction > rows > 13 > designs > H-direct-like > K-good > cons > budget_B_all_keys > seconds",
+      "note": "base R5 model, all keys and two KATs"
+    },
+    {
+      "name": "rhFrKgoodConsSecPess",
+      "group": "results-hw-v0.3",
+      "value": 203.39286891148615,
+      "tex": "203",
+      "source": "r8_followup/frontier_curves/results.json :: prediction > rows > 13 > designs > H-direct-like > K-good > cons > budget_B_all_keys_pess > seconds",
+      "note": "pessimistic model"
+    },
+    {
+      "name": "rhFrKgoodConsB",
+      "group": "results-hw-v0.3",
+      "value": 242.83333333333334,
+      "tex": "243",
+      "source": "r8_followup/frontier_curves/results.json :: prediction > rows > 13 > designs > H-direct-like > K-good > cons > B",
+      "note": "CZ per block"
+    },
+    {
+      "name": "rhFrConsBlockRatio",
+      "group": "results-hw-v0.3",
+      "value": 3.0201532750874853,
+      "tex": "3.0",
+      "source": "derived: r8_followup/frontier_curves/results.json :: prediction > rows > 17 > designs > H-direct-like > K-median > cons > B / opt > B",
+      "note": ""
+    },
+    {
+      "name": "rhFrThrHi",
+      "group": "results-hw-v0.3",
+      "value": 17.288166903608573,
+      "tex": "17.288",
+      "source": "r8_followup/frontier_stats/results.json :: alpha_allocation > 6 > A_thr1_nats",
+      "note": "pair threshold at r = 31"
+    },
+    {
+      "name": "rhFrAlphaHi",
+      "group": "results-hw-v0.3",
+      "value": 3.103448275862069e-08,
+      "tex": "\\ensuremath{3.10\\times10^{-8}}",
+      "source": "r8_followup/frontier_stats/results.json :: alpha_allocation > 6 > A_alpha1",
+      "note": "alpha1 at r = 31"
+    },
+    {
+      "name": "rhFrMultLo",
+      "group": "results-hw-v0.3",
+      "value": 1.0494785873052734,
+      "tex": "1.049",
+      "source": "derived: min over r8_followup/frontier_stats/results.json :: power > *|31 > alpha_factor",
+      "note": ""
+    },
+    {
+      "name": "rhFrMultHi",
+      "group": "results-hw-v0.3",
+      "value": 1.059805897975671,
+      "tex": "1.060",
+      "source": "derived: max of the same",
       "note": ""
     },
     {
@@ -8499,6 +10297,94 @@
       "tex": "0",
       "source": "r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H8 > deciding_numbers :: regex /(\\d[\\d,]*) false certifications / ([\\d,]+) campaigns/ group 1",
       "note": "parallel judge H8: false certifications in those campaigns"
+    },
+    {
+      "name": "MfourHRhParHOneMutations",
+      "group": "M4H",
+      "value": 576,
+      "tex": "576",
+      "source": "r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H1 > deciding_numbers :: regex /mutations (\\d[\\d,]*)/(\\d[\\d,]*) rejected/ group 1",
+      "note": "parallel judge H1: mutated blocks rejected (all tested)"
+    },
+    {
+      "name": "MfourHRhParHOneTvd",
+      "group": "M4H",
+      "value": 6.9e-15,
+      "tex": "\\ensuremath{6.9\\times10^{-15}}",
+      "source": "r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H1 > deciding_numbers :: regex /noiseless max TVD ([0-9.]+e-\\d+)/ group 1",
+      "note": "parallel judge H1: max noiseless TVD incl. QASM3 re-parse"
+    },
+    {
+      "name": "MfourHRhParHTwoPins",
+      "group": "M4H",
+      "value": 53,
+      "tex": "53",
+      "source": "r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H2 > deciding_numbers :: regex /pins rev1 (\\d+)/(\\d+)/ group 1",
+      "note": "parallel judge H2: pinned sha256 values of rev 1 that match (all)"
+    },
+    {
+      "name": "MfourHRhParHTwoTamper",
+      "group": "M4H",
+      "value": 22,
+      "tex": "22",
+      "source": "r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H2 > deciding_numbers :: regex /tamper (\\d+)/(\\d+) as expected/ group 1",
+      "note": "parallel judge H2: tamper cases behaving as expected (all)"
+    },
+    {
+      "name": "MfourHRhParHTwoLeakFiles",
+      "group": "M4H",
+      "value": 3089,
+      "tex": "3{,}089",
+      "source": "r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H2 > deciding_numbers :: regex /leak search ([\\d,]+) files: (\\d+) LEAK/ group 1",
+      "note": "parallel judge H2: files in the leak search (0 LEAK)"
+    },
+    {
+      "name": "MfourHRhParHSixRuns",
+      "group": "M4H",
+      "value": 9,
+      "tex": "9",
+      "source": "r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H6 > deciding_numbers :: regex /(\\d+)/(\\d+) audited runs in empty dirs with (\\d+) violations/ group 1",
+      "note": "parallel judge H6: audited analyst runs in empty directories (0 violations)"
+    },
+    {
+      "name": "MfourHRhParCliffFactor",
+      "group": "M4H",
+      "value": 1.75,
+      "tex": "1.75",
+      "source": "r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H3 > deciding_numbers :: regex /x(\\d\\.\\d+) (0\\.\\d+) \\(rev1\\)/ group 1",
+      "note": "parallel judge H3 (report only): degradation factor between x1.5 and x2"
+    },
+    {
+      "name": "MfourHRhParCliffP",
+      "group": "M4H",
+      "value": 0.2775,
+      "tex": "0.2775",
+      "source": "r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H3 > deciding_numbers :: regex /x(\\d\\.\\d+) (0\\.\\d+) \\(rev1\\)/ group 2",
+      "note": "parallel judge H3 (report only): P(success) at that factor, rev 1"
+    },
+    {
+      "name": "MfourHRhParCliffMargin",
+      "group": "M4H",
+      "value": 1.74,
+      "tex": "1.74",
+      "source": "r6_m4_redesign/verification/v_eval3/results_parallel.json :: open_issues > 5 :: regex /min correct-key pair margin at x1\\.5 ([0-9.]+) nats/",
+      "note": "parallel judge: smallest correct-key pair-test margin at x1.5 (nats)"
+    },
+    {
+      "name": "MfourHRhParRevZeroFc",
+      "group": "M4H",
+      "value": 246,
+      "tex": "246",
+      "source": "r6_m4_redesign/verification/v_eval3/results_parallel.json :: disagreements > 2 :: regex /Job-B-only stage-constant errors \\((\\d[\\d,]*)/(\\d[\\d,]*) total incl\\. swap\\)/ group 1",
+      "note": "parallel judge H8: false certifications that the rev-0 replica rule let through (Job-B-only swap and stage-constant errors)"
+    },
+    {
+      "name": "MfourHRhParRevZeroTrials",
+      "group": "M4H",
+      "value": 55200,
+      "tex": "55{,}200",
+      "source": "r6_m4_redesign/verification/v_eval3/results_parallel.json :: disagreements > 2 :: regex /Job-B-only stage-constant errors \\((\\d[\\d,]*)/(\\d[\\d,]*) total incl\\. swap\\)/ group 2",
+      "note": "parallel judge H8: campaigns in that rev-0 comparison"
     }
   ]
 }

@@ -133,7 +133,7 @@ def main():
         src = V.LawSource(setting, spec_, truth)
         b = S.run_batch(c, src, T, f"p5|{name}", rs, keep=True, slots41_all=np.tile(slot_of, (T, 1)))
         bpos = {int(t): i for i, t in enumerate(b["b_idx"])}
-        oc_counts = {}
+        oc_counts, oc4_counts = {}, {}
         for t in range(T):
             n_trials += 1
             spA, exA, _ = export("A", b["cellsA"], regA, t)
@@ -156,9 +156,10 @@ def main():
                     continue
                 decB, kfgB = analyse(spB)
                 leB = list(kfgB["kf"].values())[0]["log_E"]
-                mism["kfgB_logE"] += 0          # B-side log E of v41sim is aggregated only; recomputed below
+                dB = abs(leB - float(b["per"]["v41"]["kfgB_logE"][t]))
+                max_dle = max(max_dle, dB)
+                mism["kfgB_logE"] += int(dB > 1e-9)
                 decodes["B"], kfgs["B"], shots["B"] = decB, kfgB, spB
-                oc = ctx.order_check if False else None  # noqa: F841
                 ocheck = RF41.order_check(ctx, recB, sealed_order)
                 mism["order_verify_fail"] += int(not ocheck["ok"])
                 if "example" not in keep_example and name.startswith("honest K-median"):
@@ -179,14 +180,16 @@ def main():
                 sf = {k: V.loadj(v) for k, v in shots.items()}
                 res4 = ctx.RV4.campaign_referee({k: v for k, v in decodes.items()}, SEALED_KEYS, tc, shot_files=sf)
                 mism["outcome_v4"] += int(res4["outcome"] != b["per"]["v4"]["outcome"][t])
+                oc4_counts[res4["outcome"]] = oc4_counts.get(res4["outcome"], 0) + 1
             if t in bpos and b["run_b_v41"][t]:
                 mism["n_ok"] += int(int(res41.get("n_certified_correct", 0)) != int(b["per"]["v41"]["n_ok"][t]))
                 mism["n_false"] += int(int(res41.get("n_false_raw", 0)) != int(b["per"]["v41"]["n_false"][t]))
                 inv = res41["trail"][-1].get("validity") == "INVALID"
                 mism["validity_v41"] += int(inv != (not bool(b["per"]["v41"]["valid"][t])))
             oc_counts[res41["outcome"]] = oc_counts.get(res41["outcome"], 0) + 1
-        counts[name] = oc_counts
-        print(name, oc_counts, {k: v for k, v in mism.items() if v}, round(time.time() - t0, 1), flush=True)
+        counts[name] = dict(v41=oc_counts, rev1_frozen_referee=oc4_counts or "not compared (slot-dependent: rev 1 "
+                                                                            "uses another Job B draw)")
+        print(name, oc_counts, oc4_counts, {k: v for k, v in mism.items() if v}, round(time.time() - t0, 1), flush=True)
     # ------------------------------------------------------------------ tamper tests (v4.1 rules)
     tam = {}
     ex = keep_example["example"]
@@ -276,7 +279,7 @@ def main():
     if ko:
         shutil.rmtree(os.path.dirname(ko["spA"]), ignore_errors=True)
     out = dict(test_campaign_sha256=tsha, scenarios=[s[0] for s in SCEN], n_trials=n_trials, n_trials_with_B=n_b,
-               mismatches=mism, max_abs_delta_kfg_logE_A=max_dle,
+               mismatches=mism, max_abs_delta_kfg_logE_A_and_B=max_dle,
                identical=bool(all(v == 0 for v in mism.values()) and max_dle <= 1e-9),
                referee_v41_outcomes=counts, tamper=tam_res, tamper_all_blocked_as_expected=tam_ok,
                operator_refusals=op_ref, operator_refusals_ok=op_ok, prejob=pre, closure_audit=closure,
@@ -284,7 +287,7 @@ def main():
                note="the Job B submission order of every chain trial is the draft-seed order (single registered "
                     "commitment); per-campaign random orders are exercised in p3/p4 (order-invariant analyst path)")
     V.dumpj(out, os.path.join(V.OUT, "p5_chain.json"))
-    print(json.dumps({k: out[k] for k in ("identical", "mismatches", "max_abs_delta_kfg_logE_A",
+    print(json.dumps({k: out[k] for k in ("identical", "mismatches", "max_abs_delta_kfg_logE_A_and_B",
                                           "tamper_all_blocked_as_expected", "operator_refusals_ok", "sec")},
                      default=V._jd), flush=True)
     print(json.dumps(tam_res, indent=0, default=V._jd))

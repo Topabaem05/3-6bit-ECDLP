@@ -414,6 +414,12 @@ def main(argv=None):
                                          f"A={pub_val(ws, 'A')}")))
     kfg = kfg_gate_test(py, ws) if v41 else {}
     steps.append(dict(name="audit_B", **run(py, "s4c_audit.py", "--ws", ws, "--job", "B")))
+    if v41:
+        steps.append(dict(name="submit_B_before_order_release_refused",
+                          **run(py, "s4d_submit.py", "--ws", ws, "--job", "B", "--offline", "--accept-outside-sim-region",
+                                "--public-run-files", rf, "--public-order-commitment", pub_val(ws, "ORDER_B"),
+                                expect=1)))
+        steps.append(dict(name="pub_order_release_B", **run(py, "s4p_order.py", "--ws", ws, "release", "--job", "B")))
     ob = ["--public-order-commitment", pub_val(ws, "ORDER_B")] if v41 else []
     if v41:
         steps.append(dict(name="submit_B_without_public_order_commitment_refused",
@@ -450,10 +456,8 @@ def main(argv=None):
         probe_P1_offline=dict(verdict=probe["verdict"], checks={k: v.get("ok") for k, v in probe["checks"].items()
                                                                   if isinstance(v, dict) and "ok" in v}),
         probe_adversarial=adv, probe_adversarial_ok=all(v["ok"] for v in adv.values()),
-        calib_prejob=None if not v41 else dict(verdict=calib["verdict"], checks={k: dict(value=v["value"],
-                                                                                         stop_if_ge=v["stop_if_ge"])
-                                                                                 for k, v in calib["checks"].items()},
-                                               report_only=calib["report_only"]),
+        calib_prejob=None if not v41 else dict(verdict=calib["verdict"], reasons=calib["reasons"],
+                                               statistics=calib["statistics"], report_only=calib["report_only"]),
         calib_adversarial=cadv, calib_adversarial_ok=all(v["ok"] for v in cadv.values()),
         kfg_gate_test=kfg, kfg_gate_test_ok=(not v41) or kfg.get("ok", False),
         pub_order=None if not v41 else dict(submitted_in_random_order=jobB.get("ids_submission_order") !=
@@ -486,7 +490,7 @@ def main(argv=None):
     summary["ok"] = summary["all_steps_ok"] and summary["probe_adversarial_ok"] and summary["tamper_ok"] and \
         summary["calib_adversarial_ok"] and summary["kfg_gate_test_ok"] and outcome["outcome"] == "success" and \
         all(r["hardened"]["verdict"] == "SUBMIT_ALLOWED" for r in receipts.values()) and \
-        ((not v41) or (calib["verdict"] == "GO" and summary["pub_order"]["opening_published"]))
+        ((not v41) or (calib["verdict"] == "START" and summary["pub_order"]["opening_published"]))
     if a.out:
         H.dump_json(summary, a.out)
     H.say(json.dumps(dict(ok=summary["ok"], all_steps_ok=summary["all_steps_ok"], v41=v41,

@@ -107,6 +107,7 @@ def run_batch(c, src, T, tag, rs, alpha_kf=KG.ALPHA_KF, counterfactual_B=False, 
     per = {}
     for proto in ("v4", "v41"):
         per[proto] = dict(valid=np.zeros(T, bool), n_ok=np.zeros(T, int), n_false=np.zeros(T, int),
+                          kfgB_logE=np.full(T, np.nan),
                           ran=np.zeros(T, bool), kfgB=np.zeros(T, bool), kf_frozenB=np.zeros(T, bool),
                           rep_fail=np.zeros(T, bool), canaryB=np.zeros(T, bool), ogB=np.zeros(T, bool),
                           per_key_ok={d: np.zeros(T, bool) for d in V.KEYS},
@@ -132,6 +133,9 @@ def run_batch(c, src, T, tag, rs, alpha_kf=KG.ALPHA_KF, counterfactual_B=False, 
                 o["n_ok"][idx] = vb["n_ok"]
                 o["n_false"][idx] = vb["n_false"]
                 o["kfgB"][idx] = kfgB
+                kfB = [p["id"] for p in J["B"]["pubs"] if p["role"] == "kf"]
+                if kfB:
+                    o["kfgB_logE"][idx] = resB[kfB[0]]["kfg_logE"]
                 o["kf_frozenB"][idx] = vb["kf_alarm"]
                 o["rep_fail"][idx] = vb["replica_wrong"] | vb["replica_not_cert"]
                 o["canaryB"][idx] = vb["canary_fail"]

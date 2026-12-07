@@ -111,7 +111,8 @@ def main(argv=None):
     if a.job in H.pub_order_jobs(cfg):
         op_ = os.path.join(P["operator"], f"pub_order_{a.job}.json")
         if not os.path.exists(op_):
-            raise SystemExit(f"REFUSED: v4.1 PUB order of job {a.job} not drawn (referee: s4p_order.py draw --job {a.job})")
+            raise SystemExit(f"REFUSED: v4.1 PUB order of job {a.job} not released (referee: s4p_order.py draw before "
+                             f"Job A, release --job {a.job} after the gate says RUN_B)")
         od = H.load_json(op_)
         com_pub = open(os.path.join(P["publish"], f"PUB_ORDER_{a.job}.commitment")).read().split()[0]
         if od.get("commitment_sha256") != com_pub or sorted(od["order"]) != sorted(ids) or len(set(od["order"])) != len(ids):

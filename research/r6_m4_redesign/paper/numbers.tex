@@ -1342,6 +1342,14 @@
 \newcommand{\lcKfWorstCanB}{35\%}
 % derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-good|copy_mul10|0.4725 > configs > v4_noKAT > fc_rate
 \newcommand{\lcKfWorstNoKat}{11.7\%}
+% derived: level in the key name r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-good|copy_mul10|0.4725 > configs > v4 > fc_wilson95 (= level of the combined bounds, r6_m4_redesign/kf_gap/stress/RESULTS.md)
+\newcommand{\lcConfLevel}{95\%}
+% derived: key of r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|map2_8|0.45 (largest v4 rate at K-median)
+\newcommand{\lcKfMedWorstEps}{0.45}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|map2_8|0.45 > configs > v4 > fc
+\newcommand{\lcKfMedWorstFc}{5}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|map2_8|0.45 > T
+\newcommand{\lcKfMedWorstTrials}{5{,}000}
 % derived: r6_m4_redesign/kf_gap/stress/results.json :: extra_runs > [tag worst, K-good, copy_mul10, eps = lcKfWorstEps] > fc_reported / T
 \newcommand{\lcKfWorstStressRate}{0.78\%}
 % derived: r6_m4_redesign/kf_gap/stress/results.json :: extra_runs > [tag ctl, copy_id_targets_only, eps = lcKfCopyEps] > fc_reported
@@ -1456,6 +1464,360 @@
 \newcommand{\lcGenValidRA}{13}
 % derived: larger r in the same keys
 \newcommand{\lcGenValidRB}{17}
+
+% ---- results-hw-v0.3 ---------------------------------------------
+% r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: revision
+\newcommand{\rhRevOne}{1}
+% derived: r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: revision minus the number of entries of r6_m4_redesign/w11_campaign_v4/campaign_v4_revisions.json (first registration)
+\newcommand{\rhRevZero}{0}
+% sha256 of r6_m4_redesign/w11_campaign_v4/campaign_v4.json recomputed (first 8 hex digits) = r6_m4_redesign/w11_campaign_v4/campaign_v4.sha256 = r6_m4_redesign/w11_campaign_v4/campaign_v4_revisions.json :: [-1] > new_sha256
+\newcommand{\rhRevOneSha}{6763d569}
+% sha256 of r6_m4_redesign/w11_campaign_v4/campaign_v4.json recomputed (last 6 hex digits)
+\newcommand{\rhRevOneShaTail}{241d1a}
+% r6_m4_redesign/w11_campaign_v4/campaign_v4_revisions.json :: [0] > old_sha256 (first 8 hex digits) = sha256 of r6_m4_redesign/w11_campaign_v4/out/rev0/campaign_v4_rev0.json
+\newcommand{\rhRevZeroSha}{a3252589}
+% r6_m4_redesign/w11_campaign_v4/out/rev0/s5_pipeline_errors_rev0.json :: part1_E_list > E1_compile_GQ_swap|B|K-layered > false_certification_campaigns  [G<->Q compile swap in Job B only, K-layered, rev 0]
+\newcommand{\rhRevZeroSwapFalse}{9}
+% r6_m4_redesign/w11_campaign_v4/out/rev0/s5_pipeline_errors_rev0.json :: part1_E_list > E1_compile_GQ_swap|B|K-layered > trials
+\newcommand{\rhRevZeroSwapTrials}{400}
+% r6_m4_redesign/w11_campaign_v4/out/s5_pipeline_errors.json :: part1_E_list > E1_compile_GQ_swap|B|K-layered > false_certification_campaigns  [same scenario, rev 1]
+\newcommand{\rhRevOneSwapFalse}{0}
+% derived: r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: jobs > 0 (name A) > pubs > [] > role|shots (IDs not read): count
+\newcommand{\rhJobAPubs}{7}
+% derived: r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: jobs > 0 (name A) > pubs > [] > role|shots (IDs not read): sum of shots
+\newcommand{\rhJobAShots}{45{,}056}
+% r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: jobs > 0 > max_execution_time_s
+\newcommand{\rhJobACap}{133}
+% derived: r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: jobs > 0 (name A) > pubs > [] > role|shots (IDs not read): role cal
+\newcommand{\rhJobACals}{4}
+% derived: r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: jobs > 1 (name B) > pubs > [] > role|shots (IDs not read): count
+\newcommand{\rhJobBPubs}{17}
+% derived: r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: jobs > 1 (name B) > pubs > [] > role|shots (IDs not read): sum of shots
+\newcommand{\rhJobBShots}{114{,}688}
+% r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: jobs > 1 > max_execution_time_s
+\newcommand{\rhJobBCap}{336}
+% derived: r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: jobs > 1 (name B) > pubs > [] > role|shots (IDs not read): role cal
+\newcommand{\rhJobBCals}{4}
+% derived: rhJobACap + rhJobBCap (path A -> B)
+\newcommand{\rhCapSum}{469}
+% r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: constants > caps_safety_s
+\newcommand{\rhCapSafety}{10}
+% r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: budget > c_star_ms  [per-shot cost at which a job reaches its cap]
+\newcommand{\rhCStar}{2.191}
+% r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: constants > rolling_cap_margin_s
+\newcommand{\rhRollMargin}{5}
+% derived: rhJobACap + rhRollMargin (usage of A above which B is not submitted)
+\newcommand{\rhNoBThreshold}{138}
+% r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: constants > N_CAL_canary
+\newcommand{\rhCanaryShots}{2{,}048}
+% r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: constants > N_CAL_A_CALA_CALB
+\newcommand{\rhCalABShots}{8{,}192}
+% derived: len(r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: calibration > patterns)
+\newcommand{\rhCanaries}{4}
+% derived: len(r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: paths)
+\newcommand{\rhPaths}{2}
+% derived: len(r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: pins)
+\newcommand{\rhPins}{20}
+% derived: len(r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: design_screens)
+\newcommand{\rhDesignScreens}{3}
+% derived: regex on r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: design > transpile ('optimization_level a or b only', b)
+\newcommand{\rhTranspileLevelMax}{1}
+% derived: regex on r6_m4_redesign/w11_campaign_v4/campaign_v4.json :: operator_procedure > []
+\newcommand{\rhSubmitHours}{2}
+% r6_m4_redesign/w11_campaign_v4/out/s0_prefreeze.json :: n_nonidentity_permutations
+\newcommand{\rhScreenPerms}{40{,}319}
+% r6_m4_redesign/w11_campaign_v4/out/s0_prefreeze.json :: invisible_to_CALA_CALB
+\newcommand{\rhScreenInvisibleTwo}{575}
+% r6_m4_redesign/w11_campaign_v4/out/s0_prefreeze.json :: invisible_to_CALA_to_CALD
+\newcommand{\rhScreenInvisibleFour}{0}
+% r6_m4_redesign/w11_campaign_v4/out/s0_prefreeze.json :: n_dangerous_union
+\newcommand{\rhScreenDangerous}{32}
+% r6_m4_redesign/w11_campaign_v4/out/s0_prefreeze.json :: mc_totals > K-good > n_sigma_with_false_cert
+\newcommand{\rhScreenDangerousFc}{4}
+% r6_m4_redesign/w11_campaign_v4/out/s0_prefreeze.json :: mc_totals > K-good > max_p_campaign_false_cert
+\newcommand{\rhScreenDangerousMaxP}{0.016}
+% r6_m4_redesign/w11_campaign_v4/out/s0b_stage_errors.json :: audit > circuits
+\newcommand{\rhScreenStageCircuits}{720}
+% r6_m4_redesign/w11_campaign_v4/out/s0b_stage_errors.json :: audit > alarms
+\newcommand{\rhScreenStageAlarms}{700}
+% r6_m4_redesign/w11_campaign_v4/out/s0b_stage_errors.json :: summary > K-median > single_target_dangerous
+\newcommand{\rhScreenStageDangerous}{31}
+% derived: smallest key of r6_m4_redesign/w11_campaign_v4/out/s0c_second_attempt.json :: caps_with_second_attempt_1p5x_pess
+\newcommand{\rhScreenSecondNTwo}{16{,}384}
+% r6_m4_redesign/w11_campaign_v4/out/s0c_second_attempt.json :: caps_with_second_attempt_1p5x_pess > 16384 > sum_A_A2_B2
+\newcommand{\rhScreenSecondCapSum}{511}
+% placeholder: campaign v4.1 (decision H-D6) is being built and re-verified; nothing of it is read
+\newcommand{\rhVFourOnePending}{\textbf{[pending v4.1]}}
+% r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = stress.physical_maps_max_upper] > value (re-read there from kf_gap/stress/results.json :: markov_combined.max_upper_physical_maps.upper_combined)
+\newcommand{\rhKfPhysUpper}{\ensuremath{6.2\times10^{-7}}}
+% r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.Kgood_mul10_v4] > value > 0 (re-read there from kf_gap/check/results.json :: c1_protocol['K-good|copy_mul10|0.4725'].configs.v4.fc)
+\newcommand{\rhKfWorstFc}{264}
+% r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.Kgood_mul10_v4] > value > 1 (re-read there from kf_gap/check/results.json :: c1_protocol['K-good|copy_mul10|0.4725'].configs.v4.fc)
+\newcommand{\rhKfWorstTrials}{40{,}000}
+% derived: rhKfWorstFc / rhKfWorstTrials
+\newcommand{\rhKfWorstPct}{0.66\%}
+% derived: parsed from r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.Kgood_mul10_v4] > path
+\newcommand{\rhKfWorstEps}{0.4725}
+% r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.Kgood_mul10_fire_KAT_A] > value (re-read there from kf_gap/check/results.json :: ...defence_fire.KAT_A / T)
+\newcommand{\rhKfWorstKatShare}{75\%}
+% r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.Kgood_mul10_fire_KF_A] > value (re-read there from kf_gap/check/results.json :: ...defence_fire.KF_A / T)
+\newcommand{\rhKfWorstKfShare}{6.5\%}
+% r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.Kgood_mul10_v4_noKAT_rate] > value (re-read there from kf_gap/check/results.json :: ...configs.v4_noKAT.fc_rate)
+\newcommand{\rhKfWorstNoKat}{11.7\%}
+% r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = stress.copy_id_0.2_KF_alarm] > value > 0 (re-read there from kf_gap/stress/results.json :: grid.K-median.copy_id.0.2000.defence_fires.KF_A)
+\newcommand{\rhKfCopyKfAlarm}{0}
+% r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = stress.copy_id_0.2_KF_alarm] > value > 1 (re-read there from kf_gap/stress/results.json :: grid.K-median.copy_id.0.2000.defence_fires.KF_A)
+\newcommand{\rhKfCopyKfTrials}{4{,}000}
+% r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = physics.frozen_KF_alarm_laws] > value (re-read there from kf_gap/physics/results.json :: p3_gate_mc[*] (non-copy) count)
+\newcommand{\rhKfPhysLaws}{59}
+% r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.KFG_honest_settings_tables_alarms] > value > 1 (re-read there from kf_gap/check/results.json :: c6_kfg_honest[*].{tables,kfg_alarms})
+\newcommand{\rhKfgHonestTables}{90{,}000}
+% r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.KFG_honest_settings_tables_alarms] > value > 2 (re-read there from kf_gap/check/results.json :: c6_kfg_honest[*].{tables,kfg_alarms})
+\newcommand{\rhKfgHonestAlarms}{0}
+% r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|N1_copy|0.2|targets_only > T
+\newcommand{\rhKfTargetsOnlyTrials}{1{,}000}
+% r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|N1_copy|0.2|targets_only > configs > v4+KFG > fc  [false-certification campaigns under v4 + KF-G (gates adopted for v4.1)]
+\newcommand{\rhKfTargetsOnlyFcKfg}{1{,}000}
+% derived: parsed from key name r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|N1_copy|0.2|targets_only
+\newcommand{\rhKfTargetsOnlyEps}{0.2}
+% r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.budget_v4] > value > 1 (re-read there from kf_gap/check/results.json :: c4_budget_guard.v4)
+\newcommand{\rhKfPessVFour}{212.0}
+% r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.budget_FC] > value > 1 (re-read there from kf_gap/check/results.json :: c4_budget_guard['F-C 2x8192'])
+\newcommand{\rhKfPessFrames}{310.0}
+% derived: rhKfPessFrames - rhKfPessVFour
+\newcommand{\rhKfPessDelta}{98}
+% r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.budget_v4] > value > 4 (re-read there from kf_gap/check/results.json :: c4_budget_guard.v4)
+\newcommand{\rhKfCStarVFour}{2.19}
+% r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.budget_FC] > value > 4 (re-read there from kf_gap/check/results.json :: c4_budget_guard['F-C 2x8192'])
+\newcommand{\rhKfCStarFrames}{1.24}
+% r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.C2_0.62_recommended] > value > 0 (re-read there from kf_gap/check/results.json :: ...configs.recommended.fc)
+\newcommand{\rhKfCTwoFc}{419}
+% r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.C2_0.62_recommended] > value > 1 (re-read there from kf_gap/check/results.json :: ...configs.recommended.fc)
+\newcommand{\rhKfCTwoTrials}{4{,}000}
+% derived: rhKfCTwoFc / rhKfCTwoTrials
+\newcommand{\rhKfCTwoPct}{10.5\%}
+% r6_m4_redesign/MILESTONE_H.md :: regex /C2 ([0-9.]+) %, C3 ([0-9.]+) %/ group 2
+\newcommand{\rhKfCThreePct}{1.65\%}
+% r6_m4_redesign/MILESTONE_H.md :: regex /α_KF = (1e-\d+)/ group 1
+\newcommand{\rhKfgAlpha}{\ensuremath{10^{-3}}}
+% r6_m4_redesign/MILESTONE_H.md :: regex /CALZ-XT, 각 ([0-9,]+)샷; 기준 누설 ≤ (1e-\d+), 비QND ≤ (\d+) %/(\d+) %/ group 1
+\newcommand{\rhPreJobShots}{2{,}048}
+% r6_m4_redesign/MILESTONE_H.md :: regex /CALZ-XT, 각 ([0-9,]+)샷; 기준 누설 ≤ (1e-\d+), 비QND ≤ (\d+) %/(\d+) %/ group 2
+\newcommand{\rhPreJobLeak}{\ensuremath{10^{-3}}}
+% r6_m4_redesign/MILESTONE_H.md :: regex /CALZ-XT, 각 ([0-9,]+)샷; 기준 누설 ≤ (1e-\d+), 비QND ≤ (\d+) %/(\d+) %/ group 3
+\newcommand{\rhPreJobNonQndLo}{1\%}
+% r6_m4_redesign/MILESTONE_H.md :: regex /CALZ-XT, 각 ([0-9,]+)샷; 기준 누설 ≤ (1e-\d+), 비QND ≤ (\d+) %/(\d+) %/ group 4
+\newcommand{\rhPreJobNonQndHi}{2\%}
+% r6_m4_redesign/MILESTONE_H.md :: regex /하드웨어 패키지 수정 (\d+)건/ group 1
+\newcommand{\rhPackageFixes}{5}
+% r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 5bit > ORDER
+\newcommand{\rhTippFiveOrder}{32}
+% r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 5bit > Q_IDX
+\newcommand{\rhTippFiveQidx}{23}
+% r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 5bit > P_IDX
+\newcommand{\rhTippFivePidx}{1}
+% r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 5bit > claimed_k
+\newcommand{\rhTippFiveClaimed}{7}
+% derived: log2 of r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 5bit > ORDER
+\newcommand{\rhTippFiveBits}{5}
+% r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 5bit > discrete_log_encoded_by_oracle
+\newcommand{\rhTippFiveDlog}{23}
+% r8_followup/verification_f1/results.json :: RE-T > tests > 5bit > perm_p  [V-F1, permutation G-test]
+\newcommand{\rhTippFiveIndepP}{0.696}
+% r8_followup/verification_f1/results.json :: RE-T > tests > 5bit > eta_up95_compiled  [V-F1, 95% upper limit of eta]
+\newcommand{\rhTippFiveEtaUp}{0.0030}
+% r8_followup/verification_f1/results.json :: RE-T > tests > 5bit > ruleS_A_line > claimed_min_logE
+\newcommand{\rhTippFiveClaimedLogE}{\ensuremath{-}321.5}
+% r8_followup/verification_f1/results.json :: RE-T > tests > 5bit > ruleS_A_line > threshold
+\newcommand{\rhTippFiveThr}{17.25}
+% r8_followup/verification_f1/results.json :: RE-T > tests > 5bit > top100_distinct_keys_author_order  [keys that pass the authors' top-100 criterion on the published data]
+\newcommand{\rhTippFiveKeysPass}{32}
+% r8_followup/verification_f1/results.json :: RE-T > tests > 5bit > null_uniform_pass_claimed
+\newcommand{\rhTippFiveUnifPass}{0.970}
+% r8_followup/verification_f1/results.json :: RE-T > parse_and_printed_counts > 5bit > total
+\newcommand{\rhTippFiveShots}{16{,}384}
+% r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 6bit > ORDER
+\newcommand{\rhTippSixOrder}{64}
+% r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 6bit > Q_IDX
+\newcommand{\rhTippSixQidx}{14}
+% r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 6bit > P_IDX
+\newcommand{\rhTippSixPidx}{11}
+% r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 6bit > claimed_k
+\newcommand{\rhTippSixClaimed}{42}
+% derived: log2 of r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 6bit > ORDER
+\newcommand{\rhTippSixBits}{6}
+% r8_followup/reeval_tippeconnic/results.json :: problem_reconstruction > 6bit > discrete_log_encoded_by_oracle
+\newcommand{\rhTippSixDlog}{42}
+% r8_followup/verification_f1/results.json :: RE-T > tests > 6bit > perm_p  [V-F1, permutation G-test]
+\newcommand{\rhTippSixIndepP}{0.942}
+% r8_followup/verification_f1/results.json :: RE-T > tests > 6bit > eta_up95_compiled  [V-F1, 95% upper limit of eta]
+\newcommand{\rhTippSixEtaUp}{0.0015}
+% r8_followup/verification_f1/results.json :: RE-T > tests > 6bit > ruleS_A_line > claimed_min_logE
+\newcommand{\rhTippSixClaimedLogE}{\ensuremath{-}163.0}
+% r8_followup/verification_f1/results.json :: RE-T > tests > 6bit > ruleS_A_line > threshold
+\newcommand{\rhTippSixThr}{17.96}
+% r8_followup/verification_f1/results.json :: RE-T > tests > 6bit > top100_distinct_keys_author_order  [keys that pass the authors' top-100 criterion on the published data]
+\newcommand{\rhTippSixKeysPass}{49}
+% r8_followup/verification_f1/results.json :: RE-T > tests > 6bit > null_uniform_pass_claimed
+\newcommand{\rhTippSixUnifPass}{0.80}
+% r8_followup/verification_f1/results.json :: RE-T > parse_and_printed_counts > 6bit > total
+\newcommand{\rhTippSixShots}{16{,}384}
+% r8_followup/verification_f1/results.json :: RE-T > ideal_law > 5bit > author_decode_distribution > 25
+\newcommand{\rhTippFiveDecodeMass}{0.5}
+% derived: min of r8_followup/reeval_tippeconnic/results.json :: 5bit > top100_null_uniform_ab_ties and top100_uniform_tie_sensitivity > 5bit > [] > pass_rate_claimed
+\newcommand{\rhTippFiveUnifProdLo}{0.969}
+% derived: max of the same (tie-breaking variants)
+\newcommand{\rhTippFiveUnifProdHi}{0.971}
+% derived: len(r8_followup/verification_f1/results.json :: RE-T > controls)
+\newcommand{\rhTippControls}{6}
+% derived: count of r8_followup/verification_f1/results.json :: RE-T > controls > * > k7_in_top100
+\newcommand{\rhTippControlsPass}{6}
+% derived: len(r8_followup/verification_f1/results.json :: RE-L > logs)
+\newcommand{\rhLelliLogs}{14}
+% derived: entries of r8_followup/verification_f1/results.json :: RE-L > logs > *
+\newcommand{\rhLelliRuns}{23}
+% derived: len(r8_followup/verification_f1/results.json :: RE-L > reconstruction) (index_eq_d for all)
+\newcommand{\rhLelliCurves}{8}
+% r8_followup/verification_f1/results.json :: RE-L > noise_null_uniform_bits > 16 > P_direct_only  [uniform-bit pass rate per run]
+\newcommand{\rhLelliUnifLo}{0.460}
+% r8_followup/verification_f1/results.json :: RE-L > noise_null_uniform_bits > 16 > n_times_h  [uniform: n x per-shot direct-hit rate]
+\newcommand{\rhLelliUnifNhLo}{0.9999}
+% r8_followup/verification_f1/results.json :: RE-L > noiseless > mc_ch16_ripple > n_P_direct_hit  [noiseless circuit: n x per-shot direct-hit rate (V-F1 estimator)]
+\newcommand{\rhLelliNoiselessNPLo}{1.0001}
+% r8_followup/verification_f1/results.json :: RE-L > noiseless > mc_ch16_ripple > se
+\newcommand{\rhLelliNoiselessSeLo}{0.0005}
+% r8_followup/verification_f1/results.json :: RE-L > noise_null_uniform_bits > 16 > shots
+\newcommand{\rhLelliShotsLo}{20{,}000}
+% r8_followup/verification_f1/results.json :: RE-L > noise_null_uniform_bits > 17 > P_direct_only  [uniform-bit pass rate per run]
+\newcommand{\rhLelliUnifHi}{0.264}
+% r8_followup/verification_f1/results.json :: RE-L > noise_null_uniform_bits > 17 > n_times_h  [uniform: n x per-shot direct-hit rate]
+\newcommand{\rhLelliUnifNhHi}{1.0000}
+% r8_followup/verification_f1/results.json :: RE-L > noiseless > mc_ch17_ripple > n_P_direct_hit  [noiseless circuit: n x per-shot direct-hit rate (V-F1 estimator)]
+\newcommand{\rhLelliNoiselessNPHi}{0.9994}
+% r8_followup/verification_f1/results.json :: RE-L > noiseless > mc_ch17_ripple > se
+\newcommand{\rhLelliNoiselessSeHi}{0.0004}
+% r8_followup/verification_f1/results.json :: RE-L > noise_null_uniform_bits > 17 > shots
+\newcommand{\rhLelliShotsHi}{20{,}000}
+% derived: len(r8_followup/verification_f1/results.json :: RE-L > logs > challenge_6-multirun.txt)
+\newcommand{\rhLelliCtlRuns}{10}
+% derived: entries with failed = false
+\newcommand{\rhLelliCtlSucc}{4}
+% r8_followup/verification_f1/results.json :: RE-L > noise_null_uniform_bits > 6ctl_8shots > shots
+\newcommand{\rhLelliCtlShots}{8}
+% r8_followup/verification_f1/results.json :: RE-L > noise_null_uniform_bits > 6ctl_8shots > P_success_direct_plus_pair_MC  [uniform-bit pass rate per control run (code-exact procedure)]
+\newcommand{\rhLelliCtlUnif}{0.244}
+% derived: binomial P(X >= rhLelliCtlSucc | rhLelliCtlRuns, rhLelliCtlUnif)
+\newcommand{\rhLelliCtlTail}{0.21}
+% r8_followup/reeval_teygu/results.json :: problem > group_order
+\newcommand{\rhTeyguOrder}{7}
+% derived: parsed from r8_followup/reeval_teygu/results.json :: problem > curve
+\newcommand{\rhTeyguField}{13}
+% derived: len(r8_followup/reeval_teygu/results.json :: problem > keys)
+\newcommand{\rhTeyguKeys}{6}
+% derived: len(r8_followup/reeval_teygu/results.json :: d_certified_keys_under_our_standard)
+\newcommand{\rhTeyguCertified}{0}
+% r8_followup/verification_f1b/results.json :: RE-TEYGU > p_joint_randomization
+\newcommand{\rhTeyguJointP}{\ensuremath{1.4\times10^{-3}}}
+% derived: rhTeyguKeys factorial
+\newcommand{\rhTeyguPerms}{720}
+% derived: argmin over r8_followup/verification_f1b/results.json :: RE-TEYGU > key_bounds_lp_max_theta
+\newcommand{\rhTeyguWeakKey}{2}
+% r8_followup/verification_f1b/results.json :: RE-TEYGU > key_bounds_lp_max_theta > 2
+\newcommand{\rhTeyguWeakBound}{14.92}
+% derived: min of positive r8_followup/verification_f1b/results.json :: RE-TEYGU > noise_pass_rates > uniform128 > pass_rate_by_true_key
+\newcommand{\rhTeyguUnifLo}{0.247}
+% derived: max of the same
+\newcommand{\rhTeyguUnifHi}{0.254}
+% derived: keys with pass rate 0
+\newcommand{\rhTeyguUnifZeroKeys}{2}
+% r8_followup/verification_f1b/results.json :: RE-TEYGU > noise_pass_rates > uniform128 > reps
+\newcommand{\rhTeyguUnifReps}{200{,}000}
+% derived: len(r8_followup/reeval_geoalpine/results.json :: runs) (constants contain d in all)
+\newcommand{\rhGeoRuns}{18}
+% derived: runs IBM-P1, IBM-R1, IBM-R2, IBM-R3 of r8_followup/verification_f1b/results.json :: RE-GEO > independence_and_rule_s
+\newcommand{\rhGeoIbmRuns}{4}
+% derived: min over r8_followup/verification_f1b/results.json :: RE-GEO > independence_and_rule_s > runs > IBM-* > MI_full > [1]
+\newcommand{\rhGeoIbmPLo}{0.21}
+% derived: max of the same
+\newcommand{\rhGeoIbmPHi}{0.94}
+% r8_followup/verification_f1b/results.json :: RE-GEO > large_runs_exact_law > 19bit_t12 > true_key > p
+\newcommand{\rhGeoNineteenPA}{0.64}
+% r8_followup/verification_f1b/results.json :: RE-GEO > large_runs_exact_law > 19bit_t14 > true_key > p
+\newcommand{\rhGeoNineteenPB}{0.56}
+% r8_followup/verification_f1b/results.json :: RE-GEO > large_runs_exact_law > 22bit_t12 > true_key > p
+\newcommand{\rhGeoTwentyTwoP}{0.093}
+% derived: parsed from key name r8_followup/verification_f1b/results.json :: RE-GEO > large_runs_exact_law > 19bit_t12
+\newcommand{\rhGeoNineteenBits}{19}
+% derived: parsed from key name r8_followup/verification_f1b/results.json :: RE-GEO > large_runs_exact_law > 22bit_t12
+\newcommand{\rhGeoTwentyTwoBits}{22}
+% r8_followup/verification_f1b/results.json :: RE-GEO > success_flag_uniform > n7_t6_N1024 > reps
+\newcommand{\rhGeoFlagReps}{2{,}000}
+% r8_followup/verification_f1b/results.json :: RE-GEO > success_flag_uniform > n31_t8_N1024 > rate
+\newcommand{\rhGeoFlagThirtyOne}{0.535}
+% derived: min of r8_followup/verification_f1b/results.json :: RE-GEO > null_pass_rates > their_rule > N1_N294|N1_N512 > S1_LR > rate
+\newcommand{\rhGeoSOneUnifLo}{4.5\%}
+% derived: max of the same
+\newcommand{\rhGeoSOneUnifHi}{6.5\%}
+% r8_followup/verification_f1b/results.json :: RE-GEO > null_pass_rates > their_rule > N4_N512_eps0.2 > S1_LR > rate  [key-free copy noise]
+\newcommand{\rhGeoSOneCopy}{50.5\%}
+% derived: parsed from key name r8_followup/verification_f1b/results.json :: RE-GEO > null_pass_rates > their_rule > N4_N512_eps0.2
+\newcommand{\rhGeoCopyEps}{0.2}
+% derived: r8_followup/verification_f1b/results.json :: RE-GEO > null_pass_rates > rule_s_B > N4_N512_eps0.2 > cert_other / reps (our rule-S-type decision, wrong key)
+\newcommand{\rhGeoRuleSWrong}{36.5\%}
+% r8_followup/reeval_geoalpine/results.json :: summary > rule_s_B_cert_rates_keyfree > N4_N512_eps0.2
+\newcommand{\rhGeoRuleSWrongProd}{25.5\%}
+% derived: min key of r8_followup/frontier_curves/results.json :: prediction > rows
+\newcommand{\rhFrRLo}{11}
+% derived: max key of r8_followup/frontier_curves/results.json :: prediction > rows
+\newcommand{\rhFrRHi}{31}
+% derived: number of keys of r8_followup/frontier_curves/results.json :: prediction > rows
+\newcommand{\rhFrROrders}{7}
+% derived: largest r of r8_followup/frontier_curves/results.json :: prediction > rows > r > designs > H-direct-like* > K-median > opt > budget_B_all_keys > fits
+\newcommand{\rhFrMaxKmedianOpt}{17}
+% derived: largest r of r8_followup/frontier_curves/results.json :: prediction > rows > r > designs > H-direct-like* > K-median > cons > budget_B_all_keys > fits
+\newcommand{\rhFrMaxKmedianCons}{11}
+% derived: largest r of r8_followup/frontier_curves/results.json :: prediction > rows > r > designs > H-direct-like* > K-good > opt > budget_B_all_keys > fits
+\newcommand{\rhFrMaxKgoodOpt}{19}
+% derived: largest r of r8_followup/frontier_curves/results.json :: prediction > rows > r > designs > H-direct-like* > K-good > cons > budget_B_all_keys > fits
+\newcommand{\rhFrMaxKgoodCons}{13}
+% r8_followup/frontier_curves/results.json :: prediction > rows > 17 > designs > H-direct-like-(4,4) > K-median > opt > n90_methodB  [r = 17, H-direct-like-(4,4)]
+\newcommand{\rhFrKmedianOptNNinety}{20{,}412}
+% r8_followup/frontier_curves/results.json :: prediction > rows > 17 > designs > H-direct-like-(4,4) > K-median > opt > budget_B_all_keys > seconds  [base R5 model, all keys and two KATs]
+\newcommand{\rhFrKmedianOptSec}{174}
+% r8_followup/frontier_curves/results.json :: prediction > rows > 17 > designs > H-direct-like-(4,4) > K-median > opt > budget_B_all_keys_pess > seconds  [pessimistic model]
+\newcommand{\rhFrKmedianOptSecPess}{439}
+% r8_followup/frontier_curves/results.json :: prediction > rows > 17 > designs > H-direct-like-(4,4) > K-median > opt > B  [CZ per block]
+\newcommand{\rhFrKmedianOptB}{201}
+% r8_followup/frontier_curves/results.json :: prediction > rows > 17 > breakeven_B_Hlike44_allkeys > K-median > B_star  [break-even CZ per block (all keys, base budget)]
+\newcommand{\rhFrKmedianOptBStar}{258}
+% r8_followup/frontier_curves/results.json :: prediction > rows > 19 > designs > H-direct-like-(4,4) > K-good > opt > n90_methodB  [r = 19, H-direct-like-(4,4)]
+\newcommand{\rhFrKgoodOptNNinety}{24{,}472}
+% r8_followup/frontier_curves/results.json :: prediction > rows > 19 > designs > H-direct-like-(4,4) > K-good > opt > budget_B_all_keys > seconds  [base R5 model, all keys and two KATs]
+\newcommand{\rhFrKgoodOptSec}{253}
+% r8_followup/frontier_curves/results.json :: prediction > rows > 19 > designs > H-direct-like-(4,4) > K-good > opt > budget_B_all_keys_pess > seconds  [pessimistic model]
+\newcommand{\rhFrKgoodOptSecPess}{595}
+% r8_followup/frontier_curves/results.json :: prediction > rows > 19 > designs > H-direct-like-(4,4) > K-good > opt > B  [CZ per block]
+\newcommand{\rhFrKgoodOptB}{316}
+% r8_followup/frontier_curves/results.json :: prediction > rows > 19 > breakeven_B_Hlike44_allkeys > K-good > B_star  [break-even CZ per block (all keys, base budget)]
+\newcommand{\rhFrKgoodOptBStar}{375}
+% r8_followup/frontier_curves/results.json :: prediction > rows > 13 > designs > H-direct-like > K-good > cons > n90_methodB  [r = 13, H-direct-like]
+\newcommand{\rhFrKgoodConsNNinety}{6{,}995}
+% r8_followup/frontier_curves/results.json :: prediction > rows > 13 > designs > H-direct-like > K-good > cons > budget_B_all_keys > seconds  [base R5 model, all keys and two KATs]
+\newcommand{\rhFrKgoodConsSec}{63}
+% r8_followup/frontier_curves/results.json :: prediction > rows > 13 > designs > H-direct-like > K-good > cons > budget_B_all_keys_pess > seconds  [pessimistic model]
+\newcommand{\rhFrKgoodConsSecPess}{203}
+% r8_followup/frontier_curves/results.json :: prediction > rows > 13 > designs > H-direct-like > K-good > cons > B  [CZ per block]
+\newcommand{\rhFrKgoodConsB}{243}
+% derived: r8_followup/frontier_curves/results.json :: prediction > rows > 17 > designs > H-direct-like > K-median > cons > B / opt > B
+\newcommand{\rhFrConsBlockRatio}{3.0}
+% r8_followup/frontier_stats/results.json :: alpha_allocation > 6 > A_thr1_nats  [pair threshold at r = 31]
+\newcommand{\rhFrThrHi}{17.288}
+% r8_followup/frontier_stats/results.json :: alpha_allocation > 6 > A_alpha1  [alpha1 at r = 31]
+\newcommand{\rhFrAlphaHi}{\ensuremath{3.10\times10^{-8}}}
+% derived: min over r8_followup/frontier_stats/results.json :: power > *|31 > alpha_factor
+\newcommand{\rhFrMultLo}{1.049}
+% derived: max of the same
+\newcommand{\rhFrMultHi}{1.060}
 
 % ---- M4H ---------------------------------------------------------
 % r6_m4_redesign/verification/v_eval3/results.json :: verdict > overall (anchored); = r6_m4_redesign/verification/v_eval3/results_parallel.json :: verdict; = r6_m4_redesign/MILESTONE_H.md :: 판정 기록 > 최종 판정  [final M4H verdict (V-eval3 = parallel judge = MILESTONE_H.md final record)]
@@ -1700,3 +2062,25 @@
 \newcommand{\MfourHParHEightCampaigns}{378{,}900}
 % r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H8 > deciding_numbers :: regex /(\d[\d,]*) false certifications / ([\d,]+) campaigns/ group 1  [parallel judge H8: false certifications in those campaigns]
 \newcommand{\MfourHParHEightFalseCert}{0}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H1 > deciding_numbers :: regex /mutations (\d[\d,]*)/(\d[\d,]*) rejected/ group 1  [parallel judge H1: mutated blocks rejected (all tested)]
+\newcommand{\MfourHRhParHOneMutations}{576}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H1 > deciding_numbers :: regex /noiseless max TVD ([0-9.]+e-\d+)/ group 1  [parallel judge H1: max noiseless TVD incl. QASM3 re-parse]
+\newcommand{\MfourHRhParHOneTvd}{\ensuremath{6.9\times10^{-15}}}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H2 > deciding_numbers :: regex /pins rev1 (\d+)/(\d+)/ group 1  [parallel judge H2: pinned sha256 values of rev 1 that match (all)]
+\newcommand{\MfourHRhParHTwoPins}{53}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H2 > deciding_numbers :: regex /tamper (\d+)/(\d+) as expected/ group 1  [parallel judge H2: tamper cases behaving as expected (all)]
+\newcommand{\MfourHRhParHTwoTamper}{22}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H2 > deciding_numbers :: regex /leak search ([\d,]+) files: (\d+) LEAK/ group 1  [parallel judge H2: files in the leak search (0 LEAK)]
+\newcommand{\MfourHRhParHTwoLeakFiles}{3{,}089}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H6 > deciding_numbers :: regex /(\d+)/(\d+) audited runs in empty dirs with (\d+) violations/ group 1  [parallel judge H6: audited analyst runs in empty directories (0 violations)]
+\newcommand{\MfourHRhParHSixRuns}{9}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H3 > deciding_numbers :: regex /x(\d\.\d+) (0\.\d+) \(rev1\)/ group 1  [parallel judge H3 (report only): degradation factor between x1.5 and x2]
+\newcommand{\MfourHRhParCliffFactor}{1.75}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: criteria > H3 > deciding_numbers :: regex /x(\d\.\d+) (0\.\d+) \(rev1\)/ group 2  [parallel judge H3 (report only): P(success) at that factor, rev 1]
+\newcommand{\MfourHRhParCliffP}{0.2775}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: open_issues > 5 :: regex /min correct-key pair margin at x1\.5 ([0-9.]+) nats/  [parallel judge: smallest correct-key pair-test margin at x1.5 (nats)]
+\newcommand{\MfourHRhParCliffMargin}{1.74}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: disagreements > 2 :: regex /Job-B-only stage-constant errors \((\d[\d,]*)/(\d[\d,]*) total incl\. swap\)/ group 1  [parallel judge H8: false certifications that the rev-0 replica rule let through (Job-B-only swap and stage-constant errors)]
+\newcommand{\MfourHRhParRevZeroFc}{246}
+% r6_m4_redesign/verification/v_eval3/results_parallel.json :: disagreements > 2 :: regex /Job-B-only stage-constant errors \((\d[\d,]*)/(\d[\d,]*) total incl\. swap\)/ group 2  [parallel judge H8: campaigns in that rev-0 comparison]
+\newcommand{\MfourHRhParRevZeroTrials}{55{,}200}

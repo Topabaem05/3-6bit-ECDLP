@@ -78,6 +78,12 @@ def main(argv=None):
         try:
             ids_reg = rec["ids_registered_order"]
             ids_sub = rec.get("ids_submission_order") or ids_reg
+            ret = []
+            for pr_ in list(res):
+                md_ = getattr(pr_, "metadata", None) or {}
+                cm_ = md_.get("circuit_metadata") if isinstance(md_, dict) else None
+                ret.append(cm_.get("id") if isinstance(cm_, dict) else None)
+            rec["returned_metadata_order"] = ret
             res_reg = res
             if ids_sub != ids_reg:
                 if sorted(ids_sub) != sorted(ids_reg):
@@ -96,6 +102,10 @@ def main(argv=None):
             rec["shots_match_registration"] = [p["n"] for p in ex["pubs"]] == n_reg
             with open(os.path.join(P["publish"], f"shots_{a.job}.sha256"), "w") as fh:
                 fh.write(f"{ex['file_sha256']}  shots_{a.job}.json\n")
+            if ids_sub != ids_reg:            # v4.1 submission record (published with the shot file; no key)
+                H.dump_json(dict(job=a.job, submitted_order=ids_sub, returned_metadata_order=ret,
+                                 job_id=rec.get("job_id"), shots_file_sha256=ex["file_sha256"]),
+                            os.path.join(P["publish"], f"submission_{a.job}.json"))
             outcome = "EXPORTED"
         except Exception as exc:
             rec["export_error"] = f"{type(exc).__name__}: {exc}"[:500]
