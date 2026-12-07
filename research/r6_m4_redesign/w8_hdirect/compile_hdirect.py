@@ -192,7 +192,7 @@ def choose_placement(entries, rule="a-only"):
     for e in entries:
         common = set(e) if common is None else common & set(e)
     cands = []
-    for pk in common:
+    for pk in sorted(common):
         cost = (sum(e[pk][1]["cz"] for e in entries), sum(e[pk][1]["cz_depth"] for e in entries))
         cands.append((cost, tuple(int(q) for q in pk.split(",")), pk))
     cands.sort()
