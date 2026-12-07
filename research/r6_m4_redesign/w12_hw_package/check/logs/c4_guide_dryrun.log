@@ -20,3 +20,32 @@ OK  rc=0 A16 s4f_analyst prepare --job A    cd /private/tmp/claude-501/s/4603371
 OK  rc=0 A17 s4f_analyst run --job A  job flags: complete=True canary_ok=True kf_alarm=False order_guard_flags=0
 OK  rc=1 A18 s4g_referee gate WITHOUT the publication flag (must refuse)  REFUSED: publish the analyst commitment(s) first, then add --i-published-the-commitments
 OK  rc=0 A18' s4g_referee gate --i-published-the-commitments  -> next_cap_B.json sha256 41ea3f4be06ba50e43af3b2d4905f31cdee50a2f155d0c70ca45d182074d2367
+OK  rc=0 A19 s4d_submit --job B --offline --accept-outside-sim-region (Aer stand-in)  OFFLINE job B done (qiskit-aer, noiseless) -> /private/tmp/claude-501/s/460337186513/scratchpad/chk/c4/ws/operator/job_B.json
+OK  rc=0 A20 s4e_fetch --job B  shot counts equal the registration: True
+OK  rc=0 A21 s4f_analyst prepare --job B    cd /private/tmp/claude-501/s/460337186513/scratchpad/chk/c4/ws/analyst_B && python -I -B analyst.py --shots shots_B.json --view analyst_vi
+OK  rc=0 A22 s4f_analyst run --job B  job flags: complete=True canary_ok=True kf_alarm=False order_guard_flags=0
+OK  rc=0 A23 s4g_referee final --i-published-the-commitments  certified correct 10/10, false certifications reported 0  -> publish/outcome.json sha256 3ceb4d14267940d333575750a35b372f9ad3ebd6b00a15e628d
+OK  rc=0 A24 s6_package  package /private/tmp/claude-501/s/460337186513/scratchpad/chk/c4/ws/return: public 2 dirs, files total 73; leakscan exit 0 (clean)
+OK  rc=1 A24' s6_package again (second bundle must be refused)  REFUSED: /private/tmp/claude-501/s/460337186513/scratchpad/chk/c4/ws/return exists; move it away first
+{
+ "outcome": {
+  "outcome": "success",
+  "n_certified_correct": 10,
+  "n_false_reported": 0,
+  "n_targets": 10
+ },
+ "writes_outside_ws": {
+  "changed": 0,
+  "added": 0,
+  "where": []
+ },
+ "leakscan_publish": {
+  "rc": 0,
+  "n_files": 6,
+  "n_findings": 0
+ },
+ "own_id_key_pair_hits_in_publish_and_handoff": 0,
+ "all_steps_as_expected": true,
+ "no_traceback_on_ibm_steps": true,
+ "sec": 195.6
+}
