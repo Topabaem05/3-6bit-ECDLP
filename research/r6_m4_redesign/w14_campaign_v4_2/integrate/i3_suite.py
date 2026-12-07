@@ -602,13 +602,16 @@ def integrate_branches(E, M, H, want):
             ok = ok and check(summ)
         keep = {k: summ.get(k) for k in ("outcome", "reason", "n_certified_correct", "n_false_reported", "duplicate",
                                           "randomisation", "gate")}
+        o = R.outcome(ws) or {}
+        tr = o.get("trail") or []
+        keep["last_trail"] = {k: tr[-1].get(k) for k in ("job", "kind", "action", "validity", "reasons")} if tr else None
         return dict(ok=ok, **keep)
     B("I28_A_registers_swapped_gate_STOP", lambda: data_branch(
         "i28", {"A": [{"op": "swap_regs", "pubs": "all"}]}, "no-conclusion",
         lambda s: s["gate"]["action"] == "STOP"))
     B("I29_B_registers_swapped_INVALID", lambda: data_branch(
         "i29", {"B": [{"op": "swap_regs", "pubs": "all"}]}, "no-conclusion",
-        lambda s: "INVALID" in json.dumps(s.get("reason")) or s["n_certified_correct"] == 0))
+        lambda s: "invalidated" in (s.get("reason") or "")))      # referee_targets reason "job B invalidated: ..."
     B("I30_B_cb_bit_order_reversed_INVALID", lambda: data_branch(
         "i30", {"B": [{"op": "bitrev", "reg": "cb", "pubs": "all"}]}, "no-conclusion"))
     B("I32_A_KAT_data_copied_into_KF_gate_STOP", lambda: data_branch(
