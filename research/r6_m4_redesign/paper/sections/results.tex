@@ -213,7 +213,7 @@ was not certified in A$'$). From \Kx{\facOnePtFive} on, the procedure always sto
 certified in A$'$ in \stopKatShareXOnePtFive{} of campaigns, the shot table runs out in
 \stopTableShareXOnePtFive{} and the cap binds in \stopCapShareXOnePtFive. This is mostly the
 conservatism of the registered procedure: with a fixed $N=\nGridFourZeroNineSixZero$ (targets
-only, no KAT gate; \rlFixedTrialsLdirect{} simulated tables) \Ldirect{} certifies all keys at
+only, no KAT gate; \rlFixedTrialsLdirect{} simulated runs) \Ldirect{} certifies all keys at
 \xf{\facOnePtFive} with probability
 \pAllTenFixedLdirectKmedianXOnePtFiveNFourZeroNineSixZero. No false certification occurred in
 \ocTables{} simulated campaign tables or in \keylessNullTrialsWSeven{} key-free null tables
@@ -224,8 +224,8 @@ only, no KAT gate; \rlFixedTrialsLdirect{} simulated tables) \Ldirect{} certifie
 \caption{Probability that all \numKeys{} targets are certified. ``v3'' is the registered
 adaptive \Ldirect{} campaign including the KAT gate, shot rule and cap (\campaignTrials{}
 campaigns per scenario). ``Fixed'' columns simulate the targets only, without a KAT gate, at a
-fixed $N$ per key, with \rlFixedTrialsLdirect{} simulated tables per scenario and column, so the
-four printed decimals overstate their resolution. The \Hdirect{} column uses the fixed $\NT$
+fixed $N$ per key, with \rlFixedTrialsLdirect{} (\Ldirect) and \rlFixedTrialsHdirect{} (\Hdirect)
+simulated runs per scenario, so the four printed decimals overstate their resolution. The \Hdirect{} column uses the fixed $\NT$
 that decision H-D1 chose for campaign v4 (not registered in this draft) and the first-iteration
 \Hdirect{} circuits; its end-to-end value with the gate is milestone criterion H3
 (Section~\ref{sec:hardware}). \simcaveat}
@@ -280,14 +280,14 @@ the target-only success probabilities are \pAllTenFixedLdirectKmedianNOneSixThre
 $N=\nGridFourZeroNineSixZero$ also covers \xf{\facOnePtFive} but costs
 \costFixedLdirectFortyKBase~s (\costFixedLdirectFortyKPessPub~s). \Hdirect{} at
 $N=\numHDirectFixedNT$ certifies all keys in every scenario up to \Kx{\facOnePtFive} in
-\rlFixedTrialsHdirect{} simulated tables per scenario; at \xf{\facTwo} and beyond it does not
+\rlFixedTrialsHdirect{} simulated runs per scenario; at \xf{\facTwo} and beyond it does not
 certify all keys, without any false certification. A W7 cost plan for it needs
 \shotsHdirectFixed{} shots and \qpuHdirectFixedBase~s (\qpuHdirectFixedPessPerPub~s pessimistic
 per PUB, with \durHdirectMax~$\mu$s and \durHdirectPess~$\mu$s circuits). That plan runs the KATs
-with \rlKatShotsHdirPlan{} shots, and at \xf{\facOnePtFive} and \rlKatShotsHdirPlan{} shots the
-smallest per-key certification probability in the same target-only simulation is
-\rlHdirMinPXOnePtFiveKatN, so a gate that requires both KATs to pass could stop such a campaign
-often; the v4 design runs the KATs with \vFourJobAShots{} shots (Section~\ref{sec:hardware}). These
+with \rlKatShotsHdirPlan{} shots; at \xf{\facOnePtFive} KAT key \rlKatWeakKey{} is then
+certified with probability \rlKatWeakP, so a gate that requires both KATs to pass would let only
+about \rlKatGatePassPct{} of such campaigns through (estimate in the internal report). The v4
+design runs the KATs with \vFourJobAShots{} shots (Section~\ref{sec:hardware}). These
 \Hdirect{} rows simulate the targets only and use the first-iteration \Hdirect{} circuits; the
 end-to-end behaviour with the KAT gate is what milestone M4H tests.
 
@@ -299,7 +299,7 @@ that all \numKeys{} targets are certified per scenario for the registered \Ldire
 campaign v3 (\campaignTrials{} campaigns per scenario), for \Ldirect{} with fixed $N$, and for
 \Hdirect{} with the fixed $\NT=\numHDirectFixedNT$ that decision H-D1 chose for campaign v4 (not
 registered in this draft); fixed-$N$ rows simulate the targets only (\rlFixedTrialsLdirect{} runs
-per scenario). The adaptive campaign stops without certifying (no false certification) from
+per scenario for \Ldirect, \rlFixedTrialsHdirect{} for \Hdirect). The adaptive campaign stops without certifying (no false certification) from
 \xf{\facOnePtFive} on, mainly because the KAT escalation does not certify. The false-certification
 count printed in (a) covers the \ocTables{} \Ldirect{} campaign tables and the \rlHdTables{}
 \Hdirect{} fixed-$N$ tables (\rlFigFiveTables{} in total). (b) Modelled QPU seconds of each

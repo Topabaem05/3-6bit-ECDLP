@@ -33,7 +33,8 @@ Labels are lexicographic, not discrete-logarithm indices. If each point $[j]G$ w
 index $j$, the controlled translation by $Q$ would add the constant $d$ to an index register, and
 the key would appear as a gate parameter. In \Ldirect, \Lconj{} and \Hdirect{} every stage starts
 and ends in lexicographic labels (the relabelling inside an \Lconj{} stage depends only on that
-stage's own constant); only \Lmerged{} lets $d$ be read from the circuit.
+stage's own constant); only \Lmerged{} exposes $d$ in its structure. (Anyone who simulates a
+circuit can still find its key at this group size; Section~\ref{sec:limits}.)
 
 \subsection{Key-free, table-keyed compilation}\label{sec:design:compile}
 
@@ -78,9 +79,9 @@ The only native CZ lower bound we proved, from operator-Schmidt ranks across the
 minimality claim.
 
 \paragraph{\Lconj{} and \Lmerged.} \Lconj{} blocks cost
-\lconjBlockMin--\lconjBlockMax{} CZ per stage on \TFive. Before optimisation, about
-\lconjRelabelPct{} of a block's raw CZ count lies in the two uncontrolled relabellings (mean over
-the constants of the pre-optimisation counts, not a share of the final counts). The minimum cost of the controlled $r$-cycle core
+\lconjBlockMin--\lconjBlockMax{} CZ per stage on \TFive. About \lconjRelabelPct{} of a block's CZ
+count before optimisation lies in the two uncontrolled relabellings (mean over the constants; not
+a share of the final counts). The minimum cost of the controlled $r$-cycle core
 (\coreMinTFive{} on \TFive, \coreMinPathFive{} on \PathFive) is proved only inside a gate-cost
 model, not as a native CZ bound. \Lmerged{} is cheaper but structure-exposing and excluded.
 
@@ -174,9 +175,8 @@ with the range over keys (\Lmerged{} is structure-exposing and hatched). (b) Wor
 $\NNinety$ under \ruleR{} for \Hdirect{} circuits padded with logically trivial CZ pairs: at
 \Kmedian{} the crossings are near \breakevenKmedianLow{} CZ ($\NNinety=\breakevenTargetLow$) and
 \breakevenKmedianHigh{} CZ ($\NNinety=\breakevenTargetHigh$). Points below \czHdirectRefKey{} CZ
-(the unpadded circuit for key \numPackageKey) are an error-scaled emulation. Triangles mark
-padded circuits with $\NNinety=\infty$ (\ruleR{} never certifies the worst key, whatever $N$);
-they are drawn at an arbitrary fixed height near the top of the panel, which is not a value of
-$\NNinety$. Not recomputed under \ruleS. \simcaveat}
+(the unpadded circuit for key \numPackageKey) are an error-scaled emulation. Arrows above
+the top of the axis mark padded circuits with $\NNinety=\infty$ (\ruleR{} never certifies the
+worst key, whatever $N$); $\infty$ has no position on the logarithmic axis. Not recomputed under \ruleS. \simcaveat}
 \label{fig:resources}
 \end{figure}

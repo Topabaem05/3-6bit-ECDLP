@@ -94,7 +94,7 @@ def classify_dyld(paths, log, adir):
         if not p.startswith("/"):
             out["dyld_notice_without_path"] = out.get("dyld_notice_without_path", 0) + 1   # e.g. 'move loaded to delayed: X'
             continue
-        rp = os.path.realpath(p)
+        rp = L.nfc(p)
         if rp.startswith(("/usr/lib/", "/System/")) or p.startswith(("/usr/lib/", "/System/")):
             c = "system"
         elif roots and roots["numpy"] and rp.startswith(roots["numpy"] + "/"):
@@ -103,7 +103,7 @@ def classify_dyld(paths, log, adir):
             c = "python_base"
         elif roots and rp.startswith(roots["prefix"] + "/"):
             c = "venv_other"
-        elif rp.startswith(os.path.realpath(L.REPO) + "/"):
+        elif rp.startswith(L.nfc(L.REPO) + "/"):
             c = "REPO_NON_RUNTIME"
         else:
             c = "OTHER"

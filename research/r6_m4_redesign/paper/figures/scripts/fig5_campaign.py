@@ -7,7 +7,8 @@ Evidence (read-only):
   r6_m4_redesign/w7_campaign/out/s5_hdirect.json fixed-N OC and budget (H-direct)
   r6_m4_redesign/w7_campaign/out/s2_budget.json  QPU-time model per campaign path
   r6_m4_redesign/MILESTONE.md                    criterion E (600 s x 80 %)
-  r6_m4_redesign/MILESTONE_H.md                  H-direct fixed N_T (decision H-D1)
+  r6_m4_redesign/MILESTONE_H.md                  H-direct fixed N_T (decision H-D1; v4 not yet registered)
+  r6_m4_redesign/SPEC.md                         rolling budget window (days)
 Only aggregated quantities are used (p_all10, path totals); per-key results in
 file-ID order are never read.  Simulation-only, assumed noise and QPU-time model.
 """
@@ -44,6 +45,7 @@ def main():
     crit = ev.milestone_constants(rec)
     hd1 = ev.m4h_constants(rec)["HD1_fixed_NT"]
     limit = crit["E_total_s"] * crit["E_fraction_pct"] / 100.0
+    days = rec.regex("r6_m4_redesign/SPEC.md", r"per rolling (\d+) days", cast=int)
 
     prot = {r["scenario"]: r for r in oc["protocol_rows"] if r["tag"] == "main"}
     scen = [s for s in SCEN_LABEL if s in prot]
@@ -81,8 +83,9 @@ def main():
     colors.append(fl.ROLE["H-direct"])
     hatches.append(None)
 
-    false_total = oc["false_certifications_total"] + hd["false_cert_total"]
-    tables_total = oc["tables_total"] + hd["tables_total"]
+    # Scopes kept apart (audit v0.1 m12): the text quotes the L-direct (s3_oc) total on its own.
+    falseL, tablesL = oc["false_certifications_total"], oc["tables_total"]
+    falseH, tablesH = hd["false_cert_total"], hd["tables_total"]
 
     fl.apply_publication_style(fl.FigureStyle(font_size=16, axes_linewidth=2))
     fig = plt.figure(figsize=(17.0, 11.6))
@@ -103,8 +106,8 @@ def main():
     ax.axhline(1.0, color=fl.ROLE["guide"], lw=0.8, ls=":", zorder=0)
     ax.legend(loc="upper center", ncol=2, fontsize=11.5, bbox_to_anchor=(0.5, 1.02),
               columnspacing=1.5)
-    ax.text(0.995, 0.6, f"False certifications: {false_total} in {tables_total:,}\nsimulated "
-            "target/KAT tables (W7)", transform=ax.transAxes, ha="right", va="center",
+    ax.text(0.995, 0.6, f"False certifications (W7 simulated tables):\nL-direct {falseL} in {tablesL:,}; "
+            f"H-direct fixed N {falseH} in {tablesH:,}", transform=ax.transAxes, ha="right", va="center",
             fontsize=11.5, color=fl.PALETTE["grey_2"])
     ax.text(0.995, 0.42, "Bars without a printed value are ≥ 0.9995.\nError bars: Wilson 95 %.",
             transform=ax.transAxes, ha="right", va="center", fontsize=11, color=fl.PALETTE["grey_2"])
@@ -138,13 +141,13 @@ def main():
                 mfc=col if filled else "white", mec=col, mew=1.8, zorder=5)
     ax.axhline(limit, color=fl.ROLE["limit"], lw=2.2, ls="--", zorder=2)
     ax.text(15, limit + 8, f"limit {limit:.0f} s = {crit['E_fraction_pct']:.0f} % of "
-            f"{crit['E_total_s']:.0f} s per 28 days (criterion E)", fontsize=12, va="bottom",
+            f"{crit['E_total_s']:.0f} s per {days} days (criterion E)", fontsize=12, va="bottom",
             color=fl.ROLE["limit"])
     ax.axhline(crit["E_total_s"], color=fl.ROLE["guide"], lw=1.2, ls=":", zorder=2)
     ax.text(15, crit["E_total_s"] + 8, f"{crit['E_total_s']:.0f} s Open Plan allowance",
             fontsize=11.5, va="bottom", color=fl.ROLE["guide"])
     worst = bud["worst_allowed"]
-    ax.annotate(f"worst allowed path {worst['path'].replace('->', '→')}\n"
+    ax.annotate(f"worst allowed path: probes → {worst['path'].replace('->', '→')}, {worst['jobs']} jobs\n"
                 f"{worst['base_one']:.1f} s (base) … {worst['pess_per_pub']:.1f} s "
                 f"(pessimistic, per PUB)",
                 (worst["shots"] / 1e3, worst["pess_per_pub"]), xytext=(620, 405),
@@ -159,9 +162,12 @@ def main():
                 color=fl.ROLE["H-direct-line"],
                 arrowprops=dict(arrowstyle="->", color=fl.ROLE["H-direct-line"], lw=1.4))
     thr = bud["per_shot_cost_threshold"]["rows"]["worst allowed (A, A', B at cap)"]
+    k1 = next(k for k in thr.keys() if k.startswith("per_shot_ms_one_subjob_"))
+    k2 = next(k for k in thr.keys() if k.startswith("per_shot_ms_per_pub_") and k[-2:] == k1[-2:])
+    ovh = k1.rsplit("_", 1)[1].rstrip("s")  # overhead per sub-job, from the key name (e.g. '2s')
     ax.text(0.995, 0.03, f"Worst allowed path exceeds {limit:.0f} s if the real per-shot cost "
-            f"exceeds {thr['per_shot_ms_one_subjob_2s']:.3f} ms\n(1 sub-job per job) or "
-            f"{thr['per_shot_ms_per_pub_2s']:.3f} ms (per PUB), with 2 s overhead per sub-job.",
+            f"exceeds {thr[k1]:.3f} ms\n(1 sub-job per job) or "
+            f"{thr[k2]:.3f} ms (per PUB), with {ovh} s overhead per sub-job.",
             transform=ax.transAxes, ha="right", va="bottom", fontsize=11,
             color=fl.PALETTE["grey_2"])
     ax.set_xlim(0, max(p["shots"] for p in paths) / 1e3 * 1.04)
@@ -193,10 +199,11 @@ def main():
         "Campaign operating characteristic and budget (W7, simulated on exact laws). (a) Probability that all "
         "10 target keys are certified, per noise scenario, for the registered L-direct adaptive campaign v3 "
         f"(KAT gate, N_T rule and budget cap included; {ntr:,} simulated campaigns per scenario), for L-direct "
-        "with fixed N per key, and for H-direct with the fixed N_T registered for campaign v4 "
+        "with fixed N per key, and for H-direct with the fixed N_T chosen by decision H-D1 for campaign v4 (not yet registered) "
         f"(N = {hd1:,}); the fixed-N rows simulate the targets only, without the KAT gate. The adaptive "
         "campaign stops without certifying (no false certification) at x1.5 and above, mainly because the KAT "
-        "escalation does not certify. (b) Modelled QPU seconds for each campaign path versus total shots, under "
+        f"escalation does not certify. False certifications: L-direct {falseL} in {tablesL:,} simulated tables, "
+        f"H-direct fixed N {falseH} in {tablesH:,}. (b) Modelled QPU seconds for each campaign path versus total shots, under "
         "four variants of the R5 usage model; the dashed line is the 480 s limit of criterion E. All allowed "
         f"paths stay below the limit (worst: {worst['base_one']:.1f} s base, {worst['pess_per_pub']:.1f} s "
         "pessimistic per PUB). Registered per-job max_execution_time caps are not shown and can exceed the limit "

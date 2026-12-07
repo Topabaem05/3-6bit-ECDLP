@@ -1,15 +1,23 @@
 % sections/hardware.tex
 % Milestone M4H is RUNNING in parallel.  Its results are placeholders (\MfourHPending) that
 % scripts/make_numbers.py fills only from a FINAL verdict in verification/v_eval3/results.json.
+% Campaign v4 is described as a specification (SPEC_v4.md requirements), not as a registered
+% campaign: no v4 registration is reported in this draft (criterion H2 is pending).
 \section{Toward hardware: campaign v4 and milestone M4H}\label{sec:hardware}
 
 \subsection{Why a second milestone}
-Milestone M4R was reached with \Ldirect, but the design most likely to survive a real device is
-\Hdirect: about a third of the shots, larger class-(ii) margins in every setting, and target-only
-success at \Kx{\facOnePtFive} with a fixed $N$ (Section~\ref{sec:results}). Campaign v3 is also not
-ready for hardware: its registered per-job caps can exceed the budget, the blinding leaked in the
+Milestone M4R was reached with \Ldirect, but under the assumed noise model the design most likely
+to survive a real device is \Hdirect: about a third of the shots, larger class-(ii) margins in
+every setting, and target-only success at \Kx{\facOnePtFive} with a fixed $N$
+(Section~\ref{sec:results}). \Hdirect{} was not judged in M4R, however. Its current circuits were
+assembled by the first-iteration compiler, which selects blocks by constant point from a library
+that names multiples of $G$, so the narrow reading of criterion A (decision 2) is not shown for
+them; its register-$a$ blocks are exact only on reachable inputs, not on all basis states; and its
+Aer comparison under \ruleS{} has not been done. Campaign v3 is also not ready for hardware: its
+registered per-job caps can exceed the budget, and the only recorded per-shot cost lies above the
+break-even of its worst path (Section~\ref{sec:results:campaign}); the blinding leaked in the
 repository and the analysis tools import modules that can compute keys
-(Section~\ref{sec:limits}), there is no key-free control circuit, the $D_0$ tie rule is not
+(Section~\ref{sec:limits}); there is no key-free control circuit, the $D_0$ tie rule is not
 registered, and not every file on the decision path is pinned by a hash. Milestone M4H
 (``hardware readiness shown in simulation'') addresses these points for a fixed-$N$ \Hdirect{}
 campaign. Like M4R it is a statement about the assumed noise model only.
@@ -26,38 +34,44 @@ this is a function of $D_0$ only and leaves the theorem unchanged. (H-D5) These 
 provisionally for the two user decisions that the M4R report lists as prerequisites for
 hardware.
 
-\paragraph{Protocol skeleton.} Job A (gate) runs the \numKats{} KATs with random file IDs, CALA, CALB and
-a key-free control circuit KF, each with \vFourJobAShots{} shots. The campaign stops on a canary
-failure, a SWAP\_ALARM or PIPELINE\_ERROR, a certification by KF or a KF independence e-value of
-at least $1/\alpha_2$, and unless both KATs pass. Job B runs the \numKeys{} targets with
-\vFourTargetShots{} shots each, KAT replicas, and CALA/CALB with \vFourCalBShots{} shots. The
-referee reports CERTIFIED\_CORRECT, FALSE\_CERTIFICATION or NOT\_CERTIFIED per target; the campaign
-succeeds only if all \numKeys{} targets are certified correctly, no false certification occurs and
-Job B is not invalidated, and any false certification makes it a failure. An optional second
-attempt at a larger fixed $N$ is allowed only after a Job-A stop for an uncertified KAT without
-alarms, with $N$ chosen from KAT data by a pre-registered rule. Probes are optional and may only
-lower caps.
+The campaign v4 design below is a specification: it lists properties that the M4H agents may
+refine but must keep. It does not describe a registered campaign. No v4 registration is reported
+in this draft; whether one is frozen before any target data, with every decision-path file
+pinned, is criterion H2 and is judged by the M4H verifier (pending).
 
-\paragraph{Key-free control.} KF has the same template, layout, schedule and timing as an
-\Hdirect{} target, but every oracle block is replaced by a timing-matched identity, so its ideal
-law is a product law. On hardware it measures key-free $u$--$v$ dependence, the main threat to
-class (i) (Remark~\ref{rem:uncovered}b). Because a KF result can only stop the campaign, never
-certify a target, it does not weaken Theorem~\ref{thm:rules}.
+\paragraph{Protocol skeleton.} Job A (the gate) is to run the \numKats{} KATs under random file
+IDs, CALA, CALB and a key-free control circuit KF, each with \vFourJobAShots{} shots. The campaign
+must stop on a canary failure, a SWAP\_ALARM or PIPELINE\_ERROR, a certification by KF or a KF
+independence e-value of at least $1/\alpha_2$, and unless both KATs pass. Job B is to run the
+\numKeys{} targets with \vFourTargetShots{} shots each, KAT replicas, and CALA/CALB with
+\vFourCalBShots{} shots. The referee is to report CERTIFIED\_CORRECT, FALSE\_CERTIFICATION or
+NOT\_CERTIFIED per target; the campaign succeeds only if all \numKeys{} targets are certified
+correctly, no false certification occurs and Job B is not invalidated, and any false
+certification makes it a failure. An optional second attempt at a larger fixed $N$ is allowed
+only after a Job-A stop for an uncertified KAT without alarms, with $N$ chosen from KAT data by a
+pre-registered rule. Probes are optional and may only lower caps.
 
-\paragraph{Budget and registration.} Each job's \texttt{max\_execution\_time} is chosen so that on
-every allowed path the \emph{sum of the caps} is at most \critElimitS~s; the expected costs in the
-base and pessimistic models must stay below the caps, so that the caps do not cut normal runs. A
-cap hit ends the campaign as ``no conclusion'' without exceeding the budget. The registration file
-pins the sha256 of every code and data file on the decision path, the decision code reads all
-constants from it and checks the hashes on load, and no analyst-visible or public file links file
-IDs to keys (per-key tables sorted by key or aggregated, with an automated leak scan). Every
-certification decision on targets, KATs and KF uses \ruleS{} v3 with
-$\alpha_1=\alpha_2=\alphaOne$.
+\paragraph{Key-free control.} KF is to have the same template, layout, schedule and timing as an
+\Hdirect{} target, with every oracle block replaced by a timing-matched identity, so that its
+ideal law is a product law. On hardware it would measure key-free $u$--$v$ dependence, the main
+threat to class (i) (Remark~\ref{rem:uncovered}b). Because a KF result can only stop the campaign,
+never certify a target, it cannot weaken Theorem~\ref{thm:rules} if implemented as specified.
+
+\paragraph{Budget and registration requirements.} Each job's \texttt{max\_execution\_time} must be
+chosen so that on every allowed path the \emph{sum of the caps} is at most \critElimitS~s; the
+expected costs in the base and pessimistic models must stay below the caps, so that the caps do
+not cut normal runs. A cap hit is to end the campaign as ``no conclusion'' without exceeding the
+budget. The registration file must pin the sha256 of every code and data file on the decision
+path; the decision code must read all constants from it and check the hashes on load; and no
+analyst-visible or public file may link file IDs to keys (per-key tables sorted by key or
+aggregated, with an automated leak scan). Every certification decision on targets, KATs and KF is
+to use \ruleS{} v3 with $\alpha_1=\alpha_2=\alphaOne$.
 
 \subsection{Criteria and status}
 Table~\ref{tab:m4h} lists the M4H criteria and Table~\ref{tab:m4hres} the results, which are
 pending: milestone M4H was still running when this draft was generated, and no partial output
-was used.
+was used. In particular, this draft does not claim that the table-keyed \Hdirect{} compilation
+(H1), the v4 registration (H2) or the hard budget (H4) exist in verified form.
 
 \begin{table}[t]
 \centering

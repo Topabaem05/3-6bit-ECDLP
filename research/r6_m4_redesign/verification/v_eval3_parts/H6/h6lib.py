@@ -178,16 +178,22 @@ def synthetic_cells(campaign, scenario, seed, d_syn=4, eta=0.8):
 # ------------------------------------------------------------------------------------------------ classification
 def roots_for(log):
     info = log["info"]
-    base = os.path.realpath(info["base_prefix"])
-    pref = os.path.realpath(info["prefix"])
+    base = nfc(info["base_prefix"])
+    pref = nfc(info["prefix"])
     np_dirs = set()
     for name, m in log["new_modules"].items():
         if name == "numpy" and m.get("file"):
-            np_dirs.add(os.path.realpath(os.path.dirname(m["file"])))
-    return dict(analyst=os.path.realpath(info["analyst_dir"]), stdlib=os.path.join(base, "lib", "python3.11"),
+            np_dirs.add(nfc(os.path.dirname(m["file"])))
+    return dict(analyst=nfc(info["analyst_dir"]), stdlib=os.path.join(base, "lib", "python3.11"),
                 base=base, prefix=pref, site=os.path.join(pref, "lib", "python3.11", "site-packages"),
-                numpy=sorted(np_dirs)[0] if np_dirs else None, repo=os.path.realpath(REPO),
-                venv=os.path.realpath(os.path.join(REPO, ".venv")))
+                numpy=sorted(np_dirs)[0] if np_dirs else None, repo=nfc(REPO),
+                venv=nfc(os.path.join(REPO, ".venv")))
+
+
+def nfc(p):
+    """NFC-normalised realpath (macOS tools may print the Korean path component in NFD)."""
+    import unicodedata
+    return unicodedata.normalize("NFC", os.path.realpath(p)) if p else p
 
 
 def _under(p, root):
@@ -198,7 +204,7 @@ def classify_path(p, roots, cwd):
     if p is None or p.startswith("<fd"):
         return "fd"
     q = p if os.path.isabs(p) else os.path.join(cwd, p)
-    q = os.path.realpath(q)
+    q = nfc(q)
     if _under(q, roots["analyst"]):
         return "analyst_dir"
     if roots["numpy"] and _under(q, roots["numpy"]):
@@ -239,7 +245,7 @@ def analyse_log(log, allowed_in_dir, forbidden_sha, forbidden_names, rule_tamper
         is_write = (mode is not None and any(ch in str(mode) for ch in "wax+")) or \
                    (isinstance(flags, int) and (flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT)))
         if c == "analyst_dir":
-            full = os.path.realpath(path if os.path.isabs(path) else os.path.join(cwd, path))
+            full = nfc(path if os.path.isabs(path) else os.path.join(cwd, path))
             rel = os.path.relpath(full, cwd)
             who = _short(imm, roots, cwd)
             openers.setdefault(rel + (" [w]" if is_write else ""), set()).add(who)

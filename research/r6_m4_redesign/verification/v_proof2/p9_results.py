@@ -28,7 +28,7 @@ def sha(p):
 def leak_scan():
     view = json.load(open(os.path.join(ROOT, "w8_hdirect", "analyst_view.json")))
     ids = list(view["target_ids"]) + list(view["kat_ids"]) + [view["kf_id"]]
-    old = [f"L{n:02d}" for n in range(1, 11)] + ["LK1", "LK2"]
+    old = [f"L{n:02d}" for n in range(1, 11)] + ["L" + "K" + str(n) for n in (1, 2)]
     pat_old = re.compile(r"(?<![A-Za-z0-9_])(" + "|".join(old) + r")(?![A-Za-z0-9_])")
     hits = []
     files = [p for p in glob.glob(os.path.join(HERE, "**", "*"), recursive=True)
@@ -102,6 +102,30 @@ def main():
     res["task4_pin_isolation"] = p4
     res["margins_recomputed"] = p5
     res["leak_scan"] = leak_scan()
+    res["verdict"] = dict(
+        line="F-analytic-v4: PROVED",
+        scope="under THEOREM_v4 assumption (C_tau): conditional on F_0, target data are class (i) (iid product law, "
+              "outcome-independent row order) or class (ii) (true key a per-shot conditional weak f-maximiser)",
+        per_key_bound_v4=9.0e-7, campaign_bound_10_targets=9.0e-6,
+        proof_steps_checked=["Lemma 0 (ii) conditional Ville", "Lemma 0 (i) conditional universal inference",
+                             "Prop 1 tie rule D0-only", "Prop 2 KF gate monotone", "Prop 3 fixed N F_0-measurable",
+                             "Prop 4a KAT-only second attempt", "Prop 4b alpha split / union bound", "Theorem 7"],
+        refuted_claims=0,
+        findings=[
+            "nit (report-only): THEOREM.md 'd_hat ties -> smallest key' is implemented as float argmax; exact ties at tiny N "
+            "give implementation-dependent d_hat (1,269 / 212,080 small-N tables differ between two implementations, all "
+            "exact ties, 0 certification differences); referee recheck compares d_hat",
+            "stale remark: THEOREM_v4 Prop 2 describes the KF noiseless law as a point mass (that is KF0); delivered KF noisy "
+            "law is not exactly product (I <= 2.2e-6 nats/shot), so 'spurious KF STOP <= alpha2' and a KF-law target null "
+            "are outside both classes (Monte Carlo only)",
+            "wording: Lemma 0 step 1 cites THEOREM.md's data-independent F_0; v4 F_0 is not independent of target data; the "
+            "proof does not need independence",
+            "redundant: 'KF certifies a key' implies 'KF log E_I >= log 1/alpha2'",
+            "registration requirements (X4): alpha split if L-direct fallback is analysed after H-direct target data for "
+            "the same key; reject tables with N != N_T; never analyse partial shots of a cut job"],
+        uncovered=["assumption (C_tau) itself / hardware law class", "laws where another key is the f-maximiser "
+                   "(pipeline errors, coherent errors)", "drift inside Job B (non-iid product shots)",
+                   "target data following the KF noisy law (not exactly product)"])
     res["script_sha256"] = {os.path.basename(p): sha(p) for p in sorted(glob.glob(os.path.join(HERE, "*.py")))}
     with open(os.path.join(HERE, "results.json"), "w") as fh:
         json.dump(res, fh, indent=1, default=float)

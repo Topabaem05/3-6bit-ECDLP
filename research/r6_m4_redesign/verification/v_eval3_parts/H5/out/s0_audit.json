@@ -1,0 +1,159 @@
+{
+ "campaign_sha256_now": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+ "campaign_sha256_frozen_file": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+ "campaign_matches_frozen": true,
+ "pins_all_ok": true,
+ "pins": {
+  "w10_tools/analyst/analyst.py": {
+   "ok": true,
+   "exists": true
+  },
+  "w10_tools/analyst/rule_s_v3.py": {
+   "ok": true,
+   "exists": true
+  },
+  "w10_tools/analyst/prereg_rule_s_v3.json": {
+   "ok": true,
+   "exists": true
+  },
+  "w9_rules3/rule_s_v3.py": {
+   "ok": true,
+   "exists": true
+  },
+  "w9_rules3/prereg_rule_s_v3.json": {
+   "ok": true,
+   "exists": true
+  },
+  "w10_tools/operator/export_shots.py": {
+   "ok": true,
+   "exists": true
+  },
+  "w10_tools/referee/referee.py": {
+   "ok": true,
+   "exists": true
+  },
+  "w10_tools/referee/circuit_audit.py": {
+   "ok": true,
+   "exists": true
+  },
+  "w10_tools/budget/budget.py": {
+   "ok": true,
+   "exists": true
+  },
+  "w10_tools/leakscan.py": {
+   "ok": true,
+   "exists": true
+  },
+  "w8_hdirect/qasm/manifest.json": {
+   "ok": true,
+   "exists": true
+  },
+  "w8_hdirect/compile_hdirect.py": {
+   "ok": true,
+   "exists": true
+  },
+  "w8_hdirect/lib/lib_hdirect_T5_by_table.json": {
+   "ok": true,
+   "exists": true
+  },
+  "w7_campaign/circuits/CALA.qasm": {
+   "ok": true,
+   "exists": true
+  },
+  "w7_campaign/circuits/CALB.qasm": {
+   "ok": true,
+   "exists": true
+  },
+  "w11_campaign_v4/circuits/CALC.qasm": {
+   "ok": true,
+   "exists": true
+  },
+  "w11_campaign_v4/circuits/CALD.qasm": {
+   "ok": true,
+   "exists": true
+  },
+  "w11_campaign_v4/analyst_view.json": {
+   "ok": true,
+   "exists": true
+  },
+  "w11_campaign_v4/analyst_allowlist_v4.json": {
+   "ok": true,
+   "exists": true
+  },
+  "w11_campaign_v4/referee_v4.py": {
+   "ok": true,
+   "exists": true
+  }
+ },
+ "rule_pins": {
+  "module": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+  "prereg": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+  "prereg_file_ok": true
+ },
+ "N_T": 8192,
+ "target_shots_values": [
+  8192
+ ],
+ "jobs_with_targets": [
+  "B"
+ ],
+ "job_kinds": {
+  "A": "gate",
+  "B": "targets"
+ },
+ "after": {
+  "A": null,
+  "B": {
+   "job": "A",
+   "decision": "RUN_B"
+  }
+ },
+ "paths": [
+  [
+   "A"
+  ],
+  [
+   "A",
+   "B"
+  ]
+ ],
+ "second_attempt_registered": false,
+ "jobs_after_second_attempt": [],
+ "probes_registered": false,
+ "gate_rules": [
+  "STOP if the job is incomplete or malformed (missing, short, unknown or duplicate PUB)",
+  "STOP on canary failure (analyst or referee recheck)",
+  "STOP on SWAP_ALARM (a KAT certifies k^-1) or PIPELINE_ERROR (a KAT certifies another key)",
+  "STOP if KF is missing, if rule S certifies a key on KF, if the KF independence e-value >= 1/alpha2, or if KF's order guard flags",
+  "STOP on any order-guard flag in the gate job",
+  "RUN_B iff both KATs PASS; otherwise STOP (no second attempt is registered)"
+ ],
+ "job_b_rules": [
+  "INVALID if the job is incomplete or malformed",
+  "INVALID on canary failure (analyst or referee recheck)",
+  "INVALID if a replica KAT certifies a wrong key (k^-1 or other)",
+  "INVALID if a replica KAT is not certified (strict replica rule, revision 1)",
+  "INVALID on a KF replica alarm (certification, independence reject, order guard)",
+  "INVALID on an order-guard flag of a non-target PUB"
+ ],
+ "static_code_facts": {
+  "analyst_cert_requires_rule_and_no_guard": true,
+  "analyst_blocks_incomplete_jobs": true,
+  "analyst_uses_registered_index_split": true,
+  "analyst_rejects_short_tables": true,
+  "referee_second_attempt_via_next_job": true,
+  "referee_false_cert_def": true,
+  "referee_targets_only_in_kind_targets": true
+ },
+ "alpha1": 1e-07,
+ "alpha2": 1e-07,
+ "threshold_nats": 16.11809565095832,
+ "per_key_bound": 9e-07,
+ "campaign_union_bound": 9e-06,
+ "theory_in_campaign": {
+  "document": "w9_rules3/THEOREM_v4.md",
+  "per_key_bound": 9e-07,
+  "campaign_bound": 9e-06,
+  "assumption": "(C_tau): each target's data, given F_0, is i.i.d. product-law or has the true key as weak f-maximiser"
+ }
+}
