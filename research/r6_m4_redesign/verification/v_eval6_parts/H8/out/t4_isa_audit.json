@@ -1,0 +1,264 @@
+{
+ "test": "t4_isa_audit",
+ "ok": false,
+ "clean_audits": {
+  "PRE": {
+   "ok": true,
+   "verdict": "ALL_CIRCUITS_MATCH",
+   "hardened_verdict": "SUBMIT_ALLOWED",
+   "n_circuits": 4,
+   "n_alarm": 0,
+   "s2_receipt_hygiene_ok": true
+  },
+  "A": {
+   "ok": true,
+   "verdict": "ALL_CIRCUITS_MATCH_SEALED_KEYS",
+   "hardened_verdict": "SUBMIT_ALLOWED",
+   "n_circuits": 7,
+   "n_alarm": 0,
+   "s2_receipt_hygiene_ok": true
+  },
+  "B": {
+   "ok": true,
+   "verdict": "ALL_CIRCUITS_MATCH_SEALED_KEYS",
+   "hardened_verdict": "SUBMIT_ALLOWED",
+   "n_circuits": 17,
+   "n_alarm": 0,
+   "s2_receipt_hygiene_ok": true
+  }
+ },
+ "fault_injections": {
+  "swapped_pub_targets_B": {
+   "ok": false,
+   "job": "B",
+   "exit": 1,
+   "verdict": "CIRCUIT_KEY_MISMATCH",
+   "hardened_verdict": "DO_NOT_SUBMIT",
+   "registered_ok": false,
+   "n_alarm": 2,
+   "failed_checks": {
+    "C1_cz_count": 2,
+    "C2_cz_sequence": 2,
+    "L1_expected_law": 2,
+    "L2_pinned_law": 2,
+    "R_registered": 2,
+    "S_instrument": 2
+   },
+   "submit_plan_refused": true
+  },
+  "swapped_pub_kats_A": {
+   "ok": false,
+   "job": "A",
+   "exit": 1,
+   "verdict": "CIRCUIT_KEY_MISMATCH",
+   "hardened_verdict": "DO_NOT_SUBMIT",
+   "registered_ok": false,
+   "n_alarm": 2,
+   "failed_checks": {
+    "C2_cz_sequence": 2,
+    "L1_expected_law": 2,
+    "L2_pinned_law": 2,
+    "R_registered": 2,
+    "S_instrument": 2
+   },
+   "submit_plan_refused": true
+  },
+  "dropped_cz_target_B": {
+   "ok": false,
+   "job": "B",
+   "exit": 1,
+   "verdict": "CIRCUIT_KEY_MISMATCH",
+   "hardened_verdict": "DO_NOT_SUBMIT",
+   "registered_ok": false,
+   "n_alarm": 1,
+   "failed_checks": {
+    "C1_cz_count": 1,
+    "C2_cz_sequence": 1,
+    "L1_expected_law": 1,
+    "L2_pinned_law": 1,
+    "R_registered": 1,
+    "S_instrument": 1
+   },
+   "submit_plan_refused": true
+  },
+  "dropped_cz_kf_A": {
+   "ok": false,
+   "job": "A",
+   "exit": 1,
+   "verdict": "CIRCUIT_KEY_MISMATCH",
+   "hardened_verdict": "DO_NOT_SUBMIT",
+   "registered_ok": true,
+   "n_alarm": 1,
+   "failed_checks": {
+    "C1_cz_count": 1,
+    "C2_cz_sequence": 1,
+    "S_instrument": 1
+   },
+   "submit_plan_refused": true
+  },
+  "dropped_cz_kf0_PRE": {
+   "ok": false,
+   "job": "PRE",
+   "exit": 1,
+   "verdict": "CIRCUIT_KEY_MISMATCH",
+   "hardened_verdict": "DO_NOT_SUBMIT",
+   "registered_ok": true,
+   "n_alarm": 1,
+   "failed_checks": {
+    "C1_cz_count": 1,
+    "C2_cz_sequence": 1,
+    "S_instrument": 1
+   },
+   "submit_plan_refused": null
+  },
+  "wrong_qubit_layout_foreign_A": {
+   "ok": false,
+   "job": "A",
+   "exit": 1,
+   "verdict": "CIRCUIT_KEY_MISMATCH",
+   "hardened_verdict": "DO_NOT_SUBMIT",
+   "registered_ok": true,
+   "n_alarm": 1,
+   "failed_checks": {
+    "E1_qubits": 1,
+    "S_instrument": 1
+   },
+   "submit_plan_refused": true
+  },
+  "non_t5_edge_cz_A": {
+   "ok": false,
+   "job": "A",
+   "exit": 1,
+   "verdict": "CIRCUIT_KEY_MISMATCH",
+   "hardened_verdict": "DO_NOT_SUBMIT",
+   "registered_ok": false,
+   "n_alarm": 1,
+   "failed_checks": {
+    "C2_cz_sequence": 1,
+    "E2_edges": 1,
+    "L1_expected_law": 1,
+    "L2_pinned_law": 1,
+    "R_registered": 1,
+    "S_instrument": 1
+   },
+   "submit_plan_refused": true
+  },
+  "wrong_control_measure_A": {
+   "ok": false,
+   "job": "A",
+   "exit": 1,
+   "verdict": "CIRCUIT_KEY_MISMATCH",
+   "hardened_verdict": "DO_NOT_SUBMIT",
+   "registered_ok": false,
+   "n_alarm": 1,
+   "failed_checks": {
+    "E3_control": 1,
+    "L1_expected_law": 1,
+    "L2_pinned_law": 1,
+    "R_registered": 1,
+    "S_instrument": 1
+   },
+   "submit_plan_refused": true
+  },
+  "non_native_gate_A": {
+   "ok": false,
+   "job": "A",
+   "exit": 1,
+   "verdict": "CIRCUIT_KEY_MISMATCH",
+   "hardened_verdict": "DO_NOT_SUBMIT",
+   "registered_ok": false,
+   "n_alarm": 1,
+   "failed_checks": {
+    "L1_expected_law": 1,
+    "L2_pinned_law": 1,
+    "R_registered": 1,
+    "S_instrument": 1,
+    "native": 1
+   },
+   "submit_plan_refused": true
+  },
+  "cal_bitflip_CALC_A": {
+   "ok": false,
+   "job": "A",
+   "exit": 1,
+   "verdict": "CIRCUIT_KEY_MISMATCH",
+   "hardened_verdict": "DO_NOT_SUBMIT",
+   "registered_ok": false,
+   "n_alarm": 1,
+   "failed_checks": {
+    "L1_expected_law": 1,
+    "L2_pinned_law": 1,
+    "S_instrument": 1
+   },
+   "submit_plan_refused": true
+  },
+  "cal_bitflip_CALT_PRE": {
+   "ok": false,
+   "job": "PRE",
+   "exit": 1,
+   "verdict": "CIRCUIT_KEY_MISMATCH",
+   "hardened_verdict": "DO_NOT_SUBMIT",
+   "registered_ok": false,
+   "n_alarm": 1,
+   "failed_checks": {
+    "L1_expected_law": 1,
+    "L2_pinned_law": 1,
+    "S_instrument": 1
+   },
+   "submit_plan_refused": null
+  },
+  "raw_isa_tamper_after_prepare": {
+   "ok": true,
+   "exit": 1,
+   "refused_before_audit": true,
+   "msg": "REFUSED: an ISA file changed after preparation"
+  }
+ },
+ "c2_load_hardened": {
+  "clean_load_hardened": {
+   "ok": true,
+   "n_files": 7
+  },
+  "tamper_isa_audit.py": {
+   "ok": true,
+   "msg": "REFUSED: hardened-audit file isa_audit.py differs from its registration pin"
+  },
+  "tamper_referee_isa_audit.py": {
+   "ok": true,
+   "msg": "REFUSED: hardened-audit file referee_isa_audit.py differs from its registration pin"
+  },
+  "tamper_common.py": {
+   "ok": true,
+   "msg": "REFUSED: hardened-audit file common.py differs from its registration pin"
+  },
+  "tamper_audit_config.json": {
+   "ok": true,
+   "msg": "REFUSED: hardened-audit file audit_config.json differs from its registration pin"
+  },
+  "tamper_circuit_audit_w10.py": {
+   "ok": true,
+   "msg": "REFUSED: hardened-audit file circuit_audit_w10.py differs from its registration pin"
+  },
+  "tamper_PROVENANCE.json": {
+   "ok": true,
+   "msg": "REFUSED: hardened-audit file PROVENANCE.json differs from its registration pin"
+  },
+  "tamper_kf_build.py": {
+   "ok": true,
+   "msg": "REFUSED: hardened-audit file kf_build.py differs from its registration pin"
+  },
+  "unpinned_isa_audit": {
+   "ok": true,
+   "msg": "REFUSED: hardened-audit file w13_campaign_v4_1/package/audit_tests/isa_audit.py is not pinned by the registration"
+  },
+  "vendor_vs_registered_pin_mismatch": {
+   "ok": true,
+   "msg": "REFUSED: the hardened audit's vendor copy differs from the registered audit pin"
+  }
+ },
+ "counts": {
+  "clean": "3/3",
+  "faults_caught": "1/12",
+  "c2": "10/10"
+ }
+}
