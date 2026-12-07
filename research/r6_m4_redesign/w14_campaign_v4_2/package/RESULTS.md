@@ -9,7 +9,7 @@
 
 1. **사용자가 연결 코드를 쓰거나 프로토콜을 정하지 않고 등록 절차를 돌릴 수 있게 했다.** 설정은 등록과 재블라인드 인스턴스에서 만들어지고(템플릿 없음), 모든 판단 값은 등록에서 읽는다. 사용자에게 남은 결정은 백엔드, 선택 프로브 선언, 공개 장소(두 선택지), 별도 분석자 여부, 자동승인 결정 확인뿐이다(안내서 §0.3).
 2. **등록 모듈을 그대로 쓴다:** Job B 순서 = 등록 시드 + `pub_order_v41`(새로 뽑지 않음), 운영 = `operator_v41`, 분석 = `analyst_v41`(decode + KF-G 파일, 두 약속값), 사전 job 판정 = `prejob_v41`(패키지 평가기는 거부하는 교차 확인), 심판 = 새 감싸개 `protocol42/referee_v42.py` → `referee_v41`.
-3. **V-eval4 조건:** C1 decode 약속값 재계산·입력 대조·공개값 대조·고정 분석자 재현(`referee_v42.check_decode`), C2 강화 감사 파일 6개를 불러올 때마다 고정값과 대조(`hwlib.load_hardened`), C3 분석자 디렉터리 정확히 허용 목록(실행 전후, `__pycache__`/.pyc 거부), C4 재블라인드 인스턴스 의무, C5 예산 도구가 v4.1·v4.2 등록을 받고 없는/NaN 사용량을 cap + 허용 오차로 센다(`protocol42/budget_v42.py`).
+3. **V-eval4 조건:** C1 decode 약속값 재계산·입력 대조·공개값 대조·고정 분석자 재현(`referee_v42.check_decode`), C2 강화 감사 목록의 파일 7개 전부를 불러올 때마다 고정값과 대조(`hwlib.load_hardened`), C3 분석자 디렉터리 정확히 허용 목록(실행 전후, `__pycache__`/.pyc 거부), C4 재블라인드 인스턴스 의무, C5 예산 도구가 v4.1·v4.2 등록을 받고 없는/NaN 사용량을 cap + 허용 오차로 센다(`protocol42/budget_v42.py`).
 4. **IBM API 사실 반영:** qiskit-ibm-runtime **0.51.0 고정**(0.52+는 PUB별 다른 shots를 거부; M01), 사용량은 `qpu_charge_time_seconds`(status complete일 때만; M02), 남은 허용량은 `usage_remaining_seconds`를 이름으로(RU 값을 초로 읽지 않음; M03), 대기 중 job은 "기다림"(M06). QPU 없는 스모크 시험 `api_smoke.py`(계정 없음 / 계정 있음, job 없음).
 5. **재블라인드 `secrets/reblind_v4x.py` + 등록된 파생 규칙 `REBLIND_V4X_RULE.json` + 검사기 `derive_check.py`.** 동결 v4.1 등록에 대해 버리는 디렉터리에서 시험하고 지웠다: 공개·심판 검사 PASS, 저장소 안 출력 거부, 바뀐 파생 등록 검출, σ 균등성 선별 1,000회 χ² = 106.3(시뮬레이션한 귀무 평균 90.2, p = 0.12).
 6. **스텁 IBM 모듈 + Aer로 안내서 전체와 모든 실패 분기를 돌렸다.** 두 방식(예행연습 등록 / 그것의 재블라인드 인스턴스) 각각 188단계 모두 기대 종료 코드, 실패 분기 35개 모두 통과, 정상 경로 결과 "success"(무잡음이므로 정상), 무작위화 p = 1/10!. 예행연습이 실제 버그 1건(애매한 제출 뒤 채택한 job 기록에 제출 계획이 빠짐)을 찾았고 고쳤다(§4.3).
@@ -59,7 +59,7 @@
 | 항목 | 구현 | 시험 |
 |:--|:--|:--|
 | C1 | `referee_v42.check_decode`: 등록 sha256으로 약속값 재계산 = decode 필드 = 공개값, 입력 5개 = 등록, 샷 파일 sha256 = 파일 = 공개값, 고정 분석자 재현. 실패한 job은 판정 없음 → 결론 없음 | B27(공개 뒤 cert_key 변경 → RECOMPUTE·NOT_THE_PUBLIC), B27b(틀린 공개값); 정상 경로에서 재현값 일치 |
-| C2 | `hwlib.load_hardened`: 등록 목록 6개 파일을 불러올 때 고정값과 대조, 검증한 바이트로 실행·해석 | B05(바뀐 `isa_audit.py` 거부, 원본은 통과) |
+| C2 | `hwlib.load_hardened`: 등록 목록의 파일 7개(isa_audit, referee_isa_audit, common, audit_config, 벤더 등록 감사와 기록, kf_build)를 불러올 때 고정값과 대조, 검증한 바이트로 실행·해석 | B05(바뀐 `isa_audit.py` 거부, 원본은 통과) |
 | C3 | `s4f_analyst.c3_check`(실행 전후) | B26(.pyc, 여분 파일, 바뀐 구성원 각각 거부) |
 | C4 | `reblind_v4x` 의무(사전 점검) | t2, B38, 인스턴스 방식 예행연습 |
 | C5 | `budget_v42`: v4.1·v4.2 모양 모두; U1; PRE 남은 허용량 검증 | t1(2만 경우 결정 차이 0) |
