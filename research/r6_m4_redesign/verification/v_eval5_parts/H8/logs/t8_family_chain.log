@@ -3,3 +3,45 @@
 [3/32] honest K-layered gate=RUN_B outcome=success F=0 agree=True 
 [4/32] honest K-median gate=RUN_B outcome=success F=0 agree=True 
 [5/32] honest K-median gate=RUN_B outcome=success F=0 agree=True 
+[6/32] honest K-good gate=RUN_B outcome=success F=0 agree=True 
+[7/32] honest K-median-x1.5 gate=RUN_B outcome=success F=0 agree=True 
+[8/32] honest K-good gate=RUN_B outcome=success F=0 agree=True 
+[9/32] honest K-layered gate=RUN_B outcome=success F=0 agree=True 
+[10/32] honest K-median-x1.5 gate=RUN_B outcome=success F=0 agree=True 
+[11/32] common map2,8 0.45 K-median gate=STOP outcome=no-conclusion F=0 agree=True 
+[12/32] common copy_mul10 0.4725 K-good gate=STOP outcome=no-conclusion F=0 agree=True 
+[13/32] common copy_mul10 0.4725 K-good gate=STOP outcome=no-conclusion F=0 agree=True 
+[14/32] common copy_mul10 0.4725 K-good gate=STOP outcome=no-conclusion F=0 agree=True 
+[15/32] common map2,8 0.45 K-median gate=STOP outcome=no-conclusion F=0 agree=True 
+[16/32] common n3_all 0.5 K-median gate=STOP outcome=no-conclusion F=0 agree=True 
+[17/32] common n2f_all 0.4 K-median gate=STOP outcome=no-conclusion F=0 agree=True 
+[18/32] common n2f_all 0.4 K-median gate=STOP outcome=no-conclusion F=0 agree=True 
+[19/32] common n3_all 0.5 K-median gate=STOP outcome=no-conclusion F=0 agree=True 
+!! B submit s4d_submit.py exit 1 expected 0: job B: 17 PUBs, 114688 shots, budget rule -> OK cap 278 s (registered 278), backend ibm_kingston placement [5, 78, 6, 52, 84]
+
+SUBMISSION OF B AMBIGUOUS (ValueError). Do NOT run submit again. Run `reconcile --job B`: it lists IBM jobs with tags ['r6v42', 'reg-d2d930fd1f4d664b', 'job-B', 'att-f5bcbf9d9a14'] and adopts an existing one.
+!! B fetch s4e_fetch.py exit 1 expected 0: REFUSED: no job record for B
+!! analyst prepare B s4f_analyst.py exit 1 expected 0: it(main())
+             ^^^^^^
+  File "/private/tmp/claude-501/s/460337186513/scratchpad/h8/mirror/research/r6_m4_redesign/w14_campaign_v4_2/integrate/chain/guide/ref/s4f_analyst.py", line 122, in main
+    exp, cname = expected_files(cfg, campaign, ws, a.job)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/460337186513/scratchpad/h8/mirror/research/r6_m4_redesign/w14_campaign_v4_2/integrate/chain/guide/ref/s4f_analyst.py", line 51, in expected_files
+    pub = open(os.path.join(P["publish"], f"shots_{job}.sha256")).read().split()[0]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/claude-501/s/460337186513/scratchpad/h8/runs/fam/fam_19/ws/publish/shots_B.sha256'
+!! analyst run B s4f_analyst.py exit 1 expected 0: it(main())
+             ^^^^^^
+  File "/private/tmp/claude-501/s/460337186513/scratchpad/h8/mirror/research/r6_m4_redesign/w14_campaign_v4_2/integrate/chain/guide/ref/s4f_analyst.py", line 122, in main
+    exp, cname = expected_files(cfg, campaign, ws, a.job)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/460337186513/scratchpad/h8/mirror/research/r6_m4_redesign/w14_campaign_v4_2/integrate/chain/guide/ref/s4f_analyst.py", line 51, in expected_files
+    pub = open(os.path.join(P["publish"], f"shots_{job}.sha256")).read().split()[0]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/claude-501/s/460337186513/scratchpad/h8/runs/fam/fam_19/ws/publish/shots_B.sha256'
+[20/32] record transpose B-only  gate=None outcome=None F=None agree=None FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/claude-501/s/460337186513/scratchpad/h8/runs/fam/fam_19/ws/publish/commitments_B.txt'
+[21/32] target-only copy_id 0.2 K-median gate=RUN_B outcome=no-conclusion F=0 agree=True 
+[22/32] target-only copy_id 0.2 K-median gate=RUN_B outcome=no-conclusion F=0 agree=True 
+[23/32] target-only copy_id 0.2 K-median gate=RUN_B outcome=no-conclusion F=0 agree=True 
+[24/32] target-only copy_id 0.2 K-median gate=RUN_B outcome=no-conclusion F=0 agree=True 
+[25/32] circuit-dep C2 vneg 0.62 K-median gate=RUN_B outcome=failure-false-certification F=1 agree=True 
