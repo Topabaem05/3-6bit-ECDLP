@@ -1,0 +1,474 @@
+{
+ "test": "t6_pipeline_faults",
+ "ok": true,
+ "canary_8bit_permutation_proof": {
+  "ok": true,
+  "total_non_identity_8bit_perms": 40319,
+  "missed_by_CALA_CALB_CALC_CALD": 0,
+  "missed_by_CALA_CALC_CALD": 0,
+  "missed_by_CALA_CALB_only_baseline": 575
+ },
+ "kfg_vectorized_vs_pinned_max_abs_diff": 1.2146728067818913e-11,
+ "e2e_decision_path_faults": {
+  "honest_K_median": {
+   "ok": true,
+   "gate": "RUN_B",
+   "outcome": "success",
+   "n_correct": 10,
+   "n_false_reported": 0,
+   "p": "1/3628800"
+  },
+  "kat_gq_swap": {
+   "ok": true,
+   "gate": "STOP",
+   "gate_reasons": [
+    "SWAP_ALARM"
+   ],
+   "outcome": "no-conclusion",
+   "n_false_reported": 0
+  },
+  "kat_ca_cb_swap": {
+   "ok": true,
+   "gate": "STOP",
+   "gate_reasons": [
+    "CANARY_FAILURE",
+    "CANARY_FAILURE_REFEREE_RECHECK",
+    "SWAP_ALARM"
+   ],
+   "outcome": "no-conclusion",
+   "n_false_reported": 0
+  },
+  "kat_bit_reverse": {
+   "ok": true,
+   "gate": "STOP",
+   "gate_reasons": [
+    "CANARY_FAILURE",
+    "CANARY_FAILURE_REFEREE_RECHECK",
+    "SWAP_ALARM"
+   ],
+   "outcome": "no-conclusion",
+   "n_false_reported": 0
+  },
+  "kat_bit_swap_01": {
+   "ok": true,
+   "gate": "STOP",
+   "gate_reasons": [
+    "CANARY_FAILURE",
+    "CANARY_FAILURE_REFEREE_RECHECK"
+   ],
+   "outcome": "no-conclusion",
+   "n_false_reported": 0
+  },
+  "kat_key_shift": {
+   "ok": true,
+   "gate": "STOP",
+   "gate_reasons": [
+    "PIPELINE_ERROR",
+    "SWAP_ALARM"
+   ],
+   "outcome": "no-conclusion",
+   "n_false_reported": 0
+  },
+  "kat_pure_noise": {
+   "ok": true,
+   "gate": "STOP",
+   "gate_reasons": [
+    "KAT_NOT_CERTIFIED"
+   ],
+   "outcome": "no-conclusion",
+   "n_false_reported": 0
+  },
+  "kat_sorted_rows_order_guard": {
+   "ok": true,
+   "gate": "STOP",
+   "gate_reasons": [
+    "ORDER_GUARD"
+   ],
+   "outcome": "no-conclusion",
+   "n_false_reported": 0
+  },
+  "kat_truncated_job_A": {
+   "ok": true,
+   "gate": "STOP",
+   "gate_reasons": [
+    "INCOMPLETE_OR_MALFORMED_JOB",
+    "KF_G_NOT_ANALYZED"
+   ],
+   "outcome": "no-conclusion",
+   "n_false_reported": 0
+  },
+  "canary_fail_A_CALA": {
+   "ok": true,
+   "gate": "STOP",
+   "gate_reasons": [
+    "CANARY_FAILURE",
+    "CANARY_FAILURE_REFEREE_RECHECK"
+   ],
+   "outcome": "no-conclusion",
+   "n_false_reported": 0
+  },
+  "canary_fail_A_CALB": {
+   "ok": true,
+   "gate": "STOP",
+   "gate_reasons": [
+    "CANARY_FAILURE",
+    "CANARY_FAILURE_REFEREE_RECHECK"
+   ],
+   "outcome": "no-conclusion",
+   "n_false_reported": 0
+  },
+  "canary_fail_A_CALC": {
+   "ok": true,
+   "gate": "STOP",
+   "gate_reasons": [
+    "CANARY_FAILURE",
+    "CANARY_FAILURE_REFEREE_RECHECK"
+   ],
+   "outcome": "no-conclusion",
+   "n_false_reported": 0
+  },
+  "canary_fail_A_CALD": {
+   "ok": true,
+   "gate": "STOP",
+   "gate_reasons": [
+    "CANARY_FAILURE",
+    "CANARY_FAILURE_REFEREE_RECHECK"
+   ],
+   "outcome": "no-conclusion",
+   "n_false_reported": 0
+  },
+  "canary_fail_B_only": {
+   "ok": true,
+   "gate": "RUN_B",
+   "outcome": "no-conclusion",
+   "n_false_reported": 0,
+   "B_reasons": [
+    "CANARY_FAILURE",
+    "CANARY_FAILURE_REFEREE_RECHECK"
+   ]
+  },
+  "replica_kat_gq_swap_B_only": {
+   "ok": true,
+   "gate": "RUN_B",
+   "outcome": "no-conclusion",
+   "n_false_reported": 0,
+   "B_reasons": [
+    "REPLICA_KAT_WRONG_KEY"
+   ]
+  },
+  "replica_kat_uncertified_strict_B_only": {
+   "ok": true,
+   "gate": "RUN_B",
+   "outcome": "no-conclusion",
+   "n_false_reported": 0,
+   "B_reasons": [
+    "REPLICA_KAT_NOT_CERTIFIED_STRICT"
+   ]
+  },
+  "pub_order_submitted_swap": {
+   "ok": true,
+   "outcome": "no-conclusion",
+   "n_false_reported": 0,
+   "B_reasons": [
+    "PUB_ORDER_MISMATCH",
+    "PUB_ORDER_RETURNED_METADATA_MISMATCH"
+   ]
+  },
+  "pub_order_returned_swap": {
+   "ok": true,
+   "outcome": "no-conclusion",
+   "n_false_reported": 0,
+   "B_reasons": [
+    "PUB_ORDER_RETURNED_METADATA_MISMATCH"
+   ]
+  },
+  "pub_order_missing_record": {
+   "ok": true,
+   "outcome": "no-conclusion",
+   "n_false_reported": 0,
+   "B_reasons": [
+    "PUB_ORDER_RECORD_MISSING"
+   ]
+  },
+  "pub_order_wrong_seed": {
+   "ok": true,
+   "outcome": "no-conclusion",
+   "n_false_reported": 0,
+   "B_reasons": [
+    "PUB_ORDER_COMMITMENT_MISMATCH",
+    "PUB_ORDER_MISMATCH"
+   ]
+  },
+  "common_mode_copy_id_global": {
+   "ok": true,
+   "gate": "STOP",
+   "gate_reasons": [
+    "KF_G_ALARM",
+    "PIPELINE_ERROR"
+   ],
+   "outcome": "no-conclusion",
+   "n_false_reported": 0
+  },
+  "dup_key_block_target_copy_id": {
+   "ok": true,
+   "outcome": "no-conclusion",
+   "v41_outcome": "failure-false-certification",
+   "n_false_raw": 9,
+   "n_false_reported": 0,
+   "duplicate": {
+    "flag": true,
+    "n_blocked": 10,
+    "duplicate_keys": [
+     1
+    ],
+    "n_false_removed": 9,
+    "n_correct_removed": 1
+   }
+  }
+ },
+ "mc_in_scope_summary": {
+  "n_scenarios": 14,
+  "total_campaigns": 28000,
+  "total_false_cert_campaigns_v43": 0,
+  "total_false_cert_v41_counterfactual": 2649,
+  "total_false_cert_rev1_counterfactual": 3189,
+  "honest_K_median_success": "2000/2000"
+ },
+ "mc_scenarios": [
+  {
+   "scenario": "honest_baseline",
+   "setting": "K-median",
+   "n_trials": 2000,
+   "gate_A_stop_v43": 0,
+   "job_B_valid_v43": 2000,
+   "success_v43": 2000,
+   "dup_block_triggered_v43": 0,
+   "false_cert_campaigns_v43": 0,
+   "false_cert_campaigns_v41_counterfactual": 0,
+   "false_cert_campaigns_rev1_counterfactual": 0,
+   "j_claim_with_false_v43": 0
+  },
+  {
+   "scenario": "kat_global_gq_swap",
+   "setting": "K-median",
+   "n_trials": 2000,
+   "gate_A_stop_v43": 2000,
+   "job_B_valid_v43": 0,
+   "success_v43": 0,
+   "dup_block_triggered_v43": 0,
+   "false_cert_campaigns_v43": 0,
+   "false_cert_campaigns_v41_counterfactual": 0,
+   "false_cert_campaigns_rev1_counterfactual": 0,
+   "j_claim_with_false_v43": 0
+  },
+  {
+   "scenario": "kat_global_gq_swap_Klayered",
+   "setting": "K-layered",
+   "n_trials": 2000,
+   "gate_A_stop_v43": 2000,
+   "job_B_valid_v43": 0,
+   "success_v43": 0,
+   "dup_block_triggered_v43": 0,
+   "false_cert_campaigns_v43": 0,
+   "false_cert_campaigns_v41_counterfactual": 0,
+   "false_cert_campaigns_rev1_counterfactual": 0,
+   "j_claim_with_false_v43": 0
+  },
+  {
+   "scenario": "kat_global_ca_cb_swap",
+   "setting": "K-median",
+   "n_trials": 2000,
+   "gate_A_stop_v43": 2000,
+   "job_B_valid_v43": 0,
+   "success_v43": 0,
+   "dup_block_triggered_v43": 0,
+   "false_cert_campaigns_v43": 0,
+   "false_cert_campaigns_v41_counterfactual": 0,
+   "false_cert_campaigns_rev1_counterfactual": 0,
+   "j_claim_with_false_v43": 0
+  },
+  {
+   "scenario": "kat_global_bit_reverse",
+   "setting": "K-median",
+   "n_trials": 2000,
+   "gate_A_stop_v43": 2000,
+   "job_B_valid_v43": 0,
+   "success_v43": 0,
+   "dup_block_triggered_v43": 0,
+   "false_cert_campaigns_v43": 0,
+   "false_cert_campaigns_v41_counterfactual": 0,
+   "false_cert_campaigns_rev1_counterfactual": 0,
+   "j_claim_with_false_v43": 0
+  },
+  {
+   "scenario": "replica_kat_B_only_gq_swap",
+   "setting": "K-layered",
+   "n_trials": 2000,
+   "gate_A_stop_v43": 0,
+   "job_B_valid_v43": 0,
+   "success_v43": 0,
+   "dup_block_triggered_v43": 0,
+   "false_cert_campaigns_v43": 0,
+   "false_cert_campaigns_v41_counterfactual": 0,
+   "false_cert_campaigns_rev1_counterfactual": 0,
+   "j_claim_with_false_v43": 0
+  },
+  {
+   "scenario": "replica_kat_B_only_uncertified_strict",
+   "setting": "K-layered",
+   "n_trials": 2000,
+   "gate_A_stop_v43": 0,
+   "job_B_valid_v43": 0,
+   "success_v43": 0,
+   "dup_block_triggered_v43": 0,
+   "false_cert_campaigns_v43": 0,
+   "false_cert_campaigns_v41_counterfactual": 0,
+   "false_cert_campaigns_rev1_counterfactual": 0,
+   "j_claim_with_false_v43": 0
+  },
+  {
+   "scenario": "common_copy_id_eps020",
+   "setting": "K-median",
+   "n_trials": 2000,
+   "gate_A_stop_v43": 2000,
+   "job_B_valid_v43": 0,
+   "success_v43": 0,
+   "dup_block_triggered_v43": 0,
+   "false_cert_campaigns_v43": 0,
+   "false_cert_campaigns_v41_counterfactual": 0,
+   "false_cert_campaigns_rev1_counterfactual": 0,
+   "j_claim_with_false_v43": 0
+  },
+  {
+   "scenario": "common_copy_neg_eps020",
+   "setting": "K-median",
+   "n_trials": 2000,
+   "gate_A_stop_v43": 2000,
+   "job_B_valid_v43": 0,
+   "success_v43": 0,
+   "dup_block_triggered_v43": 0,
+   "false_cert_campaigns_v43": 0,
+   "false_cert_campaigns_v41_counterfactual": 0,
+   "false_cert_campaigns_rev1_counterfactual": 0,
+   "j_claim_with_false_v43": 0
+  },
+  {
+   "scenario": "common_copy_mul10_eps04725_Kgood",
+   "setting": "K-good",
+   "n_trials": 2000,
+   "gate_A_stop_v43": 2000,
+   "job_B_valid_v43": 0,
+   "success_v43": 0,
+   "dup_block_triggered_v43": 0,
+   "false_cert_campaigns_v43": 0,
+   "false_cert_campaigns_v41_counterfactual": 0,
+   "false_cert_campaigns_rev1_counterfactual": 29,
+   "j_claim_with_false_v43": 0
+  },
+  {
+   "scenario": "common_map28_eps045_Kmedian",
+   "setting": "K-median",
+   "n_trials": 2000,
+   "gate_A_stop_v43": 2000,
+   "job_B_valid_v43": 0,
+   "success_v43": 0,
+   "dup_block_triggered_v43": 0,
+   "false_cert_campaigns_v43": 0,
+   "false_cert_campaigns_v41_counterfactual": 0,
+   "false_cert_campaigns_rev1_counterfactual": 0,
+   "j_claim_with_false_v43": 0
+  },
+  {
+   "scenario": "slot_bound_B_slots0_4_copy_id_eps020",
+   "setting": "K-median",
+   "n_trials": 2000,
+   "gate_A_stop_v43": 0,
+   "job_B_valid_v43": 628,
+   "success_v43": 0,
+   "dup_block_triggered_v43": 572,
+   "false_cert_campaigns_v43": 0,
+   "false_cert_campaigns_v41_counterfactual": 572,
+   "false_cert_campaigns_rev1_counterfactual": 874,
+   "j_claim_with_false_v43": 0
+  },
+  {
+   "scenario": "slot_bound_B_slots0_9_copy_id_eps020",
+   "setting": "K-median",
+   "n_trials": 2000,
+   "gate_A_stop_v43": 0,
+   "job_B_valid_v43": 77,
+   "success_v43": 0,
+   "dup_block_triggered_v43": 77,
+   "false_cert_campaigns_v43": 0,
+   "false_cert_campaigns_v41_counterfactual": 77,
+   "false_cert_campaigns_rev1_counterfactual": 286,
+   "j_claim_with_false_v43": 0
+  },
+  {
+   "scenario": "target_only_copy_id_eps025_dup_block",
+   "setting": "K-median",
+   "n_trials": 2000,
+   "gate_A_stop_v43": 0,
+   "job_B_valid_v43": 2000,
+   "success_v43": 0,
+   "dup_block_triggered_v43": 2000,
+   "false_cert_campaigns_v43": 0,
+   "false_cert_campaigns_v41_counterfactual": 2000,
+   "false_cert_campaigns_rev1_counterfactual": 2000,
+   "j_claim_with_false_v43": 0
+  }
+ ],
+ "documented_limitation_target_only_mirror": {
+  "scenario": "documented_limitation_target_only_vneg_eps062",
+  "setting": "K-median",
+  "n_trials": 500,
+  "gate_A_stop_v43": 0,
+  "job_B_valid_v43": 500,
+  "success_v43": 0,
+  "dup_block_triggered_v43": 0,
+  "false_cert_campaigns_v43": 440,
+  "false_cert_campaigns_v41_counterfactual": 440,
+  "false_cert_campaigns_rev1_counterfactual": 440,
+  "j_claim_with_false_v43": 0
+ },
+ "p_not_computed_fallback": {
+  "rule_v42_extras_null_counts_exceptions": {
+   "ok": true,
+   "passed": 40,
+   "total": 40,
+   "exceptions_tested": [
+    "ValueError",
+    "ArithmeticError",
+    "ZeroDivisionError",
+    "RuntimeError",
+    "TypeError",
+    "MemoryError",
+    "RecursionError",
+    "KeyError"
+   ],
+   "cases_tested": [
+    "false_distinct",
+    "no_cert",
+    "partial_7",
+    "partial_dup",
+    "success_10"
+   ],
+   "failures": []
+  },
+  "referee_v42_unseal_compute_p_false_fallback": {
+   "ok": true,
+   "passed": 8,
+   "total": 8,
+   "exceptions_tested": [
+    "ValueError",
+    "ArithmeticError",
+    "ZeroDivisionError",
+    "RuntimeError",
+    "TypeError",
+    "MemoryError",
+    "RecursionError",
+    "KeyError"
+   ]
+  }
+ }
+}

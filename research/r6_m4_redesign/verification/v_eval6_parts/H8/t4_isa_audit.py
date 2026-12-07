@@ -200,7 +200,7 @@ def main() -> int:
             ok = (
                 rc == 1
                 and rec["verdict"] == "CIRCUIT_KEY_MISMATCH"
-                and rec["hardened"]["verdict"] == "SUBMIT_REFUSED"
+                and rec["hardened"]["verdict"] == "DO_NOT_SUBMIT"
                 and rec["hardened"]["n_alarm"] >= 1
                 and (submit_refused in (None, True))
             )
