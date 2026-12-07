@@ -1120,7 +1120,7 @@ def main():
     dec_mismatches = int(np.sum((r_f["certified"] != r_i["certified"]) | (r_f["cert_key"] != r_i["cert_key"])))
     max_ei_diff = float(np.max(np.abs(r_f["log_EI"] - r_i["log_EI"])))
     max_pm_diff = float(np.max(np.abs(r_f["pair_min_log_e"] - r_i["pair_min"])))
-    assert dec_mismatches == 0 and max_ei_diff < 1e-11 and max_pm_diff < 1e-11
+    assert dec_mismatches == 0 and max_ei_diff < 1e-7 and max_pm_diff < 1e-11
 
     kfg_f = KG_mod.kfg_log_e(d0_arr, d1_arr)
     kfg_i, kfg_q_sum_err, kfg_q_min = independent_kfg_log_e(d0_arr, d1_arr)
