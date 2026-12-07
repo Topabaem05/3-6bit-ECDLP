@@ -202,11 +202,12 @@ class LawSourceTargetsAs(V.LawSource):
     """Every TARGET PUB has the (honest) law of one fixed circuit: key k0 ('key', k0) or the KF circuit ('kf', None).
     The target data then do not depend on the sealed assignment (exact H0 family).  Other roles honest."""
 
-    def __init__(self, setting, kind, k0, truth):
+    def __init__(self, setting, kind, k0, truth, c):
         super().__init__(setting, None, truth)
         self.kind, self.k0 = kind, k0
-        self._by_key = {truth.key(cid): cid for cid, v in truth.t.items() if v["role"] == "target"}
-        self._kf = next(cid for cid, v in truth.t.items() if v["role"] == "kf")
+        JB = next(j for j in c["jobs"] if j["name"] == "B")
+        self._by_key = {truth.key(p["id"]): p["id"] for p in JB["pubs"] if p["role"] == "target"}
+        self._kf = next(p["id"] for p in JB["pubs"] if p["role"] == "kf")
 
     def law(self, cid, role, job, noisy=None):
         if role != "target":
@@ -220,9 +221,10 @@ class LawSourceWrongKey(V.LawSource):
     """Target with sealed key d has the honest law of key (d % 10) + 1 (V-eval4 H5 'wrong-key law'); others honest.
     This law DOES depend on the sealed assignment (a cyclic relabelling)."""
 
-    def __init__(self, setting, truth):
+    def __init__(self, setting, truth, c):
         super().__init__(setting, None, truth)
-        self._by_key = {truth.key(cid): cid for cid, v in truth.t.items() if v["role"] == "target"}
+        JB = next(j for j in c["jobs"] if j["name"] == "B")
+        self._by_key = {truth.key(p["id"]): p["id"] for p in JB["pubs"] if p["role"] == "target"}
 
     def law(self, cid, role, job, noisy=None):
         if role != "target":
