@@ -11,6 +11,11 @@ Checks (no network, no credentials):
   * campaign sha256 == expected (6763d569...1d1a for v4 rev 1), revision log ends with it, every registration pin
     matches the file on disk, every delivered circuit matches the operator manifest, CAL circuits match their pins.
 Writes $WS/operator/preflight.json.  Prints counts only (never per-ID circuit hashes, never keys).
+w13 fix 5: also records the sha256 of every reference script and every package file chain R executes or reads
+(hardened ISA audit, KF-G, calibration pre-job circuits; hwlib.inventory_files) and writes
+$WS/publish/RUN_FILES.sha256 = registration sha256 + those files.  PUBLISH that file (with the registration sha256)
+BEFORE any data; every later step re-hashes the files (hwlib.verify_inventory) and the first QPU job of the run needs
+--public-run-files <sha256 of RUN_FILES.sha256 as read back from the public record>.
 """
 import argparse
 import importlib
@@ -57,12 +62,27 @@ def main(argv=None):
         H.dump_json(cfg, cfg_path)
     v = versions()
     reg, campaign = H.verify_registration(cfg)
+    v41_problems = []
+    if cfg.get("v41"):
+        v = cfg["v41"]
+        for key in ("kfg", "pub_order", "calib_prejob"):
+            if key not in v:
+                v41_problems.append(f"v41 block lacks {key}")
+        if v.get("kfg", {}).get("enabled") and not os.path.exists(H.rp(cfg, v["kfg"]["module"])):
+            v41_problems.append("KF-G module missing")
+        if v.get("calib_prejob", {}).get("manifest") and not os.path.exists(H.rp(cfg, v["calib_prejob"]["manifest"])):
+            v41_problems.append("calibration pre-job manifest missing")
+        for j in v.get("pub_order", {}).get("jobs", []):
+            if j not in [x["name"] for x in campaign["jobs"]] or j == H.first_job(campaign):
+                v41_problems.append(f"PUB-order job {j} is not a registered later job")
+    run_files = H.write_run_files(ws, cfg, reg["campaign_sha256"], cfg["campaign"]) if not v41_problems else None
     env_ok = (tuple(int(x) for x in v["python"].split(".")[:2]) >= (3, 11) and v["qiskit"] is not None
               and v["numpy"] is not None and v["qiskit_qasm3_import"] is not None)
     out = dict(step="s0_preflight", time_utc=H.now_utc(), ws=ws, workspace_problems=problems, versions=v,
                env_ok=env_ok, runtime_installed=v["qiskit_ibm_runtime"] is not None,
                registration=reg, protocol=cfg.get("protocol"), amendment=cfg.get("amendment"),
-               ok=bool(env_ok and reg["ok"] and not problems))
+               v41=cfg.get("v41"), v41_problems=v41_problems, run_files=run_files,
+               ok=bool(env_ok and reg["ok"] and not problems and not v41_problems))
     sha = H.dump_json(out, os.path.join(ws, "operator", "preflight.json"))
     H.say(f"workspace          : {ws}" + (f"  PROBLEMS: {problems}" if problems else "  (outside the repository)"))
     H.say(f"python / qiskit    : {v['python']} / {v['qiskit']}   numpy {v['numpy']}   qasm3_import {v['qiskit_qasm3_import']}")
@@ -75,6 +95,16 @@ def main(argv=None):
     H.say(f"CAL circuits       : {reg['cal_ok']}/{reg['cal_total']} match their pins")
     if cfg.get("amendment"):
         H.say(f"AMENDMENT          : {cfg['amendment']}")
+    if cfg.get("v41"):
+        H.say(f"v4.1 features      : KF-G {cfg['v41'].get('kfg', {}).get('enabled')}, PUB order "
+              f"{H.pub_order_jobs(cfg)}, calibration pre-job required "
+              f"{cfg['v41'].get('calib_prejob', {}).get('required')}" + (f"  PROBLEMS: {v41_problems}" if v41_problems else ""))
+    if run_files:
+        H.say(f"run files          : {len(run_files['sha256'])} hashed (scripts, hardened audit, v4.1 files); set digest "
+              f"{run_files['digest']}")
+        H.say(f"PUBLISH NOW        : publish/RUN_FILES.sha256 (sha256 {run_files['publish_file_sha256']}) together with the "
+              "registration sha256, BEFORE any data; later pass that sha256, read back from the public record, as "
+              "--public-run-files")
     H.say(f"PREFLIGHT {'OK' if out['ok'] else 'FAILED'}  ->  {os.path.join(ws, 'operator', 'preflight.json')}  sha256 {sha}")
     return 0 if out["ok"] else 1
 

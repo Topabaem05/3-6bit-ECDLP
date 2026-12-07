@@ -1,4 +1,5 @@
-"""hwlib.py -- shared helpers of the OPERATOR GUIDE reference scripts (w12_hw_package/guide/ref).
+"""hwlib.py -- shared helpers of the OPERATOR GUIDE reference scripts (w13_campaign_v4_1/package/guide/ref; copied
+from w12_hw_package/guide/ref and amended by the w13 PART fixes, see the package PROVENANCE.json).
 
 These scripts are the reference commands of OPERATOR_GUIDE_KO.md.  They only CALL the pinned campaign tools
 (w10_tools/*, w11_campaign_v4/referee_v4.py) after checking each file's sha256 against the registration pins, and the
@@ -11,8 +12,20 @@ Safety rules built in:
     QiskitRuntimeService.save_account(...) (default file ~/.qiskit/qiskit-ibm.json, outside the repository).
   * Nothing here writes a file-ID -> key pairing outside a directory named referee_sealed/.
   * The run workspace must be OUTSIDE the research repository (tools/autosync.sh pushes every repository change).
-  * Every path and constant comes from a run_config.json, so a protocol amendment (e.g. v4.1 frame randomisation,
-    or a re-blinded delivery with new IDs) only changes the configuration, not the scripts.
+  * Every path and constant comes from a run_config.json, so a protocol amendment (e.g. v4.1, or a re-blinded
+    delivery with new IDs) only changes the configuration, not the scripts.
+w13 additions (PART fixes):
+  * fix 5: s0_preflight records the sha256 of every reference script and every package file chain R executes or
+    reads (hardened audit, KF-G, calibration circuits) and writes $WS/publish/RUN_FILES.sha256 (registration sha256 +
+    those files) for publication BEFORE any data; every later step re-hashes the files and refuses on a difference
+    (verify_inventory);
+  * the HARDENED ISA audit (package audit_tests/isa_audit.py: KF fixed law, CAL pattern, placement E1-E3, CZ
+    skeleton, instrument equality) is MANDATORY in s4c_audit next to the registered audit; s4d_submit refuses
+    without both;
+  * the referee reads every commitment from the PUBLIC RECORD (--public-commitment JOB=HEX), never only from the
+    local publish/ copy;
+  * v4.1 operating features (run_config "v41" block): KF-G (alpha_KF = 1e-3, blocking only), sealed + committed
+    Job B PUB-order randomisation, calibration pre-job (KF0, CALZ, CALT, CALZXT; results only lead to "do not start").
 """
 from __future__ import annotations
 
@@ -42,6 +55,8 @@ def _find_r6(start):
 HERE = os.path.dirname(os.path.abspath(__file__))
 R6_DEFAULT = _find_r6(HERE)                                                   # research/r6_m4_redesign
 REPO_DEFAULT = os.path.abspath(os.path.join(R6_DEFAULT, "..", ".."))       # repository root
+PKG_DEFAULT = os.path.dirname(os.path.dirname(HERE))                         # the package holding guide/ and audit_tests/
+PKG_REL = os.path.relpath(PKG_DEFAULT, R6_DEFAULT)
 
 CONFIG_FORMAT = "r6-hw-run-config/1"
 
@@ -93,6 +108,19 @@ DEFAULT_CONFIG = {
               "reserve_s": 45},
     # protocol amendment placeholder (guide section 0.4).  null for v4 rev 1.
     "amendment": None,
+    # w13: package files chain R executes or reads (paths relative to r6_dir); hashed at preflight and published
+    "package": PKG_REL,
+    "hardened_audit": {"dir": PKG_REL + "/audit_tests", "config": "audit_config.json", "required": True},
+    # w13: v4.1 operating features (guide section 0.4); null = rev 1 procedure.  Template: guide/v41_config_template.json
+    "v41": None,
+}
+
+V41_DEFAULT = {
+    "id": "v4.1 (decision H-D6)",
+    "kfg": {"enabled": True, "alpha_kf": 1e-3, "module": PKG_REL + "/guide/ref/kfg_v41.py",
+            "on_gate_job": "STOP", "on_later_job": "INVALID"},
+    "pub_order": {"jobs": ["B"], "mode": "sealed_runtime"},
+    "calib_prejob": {"required": True, "manifest": PKG_REL + "/guide/calib/calib_manifest.json", "max_age_h": 24},
 }
 
 
@@ -713,6 +741,184 @@ def remaining_usage(service):
     else:
         clean = dict(_type=type(u).__name__)
     return rem, clean
+
+
+# ============================================================================================ w13: file inventory (fix 5)
+INVENTORY_FORMAT = "r6-hw-run-files/1"
+
+
+def inventory_files(cfg):
+    """Files of the package that chain R executes or reads, relative to r6_dir: every reference script, the hardened
+    audit (code, config, vendor copy of the registered audit, provenance), the KF-G module and the calibration-pre-job
+    circuits and manifest (if the run uses v4.1)."""
+    r6 = cfg["r6_dir"]
+    out = []
+    ref = os.path.join(r6, cfg.get("package", PKG_REL), "guide", "ref")
+    out += sorted(os.path.relpath(os.path.join(ref, f), r6) for f in os.listdir(ref) if f.endswith(".py"))
+    ha = cfg.get("hardened_audit") or {}
+    if ha:
+        d = ha["dir"]
+        out += [f"{d}/isa_audit.py", f"{d}/referee_isa_audit.py", f"{d}/common.py", f"{d}/{ha['config']}",
+                f"{d}/vendor/circuit_audit_w10.py", f"{d}/vendor/PROVENANCE.json"]
+    v = cfg.get("v41") or {}
+    if v.get("kfg", {}).get("module"):
+        out.append(v["kfg"]["module"])
+    cp = v.get("calib_prejob") or {}
+    if cp.get("manifest"):
+        man = load_json(rp(cfg, cp["manifest"]))
+        base = os.path.dirname(cp["manifest"])
+        out.append(cp["manifest"])
+        out += [f"{base}/{c['file']}" for c in man["circuits"]]
+    return sorted(set(out))
+
+
+def inventory(cfg):
+    return {rel: sha256_file(rp(cfg, rel)) for rel in inventory_files(cfg)}
+
+
+def inventory_digest(inv):
+    return sha256_text("".join(f"{k}:{v}\n" for k, v in sorted(inv.items())))
+
+
+def verify_inventory(ws, cfg):
+    """Every step: the package files must be byte-identical to the preflight record (and to the published list)."""
+    pre = os.path.join(ws, "operator", "preflight.json")
+    if not os.path.exists(pre):
+        raise SystemExit(f"REFUSED: no preflight record in {ws} (run s0_preflight.py first)")
+    rec = load_json(pre).get("run_files")
+    if not rec:
+        raise SystemExit("REFUSED: the preflight record has no run-file inventory (re-run s0_preflight.py)")
+    now = inventory(cfg)
+    if now != rec["sha256"]:
+        diff = sorted(k for k in set(now) | set(rec["sha256"]) if now.get(k) != rec["sha256"].get(k))
+        raise SystemExit(f"REFUSED: {len(diff)} package file(s) differ from the preflight / published list: "
+                         + ", ".join(diff[:5]))
+    return rec
+
+
+def write_run_files(ws, cfg, campaign_sha, campaign_rel):
+    """$WS/publish/RUN_FILES.sha256 (shasum format): registration + every run file.  Publish before any data."""
+    inv = inventory(cfg)
+    lines = [f"# R6 hardware run files ({INVENTORY_FORMAT}); publish BEFORE any data (guide 0.1, U-3)",
+             f"# protocol: {cfg.get('protocol')}",
+             f"# run-file set digest: {inventory_digest(inv)}",
+             f"{campaign_sha}  {campaign_rel}"]
+    lines += [f"{v}  {k}" for k, v in sorted(inv.items())]
+    p = os.path.join(ws_paths(ws)["publish"], "RUN_FILES.sha256")
+    with open(p, "w") as fh:
+        fh.write("\n".join(lines) + "\n")
+    return dict(sha256=inv, digest=inventory_digest(inv), publish_file=p, publish_file_sha256=sha256_file(p))
+
+
+def parse_public(values):
+    """--public-commitment / --public-value arguments 'NAME=HEX' -> {NAME: hex}."""
+    out = {}
+    for v in values or []:
+        if "=" not in v:
+            raise SystemExit(f"REFUSED: expected NAME=HEX, got {v!r}")
+        k, h = v.split("=", 1)
+        h = h.strip().lower()
+        if len(h) != 64 or any(c not in "0123456789abcdef" for c in h):
+            raise SystemExit(f"REFUSED: {k}: not a sha256 hex value")
+        out[k.strip()] = h
+    return out
+
+
+def require_public_run_files(ws, public_hex):
+    """The sha256 of RUN_FILES.sha256 as READ FROM THE PUBLIC RECORD must equal the local file's sha256."""
+    p = os.path.join(ws_paths(ws)["publish"], "RUN_FILES.sha256")
+    if not public_hex:
+        raise SystemExit("REFUSED: publish $WS/publish/RUN_FILES.sha256 first and pass the sha256 you read back from "
+                         "the PUBLIC record: --public-run-files HEX")
+    local = sha256_file(p)
+    if public_hex.lower() != local:
+        raise SystemExit("REFUSED: the published RUN_FILES.sha256 differs from the local one")
+    return local
+
+
+# ============================================================================================ w13: hardened audit
+def load_hardened(cfg, campaign):
+    """Package audit_tests/isa_audit.py + config, and the vendor copy of the registered audit (must equal the pin)."""
+    ha = cfg["hardened_audit"]
+    d = rp(cfg, ha["dir"])
+    A = _load_path(os.path.join(d, "isa_audit.py"), "w13_isa_audit")
+    acfg = A.load_config(os.path.join(d, ha["config"]))
+    pin = campaign["pins"].get("w10_tools/referee/circuit_audit.py")
+    vp = os.path.join(d, "vendor", "circuit_audit_w10.py")
+    if pin is None or sha256_file(vp) != pin:
+        raise SystemExit("REFUSED: the hardened audit's vendor copy differs from the registered audit pin")
+    REG = _load_path(vp, "w13_registered_audit_vendor")
+    codes = {os.path.relpath(p, cfg["r6_dir"]): sha256_file(p)
+             for p in (os.path.join(d, "isa_audit.py"), os.path.join(d, ha["config"]), vp)}
+    return A, acfg, REG, codes
+
+
+def _load_path(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+# ============================================================================================ w13: v4.1 helpers
+def v41(cfg):
+    return cfg.get("v41") or None
+
+
+def shot_cells(shot_file_obj, cid):
+    """Row-order cells of one PUB of an exported shot file (base64 bytes, sha256 checked)."""
+    import base64
+    import numpy as np
+    for p in shot_file_obj["pubs"]:
+        if str(p["id"]) == str(cid):
+            raw = base64.b64decode(p["cells_b64"])
+            if sha256_bytes(raw) != p["cells_sha256"]:
+                raise SystemExit("REFUSED: a PUB's cells differ from their sha256 in the shot file")
+            return np.frombuffer(raw, dtype=np.uint8).astype(np.int64)
+    raise SystemExit("REFUSED: a registered PUB is missing from the shot file")
+
+
+def rule_split(cfg, campaign):
+    """(num, den) of the rule-S index split from the PINNED prereg file."""
+    rel = "w10_tools/analyst/prereg_rule_s_v3.json"
+    pin = campaign["pins"].get(rel)
+    p = rp(cfg, rel)
+    if pin is None or sha256_file(p) != pin:
+        raise SystemExit("REFUSED: the prereg file differs from its pin")
+    sp = load_json(p)["rule"]["independence"]["split"]
+    return int(sp["num"]), int(sp["den"])
+
+
+def kfg_job(cfg, campaign, job_name, shot_file_obj):
+    """KF-G (v4.1) on every KF PUB of a job.  Returns dict(alarm, rows=[{log_e, threshold_log, ...}] (no ID))."""
+    v = v41(cfg)
+    if not v or not v.get("kfg", {}).get("enabled"):
+        return None
+    K = _load_path(rp(cfg, v["kfg"]["module"]), "w13_kfg")
+    num, den = rule_split(cfg, campaign)
+    rows = []
+    for p in job_by_name(campaign, job_name)["pubs"]:
+        if p["role"] != "kf":
+            continue
+        rows.append(K.kfg_from_cells(shot_cells(shot_file_obj, p["id"]), num, den, float(v["kfg"]["alpha_kf"])))
+    return dict(job=job_name, alpha_kf=float(v["kfg"]["alpha_kf"]), n_kf=len(rows),
+                alarm=any(r["alarm"] for r in rows), rows=rows, module_sha256=sha256_file(rp(cfg, v["kfg"]["module"])))
+
+
+ORDER_TAG = b"r6-hw-pub-order-commit/1\n"
+
+
+def order_commitment(job, order, salt_hex):
+    payload = json.dumps(dict(job=job, order=list(order)), sort_keys=True, separators=(",", ":")).encode()
+    return sha256_bytes(ORDER_TAG + bytes.fromhex(salt_hex) + payload)
+
+
+def pub_order_jobs(cfg):
+    v = v41(cfg)
+    if not v or not v.get("pub_order"):
+        return []
+    return list(v["pub_order"].get("jobs", []))
 
 
 # ============================================================================================ offline fake backend
