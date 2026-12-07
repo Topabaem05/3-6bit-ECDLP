@@ -10,3 +10,13 @@ OK  rc=1 A09 s4b_prepare --backend ibm_kingston (IBM)  qiskit-ibm-runtime is not
 OK  rc=0 A09' s4b_prepare --fake  PREPARE OK (next: referee audit s4c_audit.py --job <first job>)
 OK  rc=1 A09'' s4b_prepare --fake again (second ISA set must be refused)  REFUSED: an ISA set already exists (Job B must reuse it unchanged). Use --force only before Job A or together with a new audit.
 OK  rc=0 A10 s4c_audit --job A  receipt -> audit_receipt_A.json sha256 03979f70ccb789a7e8da28bf0eb9ae4d83d2f20142a7594a66e41e3d68182f51  (full rows only in referee_sealed/)
+OK  rc=0 A11 s4c_audit --job B  receipt -> audit_receipt_B.json sha256 3d85ceabb238e6f9f904ef8a79b8a63c549ce39e25579fb5033e7b2f4e0d426a  (full rows only in referee_sealed/)
+OK  rc=0 A12 s4d_submit --job A (plan only, no --submit)  DRY RUN only. To submit: add --submit --confirm A
+OK  rc=1 A13 s4d_submit --job B before the gate (must refuse)  REFUSED: no referee gate / rolling cap file for job B (run s4g_referee.py gate)
+OK  rc=1 A14 s4d_submit --job A --offline (NO --accept-outside-sim-region; fake device is outside the sim region)  REFUSED (U-8): placement outside the simulated region; choose another placement, recompute (report 7.3 step 4), or add --accept-outside-sim-
+OK  rc=0 A14' s4d_submit --job A --offline --accept-outside-sim-region (Aer stand-in for the submission call)  OFFLINE job A done (qiskit-aer, noiseless) -> /private/tmp/claude-501/s/460337186513/scratchpad/chk/c4/ws/operator/job_A.json
+OK  rc=0 A15 s4e_fetch --job A  shot counts equal the registration: True
+OK  rc=0 A16 s4f_analyst prepare --job A    cd /private/tmp/claude-501/s/460337186513/scratchpad/chk/c4/ws/analyst_A && python -I -B analyst.py --shots shots_A.json --view analyst_vi
+OK  rc=0 A17 s4f_analyst run --job A  job flags: complete=True canary_ok=True kf_alarm=False order_guard_flags=0
+OK  rc=1 A18 s4g_referee gate WITHOUT the publication flag (must refuse)  REFUSED: publish the analyst commitment(s) first, then add --i-published-the-commitments
+OK  rc=0 A18' s4g_referee gate --i-published-the-commitments  -> next_cap_B.json sha256 41ea3f4be06ba50e43af3b2d4905f31cdee50a2f155d0c70ca45d182074d2367

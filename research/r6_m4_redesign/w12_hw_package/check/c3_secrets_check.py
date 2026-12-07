@@ -197,7 +197,9 @@ try:
                     elif o == d or (isinstance(o, str) and d in o):
                         where.append(f"{f}:{pth}")
     # candidate SEALED preimages an attacker could rebuild without the salt
+    # sealed files whose bytes are also public (the CAL circuit copies) are not secrets
     sealed_digests = {sha(open(p, "rb").read()) for p in sealed_files}
+    sealed_digests = {d for d in sealed_digests if known.get(d) != "sha256 of a public file"}
     sealed_digests |= {e["qasm_sha256"] for e in smap["circuits"].values()}
     canon = json.dumps(smap, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()
     sealed_digests.add(sha(canon))
