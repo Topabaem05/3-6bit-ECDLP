@@ -104,11 +104,14 @@ def power_job(args):
         mi = float((Q * np.log(np.clip(Q, 1e-300, None) / Bq)).sum())
         g, jw = rule.growth(Q, d)
         mg = rule.margin(Q, d)
-        if g <= 0 or mg < 0:
+        n_est = rule.thr1 / g if g > 0 else math.inf          # expected-growth crossing point (lower-bound scale)
+        if g <= 0 or mg < 0 or n_est > N_CAP:
             n90, false = math.inf, 0
         else:
-            n90, false = R.n_quantile(rule, Q, d, 0.9, trials=400, tag=f"sw|{r}|{st}|{B}|{d}", n_max=N_CAP, rel=0.05)
-        res[str(d)] = dict(MI=mi, growth=g, weakest_competitor=jw, margin=mg, n90=n90, false_cert=false,
+            n_lo = int(max(64, 2 ** math.floor(math.log2(max(64.0, 0.5 * n_est)))))
+            n90, false = R.n_quantile(rule, Q, d, 0.9, trials=(400 if r <= 13 else 250), tag=f"sw|{r}|{st}|{B}|{d}",
+                                      n_lo=n_lo, n_max=N_CAP, rel=(0.05 if r <= 13 else 0.08))
+        res[str(d)] = dict(MI=mi, growth=g, weakest_competitor=jw, margin=mg, n90=n90, false_cert=false, n_est_thr_over_g=n_est,
                            eta_vis=[f[2] for f in fits][list(laws).index(d)])
     worst = max(v["n90"] for v in res.values())
     return dict(key=f"{r}|{st}|{B}", r=r, setting=st, B=B, Va=Va.tolist(), Vb=Vb.tolist(), per_key=res,

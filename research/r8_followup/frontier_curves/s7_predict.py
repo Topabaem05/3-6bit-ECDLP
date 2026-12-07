@@ -42,6 +42,12 @@ def J(name):
 
 
 def loginterp(x, xs, ys):
+    """capped wrapper: values above 1e8 shots are reported as inf (unreachable for any plan)."""
+    v, e = _loginterp(x, xs, ys)
+    return (math.inf if v > 1e8 else v), e
+
+
+def _loginterp(x, xs, ys):
     """log-linear interpolation of y(x); extrapolate with the end slopes; inf where y is inf beyond."""
     xs = np.asarray(xs, float)
     ys = np.asarray(ys, float)
