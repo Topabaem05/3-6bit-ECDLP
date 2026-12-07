@@ -1171,6 +1171,13 @@ def build_pdc_v02(nb: Numbers):
                       f"sum of the first numMa entries of {W1A} :: package_comparison_d7_44 > "
                       f"W1a_T5_common_assignment (register a of the L-direct T5 circuit for the package key; "
                       f"all entries sum to czLdirectRefKey)")
+    best_pl = list(nb.get(W1A, pc + ("W1a_T5_per_constant_best",)))
+    abest = nb.derived(g, "pdcARegLdirectBestPlacements", sum(best_pl[:ma]), f_int,
+                       f"sum of the first numMa entries of {W1A} :: package_comparison_d7_44 > "
+                       f"W1a_T5_per_constant_best (each constant at its own best placement; not realisable "
+                       f"in one circuit if the placements differ)")
+    if "icARegLdirectFullTFive" in have and have["icARegLdirectFullTFive"] != abest:
+        raise ValueError("intro block and pdc block disagree on the best full-domain register-a cost")
     nb.derived(g, "pdcARegSynthFactor", have["aRegPackageTFive"] / areg, f_fix(1),
                "aRegPackageTFive / pdcARegLdirectRefKey (full domain: package synthesis -> L-direct synthesis)")
     nb.derived(g, "pdcARegReachFactor", areg / have["aRegTotalTFive"], f_fix(1),

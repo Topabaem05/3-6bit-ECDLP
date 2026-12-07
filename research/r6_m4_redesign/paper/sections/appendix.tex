@@ -1,13 +1,13 @@
-% sections/appendix.tex
+% sections/appendix.tex  (v0.2: noise appendix with degradation and R1 settings, frozen rule-S table,
+% seven interpretation decisions as in the normative table of MILESTONE.md, full reproduction lists)
 \section{Noise settings}\label{app:noise}
 
 \begin{table}[h]
 \centering
 \caption{Full parameters of the named noise settings (assumptions based on public calibration data;
-normative definition in \texttt{w4\_eval/w4lib.py} and the simulator \texttt{r1\_qasm\_audit/dmsim.py}).
-Gate times: CZ \gateTimeTwoQ~ns, single-qubit \gateTimeOneQ~ns, $R_z$ virtual. \Kx{f} scales all
-error rates of \Kmedian{} by $f$ and divides $T_1,T_2$ by $f$, for
-$f\in\{\facOnePtFive,\facTwo,\facTwoPtFive,\facThree,\facFour,\facSix\}$. \simcaveat}
+normative definition in \texttt{w4\_eval/w4lib.py}, simulator \texttt{r1\_qasm\_audit/dmsim.py}).
+Gate times: CZ \gateTimeTwoQ~ns, single-qubit \gateTimeOneQ~ns, $R_z$ virtual. The degradation
+scenarios \Kx{f} are defined in the text below. \simcaveat}
 \label{tab:noisefull}
 \small
 \begin{tabular}{lccccccc}
@@ -24,41 +24,74 @@ Setting & $e_2$ & $e_1$ & $e_{\mathrm{ro}}$ & $T_1$ ($\mu$s) & $T_2$ ($\mu$s) & 
 \end{tabular}
 \end{table}
 
+\paragraph{Degradation scenarios.}
+\Kx{f} multiplies $e_1$, $e_2$ and $e_{\mathrm{ro}}$ of \Kmedian{} by $f$ (with $e_{\mathrm{ro}}$
+capped at \appEroCap, a cap that none of the factors below reaches) and divides $T_1$ and $T_2$
+by $f$; gate, measurement and feed-forward times are unchanged. The factors used in this paper
+are $f\in\{\facOnePtFive,\facTwo,\facTwoPtFive,\facThree,\facFour,\facSix\}$ (not every factor
+appears in every analysis). The definition is \texttt{scenario\_override} in
+\path{w5_campaign/w5lib.py}; \path{w6_rigorous/s4_degraded.py} and
+\path{w6_rigorous/s5b_margins.py} use the same formula. The scenarios are a crude stand-in for
+unmodelled error (crosstalk, leakage, drift), not a device model.
+
+\paragraph{Settings of the original-circuit audit.}
+The audit of the original package circuit (Section~\ref{sec:results:package}) used its own grid
+of \numROneSettings{} settings: \appROneNAdditive{} with the additive model of
+Section~\ref{sec:methods} and \appROneNBudgeted{} with a variant that subtracts the relaxation
+infidelity from $e_1$ and $e_2$ (\texttt{budget\_relax} in \path{r1_qasm_audit/dmsim.py}). The
+largest signal fraction of the package circuit was \appROneEtaMaxAdditive{} under the additive
+variant and \appROneEtaMaxBudgeted{} under the relaxation-subtracted variant
+(\path{r1_qasm_audit/results.json}).
+
 \section{Frozen parameters of rule S}\label{app:frozen}
 
 \begin{table}[h]
 \centering
 \caption{Frozen \ruleS{} (pre-registration v2, file sha256 \texttt{\shaPreregShort}). The normative
-definition is the pre-registration file with \texttt{w6\_rigorous/rule\_s.py} and
-\texttt{w6\_rigorous/THEOREM.md}.}
+definition is the pre-registration file \texttt{w6\_rigorous/prereg\_rule\_s.json} together with
+\texttt{w6\_rigorous/rule\_s.py} and \texttt{w6\_rigorous/THEOREM.md}; the symbols are those of
+Definition~\ref{def:rules}.}
 \label{tab:frozen}
 \small
 \begin{tabular}{p{0.24\linewidth}p{0.68\linewidth}}
 \toprule
 Item & Value \\
 \midrule
+Registration & v2, frozen before any target data existed, after two selection rounds and one
+  amendment of the independence numerator (Section~\ref{sec:cert:prereg}); the v1 file is kept \\
 Levels & $\alpha_1=\alphaOne$, $\alpha_2=\alphaTwo$ (threshold \logThreshold{} nats) \\
-Statistic & $f_j=\mathcal{C}[\log(\statEtaZero\,m^{\mathrm{vis}}_j+(1-\statEtaZero)/\numCells)]$, uniform double centring \\
+Statistic & $f_j=\mathcal{C}[\log(\statEtaZero\,m^{\mathrm{vis}}_j+(1-\statEtaZero)/\numCells)]$,
+  uniform double centring $\mathcal{C}$; $m^{\mathrm{vis}}_j$ is the stage-wise visibility model
+  of Section~\ref{sec:cert} \\
 Visibilities, \Ldirect & $V_a=\visLdirectVa$, $V_b=\visLdirectVb$ \\
 Visibilities, \Hdirect & $V_a=\visHdirectVa$, $V_b=\visHdirectVb$ \\
 Pair scale & $b_{ji}=\max_x(f_i-f_j)$ \\
-Betting grid & $K=\thetaGridK$ geometric points, \thetaGridLo{} to \thetaGridHi, equal weights \\
+Betting grid & $K=\thetaGridK$ geometric points, \thetaGridLo{} to \thetaGridHi, equal weights;
+  each pair e-process uses all $N$ shots \\
 Split & row index $t$ with $t\bmod\splitDen<\splitNum$ $\to D_0$, otherwise $D_1$ \\
 Independence numerator & equal mixture of two components fitted on $D_0$ (profile ML over key
   and $\hat\eta\in[0,1]$): \\
 & background uniform; background = product of $D_0$ marginals smoothed with \indepPseudo{}
-  pseudo-counts \\
+  pseudo-counts towards the ideal marginals \\
 & floor: $\hat Q_c=\indepOneMinusEps[\hat\eta m^{\mathrm{vis}}+(1-\hat\eta)B]+\indepEps/\numCells$ \\
-$D_0$ key ties & not registered in v2 (arg-max of the implementation); v3: relative \tieTol, smallest key \\
+Independence denominator & product of the empirical $D_1$ marginals \\
+Decision & certify $j$ only if all its pair tests reject, no other key passes all of its pair
+  tests, and the independence test rejects \\
+$D_0$ key ties & v2: no tolerance registered; the implementation's arg-max takes the first
+  maximum, i.e.\ the smallest key among exact ties. Planned for v3 by M4H decision H-D4: ties
+  within relative \tieTol{} of the best log-likelihood go to the smallest key \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Interpretation decisions behind the M4R verdict}\label{app:decisions}
 
-The milestone wording was never changed. The verdict instead relies on the following decisions,
-taken by the orchestrating agent (decision 5 proposed by the verifier) under a standing instruction
-to proceed without asking for approval. None has been confirmed by the user.
+The milestone wording was never changed. The verdict instead relies on the following seven
+decisions, which the milestone file records in one normative table (\path{r6_m4_redesign/MILESTONE.md},
+section ``decision supplement''; the wording column below is our English rendering of the Korean
+criteria). All were taken by the orchestrating agent, decision~5 on the proposal of the verifier
+session V-eval2, under a standing instruction to proceed without asking for approval. None has been
+confirmed by the user.
 
 \begin{table}[h]
 \centering
@@ -74,29 +107,44 @@ verdict.}
   \Ldirect~\TFive~\cfg, all of whose blocks are exact on all basis states. & --- \\
 2 & A: ``no $Q$ comparison'' & Read as ``no $G$--$Q$ comparison and no mixed $G$/$Q$ arithmetic'';
   label lookups of $Q$-derived points and table-keyed library lookups are allowed. & Yes, a
-  literal reading would also flag the label lookups. \\
+  literal reading would also flag the comparisons inside the label lookups. The record notes
+  that its earlier word ``strictly'' should read ``narrowly''. \\
 3 & D, F: ``W2 decoder'' Monte Carlo & Certification judged with \ruleS. & Not for D (\ruleR{} also
   meets it); F's analytic bound exists only for \ruleS. \\
 4 & E: ``calibration shots'' & Calibration shots explicitly included in the budget. & No (stricter). \\
 5 & G: ``$\eta$ and $\Pcert$ agree with the W4 values'' & Reference $\Pcert$ computed with
-  \ruleS{} on the same exact laws instead of the W4 (\ruleR) values. & Probably not: the Aer and exact laws of all delivered files agree within multinomial
-  noise. The only direct \ruleR{} Aer comparison for \Ldirect{} (one key) deviated by
-  \vevalOneLdirectFirstRunDP{} at $N=\nGridFourZeroNineSix$ in a first run and by
-  \vevalOneLdirectRerunDP{} with another seed. \\
+  \ruleS{} on the same exact laws instead of the W4 (\ruleR) values. & Probably not: the Aer and
+  exact laws of all delivered files agree within multinomial noise. The only direct \ruleR{} Aer
+  comparison for \Ldirect{} (one key, first verifier V-eval) deviated by
+  \vevalOneLdirectFirstRunDP{} at $N=\appVevalOneLdirectN$ in a first run and by
+  \vevalOneLdirectRerunDP{} at the same $N$ with another seed. \\
 6 & Header ``all of A--F'' & All seven criteria A--G judged. & No (stricter). \\
 7 & G: ``the recommended design'' & Read as the judged design \Ldirect; this paper recommends
   \Hdirect{} for hardware. & Possibly: \Hdirect{} met G under \ruleR{} in the first iteration
-  ($|\Delta\Pcert|\le\vevalOneDPHdirect$) but has no Aer comparison under \ruleS. \\
+  ($|\Delta\Pcert|\le\vevalOneDPHdirect$) but has no Aer comparison under \ruleS; read
+  literally, G is unverified for \Hdirect{} (M4H criterion H7, pending). \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\paragraph{Wording of criterion F.}
+Criterion F asks for an \emph{analytic upper bound} of \critFbound{} per key. The qualifier
+``finite-sample'' used in Section~\ref{sec:cert} is not in that wording: it comes from the
+specification (\path{r6_m4_redesign/SPEC.md}, section 8: the likelihood-ratio bound is rigorous
+only in split or predictive form), which the first verdict applied when it judged the asymptotic
+\ruleR{} bound insufficient. In our reading the M4R verdict does not depend on this qualifier,
+because the \ruleS{} bound is both analytic and finite-sample; under the weaker reading the first
+verdict on F might have differed.
 
 \section{Reproduction}\label{app:repro}
 
 Python: the project virtual environment (\texttt{qiskit}, \texttt{qiskit-aer}, \texttt{mqt.qcec},
 \texttt{numpy}, \texttt{scipy}), always run with \texttt{-I}; \texttt{\$P} below denotes that
 interpreter. Paths are relative to \path{research/r6_m4_redesign/}, and each command line
-below starts there.
+below starts there. The lists follow the reproduction sections of the track reports
+(\path{w6_ldirect/RESULTS.md}, \path{w7_campaign/RESULTS.md}, \path{verification/v_proof/RESULTS.md},
+\path{verification/v_eval2/VERIFICATION.md}); the long Aer runs are only named here, and their
+job lists are in those reports. Milestone M4H is running and is not included.
 
 \paragraph{This paper.} Regenerate every macro and figure from the evidence files, run the checks,
 then compile:
@@ -108,16 +156,22 @@ cd paper && tectonic main.tex         # or: pdflatex + bibtex + pdflatex x2
 \paragraph{Main evidence.}
 \begin{verbatim}
 cd w6_ldirect   && $P -I s0_build_lib.py && $P -I s1_deliver.py && $P -I s2_blocks.py \
-                && $P -I s3_noiseless.py && $P -I s4_laws.py && $P -I s8_results.py
+                && $P -I s3_noiseless.py && $P -I s4_laws.py
+#                  Aer runs: s5_aer.py validate | run <setting> <shots> | summarize
+cd w6_ldirect   && $P -I s6_atrace.py && $P -I s7_resources.py && $P -I s8_results.py
 cd w6_rigorous  && ./run_all_v2.sh               # rule S power, margins, validity, nulls
-cd w7_campaign  && $P -I s0_inputs.py && $P -I s2_budget.py && $P -I s3_oc.py 13 10000 \
-                && $P -I s3b_nulls.py 5 && $P -I s4_kat_errors.py 12 && $P -I s5_hdirect.py 5 \
-                && $P -I s8_results.py
-cd verification/v_proof && $P -I vp1_compare.py && $P -I vp2_calib.py 10 && $P -I vp7_results.py
+cd w7_campaign  && $P -I s0_inputs.py && $P -I s1_bitarray.py && $P -I s2_budget.py \
+                && $P -I s3_oc.py 13 10000 && $P -I s3b_nulls.py 5 && $P -I s3c_aer_check.py 4 \
+                && $P -I s4_kat_errors.py 12 && $P -I s5_hdirect.py 5 \
+                && $P -I s7_campaign_json.py && $P -I s8_results.py
+cd verification/v_proof && $P -I vp1_compare.py && $P -I vp2_calib.py 10 \
+                && $P -I vp3_margins.py 8 && $P -I vp4_caveats.py && $P -I vp5_nulls.py 3 \
+                && $P -I vp6_seq.py && $P -I vp7_results.py
 cd verification/v_eval2 && $P -I e1_A_trace.py && $P -I e2_B_blocks.py && $P -I e3_C_noiseless.py \
-                && $P -I e6_D_power.py 12 && $P -I e7_E_budget.py && $P -I e8_F_nulls.py 13 \
-                && $P -I e9_G_aer.py analyze 13 && $P -I e10_results.py
+                && $P -I e4_laws.py && $P -I e5_rule_crosscheck.py && $P -I e6_D_power.py 12 \
+                && $P -I e7_E_budget.py && $P -I e8_F_nulls.py 13 && $P -I e9_G_aer.py validate
+#                  Aer runs: e9_G_aer.py run ... (job list logs/e9_jobs.txt)
+cd verification/v_eval2 && $P -I e9_G_aer.py analyze 13 && $P -I e10_results.py
 \end{verbatim}
-The full command lists, including the Aer runs, are in each directory's report. Several of these
-scripts write files that link file IDs to keys (referee side); they must not be shared with an
-analyst.
+Several of these scripts write files that link file IDs to keys (referee side); they must not be
+shared with an analyst.
