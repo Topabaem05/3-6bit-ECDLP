@@ -5,21 +5,32 @@ rehearsal instance, plus every failure branch of guide section 4.11.  Nothing is
 Usage:
   $PY -I -B rehearsal_v42.py --base <scratch dir OUTSIDE every git tree> --registration <file> --registration-sha256 HEX
          (--instance <reblind_v4x instance of that registration> | --seed-file <sealed rehearsal seed>)
-         [--phase happy|branches|all] [--only B12,B19] --out <json>
-  $PY -I -B rehearsal_v42.py --base <scratch dir> --phase stubenv      # optional manual walk with the stub (guide 1.2 d)
+         [--phase happy|branches|package|all] [--only B12,B19] --out <json>
+  $PY -I -B rehearsal_v42.py --base <scratch dir> --registration <file> --registration-sha256 HEX --phase stubenv
 For the FROZEN registration use a throw-away re-blinded instance (its own seed): reblind_v4x.py prepare --out $RH/inst.
 The base directory holds the workspaces, stub copies and checkpoints.  Deletion guard: a directory is only removed if it
 lies inside --base, is not inside the research repository, and holds no non-rehearsal run configuration and no job
 record whose IBM job id is not a stub / offline id (never point --base at a real run).
 Output JSON: per step script, arguments (paths masked), exit code, expected exit, ok; per branch the checks; no ID, no
 key.  The JSON is written even when a step raises (then "ok": false with the error; V-eval5 REHEARSE B4).
-v4.3 package fixes (M4H decision H-D8 item 4; V-eval5 P3, REHEARSE m5 / M1 / M4):
+v4.3 integrated fixes (M4H decision H-D8 items 1-5; V-eval5 P3, H2-c2, H2-f, REHEARSE B1-B4 / m5 / M1 / M4):
+  * every child runs through guide/ref/verified_run.py (`python -I -B -X pycache_prefix=<fresh empty 0700 dir>`,
+    verified bytes; stub directory passed via `--stub-path`; no runpy runner).
   * the usage branches B10, B15, B25 re-read the usage up to the REGISTERED bound operator_chain.settings.usage.max_reads
-    (30 in v4.2 / v4.3), as the guide tells the operator; they no longer assume the 3 reads of a rehearsal registration.
-  * every child runs `python -I -B -X pycache_prefix=<empty dir>`: no bytecode is written or read next to a chain file.
+    (30 in v4.2 / v4.3), as the guide tells the operator.
   * the happy path checks the gate's decision (SUBMIT) instead of only its exit code, and stops with a clear message.
-  * --phase stubenv prepares a stub runtime + runner for a manual step-by-step walk (prints the command prefix).
+  * phase "package" (part of "all") closes out and packages EVERY branch workspace with the SIGMA seal files made
+    UNREADABLE (mode 000): verifies SIGMA stays closed unless verdict_due and sigma-hygiene scan reports 0 findings.
+  * B34 tests burned-instance refusal + fresh instance; B39-B41 test refetch ordering & gate STOP close-out; B42 tests
+    the instance reuse / burn rule (stopped attempt -> SIGMA closed -> reusable; --record-burn -> refused).
+  * --phase stubenv prepares a stub runtime for a manual step-by-step walk and prints the `r6stub` shell function
+    running through verified_run.py --stub-path.
 """
+# v4.3 (H-D8 item 2): run only verified bytes
+if __name__ == "__main__" and "__r6_verified__" not in globals():
+    import os as _os, sys as _sys
+    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
+        _os.path.abspath(__file__)), "verified_run.py"), _os.path.abspath(__file__)] + _sys.argv[1:])
 import argparse
 import json
 import os
@@ -34,20 +45,8 @@ sys.path.insert(0, HERE)
 import hwlib as H  # noqa: E402
 import stub_runtime_src as STUB  # noqa: E402
 
-RUNNER = r'''
-import runpy, sys
-stub, script = sys.argv[1], sys.argv[2]
-if stub != "-":
-    sys.path.insert(0, stub)
-sys.argv = [script] + sys.argv[3:]
-try:
-    runpy.run_path(script, run_name="__main__")
-except SystemExit as e:
-    if e.code not in (None, 0) and not isinstance(e.code, int):
-        print(e.code, file=sys.stderr)
-        sys.exit(1)
-    raise
-'''
+# v4.3 (H-D8 item 2): every step runs through the verified launcher, exactly as the operator's commands do (the stub
+# runtime directory goes on sys.path through the launcher option --stub-path; the old runpy runner is gone).
 DEFAULT_CONTROL = {"version": "0.51.0", "pending_reads": {"P1": 1, "A": 1}, "usage_pending_reads": {"P1": 1, "PRE": 1}}
 
 
@@ -84,13 +83,7 @@ class Rehearsal:
         self.py = sys.executable
         self.steps = []
         self.branches = {}
-        self.runner = os.path.join(self.base, "_runner.py")
         os.makedirs(self.base, exist_ok=True)
-        with open(self.runner, "w") as fh:
-            fh.write(RUNNER)
-        # v4.3 (H-D8 item 4, V-eval5 M4 / G7): children never read or write bytecode next to a chain file
-        self.pyc_prefix = os.path.join(self.base, "_empty_pycache")
-        os.makedirs(self.pyc_prefix, exist_ok=True)
         if self.a.phase == "stubenv":
             return
         self.reg = os.path.abspath(a.registration)
@@ -126,9 +119,11 @@ class Rehearsal:
 
     def call(self, stub, script, *args, expect=0, tag=None, log=True):
         t0 = time.time()
-        r = subprocess.run([*self.pycmd(), self.runner, stub or "-", os.path.join(HERE, script), *args],
+        r = subprocess.run([self.py, "-I", "-B", H.LAUNCHER, *(["--stub-path", stub] if stub else []),
+                            os.path.join(HERE, script), *args],
                            capture_output=True, text=True, cwd=self.base,
-                           env={"PATH": "/usr/bin:/bin", "OMP_NUM_THREADS": "1", "HOME": os.environ.get("HOME", "/tmp")})
+                           env={"PATH": "/usr/bin:/bin", "OMP_NUM_THREADS": "1",
+                                "HOME": os.environ.get("HOME", "/tmp"), "PYTHONDONTWRITEBYTECODE": "1"})
         ok = (r.returncode == expect) if expect is not None else True
         out = (r.stdout + "\n" + r.stderr).strip()
         rec = dict(tag=tag, script=script, args=[("<path>" if x.startswith("/") else x) for x in args], exit=r.returncode,
@@ -140,10 +135,6 @@ class Rehearsal:
             print(f"!! {tag or ''} {script} {' '.join(rec['args'])} exit {r.returncode} expected {expect}\n"
                   + out[-1500:], flush=True)
         return rec, out
-
-    def pycmd(self):
-        """python -I -B -X pycache_prefix=<empty dir> (v4.3: the guide's r6py form)."""
-        return [self.py, "-I", "-B", "-X", f"pycache_prefix={self.pyc_prefix}"]
 
     def max_reads(self):
         """The REGISTERED bound of usage re-reads (operator_chain.settings.usage.max_reads)."""
@@ -203,6 +194,85 @@ class Rehearsal:
     def outcome(self, ws):
         p = os.path.join(ws, "publish", "outcome.json")
         return H.load_json(p) if os.path.exists(p) else None
+
+    def fresh_instance(self, name):
+        """A new throw-away re-blinded instance of the BASE registration (registered tool) inside --base."""
+        d = os.path.join(self.base, name)
+        self.rm(d)
+        tool = os.path.join(H.PKG_DEFAULT, "secrets", "reblind_v4x.py")
+        r = subprocess.run([self.py, "-I", "-B", H.LAUNCHER, tool, "prepare", "--registration", self.reg,
+                            "--registration-sha256", self.a.registration_sha256, "--out", d],
+                           capture_output=True, text=True, cwd=self.base,
+                           env={"PATH": "/usr/bin:/bin", "OMP_NUM_THREADS": "1",
+                                "HOME": os.environ.get("HOME", "/tmp"), "PYTHONDONTWRITEBYTECODE": "1"})
+        if r.returncode != 0:
+            raise SystemExit(f"fresh instance {name} not made: {(r.stdout + r.stderr)[-400:]}")
+        return d
+
+    # ------------------------------------------------------------------------------------------ package every branch
+    def package_all(self):
+        """w15 FIXER sigma: close out and package EVERY branch workspace (SIGMA seal files of the rehearsal instance
+        and any throw-away branch instances unreadable for the whole phase)."""
+        out = {}
+        wsd = os.path.join(self.base, "ws")
+        if not os.path.isdir(wsd):
+            return out
+        sig_dirs = []
+        if self.inst and os.path.isdir(os.path.join(self.inst, "referee_sigma")):
+            sig_dirs.append(os.path.join(self.inst, "referee_sigma"))
+        for entry in sorted(os.listdir(self.base)):
+            sd = os.path.join(self.base, entry, "referee_sigma")
+            if entry.startswith("inst_") and os.path.isdir(sd) and sd not in sig_dirs:
+                sig_dirs.append(sd)
+        sig = [os.path.join(sd, f) for sd in sig_dirs for f in sorted(os.listdir(sd))]
+        modes = {f: os.stat(f).st_mode & 0o777 for f in sig}
+        try:
+            for f in sig:
+                os.chmod(f, 0)
+            for name in sorted(os.listdir(wsd)):
+                ws = os.path.join(wsd, name)
+                if not os.path.exists(os.path.join(ws, "run_config.json")):
+                    continue
+                stub = os.path.join(self.base, "stubs", name)
+                stub = stub if os.path.isdir(stub) else None
+                row = dict(had_outcome=self.outcome(ws) is not None, had_return=os.path.exists(os.path.join(ws, "return")))
+                cfg = H.load_json(os.path.join(ws, "run_config.json"))
+                tampered = False
+                try:
+                    H.load_config(ws, verify=True)
+                except SystemExit as exc:
+                    tampered = True
+                    row["config_refused"] = str(exc)[:160]
+                if not row["had_outcome"]:
+                    jobs = [j for j in ("A", "B") if os.path.exists(os.path.join(ws, "handoff", f"decode_{j}.json"))
+                            and os.path.exists(os.path.join(ws, "publish", f"commitments_{j}.txt"))]
+                    pf = self.pubfiles(ws, jobs) if jobs and not tampered else []
+                    rec, _o = self.call(stub, "s4g_referee.py", "--ws", ws, "final", *pf, expect=1 if tampered else 0,
+                                        tag=f"package phase: close-out {name}")
+                    row["final_exit"] = rec["exit"]
+                if not row["had_return"]:
+                    rec, _o = self.call(stub, "s6_package.py", "--ws", ws, expect=1 if tampered else 0,
+                                        tag=f"package phase: s6 {name}")
+                    row["package_exit"] = rec["exit"]
+                o = self.outcome(ws)
+                ev = [e["step"] for e in H.events(ws)]
+                due = H.verdict_due(H.load_json(H.rp(cfg, cfg["campaign"])), ws)
+                hp = os.path.join(ws, "return", "sigma_hygiene.json")
+                hy = H.load_json(hp) if os.path.exists(hp) else None
+                row.update(outcome=(o or {}).get("outcome"), verdict_due=due,
+                           sigma_opened="sigma_seal_opened" in ev,
+                           opened_map=os.path.exists(os.path.join(ws, "referee_sealed", "opened_map.json")),
+                           hygiene_findings=None if hy is None else hy["hygiene"]["n_findings"],
+                           leakscan_exit=None if hy is None else hy["leakscan_exit"],
+                           packaged=hy is not None, tampered_config=tampered)
+                row["ok"] = (tampered and not row["packaged"]) or (
+                    row["packaged"] and row["hygiene_findings"] == 0 and row["leakscan_exit"] == 0 and
+                    row["sigma_opened"] == due and row["opened_map"] == due)
+                out[name] = row
+        finally:
+            for f, m in modes.items():
+                os.chmod(f, m)
+        return out
 
     def stopped(self, ws):
         return [e for e in H.events(ws) if e["step"] == "attempt_stop"]
@@ -762,7 +832,18 @@ class Rehearsal:
             ws = R.ws("b34")
             R.rm(ws)
             st = R.stub("b34", dict(pending_reads={}, usage_pending_reads={}))
-            R.preflight(st, ws, extra=("--prior-attempt-ws", prior))
+            burned_refused = None
+            if R.inst:                       # w15 FIXER sigma S4: the rehearsal instance is BURNED by the happy path
+                _, o0 = R.preflight(st, ws, extra=("--prior-attempt-ws", prior), expect=1,
+                                    tag="same burned instance refused (reuse rule)")
+                burned_refused = "BURNED" in o0 and not os.path.exists(os.path.join(ws, "run_config.json"))
+                R.rm(ws)
+                inst2 = R.fresh_instance("inst_b34")
+                R.call(st, "s0_preflight.py", "--ws", ws, "--rehearsal", "--instance", inst2, "--campaign-sha256",
+                       H.load_json(os.path.join(inst2, "INSTANCE.json"))["derived_sha256"], "--prior-attempt-ws", prior,
+                       tag="preflight on a fresh instance with the prior attempt")
+            else:
+                R.preflight(st, ws, extra=("--prior-attempt-ws", prior))
             pre = H.load_json(os.path.join(ws, "operator", "preflight.json"))
             R.call(st, "s3_probe.py", "--ws", ws, "declare", "--set", "P1,P1b,P2")
             snapdir = os.path.join(R.base, "ckpt", "T1", "ws", "operator")
@@ -770,8 +851,8 @@ class Rehearsal:
             R.call(st, "s3_probe.py", "--ws", ws, "build", "--job", "P1", "--backend", "ibm_kingston")
             _, out = R.call(st, "s3_probe.py", "--ws", ws, "submit", "--job", "P1", "--backend", "ibm_kingston",
                             "--confirm", "P1", "--public-run-files", R.rf(ws), expect=1, tag="same-window repeat refused")
-            return dict(ok="HARD_BUDGET" in out and pre["prior_window_counted_s"] > 0,
-                        prior_counted_s=pre["prior_window_counted_s"])
+            return dict(ok="HARD_BUDGET" in out and pre["prior_window_counted_s"] > 0 and burned_refused is not False,
+                        prior_counted_s=pre["prior_window_counted_s"], burned_instance_refused=burned_refused)
         R.B("B34_same_window_retry_refused_by_rule_H", b34)
 
         def b39():
@@ -813,6 +894,49 @@ class Rehearsal:
                         gate_next=nx["action"], outcome=(o or {}).get("outcome"), reason=str((o or {}).get("reason"))[:160])
         R.B("B41_gate_stop_closeout_with_A_data_and_package", b41)
 
+        def b42():
+            """w15 FIXER sigma S3 / S4: instance reuse rule on a FRESH instance.  Attempt 1 stops before any QPU job and
+            is closed out and packaged with the SIGMA seal files UNREADABLE -> no-conclusion, SIGMA not opened, package
+            clean, instance not burned; attempt 2 on the SAME instance -> preflight accepted (reuse allowed); a recorded
+            release of private material (s6 --record-burn) burns it -> attempt 3 refused."""
+            if not R.inst:
+                return dict(ok=True, skipped="no instance in this run")
+            inst = R.fresh_instance("inst_b42")
+            dsha = H.load_json(os.path.join(inst, "INSTANCE.json"))["derived_sha256"]
+            st = R.stub("b42", dict(pending_reads={}, usage_pending_reads={}))
+            w1, w2, w3 = R.ws("b42_a1"), R.ws("b42_a2"), R.ws("b42_a3")
+            for w in (w1, w2, w3):
+                R.rm(w)
+            pf = lambda w, *x, **k: R.call(st, "s0_preflight.py", "--ws", w, "--rehearsal", "--instance", inst,  # noqa
+                                           "--campaign-sha256", dsha, *x, **k)
+            pf(w1, tag="attempt 1 preflight (fresh instance)")
+            sig = [os.path.join(inst, "referee_sigma", f) for f in os.listdir(os.path.join(inst, "referee_sigma"))]
+            modes = {f: os.stat(f).st_mode & 0o777 for f in sig}
+            try:
+                for f in sig:
+                    os.chmod(f, 0)
+                R.call(st, "s4g_referee.py", "--ws", w1, "final", tag="attempt 1 close-out, SIGMA unreadable")
+                _, o6 = R.call(st, "s6_package.py", "--ws", w1, tag="attempt 1 package, SIGMA unreadable")
+            finally:
+                for f, m in modes.items():
+                    os.chmod(f, m)
+            hy = H.load_json(os.path.join(w1, "return", "sigma_hygiene.json"))
+            ev1 = [e["step"] for e in H.events(w1)]
+            _, o2 = pf(w2, "--prior-attempt-ws", w1, tag="attempt 2 on the SAME unburned instance accepted")
+            R.call(st, "s6_package.py", "--ws", w2, "--record-burn", "rehearsal: operator_side published",
+                   tag="record a release of private material (burns the instance)")
+            _, o3 = pf(w3, "--prior-attempt-ws", w1, "--prior-attempt-ws", w2, expect=1,
+                       tag="attempt 3 on the burned instance refused")
+            o = R.outcome(w1)
+            return dict(ok=o["outcome"] == "no-conclusion" and "sigma_seal_opened" not in ev1 and
+                        not hy["sigma_seal_opened"] and hy["hygiene"]["n_findings"] == 0 and hy["leakscan_exit"] == 0 and
+                        hy["instance"]["reusable_for_a_new_attempt"] and "PREFLIGHT OK" in o2 and "BURNED" in o3 and
+                        not os.path.exists(os.path.join(w3, "run_config.json")),
+                        attempt1_outcome=o["outcome"], attempt1_sigma_opened="sigma_seal_opened" in ev1,
+                        attempt1_hygiene_findings=hy["hygiene"]["n_findings"], attempt2_accepted="PREFLIGHT OK" in o2,
+                        attempt3_refused_burned="BURNED" in o3)
+        R.B("B42_instance_reuse_rule_sigma_closed_closeout", b42)
+
         def b37():
             ws, st = R.from_ckpt("T2", "b37")
             R.call(st, "s4b_prepare.py", "--ws", ws, "--backend", "ibm_kingston", "--force", "--level", "0",
@@ -839,7 +963,9 @@ class Rehearsal:
             with open(os.path.join(tmp, "INSTANCE.json"), "w") as fh:
                 json.dump(inst, fh, indent=1)
             dc = os.path.join(H.PKG_DEFAULT, "secrets", "derive_check.py")
-            r1 = subprocess.run([*R.pycmd(), dc, "--instance", tmp], capture_output=True, text=True)
+            d_env = {"PATH": "/usr/bin:/bin", "OMP_NUM_THREADS": "1",
+                     "HOME": os.environ.get("HOME", "/tmp"), "PYTHONDONTWRITEBYTECODE": "1"}
+            r1 = subprocess.run([R.py, "-I", "-B", dc, "--instance", tmp], capture_output=True, text=True, env=d_env)
             tmp2 = os.path.join(R.base, "inst_tampered2")
             R.rm(tmp2)
             shutil.copytree(R.inst, tmp2)
@@ -848,8 +974,8 @@ class Rehearsal:
             os.chmod(os.path.join(cdir, f), 0o600)
             with open(os.path.join(cdir, f), "a") as fh:
                 fh.write("// tampered\n")
-            r2 = subprocess.run([*R.pycmd(), dc, "--instance", tmp2, "--referee"], capture_output=True, text=True)
-            r3 = subprocess.run([*R.pycmd(), dc, "--instance", R.inst, "--referee"], capture_output=True, text=True)
+            r2 = subprocess.run([R.py, "-I", "-B", dc, "--instance", tmp2, "--referee"], capture_output=True, text=True, env=d_env)
+            r3 = subprocess.run([R.py, "-I", "-B", dc, "--instance", R.inst, "--referee"], capture_output=True, text=True, env=d_env)
             for d in (tmp, tmp2):
                 R.rm(d)
             return dict(ok=r1.returncode == 1 and "only_allowed_differences: False" in r1.stdout and r2.returncode == 1
@@ -859,15 +985,16 @@ class Rehearsal:
 
 
 def stubenv(a):
-    """--phase stubenv (guide 1.2 (d), V-eval5 REHEARSE M1 / G3 / G4): a stub runtime + runner for a MANUAL walk through
-    the guide.  Nothing is submitted to IBM.  The printed shell function `r6stub` runs one reference script with the
-    stub first on sys.path; a workspace made with it must be a REHEARSAL workspace (s0_preflight.py --rehearsal)."""
+    """--phase stubenv (guide 1.2 (d), V-eval5 REHEARSE M1 / G3 / G4 + H-D8 item 2): a stub runtime for a MANUAL walk
+    through the guide.  Nothing is submitted to IBM.  The printed shell function `r6stub` runs one reference script
+    through verified_run.py --stub-path (verified bytes + fresh empty 0700 pycache_prefix); a workspace made with it
+    must be a REHEARSAL workspace (s0_preflight.py --rehearsal)."""
     base = os.path.abspath(os.path.expanduser(a.base))
     R = Rehearsal(a)
     st = R.stub("manual", dict(pending_reads={}, usage_pending_reads={}))
     H.say(f"STUB ENV READY in {base} (stub runtime {STUB.__name__}, version {DEFAULT_CONTROL['version']} reported as STUB)")
     H.say("define this shell function (bash and zsh), then call every guide command with r6stub instead of r6py:")
-    H.say(f"  r6stub() {{ \"$PY\" -I -B -X pycache_prefix={R.pyc_prefix} {R.runner} {st} \"$@\"; }}")
+    H.say(f"  r6stub() {{ \"$PY\" -I -B {H.LAUNCHER} --stub-path {st} \"$@\"; }}")
     H.say("first step:  r6stub $G/s0_preflight.py --ws $RH/manual_ws --rehearsal --instance $RH/inst "
           "--campaign-sha256 <derived sha256 of $RH/inst>")
     H.say("a rehearsal workspace submits only to this stub; delete $RH when done (guide 10.3)")
@@ -881,7 +1008,7 @@ def main(argv=None):
     ap.add_argument("--registration-sha256", default=None)
     ap.add_argument("--seed-file", default=None, help="sealed rehearsal seed (only without --instance)")
     ap.add_argument("--instance", default=None)
-    ap.add_argument("--phase", default="all", choices=["happy", "branches", "all", "stubenv"])
+    ap.add_argument("--phase", default="all", choices=["happy", "branches", "package", "all", "stubenv"])
     ap.add_argument("--only", default=None)
     ap.add_argument("--out", default=None)
     a = ap.parse_args(argv)
@@ -891,6 +1018,9 @@ def main(argv=None):
     if probs:
         raise SystemExit("REFUSED: --base " + "; ".join(probs))
     if a.phase == "stubenv":
+        for k in ("registration", "registration_sha256"):
+            if not getattr(a, k):
+                raise SystemExit(f"REFUSED: --{k.replace('_', '-')} is required for --phase stubenv")
         return stubenv(a)
     for k in ("registration", "registration_sha256", "out"):
         if not getattr(a, k):
@@ -915,20 +1045,32 @@ def main(argv=None):
         except (Exception, SystemExit) as exc:
             errors.append(f"branches: {type(exc).__name__}: {exc}"[:600])
         out["branches"] = R.branches
+    if a.phase in ("package", "all"):
+        try:
+            out["package_all"] = R.package_all()
+        except (Exception, SystemExit) as exc:
+            errors.append(f"package: {type(exc).__name__}: {exc}"[:600])
+            out.setdefault("package_all", {})
     out["errors"] = errors
     out["steps"] = R.steps
     out["seconds"] = round(time.time() - t0, 1)
     out["n_branches"] = len(R.branches)
     out["n_branches_ok"] = sum(1 for b in R.branches.values() if b["ok"])
+    pkg_all = out.get("package_all") or {}
+    out["n_package_all"] = len(pkg_all)
+    out["n_package_all_ok"] = sum(1 for r in pkg_all.values() if r["ok"])
     out["failed"] = sorted([k for k, b in R.branches.items() if not b["ok"]] +
+                           [f"package_all: {k}" for k, r in pkg_all.items() if not r["ok"]] +
                            [f"step: {s.get('tag') or s['script']}" for s in R.steps if not s["ok"]])
     out["ok"] = not errors and all(s["ok"] for s in R.steps) and all(b["ok"] for b in R.branches.values()) and \
-        (a.phase == "branches" or (out.get("happy", {}).get("result", {}).get("outcome") == "success"))
+        all(r["ok"] for r in pkg_all.values()) and \
+        (a.phase in ("branches", "package") or (out.get("happy", {}).get("result", {}).get("outcome") == "success"))
     with open(a.out, "w") as fh:
         json.dump(out, fh, indent=1, default=str)
     print(json.dumps(dict(ok=out["ok"], seconds=out["seconds"], happy=out.get("happy", {}).get("result", {}).get("outcome"),
-                          n_branches=out["n_branches"], n_branches_ok=out["n_branches_ok"], failed=out["failed"][:20],
-                          errors=errors), indent=1))
+                          n_branches=out["n_branches"], n_branches_ok=out["n_branches_ok"],
+                          n_package_all=out["n_package_all"], n_package_all_ok=out["n_package_all_ok"],
+                          failed=out["failed"][:20], errors=errors), indent=1))
     return 0 if out["ok"] else 1
 
 
