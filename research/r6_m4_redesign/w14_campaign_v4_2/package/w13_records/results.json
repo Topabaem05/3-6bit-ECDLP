@@ -1,0 +1,306 @@
+{
+ "part": "w13_campaign_v4_1/package (PART fixes)",
+ "date": "2026-12-07",
+ "decision": "MILESTONE_H.md H-D6 item (4) + guide for items (1)-(3)",
+ "simulation_only": true,
+ "ibm_submissions": 0,
+ "ibm_connections": 0,
+ "credentials_used": false,
+ "git_in_repository": false,
+ "overall": "PACKAGE FIXES: DONE -- the five w12 findings are fixed and re-tested, the hardened ISA audit is mandatory, the w12 check suite passes on the fixed copies and the v4.1 Aer dry run runs end to end up to submission",
+ "check_items": 21,
+ "check_fail": 0,
+ "checks": {
+  "0": "PASS",
+  "fix 1": "PASS",
+  "fix 2": "PASS",
+  "fix 3": "PASS",
+  "fix 4": "PASS",
+  "fix 5": "PASS",
+  "fix 6": "PASS",
+  "rerun tools": "PASS",
+  "rerun c1": "PASS",
+  "rerun audit": "PASS",
+  "rerun c2": "PASS",
+  "rerun secrets": "PASS",
+  "rerun c3": "PASS",
+  "rerun guide": "PASS",
+  "rerun c5": "PASS",
+  "dry run": "PASS",
+  "tampers": "PASS",
+  "hardened audit": "PASS",
+  "KF-G": "PASS",
+  "pre-job": "PASS",
+  "PUB order": "PASS"
+ },
+ "v41_registration_frozen": false,
+ "v41_note": "v4.1 features are rehearsal implementations aligned with the protocol part's DRAFT blocks; rehearsal config = rev 1 registration + v4.1 operating features; re-run the rehearsal with the frozen registration/modules",
+ "fixes": {
+  "1_budget_cap_above_registered": "STOP SUBMITTED_CAP_ABOVE_REGISTERED; record_usage/record_export refuse",
+  "2_reblind_no_leftover_gitignore": "git pre-check before any write; written .gitignore removed on refusal",
+  "3_reblind_ignored_public_dir": "refused under --git-check require (warn: warning_public)",
+  "4_hardened_audit_cli": {
+   "A": "SUBMIT_ALLOWED",
+   "B": "SUBMIT_ALLOWED",
+   "negatives_refused": true
+  },
+  "5_run_files_published": {
+   "n_files": 28,
+   "published": true
+  },
+  "6_public_record_commitments": "chain R --public-commitment required; chain T --public-commitment checked + text"
+ },
+ "hardened_audit_mandatory": {
+  "dry_run": {
+   "A": {
+    "hardened": "SUBMIT_ALLOWED",
+    "hardened_by_role": {
+     "cal": {
+      "n": 4,
+      "n_alarm": 0
+     },
+     "kat": {
+      "n": 2,
+      "n_alarm": 0
+     },
+     "kf": {
+      "n": 1,
+      "n_alarm": 0
+     }
+    },
+    "hardened_n": 7,
+    "registered_ok": true,
+    "verdict": "ALL_CIRCUITS_MATCH_SEALED_KEYS"
+   },
+   "B": {
+    "hardened": "SUBMIT_ALLOWED",
+    "hardened_by_role": {
+     "cal": {
+      "n": 4,
+      "n_alarm": 0
+     },
+     "kat": {
+      "n": 2,
+      "n_alarm": 0
+     },
+     "kf": {
+      "n": 1,
+      "n_alarm": 0
+     },
+     "target": {
+      "n": 10,
+      "n_alarm": 0
+     }
+    },
+    "hardened_n": 17,
+    "registered_ok": true,
+    "verdict": "ALL_CIRCUITS_MATCH_SEALED_KEYS"
+   }
+  },
+  "independent_reimplementation": {
+   "benign_false_alarms": {
+    "hard": 0,
+    "own": 0,
+    "reg": 0
+   },
+   "cpu_median_s": {
+    "hard": 2.9388794999999988,
+    "own": 0.14888499999999993,
+    "reg": 2.441669499999996
+   },
+   "disagree_own_hard": 4,
+   "keyed_law_changing_missed_by_registered": 0,
+   "law_changing_detected": {
+    "hard": 132,
+    "n_keyed": 110,
+    "n_reg_applicable": 116,
+    "own": 132,
+    "reg_all_applicable": 112,
+    "reg_keyed": 110
+   },
+   "law_preserving_detected": {
+    "hard": 47,
+    "own": 43,
+    "reg": 0
+   },
+   "missed_by_hard_law_changing": 0,
+   "missed_by_own_law_changing": 0,
+   "n_benign": 102,
+   "n_law_changing": 132,
+   "n_law_preserving": 66,
+   "n_rows": 300,
+   "own_vs_hardened_tvd_max_abs_diff": 4.6003104754374635e-15,
+   "own_vs_registered_tvd_max_abs_diff": 4.5902680528148165e-15
+  }
+ },
+ "dry_run": {
+  "steps": 44,
+  "all_as_expected": true,
+  "ibm_steps_stopped_at_import": 7,
+  "refusals": 13,
+  "outcome": {
+   "n_certified_correct": 10,
+   "n_false_reported": 0,
+   "n_targets": 10,
+   "outcome": "success",
+   "v41": {
+    "kfg": {
+     "A": {
+      "alarm": false,
+      "log_e": [
+       -100.88809188961204
+      ]
+     },
+     "B": {
+      "alarm": false,
+      "log_e": [
+       -82.0288697861215
+      ]
+     }
+    },
+    "pub_order_verified": {
+     "B": true
+    }
+   }
+  },
+  "prejob": {
+   "counts": {
+    "S_leak": 0,
+    "S_q0": 0,
+    "S_q1": 0
+   },
+   "reasons": [],
+   "verdict": "START"
+  },
+  "pub_order": {
+   "opening_published": true,
+   "reordered_for_export": true,
+   "submission_record_published": true,
+   "submitted_shuffled": true
+  },
+  "writes_outside_ws": {
+   "added": 0,
+   "changed": 0,
+   "where": []
+  },
+  "leakscan_publish": {
+   "n_files": 12,
+   "n_findings": 0,
+   "rc": 0
+  },
+  "sec": 207.5
+ },
+ "tampers": {
+  "all_refused_or_as_designed": true,
+  "no_traceback": true
+ },
+ "kfg": {
+  "K1_kfg_equals_sources": {
+   "max_abs_vs_clib": 3.637978807091713e-12,
+   "max_abs_vs_m2_mc": 0.0,
+   "max_abs_vs_protocol_draft": 0.0,
+   "ok": true,
+   "source_sha256_now": "73fce52d53c408d3fe3809fa0c63b3ebf0636ff692c7ffe2f0e67679437c82b4",
+   "source_sha256_recorded": "73fce52d53c408d3fe3809fa0c63b3ebf0636ff692c7ffe2f0e67679437c82b4"
+  },
+  "K2_kfg_noisy_kf_law": {
+   "K-layered": {
+    "alarms": 0,
+    "max_log_e": -20.14,
+    "tables": 2000
+   },
+   "K-median": {
+    "alarms": 0,
+    "max_log_e": -28.84,
+    "tables": 2000
+   },
+   "K-median-x1.5": {
+    "alarms": 0,
+    "max_log_e": -23.5,
+    "tables": 2000
+   },
+   "copy_eps_0.05": {
+    "alarms": 498,
+    "tables": 500
+   },
+   "copy_eps_0.1": {
+    "alarms": 500,
+    "tables": 500
+   },
+   "ok": true
+  }
+ },
+ "prejob_vs_protocol_draft": {
+  "agree": 400,
+  "circuits_equal_except_comments": {
+   "CALT": true,
+   "CALZ": true,
+   "CALZXT": true,
+   "KF0": true
+  },
+  "disagree": 0,
+  "draft_sha256": "d015a0e3f9e457e6f5e230f85dfd96757e2db9b7ec84498d32bd28d7c37365d1",
+  "examples": [],
+  "n": 400,
+  "note": "the draft's P0_EXPORTER_NOT_PINNED check is satisfied by construction here (exports carry the pinned exporter sha256); s3c_calib exports with the pinned exporter itself",
+  "ok": true,
+  "reasons": {
+   "P0_METADATA_ID_NOT_VERIFIED": 11,
+   "P0_PUB_LIST_OR_ORDER_MISMATCH": 10,
+   "P0_PUB_MISSING": 10,
+   "P2_LEAKAGE": 33,
+   "P3_NONQND_Q0": 200,
+   "P4_NONQND_Q1": 96,
+   "P5_CAP_NOT_HONOURED": 33,
+   "P5_USAGE_NOT_REPORTED": 33,
+   "P5_USAGE_WINDOW": 57
+  },
+  "verdicts": {
+   "DO_NOT_START": 274,
+   "START": 126
+  }
+ },
+ "reruns": {
+  "tools": true,
+  "audit": true,
+  "secrets": true,
+  "guide": true,
+  "mirror_code_identical": {
+   "audit_tests": true,
+   "guide": true,
+   "secrets": true,
+   "tools": true,
+   "w10_tools": true,
+   "w11_campaign_v4": true,
+   "w7_campaign": true,
+   "w8_hdirect": true,
+   "w9_rules3": true
+  }
+ },
+ "provenance": {
+  "n_copied": 103,
+  "n_unchanged": 56,
+  "n_modified": 47,
+  "n_added": 16,
+  "w12_sources_unchanged": true
+ },
+ "read_only_inputs_sha256": {
+  "kf_gap/mitigation/m2_mc.py": "73fce52d53c408d3fe3809fa0c63b3ebf0636ff692c7ffe2f0e67679437c82b4",
+  "kf_gap/check/clib.py": "e53a1e7a0d513bf6f73c7bf88a166c533d91cff7ae6e16c469c5a9d276b6269a",
+  "kf_gap/physics/physlib.py": "381676c4bd0a884e92b020ec634e4f38801317c5badf63df48b1cd45c2a6ad1c",
+  "kf_gap/physics/p4_calibration.py": "f51788580ceccf5ffb4f955daaeb369f800c0d49c35ab11a70ef2216b89e8a7c",
+  "w11_campaign_v4/campaign_v4.json": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+  "w13_campaign_v4_1/protocol/prejob_v41.py (draft, at the c7 comparison)": "d015a0e3f9e457e6f5e230f85dfd96757e2db9b7ec84498d32bd28d7c37365d1",
+  "w13_campaign_v4_1/protocol/campaign_v4_1_protocol_fragment.json (draft, at the block copy)": "abe4b80e0c55f99896a3d8e9ae28131cb7db95e6036cec572104818a914df8db"
+ },
+ "limitations": [
+  "v4.1 registration not frozen; chain R not yet bound to the frozen modules (analyst KF-G file + commitment, registered PUB-order seed, frozen pre-job block)",
+  "chain T has no v4.1 connectors",
+  "simulation only (fake heavy-hex backend, noiseless Aer, stub runtime); IBM behaviour unverified",
+  "KF-G false-STOP rate on the noisy KF is Monte Carlo only; pre-job thresholds are model values",
+  "an edited released PUB order is caught only at the verdict (Job B INVALID), not before submission",
+  "hardened audit alarms on 13/447 benign in-protocol variants with `id` gates (as the registered audit)",
+  "public-record values are typed by a person; scripts do not read the public record",
+  "same-model agents, no human review"
+ ]
+}

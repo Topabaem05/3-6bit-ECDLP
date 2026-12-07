@@ -1,0 +1,153 @@
+{
+ "enabled": true,
+ "decision": "H-D6 item 3",
+ "job_name": "PRE",
+ "outside_campaign": true,
+ "pubs": [
+  {
+   "id": "KF0",
+   "role": "prejob",
+   "shots": 2048,
+   "circuit": "w13_campaign_v4_1/package/guide/calib/KF0.qasm",
+   "sha256": "51386891b699e3317158bfbcd6dc6d3fa2bd2cf1b9f34fdc2a88967c0780a328",
+   "expected_cell": 0,
+   "circuit_protocol_draft": "w13_campaign_v4_1/protocol/circuits/KF0.qasm",
+   "sha256_protocol_draft": "f7249580f8330e9380267aad2c32c7f6871c05567e095587826d4aeab4444670"
+  },
+  {
+   "id": "CALZ",
+   "role": "prejob",
+   "shots": 2048,
+   "circuit": "w13_campaign_v4_1/package/guide/calib/CALZ.qasm",
+   "sha256": "381da84375d81e49a14e792a73739bb1894e4f0d109d2a9fa238ce91dd2372bc",
+   "expected_cell": 0,
+   "circuit_protocol_draft": "w13_campaign_v4_1/protocol/circuits/CALZ.qasm",
+   "sha256_protocol_draft": "3d92ebffd26174add3a323e06a60f9bdcb24b8a92e3979360d77b69d8bded0a3"
+  },
+  {
+   "id": "CALT",
+   "role": "prejob",
+   "shots": 2048,
+   "circuit": "w13_campaign_v4_1/package/guide/calib/CALT.qasm",
+   "sha256": "d4eabd743e4cf4452e61f4ef411b4eaaa1687b142fa83567202b05e889a194f7",
+   "expected_cell": 85,
+   "circuit_protocol_draft": "w13_campaign_v4_1/protocol/circuits/CALT.qasm",
+   "sha256_protocol_draft": "cc67fc256fce2c7c8a4ce0fba3c471392c541910ec4c13727fe12e3d8b5c3dd4"
+  },
+  {
+   "id": "CALZXT",
+   "role": "prejob",
+   "shots": 2048,
+   "circuit": "w13_campaign_v4_1/package/guide/calib/CALZXT.qasm",
+   "sha256": "e761357415b9140658ee28c3ca671b01f705e5fdf553c6a488a7930ebf0eba49",
+   "expected_cell": 0,
+   "circuit_protocol_draft": "w13_campaign_v4_1/protocol/circuits/CALZXT.qasm",
+   "sha256_protocol_draft": "06512821a17daa5e83cac49b5e3e58a022981c7b5c06de550eb4bfc6903b41a0"
+  }
+ ],
+ "purpose": "measure, on the day and on the campaign placement, the key-free mechanisms that the delivered KF cannot see (CZ leakage of the control, non-QND flips; crosstalk reported) and do not start when they are outside the region where class (ii) was verified in simulation (kf_gap/physics: pL_cz <= 1e-3 base leakage model, non-QND q0 <= 1 %, q1 <= 2 %, all nine SPEC settings)",
+ "placement": "same backend, same physical qubits as the campaign's T5 placement: KF0 on the five T5 qubits (control $3 -> chosen control), CALZ/CALT/CALZXT on the control, CALZXT's x gates on the control's three T5 register neighbours; transpile with optimization_level 0 or 1, qubits_initially_zero=False; KF0 must keep 330 CZ",
+ "sampler_options": "as the campaign: no twirling, no dynamical decoupling, no other error mitigation, init_qubits=True, default rep_delay recorded, shots exactly 2,048 per PUB, one IBM job",
+ "timing": "same day; after the probes; Job A submitted within 2 h of the pre-job verdict, else the verdict expires (repeat the pre-job only if the allowance rule below still holds, else no campaign)",
+ "export": "pinned export_shots(result, ids, shots_PRE.json, 'PRE', campaign_path=None, require_metadata_id=True)",
+ "rules": {
+  "S_leak": {
+   "circuit": "KF0",
+   "definition": "count of shots with u in {8,12,14,15} and v = 15",
+   "count_threshold": 92,
+   "denominator": 2048,
+   "rate_threshold": 0.044921875,
+   "protects": "pL_cz <= 1e-3",
+   "reason": "P2_LEAKAGE"
+  },
+  "S_q0": {
+   "circuit": "CALZ",
+   "definition": "count of isolated record errors (err_i = 1, err_{i-1} = err_{i+1} = 0) at cycles i = 1..6 (pattern 00000000)",
+   "count_threshold": 193,
+   "denominator": 12288,
+   "rate_threshold": 0.015706380208333332,
+   "protects": "q0 <= 1 %",
+   "reason": "P3_NONQND_Q0"
+  },
+  "S_q1": {
+   "circuit": "CALT",
+   "definition": "count of isolated record errors at cycles i = 1, 3, 5 (the 0-positions of pattern 10101010)",
+   "count_threshold": 192,
+   "denominator": 6144,
+   "rate_threshold": 0.03125,
+   "protects": "q1 <= 2 %",
+   "reason": "P4_NONQND_Q1"
+  }
+ },
+ "sanity": "P1: the modal cell of every pre-job PUB must equal expected_cell (KF0 (0,0) -> 0; CALT -> 85)",
+ "integrity": "P0: exactly the four registered IDs in the registered order, 2,048 shots each, metadata ids verified",
+ "calibration_point": {
+  "corner": {
+   "pL_cz": 0.001,
+   "q0": 0.01,
+   "q1": 0.02
+  },
+  "alpha_pre_per_rule": 0.005,
+  "rule": "count_threshold = max over the 9 SPEC settings of the (1 - alpha_pre) quantile of the exact 2,048-shot count distribution at the corner (pL_cz 1e-3 base leakage model, q0 1 %, q1 2 %) on top of the setting's dmsim noise",
+  "model_dependence": "thresholds are model values (kf_gap/physics PhysBranchDM, assumed magnitudes); hardware baselines can differ"
+ },
+ "budget": {
+  "cap_s": 30,
+  "overrun_margin_s": 5.0,
+  "cost_s": {
+   "base": {
+    "per_pub": {
+     "KF0": 2.5994496,
+     "CALZ": 2.53248,
+     "CALT": 2.53248,
+     "CALZXT": 2.53248
+    },
+    "per_pub_total": 10.196889599999999,
+    "per_job_total": 4.1968896
+   },
+   "pess": {
+    "per_pub": {
+     "KF0": 6.2005376000000005,
+     "CALZ": 6.0838016,
+     "CALT": 6.0838016,
+     "CALZXT": 6.0838016
+    },
+    "per_pub_total": 24.451942400000004,
+    "per_job_total": 9.4519424
+   }
+  },
+  "remaining_needed_before_prejob_s": 509.0,
+  "remaining_needed_after_prejob_s": 479,
+  "counted": "against the 600 s / 28-day allowance, NOT against the campaign's 480 s hard budget"
+ },
+ "consequence": "DO_NOT_START (no campaign, no conclusion) on any failed rule; START only permits Job A under the registered procedure.  The pre-job never raises a cap, never unblocks a gate and never changes a campaign job.  No target data exist when it runs, so validity is unaffected",
+ "reasons_do_not_start": [
+  "P0_* integrity",
+  "P1_MODAL_CELL_MISMATCH",
+  "P2_LEAKAGE",
+  "P3_NONQND_Q0",
+  "P4_NONQND_Q1",
+  "P5_CAP_NOT_HONOURED",
+  "P5_USAGE_WINDOW",
+  "P5_USAGE_NOT_REPORTED / MALFORMED / REMAINING_NOT_GIVEN"
+ ],
+ "report_only": [
+  "CALZ / CALT error rate and carry",
+  "CALT isolated errors at the 1-positions (q0 cross-check)",
+  "CALT sticky triples (measurement leakage)",
+  "CALZXT - CALZ error rate (crosstalk kappa)",
+  "KF0 c_ab = P(cb0 = 1 | ca3 = 1)"
+ ],
+ "publication": "shots_PRE.json sha256, the verdict file and the report-only values are published before Job A",
+ "repeat_policy": "a DO_NOT_START may be followed by a new pre-job on another day or placement (no target data exist, so this is not optional stopping on target data); every attempt is published",
+ "module_file": "w13_campaign_v4_1/protocol/prejob_v41.py",
+ "module_sha256": "80970cda63bfa6fa09b220fead0ad182c571694ea05cff7ebeb62132bbd232c5",
+ "audit_hook": "item (4), other part: the hardened ISA audit must also cover the pre-job circuits (KF0 as a KF-type circuit with ideal point mass at (0,0) and 330 CZ; CALZ/CALT/CALZXT as CAL-type circuits with the expected cells above)",
+ "_provenance": {
+  "copied_from": "w13_campaign_v4_1/protocol/campaign_v4_1_protocol_fragment.json : new_blocks.calibration_prejob",
+  "source_sha256_at_copy": "abe4b80e0c55f99896a3d8e9ae28131cb7db95e6036cec572104818a914df8db",
+  "source_status": "DRAFT for the freeze step; simulation only; nothing was submitted to IBM",
+  "changed": "pubs[].circuit / sha256 point at this package's circuit files (built independently by build_calib.py from w8 kf_build / the CAL template); their non-comment lines equal the protocol draft's circuits: {\"KF0\": true, \"CALZ\": true, \"CALT\": true, \"CALZXT\": true}",
+  "note": "REHEARSAL stand-in.  A hardware run uses the calibration_prejob block of the FROZEN v4.1 registration (s3c_calib.py reads it from the registration when present and ignores this file)."
+ }
+}

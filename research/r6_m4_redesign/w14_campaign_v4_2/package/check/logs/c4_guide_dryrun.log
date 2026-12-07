@@ -1,0 +1,99 @@
+OK  rc=0 A03 s0_preflight --ws $WS --config-template v41  PREFLIGHT OK  ->  /private/tmp/claude-501/s/460337186513/scratchpad/w13chk/c4/ws/operator/preflight.json  sha256 74bcb8aba848726b5509a97f2c1da36ebc4c1
+OK  rc=1 A04 s2_backend --list (IBM)  qiskit-ibm-runtime is not installed in this Python (install it in the operator venv, guide section 1)
+OK  rc=1 A05 s2_backend --backend ibm_kingston (IBM)  qiskit-ibm-runtime is not installed in this Python (install it in the operator venv, guide section 1)
+OK  rc=0 A05' s2_backend --fake (offline stand-in)  BACKEND CHECK OK -> backend_fake_heavy_hex_2026-12-07T092246Z.json sha256 c1c4af30edbb221a97045abc889fb4eaaa30782ab9863905960ceb3563a0cb85
+OK  rc=0 A06 s4a_layout --snapshot calib_*  -> /private/tmp/claude-501/s/460337186513/scratchpad/w13chk/c4/ws/operator/layout_choice.json sha256 3148aa147d0618d6158e09e8a29ed010a9b14220209559f7e
+OK  rc=1 A07 s3_probe build --job P1 (IBM)  qiskit-ibm-runtime is not installed in this Python (install it in the operator venv, guide section 1)
+OK  rc=1 A08 s3_probe submit --job P1 WITHOUT --confirm (refuse before any IBM call)  REFUSED: add --confirm P1 to submit (this spends QPU time)
+OK  rc=0 A08' s3_probe offline --job P1 (Aer stand-in)  OFFLINE probe P1: PASS  F1_complete=True, F2_registers_and_shots=True, F3_metadata_echo=True, F4_pinned_export=True, F5_row_alignment=True, F6_order_g
+OK  rc=1 A09 s3c_calib build --backend ibm_kingston (IBM)  qiskit-ibm-runtime is not installed in this Python (install it in the operator venv, guide section 1)
+OK  rc=1 A10 s3c_calib submit WITHOUT --confirm PRE (refuse)  REFUSED: add --confirm PRE to submit (this spends QPU time)
+OK  rc=1 A10a s3c_calib submit --confirm PRE WITHOUT --public-run-files (refuse before IBM)  REFUSED: publish $WS/publish/RUN_FILES.sha256 first and pass the sha256 you read back from the PUBLIC record: --public-run-files HEX
+OK  rc=0 A10' s3c_calib offline --public-run-files (Aer stand-in for build+submit+fetch) -> START  OFFLINE CALIBRATION PRE-JOB: START []  (report sha256 5db5b4acfaaa0925f08a3f8c9973125c33b81300730214823d077198cf0d54d0)
+OK  rc=1 A11 s4b_prepare --backend ibm_kingston (IBM)  qiskit-ibm-runtime is not installed in this Python (install it in the operator venv, guide section 1)
+OK  rc=0 A11' s4b_prepare --fake  PREPARE OK (next: referee audit s4c_audit.py --job <first job>)
+OK  rc=1 A11'' s4b_prepare --fake again (second ISA set refused)  REFUSED: an ISA set already exists (Job B must reuse it unchanged). Use --force only before Job A or together with a new audit.
+OK  rc=0 A12 s4p_order draw --job B  PUBLISH NOW: publish/PUB_ORDER_B.commitment = 665f07f45caa5f5227c8b61cc3db5a831289291480b07dfa6e5326798c197061  (before any data)
+OK  rc=1 A12' s4p_order draw --job B again (refused)  REFUSED: the PUB order of this job was already drawn (one draw per run)
+OK  rc=0 A13 s4c_audit --job A (registered + hardened)  receipt -> audit_receipt_A.json sha256 ae083b926f34a9252a2e7125ed75e32fd36c8c5365b050b725c74813982b4d2b  (full rows only in referee_sealed/)
+OK  rc=0 A14 s4c_audit --job B (registered + hardened)  receipt -> audit_receipt_B.json sha256 d10c34fc50e261b75801f215ed911079628ea1eab0404571c7c03ec31a05546c  (full rows only in referee_sealed/)
+OK  rc=0 A15 s4d_submit --job A (plan only)  DRY RUN only. To submit: add --submit --confirm A
+OK  rc=1 A16 s4d_submit --job B before the gate (refuse)  REFUSED: v4.1 PUB order of job B not released (referee: s4p_order.py draw before Job A, release --job B after the gate says RUN_B)
+OK  rc=1 A17 s4d_submit --job A --submit with only an OFFLINE pre-job report (refuse before IBM)  REFUSED (v4.1): the calibration pre-job report is an OFFLINE rehearsal report
+OK  rc=1 A17b s4d_submit --job A --submit --confirm A (copy with a non-offline pre-job report; IBM)  qiskit-ibm-runtime is not installed in this Python (install it in the operator venv, guide section 1)
+OK  rc=1 A17a s4d_submit --job A --offline WITHOUT --accept-outside-sim-region (fake device is outside the region)  REFUSED (U-8): placement outside the simulated region; choose another placement, recompute (report 7.3 step 4), or add --accept-outside-sim-region as 
+OK  rc=0 A17' s4d_submit --job A --offline --accept-outside-sim-region --public-run-files (Aer stand-in)  OFFLINE job A done (qiskit-aer, noiseless) -> /private/tmp/claude-501/s/460337186513/scratchpad/w13chk/c4/ws/operator/job_A.json
+OK  rc=0 A18 s4e_fetch --job A  shot counts equal the registration: True
+OK  rc=0 A19 s4f_analyst prepare --job A    cd /private/tmp/claude-501/s/460337186513/scratchpad/w13chk/c4/ws/analyst_A && python -I -B analyst.py --shots shots_A.json --view analyst_view.json
+OK  rc=0 A19' s4f_analyst run --job A  job flags: complete=True canary_ok=True kf_alarm=False order_guard_flags=0
+OK  rc=1 A20 s4g_referee gate WITHOUT --public-commitment (refuse)  REFUSED: publish the analyst commitment(s) first, then pass each one as read from the PUBLIC record: --public-commitment A=HEX (w13: --i-published-the
+OK  rc=0 A20' s4g_referee gate --public-commitment A=<public>  -> next_cap_B.json sha256 999ccefb75732e419a7c89d7fd608151ba1589b083b947afebf531d273e9c0e7
+OK  rc=1 A21 s4d_submit --job B before the order release (refuse)  REFUSED: v4.1 PUB order of job B not released (referee: s4p_order.py draw before Job A, release --job B after the gate says RUN_B)
+OK  rc=0 A21a s4p_order release --job B  PUB ORDER job B released to the operator (17 PUBs)
+OK  rc=1 A21b s4d_submit --job B --submit --confirm B (IBM; all local checks first)  qiskit-ibm-runtime is not installed in this Python (install it in the operator venv, guide section 1)
+OK  rc=1 A21c s4d_submit --job B --offline WITHOUT --public-order-commitment (refuse)  REFUSED: publish publish/PUB_ORDER_<job>.commitment first and pass the value read back from the PUBLIC record as --public-order-commitment
+OK  rc=0 A21' s4d_submit --job B --offline ... --public-order-commitment (Aer stand-in, shuffled PUB order)  OFFLINE job B done (qiskit-aer, noiseless) -> /private/tmp/claude-501/s/460337186513/scratchpad/w13chk/c4/ws/operator/job_B.json
+OK  rc=0 A22 s4e_fetch --job B (registered order restored by metadata id)  shot counts equal the registration: True
+OK  rc=0 A23 s4f_analyst prepare --job B    cd /private/tmp/claude-501/s/460337186513/scratchpad/w13chk/c4/ws/analyst_B && python -I -B analyst.py --shots shots_B.json --view analyst_view.json
+OK  rc=0 A23' s4f_analyst run --job B  job flags: complete=True canary_ok=True kf_alarm=False order_guard_flags=0
+OK  rc=0 A24 s4g_referee final --public-commitment A,B  certified correct 10/10, false certifications reported 0  -> publish/outcome.json sha256 96121dda422b723de0957f0947d03b938ce935b2c44287fa81c1a907140b9
+OK  rc=0 A25 s4p_order open --job B  PUB ORDER job B opened: {'job': 'B', 'commitment_ok': True, 'permutation_of_registered_pubs': True, 'submitted_in_committed_order': True, 'returned_in
+OK  rc=0 A26 s6_package  package /private/tmp/claude-501/s/460337186513/scratchpad/w13chk/c4/ws/return: public 3 dirs, files total 95; leakscan exit 0 (clean)
+OK  rc=1 A26' s6_package again (refused)  REFUSED: /private/tmp/claude-501/s/460337186513/scratchpad/w13chk/c4/ws/return exists; move it away first
+{
+ "ok": true,
+ "outcome": {
+  "outcome": "success",
+  "n_certified_correct": 10,
+  "n_false_reported": 0,
+  "n_targets": 10,
+  "v41": {
+   "kfg": {
+    "A": {
+     "alarm": false,
+     "log_e": [
+      -100.88809188961204
+     ]
+    },
+    "B": {
+     "alarm": false,
+     "log_e": [
+      -82.0288697861215
+     ]
+    }
+   },
+   "pub_order_verified": {
+    "B": true
+   }
+  }
+ },
+ "calib_prejob": {
+  "verdict": "START",
+  "reasons": [],
+  "counts": {
+   "S_leak": 0,
+   "S_q0": 0,
+   "S_q1": 0
+  }
+ },
+ "pub_order": {
+  "submitted_shuffled": true,
+  "reordered_for_export": true,
+  "opening_published": true,
+  "submission_record_published": true
+ },
+ "writes_outside_ws": {
+  "changed": 0,
+  "added": 0,
+  "where": []
+ },
+ "leakscan_publish": {
+  "rc": 0,
+  "n_files": 12,
+  "n_findings": 0
+ },
+ "own_id_key_pair_hits_in_publish_and_handoff": 0,
+ "all_steps_as_expected": true,
+ "no_traceback": true,
+ "sec": 207.5
+}
