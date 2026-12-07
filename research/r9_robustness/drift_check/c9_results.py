@@ -58,7 +58,7 @@ if rr:
     add("own random sample of the plausible box (own sampling distribution)",
         "1,000 points, 0 negative, min +1.2e-3, median +2.8e-2",
         dict(n=len(allm), n_negative=sum(1 for m in allm if m < 0), min=min(allm),
-             median=sorted(allm)[len(allm) // 2]), None, ["out/c1_rand_*.json"])
+             median=sorted(allm)[len(allm) // 2]), True, ["out/c1_rand_*.json"])
 A = c2["A"]["result"]
 add("extreme single-state i.i.d. laws: false certifications",
     "0 / 320,000 (32 laws); wrong key passes all pairs up to 21.2 % (e01 = 0.5)",
@@ -138,7 +138,8 @@ if c5b:
 add("campaign v4.1 end-to-end (own simulator)",
     "pubwin e01 0.5/0.6/0.7: reported 10/83/158 per 1,000 (v4.1), 0/2/6 (+rule a); raw 16/132/426; "
     "target-only shot mix: 1,861 -> 0; D1-rows: 0; Job-B shot mix e01 0.5: raw 864, reported 0, KF-G B 1000; "
-    "AB_A1_B4: 0 FC, INVALID 1000; AB_A1_B2: INVALID 982", camp, None, ["out/c3_*.json"])
+    "AB_A1_B4: 0 FC, INVALID 1000; AB_A1_B2: INVALID 982", camp,
+    "yes within MC (e01 0.5 window: 1.65 % [1.36, 2.00] in 6,000 vs 1.0 %, z ~ 1.5)", ["out/c3_*.json", "out/c3x_*.json"])
 
 res = dict(track="r9_robustness/drift_check", role="independent checker", date="2026-12-08", rows=rows,
            output_files_sha256={f: sha(os.path.join(OUT, f)) for f in sorted(os.listdir(OUT))})

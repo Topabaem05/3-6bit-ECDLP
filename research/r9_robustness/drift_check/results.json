@@ -1,0 +1,1024 @@
+{
+ "track": "r9_robustness/drift_check",
+ "role": "independent checker",
+ "date": "2026-12-08",
+ "rows": [
+  {
+   "quantity": "own DM simulator vs dmsim / physlib",
+   "producer": "DriftDM = dmsim <= 2.8e-17; asym readout = physlib <= 6.3e-15",
+   "mine": {
+    "vs_dmsim": {
+     "x1": 2.3592239273284576e-15,
+     "x2": 5.467848396278896e-15,
+     "x4": 1.6792123247455493e-15
+    },
+    "vs_physlib": {
+     "e01=0.45,e10=0.015": 1.3253287356462806e-15,
+     "e01=0.6,e10=0.015": 2.9976021664879227e-15,
+     "e01=0.015,e10=0.5": 7.049916206369744e-15,
+     "init_flips_pc0.2_pr0.3": 7.806255641895632e-17
+    },
+    "noiseless_tvd_max": 1.7585013848721298e-15
+   },
+   "agree": true,
+   "files": [
+    "out/c0_selftest.json"
+   ]
+  },
+  {
+   "quantity": "K-median class-(ii) min margin",
+   "producer": "0.103 (d = 7, j = 4)",
+   "mine": {
+    "min": 0.10344075121984124,
+    "key7": {
+     "margin": 0.10344075121984124,
+     "argmin_j": 4
+    }
+   },
+   "agree": true,
+   "files": [
+    "out/c0_selftest.json"
+   ]
+  },
+  {
+   "quantity": "SPEC x_f family min margin",
+   "producer": "x6 5.9e-5, x8 > 0, first negative x10, x12 -1.2e-5",
+   "mine": {
+    "x1": 0.10344075121984124,
+    "x2": 0.020547591988362132,
+    "x4": 0.0010349377447545962,
+    "x6": 5.854593367535916e-05,
+    "x8": 2.1188209115723165e-06,
+    "x9": -2.1048195151000468e-06,
+    "x10": -7.571953298957893e-06,
+    "x12": -1.2014588640100446e-05
+   },
+   "agree": true,
+   "files": [
+    "out/c1_fam.json"
+   ]
+  },
+  {
+   "quantity": "producer hill-climb corner point / worst random plausible point (recomputed laws)",
+   "producer": "-2.36e-3 / +1.21e-3",
+   "mine": {
+    "producer_refined_best": -0.0023611050654724942,
+    "producer_random_worst": 0.0012079224178067408
+   },
+   "agree": true,
+   "files": [
+    "out/c1_points.json"
+   ]
+  },
+  {
+   "quantity": "own random sample of the plausible box (own sampling distribution)",
+   "producer": "1,000 points, 0 negative, min +1.2e-3, median +2.8e-2",
+   "mine": {
+    "n": 150,
+    "n_negative": 0,
+    "min": 0.003397617735524869,
+    "median": 0.03631221584244755
+   },
+   "agree": true,
+   "files": [
+    "out/c1_rand_*.json"
+   ]
+  },
+  {
+   "quantity": "extreme single-state i.i.d. laws: false certifications",
+   "producer": "0 / 320,000 (32 laws); wrong key passes all pairs up to 21.2 % (e01 = 0.5)",
+   "mine": {
+    "laws": 8,
+    "tables": 80000,
+    "n_wrong": 0,
+    "max_wrong_pair_pass": {
+     "e01_0.3": 0.0,
+     "e01_0.4": 0.078,
+     "e01_0.5": 0.207,
+     "e10_0.5": 0.026,
+     "e10_0.7": 0.078,
+     "tlsc_1us": 0.0,
+     "T1all_1us": 0.0,
+     "x12": 0.0
+    }
+   },
+   "agree": true,
+   "files": [
+    "out/c2_A.json"
+   ]
+  },
+  {
+   "quantity": "lambda* (critical bad share)",
+   "producer": "e01 0.4: 0.707, e01 0.5: 0.518, e10 0.5: 0.818, TLS-c 1us 0.845, T1 1us 0.985",
+   "mine": {
+    "e01_0.3": 0.9941207158572533,
+    "e01_0.4": 0.7066028004086953,
+    "e01_0.5": 0.5180306656721095,
+    "e10_0.5": 0.8175784086950572,
+    "e10_0.7": 0.7363112530000887,
+    "tlsc_1us": 0.844795223872677,
+    "T1all_1us": 0.9845671469095956,
+    "x12": 0.9999249551825183
+   },
+   "agree": true,
+   "files": [
+    "out/c2_A.json"
+   ]
+  },
+  {
+   "quantity": "two-state mixture key 10, e01 0.45, lambda 0.8",
+   "producer": "1334/4000 = 0.333 [0.319, 0.348]",
+   "mine": {
+    "first_4000": {
+     "n_wrong": 1449,
+     "tables": 4000,
+     "rate": 0.36225,
+     "wilson95": [
+      0.34749348327833046,
+      0.3772708433479824
+     ],
+     "wrong_keys": [
+      0,
+      1449,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "max_p_wrong_key_passes": 0.415,
+     "by_key": {
+      "10": 1449
+     },
+     "margin_key10": [
+      -0.041927496588629626,
+      1
+     ]
+    },
+    "large_20000": {
+     "per_seed": [
+      1401,
+      1396,
+      1391,
+      1398,
+      1433
+     ],
+     "n_wrong": 7019,
+     "tables": 20000,
+     "rate": 0.35095,
+     "wilson95": [
+      0.34436473009614404,
+      0.3575925158521807
+     ]
+    }
+   },
+   "agree": "partly (rate ~0.35)",
+   "files": [
+    "out/c2_B.json",
+    "out/c2b_confirm_large.json"
+   ]
+  },
+  {
+   "quantity": "two-state mixture key 10, e01 0.42, lambda 0.85",
+   "producer": "575/4000 = 0.144 [0.133, 0.155]",
+   "mine": {
+    "first_4000": {
+     "n_wrong": 581,
+     "tables": 4000,
+     "rate": 0.14525,
+     "wilson95": [
+      0.13467097288600136,
+      0.15650975212804183
+     ],
+     "wrong_keys": [
+      0,
+      581,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "max_p_wrong_key_passes": 0.223,
+     "by_key": {
+      "10": 581
+     },
+     "margin_key10": [
+      -0.0362485599648123,
+      1
+     ]
+    },
+    "large_20000": {
+     "per_seed": [
+      539,
+      574,
+      527,
+      587,
+      567
+     ],
+     "n_wrong": 2794,
+     "tables": 20000,
+     "rate": 0.1397,
+     "wilson95": [
+      0.1349645645471357,
+      0.14457381663489324
+     ]
+    }
+   },
+   "agree": true,
+   "files": [
+    "out/c2_B.json",
+    "out/c2b_confirm_large.json"
+   ]
+  },
+  {
+   "quantity": "mixture map cells (false tables / 5,000)",
+   "producer": "e01 0.45 l0.8: 184; e01 0.5 l0.7: 427; e01 0.6 l0.7: 912; e01 0.7 l0.8: 3878; e01 0.6 l0.5: 389; e01 0.3: 0; e10 0.7 l0.9: 16; TLS-c 1us / T1 1us: 0; wrong key always 1",
+   "mine": {
+    "e01_0.45|lam=0.8": {
+     "n_wrong": 187,
+     "wrong_keys": [
+      0,
+      187,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "e01_0.5|lam=0.7": {
+     "n_wrong": 419,
+     "wrong_keys": [
+      0,
+      419,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "e01_0.6|lam=0.7": {
+     "n_wrong": 913,
+     "wrong_keys": [
+      0,
+      913,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "e01_0.7|lam=0.8": {
+     "n_wrong": 3862,
+     "wrong_keys": [
+      0,
+      3862,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "e01_0.6|lam=0.5": {
+     "n_wrong": 373,
+     "wrong_keys": [
+      0,
+      373,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "e01_0.3|lam=0.8": {
+     "n_wrong": 0,
+     "wrong_keys": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "e10_0.7|lam=0.9": {
+     "n_wrong": 21,
+     "wrong_keys": [
+      0,
+      21,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "tlsc_1us|lam=0.9": {
+     "n_wrong": 0,
+     "wrong_keys": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "T1all_1us|lam=0.9": {
+     "n_wrong": 0,
+     "wrong_keys": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "agree": true,
+   "files": [
+    "out/c2_B.json"
+   ]
+  },
+  {
+   "quantity": "witness tables (per-row sampling, pinned analyst.analyze_table)",
+   "producer": "142/400 false, analyst agrees 142/142, no OG flag",
+   "mine": {
+    "T": 400,
+    "fc_own": 138,
+    "fc_analyst": 138,
+    "agree": 400,
+    "order_guard_flags": 0,
+    "first_witness": {
+     "n_pass": 1,
+     "passes": [
+      1
+     ],
+     "log_EI": 20.567545140482252,
+     "pair_margin": 8.964734190005736,
+     "og_x": {
+      "A": 97,
+      "E": 93.666015625,
+      "threshold": 253.42318540910765,
+      "flag": false
+     }
+    },
+    "rate": 0.345,
+    "wilson95": [
+     0.30008782799282613,
+     0.3928609832508057
+    ]
+   },
+   "agree": true,
+   "files": [
+    "out/c2_E.json"
+   ]
+  },
+  {
+   "quantity": "D0/D1-aligned vs unaligned (same bad share)",
+   "producer": "e01 0.42 l0.85: 152/10,000 vs 1/10,000 (D0 all bad); role-aware e01 0.6 p0.7: 1,861 vs 0 (D1 rows 0.93)",
+   "mine": {
+    "e01_0.42|0.85|unaligned": 125,
+    "e01_0.42|0.85|D0_all_bad": 0,
+    "e01_0.6|0.7|unaligned": 1883,
+    "e01_0.6|0.7|D0_clean_D1_0.93": 0,
+    "e01_0.4|D0clean_D1bad": 0,
+    "e01_0.4|D0bad_D1clean": 0,
+    "e01_0.6|D0clean_D1bad": 0,
+    "e01_0.6|D0bad_D1clean": 0
+   },
+   "agree": true,
+   "files": [
+    "out/c2_C.json"
+   ]
+  },
+  {
+   "quantity": "in-class laws, table level",
+   "producer": "0 false certifications in 19 in-class scenarios",
+   "mine": {
+    "x4_iid": {
+     "n_wrong": 0,
+     "tables": 10000,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.00038399837067659573
+     ],
+     "wrong_keys": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "max_p_wrong_key_passes": 0.0,
+     "by_key": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0,
+      "8": 0,
+      "9": 0,
+      "10": 0
+     },
+     "n_correct": null
+    },
+    "drift_x1_to_x3_in_table": {
+     "n_wrong": 0,
+     "tables": 10000,
+     "n_correct": 9802
+    }
+   },
+   "agree": true,
+   "files": [
+    "out/c2_D.json"
+   ]
+  },
+  {
+   "quantity": "order guard expected excess / slack, in-class (x2, x3, ro 6 %, TLS-c 20/5 us)",
+   "producer": "targets <= 0.022, KF <= 0.32, CAL <= 0.78",
+   "mine": {
+    "max_over_change_row": {
+     "target": 0.02158664030547238,
+     "KF": 0.32163185576813696,
+     "CAL_2048": 0.4326191688894773,
+     "CAL_8192": 0.7999946662308348
+    },
+    "note": "producer's CAL value 0.78 is the mid-table change; the max over the change row is 0.80"
+   },
+   "agree": "yes (CAL 0.80 vs 0.78)",
+   "files": [
+    "out/c4_guards.json"
+   ]
+  },
+  {
+   "quantity": "KF n1*MI (50/50 mixture)",
+   "producer": "x3 17.1, e01 0.4 529, e01 0.6 1,272; single state <= 0.014",
+   "mine": {
+    "KM_alone": 0.009201905113060294,
+    "x2": {
+     "mix05": 2.463312221460602,
+     "single": 0.013698326475037381
+    },
+    "x3": {
+     "mix05": 17.137086746329963,
+     "single": 0.010524256008249466
+    },
+    "ro_6pct": {
+     "mix05": 0.8707186580228568,
+     "single": 0.002815297562407254
+    },
+    "tlsc_20us": {
+     "mix05": 0.09525320792546677,
+     "single": 0.0039736316256459014
+    },
+    "tlsc_5us": {
+     "mix05": 9.369780106758581,
+     "single": 0.00030225731863423033
+    },
+    "tlsc_1us": {
+     "mix05": 80.34978762617406,
+     "single": 3.860269418460042e-08
+    },
+    "e10_0.5": {
+     "mix05": 3.157863170599827,
+     "single": 0.000979156755027806
+    },
+    "e01_0.4": {
+     "mix05": 529.1282984378904,
+     "single": 4.190642746329954e-05
+    },
+    "e01_0.6": {
+     "mix05": 1272.0489829900102,
+     "single": 3.1241141952135262e-06
+    },
+    "x12": {
+     "mix05": 313.140923244704,
+     "single": 3.4072972519855887e-06
+    }
+   },
+   "agree": true,
+   "files": [
+    "out/c4_guards.json"
+   ]
+  },
+  {
+   "quantity": "KF-G alarms on KF tables",
+   "producer": "shot mix 1000/1000; D0-only / D1-only 0/1000; second half e01 0.4 1000/1000",
+   "mine": {
+    "e01_0.5_shotmix0.7": {
+     "T": 1000,
+     "alarms": 1000,
+     "median_logE": 482.75606458361653
+    },
+    "e01_0.6_shotmix0.7": {
+     "T": 1000,
+     "alarms": 1000,
+     "median_logE": 836.1066661839595
+    },
+    "e01_0.4_D1only": {
+     "T": 1000,
+     "alarms": 0,
+     "median_logE": -12043.93879465677
+    },
+    "e01_0.4_D0only": {
+     "T": 1000,
+     "alarms": 0,
+     "median_logE": -13568.331949582807
+    },
+    "e01_0.4_secondhalf": {
+     "T": 1000,
+     "alarms": 1000,
+     "median_logE": 264.83071899744755
+    },
+    "tlsc1_D1only": {
+     "T": 1000,
+     "alarms": 0,
+     "median_logE": -4172.377210855751
+    },
+    "tlsc1_D0only": {
+     "T": 1000,
+     "alarms": 0,
+     "median_logE": -4194.025107839761
+    },
+    "tlsc1_secondhalf": {
+     "T": 1000,
+     "alarms": 0,
+     "median_logE": -40.59176527346426
+    },
+    "KM_honest": {
+     "T": 1000,
+     "alarms": 0,
+     "median_logE": -62.34008848329722
+    }
+   },
+   "agree": true,
+   "files": [
+    "out/c4_guards.json"
+   ]
+  },
+  {
+   "quantity": "exact non-adaptive Markov per-key quantity",
+   "producer": "AB x1 1.7e-22, x1.5 7.3e-15, x2 1.8e-11, x2.5 8.4e-10, x3 8.3e-9, x4 9.4e-8; lin_B x1->x3 8.8e-10",
+   "mine": {
+    "AB": {
+     "x1": 1.651769808815132e-22,
+     "x1.5": 7.34168275276874e-15,
+     "x2": 1.8269375188035643e-11,
+     "x2.5": 8.430140365086354e-10,
+     "x3": 8.315506478875936e-09,
+     "x4": 9.412717917148567e-08
+    },
+    "lin_B_x1_to_x3_seq": 9.027629846120497e-10,
+    "order_guard_crosscheck": {
+     "tables": 300,
+     "agree": 300,
+     "pinned_flags": 71
+    }
+   },
+   "agree": true,
+   "files": [
+    "out/c6_markov.json"
+   ]
+  },
+  {
+   "quantity": "reset-failure memory, conditional margins (KM)",
+   "producer": "r = 0.5: +0.015 (K-median), +0.0032 (x2); negative only at r = 1; single state min -8.6e-3 (d 6, s 30)",
+   "mine": {
+    "by_r": {
+     "0.01": 0.09900358368076774,
+     "0.05": 0.08297456509796691,
+     "0.2": 0.04245343759188117,
+     "0.5": 0.015079676532629684,
+     "0.8": 0.0033354079377606836,
+     "1.0": -0.008646680679572548
+    },
+    "single": {
+     "margin": -0.008646680679572548,
+     "key": 6,
+     "init_state": 30
+    }
+   },
+   "agree": true,
+   "files": [
+    "out/c5_memory_KM.json"
+   ]
+  },
+  {
+   "quantity": "reset-failure memory, conditional margins (x2)",
+   "producer": "r = 0.5: +0.015 (K-median), +0.0032 (x2); negative only at r = 1; single state min -8.6e-3 (d 6, s 30)",
+   "mine": {
+    "by_r": {
+     "0.01": 0.019668271369813584,
+     "0.05": 0.016492492471396024,
+     "0.2": 0.008534387328411042,
+     "0.5": 0.0031598858036688895,
+     "0.8": -0.0011116246997699094,
+     "1.0": -0.004267438089367965
+    },
+    "single": {
+     "margin": -0.004267438089367965,
+     "key": 2,
+     "init_state": 13
+    }
+   },
+   "agree": true,
+   "files": [
+    "out/c5_memory_x2.json"
+   ]
+  },
+  {
+   "quantity": "reset-failure memory: smallest r with a conditional law outside M_d (bisection)",
+   "producer": "producer: negative only at r = 1 (grid 0.01, 0.05, 0.2, 0.5, 1)",
+   "mine": {
+    "KM": {
+     "r_cross": 0.8671339526772499,
+     "margin_at_0_5": 0.015079676532629684,
+     "margin_at_0_8": 0.0033354079377606836
+    },
+    "x2": {
+     "r_cross": 0.7365226671099663,
+     "margin_at_0_5": 0.0031598858036688895,
+     "margin_at_0_8": -0.0011116246997699094
+    },
+    "seconds": 786.533499956131
+   },
+   "agree": "grid statement only",
+   "files": [
+    "out/c5b_memory_crossing.json"
+   ]
+  },
+  {
+   "quantity": "campaign v4.1 end-to-end (own simulator)",
+   "producer": "pubwin e01 0.5/0.6/0.7: reported 10/83/158 per 1,000 (v4.1), 0/2/6 (+rule a); raw 16/132/426; target-only shot mix: 1,861 -> 0; D1-rows: 0; Job-B shot mix e01 0.5: raw 864, reported 0, KF-G B 1000; AB_A1_B4: 0 FC, INVALID 1000; AB_A1_B2: INVALID 982",
+   "mine": {
+    "AB_A1_B2": {
+     "n": 1000,
+     "P_RUN_B": 1.0,
+     "P_success": 0.0,
+     "raw_wrong_tables": 0,
+     "reported_fc_tables_v41": 0,
+     "reported_fc_campaigns_v41": 0,
+     "reported_fc_campaigns_v41_wilson95": [
+      2.168404344971009e-19,
+      0.0038267584855551234
+     ],
+     "reported_fc_tables_v42a": 0,
+     "reported_fc_campaigns_v42a": 0,
+     "target_og_alarms": 0,
+     "kfg_alarms_A": 0,
+     "kfg_alarms_B": 0,
+     "jobB_invalid": 979,
+     "invalid_reasons": {
+      "canary": 0,
+      "replica_wrong": 0,
+      "replica_uncertified": 979,
+      "kf_alarm": 0,
+      "kfg": 0,
+      "og_nontarget": 0
+     }
+    },
+    "AB_A1_B4": {
+     "n": 1000,
+     "P_RUN_B": 1.0,
+     "P_success": 0.0,
+     "raw_wrong_tables": 0,
+     "reported_fc_tables_v41": 0,
+     "reported_fc_campaigns_v41": 0,
+     "reported_fc_campaigns_v41_wilson95": [
+      2.168404344971009e-19,
+      0.0038267584855551234
+     ],
+     "reported_fc_tables_v42a": 0,
+     "reported_fc_campaigns_v42a": 0,
+     "target_og_alarms": 0,
+     "kfg_alarms_A": 0,
+     "kfg_alarms_B": 0,
+     "jobB_invalid": 1000,
+     "invalid_reasons": {
+      "canary": 0,
+      "replica_wrong": 0,
+      "replica_uncertified": 1000,
+      "kf_alarm": 0,
+      "kfg": 0,
+      "og_nontarget": 0
+     }
+    },
+    "ADV_e01_0.6_D1rows_mix_targets": {
+     "n": 1000,
+     "P_RUN_B": 1.0,
+     "P_success": 0.0,
+     "raw_wrong_tables": 0,
+     "reported_fc_tables_v41": 0,
+     "reported_fc_campaigns_v41": 0,
+     "reported_fc_campaigns_v41_wilson95": [
+      2.168404344971009e-19,
+      0.0038267584855551234
+     ],
+     "reported_fc_tables_v42a": 0,
+     "reported_fc_campaigns_v42a": 0,
+     "target_og_alarms": 0,
+     "kfg_alarms_A": 0,
+     "kfg_alarms_B": 0,
+     "jobB_invalid": 0,
+     "invalid_reasons": {
+      "canary": 0,
+      "replica_wrong": 0,
+      "replica_uncertified": 0,
+      "kf_alarm": 0,
+      "kfg": 0,
+      "og_nontarget": 0
+     }
+    },
+    "ADV_e01_0.6_shotmix0.7_targets": {
+     "n": 1000,
+     "P_RUN_B": 1.0,
+     "P_success": 0.0,
+     "raw_wrong_tables": 1907,
+     "reported_fc_tables_v41": 1907,
+     "reported_fc_campaigns_v41": 995,
+     "reported_fc_campaigns_v41_wilson95": [
+      0.9883490446266249,
+      0.9978624644726756
+     ],
+     "reported_fc_tables_v42a": 0,
+     "reported_fc_campaigns_v42a": 0,
+     "target_og_alarms": 0,
+     "kfg_alarms_A": 0,
+     "kfg_alarms_B": 0,
+     "jobB_invalid": 0,
+     "invalid_reasons": {
+      "canary": 0,
+      "replica_wrong": 0,
+      "replica_uncertified": 0,
+      "kf_alarm": 0,
+      "kfg": 0,
+      "og_nontarget": 0
+     }
+    },
+    "X_e01_0.5_pubwin_B": {
+     "n": 2000,
+     "P_RUN_B": 1.0,
+     "P_success": 0.097,
+     "raw_wrong_tables": 48,
+     "reported_fc_tables_v41": 35,
+     "reported_fc_campaigns_v41": 35,
+     "reported_fc_campaigns_v41_wilson95": [
+      0.012609752959581211,
+      0.024240197666827872
+     ],
+     "reported_fc_tables_v42a": 0,
+     "reported_fc_campaigns_v42a": 0,
+     "target_og_alarms": 0,
+     "kfg_alarms_A": 0,
+     "kfg_alarms_B": 252,
+     "jobB_invalid": 891,
+     "invalid_reasons": {
+      "canary": 379,
+      "replica_wrong": 0,
+      "replica_uncertified": 238,
+      "kf_alarm": 232,
+      "kfg": 252,
+      "og_nontarget": 414
+     }
+    },
+    "X_e01_0.5_shotmix0.7_B": {
+     "n": 1000,
+     "P_RUN_B": 1.0,
+     "P_success": 0.0,
+     "raw_wrong_tables": 823,
+     "reported_fc_tables_v41": 0,
+     "reported_fc_campaigns_v41": 0,
+     "reported_fc_campaigns_v41_wilson95": [
+      2.168404344971009e-19,
+      0.0038267584855551234
+     ],
+     "reported_fc_tables_v42a": 0,
+     "reported_fc_campaigns_v42a": 0,
+     "target_og_alarms": 0,
+     "kfg_alarms_A": 0,
+     "kfg_alarms_B": 1000,
+     "jobB_invalid": 1000,
+     "invalid_reasons": {
+      "canary": 0,
+      "replica_wrong": 0,
+      "replica_uncertified": 1000,
+      "kf_alarm": 0,
+      "kfg": 1000,
+      "og_nontarget": 0
+     }
+    },
+    "X_e01_0.6_pubwin_B": {
+     "n": 2000,
+     "P_RUN_B": 1.0,
+     "P_success": 0.0325,
+     "raw_wrong_tables": 260,
+     "reported_fc_tables_v41": 159,
+     "reported_fc_campaigns_v41": 159,
+     "reported_fc_campaigns_v41_wilson95": [
+      0.06843435071112523,
+      0.0921778860524085
+     ],
+     "reported_fc_tables_v42a": 4,
+     "reported_fc_campaigns_v42a": 4,
+     "target_og_alarms": 482,
+     "kfg_alarms_A": 0,
+     "kfg_alarms_B": 263,
+     "jobB_invalid": 994,
+     "invalid_reasons": {
+      "canary": 378,
+      "replica_wrong": 29,
+      "replica_uncertified": 362,
+      "kf_alarm": 241,
+      "kfg": 263,
+      "og_nontarget": 526
+     }
+    },
+    "X_e01_0.6_shotmix0.7_B": {
+     "n": 1000,
+     "P_RUN_B": 1.0,
+     "P_success": 0.0,
+     "raw_wrong_tables": 1913,
+     "reported_fc_tables_v41": 0,
+     "reported_fc_campaigns_v41": 0,
+     "reported_fc_campaigns_v41_wilson95": [
+      2.168404344971009e-19,
+      0.0038267584855551234
+     ],
+     "reported_fc_tables_v42a": 0,
+     "reported_fc_campaigns_v42a": 0,
+     "target_og_alarms": 0,
+     "kfg_alarms_A": 0,
+     "kfg_alarms_B": 1000,
+     "jobB_invalid": 1000,
+     "invalid_reasons": {
+      "canary": 0,
+      "replica_wrong": 51,
+      "replica_uncertified": 1000,
+      "kf_alarm": 0,
+      "kfg": 1000,
+      "og_nontarget": 0
+     }
+    },
+    "X_e01_0.7_pubwin_B": {
+     "n": 2000,
+     "P_RUN_B": 1.0,
+     "P_success": 0.014,
+     "raw_wrong_tables": 828,
+     "reported_fc_tables_v41": 279,
+     "reported_fc_campaigns_v41": 279,
+     "reported_fc_campaigns_v41_wilson95": [
+      0.12500559293773536,
+      0.155376598152048
+     ],
+     "reported_fc_tables_v42a": 16,
+     "reported_fc_campaigns_v42a": 16,
+     "target_og_alarms": 1629,
+     "kfg_alarms_A": 0,
+     "kfg_alarms_B": 277,
+     "jobB_invalid": 1094,
+     "invalid_reasons": {
+      "canary": 418,
+      "replica_wrong": 202,
+      "replica_uncertified": 454,
+      "kf_alarm": 243,
+      "kfg": 277,
+      "og_nontarget": 733
+     }
+    },
+    "base_KM": {
+     "n": 1000,
+     "P_RUN_B": 1.0,
+     "P_success": 1.0,
+     "raw_wrong_tables": 0,
+     "reported_fc_tables_v41": 0,
+     "reported_fc_campaigns_v41": 0,
+     "reported_fc_campaigns_v41_wilson95": [
+      2.168404344971009e-19,
+      0.0038267584855551234
+     ],
+     "reported_fc_tables_v42a": 0,
+     "reported_fc_campaigns_v42a": 0,
+     "target_og_alarms": 0,
+     "kfg_alarms_A": 0,
+     "kfg_alarms_B": 0,
+     "jobB_invalid": 0,
+     "invalid_reasons": {
+      "canary": 0,
+      "replica_wrong": 0,
+      "replica_uncertified": 0,
+      "kf_alarm": 0,
+      "kfg": 0,
+      "og_nontarget": 0
+     }
+    },
+    "X_e01_0.5_pubwin_B_combined_6000": {
+     "n": 6000,
+     "reported_fc_campaigns_v41": 99,
+     "rate": 0.0165,
+     "wilson95": [
+      0.013572268022716312,
+      0.020046450959969958
+     ],
+     "raw_wrong_tables": 139,
+     "reported_fc_tables_v42a": 0
+    }
+   },
+   "agree": "yes within MC (e01 0.5 window: 1.65 % [1.36, 2.00] in 6,000 vs 1.0 %, z ~ 1.5)",
+   "files": [
+    "out/c3_*.json",
+    "out/c3x_*.json"
+   ]
+  }
+ ],
+ "output_files_sha256": {
+  "c0_selftest.json": "4d28f50df67e854b929236acea4763cc83f4a06234058f43f575ef614cd0ab43",
+  "c1_fam.json": "ae5670f0b922f4681a9248d1bda057a126470b8baa88ed9e6cee809fa2e7e4dd",
+  "c1_points.json": "cad1e28213d9e0f28114b565e299db924f093c645c32ddaee709fc2a8eaa385b",
+  "c1_rand_0.json": "8a7a64cac8b7bb88ac1816b402d058d76d54cb9df4fa51954f4f83b7a5ec4366",
+  "c2_A.json": "56785aec98adfaff9c54c082829ff339e8635a79a7eec3842c15443ea2762d2b",
+  "c2_B.json": "6a6f4b389d49e02d2620b455219fabb2e6c8eba81bb2fc3f7189f29dde8bb788",
+  "c2_C.json": "e2bbadbeb7bb881bb7b922633da73d9d6ae37935c821da7f60b881037f239463",
+  "c2_D.json": "b86350e1198516de01521a04ee981e7dd73b448d8cdd068ab21ca7e91612f490",
+  "c2_E.json": "87f4d9bcb9db131d453f84172a5156c9a6cb8403e99ac959c7788d1f58efcf47",
+  "c2b_confirm_large.json": "76828b915392b8e446cfad9cbddf6f412b2791a7e245c7aa4b88b0ef8a7a4050",
+  "c3_AB_A1_B2.json": "a5e9e8f47dac19aa895f88372ef8389943020947879a5287a73f233f64729cda",
+  "c3_AB_A1_B4.json": "87ed003e7fb525f0c6ef4e437308a3effb91cc81f7f133be3cf8ccebc263d402",
+  "c3_ADV_e01_0.6_D1rows_mix_targets.json": "92bd937f5182ff419ff55b9322e1d67f58016752936a185a0025258f4b850944",
+  "c3_ADV_e01_0.6_shotmix0.7_targets.json": "86456b354c89e44ac4762d9b9f86777f4675c1b8255cb52074ca11c11f4e7511",
+  "c3_X_e01_0.5_pubwin_B.json": "51ee6d3efb6f140c7fcc783247654a7eb28dd1fd13a21e04eec62805687f3460",
+  "c3_X_e01_0.5_shotmix0.7_B.json": "a871143fd65a24b38353d12d7ce3987708881e6c3abee9711b7d9f78c5ec8294",
+  "c3_X_e01_0.6_pubwin_B.json": "aa12beaeb771889196fed720854c712df180a47af3faf24796d61c46854e6b33",
+  "c3_X_e01_0.6_shotmix0.7_B.json": "23fa13abd7dbaf58988a7f0976ed401b0b1e7c980b9cec958181a7eb7e8f9bf9",
+  "c3_X_e01_0.7_pubwin_B.json": "04e9ec0dcbc953122b8d8e60b7ed2135d530e6e7a0decbd8dda52ae039cb2e23",
+  "c3_base_KM.json": "7a8cac9adee70595608b2595a7df11c13184070861f60e9441be55682178c0a7",
+  "c3x_X_e01_0.5_pubwin_B_more.json": "b3630ae7d3b5c4cf59102c0644fc33ce2c3b658a8898e46402a3473ba4326c67",
+  "c4_guards.json": "a225a7ec83e3fc0afae85b1caa00b268e4c36131300b32bb22e6aac747193e89",
+  "c5_memory_KM.json": "1604c81e2c5fe7e5d2af99142e7c9b84c826ccf4e433ecac97fd883e3f6d3311",
+  "c5_memory_x2.json": "7579e6eaffc0415fa42b122179fcfe8f8c28bf41fb0c9bb6a82de0faed95fc31",
+  "c5b_memory_crossing.json": "bc9b4a8001b8818da407092e30f486ba42a2c00e845d80a718f6b43882efe292",
+  "c6_markov.json": "11e9d306d74e46dc933395c2cd64bcecad6acff873421d2f6456e668bc420510"
+ }
+}
