@@ -361,22 +361,26 @@ def main():
             # (i) == ta -> PASS, no advisory
             rep = run_analyse(*make_cells_for_stat(stat, ta))
             f8 = rep["checks"]["F8_mcm_readout_control"]
-            assert rep["verdict"] == "PASS" and f8["ok"] is True and f8["other_placement_advised"] is False
+            assert rep["verdict"] == "PASS" and f8["ok"] is True and f8["other_placement_advised"] is False, (
+                stat, "ta", ta, rep["verdict"], rep["failed"], rep["checks"].get("F4_pinned_export"), f8)
             assert f8["counts"][stat] == ta and f8["cal_check_consistent"] is True
             # (ii) == ta + 1 -> PASS, other_placement_advised == True, exceeded_other_placement == [stat]
             rep = run_analyse(*make_cells_for_stat(stat, ta + 1))
             f8 = rep["checks"]["F8_mcm_readout_control"]
-            assert rep["verdict"] == "PASS" and f8["ok"] is True and f8["other_placement_advised"] is True
-            assert f8["exceeded_other_placement"] == [stat] and f8["exceeded_do_not_start"] == []
+            assert rep["verdict"] == "PASS" and f8["ok"] is True and f8["other_placement_advised"] is True, (
+                stat, "ta+1", ta + 1, rep["verdict"], rep["failed"], f8)
+            assert f8["exceeded_other_placement"] == [stat] and f8["exceeded_do_not_start"] == [], (stat, f8)
             # (iii) == td -> PASS, other_placement_advised == True
             rep = run_analyse(*make_cells_for_stat(stat, td))
             f8 = rep["checks"]["F8_mcm_readout_control"]
-            assert rep["verdict"] == "PASS" and f8["ok"] is True and f8["other_placement_advised"] is True
+            assert rep["verdict"] == "PASS" and f8["ok"] is True and f8["other_placement_advised"] is True, (
+                stat, "td", td, rep["verdict"], rep["failed"], f8)
             # (iv) == td + 1 -> DO_NOT_START, F8 failed, exceeded_do_not_start == [stat]
             rep = run_analyse(*make_cells_for_stat(stat, td + 1))
             f8 = rep["checks"]["F8_mcm_readout_control"]
-            assert rep["verdict"] == "DO_NOT_START" and f8["ok"] is False
-            assert f8["exceeded_do_not_start"] == [stat] and "F8_mcm_readout_control" in rep["failed"]
+            assert rep["verdict"] == "DO_NOT_START" and f8["ok"] is False, (
+                stat, "td+1", td + 1, rep["verdict"], rep["failed"], f8)
+            assert f8["exceeded_do_not_start"] == [stat] and "F8_mcm_readout_control" in rep["failed"], (stat, f8)
             boundary_checks[stat] = dict(ta=ta, td=td, all_4_edges_ok=True)
 
         # 3b. Exact-law draws: inside-region pass vs outside-region stop
