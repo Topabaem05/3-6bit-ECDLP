@@ -571,9 +571,15 @@ def exf(name):
         C.analyst(R, stub, ws, "B")
         C.final(R, stub, ws, expect=None)
     elif how == "inconsistent_edit":
-        sha = edit_shots(ws, "B", "swap_targets")
-        C.analyst(R, stub, ws, "B", expect_run=None)
-        C.final(R, stub, ws, expect=None)
+        sha = edit_shots(ws, "B", "swap_targets")          # published shots_B.sha256 NOT updated
+        pr, po = R.call(stub, "s4f_analyst.py", "--ws", ws, "prepare", "--job", "B", expect=None, tag="prepare B")
+        rr, ro = R.call(stub, "s4f_analyst.py", "--ws", ws, "run", "--job", "B", expect=None, tag="run B")
+        C.final(R, stub, ws, jobs=("A",), expect=None, refetch=False)
+        o = C.outcome(ws) or {}
+        return dict(group="EXF", name=name, prepare_exit=pr["exit"], prepare_msg=(po.strip().splitlines() or [""])[-1][:200],
+                    commitments_B_filed=os.path.exists(os.path.join(ws, "publish", "commitments_B.txt")),
+                    outcome=o.get("outcome"), reason=str(o.get("reason"))[:200], n_false_reported=o.get("n_false_reported"),
+                    ok=pr["exit"] != 0 and o.get("outcome") == "no-conclusion")
     elif how == "no_refetch":
         C.analyst(R, stub, ws, "B")
         C.final(R, stub, ws, expect=None, refetch=False)
