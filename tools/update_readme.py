@@ -827,14 +827,52 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
           aer_hd=aer_hd),
     ]
     if final:
-        L.append(t("| M4H 끝에서 끝까지 (캠페인 v4) | K-median {MfourHPallKmedian}, K-layered "
-                   "{MfourHPallKlayered}, ×{facOnePtFive} {MfourHPallKmedianXOnePtFive}; 거짓 인증 "
-                   "{MfourHFalseCert}회; job 상한 합 최대 {MfourHCapSumMax} s | V-eval3 최종 판정"
-                   "({m4h_verdict})의 값입니다. 기준은 각각 {hThreeKmedian}, {hThreeKlayered}, "
-                   "{hThreeXOnePtFive} 이상입니다. |"))
+        L.append(t("| M4H 끝에서 끝까지 (캠페인 v4 개정 {MfourHCampaignRev}, H3) | K-median {MfourHPallKmedian}, "
+                   "K-layered {MfourHPallKlayered}, ×{facOnePtFive} {MfourHPallKmedianXOnePtFive} (Wilson 하한의 "
+                   "최솟값 {MfourHHThreeWilsonLow}); ×{facTwo} {MfourHHThreePKmedianXTwo}. 모든 설정의 캠페인 "
+                   "{MfourHHThreeTrialsAll}회 중 거짓 인증 {MfourHFalseCert}회 | 등록 절차 전체(관문, KF, "
+                   "카나리아, 복제 KAT)를 시나리오당 {MfourHHThreeTrials}회 시뮬레이션했습니다(V-eval3). 기준은 "
+                   "각각 {hThreeKmedian}, {hThreeKlayered}, {hThreeXOnePtFive} 이상입니다. ×{facTwo}에서는 인증 "
+                   "없이 끝나며 거짓 인증도 없습니다. |"))
+        L.append(t("| M4H 거짓 인증 통제 (H5) | 키당 상한 {MfourHHFiveBound}; 귀무 표 {MfourHNullTrials}개 중 "
+                   "거짓 인증 {MfourHHFiveNullFalseCert}회(병렬 판정은 {MfourHParHFiveTables}개 중 "
+                   "{MfourHParHFiveFalseCert}회) | 상한은 가정 (C_τ) 아래의 증명입니다(V-proof2 검토). 귀무는 "
+                   "균일, 주변분포 곱, 다른 키 회로, KF 법칙입니다. 두 검증은 코드와 표본 수가 달라 값이 "
+                   "다릅니다. |"))
+        L.append(t("| M4H 예산 (H4) | job 상한 합 최대 {MfourHCapSumMax} s (한도 {critElimitS} s) | 허용 경로 "
+                   "{MfourHHFourPaths}개의 max_execution_time 합입니다. 샷당 비용이 {MfourHHFourBreakEven} ms를 "
+                   "넘으면 job이 상한에서 끊기고 결론 없음으로 끝납니다. IBM이 상한을 모형대로 지키는지는 "
+                   "확인하지 않았습니다. |"))
+        L.append(t("| M4H Aer 대 dmsim (H-direct, H7) | \\|Δη\\| 최대 {MfourHAerDeltaEta}; 가파른 구간 "
+                   "\\|ΔP(인증)\\| 첫 계산 최대 {MfourHAerDeltaP}, 표를 늘린 재계산 {MfourHHSevenRecheckDP} "
+                   "(허용 {hSevenP}) | 여유가 작습니다. 두 경로는 같은 잡음 모형 정의를 쓰므로 구현만 "
+                   "확인합니다. |"))
     else:
         L.append(f"| M4H 끝에서 끝까지 (캠페인 v4) | {DASH} (진행 중) | 최종 판정 전에는 중간 결과를 "
                  "싣지 않습니다. |")
+    L.append(t("| 키 무관 잡음, 표적 회로에만 (시뮬레이션) | 캠페인 {icKfTargetOnlyCampaigns}회 중 거짓 인증 "
+               "{icKfTargetOnlyFalseCert}회 (복사 세기 {icKfTargetOnlyEps}, v4 + KF-G) | 일부러 구성한 잡음 "
+               "법칙이며 하드웨어 근거는 없습니다. 클래스 (i)/(ii) 밖이라 상한이 적용되지 않고, KAT·KF·보정 "
+               "회로에는 걸리지 않으므로 v4와 v4.1의 관문이 보지 못합니다. 이를 막은 프레임 검사는 비용과 "
+               "증명 범위 때문에 채택하지 않았습니다(결정 H-D6). |"))
+    L.append(t("| 공개 주장 재평가: Tippeconnic ({icTippBitsLo}비트, {icTippBitsHi}비트) | 무잡음 회로에서 "
+               "주장한 키의 확률 {icTippClaimedIdealProb}(저자 디코딩); 두 레지스터 의존의 순열 p = "
+               "{icTippIndepPLo}, {icTippIndepPHi}; 신호 비율 상한 {icTippEtaUpLo}, {icTippEtaUpHi} "
+               "({icTippEtaUpLevel} 상한) | 오라클의 상수가 키의 이산로그에서 계산됩니다. 저자의 목록 기준은 "
+               "같은 데이터에서 후보 키 {icTippCritKeysLo}개 중 {icTippCritPassLo}개, {icTippCritKeysHi}개 중 "
+               "{icTippCritPassHi}개가 통과합니다. 인증되는 키는 없습니다. 상한보다 작은 신호는 배제하지 "
+               "않습니다. |"))
+    L.append(t("| 공개 주장 재평가: Lelli, TEYGU, Aoki(geoAlpine) | TEYGU: 키 {icTeyguKeys}개 중 인증 가능 "
+               "{icTeyguCertified}개(공개 요약으로 가능한 가장 작은 p = {icTeyguJointP}) | Lelli: 색인 인코딩 "
+               "전략에서 회로 상수가 d이고, 샷 데이터가 공개되지 않았습니다. TEYGU: 오라클은 Q만 쓰고, 계수가 "
+               "공개되지 않았습니다. 이것이 디코딩된 키가 틀렸다는 뜻은 아닙니다. geoAlpine: 회로 상수가 키에서 "
+               "계산되고, IBM 하드웨어 데이터에서 참 키 방향의 의존을 찾지 못했습니다. 키는 에뮬레이터 "
+               "데이터에서, 데이터를 본 뒤 고른 분석으로만 인증됩니다. |"))
+    L.append(t("| 공개 성공 기준의 귀무 통과율 | Tippeconnic 상위 {icTippTopK}개 기준 {icTippPassUniform}(F1 "
+               "재분석 {icTippPassUniformFOneLo}–{icTippPassUniformFOneHi}); Lelli 후보 기준 {icLelliPassLo}, "
+               "{icLelliPassHi}({icLelliBitsLo}비트, {icLelliBitsHi}비트) | 출력을 균일한 무작위 결과로 바꿨을 "
+               "때 기준이 충족될 확률입니다(우리 계산, 저자의 기준을 우리가 읽은 대로). 이 기준들은 통계 "
+               "검정으로 제안된 것이 아닙니다. |"))
 
     # ---- figures
     worst_pp, limit = num(mac, "qpuWorstPessPerPub"), num(mac, "critElimitS")
@@ -900,7 +938,9 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
             budget.append(t("상한의 합이 {critEtotalS} s를 넘는 경우도 있습니다."))
     if final:
         budget.append("캠페인 v4의 상한 합은 M4H 기준 H4로 판정했습니다. 값은 위 M4H 행에 있습니다.")
-        blind_tail = f"캠페인 v4의 처리는 [M4H 판정 기록]({mh_link})을 보십시오."
+        blind_tail = (f"캠페인 v4는 새 ID를 쓰고 분석자 격리를 시뮬레이션에서 확인했지만(기준 H6), 회로와 봉인 "
+                      f"대응표가 같은 저장소에 있어서 블라인드는 역할 분리로만 성립합니다. "
+                      f"[M4H 판정 기록]({mh_link})을 보십시오.")
     else:
         budget.append("캠페인 v4에서 고칩니다(M4H 기준 H4).")
         blind_tail = "이것은 캠페인 v4의 일입니다."
@@ -914,7 +954,9 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
           t("- 암호 해독이 아닙니다. 오라클을 만들려면 점 {numGroupOrder}개를 고전적으로 열거해야 합니다."),
           "- 독립 검증과 보고서 검토는 모두 같은 모델(Claude)의 에이전트가 했습니다. 맥락, 코드, 데이터 "
           "수준의 분리이며, 모델 수준의 독립은 아닙니다.",
-          "- 규칙 S 증명(`w6_rigorous/THEOREM.md`)은 사람이나 외부 기관이 검토하지 않았습니다.",
+          "- 규칙 S 증명(`w6_rigorous/THEOREM.md`), 캠페인 v4로의 확장(`w9_rules3/THEOREM_v4.md`), 다른 소수 "
+          "위수로의 일반화(`r8_followup/frontier_stats/THEOREM_F.md`)는 사람이나 외부 기관이 검토하지 "
+          "않았습니다.",
           "- 현재 파일 ID는 키와 연결되어 모두 노출된 것으로 봅니다. 블라인드 실행에는 새 ID와 분석자 "
           "격리가 필요합니다. " + blind_tail,
           " ".join(budget),
@@ -930,6 +972,16 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
                            "`numbers_manifest.json`), 그림(`figures/`), 생성 스크립트(`scripts/`)"),
         ("REPORT_v5_재검증과_연구진행.md", "원본 패키지 재검증 종합 보고서"),
     ]
+    if final:
+        docs[3:3] = [
+            (rel(R6 / "verification" / "v_eval3" / "VERIFICATION.md"), "M4H 단일 독립 검증자 V-eval3의 보고서"),
+            (rel(R6 / "verification" / "v_eval3" / "VERIFICATION_PARALLEL.md"), "M4H 병렬 판정 보고서"),
+        ]
+    docs[-1:-1] = [
+        (rel(RESEARCH / "r8_followup" / "REPORT_F1.md"),
+         "후속 연구 F1 보고서(공개 소형 키 주장 재평가, 인증 가능 경계의 첫 예측)"),
+        (rel(R6 / "kf_gap" / "RECOMMENDATION.md"), "키 무관 의존 위험 조사와 권고(결정 H-D6의 근거)"),
+    ]
     L += ["### 문서 안내", ""]
     for target, desc in docs:
         if not (REPO / target.rstrip("/")).exists():
@@ -938,7 +990,7 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
         L.append(f"- [`{label}`]({target}): {desc}.")
     L.append("")
 
-    m4h_used = "반영함" if final else "없음(진행 중)"
+    m4h_used = t("반영함(캠페인 v4 개정 {MfourHCampaignRev})") if final else "없음(진행 중)"
     L += [t("마지막 갱신: {date}. 생성: `tools/update_readme.py`. 근거: `{nums}`(매크로 {n_macros}개), "
             "`{figsp}`(그림 {n_figs}개). M4H 최종 판정: {m4h_used}.",
             date=date, nums=rel(nums_path) if nums_path.is_relative_to(REPO) else nums_path.name,
