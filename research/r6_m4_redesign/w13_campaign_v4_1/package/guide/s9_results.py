@@ -1,6 +1,6 @@
 """s9_results.py -- guide part: machine-readable results.json + leak scan of this directory.
 
-Run: /Users/topamini/code/양자연구/.venv/bin/python -I s9_results.py   (from w12_hw_package/guide)
+Run: /Users/topamini/code/양자연구/.venv/bin/python -I s9_results.py   (from w13_campaign_v4_1/package/guide)
 Reads out/selftest_offline.json and out/selftest_stub_runtime.json (aggregates, no ID, no key), recomputes the
 registered budget table with the PINNED budget.py, records sha256 of every input document read and of every file of
 this part, and runs the PINNED leakscan.py over this directory with the sealed map as input (no output pairs IDs with
@@ -21,9 +21,9 @@ INPUTS = ["MILESTONE_H.md", "MILESTONE.md", "SPEC.md", "SPEC_v4.md", "REPORT_M4_
           "w11_campaign_v4/campaign_v4.json", "w11_campaign_v4/campaign_v4_revisions.json", "w11_campaign_v4/RESULTS.md",
           "w10_tools/API.md", "w8_hdirect/qasm/manifest.json", "../r5_context/RESULTS.md", "../r5_context/sources.json",
           "kf_gap/mitigation/THEOREM_FRAME.md", "kf_gap/physics/RESULTS.md",
-          "w12_hw_package/tools/operator/export_hw.py", "w12_hw_package/tools/preflight/run_analyst.py",
-          "w12_hw_package/tools/referee/referee_hw.py", "w12_hw_package/tools/budget/budget_hw.py",
-          "w12_hw_package/tools/common/amendment.py", "w12_hw_package/audit_tests/isa_audit.py"]
+          "w13_campaign_v4_1/package/tools/operator/export_hw.py", "w13_campaign_v4_1/package/tools/preflight/run_analyst.py",
+          "w13_campaign_v4_1/package/tools/referee/referee_hw.py", "w13_campaign_v4_1/package/tools/budget/budget_hw.py",
+          "w13_campaign_v4_1/package/tools/common/amendment.py", "w13_campaign_v4_1/package/audit_tests/isa_audit.py"]
 
 
 def main():
@@ -61,7 +61,7 @@ def main():
                         "--json", scan_json, "--rel-to", HERE], capture_output=True, text=True)
     own = {os.path.relpath(p, HERE): H.sha256_file(p) for p in sorted(files)}
     res = dict(
-        part="w12_hw_package/guide", date="2026-12-07", python=sys.version.split()[0],
+        part="w13_campaign_v4_1/package/guide", date="2026-12-07", python=sys.version.split()[0],
         submitted_to_ibm=False, credentials_used=False, git_used=False, ibm_runtime_installed=False,
         registration=dict(file="w11_campaign_v4/campaign_v4.json", revision=campaign["revision"], sha256=csha),
         deliverables=["OPERATOR_GUIDE_KO.md", "CHECKLIST_KO.md", "RESULTS.md", "results.json", "COMMANDS.md",

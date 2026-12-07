@@ -5,7 +5,7 @@ IBM에는 아무것도 제출하지 않는다. 자격 증명을 쓰지 않는다
 ```bash
 P=/Users/topamini/code/양자연구/.venv/bin/python
 R6=/Users/topamini/code/양자연구/research/r6_m4_redesign
-G=$R6/w12_hw_package/guide
+G=$R6/w13_campaign_v4_1/package/guide
 S=/private/tmp/claude-501/s/460337186513/scratchpad          # 저장소 밖의 스크래치 (다른 기계에서는 아무 임시 디렉터리)
 export OMP_NUM_THREADS=1
 

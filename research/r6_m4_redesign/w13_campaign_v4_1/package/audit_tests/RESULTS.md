@@ -1,3 +1,5 @@
+> **w13 사본 주의 (2026-12-07):** 이 문서는 w12 `w12_hw_package/audit_tests/`의 실행 기록을 그대로 복사한 것이다. w13 PART fixes가 고친 점과 고친 사본으로 다시 실행한 결과는 패키지 `../RESULTS.md`에 있다. 아래 수치·경로는 w12 당시 값이다.
+
 # PART audit — 트랜스파일한 ISA 회로에 대한 job별 납품 감사의 독립 시험
 
 - 작성일: 2026-12-07 · 디렉터리: `research/r6_m4_redesign/w12_hw_package/audit_tests/` · 작성: audit 부분 에이전트(Claude)

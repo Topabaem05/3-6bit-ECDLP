@@ -43,7 +43,8 @@
     "KF table not analysed / job incomplete -> alarm",
     "KF-G file missing -> STOP / INVALID",
     "KF-G file commitment, campaign sha256, decode commitment, shot-file sha256 or module sha256 inconsistent -> STOP / INVALID",
-    "referee recomputation from the shot file differs (|d log E| > 1e-9 or alarm differs) -> STOP / INVALID"
+    "referee recomputation from the shot file differs (|d log E| > 1e-9 or alarm differs) -> STOP / INVALID",
+    "the referee reads the decode and KF-G commitments from the PUBLIC record (not from the analyst's files); a missing public record or a different commitment -> STOP / INVALID"
    ],
    "module_file": "w13_campaign_v4_1/protocol/kfg_v41.py",
    "module_sha256": "e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4",
@@ -425,15 +426,5 @@
   "rename analyst_allowlist_v4_1_DRAFT.json -> analyst_allowlist_v4_1.json (sha256 unchanged) or re-pin",
   "merge new_blocks / replace_blocks / pins_add into the registration, add items (4) and (5), recompute the registration sha256 and publish it before any data",
   "re-run the v4.1 verification (H1-H6, H8) on the frozen file"
- ],
- "design_screens": {
-  "w13_campaign_v4_1/protocol/out/p0_selftest.json": "0e65dde023792337b1a2e9b9f063ae6653ce4491282e45a09e1ec7f6cee15afa",
-  "w13_campaign_v4_1/protocol/out/p1_prejob.json": "1a51c46709c77ca1fb83bca0e9493fb85e335f6b2432cc6b1d0a05a9b9572b00",
-  "w13_campaign_v4_1/protocol/out/p2_kfg_honest.json": "340c745adfcd7c1400e92e593b236026f435432d3ea03fbcb4cf8772153fc67e",
-  "w13_campaign_v4_1/protocol/out/p3_oc.json": "cc7ed841d804f25c462a3b88473d14c4f487ae433ffee94cf54f45deee492965",
-  "w13_campaign_v4_1/protocol/out/p4_stress.json": "a2a71581373862f70da2341319eab8379d9a394b98a6ae3adc593fdc87aefbe3",
-  "w13_campaign_v4_1/protocol/out/p5_chain.json": "6a908be8033c44add6cc9efcbaeb5602b95a435ed04837fe0534243344de3335",
-  "w13_campaign_v4_1/protocol/out/p6_budget.json": "0f54070aa0a62c7daa68b1558250860e6e21eb57dc357158e1d5462d854d73b6"
- },
- "design_screens_note": "simulation evidence of this part (no target data exist): p0 self-tests, p1 pre-job thresholds and power, p2 KF-G honest false STOP (9 settings), p3 end-to-end OC, p4 stress families, p5 tool-chain identity, p6 budget"
+ ]
 }

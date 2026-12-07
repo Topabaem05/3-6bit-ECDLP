@@ -100,7 +100,9 @@ def build(with_screens=False):
                      "KF-G file commitment, campaign sha256, decode commitment, shot-file sha256 or module sha256 "
                      "inconsistent -> STOP / INVALID",
                      "referee recomputation from the shot file differs (|d log E| > 1e-9 or alarm differs) -> STOP / "
-                     "INVALID"],
+                     "INVALID",
+                     "the referee reads the decode and KF-G commitments from the PUBLIC record (not from the analyst's "
+                     "files); a missing public record or a different commitment -> STOP / INVALID"],
         module_file=f"{REL}/kfg_v41.py", module_sha256=code_sha["kfg_v41.py"],
         wrapper_file=f"{REL}/analyst_v41.py", wrapper_sha256=code_sha["analyst_v41.py"],
         outputs="kfg_<job>.json per job with commitment_sha256 = sha256(canonical core) bound to the rev-1 decode "

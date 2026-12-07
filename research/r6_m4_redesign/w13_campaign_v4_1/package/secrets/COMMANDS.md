@@ -1,14 +1,14 @@
 # secrets 파트 명령 모음
 
 모든 명령은 저장소 루트(`/Users/topamini/code/양자연구`)에서 실행한다. 파이썬은 `.venv/bin/python -I`이다.
-`S=research/r6_m4_redesign/w12_hw_package/secrets`, `R6=research/r6_m4_redesign`로 쓴다.
+`S=research/r6_m4_redesign/w13_campaign_v4_1/package/secrets`, `R6=research/r6_m4_redesign`로 쓴다.
 
 ## 1. 시험 다시 실행하기 (IBM 연결 없음, 저장소에 git을 실행하지 않음)
 
 시험은 봉인 자료를 저장소 밖의 임시 디렉터리(`W12_SCRATCH`, 없으면 시스템 임시 디렉터리)에만 쓰고 끝나면 지운다.
 
 ```sh
-S=research/r6_m4_redesign/w12_hw_package/secrets
+S=research/r6_m4_redesign/w13_campaign_v4_1/package/secrets
 export OMP_NUM_THREADS=1            # W12_SCRATCH=/some/tmp/dir 도 지정할 수 있다
 .venv/bin/python -I $S/tests/t1_reblind_unit.py      # 약 20–60 s (무염 다이제스트 공격 시연 포함)
 .venv/bin/python -I $S/tests/t2_git_autosync.py      # 약 15 s (임시 git 저장소 + autosync.sh 사본)
@@ -32,7 +32,7 @@ export OMP_NUM_THREADS=1            # W12_SCRATCH=/some/tmp/dir 도 지정할 �
 ### 2.1 재블라인드 (봉인 파일과 공개 파일 생성)
 
 ```sh
-S=research/r6_m4_redesign/w12_hw_package/secrets
+S=research/r6_m4_redesign/w13_campaign_v4_1/package/secrets
 # 사용자가 운영자·분석자·심판을 모두 맡으면 unblinded-single-person, 분석자가 다른 사람이면 analyst-blinded
 .venv/bin/python -I $S/reblind.py prepare --blinding unblinded-single-person
 #   --git-check require (기본): 봉인 디렉터리가 git에서 무시되고 추적 파일이 없을 때만 봉인 자료를 쓴다
@@ -96,7 +96,7 @@ python -I -B analyst.py --shots shots_A.json --view analyst_view.json --campaign
 ### 2.6 개봉 (모든 분석자 공약이 공개된 뒤)
 
 ```sh
-S=research/r6_m4_redesign/w12_hw_package/secrets
+S=research/r6_m4_redesign/w13_campaign_v4_1/package/secrets
 .venv/bin/python -I $S/reblind.py open --sealed-run-dir research/r6_m4_redesign/hw_sealed/<RUN> \
     --out research/r6_m4_redesign/hw_public/<RUN>/opening.json --confirm-unblind
 .venv/bin/python -I $S/reblind.py verify-opening --public-dir research/r6_m4_redesign/hw_public/<RUN> \
