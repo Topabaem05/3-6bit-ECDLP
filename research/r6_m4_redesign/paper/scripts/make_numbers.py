@@ -106,6 +106,13 @@ def f_pct(d=0):
     return lambda v: f"{100 * v:.{d}f}\\%"
 
 
+def f_pct_hu(d=0):
+    """Percent with round-half-up on the decimal representation (5.35 -> 5.4, not 5.3)."""
+    from decimal import Decimal, ROUND_HALF_UP
+    q = Decimal(1).scaleb(-d)
+    return lambda v: f"{(Decimal(repr(v)) * 100).quantize(q, rounding=ROUND_HALF_UP)}\\%"
+
+
 def tex_escape(s: str) -> str:
     rep = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#",
            "_": r"\_", "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\^{}"}
@@ -4652,9 +4659,9 @@ def _v41_collect(nb: Numbers) -> list:
     need(len(lo) >= 2, "KF-G crosstalk power rows")
     (e1, k1), (e2, k2) = lo[0], lo[1]
     put("vfoKfgPowEpsLo", e1, lambda v: f"{v:g}", f"key {P['H3']} :: kfg > power > {k1}")
-    put("vfoKfgPowLo", nb.get(P["H3"], ("kfg", "power", k1)), f_pct(2), f"{P['H3']} :: kfg > power > {k1}")
+    put("vfoKfgPowLo", nb.get(P["H3"], ("kfg", "power", k1)), f_pct_hu(2), f"{P['H3']} :: kfg > power > {k1}")
     put("vfoKfgPowEpsHi", e2, lambda v: f"{v:g}", f"key {P['H3']} :: kfg > power > {k2}")
-    put("vfoKfgPowHi", nb.get(P["H3"], ("kfg", "power", k2)), f_pct(1), f"{P['H3']} :: kfg > power > {k2}")
+    put("vfoKfgPowHi", nb.get(P["H3"], ("kfg", "power", k2)), f_pct_hu(1), f"{P['H3']} :: kfg > power > {k2}")
     n10 = [k for k in nb.node(P["H3"])["negative_controls"].keys() if k.startswith("N10_")]
     need(len(n10) == 1 and "targets" in n10[0] and "only" in n10[0], "N10 control (targets-only register swap)")
     oc = nb.node(P["H3"])["negative_controls"][n10[0]]["outcomes_v41"]
@@ -4776,9 +4783,9 @@ def _v41_collect(nb: Numbers) -> list:
                 f"{P['H8']} :: pipeline > noncommon > [name {name}, order {order}]")
 
     for nm, row, fmt in (("Tgt", "POS_copy_0.20_targets_only", None), ("CTwo", "C2_vneg_0.62_circuits_key_not_2_3",
-                                                                       f_pct(0)),
-                         ("SlotNine", "slot_copy_0.20_B_slots_0_9", f_pct(1)),
-                         ("SlotFour", "slot_copy_0.20_B_slots_0_4", f_pct(0))):
+                                                                       f_pct_hu(0)),
+                         ("SlotNine", "slot_copy_0.20_B_slots_0_9", f_pct_hu(1)),
+                         ("SlotFour", "slot_copy_0.20_B_slots_0_4", f_pct_hu(0))):
         fcn, tn, src = ncrow(row, "random")
         put(f"vfo{nm}Fc", fcn, f_int, src + " > v41_false_reported")
         put(f"vfo{nm}T", tn, f_int, src + " > T")

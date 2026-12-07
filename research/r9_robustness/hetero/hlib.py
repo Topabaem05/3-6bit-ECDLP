@@ -413,7 +413,7 @@ def _ln(rng, med, sigma, n):
 def draw_params(sc, rng):
     """One device-day placement (5 qubits + 4 edges) from scenario sc.  Returns plain dict of arrays (actual values)."""
     base = dict(KM, **sc.get("base", {}))
-    sg = dict(T1=0.0, T2=0.0, e1=0.0, e2=0.0, ro=0.0, **sc.get("sigma", {}))
+    sg = dict(dict(T1=0.0, T2=0.0, e1=0.0, e2=0.0, ro=0.0), **sc.get("sigma", {}))
     T1 = _ln(rng, base["T1"], sg["T1"], NQ)
     T2 = _ln(rng, base["T2"], sg["T2"], NQ)
     e1 = _ln(rng, base["e1"], sg["e1"], NQ)
