@@ -305,7 +305,7 @@ def run_chunk(setting, family, T, seed):
         if pv["p"] == "NOT COMPUTED":
             p_notcomp += 1
             continue
-        pvals.append((pv["r"], pv["M"], pv["p_frac"].numerator))
+        pvals.append((pv["r"], pv["M"], int(pv["p_frac"] * math.factorial(10))))
         if pv["p_frac"] <= L.Fraction(1, 10 ** 6):
             J += 1
             Jdup += int(o["dup"])
