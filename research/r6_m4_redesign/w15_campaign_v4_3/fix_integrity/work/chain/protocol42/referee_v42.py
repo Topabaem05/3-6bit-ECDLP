@@ -33,6 +33,11 @@ w14 PART integrate fixes (orchestrator items 2, 3, 5; THEOREM_v4_2 sections B0, 
   F10 the per-target statuses, the duplicate block and the outcome never depend on the p computation: a failure of
       the exact computation is recorded as p = "NOT COMPUTED" (rule_v42_extras v2).
   F11 outcome label "partial (DUPLICATE_KEY)" when rule (a) blocked >= 1 target of a partial result.
+  v4.3 (decision H-D8 item 5; V-eval5 H3H5 finding 3): unseal() calls target_statuses_v42 inside a try; if it raises,
+      the statuses, the duplicate block and the outcome are computed again WITHOUT the p computation
+      (compute_p=False) and p = "NOT COMPUTED" with the exception type -- a p failure never aborts the per-target
+      verdict.  A failure of the statuses themselves still stops the verdict (fail closed, unchanged).
+      rule_v42_extras v3 already returns "NOT COMPUTED" for every exception of the p computation.
   F13 EXPORT FIDELITY (INT-E): preseal() takes the referee's re-fetch records (s4g_referee.py refetch: the IBM job of
       the recorded ibm_job_id re-fetched and re-exported with the pinned exporter); a job with data whose record is
       missing or whose re-exported sha256 differs from the published shot file has no verdict: Job A -> gate STOP /
@@ -311,7 +316,15 @@ def unseal(ctx, pre, decodes, kfgs, shot_paths, psi_map, open_sigma, sealed_orde
                         v41_outcome=res.get("v41_outcome"), psi_phase=psi_phase,
                         randomisation=dict(computed=False, p="NOT COMPUTED", reason="AUDIT_BINDING_NOT_SIGMA"))
         cert = ctx.RX.certified_keys_from_decode(decodes[last["job"]], tids)
-        st = ctx.RX.target_statuses_v42(cert, true_map)
+        try:
+            st = ctx.RX.target_statuses_v42(cert, true_map)
+        except Exception as exc:                  # v4.3 (H-D8 item 5): a p failure never aborts the per-target verdict
+            st = ctx.RX.target_statuses_v42(cert, true_map, compute_p=False)   # statuses only; raises if THEY fail
+            st["randomisation"] = dict(computed=False, p="NOT COMPUTED", p_float=None, log10_p=None,
+                                       error_type=type(exc).__name__, error=type(exc).__name__,
+                                       reason="P_COMPUTATION_RAISED_IN_target_statuses_v42",
+                                       note="statistic NOT COMPUTED (fail closed, no claim); statuses and outcome "
+                                            "are unaffected")
         if not ctx.dup_enabled:
             raise RuntimeError("randomisation without duplicate block is not a registered combination")
         rows = {}
@@ -352,7 +365,8 @@ def public_summary(ctx, res):
     by_key.sort(key=lambda r: r["key"])
     trail = [{k: v for k, v in t.items() if k != "kat"} for t in res.get("trail", [])]
     rand = res.get("randomisation")
-    keys_r = ("M_obs", "r_certified", "p", "p_float", "log10_p", "tail_count", "n_factorial", "computed", "error")
+    keys_r = ("M_obs", "r_certified", "p", "p_float", "log10_p", "tail_count", "n_factorial", "computed", "error",
+              "error_type", "reason")
     return dict(format=FORMAT + "/public", campaign_sha256=ctx.sha, outcome=res["outcome"], reason=res.get("reason"),
                 outcome_base=res.get("outcome_base", res["outcome"]), flags=res.get("flags", []),
                 psi_phase=res.get("psi_phase"),
