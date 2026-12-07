@@ -90,7 +90,7 @@ cat $R6/w11_campaign_v4/campaign_v4_revisions.json     # rev 0 a3252589…18d2 -
 | U-2 | 프로브: P1(필수로 권함), P1b·P2(선택) | P1은 실행. 남은 사용량이 524 s 이상이면 P1b·P2도 |
 | U-3 | 공개 장소(등록 sha, 샷 파일 sha, 약속값): 시각이 남는 공개 기록 | 예: 공개 저장소 커밋, OSF 사전 등록. 저장소가 비공개이면 공개가 아니다 |
 | U-4 | 역할: 운영자, 분석자, 심판 | 1인 겸임 가능(비블라인드 표기). 심판은 봉인 대응표를 연다 |
-| U-5 | 도구 체인: R(이 안내서 참조 스크립트) 또는 T(w12 강화 도구, 부록 B) | 한 캠페인 안에서 섞지 않는다 |
+| U-5 | 도구 체인: R(이 안내서 참조 스크립트) 또는 T(w12 강화 도구, 부록 B) | 한 캠페인 안에서 섞지 않는다. 체인 R은 rev 1 `operator_procedure`가 이름으로 적은 고정 도구(w10/w11 경로)를 그대로 부르므로 등록 개정이 필요 없다. 체인 T는 tools/RESULTS.md에 따르면 **절차만 바꾸는 등록 개정(rev 2)**이 필요하다(제안: `tools/TOOLS_MANIFEST.json`) |
 | U-6 | 저장소 공개 여부와 봉인 파일 노출(열린 문제 5), secrets 파트의 재블라인드 채택 | secrets 파트(`w12_hw_package/secrets/RESULTS.md`)는 옛 봉인 대응표가 이미 원격에 올라갔으므로 **기존 ID를 노출된 것으로 본다.** 별도 분석자의 블라인드를 주장하려면 재블라인드(`secrets/reblind.py prepare`)가 필요하다. 재블라인드는 campaign sha256이 바뀌는 파생 등록을 만든다 → 등록 개정으로 볼지 "등록의 인스턴스"로 볼지 결정, 설정은 §0.4 |
 | U-7 | Job B cap: 등록 순차 cap 규칙만 쓸지, w12 budget_hw.py의 예측 기반 추가 하향을 쓸지 | 등록 규칙만이 기본. 추가 하향은 등록 밖(막기만 함)이므로 쓰면 편차로 기록 |
 | U-8 | 당일 보정값이 시뮬레이션 영역 밖이면(§4.1) 실행하지 않고 보고서 §7.3 4단계 재계산을 먼저 할지 | 권장: 영역 밖이면 실행하지 않는다 |
@@ -351,7 +351,7 @@ $PY -I $G/s4b_prepare.py --ws $WS --backend $BK            # 기본 optimization
 ```
 
 - 모든 등록 회로(표적 10, KAT 2, KF, CALA–CALD)를 한 번에 트랜스파일한다: 납품 QASM(해시 확인) → `qiskit.qasm3.loads` → `transpile(backend, initial_layout = 배치, optimization_level 0 또는 1, qubits_initially_zero=False)` [등록 규칙].
-- 회로마다 확인: CZ 수 그대로(level 2·3은 KF의 CZ를 지우므로 금지), 배치한 5개 큐비트만 사용, ca[4]·cb[4] 이름 보존, QPY로 저장한 회로의 QASM3이 감사할 텍스트와 같은 sha256.
+- 회로마다 확인: CZ 수 그대로(level 2·3은 KF의 CZ를 지우므로 금지), 배치한 5개 큐비트만 사용, ca[4]·cb[4] 이름 보존, QPY로 저장한 회로의 QASM3이 감사할 텍스트와 같은 sha256. 강화 확인(막기만 함, audit_tests 파트 F1·F4 권고): 게이트 이름이 rz/sx/x/cz/measure/if_else/barrier뿐(`id`나 분수 게이트 `rx`·`rzz`가 있으면 등록 감사가 읽지 못해 경보로 끝난다), CZ는 배치한 T5 엣지 4개 위에만, 측정은 제어 큐비트에서만. 백엔드는 분수 게이트를 켜지 않은 기본값으로 불러온다.
 - 출력은 **운영자 쪽만**: `$WS/operator/isa/<ID>.qasm`, `<ID>.qpy`, `isa_manifest.json`(회로별 sha256). 분석자에게 주지 않는다(회로에서 키를 계산할 수 있다).
 - 이미 ISA 묶음이 있으면 거부한다. Job A 뒤 다시 트랜스파일하면 Job B 전에 새 감사가 필요하다 [등록 규칙].
 - [오프라인 확인]: 가짜 heavy-hex(57큐비트)에서 17/17 CZ 그대로, QPY = QASM 17/17. 실제 kingston 타깃의 ISA 표현(측정 문법, 지연, 리셋)은 **[미확인-IBM]**.
@@ -366,7 +366,8 @@ $PY -I $G/s4c_audit.py --ws $WS --job B       # Job B의 ISA 회로 그대로. A
 - 고정 `circuit_audit.py`(해시 확인)로 납품 QASM과 그 job의 ISA QASM 각각의 정확한 무잡음 법칙을 봉인 키의 이상 법칙과 비교한다(허용 오차 1e-9; KF는 곱 법칙). CAL은 무잡음 법칙이 등록 패턴 셀의 점질량인지 본다.
 - 하나라도 `CIRCUIT_KEY_MISMATCH`이면 **제출하지 않는다**(결론 없음, 고쳐서 재등록).
 - 전체 결과(ID–키)는 `$WS/referee_sealed/audit_<job>.json`에만. 운영자에게는 `audit_receipt_<job>.json`(판정, 개수, 그 job의 ISA 묶음 요약 해시)만 간다. 제출 스크립트는 이 영수증이 지금 ISA 파일과 정확히 맞을 때만 제출한다.
-- KF의 감사는 곱 법칙만 확인하고 CZ 삭제를 법칙에서 보지 못한다. KF는 §4.2의 CZ 수 검사로 지킨다.
+- KF의 감사는 곱 법칙만 확인하고 CZ 삭제를 법칙에서 보지 못한다. KF는 §4.2의 CZ 수 검사로 지킨다. audit_tests 파트는 등록 감사가 법칙을 바꾸는 KF 오류의 대부분(40/48)과 배치 이탈을 보지 못한다고 보고하고, KF 고정 법칙 검사·CZ 골격·계기 동일성을 더한 강화 감사(`audit_tests/isa_audit.py`)를 필수로 넣을 것을 권한다. 그 권고를 필수로 만들려면 등록 개정이 필요하다(audit_tests/RESULTS.md §8). 개정 없이도 심판은 등록 감사에 더해 강화 감사를 **추가로** 돌려 경보 시 제출하지 않을 수 있다(막기만 함, 편차 기록).
+- 당일 실제 타깃으로 만든 ISA 회로를 제출 전에 이 감사에 통과시키는 것이 실제 kingston ISA 형식의 첫 확인이다(audit_tests 권고 5) **[미확인-IBM]**.
 - [오프라인 확인]: A·B 모두 판정 통과(최대 TVD 2.6e-15), ISA 파일 한 줄 수정 → 거부, KAT ISA 회로의 CZ 하나 삭제 → 경보 → 제출 거부.
 
 ### 4.4 Job A 제출 (cap 133 s)
@@ -586,7 +587,7 @@ $PY -I $G/s6_package.py --ws $WS
 ## 부록 B. 도구 체인 R과 T
 
 - **체인 R (이 안내서):** `guide/ref/`의 스크립트. 판정 경로는 고정 파일(w10_tools, w11 referee_v4.py)만 해시 확인 뒤 그대로 실행한다. 오프라인 리허설과 스텁 시험을 통과했다.
-- **체인 T (w12 강화 도구):** 이 안내서를 쓰는 동안(2026-12-07 16시경 KST) 같은 패키지의 다른 파트가 만들고 있던 도구다. 각 파트의 RESULTS.md가 완료와 검증을 적었을 때만 쓴다. 아래 인자는 그 시점 파일 머리말에서 읽은 것이고 바뀔 수 있다.
+- **체인 T (w12 강화 도구):** 같은 패키지의 tools 파트(`tools/RESULTS.md`)와 audit_tests 파트(`audit_tests/RESULTS.md`)가 이 안내서와 동시에 만든 도구다. 작성 끝 무렵 두 파트 모두 RESULTS.md를 냈다(동결 도구와 결정 동등, 변조 거부 시험 통과; 독립 검증자는 아직 없음). tools 파트는 이 도구로 실행하려면 절차만 바꾸는 등록 개정(rev 2)이 필요하다고 적는다(U-5). 아래 인자는 파일 머리말에서 읽은 것이고 바뀔 수 있으니 각 파트의 COMMANDS.md를 따른다.
 
 | 단계 | 체인 R | 체인 T (경로, 작성 시점) | T가 더하는 것 |
 |:--|:--|:--|:--|
@@ -594,7 +595,7 @@ $PY -I $G/s6_package.py --ws $WS
 | 분석자 실행 | `s4f_analyst.py` | `tools/preflight/run_analyst.py --analyst-dir --allowlist --campaign-sha256-file --manifest --out` | 실행 전 디렉터리 전수 검사, 스테이징 실행, 열린 파일 감사 |
 | 심판 | `s4g_referee.py` | `tools/referee/referee_hw.py --campaign --campaign-sha256(-file) --sealed --decode --shots --manifest --commitments --out <referee_sealed/…>` | 운영자 manifest와의 대조, 프레임 규칙(개정 시) |
 | 예산 | `s4g_referee.py`(등록 규칙) + 고정 budget.py | `tools/budget/budget_hw.py <campaign> --next-job B --measured A=<U> --submitted-cap A=133 [--usage-window R]` | 예측 기반 추가 하향(등록 밖, U-7) |
-| ISA 감사 | `s4c_audit.py`(등록 감사 + CZ 수) | `audit_tests/isa_audit.py`(+ `audit_config.json`) | 네이티브 게이트, 엣지, 제어에서만 측정, CZ 순서, 계기(Kraus) 동일성 |
+| ISA 감사 | `s4b_prepare.py`(CZ 수, 게이트 이름, T5 엣지, 제어에서만 측정) + `s4c_audit.py`(등록 감사, CAL 패턴 점질량) | `audit_tests/isa_audit.py`(+ `audit_config.json`) | KF 고정 법칙, CZ 순서(잡음 골격), 계기(Kraus) 동일성. 체인 R에서도 추가 검사로 돌릴 수 있음(막기만 함) |
 | 개정 | `run_config.json` 교체(§0.4) | `tools/common/amendment.py`(등록 파일 안의 "amendment" 블록) | 등록 sha가 개정 내용까지 덮음 |
 | 비밀·공개 점검, 재블라인드 | `s6_package.py` 비밀 패턴 + leakscan | `secrets/reblind.py prepare / verify-public / open --confirm-unblind / verify-opening --deep`, `secrets/public_scan.py` (secrets/RESULTS.md 있음) | 새 ID와 salt 공약, gitignore된 봉인 디렉터리, 추가 누설 검사. 재블라인드는 체인 R·T 어느 쪽과도 설정(§0.4)으로 연결 |
 
