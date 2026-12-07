@@ -204,7 +204,9 @@ try:
 
     # ================================================================== P1 pre-job circuits and evaluator vs draft
     sys.path.insert(0, os.path.join(PKG, "guide", "ref"))
+    sys.modules.pop("hwlib", None)          # the tools tests' hwlib was imported above under the same module name
     import s3c_calib as S3C  # noqa: E402
+    assert S3C.H.__file__.startswith(os.path.join(PKG, "guide", "ref")), "wrong hwlib for s3c_calib"
     blk = json.load(open(os.path.join(PKG, "guide", "calib", "calib_prejob_block_rehearsal.json")))
     pdir = os.path.join(REAL_R6, "w13_campaign_v4_1", "protocol")
     p1 = {}
@@ -271,6 +273,10 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
     res["sec"] = round(time.time() - t0, 1)
-    res["all_ok"] = bool(res["cases"]) and all(v["ok"] for v in res["cases"].values())
+    expected = {"F1_submitted_cap_above_registered_refused", "F2_reblind_existing_tracked_sealed_root",
+                "F6_referee_hw_public_commitment_checked", "K1_kfg_equals_sources", "K2_kfg_noisy_kf_law",
+                "P1_prejob_circuits_and_evaluator_match_protocol_draft"}
+    res["missing_cases"] = sorted(expected - set(res["cases"]))
+    res["all_ok"] = not res["missing_cases"] and all(v["ok"] for v in res["cases"].values())
     json.dump(res, open(OUT, "w"), indent=1, sort_keys=True, default=str)
     print("ALL_OK", res["all_ok"], "sec", res["sec"])
