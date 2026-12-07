@@ -471,10 +471,10 @@ def main():
 
     h2b_check = {
         "budget_follows_mutations": (
-            r_base["limit_s"] == 480.0 and r_mut["limit_s"] == 470.0
+            r_base["limit"] == 480.0 and r_mut["limit"] == 470.0
             and r_mut["jobs"]["A"]["cap_s"] == 109
-            and r_mut["tolerance_s"] == 4.0
-            and r_mut["capB_min_s"] == 270
+            and r_mut["tol"] == 4.0
+            and r_mut["capB_min"] == 270
         ),
         "hwlib_window_days_follows_mutation": (HW.window_days(c43) == 28 and HW.window_days(c_mut) == 21),
         "hwlib_settings_is_registration_block": (HW.settings(c43) is c43["operator_chain"]["settings"]),
@@ -486,8 +486,8 @@ def main():
         "probe_nan_refused": probe_nan_refused,
         "internal_constants_consistent": const_consistency,
         "all_ok": (
-            r_base["limit_s"] == 480.0 and r_mut["limit_s"] == 470.0
-            and r_mut["jobs"]["A"]["cap_s"] == 109 and r_mut["tolerance_s"] == 4.0 and r_mut["capB_min_s"] == 270
+            r_base["limit"] == 480.0 and r_mut["limit"] == 470.0
+            and r_mut["jobs"]["A"]["cap_s"] == 109 and r_mut["tol"] == 4.0 and r_mut["capB_min"] == 270
             and HW.window_days(c43) == 28 and HW.window_days(c_mut) == 21
             and HW.settings(c43) is c43["operator_chain"]["settings"]
             and all(bad_budget_refused.values())
