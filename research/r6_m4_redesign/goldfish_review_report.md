@@ -8,7 +8,7 @@
 ## Round 1
 
 - Findings: 69 (Blocker 1, Major 33, Nit 35). Reviewers not run: none.
-- Clean round: No (1 Blocker, 34 Major before fixes). All findings resolved by PROPOSE FIX and applied; report fully rewritten (355 lines).
+- Clean round: No (1 Blocker, 33 Major before fixes). All findings resolved by PROPOSE FIX and applied; report fully rewritten (355 lines).
 
 ### [Issue codebase_details-1-1] [`codebase_details`] - Severity: Blocker
 *   **Affected Scope:** Lines 152, 240 (REPORT_M4_재설계.md, round-1 line numbers) (6.1 W6b delivery / 7.2 item 7)
@@ -571,7 +571,7 @@
 ## Round 2
 
 - Findings: 57 (Blocker 0, Major 15, Nit 42). Reviewers not run: none.
-- Clean round: No (13 Major before fixes). All Majors resolved by PROPOSE FIX; one Nit declined (zoom_out-2-9).
+- Clean round: No (15 Major before fixes). All Majors resolved by PROPOSE FIX; one Nit declined (zoom_out-2-9).
 
 ### [Issue codebase_details-2-1] [`codebase_details`] - Severity: Major
 *   **Affected Scope:** Lines 29, 160-165, 321-327, 347 (REPORT_M4_재설계.md, round-2 line numbers) (§0.2 / §4 / §7.1 / §7.3 — auto-approved interpretation decisions)
