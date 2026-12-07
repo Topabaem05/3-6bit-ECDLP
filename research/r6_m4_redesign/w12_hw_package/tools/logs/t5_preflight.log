@@ -1,0 +1,83 @@
+planted_json_py                  refused=True  executed=False ['FILE_NOT_ON_ALLOWLIST']
+planted_numpy_py                 refused=True  executed=False ['FILE_NOT_ON_ALLOWLIST']
+planted_sitecustomize            refused=True  executed=False ['FILE_NOT_ON_ALLOWLIST']
+analyst_py_appended_code         refused=True  executed=False ['PACKAGE_SHA256_NOT_ALLOWLISTED:analyst', 'PACKAGE_SHA256_NOT_REGISTERED:analyst']
+rule_module_replaced             refused=True  executed=False ['PACKAGE_SHA256_NOT_ALLOWLISTED:rule', 'PACKAGE_SHA256_NOT_REGISTERED:rule']
+prereg_changed                   refused=True  executed=False ['PACKAGE_SHA256_NOT_ALLOWLISTED:prereg', 'PACKAGE_SHA256_NOT_REGISTERED:prereg']
+analyst_view_changed             refused=True  executed=False ['PACKAGE_SHA256_NOT_ALLOWLISTED:view', 'PACKAGE_SHA256_NOT_REGISTERED:view']
+symlink_entry                    refused=True  executed=False ['SYMLINK_IN_ANALYST_DIR']
+subdirectory                     refused=True  executed=False ['NON_REGULAR_ENTRY_IN_ANALYST_DIR']
+hidden_file                      refused=True  executed=False ['HIDDEN_FILE_IN_ANALYST_DIR']
+unregistered_shot_name           refused=True  executed=False ['SHOT_FILE_FOR_UNREGISTERED_JOB']
+shot_changed_after_manifest      refused=True  executed=False ['SHOT_FILE_NOT_IN_OPERATOR_MANIFEST:B']
+shot_of_other_campaign           refused=True  executed=False ['SHOT_FILE_CAMPAIGN_SHA256:A', 'SHOT_FILE_NOT_IN_OPERATOR_MANIFEST:A']
+shot_metadata_unverified         refused=True  executed=False ['SHOT_FILE_METADATA_ID_NOT_VERIFIED:A', 'SHOT_FILE_NOT_IN_OPERATOR_MANIFEST:A']
+campaign_file_changed            refused=True  executed=False ['CAMPAIGN_SHA256_MISMATCH']
+package_file_missing             refused=True  executed=False ['PACKAGE_FILE_MISSING:prereg']
+existing_outputs                 refused=True  executed=None  None
+allowlist_changed                refused=True  executed=None  ['ALLOWLIST_SHA256_NOT_REGISTERED']
+{
+ "a": {
+  "decodes_byte_identical_to_direct_frozen_run": {
+   "A": true,
+   "B": true
+  },
+  "commitments_published": [
+   "A",
+   "B"
+  ],
+  "audit": {
+   "n_open_events": 120,
+   "n_outside_allowed_roots": 0,
+   "staged_files_read": [
+    "analyst.py",
+    "analyst_view.json",
+    "campaign_v4.json",
+    "prereg_rule_s_v3.json",
+    "rule_s_v3.py",
+    "shots_A.json",
+    "shots_B.json"
+   ]
+  },
+  "package_sha256": {
+   "analyst": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+   "rule": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+   "prereg": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+   "view": "0bc0ad1895f7cc7764343186a6668da30d41bd6647ed19f9fa4c7c5c4f007aff"
+  },
+  "runtime": {
+   "python": "3.11.16",
+   "numpy": "2.4.6",
+   "flags": "-I -B"
+  },
+  "outputs": [
+   "commitments.json",
+   "decode_A.json",
+   "decode_B.json",
+   "preflight_record.json"
+  ]
+ },
+ "contrast": {
+  "self_check": "refused",
+  "planted_code_executed_before_refusal": true
+ },
+ "c": {
+  "refused": true,
+  "problems": [
+   "ANALYST_RUN_FAILED: ValueError: per-shot data sha256 mismatc"
+  ],
+  "decode_A_published": false
+ },
+ "d": {
+  "ok": true,
+  "roles": [
+   "analyst",
+   "prereg",
+   "rule",
+   "view"
+  ],
+  "shot_jobs": [],
+  "refused_when_shots_required": true
+ }
+}
+ALL_OK True sec 3.0
