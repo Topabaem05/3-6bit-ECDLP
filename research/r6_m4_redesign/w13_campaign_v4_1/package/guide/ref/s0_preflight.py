@@ -1,0 +1,83 @@
+"""s0_preflight.py -- guide step 0/1: workspace, run configuration, environment and registration checks.
+
+Usage:
+  $PY -I s0_preflight.py --ws $WS                       # first time: writes $WS/run_config.json (v4 rev 1 defaults)
+  $PY -I s0_preflight.py --ws $WS --config-template F   # amendment (v4.1 etc.): start from a template file
+  $PY -I s0_preflight.py --ws $WS --recheck             # later: re-run the checks with the existing config
+
+Checks (no network, no credentials):
+  * the workspace is OUTSIDE the research repository and outside any git work tree;
+  * Python >= 3.11; qiskit, numpy, qiskit_qasm3_import present; qiskit_aer and qiskit_ibm_runtime versions recorded;
+  * campaign sha256 == expected (6763d569...1d1a for v4 rev 1), revision log ends with it, every registration pin
+    matches the file on disk, every delivered circuit matches the operator manifest, CAL circuits match their pins.
+Writes $WS/operator/preflight.json.  Prints counts only (never per-ID circuit hashes, never keys).
+"""
+import argparse
+import importlib
+import json
+import os
+import platform
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hwlib as H  # noqa: E402
+
+
+def versions():
+    out = dict(python=sys.version.split()[0], platform=platform.platform())
+    for m in ("qiskit", "numpy", "qiskit_aer", "qiskit_qasm3_import", "qiskit_ibm_runtime", "scipy"):
+        try:
+            mod = importlib.import_module(m)
+            out[m] = getattr(mod, "__version__", "present")
+        except Exception:
+            out[m] = None
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--ws", required=True, help="run workspace OUTSIDE the repository, e.g. ~/r6_hw_run_YYYYMMDD")
+    ap.add_argument("--config-template", default=None, help="JSON overriding run_config defaults (amendments)")
+    ap.add_argument("--recheck", action="store_true")
+    ap.add_argument("--allow-inside-repo", action="store_true", help=argparse.SUPPRESS)   # self-test only
+    a = ap.parse_args(argv)
+    ws = os.path.abspath(os.path.expanduser(a.ws))
+    cfg_path = os.path.join(ws, "run_config.json")
+    if a.recheck or os.path.exists(cfg_path):
+        cfg = H.load_config(ws)
+    else:
+        cfg = json.loads(json.dumps(H.DEFAULT_CONFIG))
+        if a.config_template:
+            tpl = H.load_json(a.config_template)
+            for k, v in tpl.items():
+                cfg[k] = v
+    problems = H.check_workspace(ws, cfg, allow_inside_repo=a.allow_inside_repo)
+    H.make_workspace(ws)
+    if not os.path.exists(cfg_path):
+        H.dump_json(cfg, cfg_path)
+    v = versions()
+    reg, campaign = H.verify_registration(cfg)
+    env_ok = (tuple(int(x) for x in v["python"].split(".")[:2]) >= (3, 11) and v["qiskit"] is not None
+              and v["numpy"] is not None and v["qiskit_qasm3_import"] is not None)
+    out = dict(step="s0_preflight", time_utc=H.now_utc(), ws=ws, workspace_problems=problems, versions=v,
+               env_ok=env_ok, runtime_installed=v["qiskit_ibm_runtime"] is not None,
+               registration=reg, protocol=cfg.get("protocol"), amendment=cfg.get("amendment"),
+               ok=bool(env_ok and reg["ok"] and not problems))
+    sha = H.dump_json(out, os.path.join(ws, "operator", "preflight.json"))
+    H.say(f"workspace          : {ws}" + (f"  PROBLEMS: {problems}" if problems else "  (outside the repository)"))
+    H.say(f"python / qiskit    : {v['python']} / {v['qiskit']}   numpy {v['numpy']}   qasm3_import {v['qiskit_qasm3_import']}")
+    H.say(f"qiskit-aer         : {v['qiskit_aer']}   qiskit-ibm-runtime: {v['qiskit_ibm_runtime']}")
+    H.say(f"campaign sha256    : {reg['campaign_sha256']}  (expected {cfg['campaign_sha256']})  revision {reg['revision']}")
+    H.say(f"revision log ends  : {reg.get('revision_log_last_sha256')}  match={reg.get('revision_log_matches')}")
+    H.say(f"pins               : {reg['pins_ok']}/{reg['pins_total']} match"
+          + (f"  MISMATCH: {reg['pins_bad']}" if reg["pins_bad"] else ""))
+    H.say(f"delivered circuits : {reg['manifest_ok']}/{reg['manifest_total']} match the operator manifest")
+    H.say(f"CAL circuits       : {reg['cal_ok']}/{reg['cal_total']} match their pins")
+    if cfg.get("amendment"):
+        H.say(f"AMENDMENT          : {cfg['amendment']}")
+    H.say(f"PREFLIGHT {'OK' if out['ok'] else 'FAILED'}  ->  {os.path.join(ws, 'operator', 'preflight.json')}  sha256 {sha}")
+    return 0 if out["ok"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
