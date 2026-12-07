@@ -74,7 +74,8 @@ def main():
               ("KAT PUB truncated in Job A (cut job)", dict(trunc=("A", "kat"))),
               ("target PUB truncated in Job B (cut job)", dict(trunc=("B", "target")))]
     if T6.EL is not None:
-        errors.append(("single target stage error b0 m=4 data-only", dict(circuit="stage|4|4", single="any")))
+        errors.append(("single target (key 3) stage b1 constant [7]Q instead of [4]Q, data-only (no audit)",
+                       dict(circuit="stage|5|7", single=3)))
     out = dict(scenario=scn, trials_per_error=T, rows=[])
     for name, spec in errors:
         dis = 0
@@ -94,7 +95,7 @@ def main():
             sealed["circuits"][[p["id"] for p in A if p["role"] == "kf"][0]] = dict(role="kf", key=None)
             single = None
             if spec.get("single"):
-                single = int(rng.integers(1, 11))
+                single = int(spec["single"])
             L = T6.Laws(scn, circuit_error=spec.get("circuit"), single=single)
             rec = spec.get("rec")
             rj = spec.get("rec_jobs", "AB")
