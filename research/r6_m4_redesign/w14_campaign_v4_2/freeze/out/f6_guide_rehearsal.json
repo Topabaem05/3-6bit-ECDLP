@@ -1,0 +1,186 @@
+{
+ "format": "w14-freeze-guide-rehearsal/1",
+ "command": "OPERATOR_GUIDE_KO.md section 1.2 (a): reblind_v4x.py prepare + rehearsal_v42.py --phase all (chunked with --only)",
+ "registration_sha256": "6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3",
+ "chunks": [
+  {
+   "file": "rehearsal_1.json",
+   "ok": false,
+   "registration_sha256": "d9fc3d73ca5b0e4cdad99cba1178bac89f304278e24492d1b4c3ac64fa831598",
+   "instance": true,
+   "happy_outcome": "success",
+   "happy_steps_ok": true,
+   "n_steps": 118,
+   "seconds": 1490.7
+  },
+  {
+   "file": "rehearsal_2.json",
+   "ok": false,
+   "registration_sha256": "d9fc3d73ca5b0e4cdad99cba1178bac89f304278e24492d1b4c3ac64fa831598",
+   "instance": true,
+   "happy_outcome": "success",
+   "happy_steps_ok": true,
+   "n_steps": 134,
+   "seconds": 1607.2
+  }
+ ],
+ "n_branches": 35,
+ "n_branches_ok": 32,
+ "failed_branches": [
+  "B10_P1_usage_never_reported",
+  "B15_prejob_usage_never_DNS",
+  "B25_UA_unreported_counted_cap_plus_tol"
+ ],
+ "branches": {
+  "B01_preflight_inside_repo_refused": {
+   "ok": true
+  },
+  "B02_preflight_wrong_sha_nothing_written": {
+   "ok": true
+  },
+  "B03_preflight_changed_config_refused": {
+   "ok": true
+  },
+  "B04_run_config_edit_detected": {
+   "ok": true
+  },
+  "B05_C2_hardened_audit_hash_at_load": {
+   "ok": true
+  },
+  "B06_api_smoke_detects_052": {
+   "ok": true,
+   "failed": [
+    "registered_shot_lists_local",
+    "sampler_is_server_side"
+   ]
+  },
+  "B07_rehearsal_cannot_submit_to_real_runtime": {
+   "ok": true
+  },
+  "B08_wrong_public_run_files_refused": {
+   "ok": true
+  },
+  "B09_probe_fail_closeout": {
+   "ok": true,
+   "outcome": "no-conclusion",
+   "reason": "probe P1: DO_NOT_START ['F3_metadata_echo', 'F4_pinned_export'] continue",
+   "failed": [
+    "F3_metadata_echo",
+    "F4_pinned_export"
+   ]
+  },
+  "B10_P1_usage_never_reported": {
+   "ok": false,
+   "stop": null
+  },
+  "B11_P2_cap_not_honoured": {
+   "ok": true,
+   "stop": "probe P2: DO_NOT_START ['F12_cap_enforced'] P2_F12_CAP_NOT_HONOURED"
+  },
+  "B12_optional_probe_refused_reconcile_skip": {
+   "ok": true
+  },
+  "B13_remaining_by_name_and_dashboard": {
+   "ok": true
+  },
+  "B14_prejob_leakage_DNS": {
+   "ok": true,
+   "reasons": [
+    "P2_LEAKAGE"
+   ]
+  },
+  "B15_prejob_usage_never_DNS": {
+   "ok": false
+  },
+  "B16_prejob_usage_nan_DNS": {
+   "ok": true,
+   "reasons": [
+    "P5_USAGE_NOT_REPORTED"
+   ]
+  },
+  "B17_prejob_verdict_expired": {
+   "ok": true
+  },
+  "B18_audit_alarm_blocks_submission": {
+   "ok": true
+  },
+  "B34_same_window_retry_refused_by_rule_H": {
+   "ok": true
+  },
+  "B19_ambiguous_after_accept_adopted": {
+   "ok": true
+  },
+  "B20_not_accepted_void_retry": {
+   "ok": true
+  },
+  "B21_duplicate_submission_earliest_adopted": {
+   "ok": true
+  },
+  "B23_job_cut_by_cap_closeout": {
+   "ok": true,
+   "reason": "job A: NO_DATA_CUT_BY_CAP -> no conclusion"
+  },
+  "B24_UA_above_cap_B_not_submitted": {
+   "ok": true,
+   "reason": "rule U2 after A: CAP_NOT_HONOURED -> B is not submitted (no conclusion)"
+  },
+  "B25_UA_unreported_counted_cap_plus_tol": {
+   "ok": false
+  },
+  "B26_C3_analyst_directory": {
+   "ok": true
+  },
+  "B27_C1_decode_changed_after_publication": {
+   "ok": true,
+   "reason": "job B INVALID: decode integrity (C1) failed: DECODE_INTEGRITY_COMMITMENT_RECOMPUTE,DECODE_INTEGRITY_NOT_THE_PUBLIC_COMMITMENT"
+  },
+  "B27b_C1_wrong_public_commitment": {
+   "ok": true,
+   "reason": "job B INVALID: decode integrity (C1) and export fidelity (F13) failed: DECODE_INTEGRITY_NOT_THE_PUBLIC_COMMITMENT,EXPORT_FIDELITY_NOT_CHECKED"
+  },
+  "B28_seed_missing_invalidates_B": {
+   "ok": true,
+   "reason": "job B invalidated: PUB_ORDER_SEAL_MISSING"
+  },
+  "B29_wrong_submission_order_invalidates_B": {
+   "ok": true,
+   "reason": "job B invalidated: PUB_ORDER_MISMATCH"
+  },
+  "B30_duplicate_key_block_and_randomisation": {
+   "ok": true,
+   "outcome": "partial (DUPLICATE_KEY)"
+  },
+  "B31_job_B_window_expired": {
+   "ok": true
+  },
+  "B32_rehearsal_ws_deletion_guard": {
+   "ok": true
+  },
+  "B37_prepare_retry_level0_needs_new_audit": {
+   "ok": true
+  },
+  "B38_derive_check_negative_controls": {
+   "ok": true
+  }
+ },
+ "failed_steps": [
+  {
+   "tag": "P1 usage never -> DNS",
+   "script": "s3_probe.py",
+   "exit": 4,
+   "expected": 1,
+   "last": "PROBE P1: waiting for the usage report (read 3/30): run `usage --job P1` again in 60 s; no decision yet"
+  },
+  {
+   "tag": null,
+   "script": "s4g_referee.py",
+   "exit": 1,
+   "expected": 0,
+   "last": "job A's usage is not final yet: s4e_fetch.py usage --job A (then gate again)"
+  }
+ ],
+ "n_failed_steps": 2,
+ "all_chunks_on_frozen": false,
+ "combined_ok": false,
+ "note": ""
+}
