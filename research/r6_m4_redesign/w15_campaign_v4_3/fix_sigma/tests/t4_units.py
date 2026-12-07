@@ -126,6 +126,7 @@ def main(argv=None):
         r1, m1 = False, ""
     except SystemExit as exc:
         r1, m1 = True, str(exc)
+    calls_after_refusal = len(calls)
     intent_written = os.path.exists(H.intent_path(t3b, "B"))
     burned_by = sorted({u["kind"] for u in H.instance_uses(inst) if u.get("burn")})
     own_ok = None
@@ -135,10 +136,10 @@ def main(argv=None):
     except SystemExit as exc:
         own_ok = f"refused: {str(exc)[:80]}"
     out["U3_targets_submission_refused_on_foreign_burn"] = dict(
-        refused=r1, reason_ok="BURNED by another attempt" in m1, dummy_called_on_refusal=bool(calls[:0]),
+        refused=r1, reason_ok="BURNED by another attempt" in m1, dummy_called_on_refusal=calls_after_refusal > 0,
         intent_written_on_refusal=intent_written, instance_burn_kinds=burned_by, own_attempt_passes=own_ok is True,
         n_sampler_calls=len(calls), ok=r1 and "BURNED by another attempt" in m1 and not intent_written and
-        own_ok is True and len(calls) == 1)
+        calls_after_refusal == 0 and own_ok is True and len(calls) == 1)
     # ---------------------------------------------------------------- U4
     u4 = {}
     for j in ("A", "B", "PRE"):

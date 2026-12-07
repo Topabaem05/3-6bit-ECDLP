@@ -1,0 +1,110 @@
+{
+ "format": "fix-package-t2/1",
+ "python": "3.11.16",
+ "cases": {
+  "C1_clean_package_OK": {
+   "ok": true,
+   "rc": 0,
+   "want_rc": 0,
+   "tail": [
+    "registration : /Users/topamini/code/양자연구/research/r6_m4_redesign/w15_campaign_v4_3/fix_package/trial_neg/campaign_TRIAL_NEG.json  sha256 9d26f1bf5db4ea10826302b67db879f8a77bcb061fa816af2e439421a046e8e7  revision v4.2  amendment 0",
+    "files        : 35 regular files checked against 35 pins of this package",
+    "PACKAGE OK: this is the registered user package; every file equals its pin; no bytecode"
+   ]
+  },
+  "C2_show_prints_registered_numbers": {
+   "ok": true,
+   "rc": 0,
+   "want_rc": 0,
+   "tail": [
+    "  \"prejob_verdict_max_age\": 2.0",
+    " }",
+    "}"
+   ]
+  },
+  "N1_wrong_registration_sha_R1": {
+   "ok": true,
+   "rc": 1,
+   "want_rc": 1,
+   "tail": [
+    "files        : 35 regular files checked against 35 pins of this package",
+    "PACKAGE REFUSED:",
+    "  - R1 registration sha256 9d26f1bf5db4ea10826302b67db879f8a77bcb061fa816af2e439421a046e8e7 != the value given 0000000000000000000000000000000000000000000000000000000000000000"
+   ]
+  },
+  "N2_v42_registration_does_not_pin_this_package_R2": {
+   "ok": true,
+   "rc": 1,
+   "want_rc": 1,
+   "tail": [
+    "  - R3 file not pinned by the registration: w15_campaign_v4_3/fix_package/trial_neg/USER_PACKAGE/protocol42/budget_v42.py",
+    "  - R3 file not pinned by the registration: w15_campaign_v4_3/fix_package/trial_neg/USER_PACKAGE/rule/RULE_V42_NOTE.md",
+    "  - R3 file not pinned by the registration: w15_campaign_v4_3/fix_package/trial_neg/USER_PACKAGE/rule/rule_v42_extras.py"
+   ]
+  },
+  "N3_extra_unpinned_file_R3": {
+   "ok": true,
+   "rc": 1,
+   "want_rc": 1,
+   "tail": [
+    "files        : 36 regular files checked against 35 pins of this package",
+    "PACKAGE REFUSED:",
+    "  - R3 file not pinned by the registration: w15_campaign_v4_3/fix_package/trial_neg/USER_PACKAGE/guide/ref/s9_extra.py"
+   ]
+  },
+  "N4_edited_file_R3": {
+   "ok": true,
+   "rc": 1,
+   "want_rc": 1,
+   "tail": [
+    "files        : 35 regular files checked against 35 pins of this package",
+    "PACKAGE REFUSED:",
+    "  - R3 file differs from its pin: w15_campaign_v4_3/fix_package/trial_neg/USER_PACKAGE/guide/OPERATOR_GUIDE_KO.md"
+   ]
+  },
+  "N5_pycache_and_pyc_R4": {
+   "ok": true,
+   "rc": 1,
+   "want_rc": 1,
+   "tail": [
+    "PACKAGE REFUSED:",
+    "  - R4 bytecode directory w15_campaign_v4_3/fix_package/trial_neg/USER_PACKAGE/guide/ref/__pycache__ (delete it; run only through r6py)",
+    "  - R4 bytecode file w15_campaign_v4_3/fix_package/trial_neg/USER_PACKAGE/guide/ref/__pycache__/hwlib.cpython-311.pyc"
+   ]
+  },
+  "N6_symlink_R4": {
+   "ok": true,
+   "rc": 1,
+   "want_rc": 1,
+   "tail": [
+    "files        : 35 regular files checked against 35 pins of this package",
+    "PACKAGE REFUSED:",
+    "  - R4 not a regular file: w15_campaign_v4_3/fix_package/trial_neg/USER_PACKAGE/secrets/link_to_rule.json"
+   ]
+  },
+  "N7_without_B_and_prefix_R5": {
+   "ok": true,
+   "rc": 1,
+   "want_rc": 1,
+   "tail": [
+    "files        : 35 regular files checked against 35 pins of this package",
+    "PACKAGE REFUSED:",
+    "  - R5 run this check (and every guide command) through r6py: python -I -B -X pycache_prefix=<empty dir> (now isolated=1, dont_write_bytecode=0, pycache_prefix=None)"
+   ]
+  },
+  "C3_clean_again_after_restores": {
+   "ok": true,
+   "rc": 0,
+   "want_rc": 0,
+   "tail": [
+    "registration : /Users/topamini/code/양자연구/research/r6_m4_redesign/w15_campaign_v4_3/fix_package/trial_neg/campaign_TRIAL_NEG.json  sha256 9d26f1bf5db4ea10826302b67db879f8a77bcb061fa816af2e439421a046e8e7  revision v4.2  amendment 0",
+    "files        : 35 regular files checked against 35 pins of this package",
+    "PACKAGE OK: this is the registered user package; every file equals its pin; no bytecode"
+   ]
+  }
+ },
+ "n_cases": 10,
+ "n_ok": 10,
+ "throwaway_package_deleted": true,
+ "ok": true
+}
