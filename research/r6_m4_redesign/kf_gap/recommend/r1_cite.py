@@ -203,6 +203,13 @@ cite("check.rule_s_equivalence_tables_mismatch", [C["c0_selftest"]["rule_s_equiv
 cite("check.first_kappa_pos_eps_Klayered_x1.5", [min(e for _, e, _ in C["c7_misc"]["K-layered"]["first_kappa_pos"]),
                                                   min(e for _, e, _ in C["c7_misc"]["K-median-x1.5"]["first_kappa_pos"])],
      "check", "c7_misc[K-layered, K-median-x1.5].first_kappa_pos (min eps)", [0.25, 0.185], rel=0.001)
+f45 = c1["K-median|map2_8|0.45"]
+cite("check.map28_0.45_fires_KAT_KF_raw", [f45["defence_fire"]["KAT_A"] / f45["T"], f45["defence_fire"]["KF_A"] / f45["T"],
+                                           f45["configs"]["v4"]["raw_fc"]],
+     "check", "c1_protocol['K-median|map2_8|0.45'].{defence_fire.KAT_A/T, defence_fire.KF_A/T, configs.v4.raw_fc}", [0.09, 0.06, 7], rel=0.05)
+f37 = c1["K-median|copy_mul10|0.3725"]
+cite("check.Kmed_mul10_0.3725_KAT_fire", f37["defence_fire"]["KAT_A"] / f37["T"], "check",
+     "c1_protocol['K-median|copy_mul10|0.3725'].defence_fire.KAT_A / T", 0.93, rel=0.01)
 m5f = c1["K-median|map2_8|0.5"]["defence_fire"]
 cite("check.map28_0.5_canary_fire_rate", [m5f["CAN_A"] / c1["K-median|map2_8|0.5"]["T"], m5f["CAN_B"] / c1["K-median|map2_8|0.5"]["T"]],
      "check", "c1_protocol['K-median|map2_8|0.5'].defence_fire.{CAN_A,CAN_B} / T", [1.0, 1.0], absol=0)
