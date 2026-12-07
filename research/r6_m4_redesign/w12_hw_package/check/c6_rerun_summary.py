@@ -22,12 +22,13 @@ def code_digest(root):
     for dp, dn, fn in os.walk(root):
         dn[:] = sorted(d for d in dn if d not in ("__pycache__", "out", "logs"))
         for f in sorted(fn):
-            if f.endswith((".py", ".json", ".sh", ".md")):
+            if f.endswith((".py", ".json", ".sh", ".md")) and f != "PROVENANCE.json":
                 p = os.path.join(dp, f)
                 h.update(os.path.relpath(p, root).encode() + b"\0" + hashlib.sha256(open(p, "rb").read()).digest())
     return h.hexdigest()
 
 
+# (vendor/PROVENANCE.json of the audit part is rewritten with a timestamp by its own s0_provenance.py re-run)
 res["mirror_code_identical"] = {p: code_digest(os.path.join(M, W, p)) == code_digest(os.path.join(O, W, p))
                                 for p in ("tools", "audit_tests", "secrets", "guide")}
 for d in ("w7_campaign", "w8_hdirect", "w9_rules3", "w10_tools", "w11_campaign_v4"):
