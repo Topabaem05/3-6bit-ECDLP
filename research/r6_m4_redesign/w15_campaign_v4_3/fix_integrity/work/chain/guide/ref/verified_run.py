@@ -40,6 +40,11 @@ registration (pins[<package>/guide/ref/verified_run.py]).
 import os
 import sys
 
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "--r6-stage2":
+    import hashlib                                       # loaded before the import guard is installed (the guard
+    import importlib.machinery                           # itself must never trigger an import)
+    import json
+
 STAGE2 = "--r6-stage2"
 FORMAT = "r6-verified-run/1"
 
@@ -124,7 +129,6 @@ def _r6_path(p):
 
 
 def _load_json(path):
-    import json
     with open(path, "rb") as fh:
         return json.loads(fh.read().decode("utf-8"))
 
@@ -160,8 +164,6 @@ def registration_source(largs, sargs):
 
 
 def read_registration(path, sha):
-    import hashlib
-    import json
     with open(path, "rb") as fh:
         raw = fh.read()
     got = hashlib.sha256(raw).hexdigest()
@@ -181,7 +183,6 @@ class VerifiedLoader:
         return None
 
     def exec_module(self, module):
-        import hashlib
         with open(self.path, "rb") as fh:
             raw = fh.read()
         if hashlib.sha256(raw).hexdigest() != self.sha:
@@ -199,7 +200,6 @@ class Guard:
     def find_spec(self, name, path=None, target=None):
         if path is not None or "." in name:
             return None                                  # submodules follow their (checked) parent
-        import importlib.machinery
         if name in self.verified:
             p, sha = self.verified[name]
             spec = importlib.machinery.ModuleSpec(name, VerifiedLoader(p, sha), origin=p)
@@ -236,7 +236,6 @@ def verified_modules(pins):
 # ============================================================================================ stage 2
 def stage2(argv):
     import builtins
-    import hashlib
     import stat
     import types
     if len(argv) < 2:

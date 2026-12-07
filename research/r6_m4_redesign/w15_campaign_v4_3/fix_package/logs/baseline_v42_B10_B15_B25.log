@@ -1,0 +1,18 @@
+!! P1 usage never -> DNS s3_probe.py --ws <path> usage --job P1 exit 4 expected 1
+PROBE P1: waiting for the usage report (read 3/30): run `usage --job P1` again in 60 s; no decision yet
+[FAIL] B10_P1_usage_never_reported (1.0 s)
+[FAIL] B15_prejob_usage_never_DNS (1.1 s)
+!!  s4g_referee.py --ws <path> gate --public-file <path> --public-file <path> exit 1 expected 0
+job A's usage is not final yet: s4e_fetch.py usage --job A (then gate again)
+[FAIL] B25_UA_unreported_counted_cap_plus_tol (3.7 s)
+{
+ "ok": false,
+ "seconds": 160.2,
+ "happy": "success",
+ "branches": {
+  "B10_P1_usage_never_reported": false,
+  "B15_prejob_usage_never_DNS": false,
+  "B25_UA_unreported_counted_cap_plus_tol": false
+ }
+}
+rc=1
