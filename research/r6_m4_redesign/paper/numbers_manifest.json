@@ -41,8 +41,11 @@
         "regex:P\\(certified\\) ≥ ([0-9.]+)#g1",
         "regex:QPU 시간이 ([0-9]+) s의 ([0-9]+)%#g1",
         "regex:QPU 시간이 ([0-9]+) s의 ([0-9]+)%#g2",
+        "regex:TVD ≤ (1e-\\d+)#g1",
         "regex:\\|ΔP_cert\\| ≤ ([0-9.]+)#g1",
-        "regex:분석적 상한이 ([0-9.e\\-]+) 이하#g1"
+        "regex:분석적 상한이 ([0-9.e\\-]+) 이하#g1",
+        "regex:시행 10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)회 이상#g1",
+        "regex:키당 시행 ([0-9,]+)회 이상#g1"
       ]
     },
     {
@@ -69,6 +72,8 @@
         "regex:G = \\((\\d+),\\s*(\\d+)\\)#g2",
         "regex:hypothetical (\\d+)-CZ circuit#g1",
         "regex:package key is d\\* = (\\d+)#g1",
+        "regex:per rolling (\\d+) days#g1",
+        "regex:within ([0-9,]+) shots/key#g1",
         "regex:y² = x³ \\+ (\\d+)x \\+ (\\d+) over F_(\\d+)#g1",
         "regex:y² = x³ \\+ (\\d+)x \\+ (\\d+) over F_(\\d+)#g2",
         "regex:y² = x³ \\+ (\\d+)x \\+ (\\d+) over F_(\\d+)#g3"
@@ -341,6 +346,8 @@
         "design_eval/L-direct|T5|4|4|K-layered/n90_worst",
         "design_eval/L-direct|T5|4|4|K-median/duration_us/[]",
         "design_eval/L-direct|T5|4|4|K-median/eta_min",
+        "design_eval/L-direct|T5|4|4|K-median/min_p_cert/4096",
+        "design_eval/L-direct|T5|4|4|K-median/min_p_cert/8192",
         "design_eval/L-direct|T5|4|4|K-median/n90_worst",
         "design_eval/L-merged|T5|4|4|K-layered/n90_worst",
         "design_eval/L-merged|T5|4|4|K-median/duration_us/[]",
@@ -371,6 +378,8 @@
         "criterion_A/ec_double_counts/[]",
         "criterion_B/blocks_checked",
         "criterion_B/max_abs_dev",
+        "criterion_G_input/validation/semantics_e_ro_0_3/nm_branching/tvd",
+        "delivery/kat_keys/[]",
         "delivery/kats",
         "delivery/targets",
         "exact_laws/targets_by_setting/K-median/eta_star_min",
@@ -564,6 +573,7 @@
         "fixed_rows/[]/N",
         "fixed_rows/[]/p_all10",
         "fixed_rows/[]/scenario",
+        "protocol/NT_grid/[]",
         "protocol/N_A2",
         "protocol/N_KAT",
         "protocol/cap",
@@ -617,7 +627,10 @@
         "kat_errors/gate/[]/outcomes_kat_only/STOP_canary_A",
         "kat_errors/gate/[]/outcomes_kat_only/STOP_not_certified_A2",
         "kat_errors/missed_kat_only",
-        "kat_errors/missed_with_canary"
+        "kat_errors/missed_with_canary",
+        "oc_protocol/K-median/ruleR_diag_p_all10",
+        "protocol/N_CAL_A",
+        "protocol/N_CAL_B"
       ]
     },
     {
@@ -3789,6 +3802,278 @@
       "tex": "8{,}192",
       "source": "r6_m4_redesign/SPEC_v4.md :: regex /Job B: \\d+ targets × ([0-9,]+),/ group 1",
       "note": ""
+    },
+    {
+      "name": "nPackageBudget",
+      "group": "paper_extra",
+      "value": 8192,
+      "tex": "8{,}192",
+      "source": "r6_m4_redesign/SPEC.md :: regex /within ([0-9,]+) shots/key/ group 1",
+      "note": ""
+    },
+    {
+      "name": "budgetDays",
+      "group": "paper_extra",
+      "value": 28,
+      "tex": "28",
+      "source": "r6_m4_redesign/SPEC.md :: regex /per rolling (\\d+) days/ group 1",
+      "note": ""
+    },
+    {
+      "name": "critCtvd",
+      "group": "paper_extra",
+      "value": 1e-12,
+      "tex": "\\ensuremath{10^{-12}}",
+      "source": "r6_m4_redesign/MILESTONE.md :: regex /TVD ≤ (1e-\\d+)/ group 1",
+      "note": ""
+    },
+    {
+      "name": "critDtrials",
+      "group": "paper_extra",
+      "value": 1000,
+      "tex": "1{,}000",
+      "source": "r6_m4_redesign/MILESTONE.md :: regex /키당 시행 ([0-9,]+)회 이상/ group 1",
+      "note": ""
+    },
+    {
+      "name": "critFtrials",
+      "group": "paper_extra",
+      "value": 10000.0,
+      "tex": "\\ensuremath{10^{4}}",
+      "source": "r6_m4_redesign/MILESTONE.md :: regex /시행 10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)회 이상/ group 1",
+      "note": ""
+    },
+    {
+      "name": "katKeyA",
+      "group": "paper_extra",
+      "value": 2,
+      "tex": "2",
+      "source": "derived: min r6_m4_redesign/w6_ldirect/results.json :: delivery > kat_keys (sorted; no file IDs)",
+      "note": ""
+    },
+    {
+      "name": "katKeyB",
+      "group": "paper_extra",
+      "value": 3,
+      "tex": "3",
+      "source": "derived: max r6_m4_redesign/w6_ldirect/results.json :: delivery > kat_keys (sorted; no file IDs)",
+      "note": ""
+    },
+    {
+      "name": "aerBugEro",
+      "group": "paper_extra",
+      "value": 0.3,
+      "tex": "0.3",
+      "source": "derived: parsed from key name r6_m4_redesign/w6_ldirect/results.json :: criterion_G_input > validation > semantics_e_ro_0_3",
+      "note": ""
+    },
+    {
+      "name": "aerBugTvd",
+      "group": "paper_extra",
+      "value": 0.20493499999999998,
+      "tex": "0.205",
+      "source": "r6_m4_redesign/w6_ldirect/results.json :: criterion_G_input > validation > semantics_e_ro_0_3 > nm_branching > tvd",
+      "note": "Aer shot branching + NoiseModel readout error, 3-measurement test"
+    },
+    {
+      "name": "pNNinetyNine",
+      "group": "paper_extra",
+      "value": 0.99,
+      "tex": "0.99",
+      "source": "derived: parsed from key name r6_m4_redesign/w6_rigorous/out/s5_power.json :: summary > * > N99_by_key",
+      "note": ""
+    },
+    {
+      "name": "nDeval",
+      "group": "paper_extra",
+      "value": 6144,
+      "tex": "6{,}144",
+      "source": "derived: min key of r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol_rows > 0 > N_T_hist (smallest N_T chosen at K-median)",
+      "note": ""
+    },
+    {
+      "name": "nGridFourZeroNineSix",
+      "group": "paper_extra",
+      "value": 4096,
+      "tex": "4{,}096",
+      "source": "derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol > NT_grid contains 4096",
+      "note": ""
+    },
+    {
+      "name": "nGridSixOneFourFour",
+      "group": "paper_extra",
+      "value": 6144,
+      "tex": "6{,}144",
+      "source": "derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol > NT_grid contains 6144",
+      "note": ""
+    },
+    {
+      "name": "nGridEightOneNineTwo",
+      "group": "paper_extra",
+      "value": 8192,
+      "tex": "8{,}192",
+      "source": "derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol > NT_grid contains 8192",
+      "note": ""
+    },
+    {
+      "name": "nGridOneZeroTwoFourZero",
+      "group": "paper_extra",
+      "value": 10240,
+      "tex": "10{,}240",
+      "source": "derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol > NT_grid contains 10240",
+      "note": ""
+    },
+    {
+      "name": "nGridOneTwoTwoEightEight",
+      "group": "paper_extra",
+      "value": 12288,
+      "tex": "12{,}288",
+      "source": "derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol > NT_grid contains 12288",
+      "note": ""
+    },
+    {
+      "name": "nGridOneSixThreeEightFour",
+      "group": "paper_extra",
+      "value": 16384,
+      "tex": "16{,}384",
+      "source": "derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol > NT_grid contains 16384",
+      "note": ""
+    },
+    {
+      "name": "nGridTwoZeroFourEightZero",
+      "group": "paper_extra",
+      "value": 20480,
+      "tex": "20{,}480",
+      "source": "derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol > NT_grid contains 20480",
+      "note": ""
+    },
+    {
+      "name": "nGridTwoFourFiveSevenSix",
+      "group": "paper_extra",
+      "value": 24576,
+      "tex": "24{,}576",
+      "source": "derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol > NT_grid contains 24576",
+      "note": ""
+    },
+    {
+      "name": "nGridThreeTwoSevenSixEight",
+      "group": "paper_extra",
+      "value": 32768,
+      "tex": "32{,}768",
+      "source": "derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol > NT_grid contains 32768",
+      "note": ""
+    },
+    {
+      "name": "nGridFourZeroNineSixZero",
+      "group": "paper_extra",
+      "value": 40960,
+      "tex": "40{,}960",
+      "source": "derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol > NT_grid contains 40960",
+      "note": ""
+    },
+    {
+      "name": "nGridFourNineOneFiveTwo",
+      "group": "paper_extra",
+      "value": 49152,
+      "tex": "49{,}152",
+      "source": "derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol > NT_grid contains 49152",
+      "note": ""
+    },
+    {
+      "name": "nGridSixFiveFiveThreeSix",
+      "group": "paper_extra",
+      "value": 65536,
+      "tex": "65{,}536",
+      "source": "derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol > NT_grid contains 65536",
+      "note": ""
+    },
+    {
+      "name": "nCalA",
+      "group": "paper_extra",
+      "value": 8192,
+      "tex": "8{,}192",
+      "source": "r6_m4_redesign/w7_campaign/results.json :: protocol > N_CAL_A",
+      "note": ""
+    },
+    {
+      "name": "nCalB",
+      "group": "paper_extra",
+      "value": 2048,
+      "tex": "2{,}048",
+      "source": "r6_m4_redesign/w7_campaign/results.json :: protocol > N_CAL_B",
+      "note": ""
+    },
+    {
+      "name": "pAllTenFixedLdirectKgoodNOneSixThreeEightFour",
+      "group": "paper_extra",
+      "value": 1.0,
+      "tex": "1.0000",
+      "source": "r6_m4_redesign/w7_campaign/out/s3_oc.json :: fixed_rows > 10 > p_all10",
+      "note": "targets only, no KAT gate"
+    },
+    {
+      "name": "pAllTenFixedLdirectKslowNOneSixThreeEightFour",
+      "group": "paper_extra",
+      "value": 1.0,
+      "tex": "1.0000",
+      "source": "r6_m4_redesign/w7_campaign/out/s3_oc.json :: fixed_rows > 14 > p_all10",
+      "note": "targets only, no KAT gate"
+    },
+    {
+      "name": "pAllTenFixedLdirectKmcmThreeNOneSixThreeEightFour",
+      "group": "paper_extra",
+      "value": 1.0,
+      "tex": "1.0000",
+      "source": "r6_m4_redesign/w7_campaign/out/s3_oc.json :: fixed_rows > 18 > p_all10",
+      "note": "targets only, no KAT gate"
+    },
+    {
+      "name": "pAllTenFixedLdirectKmcmFiveNOneSixThreeEightFour",
+      "group": "paper_extra",
+      "value": 1.0,
+      "tex": "1.0000",
+      "source": "r6_m4_redesign/w7_campaign/out/s3_oc.json :: fixed_rows > 22 > p_all10",
+      "note": "targets only, no KAT gate"
+    },
+    {
+      "name": "pAllTenFixedLdirectKmedianXTwoNOneSixThreeEightFour",
+      "group": "paper_extra",
+      "value": 0.0,
+      "tex": "0.0000",
+      "source": "r6_m4_redesign/w7_campaign/out/s3_oc.json :: fixed_rows > 30 > p_all10",
+      "note": "targets only, no KAT gate"
+    },
+    {
+      "name": "pAllTenFixedLdirectKmedianXTwoPtFiveNOneSixThreeEightFour",
+      "group": "paper_extra",
+      "value": 0.0,
+      "tex": "0.0000",
+      "source": "r6_m4_redesign/w7_campaign/out/s3_oc.json :: fixed_rows > 34 > p_all10",
+      "note": "targets only, no KAT gate"
+    },
+    {
+      "name": "ruleRDiagPAllKmedian",
+      "group": "paper_extra",
+      "value": 1.0,
+      "tex": "1.0000",
+      "source": "r6_m4_redesign/w7_campaign/results.json :: oc_protocol > K-median > ruleR_diag_p_all10",
+      "note": ""
+    },
+    {
+      "name": "ruleRLdirectMinPFourK",
+      "group": "paper_extra",
+      "value": 0.9235,
+      "tex": "0.923",
+      "source": "r6_m4_redesign/w4_eval/results.json :: design_eval > L-direct|T5|4|4|K-median > min_p_cert > 4096",
+      "note": "rule R, W4"
+    },
+    {
+      "name": "ruleRLdirectMinPEightK",
+      "group": "paper_extra",
+      "value": 1.0,
+      "tex": "1.000",
+      "source": "r6_m4_redesign/w4_eval/results.json :: design_eval > L-direct|T5|4|4|K-median > min_p_cert > 8192",
+      "note": "rule R, W4"
     },
     {
       "name": "MfourHVerdict",

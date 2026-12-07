@@ -850,6 +850,50 @@ def build_paper(nb: Numbers):
     nb.regex(g, "vFourCalBShots", SPEC4, r"CALA/CALB × ([0-9,]+) \(KF replica optional\)", f_int, 1, int)
     nb.regex(g, "vFourTargetShots", SPEC4, r"Job B: \d+ targets × ([0-9,]+),", f_int, 1, int)
 
+    # ---- further constants quoted in the text (v0.1, second batch)
+    g = "paper_extra"
+    MS = R + "MILESTONE.md"
+    nb.regex(g, "nPackageBudget", SPEC, r"within ([0-9,]+) shots/key", f_int, 1, int)
+    nb.regex(g, "budgetDays", SPEC, r"per rolling (\d+) days", f_int, 1, int)
+    nb.regex(g, "critCtvd", MS, r"TVD ≤ (1e-\d+)", f_sci(0), 1, float)
+    nb.regex(g, "critDtrials", MS, r"키당 시행 ([0-9,]+)회 이상", f_int, 1, int)
+    nb.regex(g, "critFtrials", MS, r"시행 10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)회 이상", f_sci(0), 1, cast=ev._pow10_sup)
+    kk = nb.node(W6B)["delivery"]["kat_keys"]
+    kats = sorted(kk[i] for i in range(len(kk)))
+    nb.derived(g, "katKeyA", kats[0], f_int, f"min {W6B} :: delivery > kat_keys (sorted; no file IDs)")
+    nb.derived(g, "katKeyB", kats[-1], f_int, f"max {W6B} :: delivery > kat_keys (sorted; no file IDs)")
+    val = nb.node(W6B)["criterion_G_input"]["validation"]
+    sk = _first(val.keys(), lambda k: k.startswith("semantics_e_ro_"))
+    nb.derived(g, "aerBugEro", float(sk[len("semantics_e_ro_"):].replace("_", ".")), lambda v: f"{v:g}",
+               f"parsed from key name {W6B} :: criterion_G_input > validation > {sk}")
+    nb.num(g, "aerBugTvd", W6B, ("criterion_G_input", "validation", sk, "nm_branching", "tvd"), f_fix(3),
+           "Aer shot branching + NoiseModel readout error, 3-measurement test")
+    q99 = _first(nb.node(PW := R + "w6_rigorous/out/s5_power.json")["summary"]["L-direct/T5/(4,4)|K-median"].keys(),
+                 lambda k: k.startswith("N99"))
+    nb.derived(g, "pNNinetyNine", int(re.match(r"N(\d+)_", q99).group(1)) / 100, lambda v: f"{v:g}",
+               f"parsed from key name {PW} :: summary > * > {q99}")
+    prot = list(nb.get(OC, ("protocol_rows",)))
+    i0 = _first(range(len(prot)), lambda i: prot[i]["tag"] == "main" and prot[i]["scenario"] == "K-median")
+    hk = nb.node(OC)["protocol_rows"][i0]["N_T_hist"].keys()
+    nb.derived(g, "nDeval", min(int(k) for k in hk), f_int,
+               f"min key of {OC} :: protocol_rows > {i0} > N_T_hist (smallest N_T chosen at K-median)")
+    grid = list(nb.get(OC, ("protocol", "NT_grid")))
+    for v in grid:
+        nb.derived(g, mname("nGrid", v), v, f_int, f"{OC} :: protocol > NT_grid contains {v}")
+    nb.num(g, "nCalA", W7, ("protocol", "N_CAL_A"), f_int)
+    nb.num(g, "nCalB", W7, ("protocol", "N_CAL_B"), f_int)
+    fixed = list(nb.get(OC, ("fixed_rows",)))
+    for i, rr in enumerate(fixed):
+        if rr["N"] == 16384 and rr["scenario"] in ("K-good", "K-slow", "K-mcm3", "K-mcm5", "K-median-x2",
+                                                  "K-median-x2.5"):
+            nb.num(g, mname("pAllTenFixedLdirect", rr["scenario"], "N", rr["N"]), OC,
+                   ("fixed_rows", i, "p_all10"), f_fix(4), "targets only, no KAT gate")
+    nb.num(g, "ruleRDiagPAllKmedian", W7, ("oc_protocol", "K-median", "ruleR_diag_p_all10"), f_fix(4))
+    nb.num(g, "ruleRLdirectMinPFourK", W4, ("design_eval", "L-direct|T5|4|4|K-median", "min_p_cert", "4096"),
+           f_fix(3), "rule R, W4")
+    nb.num(g, "ruleRLdirectMinPEightK", W4, ("design_eval", "L-direct|T5|4|4|K-median", "min_p_cert", "8192"),
+           f_fix(3), "rule R, W4")
+
 
 def write(nb: Numbers, m4h: dict):
     lines = [
