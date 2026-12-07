@@ -1,0 +1,1084 @@
+--- a/chain/guide/ref/api_smoke.py
++++ b/chain/guide/ref/api_smoke.py
+@@ -12,6 +12,11 @@
+ both PASS records (non-rehearsal workspaces).  What it cannot show: server-side acceptance of mixed shots, the job
+ usage fields of a real job, row order, metadata echo by the server: probe P1 measures those (guide section 3).
+ """
++# v4.3 (H-D8 item 2): run only verified bytes
++if __name__ == "__main__" and "__r6_verified__" not in globals():
++    import os as _os, sys as _sys
++    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
++        _os.path.abspath(__file__)), "verified_run.py"), _os.path.abspath(__file__)] + _sys.argv[1:])
+ import argparse
+ import os
+ import sys
+--- a/chain/guide/ref/hwlib.py
++++ b/chain/guide/ref/hwlib.py
+@@ -20,6 +20,9 @@
+     the registered job, the others are cancelled and never fetched).
+   * fetch reads the status first: QUEUED / RUNNING is "wait and fetch again", never "no conclusion" (M06).
+   * the hardened ISA audit files are hash-checked against the registration pins at load (C2).
++  * v4.3 (H-D8 item 2): every reference script runs through verified_run.py (python -I -B -X pycache_prefix=<fresh
++    empty directory>; the script, this file and every package module executed from bytes equal to their pins); the
++    package, the workspace and the instance are re-checked for bytecode, links, extra files and pins at every step.
+   * rehearsal configurations can only submit to the STUB runtime (module attribute __r6_stub__).
+   * no credential is read, written or printed; no file pairs an ID with a key outside referee_sealed/.
+ """
+@@ -1027,9 +1030,110 @@
+     return dict(sha256=inv, digest=inventory_digest(inv), publish_file=p, publish_file_sha256=sha256_file(p))
+ 
+ 
++# ============================================================================================ code integrity (v4.3)
++# Campaign v4.3, decision H-D8 item 2 (V-eval5 H2-c2, H6 probe K27): the bytes that run must be the bytes whose sha256
++# is the registration pin.  guide/ref/verified_run.py starts every chain R entry point with python -I -B
++# -X pycache_prefix=<fresh empty directory> and executes the script and every package module from verified bytes; the
++# checks below (called by verified_run.py before the script runs, by s0_preflight before anything is written and by
++# load_config at every step) refuse cached / native code, links, extra files and pin differences in the package and
++# bytecode in the workspace (with its analyst directories) and in the instance.
++BYTECODE_DIR = "__pycache__"
++BYTECODE_SUFFIXES = (".pyc", ".pyo")
++NATIVE_SUFFIXES = (".so", ".pyd", ".dylib", ".pth")
++LAUNCHER = os.path.join(HERE, "verified_run.py")
++
++
++def bytecode_problems(root, label):
++    """Every __pycache__ directory and .pyc / .pyo file under root (links are not followed)."""
++    out = []
++    if not root or not os.path.lexists(root):
++        return out
++    for dp, dn, fs in os.walk(root, followlinks=False):
++        for x in sorted(dn + fs):
++            xl = x.lower()
++            if xl == BYTECODE_DIR or xl.endswith(BYTECODE_SUFFIXES):
++                out.append(f"{label}: bytecode {os.path.relpath(os.path.join(dp, x), root)}")
++        dn[:] = [x for x in dn if x.lower() != BYTECODE_DIR]
++    return out
++
++
++def package_tree_problems(r6_dir, package_rel, pins):
++    """The package directory against the registration pins: no symbolic link, special file, bytecode, native module or
++    .pth anywhere; in a CODE directory (one holding a pinned .py file) every entry is a pinned file; every pinned file
++    of the package exists and equals its pin."""
++    import stat as _st
++    root = os.path.join(r6_dir, package_rel)
++    pre = package_rel.rstrip("/") + "/"
++    pinned = {k: v for k, v in pins.items() if k.startswith(pre)}
++    code_dirs = {os.path.dirname(k) for k in pinned if k.endswith(".py")}
++    if os.path.islink(root) or not os.path.isdir(root):
++        return [f"package directory {package_rel} is missing or a link"]
++    P, seen = [], set()
++    for dp, dn, fs in os.walk(root, followlinks=False):
++        rel_dp = os.path.relpath(dp, r6_dir)
++        keep = []
++        for x in sorted(dn + fs):
++            p = os.path.join(dp, x)
++            rel = os.path.relpath(p, r6_dir)
++            mode = os.lstat(p).st_mode
++            xl = x.lower()
++            if _st.S_ISLNK(mode):
++                P.append(f"symbolic link {rel}")
++            elif not (_st.S_ISDIR(mode) or _st.S_ISREG(mode)):
++                P.append(f"not a regular file or directory: {rel}")
++            elif xl == BYTECODE_DIR or xl.endswith(BYTECODE_SUFFIXES):
++                P.append(f"bytecode {rel}")
++            elif xl.endswith(NATIVE_SUFFIXES):
++                P.append(f"native module or path hook {rel}")
++            elif rel_dp in code_dirs and rel not in pinned:
++                P.append(f"extra {'directory' if _st.S_ISDIR(mode) else 'file'} {rel} in a code directory (not "
++                         "pinned)")
++            elif _st.S_ISDIR(mode):
++                keep.append(x)
++            elif rel in pinned:
++                seen.add(rel)
++                if sha256_file(p) != pinned[rel]:
++                    P.append(f"{rel} differs from its registration pin")
++        dn[:] = [x for x in dn if x in keep]
++    P += [f"pinned file {rel} is missing" for rel in sorted(set(pinned) - seen)]
++    return P
++
++
++def boot_problems(r6_dir, package_rel, pins, ws=None, instance=None):
++    """verified_run.py before any script byte runs: the package tree, the workspace and the instance."""
++    return package_tree_problems(r6_dir, package_rel, pins) + bytecode_problems(ws, "workspace") + \
++        bytecode_problems(instance, "instance")
++
++
++def integrity_problems(cfg, campaign, ws):
++    """s0_preflight (before anything is written) and load_config (every step): the same checks for a configuration."""
++    P = []
++    if ((campaign.get("operator_chain") or {}).get("package")) != cfg.get("package"):
++        P.append("the registration's operator_chain.package is not this package")
++    return P + boot_problems(cfg["r6_dir"], cfg["package"], campaign.get("pins") or {}, ws, cfg.get("instance"))
++
++
++def launcher_cmd(cfg, python, script):
++    """Command that runs a pinned script (e.g. the leak scan) through verified_run.py with this registration."""
++    return [python, "-I", "-B", LAUNCHER, "--registration", rp(cfg, cfg["campaign"]), "--registration-sha256",
++            cfg["campaign_sha256"], script]
++
++
++def fresh_pycache_dir():
++    """An empty 0700 directory outside the repository for `-X pycache_prefix=` of a child interpreter (the caller
++    removes it with shutil.rmtree)."""
++    import tempfile
++    d = tempfile.mkdtemp(prefix="r6_pyc_")
++    os.chmod(d, 0o700)
++    if inside(d, REPO_DEFAULT):
++        raise SystemExit(f"REFUSED (integrity): temporary directory {d} inside the research repository")
++    return d
++
++
+ def load_config(ws, verify=True):
+     """run_config.json of the workspace.  verify=True (every step after the preflight): the configuration and every
+-    run file must equal the preflight record (= the published RUN_FILES.sha256)."""
++    run file must equal the preflight record (= the published RUN_FILES.sha256), and the package, the workspace and
++    the instance must pass integrity_problems (v4.3)."""
+     path = os.path.join(ws, "run_config.json")
+     if not os.path.exists(path):
+         raise SystemExit(f"no run_config.json in {ws}: run s0_preflight.py first")
+@@ -1049,6 +1153,9 @@
+             diff = sorted(k for k in set(now) | set(rec["sha256"]) if now.get(k) != rec["sha256"].get(k))
+             raise SystemExit(f"REFUSED: {len(diff)} run file(s) differ from the preflight / published list: "
+                              + ", ".join(diff[:6]))
++        probs = integrity_problems(cfg, campaign, ws)
++        if probs:
++            raise SystemExit(f"REFUSED (integrity): {len(probs)} problem(s): " + "; ".join(probs[:6]))
+     return cfg
+ 
+ 
+@@ -1183,7 +1290,11 @@
+     base_map = rp(cfg, "w8_hdirect/referee_sealed/sealed_manifest.json")
+     rd = campaign.get("reblind_derivation") or {}
+     if rd.get("rule_file"):
+-        rule = load_json(rp(cfg, rd["rule_file"]))
++        rf = rp(cfg, rd["rule_file"])
++        rpin = rd.get("rule_sha256") or (campaign.get("pins") or {}).get(rd["rule_file"])
++        if not rpin or sha256_file(rf) != rpin:
++            raise SystemExit("REFUSED (integrity): the reblind derivation rule file differs from its registration pin")
++        rule = load_json(rf)
+         base_map = rp(cfg, rule["inputs"]["source_sealed_map"]["file"])
+         if sha256_file(base_map) != rule["inputs"]["source_sealed_map"]["sha256"]:
+             raise SystemExit("REFUSED: the exposed base map differs from the derivation rule's sha256")
+--- a/chain/guide/ref/rehearsal_v42.py
++++ b/chain/guide/ref/rehearsal_v42.py
+@@ -13,6 +13,11 @@
+ Output JSON: per step script, arguments (paths masked), exit code, expected exit, ok; per branch the checks; no ID, no
+ key.
+ """
++# v4.3 (H-D8 item 2): run only verified bytes
++if __name__ == "__main__" and "__r6_verified__" not in globals():
++    import os as _os, sys as _sys
++    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
++        _os.path.abspath(__file__)), "verified_run.py"), _os.path.abspath(__file__)] + _sys.argv[1:])
+ import argparse
+ import json
+ import os
+@@ -27,20 +32,8 @@
+ import hwlib as H  # noqa: E402
+ import stub_runtime_src as STUB  # noqa: E402
+ 
+-RUNNER = r'''
+-import runpy, sys
+-stub, script = sys.argv[1], sys.argv[2]
+-if stub != "-":
+-    sys.path.insert(0, stub)
+-sys.argv = [script] + sys.argv[3:]
+-try:
+-    runpy.run_path(script, run_name="__main__")
+-except SystemExit as e:
+-    if e.code not in (None, 0) and not isinstance(e.code, int):
+-        print(e.code, file=sys.stderr)
+-        sys.exit(1)
+-    raise
+-'''
++# v4.3 (H-D8 item 2): every step runs through the verified launcher, exactly as the operator's commands do (the stub
++# runtime directory goes on sys.path through the launcher option --stub-path; the old runpy runner is gone).
+ DEFAULT_CONTROL = {"version": "0.51.0", "pending_reads": {"P1": 1, "A": 1}, "usage_pending_reads": {"P1": 1, "PRE": 1}}
+ 
+ 
+@@ -77,10 +70,7 @@
+         self.py = sys.executable
+         self.steps = []
+         self.branches = {}
+-        self.runner = os.path.join(self.base, "_runner.py")
+         os.makedirs(self.base, exist_ok=True)
+-        with open(self.runner, "w") as fh:
+-            fh.write(RUNNER)
+         self.reg = os.path.abspath(a.registration)
+         self.reg_sha = a.registration_sha256
+         self.inst = os.path.abspath(a.instance) if a.instance else None
+@@ -114,7 +104,8 @@
+ 
+     def call(self, stub, script, *args, expect=0, tag=None, log=True):
+         t0 = time.time()
+-        r = subprocess.run([self.py, "-I", "-B", self.runner, stub or "-", os.path.join(HERE, script), *args],
++        r = subprocess.run([self.py, "-I", "-B", H.LAUNCHER, *(["--stub-path", stub] if stub else []),
++                            os.path.join(HERE, script), *args],
+                            capture_output=True, text=True, cwd=self.base,
+                            env={"PATH": "/usr/bin:/bin", "OMP_NUM_THREADS": "1", "HOME": os.environ.get("HOME", "/tmp")})
+         ok = (r.returncode == expect) if expect is not None else True
+--- a/chain/guide/ref/s0_preflight.py
++++ b/chain/guide/ref/s0_preflight.py
+@@ -12,7 +12,9 @@
+ There is no template to fill: every path and number is derived from the registration (and the instance).  The
+ configuration is validated BEFORE anything is written; an existing run_config.json is never replaced -- a different
+ configuration needs a NEW workspace (one workspace = one attempt).  Checks: workspace outside the repository and any
+-git work tree; versions (hardware: qiskit-ibm-runtime = registered pin, qiskit = registered version); registration
++git work tree; started through verified_run.py with no bytecode, link, extra file or pin difference in the
++package and no bytecode in the workspace or the instance (v4.3, H-D8 item 2); versions (hardware:
++qiskit-ibm-runtime = registered pin, qiskit = registered version); registration
+ sha256; v4.x blocks; budget parse (budget_v42); every module pin; hardened-audit pins (C2); analyst view and
+ allow-list sha256 = registration; operator manifest = registration binding (an instance: its SALTED commitment,
+ fix F8); every delivered circuit = manifest; pre-job and probe circuits; PSI seal, SIGMA seal and Job B seed OUTSIDE
+@@ -21,6 +23,11 @@
+ registration inside the registered allowance window (budget.allowance_window_days, fix F6; their counted usage enters
+ rule H).  Prints counts only (no ID, no key).
+ """
++# v4.3 (H-D8 item 2): run only verified bytes
++if __name__ == "__main__" and "__r6_verified__" not in globals():
++    import os as _os, sys as _sys
++    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
++        _os.path.abspath(__file__)), "verified_run.py"), _os.path.abspath(__file__)] + _sys.argv[1:])
+ import argparse
+ import importlib
+ import json
+@@ -31,6 +38,8 @@
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ import hwlib as H  # noqa: E402
++
++BOOT = globals().get("__r6_verified__")          # set by verified_run.py (v4.3, H-D8 item 2)
+ 
+ 
+ def versions():
+@@ -184,6 +193,10 @@
+         P.append("hardware runs need a re-blinded instance (--instance; V-eval4 C4: the v4.1 IDs are exposed)")
+     P += registered_run_file_problems(cfg, campaign)
+     P += reblind_derivation_problems(cfg, campaign)
++    P += H.integrity_problems(cfg, campaign, ws)                    # v4.3 (H-D8 item 2): bytecode, links, pins
++    if not BOOT:
++        P.append("not started through guide/ref/verified_run.py (python -I -B -X pycache_prefix=<empty>, "
++                 "verified bytes; v4.3 H-D8 item 2)")
+     st = H.settings(campaign)
+     v = versions()
+     if not cfg["rehearsal"]:
+@@ -347,7 +360,7 @@
+                                  budget_mode=R["mode"], reblinded=bool(campaign.get("reblinding"))),
+                run_files=rf, prior_window_counted_s=sum(x["counted_s"] for x in cfg.get("prior_attempts", [])),
+                settings_source="registration operator_chain" if campaign.get("operator_chain") else "chain defaults",
+-               runtime_pin=st["runtime"]["pin"], ok=True)
++               runtime_pin=st["runtime"]["pin"], verified_boot=BOOT, ok=True)
+     sha = H.dump_json(out, os.path.join(ws, "operator", "preflight.json"))
+     H.event(ws, "preflight", ok=True, rehearsal=cfg["rehearsal"], run_files_digest=rf["digest"])
+     H.say(f"workspace          : {ws} (outside the repository){'  REHEARSAL' if cfg['rehearsal'] else ''}")
+--- a/chain/guide/ref/s2_backend.py
++++ b/chain/guide/ref/s2_backend.py
+@@ -11,6 +11,11 @@
+ client side.  Writes $WS/operator/backend_<name>_<UTC>.json and calib_<name>_<UTC>.json (public calibration data).
+ Candidates (API facts F15): ibm_kingston, ibm_fez, ibm_marrakesh (Heron r2); ibm_torino is retired.
+ """
++# v4.3 (H-D8 item 2): run only verified bytes
++if __name__ == "__main__" and "__r6_verified__" not in globals():
++    import os as _os, sys as _sys
++    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
++        _os.path.abspath(__file__)), "verified_run.py"), _os.path.abspath(__file__)] + _sys.argv[1:])
+ import argparse
+ import os
+ import sys
+--- a/chain/guide/ref/s3_probe.py
++++ b/chain/guide/ref/s3_probe.py
+@@ -18,6 +18,11 @@
+ refused for its cap -> do not start, P1b / P2 refused -> skipped (0 s); F12 P2 not cut or usage > cap + p2 tolerance ->
+ do not start (rule U2); budget rules U1, U2, H, W before and after every probe (protocol42/budget_v42.py).
+ """
++# v4.3 (H-D8 item 2): run only verified bytes
++if __name__ == "__main__" and "__r6_verified__" not in globals():
++    import os as _os, sys as _sys
++    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
++        _os.path.abspath(__file__)), "verified_run.py"), _os.path.abspath(__file__)] + _sys.argv[1:])
+ import argparse
+ import os
+ import pickle
+--- a/chain/guide/ref/s3c_calib.py
++++ b/chain/guide/ref/s3c_calib.py
+@@ -20,6 +20,11 @@
+ (P5_USAGE_NOT_REPORTED).  s4d_submit.py refuses Job A without a START report of the same backend and placement younger
+ than settings.windows_h.prejob_verdict_max_age.
+ """
++# v4.3 (H-D8 item 2): run only verified bytes
++if __name__ == "__main__" and "__r6_verified__" not in globals():
++    import os as _os, sys as _sys
++    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
++        _os.path.abspath(__file__)), "verified_run.py"), _os.path.abspath(__file__)] + _sys.argv[1:])
+ import argparse
+ import base64
+ import os
+--- a/chain/guide/ref/s4a_layout.py
++++ b/chain/guide/ref/s4a_layout.py
+@@ -12,6 +12,11 @@
+ REGISTERED (operator_chain.settings.layout); a chosen placement that fails them is not run (exit 1, no override).
+ Writes $WS/operator/layout_choice.json (physical qubits only; no circuit or key information).
+ """
++# v4.3 (H-D8 item 2): run only verified bytes
++if __name__ == "__main__" and "__r6_verified__" not in globals():
++    import os as _os, sys as _sys
++    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
++        _os.path.abspath(__file__)), "verified_run.py"), _os.path.abspath(__file__)] + _sys.argv[1:])
+ import argparse
+ import os
+ import sys
+--- a/chain/guide/ref/s4b_prepare.py
++++ b/chain/guide/ref/s4b_prepare.py
+@@ -16,6 +16,11 @@
+ (per-ID sha256; never give these to the analyst).  Job B reuses these exact files; re-running this script after
+ Job A means a NEW audit before Job B (registration operator_procedure item 3).
+ """
++# v4.3 (H-D8 item 2): run only verified bytes
++if __name__ == "__main__" and "__r6_verified__" not in globals():
++    import os as _os, sys as _sys
++    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
++        _os.path.abspath(__file__)), "verified_run.py"), _os.path.abspath(__file__)] + _sys.argv[1:])
+ import argparse
+ import os
+ import sys
+--- a/chain/guide/ref/s4c_audit.py
++++ b/chain/guide/ref/s4c_audit.py
+@@ -25,6 +25,11 @@
+ $WS/operator/audit_receipt_<job>.json (verdicts, counts by role, ISA set digest, audit code sha256; no ID, no key).
+ Prints counts only.
+ """
++# v4.3 (H-D8 item 2): run only verified bytes
++if __name__ == "__main__" and "__r6_verified__" not in globals():
++    import os as _os, sys as _sys
++    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
++        _os.path.abspath(__file__)), "verified_run.py"), _os.path.abspath(__file__)] + _sys.argv[1:])
+ import argparse
+ import os
+ import sys
+--- a/chain/guide/ref/s4d_submit.py
++++ b/chain/guide/ref/s4d_submit.py
+@@ -22,6 +22,11 @@
+   * the installed qiskit-ibm-runtime is the registered pin (rehearsal workspaces: the stub only).
+ Submission is idempotent: an intent record is written before sampler.run; after any error use `reconcile`.
+ """
++# v4.3 (H-D8 item 2): run only verified bytes
++if __name__ == "__main__" and "__r6_verified__" not in globals():
++    import os as _os, sys as _sys
++    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
++        _os.path.abspath(__file__)), "verified_run.py"), _os.path.abspath(__file__)] + _sys.argv[1:])
+ import argparse
+ import os
+ import pickle
+--- a/chain/guide/ref/s4e_fetch.py
++++ b/chain/guide/ref/s4e_fetch.py
+@@ -13,6 +13,11 @@
+ 'complete'; registered rule U1 when it never becomes complete (counted as cap + tolerance); rule U2: usage above the
+ submitted cap + tolerance stops the attempt (after A: B is not submitted).
+ """
++# v4.3 (H-D8 item 2): run only verified bytes
++if __name__ == "__main__" and "__r6_verified__" not in globals():
++    import os as _os, sys as _sys
++    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
++        _os.path.abspath(__file__)), "verified_run.py"), _os.path.abspath(__file__)] + _sys.argv[1:])
+ import argparse
+ import os
+ import pickle
+--- a/chain/guide/ref/s4f_analyst.py
++++ b/chain/guide/ref/s4f_analyst.py
+@@ -12,11 +12,19 @@
+ allow-list, which is pinned by the registration), the registration file (sha256 = registration) and shots_<job>.json
+ (sha256 = the published value); no symlink, no subdirectory, no __pycache__, no .pyc.  After the run exactly one new
+ subdirectory out/ with decode_<job>.json and kfg_<job>.json may exist.  The run uses python -I -B with a minimal
+-environment.  Both commitments go into publish/commitments_<job>.txt: PUBLISH it before the referee step.
++environment and -X pycache_prefix=<fresh empty directory> (v4.3, H-D8 item 2: no cached bytecode is read, also not
++one planted between the C3 check and the interpreter's import); the command is rebuilt from the registration and
++must equal the prepared one.  Both commitments go into publish/commitments_<job>.txt: PUBLISH it before the referee step.
+ """
++# v4.3 (H-D8 item 2): run only verified bytes
++if __name__ == "__main__" and "__r6_verified__" not in globals():
++    import os as _os, sys as _sys
++    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
++        _os.path.abspath(__file__)), "verified_run.py"), _os.path.abspath(__file__)] + _sys.argv[1:])
+ import argparse
+ import os
+ import shutil
++import stat
+ import subprocess
+ import sys
+ import tarfile
+@@ -61,6 +69,8 @@
+         p = os.path.join(d, n)
+         if os.path.islink(p):
+             probs.append(f"symlink {n}")
++        elif not (stat.S_ISREG(os.lstat(p).st_mode) or stat.S_ISDIR(os.lstat(p).st_mode)):
++            probs.append(f"not a regular file {n}")
+         elif os.path.isdir(p):
+             if not (after and n == "out"):
+                 probs.append(f"directory {n}")
+@@ -84,6 +94,13 @@
+             if not os.path.isfile(os.path.join(out, x)) or os.path.islink(os.path.join(out, x)):
+                 probs.append(f"out/{x} is not a regular file")
+     return sorted(set(probs))
++
++
++def analyst_command(job, cname, csha):
++    """The registered analyst command (inside the analyst directory); `run` rebuilds it (v4.3: never read from an
++    unchecked file)."""
++    return ["python", "-I", "-B", "analyst_v41.py", "--shots", f"shots_{job}.json", "--view", "analyst_view.json",
++            "--campaign", cname, "--campaign-sha256", csha, "--prereg", "prereg_rule_s_v3.json", "--out", "out"]
+ 
+ 
+ def commit_record(cfg, ws, job, dec_path, kfg_path):
+@@ -131,8 +148,7 @@
+         probs = c3_check(d, exp)
+         if probs:
+             raise SystemExit(f"REFUSED (C3): {probs}")
+-        cmd = ["python", "-I", "-B", "analyst_v41.py", "--shots", f"shots_{a.job}.json", "--view", "analyst_view.json",
+-               "--campaign", cname, "--campaign-sha256", csha, "--prereg", "prereg_rule_s_v3.json", "--out", "out"]
++        cmd = analyst_command(a.job, cname, csha)
+         H.dump_json(dict(job=a.job, files={n: s for n, (_p, s) in exp.items()}, command=cmd, time_utc=H.now_utc()),
+                     os.path.join(P["operator"], f"analyst_{a.job}_prepared.json"))
+         H.say(f"analyst directory {d}: {len(exp)} files, exactly the allow-list + registration + shots_{a.job}.json")
+@@ -146,13 +162,20 @@
+         with tarfile.open(tp, "w") as tf:
+             for n in sorted(exp):
+                 tf.add(os.path.join(d, n), arcname=f"analyst_{a.job}/{n}")
+-        cmd = H.load_json(os.path.join(P["operator"], f"analyst_{a.job}_prepared.json"))["command"]
++        prep = H.load_json(os.path.join(P["operator"], f"analyst_{a.job}_prepared.json"))
++        want = analyst_command(a.job, cname, csha)
++        if prep.get("command") != want:
++            raise SystemExit("REFUSED: the prepared analyst command differs from the registered command (v4.3)")
+         H.say(f"hand {tp} (sha256 {H.sha256_file(tp)}) to the analyst; they run in the unpacked directory: "
+-              + " ".join(cmd) + f"  and return out/decode_{a.job}.json and out/kfg_{a.job}.json")
++              + " ".join(want) + f"  and return out/decode_{a.job}.json and out/kfg_{a.job}.json")
+         return 0
+     if a.cmd == "record":
+         if not (a.decode and a.kfg):
+             raise SystemExit("record needs --decode and --kfg")
++        if os.path.exists(d):                          # v4.3 (H6 K26): never file a result from a C3-failing dir
++            probs = c3_check(d, exp, after=os.path.exists(os.path.join(d, "out")), job=a.job)
++            if probs:
++                raise SystemExit(f"REFUSED (C3, before record): {probs}")
+         dec, kfg = commit_record(cfg, ws, a.job, a.decode, a.kfg)
+         H.say(f"filed; PUBLISH publish/commitments_{a.job}.txt (decode {dec['commitment_sha256']}, KF-G "
+               f"{kfg['commitment_sha256']})")
+@@ -161,9 +184,19 @@
+     if probs:
+         raise SystemExit(f"REFUSED (C3, before the run): {probs}")
+     prep = H.load_json(os.path.join(P["operator"], f"analyst_{a.job}_prepared.json"))
+-    cmd = [a.python] + prep["command"][1:]
++    want = analyst_command(a.job, cname, csha)
++    if prep.get("command") != want:
++        raise SystemExit("REFUSED: the prepared analyst command differs from the registered command (v4.3)")
+     env = {"PATH": "/usr/bin:/bin", "HOME": d, "OMP_NUM_THREADS": "1"}
+-    r = subprocess.run(cmd, cwd=d, env=env, capture_output=True, text=True)
++    pfx = H.fresh_pycache_dir()                     # v4.3 (H-D8 item 2): no cached bytecode is read
++    try:
++        cmd = [a.python, "-I", "-B", "-X", f"pycache_prefix={pfx}"] + want[3:]
++        r = subprocess.run(cmd, cwd=d, env=env, capture_output=True, text=True)
++        pfx_left = os.listdir(pfx)
++    finally:
++        shutil.rmtree(pfx, ignore_errors=True)
++    if pfx_left:
++        raise SystemExit("REFUSED (integrity): the analyst run wrote bytecode (-B ignored?)")
+     with open(os.path.join(P["operator"], f"analyst_{a.job}_run.log"), "w") as fh:
+         fh.write(r.stdout + "\n--- stderr ---\n" + r.stderr)
+     if r.returncode != 0:
+--- a/chain/guide/ref/s4g_referee.py
++++ b/chain/guide/ref/s4g_referee.py
+@@ -28,6 +28,11 @@
+        keys) + publish/outcome.json (ID-free).  Without any committed data: outcome.json "no-conclusion" with the
+        recorded stop reason (the registered close-out).
+ """
++# v4.3 (H-D8 item 2): run only verified bytes
++if __name__ == "__main__" and "__r6_verified__" not in globals():
++    import os as _os, sys as _sys
++    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
++        _os.path.abspath(__file__)), "verified_run.py"), _os.path.abspath(__file__)] + _sys.argv[1:])
+ import argparse
+ import math
+ import os
+@@ -300,7 +305,7 @@
+     H.say(f"CAMPAIGN OUTCOME: {res['outcome']}  ({res.get('reason')})")
+     H.say(f"certified correct {res.get('n_certified_correct')}/{res.get('n_targets')}, false certifications reported "
+           f"{res.get('n_false_reported')}, duplicate block {summ.get('duplicate')}, randomisation "
+-          f"{None if not rnd else (rnd['M_obs'], rnd['p'])}  -> publish/outcome.json sha256 {sha}")
++          f"{None if not rnd else (rnd.get('M_obs'), rnd.get('p'))}  -> publish/outcome.json sha256 {sha}")
+     _ = math
+     return 0
+ 
+--- a/chain/guide/ref/s4p_order.py
++++ b/chain/guide/ref/s4p_order.py
+@@ -16,6 +16,11 @@
+         referee_v41.order_check; a mismatch makes Job B INVALID).
+ open    publish/PUB_ORDER_B.opening.json = seed + commitment, so anyone can re-derive the order after the verdict.
+ """
++# v4.3 (H-D8 item 2): run only verified bytes
++if __name__ == "__main__" and "__r6_verified__" not in globals():
++    import os as _os, sys as _sys
++    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
++        _os.path.abspath(__file__)), "verified_run.py"), _os.path.abspath(__file__)] + _sys.argv[1:])
+ import argparse
+ import os
+ import stat
+--- a/chain/guide/ref/s5_publish.py
++++ b/chain/guide/ref/s5_publish.py
+@@ -12,6 +12,11 @@
+ value (or the --public-file argument) that the next step needs.  Nothing here uploads, downloads or calls IBM; the user
+ runs the printed gh / git / curl commands.
+ """
++# v4.3 (H-D8 item 2): run only verified bytes
++if __name__ == "__main__" and "__r6_verified__" not in globals():
++    import os as _os, sys as _sys
++    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
++        _os.path.abspath(__file__)), "verified_run.py"), _os.path.abspath(__file__)] + _sys.argv[1:])
+ import argparse
+ import os
+ import shutil
+--- a/chain/guide/ref/s6_package.py
++++ b/chain/guide/ref/s6_package.py
+@@ -16,6 +16,11 @@
+ qiskit-ibm.json): remove that file from $WS (it should never have been written there), re-run; if the IBM API key was
+ ever written into $WS, rotate it in the IBM Cloud console (guide 6.3).
+ """
++# v4.3 (H-D8 item 2): run only verified bytes
++if __name__ == "__main__" and "__r6_verified__" not in globals():
++    import os as _os, sys as _sys
++    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
++        _os.path.abspath(__file__)), "verified_run.py"), _os.path.abspath(__file__)] + _sys.argv[1:])
+ import argparse
+ import os
+ import re
+@@ -98,8 +103,8 @@
+     if not os.path.exists(opened):
+         H.dump_json(dict(H.merged_map(H.load_psi_checked(cfg, campaign), H.load_sigma_checked(cfg, campaign, ws)),
+                          side="REFEREE ONLY (opened after the final verdict / close-out)"), opened)
+-    r = subprocess.run([a.python, "-I", LS, "--sealed", opened, *targets, "--json",
+-                        out_json, "--rel-to", R], capture_output=True, text=True)
++    r = subprocess.run(H.launcher_cmd(cfg, a.python, LS) + ["--sealed", opened, *targets, "--json",   # v4.3: verified
++                        out_json, "--rel-to", R], capture_output=True, text=True)                 # bytes (H-D8 2)
+     sums = []
+     for dp, _dn, fs in os.walk(R):
+         for f in sorted(fs):
+--- /dev/null
++++ b/chain/guide/ref/verified_run.py
+@@ -0,0 +1,330 @@
++"""verified_run.py -- campaign v4.3 integrity launcher of chain R (decision H-D8 item 2; V-eval5 H2-c2, H6 probe K27).
++
++Every chain R entry point runs ONLY bytes whose sha256 equals the registration pin:
++
++  $PY -I -B $G/verified_run.py <script.py> [script arguments]
++  (a reference script started directly -- `$PY -I $G/s4c_audit.py ...` -- re-executes itself through this file first)
++
++Stage 1 (started by the user or by a reference script's first lines; must be isolated, -I): creates a FRESH EMPTY
++directory (mode 0700, outside the research repository), starts stage 2 as
++    $PY -I -B -X pycache_prefix=<that directory> verified_run.py --r6-stage2 <that directory> ...
++waits for it, removes the directory and exits with stage 2's exit code.  -I: no PYTHON* variable, no script directory
++and no user site on sys.path; -B: no bytecode is written; pycache_prefix: no cached bytecode next to ANY source
++(package, venv, standard library) is read -- every imported pure-Python module is compiled from its source.
++Stage 2:
++  1. refuses unless isolated, dont_write_bytecode and pycache_prefix = an empty 0700 directory of this user;
++  2. finds the registration (path, sha256) from the arguments, first match:
++       launcher --registration F --registration-sha256 HEX (written before the script; s6_package's leak scan);
++       script --registration F --registration-sha256 HEX (rehearsal_v42, reblind_v4x prepare);
++       script --campaign-sha256 HEX with --instance DIR (its derived registration) or --campaign F (s0_preflight);
++       script --ws DIR holding run_config.json (every later step: campaign and campaign_sha256 of the workspace);
++       script --instance DIR or --out DIR holding INSTANCE.json (derive_check, reblind_v4x verify-public: the BASE
++         registration file and sha256 recorded by the instance -- compare the sha256 this prints with the public value);
++     reads it and refuses unless its sha256 equals that value;
++  3. requires the registration's operator_chain.package = this package (relative to research/r6_m4_redesign);
++  4. installs an import guard first on sys.meta_path: a top-level module whose name is a pinned .py file of the package
++     (hwlib, s4b_prepare, stub_runtime_src, reblind_v4x, ...) is executed from exactly the bytes whose sha256 equals its
++     pin (read once, hashed, compiled, executed); any other top-level module found inside the package is refused;
++  5. loads hwlib through that guard and refuses on any hwlib.boot_problems(): in the package no symbolic link, special
++     file, __pycache__, .pyc / .pyo, native module or .pth; in a code directory (one holding a pinned .py file) no
++     file or directory that is not pinned; every pinned file of the package present and equal to its pin; no
++     __pycache__ / .pyc / .pyo in the workspace (--ws, with its analyst directories) or the instance;
++  6. executes the script from exactly the bytes whose sha256 equals its pin (a pinned .py file; read once, hashed,
++     compiled) as __main__, with __r6_verified__ = {registration sha256, package, files verified, flags} in its
++     globals.
++Any failure prints "REFUSED (integrity): ..." and exits 1 before any byte of the script runs.  Standard library only;
++nothing is written except the empty temporary directory, which is removed.  No credential, no network.
++Root of trust: this file.  Before the first use compare `shasum -a 256 $G/verified_run.py` with its pin in the public
++registration (pins[<package>/guide/ref/verified_run.py]).
++"""
++import os
++import sys
++
++if __name__ != "__main__" or (len(sys.argv) > 1 and sys.argv[1] == "--r6-stage2"):
++    import hashlib                                       # loaded before the import guard is installed (the guard
++    import importlib.machinery                           # itself must never trigger an import)
++    import json
++
++STAGE2 = "--r6-stage2"
++FORMAT = "r6-verified-run/1"
++
++
++def _refuse(msg):
++    sys.stderr.write(f"REFUSED (integrity): {msg}\n")
++    sys.stderr.flush()
++    os._exit(1)
++
++
++def _find_r6(start):
++    p = os.path.realpath(start)
++    while True:
++        if os.path.isfile(os.path.join(p, "w11_campaign_v4", "campaign_v4.json")) and \
++                os.path.isdir(os.path.join(p, "w10_tools")):
++            return p
++        q = os.path.dirname(p)
++        if q == p:
++            _refuse(f"research/r6_m4_redesign not found above {start}")
++        p = q
++
++
++HERE = os.path.dirname(os.path.realpath(__file__))
++R6 = _find_r6(HERE)
++REPO = os.path.dirname(os.path.dirname(R6))
++PKG = os.path.dirname(os.path.dirname(HERE))           # <package>/guide/ref/verified_run.py
++PKG_REL = os.path.relpath(PKG, R6)
++
++
++def _inside(path, root):
++    path, root = os.path.realpath(path), os.path.realpath(root)
++    return path == root or path.startswith(root + os.sep)
++
++
++# ============================================================================================ stage 1
++def stage1(argv):
++    if not sys.flags.isolated:
++        _refuse("start chain R with `$PY -I` (isolated mode)")
++    import shutil
++    import signal
++    base = os.path.realpath(os.environ.get("TMPDIR") or "/tmp")
++    d = os.path.join(base, "r6_pyc_" + os.urandom(12).hex())
++    if _inside(d, REPO):
++        _refuse(f"temporary directory {d} would be inside the research repository; set TMPDIR elsewhere")
++    os.mkdir(d, 0o700)
++    try:
++        pid = os.fork()
++        if pid == 0:                                     # child: stage 2 in a fresh interpreter
++            try:
++                os.execv(sys.executable, [sys.executable, "-I", "-B", "-X", "pycache_prefix=" + d,
++                                          os.path.realpath(__file__), STAGE2, d] + list(argv))
++            finally:
++                os._exit(127)
++        signal.signal(signal.SIGINT, signal.SIG_IGN)     # Ctrl-C reaches stage 2 (same process group)
++        _pid, status = os.waitpid(pid, 0)
++        code = os.waitstatus_to_exitcode(status)
++    finally:
++        left = os.listdir(d) if os.path.isdir(d) else []
++        shutil.rmtree(d, ignore_errors=True)
++    if left:
++        sys.stderr.write(f"WARNING (integrity): the bytecode directory was not empty after the run ({len(left)} "
++                         "entries; removed)\n")
++    return 128 - code if code < 0 else code
++
++
++# ============================================================================================ stage 2: registration
++def _opt(args, name):
++    for i, x in enumerate(args):
++        if x == name and i + 1 < len(args):
++            return args[i + 1]
++        if x.startswith(name + "="):
++            return x[len(name) + 1:]
++    return None
++
++
++def _abs(p):
++    return os.path.abspath(os.path.expanduser(p))
++
++
++def _r6_path(p):
++    return p if os.path.isabs(p) else os.path.join(R6, p)
++
++
++def _load_json(path):
++    with open(path, "rb") as fh:
++        return json.loads(fh.read().decode("utf-8"))
++
++
++def registration_source(largs, sargs):
++    """(path, expected sha256, rule) of the registration that pins this run (first matching rule; see docstring)."""
++    f, h = _opt(largs, "--registration"), _opt(largs, "--registration-sha256")
++    if f and h:
++        return _abs(f), h, "launcher --registration"
++    f, h = _opt(sargs, "--registration"), _opt(sargs, "--registration-sha256")
++    if f and h:
++        return _abs(f), h, "script --registration"
++    h = _opt(sargs, "--campaign-sha256")
++    if h:
++        inst, camp = _opt(sargs, "--instance"), _opt(sargs, "--campaign")
++        if inst:
++            i = _load_json(os.path.join(_abs(inst), "INSTANCE.json"))
++            return os.path.join(_abs(inst), i["derived_registration"]), h, "script --instance + --campaign-sha256"
++        if camp:
++            return _abs(camp), h, "script --campaign + --campaign-sha256"
++    ws = _opt(sargs, "--ws")
++    if ws and os.path.isfile(os.path.join(_abs(ws), "run_config.json")):
++        cfg = _load_json(os.path.join(_abs(ws), "run_config.json"))
++        if os.path.realpath(cfg.get("r6_dir", "")) != R6:
++            _refuse("the workspace was configured from another research directory")
++        return _r6_path(cfg["campaign"]), cfg["campaign_sha256"], "workspace run_config.json"
++    for k in ("--instance", "--out"):
++        d = _opt(sargs, k)
++        if d and os.path.isfile(os.path.join(_abs(d), "INSTANCE.json")):
++            b = _load_json(os.path.join(_abs(d), "INSTANCE.json"))["base_registration"]
++            return _r6_path(b["file"]), b["sha256"], f"instance {k} (base registration recorded by the instance)"
++    return None, None, None
++
++
++def read_registration(path, sha):
++    with open(path, "rb") as fh:
++        raw = fh.read()
++    got = hashlib.sha256(raw).hexdigest()
++    if got != str(sha).strip().lower():
++        _refuse(f"registration sha256 {got} != expected {sha}")
++    return json.loads(raw.decode("utf-8")), got
++
++
++# ============================================================================================ stage 2: import guard
++class VerifiedLoader:
++    """Executes a module from exactly the bytes whose sha256 is its registration pin (no bytecode cache)."""
++
++    def __init__(self, path, sha):
++        self.path, self.sha = path, sha
++
++    def create_module(self, spec):
++        return None
++
++    def exec_module(self, module):
++        with open(self.path, "rb") as fh:
++            raw = fh.read()
++        if hashlib.sha256(raw).hexdigest() != self.sha:
++            raise ImportError(f"REFUSED (integrity): {os.path.relpath(self.path, R6)} differs from its registration "
++                              "pin")
++        exec(compile(raw, self.path, "exec", dont_inherit=True), module.__dict__)
++
++
++class Guard:
++    """First meta-path finder: package modules only from verified bytes; nothing else from inside the package."""
++
++    def __init__(self, verified, protected):
++        self.verified, self.protected = verified, protected
++
++    def find_spec(self, name, path=None, target=None):
++        if path is not None or "." in name:
++            return None                                  # submodules follow their (checked) parent
++        if name in self.verified:
++            p, sha = self.verified[name]
++            spec = importlib.machinery.ModuleSpec(name, VerifiedLoader(p, sha), origin=p)
++            spec.has_location = True
++            return spec
++        for f in sys.meta_path:
++            if f is self or not hasattr(f, "find_spec"):
++                continue
++            spec = f.find_spec(name, path, target)
++            if spec is None:
++                continue
++            locs = [spec.origin] if isinstance(spec.origin, str) else []
++            locs += [x for x in (spec.submodule_search_locations or []) if isinstance(x, str)]
++            if any(os.path.isabs(x) and any(_inside(x, r) for r in self.protected) for x in locs):
++                raise ImportError(f"REFUSED (integrity): module {name!r} would be loaded from inside the package "
++                                  "without a registration pin")
++            return spec
++        return None
++
++
++def verified_modules(pins):
++    """{top-level module name: (absolute path, pin)} for every pinned .py file of this package."""
++    pre = PKG_REL.rstrip("/") + "/"
++    out = {}
++    for rel, sha in pins.items():
++        if rel.startswith(pre) and rel.endswith(".py"):
++            name = os.path.basename(rel)[:-3]
++            if name in out:
++                _refuse(f"two pinned package modules are named {name!r}")
++            out[name] = (os.path.join(R6, rel), sha)
++    return out
++
++
++# ============================================================================================ stage 2
++def stage2(argv):
++    import builtins
++    import stat
++    import types
++    if len(argv) < 2:
++        _refuse("internal: stage 2 without its bytecode directory")
++    d, args = argv[0], argv[1:]
++    pfx = sys.pycache_prefix
++    try:
++        st = os.lstat(d)
++    except OSError:
++        _refuse("the bytecode directory does not exist")
++    if not (sys.flags.isolated and sys.flags.dont_write_bytecode and pfx and os.path.realpath(pfx) ==
++            os.path.realpath(d) and stat.S_ISDIR(st.st_mode) and not (st.st_mode & 0o077) and
++            st.st_uid == os.getuid() and not os.listdir(d)):
++        _refuse("stage 2 needs python -I -B -X pycache_prefix=<fresh empty 0700 directory> (start verified_run.py "
++                "without --r6-stage2)")
++    largs = []                                           # launcher options before the script
++    while args and args[0].startswith("--") and not args[0].endswith(".py"):
++        if args[0] in ("--registration", "--registration-sha256", "--stub-path") and len(args) >= 2:
++            largs += args[:2]
++            args = args[2:]
++        else:
++            _refuse(f"unknown launcher option {args[0]}")
++    if not args:
++        _refuse("no script given")
++    script, sargs = args[0], args[1:]
++    if not os.path.isabs(script) and os.sep not in script:
++        script = os.path.join(HERE, script)
++    script = os.path.realpath(_abs(script))
++    reg_path, reg_sha, rule = registration_source(largs, sargs)
++    if reg_path is None:
++        if "-h" in sargs or "--help" in sargs:          # help without a registration: docstring only, no execution
++            import ast
++            with open(script, "rb") as fh:
++                doc = ast.get_docstring(ast.parse(fh.read())) or ""
++            sys.stdout.write(doc + "\n\n(verified_run.py: usage text read from the source; nothing executed. Give "
++                                   "the registration to run the script.)\n")
++            sys.stdout.flush()
++            os._exit(0)
++        _refuse("cannot tell which registration pins this run: give --ws <configured workspace>, --campaign-sha256, "
++                "--registration/--registration-sha256 or --instance, or put `--registration F --registration-sha256 "
++                "HEX` before the script")
++    campaign, csha = read_registration(reg_path, reg_sha)
++    oc = campaign.get("operator_chain") or {}
++    if oc.get("package") != PKG_REL:
++        _refuse(f"the registration's operator_chain.package {oc.get('package')!r} is not this package {PKG_REL!r}")
++    pins = campaign.get("pins") or {}
++    stub = _opt(largs, "--stub-path")
++    if stub and _inside(_abs(stub), REPO):
++        _refuse("--stub-path inside the research repository")
++    verified = verified_modules(pins)
++    if "hwlib" not in verified:
++        _refuse("the registration pins no hwlib.py of this package")
++    guard = Guard(verified, [PKG])
++    sys.meta_path.insert(0, guard)
++    import hwlib as H                                    # served by the guard from verified bytes
++    if os.path.realpath(H.__file__) != os.path.realpath(verified["hwlib"][0]):
++        _refuse("hwlib was not loaded from the pinned file")
++    ws = _opt(sargs, "--ws")
++    inst = _opt(sargs, "--instance")
++    if ws and os.path.isfile(os.path.join(_abs(ws), "run_config.json")):
++        inst = inst or (_load_json(os.path.join(_abs(ws), "run_config.json")).get("instance"))
++    probs = H.boot_problems(R6, PKG_REL, pins, ws=_abs(ws) if ws else None, instance=_abs(inst) if inst else None)
++    srel = os.path.relpath(script, R6)
++    if srel not in pins or not srel.endswith(".py"):
++        probs.append(f"script {srel} is not a .py file pinned by the registration")
++    if probs:
++        _refuse(f"{len(probs)} problem(s): " + "; ".join(probs[:8]) + (" ..." if len(probs) > 8 else ""))
++    with open(script, "rb") as fh:
++        raw = fh.read()
++    if hashlib.sha256(raw).hexdigest() != pins[srel]:
++        _refuse(f"{srel} differs from its registration pin")
++    if stub:
++        sys.path.insert(0, _abs(stub))
++    info = dict(format=FORMAT, registration_sha256=csha, registration_rule=rule, package=PKG_REL, script=srel,
++                script_sha256=pins[srel], n_package_modules=len(verified),
++                flags=dict(isolated=sys.flags.isolated, dont_write_bytecode=sys.flags.dont_write_bytecode,
++                           pycache_prefix_empty_at_start=True), stub=bool(stub))
++    main = types.ModuleType("__main__")
++    main.__dict__.update(__file__=script, __builtins__=builtins, __r6_verified__=info, __spec__=None,
++                         __loader__=None)
++    sys.modules["__main__"] = main
++    sys.argv = [script] + list(sargs)
++    code = compile(raw, script, "exec", dont_inherit=True)
++    del raw
++    exec(code, main.__dict__)
++
++
++if __name__ == "__main__":
++    if len(sys.argv) > 1 and sys.argv[1] == STAGE2:
++        stage2(sys.argv[2:])
++    else:
++        sys.exit(stage1(sys.argv[1:]))
+--- a/chain/protocol42/referee_v42.py
++++ b/chain/protocol42/referee_v42.py
+@@ -33,6 +33,11 @@
+   F10 the per-target statuses, the duplicate block and the outcome never depend on the p computation: a failure of
+       the exact computation is recorded as p = "NOT COMPUTED" (rule_v42_extras v2).
+   F11 outcome label "partial (DUPLICATE_KEY)" when rule (a) blocked >= 1 target of a partial result.
++  v4.3 (decision H-D8 item 5; V-eval5 H3H5 finding 3): unseal() calls target_statuses_v42 inside a try; if it raises,
++      the statuses, the duplicate block and the outcome are computed again WITHOUT the p computation
++      (compute_p=False) and p = "NOT COMPUTED" with the exception type -- a p failure never aborts the per-target
++      verdict.  A failure of the statuses themselves still stops the verdict (fail closed, unchanged).
++      rule_v42_extras v3 already returns "NOT COMPUTED" for every exception of the p computation.
+   F13 EXPORT FIDELITY (INT-E): preseal() takes the referee's re-fetch records (s4g_referee.py refetch: the IBM job of
+       the recorded ibm_job_id re-fetched and re-exported with the pinned exporter); a job with data whose record is
+       missing or whose re-exported sha256 differs from the published shot file has no verdict: Job A -> gate STOP /
+@@ -311,7 +316,18 @@
+                         v41_outcome=res.get("v41_outcome"), psi_phase=psi_phase,
+                         randomisation=dict(computed=False, p="NOT COMPUTED", reason="AUDIT_BINDING_NOT_SIGMA"))
+         cert = ctx.RX.certified_keys_from_decode(decodes[last["job"]], tids)
+-        st = ctx.RX.target_statuses_v42(cert, true_map)
++        try:
++            st = ctx.RX.target_statuses_v42(cert, true_map)
++        except Exception as exc:                  # v4.3 (H-D8 item 5): a p failure never aborts the per-target verdict
++            st = ctx.RX.target_statuses_v42(cert, true_map, compute_p=False)   # statuses only; raises if THEY fail
++            why = "P_COMPUTATION_RAISED_IN_target_statuses_v42"
++            try:
++                st["randomisation"] = ctx.RX.not_computed_record(st["blocked"]["cert"], true_map, None, exc=exc,
++                                                                 reason=why)
++            except Exception:
++                st["randomisation"] = dict(computed=False, p="NOT COMPUTED", p_float=None, log10_p=None, M_obs=None,
++                                           r_certified=None, error_type=type(exc).__name__,
++                                           error=type(exc).__name__, reason=why)
+         if not ctx.dup_enabled:
+             raise RuntimeError("randomisation without duplicate block is not a registered combination")
+         rows = {}
+@@ -352,7 +368,8 @@
+     by_key.sort(key=lambda r: r["key"])
+     trail = [{k: v for k, v in t.items() if k != "kat"} for t in res.get("trail", [])]
+     rand = res.get("randomisation")
+-    keys_r = ("M_obs", "r_certified", "p", "p_float", "log10_p", "tail_count", "n_factorial", "computed", "error")
++    keys_r = ("M_obs", "r_certified", "p", "p_float", "log10_p", "tail_count", "n_factorial", "computed", "error",
++              "error_type", "reason")
+     return dict(format=FORMAT + "/public", campaign_sha256=ctx.sha, outcome=res["outcome"], reason=res.get("reason"),
+                 outcome_base=res.get("outcome_base", res["outcome"]), flags=res.get("flags", []),
+                 psi_phase=res.get("psi_phase"),
+--- a/chain/secrets/derive_check.py
++++ b/chain/secrets/derive_check.py
+@@ -28,6 +28,12 @@
+ Prints counts and verdicts only.  check() / circuit_keys() are imported by chain R (pinned bytes).
+ """
+ from __future__ import annotations
++# v4.3 (H-D8 item 2): run only verified bytes
++if __name__ == "__main__" and "__r6_verified__" not in globals():
++    import os as _os, sys as _sys
++    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(_os.path.dirname(
++        _os.path.abspath(__file__))), "guide", "ref", "verified_run.py"), _os.path.abspath(__file__)]
++              + _sys.argv[1:])
+ 
+ import argparse
+ import json
+--- a/chain/secrets/reblind_v4x.py
++++ b/chain/secrets/reblind_v4x.py
+@@ -37,6 +37,12 @@
+ stdlib-only modules.
+ """
+ from __future__ import annotations
++# v4.3 (H-D8 item 2): run only verified bytes
++if __name__ == "__main__" and "__r6_verified__" not in globals():
++    import os as _os, sys as _sys
++    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(_os.path.dirname(
++        _os.path.abspath(__file__))), "guide", "ref", "verified_run.py"), _os.path.abspath(__file__)]
++              + _sys.argv[1:])
+ 
+ import argparse
+ import copy
+--- a/rule/rule_v42_extras.py
++++ b/rule/rule_v42_extras.py
+@@ -8,6 +8,12 @@
+ is recorded as p = "NOT COMPUTED" and never aborts the verdict (THEOREM_v4_2 section B3 item 3); (ii) a 'partial'
+ outcome with a duplicate block is labelled "partial (DUPLICATE_KEY)" (THEOREM_v4_2 section B1); (iii) the null
+ hypothesis is stated on the projected decision inputs Z_dec (THEOREM_v4_2 (B2.15)).
++
++Version 3 (w15 campaign v4.3, decision H-D8 item 5; V-eval5 H3H5 finding 3; source v2 sha256 d955b7a2...32a7): EVERY
++exception of the p computation (not only ValueError / ArithmeticError: also RuntimeError, TypeError, MemoryError,
++RecursionError, ...) is recorded as p = "NOT COMPUTED" with its exception type; the per-target statuses, the duplicate
++block and the outcome are never changed or aborted by it.  target_statuses_v42(..., compute_p=False) gives the statuses
++alone (p = "NOT COMPUTED", reason P_NOT_COMPUTED_BY_CALLER) for referee_v42.unseal's fallback.  Nothing else changed.
+ 
+ (a) Duplicate-key blocking  -- dup_key_block(cert)
+     Input: the certified keys of the TARGET PUBs of one valid Job B (target ID -> certified key, or None / 0 when rule S
+@@ -53,7 +59,7 @@
+ from itertools import combinations
+ 
+ MODULE = "rule_v42_extras"
+-MODULE_VERSION = "2"
++MODULE_VERSION = "3"
+ DOMAIN = "r6-campaign-v4.2|rule|dup-key-block+randomisation-p|v2"
+ KEY_SET_R11 = tuple(range(1, 11))
+ STATUS = ("CERTIFIED_CORRECT", "FALSE_CERTIFICATION", "NOT_CERTIFIED", "BLOCKED_DUPLICATE")
+@@ -216,37 +222,63 @@
+                 p_float=float(p), log10_p=math.log10(float(p)))
+ 
+ 
++def _safe(f, default=None):
++    try:
++        return f()
++    except Exception:                                  # a summary field of a failed computation: never raises
++        return default
++
++
++def not_computed_record(cert, true_map, key_set, exc=None, reason=None):
++    """p = "NOT COMPUTED" record (no claim).  Summary fields (M_obs, r, multiplicities) are filled when they can be
++    computed and are None otherwise; the exception TYPE is always recorded, its message only for the registered failure
++    classes ValueError / ArithmeticError (messages of this module; another exception's text is not published)."""
++    tm = _safe(lambda: _check_bijection(true_map, list(cert.keys()))[0], {}) or {}
++    ks = key_set if key_set is not None else _safe(lambda: _check_bijection(true_map, list(cert.keys()))[1])
++    c = _safe(lambda: _check_cert(cert, ks), {}) or {}
++    out = dict(computed=False, p=NOT_COMPUTED, p_float=None, log10_p=None, tail_count=None,
++               n_factorial=_safe(lambda: math.factorial(len(ks))), null_counts=None,
++               M_obs=_safe(lambda: sum(1 for cid, k in c.items() if k and k == tm[cid])) if c and tm else None,
++               r_certified=_safe(lambda: sum(1 for k in c.values() if k)) if c else None,
++               multiplicities_sorted=_safe(lambda: sorted((m for m in multiplicities(c, ks) if m), reverse=True))
++               if c else None,
++               note="statistic NOT COMPUTED (fail closed, no claim); statuses and outcome are unaffected")
++    if exc is not None:
++        out["error_type"] = type(exc).__name__
++        out["error"] = (f"{type(exc).__name__}: {exc}"[:200] if isinstance(exc, (ValueError, ArithmeticError))
++                        else type(exc).__name__)
++    if reason:
++        out["reason"] = reason
++    return out
++
++
+ def perm_pvalue_or_not_computed(cert, true_map, key_set=None):
+-    """Rule (b) for the referee: perm_pvalue, but a failure of the exact computation (the two methods disagree or the
+-    counts do not sum to n!) is returned as p = "NOT COMPUTED" (no claim) instead of an exception (THEOREM_v4_2 B3
+-    item 3).  Malformed inputs still raise (they would have stopped the statuses before)."""
+-    tm, ks = _check_bijection(true_map, list(cert.keys()) if isinstance(cert, dict) else [])
+-    if key_set is not None and tuple(sorted(key_set)) != ks:
+-        raise ValueError("true_map is not a bijection onto the registered key set")
+-    c = _check_cert(cert, ks)
++    """Rule (b) for the referee: perm_pvalue, but ANY exception of the computation (v3: every Exception, e.g. the two
++    exact methods disagree or do not sum to n!, but also RuntimeError, TypeError, MemoryError, RecursionError) is
++    returned as p = "NOT COMPUTED" with the exception type (no claim) instead of being raised (THEOREM_v4_2 B3 item 3).
++    Never raises an Exception."""
+     try:
++        tm, ks = _check_bijection(true_map, list(cert.keys()) if isinstance(cert, dict) else [])
++        if key_set is not None and tuple(sorted(key_set)) != ks:
++            raise ValueError("true_map is not a bijection onto the registered key set")
++        c = _check_cert(cert, ks)
+         out = perm_pvalue(c, tm, ks)
+         out["computed"] = True
+         return out
+-    except (ValueError, ArithmeticError) as exc:
+-        return dict(computed=False, p=NOT_COMPUTED, p_float=None, log10_p=None, tail_count=None,
+-                    n_factorial=math.factorial(len(ks)), null_counts=None,
+-                    M_obs=sum(1 for cid, k in c.items() if k and k == tm[cid]),
+-                    r_certified=sum(1 for k in c.values() if k),
+-                    multiplicities_sorted=sorted((m for m in multiplicities(c, ks) if m), reverse=True),
+-                    error=f"{type(exc).__name__}: {exc}"[:200],
+-                    note="statistic NOT COMPUTED (fail closed, no claim); statuses and outcome are unaffected")
++    except Exception as exc:                           # v3: every exception -> NOT COMPUTED (fail closed, no claim)
++        return not_computed_record(cert, true_map, key_set, exc=exc)
+ 
+ 
+ # ============================================================================================ referee convenience
+-def target_statuses_v42(cert_v41, true_map, key_set=KEY_SET_R11):
++def target_statuses_v42(cert_v41, true_map, key_set=KEY_SET_R11, compute_p=True):
+     """Per-target status after rule (a), for ONE valid Job B (to be called by the referee after unsealing).
+     Returns dict(blocked=<dup_key_block result>, status={ID: STATUS}, n_correct, n_false, n_blocked,
+     n_false_removed, n_correct_removed, outcome, outcome_base, flags, randomisation=<perm_pvalue_or_not_computed>).
+     outcome (valid Job B): success (10 correct, none false) / failure-false-certification (>= 1 false) /
+     partial (1..n-1 correct, none false; labelled "partial (DUPLICATE_KEY)" when rule (a) blocked >= 1 target) /
+     no-conclusion (no certification left).  The statuses, the duplicate block and the outcome are computed BEFORE the
+-    p-value; a failure of the p computation gives p = "NOT COMPUTED" and changes none of them (v2).  Kept IN MEMORY by
++    p-value; a failure of the p computation (any exception, v3) gives p = "NOT COMPUTED" and changes none of them;
++    compute_p=False skips the p computation (p = "NOT COMPUTED", reason P_NOT_COMPUTED_BY_CALLER).  Kept IN MEMORY by
+     the caller: the status map pairs IDs with correctness and must only be written where the registration allows."""
+     b = dup_key_block(cert_v41, key_set)
+     tm, _ = _check_bijection(true_map, list(b["cert"].keys()))
+@@ -279,7 +311,8 @@
+     res = dict(blocked=b, status=st, n_correct=n_ok, n_false=n_fl, n_blocked=b["n_blocked"], n_false_removed=fr,
+                n_correct_removed=cr, duplicate_flag=dup, outcome=outcome, outcome_base=base,
+                flags=(["DUPLICATE_KEY"] if dup else []))
+-    res["randomisation"] = perm_pvalue_or_not_computed(b["cert"], tm, key_set)   # LAST: never changes the above
++    res["randomisation"] = (perm_pvalue_or_not_computed(b["cert"], tm, key_set) if compute_p else    # LAST: never
++                            not_computed_record(b["cert"], tm, key_set, reason="P_NOT_COMPUTED_BY_CALLER"))  # changes the above
+     return res
+ 
+ 

@@ -255,7 +255,8 @@ def build(inst_dir, ws_list):
             except PermissionError:
                 pass
     seen_inv = {}
-    opened_real = set()
+    opened_real = {}
+    side_to_name = {side: sname for sname, side in OPENED_SIDES}
     for ws in ws_list:
         try:
             a, b, real, cfg = inventory_template(ws)
@@ -273,7 +274,8 @@ def build(inst_dir, ws_list):
             inv_t[seen_inv[key]]["ws"].append(os.path.basename(ws))
         om_p = os.path.join(ws, "referee_sealed", "opened_map.json")
         if os.path.exists(om_p):
-            opened_real.add(RB.sha_f(om_p))
+            sname = side_to_name.get(json.load(open(om_p)).get("side"), "s4g")
+            opened_real.setdefault(f"opened_map_{sname}_hwdump", set()).add(RB.sha_f(om_p))
         im = os.path.join(ws, "operator", "isa", "isa_manifest.json")
         if os.path.exists(im):
             m = json.load(open(im))
@@ -281,8 +283,8 @@ def build(inst_dir, ws_list):
                 if nid in bound and isinstance(bound[nid], (int, type(None))):
                     for k2 in ("isa_qasm_sha256", "qpy_sha256"):
                         isa_pairs.setdefault((roles[nid], bound[nid]), set()).add(row[k2])
-    if opened_real:
-        validation["opened_map_s4g_hwdump"] = sorted(opened_real)
+    for tname, vals in sorted(opened_real.items()):
+        validation[tname] = sorted(vals)
     ids_by_role = {r: [n for n in nids if roles[n] == r] for r in RB.ROLES_RB}
     return dict(inst=inst, roles=roles, keys=keys, circ_hash=circ_hash, templates=templates, nids=nids, inv_t=inv_t,
                 isa_pairs={k: sorted(v) for k, v in isa_pairs.items() if k != "_skipped_ws"},
