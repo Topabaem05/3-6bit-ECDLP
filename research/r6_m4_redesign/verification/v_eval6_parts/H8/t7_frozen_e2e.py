@@ -81,14 +81,31 @@ def main() -> int:
 
     sigma_chmod_restore = []
     try:
-        # 1. check_user_package.py --show on frozen registration
-        rc_pkg, out_pkg = run_raw([
+        # 1. check_user_package.py --show on frozen registration:
+        #    (a) refused without -X pycache_prefix=<empty 0700 dir> (R5), (b) PACKAGE OK with it!
+        rc_pkg_no_pfx, out_pkg_no_pfx = run_raw([
             PY, "-I", "-B", os.path.join(PKG, "tools/check_user_package.py"),
+            "--registration", REG_V43, "--registration-sha256", REG_V43_SHA, "--show"
+        ], expect=1)
+        pyc_dir = os.path.join(TMP_DIR, "empty_pyc_prefix")
+        os.makedirs(pyc_dir, mode=0o700)
+        rc_pkg, out_pkg = run_raw([
+            PY, "-I", "-B", "-X", f"pycache_prefix={pyc_dir}",
+            os.path.join(PKG, "tools/check_user_package.py"),
             "--registration", REG_V43, "--registration-sha256", REG_V43_SHA, "--show"
         ], expect=0)
         pkg_check = {
-            "ok": rc_pkg == 0 and "PACKAGE OK" in out_pkg and "36" in out_pkg,
-            "exit": rc_pkg,
+            "ok": (
+                rc_pkg_no_pfx == 1
+                and "PACKAGE REFUSED" in out_pkg_no_pfx
+                and rc_pkg == 0
+                and "PACKAGE OK" in out_pkg
+                and "36" in out_pkg
+                and len(os.listdir(pyc_dir)) == 0
+            ),
+            "refused_without_pycache_prefix": rc_pkg_no_pfx == 1,
+            "exit_with_pycache_prefix": rc_pkg,
+            "pycache_prefix_still_empty": len(os.listdir(pyc_dir)) == 0,
             "summary_line": (out_pkg.splitlines() or [""])[-1][:240],
         }
 
@@ -124,15 +141,18 @@ def main() -> int:
                 reblind_body_matches += 1
         reblind_invariance_ok = (reblind_body_matches == len(inst_man["circuits"]) == 13)
 
-        # s5_publish readback-instance
+        # s5_publish readback-instance on all 4 public instance files
         rb0 = os.path.join(TMP_DIR, "rb0")
         os.makedirs(rb0)
         pub_dir = os.path.join(inst1, "public")
-        for fn in os.listdir(pub_dir):
-            shutil.copyfile(os.path.join(pub_dir, fn), os.path.join(rb0, fn))
-        rc_rb0, _ = run_cli(os.path.join(G, "s5_publish.py"), [
-            "readback-instance", "--instance", inst1, "--downloaded-dir", rb0
-        ], expect=0)
+        rc_rb0 = 0
+        for fn in ("campaign_reblinded.json", "analyst_view.json", "analyst_allowlist.json", "COMMITMENTS.txt"):
+            dst = os.path.join(rb0, fn)
+            shutil.copyfile(os.path.join(pub_dir, fn), dst)
+            rc_i, _ = run_cli(os.path.join(G, "s5_publish.py"), [
+                "readback-instance", "--instance", inst1, "--downloaded", dst
+            ], expect=0)
+            rc_rb0 |= rc_i
 
         # 3. Full Happy Path: s0_preflight -> s6_package
         STUB = load_mod(os.path.join(G, "stub_runtime_src.py"), "stub_src_t7")
