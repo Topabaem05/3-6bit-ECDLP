@@ -673,8 +673,11 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
     if final:
         met = (t("기준 {m4h_crit} {m4h_crit_n}개를 모두 충족했습니다") if ex.get("m4h_verdict") == "도달"
                else t("기준 {m4h_crit} {m4h_crit_n}개 가운데 충족하지 못한 기준이 있습니다(MILESTONE_H.md 참조)"))
-        L.append(t("- **M4H 최종 판정: {m4h_verdict} (시뮬레이션).** M4H는 하드웨어 실행 준비가 "
-                   "시뮬레이션에서 증명되었는지를 판정합니다. 판정 대상은 캠페인 v4 개정 {MfourHCampaignRev}"
+        L.append(t("- **M4H 판정: 기준 {m4h_verdict}, 가정 잡음 모형 안에서 조건부 (시뮬레이션).** M4H는 하드웨어 실행 준비가 "
+                   "시뮬레이션에서 증명되었는지를 판정합니다. 이 판정은 하드웨어 실행 준비가 끝났다는 뜻이 아닙니다: "
+                   "사용자가 요청한 Fable 최종 평가는 근거가 '모형 안에서 조건부로 기준 충족'까지만 뒷받침한다고 했고, "
+                   "하드웨어 실행 패키지는 동결 등록과 맞지 않아 NOT SOUND로 평가했습니다(결정 H-D7의 다음 캠페인 개정에서 고치는 중). "
+                   "아래 수치의 판정 대상은 캠페인 v4 개정 {MfourHCampaignRev}"
                    "(등록 파일 sha256 `{MfourHCampaignShaShort}…`)이고, 주 설계는 {m4h_design}, 고정 N_T = "
                    "{m4h_nt}입니다. {met}. 단일 검증자(V-eval3)와 병렬 "
                    "판정(기준별 검증자와 판정자)이 같은 결론을 냈고, MILESTONE_H.md의 최종 판정 기록도 "
@@ -690,7 +693,11 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
         if ex.get("m4h_hd6"):
             L.append("- **캠페인 v4.1 (결정 H-D6).** 키 무관 의존 위험 조사 뒤에 KF-G 관문, Job B의 PUB 순서 "
                      "무작위화, 캠페인 전 보정 job, 하드웨어 패키지 수정을 채택했고, 프레임 검사는 채택하지 "
-                     "않았습니다. v4.1의 검증 결과는 여기에 싣지 않습니다(논문에서는 자리표시입니다).")
+                     "않았습니다. 판정자 V-eval4는 v4.1(등록 sha256 `ef50bd3b…`)에서 H1–H8을 조건 C1–C7 아래 충족으로 "
+                     "판정했습니다. H4는 보정 사전 job을 캠페인 밖으로 셀 때만 한도 안이고, "
+                     "v4.1 정리 문서(H-D6의 마지막 항목)는 자동 모드 안전 분류기가 작성을 거부해 없습니다. "
+                     "결정 H-D7이 운영 스크립트 정렬, 사전 job을 하드 상한 안에 넣는 상한 재계산, "
+                     "중복 키 차단과 무작위화 통계량을 다룹니다. 자세한 수치는 MILESTONE_H.md에 있습니다.")
         L.append(t("- **H-direct의 위치.** H-direct는 M4R 판정 대상이 아닙니다. M4H에서 치환표 열쇠 "
                    "컴파일러로 다시 컴파일했고(기준 H1), 규칙 S 아래의 Aer 재시뮬레이션(H7)과 등록 절차 전체의 "
                    "끝에서 끝까지 성능(H3)을 판정했습니다. 결과는 위 M4H 최종 판정입니다."))
