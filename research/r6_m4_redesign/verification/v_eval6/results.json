@@ -1,0 +1,160 @@
+{
+ "status": "final",
+ "verdict": "REACHED (in-model, conditionally)",
+ "verdict_short": "REACHED",
+ "package_ready": true,
+ "registration_sha256": "668b8444aa1ed8e2acc5078b9cdb19bd6738a88a9ead205f667c228e5935fb48",
+ "milestone": "M4H (v4.3)",
+ "judge": "V-eval6 (Antigravity / Gemini 4, independent verifier sessions after Claude Opus 5.5 weekly limit on 2026-12-08 03:03 KST; no human review; no Fable 5.2 Max re-review on v4.3)",
+ "date": "2026-12-08 KST",
+ "registration": {
+  "path": "w15_campaign_v4_3/campaign_v4_3.json",
+  "sha256_on_disk_start": "668b8444aa1ed8e2acc5078b9cdb19bd6738a88a9ead205f667c228e5935fb48",
+  "sha256_on_disk_end": "668b8444aa1ed8e2acc5078b9cdb19bd6738a88a9ead205f667c228e5935fb48",
+  "all_parts_same_sha256_start_and_end": true,
+  "pins_rehashed": "76/76 at start and end of j_checks",
+  "user_package_files": 36,
+  "user_package_tree_digest": "2a839499f49d9335f9d6924be61d46dceedd4bf0f09759e05030ec2fe51e40ff",
+  "theory_supplement_file": "w15_campaign_v4_3/theory/THEOREM_v4_3.md",
+  "theory_supplement_sha256": "3763be907a6ed16ca7de5ffd26fec84348abf7394b11bdd4d256af9d2c11fcb0",
+  "analyst_allowlist_file": "w15_campaign_v4_3/analyst_allowlist_v4_3.json",
+  "analyst_allowlist_sha256": "d865c36b03d4f004667b4c0f0c72d305f110d71262ddb91c45851c6bab561004",
+  "v4_2_baselines_untouched": true
+ },
+ "criteria": {
+  "H1": {
+   "verdict": "MET",
+   "basis": "17/17 delivery blocks & circuit pins identical to v4.2; fresh coordinate-only compile (d=1..10) + QASM3 re-parse + exact 5Q statevector max noiseless TVD = 1.7707e-15 <= 1e-12; label-invariant bijection 10/10 targets & 2/2 KATs; KF exact product law TVD = 0.0 (330 CZ); 4/4 canaries, 4/4 pre-job, 4/4 probe circuits verified"
+  },
+  "H2": {
+   "verdict": "MET",
+   "basis": "H2-a/b/c/d/e/f ALL MET (closes V-eval5 H2-c2 and H2-f): 76/76 pins + 36/36 USER_PACKAGE regular files (0 bytecode/symlinks, stale w14 package refused); leakscan 0/40; 36/36 .pyc/tamper cases defeated with 0 canaries executed; PSI/SIGMA separation (SIGMA chmod 000 through pre-final and stopped close-out/packaging) + USE_LEDGER burn/reuse refusal; independent C++ SHA-256 exhaustive enumeration (43,545,600 hashes across instance public + stopped & happy return packages) -> 0 hits (6/6 synthetic positive controls recovered)"
+  },
+  "H3": {
+   "verdict": "MET",
+   "basis": "full registered v4.3 procedure (90,000 campaigns, independent Kraus + genuine per-shot row-order C sampler): K-median 1.0000 [0.9996,1.0000] (>=0.99), K-layered 1.0000 [0.9996,1.0000] (>=0.95), K-median x1.5 0.9999 [0.9994,1.0000] (>=0.90, up from 0.3591 in v4.2); 0 false certifications across 90,000 campaigns (701,920 raw targets); exact F8 corner false-stop UB sim_corner_slow 0.009098 <= 0.01 (MC 0.007960), out-of-region power e_ro=0.070 -> 0.999980, p_reset_fail=0.10 -> 1.000000"
+  },
+  "H4": {
+   "verdict": "MET (under HONOUR: IBM honours max_execution_time within 5 s [P2: 1 s] and Chain R scripts are used)",
+   "basis": "pre-job counted inside 480 s (PRE cap 35 s, outside_campaign=false); worst cap sum 458 s <= 480 s across all 18 allowed paths; worst reserve + safety = 479 s <= 480 s; worst R5 pess per-PUB expected cost 273.1 s <= 480 s; 50,000-trial adversarial MC 0 violations of 480 s (max 480.0 s) and 600 s allowance; 1 non-blocking defense-in-depth note H4-F1"
+  },
+  "H5": {
+   "verdict": "MET (under C_tau and INT; delivered noisy KF null d_tau != 1 and KF-G honest false-STOP rate MC-supported per THEOREM_v4_3 §A1.4, §A4.4)",
+   "basis": "analytic per-key <= 9.0e-7 <= 1e-6, campaign <= 9.0e-6, randomisation <= 2/10! under (U_sigma),(H_C); 0 false certifications in 418,000 null tables across 4 null families (100k uniform, 100k product marginal, 100k wrong-key noisy, 118k KF noisy; 95% CP 1-sided UB 7.17e-6); 0/278,146 KF-G alarms; rule_v42_extras v3 & referee_v42.unseal p=NOT COMPUTED exception resilience 60/60 + 27/27 verified"
+  },
+  "H6": {
+   "verdict": "MET",
+   "basis": "isolated empty-dir Job A & B runs under sys.addaudithook (-I -B -X pycache_prefix): stdlib + numpy + 8 allowed files ONLY, 0 repo/sealed/key/dmsim/qiskit/USER_PACKAGE opens, 0 bytecode; s4f_analyst.py C3 refuses 56/56 mutations across pack/run/record + 6/6 K25/K26 regressions"
+  },
+  "H7": {
+   "verdict": "MET (carried over with pin-continuity verification + independent high-res v_h7plus_check CONFIRMED)",
+   "basis": "13/13 H-direct/KF, 4/4 canary, 4/4 pre-job circuits & 6/6 shared modules SHA-256 identical to v4.1 and verification/v_h7plus_check (CONFIRMED: 39 configs max |delta eta| = 0.000472 <= 0.005, 58 steep points max |delta P| = 0.01435 <= 0.05, N=8192 |delta P| = 0.0000, pre-job thresholds 92/193/192 exact match)"
+  },
+  "H8": {
+   "verdict": "MET (known target-only key-independent noise outside C_tau reproduced & reported separately)",
+   "basis": "export_shots 4/4 + 12/12; C1 decode integrity 12/12; F13 export fidelity CLI 6/6 + API 6/6 (pre-write refusal + 1-bit flip caught); hardened ISA audit 3/3 clean + 12/12 faults + C2 10/10; P1 F8 Aer 2/2 + 6/6 exact boundary flips; 8-bit canary perm proof 0/40,319 missed; E2E faults 22/22 + 28,000 in-scope MC campaigns -> 0 false certs; p=NOT COMPUTED 40/40 + 8/8; frozen v4.3 E2E happy 48/48 + stopped SIGMA chmod 000 close-out PASS"
+  }
+ },
+ "rehearsal": {
+  "verdict": "PASS",
+  "blockers": 0,
+  "majors": 0,
+  "remaining_operator_guesses": 0,
+  "v_eval5_blockers_B1_B4_resolved": "4/4",
+  "v_eval5_guesses_G1_G8_resolved": "8/8",
+  "mandatory_rehearsal_ok": true,
+  "mandatory_rehearsal_branches": "39/39",
+  "mandatory_rehearsal_package_all": "37/37",
+  "manual_stub_walkthrough": "PASS (all guide CLI steps verbatim, 10/10 certified, 0 false, 0 hygiene findings)"
+ },
+ "adversarial_audit": {
+  "verdict": "SOUND WITH ISSUES",
+  "auditor": "Antigravity (Gemini 4) independent adversarial session (cross-model vs Claude Opus 5.5 author; NOT Fable 5.2 Max)",
+  "blockers": 0,
+  "majors": 9,
+  "nits": 12,
+  "lenses": {
+   "lens1_theory_and_proofs": "SOUND WITH ISSUES (Blocker 0 / Major 4 / Nit 5)",
+   "lens2_hardware_package": "SOUND WITH ISSUES (Blocker 0 / Major 2 / Nit 5)",
+   "lens3_scope_and_honesty": "SOUND WITH ISSUES (Blocker 0 / Major 3 / Nit 2)"
+  },
+  "note": "L2-M1 and L3-M2 (MILESTONE_H.md missing frozen v4.3 SHA-256, REPORT_R9, and handoff record) are closed directly when updating MILESTONE_H.md after this verdict. Remaining metadata/doc Majors (L1-M1..L1-M4, L2-M2, L3-M1, L3-M3) and H4-F1 are non-blocking and documented transparently without mutating the frozen bytes verified by V-eval6."
+ },
+ "hd8_items": {
+  "1_probe_f8_and_sim_region_floor": "MET",
+  "2_bytecode_verified_run_and_at_load_pins": "MET",
+  "3_return_package_sigma_hygiene_and_burn_rule": "MET",
+  "4_single_user_package_G1_G8_and_rehearsal_ok": "MET",
+  "5_p_not_computed_and_THEOREM_v4_3": "MET"
+ },
+ "v_eval5_defects_closed": {
+  "P1_two_guides": "CLOSED (single pinned USER_PACKAGE, 36 files; stale w14 package refused)",
+  "P2_v1_reblind_copy": "CLOSED (removed from USER_PACKAGE; refused by check_user_package/preflight)",
+  "P3_mandatory_rehearsal_32_35": "CLOSED (39/39 branches + 37/37 package_all, ok: true)",
+  "P4_bytecode_bypass": "CLOSED (verified_run.py + r6py -I -B -X pycache_prefix + at-load checks; 36/36 tamper defeated)",
+  "P5_stopped_attempt_sigma_leak": "CLOSED (S1-S5 hygiene + SIGMA closed on non-verdict close-out + USE_LEDGER; 0/43,545,600 hits)",
+  "P6_probe_f8_x1_5_0_3591": "CLOSED (6 exact integer F8 stats + conv_power corner calibration; x1.5 = 0.9999, K-median ADV = 0.0000)"
+ },
+ "conditions_and_limits": [
+  "Simulation only: nothing submitted to IBM; real hardware noise, billing, and cancellation behaviour are unmeasured.",
+  "H4 assumes IBM honours max_execution_time within 5 s (P2: 1 s) and operator uses registered Chain R scripts.",
+  "H5 analytic bound (9.0e-7/key, 9.0e-6/campaign) holds under (C_tau) and (INT); target-only key-independent noise is outside (C_tau) and not stopped by any gate (known limitation).",
+  "Out-of-model robustness (research/r9_robustness/REPORT_R9.md): model-based Heron r2 first-attempt success estimate is ~35-65% (typical unscreened day) or ~65-85% (screened day), <5-30% on adverse days; localized readout-discriminator mixture (e01 >= 0.45) breaks class (ii) and leaves 0.20-0.80% residual false certifications even after duplicate-key blocking.",
+  "Benchmark (r=11, classically trivial), NOT cryptanalysis.",
+  "No human review; decisions H-D1..H-D8 auto-approved pending user confirmation; no Fable 5.2 Max re-review on v4.3 (cross-model verification performed by Antigravity / Gemini 4 after Claude Opus 5.5 weekly limit).",
+  "Non-blocking audit items recorded honestly: H4-F1 (direct post-hoc budget_v42 call with forged cap > reg) and AUDIT Majors L1-M1..L1-M4, L2-M2, L3-M1, L3-M3 (L2-M1/L3-M2 closed by MILESTONE_H.md update)."
+ ],
+ "user_only_actions_before_hardware": [
+  "Confirm auto-approved decisions H-D1..H-D8 and review REPORT_R9.md out-of-model risk estimates.",
+  "Install qiskit-ibm-runtime==0.51.0 into a separate operator venv ($HOME/r6_hw_venv) and save IBM credentials outside the repo.",
+  "Run check_user_package.py --show and reblind_v4x.py prepare outside the git repo to create a fresh hardware instance.",
+  "Choose an independent public record location (and optionally a separate analyst) and publish registration/instance hashes before preflight.",
+  "Execute pre-job, probes, Job A, Job B on IBM hardware and perform final unseal & packaging per USER_PACKAGE/guide/OPERATOR_GUIDE_KO.md."
+ ],
+ "judge_checks": {
+  "script": "verification/v_eval6/j_checks.py",
+  "output": "verification/v_eval6/out/j_checks.json"
+ },
+ "inputs": {
+  "H1H2": {
+   "results_json": "verification/v_eval6_parts/H1H2/results.json",
+   "results_json_sha256": "9f3e7509ac7991a78eecf1ab00119e36a2c826fd87eb59b078622bfd4f042a8a"
+  },
+  "H3H5": {
+   "results_json": "verification/v_eval6_parts/H3H5/results.json",
+   "results_json_sha256": "77ce20b6750b416fceabb01a3ebaef72a5e686ce8de760fd248322a0c13699a4"
+  },
+  "H4H6": {
+   "results_json": "verification/v_eval6_parts/H4H6/results.json",
+   "results_json_sha256": "35ac201ba2a8719c98d1b80fc62a0da2a4dced67f9060eec65de52039f2fc80d"
+  },
+  "H8": {
+   "results_json": "verification/v_eval6_parts/H8/results.json",
+   "results_json_sha256": "b764e95c9f36bc6f64624028427e2ae804eb2ebfc1cbe3e086fbdb1de8fdd21d"
+  },
+  "REHEARSE": {
+   "results_json": "verification/v_eval6_parts/REHEARSE/results.json",
+   "results_json_sha256": "221da328c00783882d22f5b9ccba7c19c83bd08b61b698be7d6ddcd6df906f6a"
+  },
+  "AUDIT": {
+   "results_json": "verification/v_eval6_parts/AUDIT/results.json",
+   "results_json_sha256": "ad568d69acc79219238c43356ec11779bf0d3cec932ff2d0523bdb9fa78f8460"
+  },
+  "v_h7plus_check": {
+   "results_json": "verification/v_h7plus_check/results.json",
+   "results_json_sha256": "f1e53c0d449a28de0beb8ce6b33be8e31d1d5c20bf4a0dc377b9d906839488a3"
+  },
+  "r9_robustness": {
+   "results_json": "../r9_robustness/results.json",
+   "results_json_sha256": "68edc44dbf7c8a5f53ee511f94733df5f251a352748962ad07f804a547af34f7"
+  }
+ },
+ "ibm_submissions": 0,
+ "credentials_used": false,
+ "git_used": false,
+ "sealed_files_opened": 0,
+ "id_key_mapping_written": false,
+ "cross_model_verification": true,
+ "human_review": false,
+ "final_line": "MILESTONE M4H (v4.3) REACHED (in-model, conditionally): H1-H8 ALL MET on frozen campaign_v4_3.json (668b8444...5fb48), naive-operator REHEARSE PASS (0 blockers, 0 guesses, mandatory rehearsal 39/39 ok:true), adversarial 3-lens AUDIT SOUND WITH ISSUES (Blocker 0, Major 9 non-blocking metadata/doc items, Nit 12); all V-eval5 defects P1-P6 and G1-G8 closed without relaxing criteria. Simulation only under assumed noise model (see REPORT_R9.md for out-of-model caveats); hardware submission is user-only."
+}
