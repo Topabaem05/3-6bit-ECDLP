@@ -120,6 +120,35 @@ def number_lint(path: Path, raw: str) -> list[str]:
     return errs
 
 
+MATH_ONLY = {"NNinety", "NNinetyNine", "NT", "Pcert", "E", "Prob", "mathbb", "mathcal", "mathrm", "frac",
+             "tfrac", "sum", "prod", "le", "ge", "neq", "colon", "mapsto", "to", "otimes", "lambda", "alpha",
+             "theta", "eta", "pi", "phi", "varphi", "mu", "sigma", "Delta", "langle", "rangle", "bmod", "sqrt",
+             "hat", "bar", "infty", "ell", "cdot", "notin", "in", "forall", "max", "min", "sup", "log", "cos",
+             "sin", "bigl", "bigr", "Bigl", "Bigr", "left", "right", "mid", "approx", "text"}
+
+
+def math_mode_lint(path: Path, raw: str) -> list[str]:
+    """Math-only commands, '^' or '_' in text mode would stop LaTeX with 'Missing $ inserted'."""
+    t = strip_verbatim(strip_comments(raw))
+    if "\\begin{document}" in t:
+        t = t.split("\\begin{document}", 1)[1]
+    errs = []
+    for seg, is_math in mask_math(t):
+        if is_math:
+            continue
+        seg = re.sub(r"\\(label|ref|eqref|cite|citep|citet|input|includegraphics|path|url|begin|end)"
+                     r"(\[[^\]]*\])?\{[^{}]*\}", " ", seg)
+        seg = re.sub(r"\\ensuremath\{[^{}]*(\{[^{}]*\}[^{}]*)*\}", " ", seg)
+        for m in re.finditer(r"\\([A-Za-z]+)", seg):
+            if m.group(1) in MATH_ONLY:
+                a0 = max(0, m.start() - 30)
+                errs.append(f"{path.name}: math-only \\{m.group(1)} in text mode near {seg[a0:m.end()+20]!r}")
+        for m in re.finditer(r"(?<!\\)[_^]", seg):
+            a0 = max(0, m.start() - 30)
+            errs.append(f"{path.name}: unescaped '{m.group(0)}' in text mode near {seg[a0:m.end()+20]!r}")
+    return errs
+
+
 def main() -> int:
     fails: list[str] = []
     macros = defined_macros()
@@ -181,6 +210,7 @@ def main() -> int:
             if not (PAPER / m.group(1)).is_file():
                 fails.append(f"{f.name}: figure missing {m.group(1)}")
         fails += number_lint(f, raw)
+        fails += math_mode_lint(f, raw)
     for lab, fn in refs:
         if lab not in labels:
             fails.append(f"{fn}: \\ref to undefined label {lab}")
