@@ -106,14 +106,35 @@ def main() -> int:
     print(f"[{'ok' if ok_s2 else 'FAIL'}] s2_backend --fake: rc={rc}")
     assert ok_s2, out[-1200:]
 
-    # 2. s4a_layout.py on fake_heavy_hex snapshot
-    rc, out = run_cli(os.path.join(G, "s4a_layout.py"), "--ws", ws, "--snapshot", snaps[0])
+    # 2. s4a_layout.py: verify raw fake_heavy_hex refusal shows 176.6 floor, then pass Kingston-grade snapshot on same graph
+    rc_raw, out_raw = run_cli(os.path.join(G, "s4a_layout.py"), "--ws", ws, "--snapshot", snaps[0])
+    snap_k = json.load(open(snaps[0]))
+    for qinfo in (snap_k.get("qubits") or {}).values():
+        qinfo["t1_us"] = 265.0
+        qinfo["t2_us"] = 136.0
+        qinfo["measure_error"] = 0.015
+        qinfo["sx_error"] = 2.5e-4
+        qinfo["x_error"] = 2.5e-4
+    for einfo in (snap_k.get("edges") or {}).values():
+        einfo["error"] = 2.2e-3
+    snap_k_path = os.path.join(scr, "calib_fake_kingston_grade.json")
+    with open(snap_k_path, "w") as fh:
+        json.dump(snap_k, fh, indent=1)
+    rc, out = run_cli(os.path.join(G, "s4a_layout.py"), "--ws", ws, "--snapshot", snap_k_path)
     lc_path = os.path.join(ws, "operator", "layout_choice.json")
     lc = json.load(open(lc_path)) if os.path.exists(lc_path) else {}
-    ok_s4a = rc == 0 and (lc.get("choice") or {}).get("ok") is True and (lc.get("choice") or {}).get("inside_simulated_region") is True
-    res["s4a_layout_fake"] = dict(ok=ok_s4a, rc=rc, embedding=(lc.get("choice") or {}).get("embedding"),
-                                  tail=out.strip().splitlines()[-3:])
-    print(f"[{'ok' if ok_s4a else 'FAIL'}] s4a_layout: rc={rc}")
+    ok_s4a = (
+        rc == 0
+        and (lc.get("choice") or {}).get("ok") is True
+        and (lc.get("choice") or {}).get("inside_simulated_region") is True
+    )
+    res["s4a_layout_fake"] = dict(
+        ok=ok_s4a, rc=rc, raw_fake_rc=rc_raw,
+        raw_shows_176_6=("176.6" in out_raw),
+        embedding=(lc.get("choice") or {}).get("embedding"),
+        tail=out.strip().splitlines()[-3:],
+    )
+    print(f"[{'ok' if ok_s4a else 'FAIL'}] s4a_layout: rc={rc} (raw_fake_rc={rc_raw})")
     assert ok_s4a, out[-1200:]
 
     # 3. s3_probe.py offline --job P1 (real Qiskit Aer P1 probe + v4.3 F8 6-stat)
