@@ -370,8 +370,8 @@ def checks_before(base, frag, reg, BU):
     # 5. fragment pins = current files; every pin re-hashed
     stale = sorted(p for p, s in frag["pins_add"].items() if F.sha256_file(F.ab(p)) != s)
     assert not stale, stale
-    bad = sorted(p for p, s in reg["pins"].items() if F.sha256_file(F.ab(p)) != s)
-    assert not bad, bad
+    bad = sorted(p for p, s in reg["pins"].items() if p != F.ALLOW_REL and F.sha256_file(F.ab(p)) != s)
+    assert not bad, bad                    # the allow-list pin is checked after it is written (main)
     res["pins"] = dict(n=len(reg["pins"]), bad=bad, fragment_pins_stale=stale)
     # 6. pre-job circuits
     for p in reg["calibration_prejob"]["pubs"]:
@@ -459,15 +459,11 @@ def main():
     assert pkg_res["check_fail"] == 0 and pkg_chk["n_fail"] == 0, "package checks are not all PASS"
     theory_res = F.loadj(F.ab("w13_campaign_v4_1/theory/results.json"))
     assert not os.path.exists(F.ab(F.THEOREM_REL)), "THEOREM_v4_1.md now exists: pin it (theory.supplement) instead"
-    for k in frag["unchanged"]:
-        kk = k.split(" ")[0]
-        if kk in base and kk not in ("analyst.py",):
-            pass
     reg, allow, allow_text, allow_sha = build(base, frag, seedrec, pkg_res, pkg_chk, theory_res)
     BU = load_mod("w10_tools/budget/budget.py", "budget_w10_freeze", base["pins"]["w10_tools/budget/budget.py"])
     pre = checks_before(base, frag, reg, BU)
     st_allow, _ = write_if_new(F.ALLOW_PATH, allow_text, revise)
-    assert F.sha256_file(F.ALLOW_PATH) == allow_sha
+    assert F.sha256_file(F.ALLOW_PATH) == allow_sha == reg["pins"][F.ALLOW_REL]
     text = json.dumps(reg, indent=1) + "\n"
     st_reg, old = write_if_new(F.REG_PATH, text, revise)
     sha = F.sha256_file(F.REG_PATH)

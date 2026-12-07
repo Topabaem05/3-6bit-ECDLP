@@ -1,0 +1,866 @@
+{
+ "format": "r6-campaign-v4.1/1",
+ "revision": "v4.1",
+ "amendment_revision": 0,
+ "revision_note": "v4.1 (2026-12-07, simulation only, no target data exist): amendment of campaign v4 rev 1 (sha256 6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a) by decision H-D6 (MILESTONE_H.md): (1) KF-G, (2) Job B PUB-order randomisation, (3) calibration pre-job outside the campaign, (4) hardware-package fixes and the mandatory hardened ISA audit.  Item (5) (THEOREM_v4 proposition 2 wording, V-proof2 wording issues) is NOT included: see theory.item_5.  Frame consistency F-C is not adopted (amendment.frames.enabled = false).  See campaign_v4_1_revisions.json.",
+ "title": "R6 campaign v4: H-direct / T5 / (4,4), fixed N_T = 8,192, rule S v3, blind analyst, hard caps + KF-G, Job B PUB-order randomisation, calibration pre-job (v4.1)",
+ "status": "FROZEN before any target data.  Simulation only: nothing was submitted to IBM.  All noise and billing numbers are assumptions (SPEC sections 6 and 8, R5 model, kf_gap/physics).  H-D6 item (5) is pending (theory.item_5): adding it needs a revision of this registration before any data.  The v4.1 re-verification (H1-H6, H8) has not been done.",
+ "created": "2026-12-07",
+ "producer": "R6 / w13 PART freeze (w13_campaign_v4_1/freeze/f3_freeze.py)",
+ "milestone": "MILESTONE_H (M4H); decisions H-D1..H-D6 (auto-approved, user confirmation pending)",
+ "base_registration": {
+  "file": "w11_campaign_v4/campaign_v4.json",
+  "revision": 1,
+  "sha256": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a"
+ },
+ "amendment": {
+  "format": "r6-campaign-v4-amendment/1",
+  "id": "v4.1",
+  "frames": {
+   "enabled": false
+  },
+  "note": "frame consistency F-C NOT adopted (H-D6); hook kept, disabled (amendment_config() -> None)",
+  "decision": "MILESTONE_H.md H-D6",
+  "items": {
+   "1": "included (kf_g)",
+   "2": "included (job_b_pub_order)",
+   "3": "included (calibration_prejob)",
+   "4": "included (hardware_package)",
+   "5": "NOT included (theory.item_5)"
+  },
+  "fragment": {
+   "file": "w13_campaign_v4_1/protocol/campaign_v4_1_protocol_fragment.json",
+   "sha256": "801113b45903f53c6a9d03a0752cf9bfc7af997e319266e26eb0bbe86645fc82"
+  }
+ },
+ "design": {
+  "policy": "H-direct",
+  "layout": "T5",
+  "ma": 4,
+  "mb": 4,
+  "r": 11,
+  "rule_design": "H-direct/T5/(4,4)",
+  "a_stages": "W1c R-variant blocks (SPEC section 8, exact on reachable-domain columns; H-D2)",
+  "b_stages": "W1a L-direct full-domain blocks",
+  "compiler": "w8_hdirect/compile_hdirect.py (coordinates only)",
+  "transpile": "optimization_level 0 or 1 only, qubits_initially_zero=False; CZ count must stay unchanged"
+ },
+ "registers": {
+  "a": "ca",
+  "b": "cb",
+  "record": "ca[i] -> bit i, cb[i] -> bit 4+i; u = sum ca[i] 2^i, v = sum cb[i] 2^i; cell x = 16u + v"
+ },
+ "rule": {
+  "module_file": "rule_s_v3.py",
+  "module_sha256": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+  "prereg_file": "prereg_rule_s_v3.json",
+  "prereg_sha256": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+  "rule_canonical_sha256": "d8fc119ad441ebc8e5c31d9681adbd2be13c8f58e628078a9cb4eff51160eff2",
+  "constants_note": "alpha1 = alpha2 = 1e-7, statistic, theta grid, split t mod 8 < 2 -> D0 (BitArray row index), independence components and the D0 tie rule are read from the prereg file by rule_s_v3.py (sha256 checked at load)"
+ },
+ "analyst": {
+  "module_file": "analyst.py",
+  "module_sha256": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+  "analyst_view_file": "analyst_view.json",
+  "analyst_view_sha256": "b9c31ea2ad30e9673778e9db13d4559f3386d9aa0e8225b6fbc03981b8bd859f",
+  "allowlist_file": "analyst_allowlist_v4_1.json",
+  "allowlist_sha256": "cdfc457efc8299c9adeee9c3bc87ddb5a69d1d656d0bcb177f53b88bcfc3965e",
+  "entry_point": "analyst_v41.py (analyze_v41)",
+  "entry_point_sha256": "071ae9f79834df9e13ab97980a134a19f7eb40ec31a1725d19842976ab94334c",
+  "allowlist_note": "w13_campaign_v4_1/analyst_allowlist_v4_1.json (members = the protocol DRAFT's; module_sha256 (analyst.py) and analyst_view_sha256 unchanged from rev 1)"
+ },
+ "order_guard": {
+  "z": 8.0,
+  "frac": 0.01,
+  "rule": "flag iff A > E + z sqrt(E+1) + frac N for x, u or v; a flag only blocks"
+ },
+ "calibration": {
+  "patterns": {
+   "CALA": "01001101",
+   "CALB": "10110010",
+   "CALC": "00011011",
+   "CALD": "00100111"
+  },
+  "order": "ca[0..3], cb[0..3]",
+  "canary_rule": "for every CAL PUB the modal cell must equal the pattern cell; else STOP (Job A) / INVALID (Job B).  CALA, CALC, CALD give every record bit position a distinct 3-bit signature, so no non-identity record-bit permutation is invisible",
+  "circuits": {
+   "CALA": "w7_campaign/circuits/CALA.qasm",
+   "CALB": "w7_campaign/circuits/CALB.qasm",
+   "CALC": "w11_campaign_v4/circuits/CALC.qasm",
+   "CALD": "w11_campaign_v4/circuits/CALD.qasm"
+  }
+ },
+ "kat_key_set": [
+  2,
+  3
+ ],
+ "N_T": 8192,
+ "kf_g": {
+  "enabled": true,
+  "decision": "H-D6 item 1",
+  "name": "KF-G",
+  "statistic": "universal-inference independence e-value with a general alternative fitted on D0 only: Qhat_l = l Emp + (1 - l) Prod, Emp = (c0 + 1/2)/(n0 + 128), Prod = add-1/2 smoothed D0 marginal product (+1/2 per cell, n0 + 8); E = mean_l prod_{D1} Qhat_l(x) / prod_{D1} pa_hat(u) pb_hat(v) with the D1 marginal MLEs",
+  "lambdas": [
+   0.1,
+   0.3,
+   0.5,
+   0.8
+  ],
+  "split": [
+   2,
+   8
+  ],
+  "split_rule": "BitArray row index t, (t mod 8) < 2 -> D0 (identical to rule S v3; checked at run time)",
+  "alpha_KF": 0.001,
+  "threshold_log_E": 6.907755278982137,
+  "alarm": "log E >= ln(1/alpha_KF)",
+  "applies_to": {
+   "A": "KF PUB of Job A: alarm -> gate STOP (reason KF_G_ALARM)",
+   "B": "KF replica of Job B: alarm -> Job B INVALID (reason KF_REPLICA_KF_G_ALARM)"
+  },
+  "blocking_only": true,
+  "fail_closed": [
+   "KF table not analysed / job incomplete -> alarm",
+   "KF-G file missing -> STOP / INVALID",
+   "KF-G file commitment, campaign sha256, decode commitment, shot-file sha256 or module sha256 inconsistent -> STOP / INVALID",
+   "referee recomputation from the shot file differs (|d log E| > 1e-9 or alarm differs) -> STOP / INVALID",
+   "the referee reads the decode and KF-G commitments from the PUBLIC record (not from the analyst's files); a missing public record or a different commitment -> STOP / INVALID"
+  ],
+  "module_file": "w13_campaign_v4_1/protocol/kfg_v41.py",
+  "module_sha256": "e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4",
+  "wrapper_file": "w13_campaign_v4_1/protocol/analyst_v41.py",
+  "wrapper_sha256": "071ae9f79834df9e13ab97980a134a19f7eb40ec31a1725d19842976ab94334c",
+  "outputs": "kfg_<job>.json per job with commitment_sha256 = sha256(canonical core) bound to the rev-1 decode commitment; published before the referee opens the sealed map",
+  "validity": "blocking only: THEOREM_v4 proposition 2 (monotonicity) -> the per-key bound 9e-7 is unchanged.  P(false STOP) <= alpha_KF holds exactly only for an i.i.d. product KF law; the delivered noisy KF law is not exactly a product law, so the honest false-STOP rate is a Monte Carlo statement (out/p2_kfg_honest.json, out/p3_oc.json)",
+  "cost": "0 QPU s (re-uses the KF tables of Job A and Job B)"
+ },
+ "job_b_pub_order": {
+  "enabled": true,
+  "decision": "H-D6 item 2",
+  "job": "B",
+  "registered_order": "the Job B PUB list of this registration, as listed (canonical order; the analyst and the pinned exporter keep using it)",
+  "registered_ids_sha256": "3213462c5f191bea4b0357906c1fc93dc81ed6c93bdce766eb58c0e4654d5533",
+  "algorithm": "Fisher-Yates over the registered ID list with unbiased integers from HMAC-SHA256(seed, DOMAIN|draw|i|counter) (rejection sampling on 64-bit words); DOMAIN = r6-campaign-v4.1|job-B-pub-order|v1; commitment = sha256(DOMAIN|commit|sha256(json IDs)|seed)",
+  "commitment_sha256": "77e48611c073d538fafb82ed8217d9d606964ce7f025aace663d339407e92972",
+  "commitment_status": "FROZEN: drawn at the freeze step (w13_campaign_v4_1/freeze/f1_seed.py, pub_order_v41.new_seed, OS CSPRNG) into a sealed file OUTSIDE the repository (block 'pub_order': {seed, commitment_sha256}); the protocol part's draft commitment (8ab270d9...) is NOT used",
+  "seed_location": "sealed file ~/r6_sealed_campaign_v4_1/referee_sealed/pub_order_seed_v4_1.json on the freezing machine (referee only; mode 0600 in 0700 directories); released to the operator only after the Job A gate says RUN_B and before Job B is submitted; the referee passes its 'pub_order' block to referee_v41 as sealed_order.  If it is lost, Job B cannot be validated (INVALID): re-freeze before any data",
+  "module_file": "w13_campaign_v4_1/protocol/pub_order_v41.py",
+  "module_sha256": "83cbd0212256d76de342ff48220fec2c7306210b0484976584fcfd925048264d",
+  "operator_module_file": "w13_campaign_v4_1/protocol/operator_v41.py",
+  "operator_module_sha256": "dc41ee842bfab5a5d9efa6c690f257e85ae7ab0508533d4cc7c01adcdcf615da",
+  "operator_rule": [
+   "submit the Job B PUBs in derive_order(seed, registered IDs) (operator_v41.submission_pubs on the pinned prepare_pubs; circuit metadata {id} on every PUB)",
+   "re-order the returned results to the registered order BY METADATA ID (operator_v41.reorder_to_registered; refuses a missing or mismatched metadata id) and export with the pinned export_shots(..., campaign_path=registration, require_metadata_id=True)",
+   "write and publish the submission record (operator_v41.submission_record: submitted order, returned metadata order, IBM job id) with the shot files"
+  ],
+  "referee_rule": "after the sealed map is opened: pub_order_v41.verify(seed, commitment, registered IDs, submitted, returned); any failure, a missing record or a missing seal -> Job B INVALID (blocking only)",
+  "job_A": "unchanged (registered order; Job A has no targets)",
+  "validity": "blocking only; the order is a uniformly random permutation fixed before any data and independent of the keys, so every per-target bound that holds for a fixed order holds conditionally on the drawn order and therefore unconditionally",
+  "cost": "0 QPU s",
+  "reblinded_instance": "re-blinding (package secrets/reblind.py, guide U-6) replaces the Job B IDs, so this commitment does not open for the derived ID list.  A re-blinded instance must draw a NEW seed with pub_order_v41.new_seed for the derived registered Job B list into its sealed run directory and publish the new commitment with the derived registration BEFORE any data (reblind.py is not yet v4.1-aware: hardware_package.alignment_required)"
+ },
+ "calibration_prejob": {
+  "enabled": true,
+  "decision": "H-D6 item 3",
+  "job_name": "PRE",
+  "outside_campaign": true,
+  "pubs": [
+   {
+    "id": "KF0",
+    "role": "prejob",
+    "shots": 2048,
+    "circuit": "w13_campaign_v4_1/protocol/circuits/KF0.qasm",
+    "sha256": "f7249580f8330e9380267aad2c32c7f6871c05567e095587826d4aeab4444670",
+    "expected_cell": 0
+   },
+   {
+    "id": "CALZ",
+    "role": "prejob",
+    "shots": 2048,
+    "circuit": "w13_campaign_v4_1/protocol/circuits/CALZ.qasm",
+    "sha256": "3d92ebffd26174add3a323e06a60f9bdcb24b8a92e3979360d77b69d8bded0a3",
+    "expected_cell": 0
+   },
+   {
+    "id": "CALT",
+    "role": "prejob",
+    "shots": 2048,
+    "circuit": "w13_campaign_v4_1/protocol/circuits/CALT.qasm",
+    "sha256": "cc67fc256fce2c7c8a4ce0fba3c471392c541910ec4c13727fe12e3d8b5c3dd4",
+    "expected_cell": 85
+   },
+   {
+    "id": "CALZXT",
+    "role": "prejob",
+    "shots": 2048,
+    "circuit": "w13_campaign_v4_1/protocol/circuits/CALZXT.qasm",
+    "sha256": "06512821a17daa5e83cac49b5e3e58a022981c7b5c06de550eb4bfc6903b41a0",
+    "expected_cell": 0
+   }
+  ],
+  "purpose": "measure, on the day and on the campaign placement, the key-free mechanisms that the delivered KF cannot see (CZ leakage of the control, non-QND flips; crosstalk reported) and do not start when they are outside the region where class (ii) was verified in simulation (kf_gap/physics: pL_cz <= 1e-3 base leakage model, non-QND q0 <= 1 %, q1 <= 2 %, all nine SPEC settings)",
+  "placement": "same backend, same physical qubits as the campaign's T5 placement: KF0 on the five T5 qubits (control $3 -> chosen control), CALZ/CALT/CALZXT on the control, CALZXT's x gates on the control's three T5 register neighbours; transpile with optimization_level 0 or 1, qubits_initially_zero=False; KF0 must keep 330 CZ",
+  "sampler_options": "as the campaign: no twirling, no dynamical decoupling, no other error mitigation, init_qubits=True, default rep_delay recorded, shots exactly 2,048 per PUB, one IBM job",
+  "timing": "same day; after the probes; Job A submitted within 2 h of the pre-job verdict, else the verdict expires (repeat the pre-job only if the allowance rule below still holds, else no campaign)",
+  "export": "pinned export_shots(result, ids, shots_PRE.json, 'PRE', campaign_path=None, require_metadata_id=True)",
+  "rules": {
+   "S_leak": {
+    "circuit": "KF0",
+    "definition": "count of shots with u in {8,12,14,15} and v = 15",
+    "count_threshold": 92,
+    "denominator": 2048,
+    "rate_threshold": 0.044921875,
+    "protects": "pL_cz <= 1e-3",
+    "reason": "P2_LEAKAGE"
+   },
+   "S_q0": {
+    "circuit": "CALZ",
+    "definition": "count of isolated record errors (err_i = 1, err_{i-1} = err_{i+1} = 0) at cycles i = 1..6 (pattern 00000000)",
+    "count_threshold": 193,
+    "denominator": 12288,
+    "rate_threshold": 0.015706380208333332,
+    "protects": "q0 <= 1 %",
+    "reason": "P3_NONQND_Q0"
+   },
+   "S_q1": {
+    "circuit": "CALT",
+    "definition": "count of isolated record errors at cycles i = 1, 3, 5 (the 0-positions of pattern 10101010)",
+    "count_threshold": 192,
+    "denominator": 6144,
+    "rate_threshold": 0.03125,
+    "protects": "q1 <= 2 %",
+    "reason": "P4_NONQND_Q1"
+   }
+  },
+  "sanity": "P1: the modal cell of every pre-job PUB must equal expected_cell (KF0 (0,0) -> 0; CALT -> 85)",
+  "integrity": "P0: exactly the four registered IDs in the registered order, 2,048 shots each, metadata ids verified",
+  "calibration_point": {
+   "corner": {
+    "pL_cz": 0.001,
+    "q0": 0.01,
+    "q1": 0.02
+   },
+   "alpha_pre_per_rule": 0.005,
+   "rule": "count_threshold = max over the 9 SPEC settings of the (1 - alpha_pre) quantile of the exact 2,048-shot count distribution at the corner (pL_cz 1e-3 base leakage model, q0 1 %, q1 2 %) on top of the setting's dmsim noise",
+   "model_dependence": "thresholds are model values (kf_gap/physics PhysBranchDM, assumed magnitudes); hardware baselines can differ"
+  },
+  "budget": {
+   "cap_s": 30,
+   "overrun_margin_s": 5.0,
+   "cost_s": {
+    "base": {
+     "per_pub": {
+      "KF0": 2.5994496,
+      "CALZ": 2.53248,
+      "CALT": 2.53248,
+      "CALZXT": 2.53248
+     },
+     "per_pub_total": 10.196889599999999,
+     "per_job_total": 4.1968896
+    },
+    "pess": {
+     "per_pub": {
+      "KF0": 6.2005376000000005,
+      "CALZ": 6.0838016,
+      "CALT": 6.0838016,
+      "CALZXT": 6.0838016
+     },
+     "per_pub_total": 24.451942400000004,
+     "per_job_total": 9.4519424
+    }
+   },
+   "remaining_needed_before_prejob_s": 509.0,
+   "remaining_needed_after_prejob_s": 479,
+   "counted": "against the 600 s / 28-day allowance, NOT against the campaign's 480 s hard budget"
+  },
+  "consequence": "DO_NOT_START (no campaign, no conclusion) on any failed rule; START only permits Job A under the registered procedure.  The pre-job never raises a cap, never unblocks a gate and never changes a campaign job.  No target data exist when it runs, so validity is unaffected",
+  "reasons_do_not_start": [
+   "P0_* integrity",
+   "P1_MODAL_CELL_MISMATCH",
+   "P2_LEAKAGE",
+   "P3_NONQND_Q0",
+   "P4_NONQND_Q1",
+   "P5_CAP_NOT_HONOURED",
+   "P5_USAGE_WINDOW",
+   "P5_USAGE_NOT_REPORTED / MALFORMED / REMAINING_NOT_GIVEN"
+  ],
+  "report_only": [
+   "CALZ / CALT error rate and carry",
+   "CALT isolated errors at the 1-positions (q0 cross-check)",
+   "CALT sticky triples (measurement leakage)",
+   "CALZXT - CALZ error rate (crosstalk kappa)",
+   "KF0 c_ab = P(cb0 = 1 | ca3 = 1)"
+  ],
+  "publication": "shots_PRE.json sha256, the verdict file and the report-only values are published before Job A",
+  "repeat_policy": "a DO_NOT_START may be followed by a new pre-job on another day or placement (no target data exist, so this is not optional stopping on target data); every attempt is published",
+  "module_file": "w13_campaign_v4_1/protocol/prejob_v41.py",
+  "module_sha256": "d015a0e3f9e457e6f5e230f85dfd96757e2db9b7ec84498d32bd28d7c37365d1",
+  "audit_hook": "item (4) is part of this registration: the hardened ISA audit is mandatory for the pre-job too (KF0 as a KF-type circuit with ideal point mass at cell 0 and 330 CZ; CALZ / CALT / CALZXT as CAL-type circuits with the expected cells of this block); see hardware_package.hardened_audit"
+ },
+ "gate": {
+  "require_kf": true,
+  "stop_on_any_order_guard_flag": true,
+  "rules": [
+   "STOP if the job is incomplete or malformed (missing, short, unknown or duplicate PUB)",
+   "STOP on canary failure (analyst or referee recheck)",
+   "STOP on SWAP_ALARM (a KAT certifies k^-1) or PIPELINE_ERROR (a KAT certifies another key)",
+   "STOP if KF is missing, if rule S certifies a key on KF, if the KF independence e-value >= 1/alpha2, or if KF's order guard flags",
+   "STOP on any order-guard flag in the gate job",
+   "RUN_B iff both KATs PASS; otherwise STOP (no second attempt is registered)",
+   "STOP if KF-G alarms on the Job A KF table (log E >= ln 1e3) or the KF-G file is missing / inconsistent / not reproduced by the referee (kf_g block)"
+  ],
+  "code": "w13_campaign_v4_1/protocol/referee_v41.py: gate_decision_v41 (wraps the pinned w10_tools/referee/referee.py gate_decision; only adds STOP conditions)"
+ },
+ "job_b_validity": {
+  "strict_replica": true,
+  "rules": [
+   "INVALID if the job is incomplete or malformed",
+   "INVALID on canary failure (analyst or referee recheck)",
+   "INVALID if a replica KAT certifies a wrong key (k^-1 or other)",
+   "INVALID if a replica KAT is not certified (strict replica rule, revision 1)",
+   "INVALID on a KF replica alarm (certification, independence reject, order guard)",
+   "INVALID on an order-guard flag of a non-target PUB",
+   "INVALID if KF-G alarms on the KF replica or its KF-G file is missing / inconsistent / not reproduced (kf_g block)",
+   "INVALID if the Job B PUB order does not verify against the sealed seed and the registered commitment, or the submission record / seal is missing (job_b_pub_order block)"
+  ],
+  "code": "w13_campaign_v4_1/protocol/referee_v41.py: job_b_validity_v41 / campaign_referee_v41 (wraps the pinned w11_campaign_v4/referee_v4.py; only adds INVALID conditions)"
+ },
+ "outcome_table": {
+  "per_target": [
+   "CERTIFIED_CORRECT (certified key = sealed key)",
+   "FALSE_CERTIFICATION (certified key != sealed key)",
+   "NOT_CERTIFIED",
+   "NOT_ANALYZED (job not run, cut or invalid)"
+  ],
+  "campaign": {
+   "success": "Job B valid, all 10 targets CERTIFIED_CORRECT, no false certification",
+   "failure-false-certification": "Job B valid and >= 1 FALSE_CERTIFICATION (also report the others as unconfirmed)",
+   "partial": "Job B valid, 1-9 CERTIFIED_CORRECT, none false (per-key results only)",
+   "no-conclusion": "pre-submission audit alarm, gate STOP, Job B invalid, job cut by max_execution_time, export refused, or valid job with no certification, pre-job DO_NOT_START, KF-G STOP, Job B invalidated by KF-G or by a PUB-order mismatch, hardened ISA audit alarm before a submission, submitted cap above the registered cap"
+  },
+  "code": "w13_campaign_v4_1/protocol/referee_v41.py: campaign_referee_v41"
+ },
+ "second_attempt": {
+  "registered": false,
+  "reason": "pre-freeze screen out/s0c_second_attempt.json: the three H3 scenarios pass the gate in ~all trials at 8,192, so a post-STOP attempt cannot raise P(success); where it could matter (x2) no second-attempt size fits the hard cap (A + A2 + B2 caps at 1.5 x pessimistic cost: 511 s at N2 = 16,384, more for larger N2); omitting it lets the two caps use the hard budget (higher per-shot break-even)"
+ },
+ "probes": {
+  "registered": false,
+  "note": "no usage probes; if ever added they may only LOWER caps"
+ },
+ "jobs": [
+  {
+   "name": "A",
+   "kind": "gate",
+   "attempt": 1,
+   "max_execution_time_s": 133,
+   "pubs": [
+    {
+     "id": "W8EB4Y",
+     "role": "kat",
+     "shots": 8192
+    },
+    {
+     "id": "W8UABV",
+     "role": "kat",
+     "shots": 8192
+    },
+    {
+     "id": "W8Z6UM",
+     "role": "kf",
+     "shots": 8192
+    },
+    {
+     "id": "CALA",
+     "role": "cal",
+     "shots": 8192
+    },
+    {
+     "id": "CALB",
+     "role": "cal",
+     "shots": 8192
+    },
+    {
+     "id": "CALC",
+     "role": "cal",
+     "shots": 2048
+    },
+    {
+     "id": "CALD",
+     "role": "cal",
+     "shots": 2048
+    }
+   ],
+   "purpose": "KAT gate (k = 2, 3), key-free control KF, MCM readout calibration CALA/CALB, bit-order canaries CALA..CALD"
+  },
+  {
+   "name": "B",
+   "kind": "targets",
+   "attempt": 1,
+   "after": {
+    "job": "A",
+    "decision": "RUN_B"
+   },
+   "max_execution_time_s": 336,
+   "pubs": [
+    {
+     "id": "W83CG7",
+     "role": "target",
+     "shots": 8192
+    },
+    {
+     "id": "W88Y5X",
+     "role": "target",
+     "shots": 8192
+    },
+    {
+     "id": "W894WT",
+     "role": "target",
+     "shots": 8192
+    },
+    {
+     "id": "W89SZB",
+     "role": "target",
+     "shots": 8192
+    },
+    {
+     "id": "W8B8MZ",
+     "role": "target",
+     "shots": 8192
+    },
+    {
+     "id": "W8C5AG",
+     "role": "target",
+     "shots": 8192
+    },
+    {
+     "id": "W8ES7C",
+     "role": "target",
+     "shots": 8192
+    },
+    {
+     "id": "W8HPN8",
+     "role": "target",
+     "shots": 8192
+    },
+    {
+     "id": "W8WP97",
+     "role": "target",
+     "shots": 8192
+    },
+    {
+     "id": "W8WPVQ",
+     "role": "target",
+     "shots": 8192
+    },
+    {
+     "id": "W8EB4Y",
+     "role": "kat",
+     "shots": 8192
+    },
+    {
+     "id": "W8UABV",
+     "role": "kat",
+     "shots": 8192
+    },
+    {
+     "id": "W8Z6UM",
+     "role": "kf",
+     "shots": 8192
+    },
+    {
+     "id": "CALA",
+     "role": "cal",
+     "shots": 2048
+    },
+    {
+     "id": "CALB",
+     "role": "cal",
+     "shots": 2048
+    },
+    {
+     "id": "CALC",
+     "role": "cal",
+     "shots": 2048
+    },
+    {
+     "id": "CALD",
+     "role": "cal",
+     "shots": 2048
+    }
+   ],
+   "purpose": "10 targets + replica KATs + KF replica + canaries; the only job whose targets are analysed"
+  }
+ ],
+ "paths": [
+  [
+   "A"
+  ],
+  [
+   "A",
+   "B"
+  ]
+ ],
+ "budget": {
+  "limit_s": 480.0,
+  "models": {
+   "base": {
+    "overhead_s": 2.0,
+    "rep_delay_s": 0.00025
+   },
+   "pess": {
+    "overhead_s": 5.0,
+    "rep_delay_s": 0.0005
+   }
+  },
+  "durations_us": {
+   "target": {
+    "base": 42.7,
+    "pess": 86.2
+   },
+   "kat": {
+    "base": 42.7,
+    "pess": 86.2
+   },
+   "kf": {
+    "base": 42.7,
+    "pess": 86.2
+   },
+   "cal": {
+    "base": 10.0,
+    "pess": 29.2
+   }
+  },
+  "durations_note": "R5 model (SPEC section 6, ASSUMPTION): usage = sub-jobs x overhead + sum shots x (rep_delay + duration).  H-direct 42.7 / 86.2 us (W7 s5_hdirect, base / pessimistic); KF 42.34 us base (timing-matched, X1) uses the H-direct value; CAL 10.0 / 29.2 us (W7; CALC/CALD have the same 8-cycle structure).",
+  "caps_rule": "caps sum to 470 s (10 s safety below the 480 s limit) and give the same per-shot break-even c* for both jobs under the pessimistic overhead (5 s per PUB): cap_j = floor(5 n_pubs_j + shots_j c*)",
+  "c_star_ms": 2.191005608974359,
+  "rolling_cap": {
+   "rule": "before B: cap_B' = min(cap_B, floor(limit - U_A - margin)); if U_A > cap_A + margin (the platform did not honour max_execution_time) do not submit B (no conclusion)",
+   "margin_s": 5.0
+  },
+  "usage_window": "before the pre-job: the remaining Open Plan usage in the rolling 28-day window must be >= 509 s (pre-job cap 30 + campaign caps 469 + 10), else do not start; before A: >= 479 s (rev 1 rule)",
+  "v4_1_caps": {
+   "rule": "caps sum to 470 s (10 s safety below the 480 s limit) and give the same per-shot break-even c* for both jobs under the pessimistic overhead (5 s per PUB): cap_j = floor(5 n_pubs_j + shots_j c*)",
+   "c_star_ms": 2.191005608974359,
+   "caps": {
+    "A": 133,
+    "B": 336
+   },
+   "caps_equal_rev1": true,
+   "paths": {
+    "A": {
+     "cap_sum_s": 133,
+     "base_per_job_s": 14.518,
+     "base_per_pub_s": 26.518,
+     "pess_per_job_s": 30.244,
+     "pess_per_pub_s": 60.244,
+     "within_480": true
+    },
+    "A->B": {
+     "cap_sum_s": 469,
+     "base_per_job_s": 49.819,
+     "base_per_pub_s": 93.819,
+     "pess_per_job_s": 102.008,
+     "pess_per_pub_s": 212.008,
+     "within_480": true
+    }
+   },
+   "hard_budget_ok": true,
+   "note": "v4.1 adds no PUB and no shot to A or B: caps 133 / 336 s (sum 469 s), unchanged"
+  },
+  "allowance_600s": {
+   "limit_s": 600.0,
+   "campaign_cap_sum_s": 469,
+   "campaign_safety_s": 10.0,
+   "prejob_cap_s": 30.0,
+   "probes_s": {
+    "P1": 20.0,
+    "P1b": 10.0,
+    "P2_pess_if_cap_not_honoured": 13.7
+   },
+   "total_worst_s": 552.7,
+   "within_600": true,
+   "total_without_probes_s": 509.0,
+   "rules": {
+    "before_prejob": "remaining allowance >= cap_PRE + campaign caps + safety = 509 s (else do not run the pre-job: no campaign)",
+    "prejob_overrun": "U_PRE > cap_PRE + 5 s = 35 s -> DO_NOT_START (cap not honoured)",
+    "before_job_A": "remaining allowance >= campaign caps + safety = 479 s (rev 1 rule)",
+    "before_job_B": "U_A > cap_A + 5 s = 138 s -> do not submit B (no conclusion); else cap_B' = min(cap_B, floor(480 - U_A - 5))",
+    "with_all_probes": "before the probes: remaining >= 552.7 s"
+   }
+  }
+ },
+ "operator_procedure": [
+  "PRE-FLIGHT (before any QPU job): publish this registration's sha256 and RUN_FILES.sha256 (sha256 of every package file the operator chain executes or reads, written by the guide's s0_preflight.py) in a time-stamped public record; every later step re-hashes and refuses on any difference; the pre-job and every campaign submission take the sha256 read back from the public record (hardware_package fix 5).",
+  "PRE-JOB (before A, outside the campaign): run the calibration pre-job (calibration_prejob block) on the campaign placement; evaluate it with prejob_v41.evaluate; DO_NOT_START ends the attempt (no campaign).",
+  "Circuits: X1's w8_hdirect/qasm/<ID>.qasm (bundle pinned by w8_hdirect/qasm/manifest.json, operator side; check every file's sha256 against it) + CALA..CALD.  Never give circuits, laws or manifests to the analyst.",
+  "Transpile for the chosen T5 subgraph with optimization_level 0 or 1 and qubits_initially_zero=False; the CZ count of every circuit must equal the delivered count; record every ISA circuit's sha256 (operator side).",
+  "MANDATORY audits by the referee before EACH QPU job (PRE, A, B), on the delivered QASM files AND on exactly the transpiled ISA circuits of that job (exported as OpenQASM 3; same sha256 as submitted): (a) the registered audit w10_tools/referee/circuit_audit.referee_circuit_audit and (b) the hardened ISA audit (hardware_package.hardened_audit; required checks parse, native, E1_qubits, E2_edges, E3_control, C1_cz_count, C2_cz_sequence, R_registered, L1_expected_law, L2_pinned_law, S_instrument; KF and KF0 as KF-type, CALA..CALD / CALZ / CALT / CALZXT as CAL-type, placement on the chosen five T5 qubits).  Submit only with a receipt in which BOTH audits are clean; any alarm -> do not submit (no conclusion; fix and re-register).  Job B reuses the audited ISA circuits of Job A unchanged (same sha256); re-transpiling between jobs requires a new audit.",
+  "Sampler options: no twirling, no dynamical decoupling, no other error mitigation; init_qubits=True; default rep_delay recorded; shots per PUB exactly as registered; one IBM job per registered job; max_execution_time = the registered cap (or the lower rolling cap).  A submitted max_execution_time above the registered cap (or the lower rolling cap) is refused before submission; the 'cap not honoured' test uses min(submitted, registered cap) + 5 s (hardware_package fix 1).",
+  "PUBs via w10_tools/operator/export_shots.prepare_pubs (circuit metadata {id}); export with export_shots(..., require_metadata_id=True); a refused export ends the campaign with no conclusion.",
+  "Analyst: empty directory with the v4.1 allow-list files only; python -I -B; analyst_v41.analyze_v41(); publish every decode commitment_sha256 AND every KF-G commitment_sha256 before the referee opens the sealed map.",
+  "Referee: gate_decision_v41 after A (rev-1 gate + KF-G recheck), job_b_validity_v41 + referee_targets after B (rev-1 strict validity + KF-G replica + PUB-order verification); never re-analyse target data outside this registration.  The referee reads every analyst commitment (decode and KF-G) from the PUBLIC record, never from the analyst's files alone (hardware_package fix 6).",
+  "Submit B within 2 h of receiving A's results if the gate says RUN_B; record the execution gap (validity does not depend on it, THEOREM_v4 section 6 item 4; power may drop with drift).",
+  "JOB B ORDER: after RUN_B the referee releases the sealed order seed (job_b_pub_order.seed_location); the operator submits Job B in pub_order_v41.derive_order(seed, registered IDs), re-orders the results by metadata ID (operator_v41.reorder_to_registered), exports in the registered order and publishes the submission record.",
+  "SEALED MATERIAL: ID -> key maps and the Job B order seed live only in referee_sealed/ directories OUTSIDE the repository (tools/autosync.sh pushes the repository); a re-blinding run uses the fixed package secrets/reblind.py (fixes 2 and 3) extended to v4.1 (hardware_package.alignment_required)."
+ ],
+ "hardware_package": {
+  "decision": "H-D6 item 4",
+  "source": "w13_campaign_v4_1/package/ (fixed copies of w12_hw_package parts; provenance w13_campaign_v4_1/package/PROVENANCE.json; checks w13_campaign_v4_1/package/check/results.json: 21 items, 0 FAIL)",
+  "fixes": [
+   {
+    "id": 1,
+    "finding": "w12 check 3-1",
+    "fix": "budget: a submitted cap above the registered cap is refused (SUBMITTED_CAP_ABOVE_REGISTERED); the cap-not-honoured test uses min(submitted, registered) + 5 s",
+    "evidence": "package check c1 E2-E3, c7 F1"
+   },
+   {
+    "id": 2,
+    "finding": "w12 check 3-2",
+    "fix": "reblind prepare queries git before writing and removes every .gitignore it wrote when it refuses",
+    "evidence": "package check c3 S6 T2, c7 F2"
+   },
+   {
+    "id": 3,
+    "finding": "w12 check 3-3",
+    "fix": "reblind refuses a public directory that git ignores (--git-check require)",
+    "evidence": "package check c3c"
+   },
+   {
+    "id": 4,
+    "finding": "w12 check 3-4",
+    "fix": "hardened ISA audit CLI accepts a derived (re-blinded) registration, its operator manifest and sealed map (sha256 required)",
+    "evidence": "package check c3b"
+   },
+   {
+    "id": 5,
+    "finding": "w12 check 3-5",
+    "fix": "the guide records the sha256 of every run file and publishes RUN_FILES.sha256 with the registration sha256 before any data; later steps refuse on any difference",
+    "evidence": "package check c4, c4b H1-H3"
+   },
+   {
+    "id": 6,
+    "finding": "w12 check 2.1 caution 1",
+    "fix": "both tool chains state and the guide's scripts check that the referee reads the commitments from the public record",
+    "evidence": "package check c4 A20, c4b G3 / H12, c7 F6"
+   }
+  ],
+  "fix_files_sha256": {
+   "1": {
+    "w13_campaign_v4_1/package/tools/budget/budget_hw.py": "f5e8c0ab987c504705be7d46aeda5f55e6cebdec42a04e265f08b9bc002224f9",
+    "w13_campaign_v4_1/package/tools/operator/export_hw.py": "f0346e45df07a94ae9e2dac56952ca9e88695f59806863f144da736b5ea83a44"
+   },
+   "2": {
+    "w13_campaign_v4_1/package/secrets/reblind.py": "f9ba766bdd22bacaca99b8484009036aa9b016c5a61e01227d1bd43b4d7839bd"
+   },
+   "3": {
+    "w13_campaign_v4_1/package/secrets/reblind.py": "f9ba766bdd22bacaca99b8484009036aa9b016c5a61e01227d1bd43b4d7839bd"
+   },
+   "4": {
+    "w13_campaign_v4_1/package/audit_tests/referee_isa_audit.py": "06566778bfec5fde727db1d3443a64cc8657efafeaaf11d9b35cac1097488506"
+   },
+   "5": {
+    "w13_campaign_v4_1/package/guide/ref/hwlib.py": "801885379d0ecae53094dfc0740ebb051a9d35e2c6a4da2d45ba3c8bb1fc738a",
+    "w13_campaign_v4_1/package/guide/ref/s0_preflight.py": "8f2ba29c8b513d20100db6f6045d05a0b478df2326b6c558597ada81581c5138"
+   },
+   "6": {
+    "w13_campaign_v4_1/package/guide/ref/s4g_referee.py": "d251b25ea8e7834eeb3a2e91057da5a7cdcb4774ce025a3922b793637ad72228",
+    "w13_campaign_v4_1/package/tools/referee/referee_hw.py": "854e9f410595d32d808d04e8a956f8475876d7f56d068e6b03dbbf91f27f7946"
+   }
+  },
+  "hardened_audit": {
+   "mandatory": true,
+   "jobs": [
+    "PRE",
+    "A",
+    "B"
+   ],
+   "files": [
+    "w13_campaign_v4_1/package/audit_tests/isa_audit.py",
+    "w13_campaign_v4_1/package/audit_tests/referee_isa_audit.py",
+    "w13_campaign_v4_1/package/audit_tests/common.py",
+    "w13_campaign_v4_1/package/audit_tests/audit_config.json",
+    "w13_campaign_v4_1/package/audit_tests/vendor/circuit_audit_w10.py",
+    "w13_campaign_v4_1/package/audit_tests/vendor/PROVENANCE.json",
+    "w8_hdirect/kf_build.py"
+   ],
+   "entry": "w13_campaign_v4_1/package/audit_tests/isa_audit.py (audit_job) via the guide's s4c_audit.py; CLI w13_campaign_v4_1/package/audit_tests/referee_isa_audit.py",
+   "required_checks": [
+    "parse",
+    "native",
+    "E1_qubits",
+    "E2_edges",
+    "E3_control",
+    "C1_cz_count",
+    "C2_cz_sequence",
+    "R_registered",
+    "L1_expected_law",
+    "L2_pinned_law",
+    "S_instrument"
+   ],
+   "check_groups": {
+    "registered_law_audit": [
+     "R_registered"
+    ],
+    "registered_operator_rule": [
+     "C1_cz_count"
+    ],
+    "placement": [
+     "E1_qubits",
+     "E2_edges",
+     "E3_control"
+    ],
+    "hardening": [
+     "parse",
+     "native",
+     "C2_cz_sequence",
+     "L1_expected_law",
+     "L2_pinned_law",
+     "S_instrument"
+    ]
+   },
+   "config_note": "audit_config.json names rev 1 as its default registration; with this registration the audit is run with --campaign / --campaign-sha256 (fix 4); the registered audit module (vendor copy) is used only because this registration pins the same w10_tools/referee/circuit_audit.py bytes",
+   "evidence": "package check c4 dry run: A 7/7, B 17/17 clean; self-test: KF CZ deletion passes the registered audit and is caught by the hardened audit (C1, C2, S); independent re-implementation c2: 0 false alarms on 102 benign, 132/132 law-changing caught",
+   "known_cost": "13/447 benign in-protocol transpile variants with `id` gates alarm (as the registered audit): safe side, may block a submission on the day"
+  },
+  "package_tree": {
+   "n_files": 208,
+   "digest": "d9b038f7781328f2ba86c97ebc4697ee513a8d805e3e78a4809268c00263aa2e",
+   "note": "aggregate digest of the package as checked (no per-file list)"
+  },
+  "operator_chain": "chain R (package/guide/ref), ALIGNED to this registration (alignment_required); chain T has no v4.1 connectors and is not registered for v4.1.  Operator-chain files are not decision-path pins: their sha256 are fixed by RUN_FILES.sha256 published before any data (fix 5); the decision-path modules they call are the pins of this registration",
+  "alignment_required": [
+   "chain R: use the registered pub_order_v41 (sealed seed, registered commitment) instead of the rehearsal runtime draw (guide/ref/s4p_order.py)",
+   "chain R: run the registered analyst entry point analyst_v41.analyze_v41 (KF-G file + commitment, published) instead of guide/ref/s4f_analyst.py (rev-1 analyst only)",
+   "chain R: evaluate the pre-job with the registered prejob_v41.evaluate on this registration's calibration_prejob block (the package's independent evaluator may stay as a cross-check: 400/400 equal)",
+   "chain R config: guide/v41_config_template.json filled with this registration (campaign, campaign_sha256, revisions, allowlist, modules.referee = w13_campaign_v4_1/protocol/referee_v41.py, v41.kfg.module = w13_campaign_v4_1/protocol/kfg_v41.py)",
+   "secrets/reblind.py: not v4.1-aware (it checks the rev-1 sha256); extend it to derive a v4.1 instance (new IDs, new Job B order seed and commitment for the derived list) before a re-blinded run",
+   "re-run the offline rehearsal, the stub-runtime rehearsal and the Aer dry run with this registration; any change of a decision-path pin requires a revision of this registration before any data"
+  ]
+ },
+ "constants": {
+  "N_T": 8192,
+  "N_KAT": 8192,
+  "N_KF": 8192,
+  "N_CAL_A_CALA_CALB": 8192,
+  "N_CAL_canary": 2048,
+  "order_guard_z": 8.0,
+  "order_guard_frac": 0.01,
+  "budget_limit_s": 480.0,
+  "caps_safety_s": 10.0,
+  "rolling_cap_margin_s": 5.0,
+  "kat_keys": [
+   2,
+   3
+  ],
+  "alpha_from_prereg": true,
+  "v4_1": {
+   "alpha_KF": 0.001,
+   "kf_g_split": [
+    2,
+    8
+   ],
+   "kf_g_lambdas": [
+    0.1,
+    0.3,
+    0.5,
+    0.8
+   ],
+   "kf_g_threshold_log_E": 6.907755278982137,
+   "N_PRE": [
+    2048
+   ],
+   "prejob_cap_s": 30,
+   "prejob_overrun_margin_s": 5.0,
+   "allowance_limit_s": 600.0
+  }
+ },
+ "pins": {
+  "w10_tools/analyst/analyst.py": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+  "w10_tools/analyst/prereg_rule_s_v3.json": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+  "w10_tools/analyst/rule_s_v3.py": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+  "w10_tools/budget/budget.py": "291c789c3bb54d44343b2e049054ca722002e1e1aaf3e92acb2c96a3c41b2481",
+  "w10_tools/leakscan.py": "19c9815234ca4419a661ed7f617ae09d15e2de16ccdf3bd017955dec4f07a1c9",
+  "w10_tools/operator/export_shots.py": "5391f7403990158ca2fa9737f85d6c6fff3b52bd396587ba48ef3ea84b5994e1",
+  "w10_tools/referee/circuit_audit.py": "6ace7c30d758c7c00ec5a2bafdbb9d9000ae2b5b75df624d3d593b33630a8757",
+  "w10_tools/referee/referee.py": "3acbbaae3e522063bde32e3f7c1a309b868bfb40712a8796de4da497e495e433",
+  "w11_campaign_v4/analyst_allowlist_v4.json": "4705238a1af9a1ed904161ce307cda47fc8ce621083e639927743cce6056249f",
+  "w11_campaign_v4/analyst_view.json": "b9c31ea2ad30e9673778e9db13d4559f3386d9aa0e8225b6fbc03981b8bd859f",
+  "w11_campaign_v4/circuits/CALC.qasm": "c67f45d719c075c0f040a5738782130b8fa1684e979b1633447b3b389bb258a8",
+  "w11_campaign_v4/circuits/CALD.qasm": "fa68b67bc6baaad35fc7c0c255640d253919e873ce22cb4845e4be3ec67ab21a",
+  "w11_campaign_v4/referee_v4.py": "42bd3f6e87ddb5d598e6a30179b49776712ab2c152d14964f9edec5112f88c1f",
+  "w13_campaign_v4_1/analyst_allowlist_v4_1.json": "cdfc457efc8299c9adeee9c3bc87ddb5a69d1d656d0bcb177f53b88bcfc3965e",
+  "w13_campaign_v4_1/package/audit_tests/audit_config.json": "3ec65604ac3fbd2c0f17a04e66e9d109cae5b96de48df4c322abf093d953d069",
+  "w13_campaign_v4_1/package/audit_tests/common.py": "64a70ce905cad76d4a99cfc40fd9468e91e126f00406969591db6f739baf37ad",
+  "w13_campaign_v4_1/package/audit_tests/isa_audit.py": "2369d75a765f3589a1d24d40e10a17cb2774c44d6f52bfa20293beffc31866a6",
+  "w13_campaign_v4_1/package/audit_tests/referee_isa_audit.py": "06566778bfec5fde727db1d3443a64cc8657efafeaaf11d9b35cac1097488506",
+  "w13_campaign_v4_1/package/audit_tests/vendor/PROVENANCE.json": "9c9a5699e9d1b9c1af0180bf1cdf2fc96ef29f7bf7d47b86ccc76ff4b1cc3082",
+  "w13_campaign_v4_1/package/audit_tests/vendor/circuit_audit_w10.py": "6ace7c30d758c7c00ec5a2bafdbb9d9000ae2b5b75df624d3d593b33630a8757",
+  "w13_campaign_v4_1/protocol/analyst_v41.py": "071ae9f79834df9e13ab97980a134a19f7eb40ec31a1725d19842976ab94334c",
+  "w13_campaign_v4_1/protocol/circuits/CALT.qasm": "cc67fc256fce2c7c8a4ce0fba3c471392c541910ec4c13727fe12e3d8b5c3dd4",
+  "w13_campaign_v4_1/protocol/circuits/CALZ.qasm": "3d92ebffd26174add3a323e06a60f9bdcb24b8a92e3979360d77b69d8bded0a3",
+  "w13_campaign_v4_1/protocol/circuits/CALZXT.qasm": "06512821a17daa5e83cac49b5e3e58a022981c7b5c06de550eb4bfc6903b41a0",
+  "w13_campaign_v4_1/protocol/circuits/KF0.qasm": "f7249580f8330e9380267aad2c32c7f6871c05567e095587826d4aeab4444670",
+  "w13_campaign_v4_1/protocol/kfg_v41.py": "e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4",
+  "w13_campaign_v4_1/protocol/operator_v41.py": "dc41ee842bfab5a5d9efa6c690f257e85ae7ab0508533d4cc7c01adcdcf615da",
+  "w13_campaign_v4_1/protocol/prejob_v41.py": "d015a0e3f9e457e6f5e230f85dfd96757e2db9b7ec84498d32bd28d7c37365d1",
+  "w13_campaign_v4_1/protocol/pub_order_v41.py": "83cbd0212256d76de342ff48220fec2c7306210b0484976584fcfd925048264d",
+  "w13_campaign_v4_1/protocol/referee_v41.py": "6f77d3d1c04591061815018ef38315cc940309d3e82d88a5d0bd235367edae54",
+  "w7_campaign/circuits/CALA.qasm": "0e3149d546b6ba02225bb5852d28d2888329136abd5a17b0ac42784116e9f98a",
+  "w7_campaign/circuits/CALB.qasm": "870f936b7e769a0e880b8e11ad02fd8ded751bffa75f9617909495a9f6470d19",
+  "w8_hdirect/compile_hdirect.py": "cd6daf6692be397b71c4104124d8cca394c96e843267c25d2b7f8283d55cb3f2",
+  "w8_hdirect/kf_build.py": "096eb0d75ecf2c293a2715c32675b57253318fd58e23c31965745b01bc121aaf",
+  "w8_hdirect/lib/lib_hdirect_T5_by_table.json": "0b67e786543747f25f43b86ca943d74587df5860f6bf220a226db80a925687ae",
+  "w8_hdirect/qasm/manifest.json": "6071e3fc031ac65dc977dd5065c5b8fc2cfd89a8f4c7b02ddff86869dc237a02",
+  "w9_rules3/prereg_rule_s_v3.json": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+  "w9_rules3/rule_s_v3.py": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9"
+ },
+ "pins_note": "sha256 of every code / data file the decision path reads (paths relative to research/r6_m4_redesign): rev-1 pins, the v4.1 protocol modules and pre-job circuits, the v4.1 allow-list, the hardened ISA audit files.  Per-ID circuit hashes are NOT written here (analyst-visible file); the circuit bundle is pinned through the operator-side manifest.  Operator-chain scripts are fixed by RUN_FILES.sha256 (hardware_package.operator_chain).",
+ "design_screens": {
+  "w11_campaign_v4/out/s0_prefreeze.json": "270c37bc1a166e85cdd16577c835089454309112d49b14c09b6e246ed3ee2335",
+  "w11_campaign_v4/out/s0b_stage_errors.json": "66d21e8d509fe7569c5ae82ec41a24cfd2c322f9a20541fc2840c6d60dd6c548",
+  "w11_campaign_v4/out/s0c_second_attempt.json": "84a7510a926fe612570b28ca6a85ef8321069c2aca6b6f148a99bab0e9718d97",
+  "w13_campaign_v4_1/protocol/out/p0_selftest.json": "0e65dde023792337b1a2e9b9f063ae6653ce4491282e45a09e1ec7f6cee15afa",
+  "w13_campaign_v4_1/protocol/out/p1_prejob.json": "1a51c46709c77ca1fb83bca0e9493fb85e335f6b2432cc6b1d0a05a9b9572b00",
+  "w13_campaign_v4_1/protocol/out/p2_kfg_honest.json": "340c745adfcd7c1400e92e593b236026f435432d3ea03fbcb4cf8772153fc67e",
+  "w13_campaign_v4_1/protocol/out/p3_oc.json": "cc7ed841d804f25c462a3b88473d14c4f487ae433ffee94cf54f45deee492965",
+  "w13_campaign_v4_1/protocol/out/p4_stress.json": "a2a71581373862f70da2341319eab8379d9a394b98a6ae3adc593fdc87aefbe3",
+  "w13_campaign_v4_1/protocol/out/p5_chain.json": "d257e4f11631c610c7ccfce8c8a26095c663dcef394e7408fe10f101717c50c3",
+  "w13_campaign_v4_1/protocol/out/p6_budget.json": "0f54070aa0a62c7daa68b1558250860e6e21eb57dc357158e1d5462d854d73b6",
+  "w13_campaign_v4_1/package/results.json": "b50de15298af7f7537d1dca2d348a135fedea5f55f2be0a2fdbe03ff656bdcc5",
+  "w13_campaign_v4_1/package/check/results.json": "541da3067f5ec02ed999f9bb181697542c4077f7f75fb3b9fc02b22624882017",
+  "w13_campaign_v4_1/theory/out/t1_kf_law.json": "176137f13974489c53dc2c41b82397fe9e9086dfb50c85e2d4a56d3eada80fd7",
+  "w13_campaign_v4_1/theory/out/t2_kfg.json": "47c29d24cdcb37b75949c3a01b6e67210da7aee608722e4ef8e1c1a79769e2f6",
+  "w13_campaign_v4_1/theory/out/t3_blocking.json": "3ebf9a77651dff4df47ea53664e56dfc76eda32d043ec03b23bc6228527d8862",
+  "w13_campaign_v4_1/freeze/out/f0_snapshot_before.json": "86fd53def1acade0e431dc8c38d938915cb6c93559ba1b064a2392f93c133fa4",
+  "w13_campaign_v4_1/freeze/out/f1_seed_commitment.json": "8bbf20b0d98869d8272ebca59f51e043dcd6e166ef3485151419d14138dbc4bd"
+ },
+ "design_screens_note": "pre-freeze simulations (no target data exist): s0 -> register CALC/CALD (canary-invisible bit permutations gave false certifications with CALA/CALB only); s0b -> mandatory delivery audit (one-stage-wrong compile errors that keep the KATs); s0c -> no second attempt; v4.1 (no target data exist): protocol p0-p6 (self-tests, pre-job thresholds, KF-G honest false STOP, OC, stress families, tool chain, budget), package results + 21-item check, theory t1-t3 (KF law, KF-G exact checks, blocking toys), freeze f0 snapshot and f1 seed commitment",
+ "theory": {
+  "document": "w9_rules3/THEOREM_v4.md",
+  "document_sha256": "7d8ba066516e3e471b7b2849649ec4fead0fc09a7f4453acf1c377263e8ac077",
+  "base_document": "w6_rigorous/THEOREM.md",
+  "base_document_sha256": "44a1393ceae33c2b373b7d7a71390ea992aa6f967ea49bdfcdc4f89bcea53c64",
+  "per_key_bound": 9e-07,
+  "campaign_bound": 9e-06,
+  "assumption": "(C_tau): each target's data, given F_0, is i.i.d. product-law or has the true key as weak f-maximiser; v4.1: conditional on F_0 enlarged by the pre-job records, the audit receipts and the sealed Job B order seed (all fixed before any target data)",
+  "v4_1_protocol_note": "KF-G (Job A STOP, Job B INVALID), the PUB-order check (Job B INVALID) and the pre-job (DO_NOT_START before any target data) only block; by THEOREM_v4 proposition 2 (monotonicity; the pre-job records are part of F_0) the per-key bound 9e-7 and the campaign bound 9e-6 of rev 1 are unchanged.",
+  "item_5": {
+   "status": "NOT DONE",
+   "reason": "THEOREM_v4_1.md does not exist: the write was stopped by a safety classifier in PART theory (theory/results.json status PARTIAL) and again in PART freeze; it was not retried and its content was not placed in any other file",
+   "known_issue": "THEOREM_v4 proposition 2 (supplement) misdescribes the delivered KF's noiseless law; see verification/v_proof2/RESULTS.md section 2 items 1-5.  V-proof2: F-analytic-v4 PROVED; the findings do not change the per-key bound or any rule of this registration",
+   "evidence_available": [
+    "w13_campaign_v4_1/theory/out/t1_kf_law.json",
+    "w13_campaign_v4_1/theory/out/t2_kfg.json",
+    "w13_campaign_v4_1/theory/out/t3_blocking.json",
+    "w13_campaign_v4_1/theory/FORMULA_INDEX.md"
+   ],
+   "required": "a person (or another session) writes the corrected theory document; then revise this registration BEFORE any data to pin it (theory.supplement) and record the revision"
+  },
+  "v_proof2": {
+   "file": "verification/v_proof2/RESULTS.md",
+   "sha256": "7c3995d79bc50587632966bbabcf70d7ea259edd49bbd26e467990048bf6dc38"
+  },
+  "supplement": null
+ }
+}
