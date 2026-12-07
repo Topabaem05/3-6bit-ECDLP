@@ -670,7 +670,41 @@ def git_protection(sealed_root, probes, public_dir_parent, mode):
         if os.path.commonpath([pp, top]) == top:
             c = _run([git, "-C", top, "check-ignore", "-q", "--", os.path.relpath(os.path.join(pp, "probe.json"), top)])
             rep["public_dir_ignored"] = c.returncode == 0
+            # w13 fix (check RESULTS 3-3): an ignored public directory means the commitment is never pushed, so the
+            # pre-run publication would silently fail.  require -> refuse; warn -> report.
+            if rep["public_dir_ignored"]:
+                msg = ("the PUBLIC directory is ignored by git (a '*' .gitignore or a rule above it): the commitment "
+                       "would never be pushed; remove the ignore rule first")
+                if mode == "require":
+                    raise ReblindError(msg)
+                rep["warning_public"] = msg
     return rep
+
+
+def git_pre_check(sealed_root, mode):
+    """w13 fix (check RESULTS 3-2): before ANY file is written, refuse a sealed root that already holds tracked files
+    (e.g. --sealed-root pointing at, or symlinked to, a tracked directory).  Read-only git query; nothing is created."""
+    if mode == "off":
+        return
+    git = shutil.which("git")
+    if not git:
+        if mode == "require":
+            raise ReblindError("git not found (use --git-check off only outside a repository)")
+        return
+    probe = os.path.realpath(sealed_root)
+    while not os.path.isdir(probe):
+        parent = os.path.dirname(probe)
+        if parent == probe:
+            return
+        probe = parent
+    r = _run([git, "-C", probe, "rev-parse", "--show-toplevel"])
+    if r.returncode != 0 or not os.path.isdir(os.path.realpath(sealed_root)):
+        return
+    top = r.stdout.strip()
+    t = _run([git, "-C", top, "ls-files", "-z", "--", os.path.relpath(os.path.realpath(sealed_root), top)])
+    if t.returncode != 0 or t.stdout:
+        raise ReblindError("files under the sealed root are TRACKED by git; remove them from the index first "
+                           "(git rm --cached) and treat their content as exposed")
 
 
 def autosync_running():
@@ -681,8 +715,10 @@ def autosync_running():
         return None
 
 
-def ensure_gitignore(dirpath):
-    """Create dirpath (0700) with a .gitignore containing '*', or check an existing one.  Returns True if created."""
+def ensure_gitignore(dirpath, made_files=None):
+    """Create dirpath (0700) with a .gitignore containing '*', or check an existing one.  Returns True if the
+    directory was created.  w13 fix (check RESULTS 3-2): a .gitignore written here is appended to `made_files`, so a
+    refused prepare removes it again (it no longer stays behind in an existing, possibly tracked, directory)."""
     created = False
     if not os.path.isdir(dirpath):
         os.makedirs(dirpath, mode=0o700)
@@ -694,6 +730,8 @@ def ensure_gitignore(dirpath):
                 raise ReblindError(f"{gi} exists without a '*' line; fix it by hand (not overwritten)")
     else:
         fd = os.open(gi, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        if made_files is not None:
+            made_files.append(gi)
         with os.fdopen(fd, "w") as fh:
             fh.write(GITIGNORE_BODY)
         with open(gi) as fh:
@@ -845,14 +883,16 @@ def prepare(args):
 
     # ---------------------------------------------------------------- write (sealed first, public staged inside it)
     made = []
+    made_files = []                                                  # w13 fix: .gitignore files written by this run
+    git_pre_check(sealed_root, args.git_check)                       # w13 fix: refuse before anything is written
     old_umask = os.umask(0o077)
     try:
-        root_created = ensure_gitignore(sealed_root)
+        root_created = ensure_gitignore(sealed_root, made_files)
         if root_created:
             made.append(sealed_root)
         os.makedirs(sealed_run, mode=0o700)
         made.append(sealed_run)
-        ensure_gitignore(sealed_run)
+        ensure_gitignore(sealed_run, made_files)
         probes = [os.path.join(sealed_run, "referee", "sealed_map.json"),
                   os.path.join(sealed_run, "operator", "circuits", "probe.qasm"), os.path.join(sealed_root, "x.json")]
         git_rep = git_protection(sealed_root, probes, public_root, args.git_check)
@@ -973,6 +1013,11 @@ def prepare(args):
     except BaseException:
         for d in reversed(made):
             shutil.rmtree(d, ignore_errors=True)
+        for p in reversed(made_files):                               # w13 fix: no leftover '*' .gitignore
+            try:
+                os.remove(p)
+            except FileNotFoundError:
+                pass
         raise
     finally:
         os.umask(old_umask)
