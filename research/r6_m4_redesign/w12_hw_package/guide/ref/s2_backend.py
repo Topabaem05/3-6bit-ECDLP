@@ -89,12 +89,12 @@ def main(argv=None):
         caps = {j["name"]: int(j["max_execution_time_s"]) for j in campaign["jobs"]}
         caps.update({f"probe_{k}": int(cfg["probe"][f"{k}_cap_s"]) for k in ("P1", "P1b", "P2")})
         opt = {}
-        for name, cap in caps.items():
+        for cap_name, cap in caps.items():
             try:
                 H.make_sampler(backend, cfg, cap)
-                opt[name] = dict(cap_s=cap, client_side_ok=True)
+                opt[cap_name] = dict(cap_s=cap, client_side_ok=True)
             except Exception as exc:
-                opt[name] = dict(cap_s=cap, client_side_ok=False, error=f"{type(exc).__name__}: {exc}"[:300])
+                opt[cap_name] = dict(cap_s=cap, client_side_ok=False, error=f"{type(exc).__name__}: {exc}"[:300])
         checks["max_execution_time_client_side"] = opt
         checks["registered_caps_settable"] = all(v["client_side_ok"] for k, v in opt.items() if not k.startswith("probe_"))
     ok = checks["operational"] and checks["if_else"] and checks["two_qubit_gate_is_cz"] and checks["enough_qubits"] \

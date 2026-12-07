@@ -8,12 +8,15 @@
                                       frozen rolling cap  min(cap, floor(limit - spent - margin - after)),
                                       ceil(factor x forecast),                    factor = 1.5
                                       floor(limit - spent - reserve - after) )    reserve = 5 s
-          spent = sum of MEASURED usage; after = worst sum of registered caps of jobs that may still follow;
-          forecast = measured-scaled R5 forecast of the next job (max over the 4 R5 variants of
-          U_measured x cost_v(next) / cost_v(measured jobs)), floored by the R5 base per-job cost of the next job
-          (guards against a zero / lagging usage report); before any measurement: the R5 pessimistic per-PUB cost.
-        * STOP also if cap_next < forecast (the job would most likely be cut: no conclusion, money spent) or
-          cap_next < 1 s.
+          spent = sum of MEASURED usage; after = worst sum of registered caps of jobs that may still follow.
+          forecast (mediant bound): under the R5 family a job's usage is a non-negative combination of per-job
+          overhead, per-PUB overhead, shots and shots x duration (base or pess durations), so
+          U_next / U_measured lies between the smallest and the largest component ratio.  forecast = the largest
+          ratio x U_measured (an upper bound if the next job behaves like the measured ones), floored by the R5 base
+          per-job cost of the next job (guards against a zero / lagging usage report).
+        * STOP also if cap_next < certain usage (smallest ratio x U_measured: the job would be cut for every cost
+          structure of the family) or cap_next < 1 s.  cap_next below the central forecast (R5 pessimistic per-PUB
+          scaling) is reported as a WARNING.
         * before the FIRST job nothing is measured: the forecast is reported (R5 pessimistic per-PUB) but does not
           lower the registered cap (only min(cap, floor(limit - reserve - after)) applies).
       The new cap is never above the frozen rolling cap, so every budget statement of rev 1 (sum of caps on every
@@ -90,23 +93,43 @@ def _finite_usage(x):
     return u
 
 
+def components(campaign, jobs, B):
+    """Non-negative cost components of a set of jobs under the R5 family: usage = a * n_jobs + o * n_pubs +
+    r * shots + k * sum(shots * duration) for unknown a, o, r, k >= 0 (durations: registered base or pess)."""
+    out = dict(per_job_overhead=0.0, per_pub_overhead=0.0, per_shot=0.0, duration_base=0.0, duration_pess=0.0)
+    for j in jobs:
+        out["per_job_overhead"] += 1.0
+        out["per_pub_overhead"] += len(j["pubs"])
+        for p in j["pubs"]:
+            n = int(p["shots"])
+            out["per_shot"] += n
+            out["duration_base"] += n * B.duration_s(campaign, p, "base")
+            out["duration_pess"] += n * B.duration_s(campaign, p, "pess")
+    return out
+
+
 def forecast(campaign, job_name, measured, B):
-    """Forecast of the next job's usage.  measured: {job: seconds} (the jobs already run)."""
+    """Forecast of the next job's usage from the MEASURED usage of the jobs already run.
+    Mediant bounds: under the R5 family every usage is a non-negative combination of the components, so
+    U_next / U_measured lies between the smallest and the largest component ratio.  forecast_s = the UPPER bound
+    (floored by the R5 base per-job cost of the next job), certain_s = the LOWER bound (the next job uses at least this
+    much if it behaves like the measured jobs), central_s = scaling with the R5 pessimistic per-PUB variant."""
     J = B.jobs_by_name(campaign)
     nxt = J[job_name]
     model = {f"{v}_{m}": B.job_cost(campaign, nxt, v, m) for v, m in VARIANTS}
     if not measured:
-        return dict(forecast_s=model["pess_per_pub"], mode="model_pess_per_pub", model_s=model, scaled_s=None,
-                    floor_s=None, floor_binds=False)
+        return dict(forecast_s=model["pess_per_pub"], mode="model_pess_per_pub", model_s=model, ratios=None,
+                    certain_s=0.0, central_s=model["pess_per_pub"], upper_s=None, floor_s=None, floor_binds=False)
     total = sum(measured.values())
-    scaled = {}
-    for v, m in VARIANTS:
-        prev = sum(B.job_cost(campaign, J[n], v, m) for n in measured)
-        scaled[f"{v}_{m}"] = total * model[f"{v}_{m}"] / prev
-    f_scaled = max(scaled.values())
+    cn = components(campaign, [nxt], B)
+    cp = components(campaign, [J[n] for n in measured], B)
+    ratios = {k: cn[k] / cp[k] for k in cn if cp[k] > 0}
+    upper = total * max(ratios.values())
+    lower = total * min(ratios.values())
+    central = total * model["pess_per_pub"] / sum(B.job_cost(campaign, J[n], "pess", "per_pub") for n in measured)
     floor = model["base_per_job"]
-    return dict(forecast_s=max(f_scaled, floor), mode="measured_scaled", model_s=model, scaled_s=scaled,
-                scaled_max_s=f_scaled, floor_s=floor, floor_binds=bool(floor > f_scaled))
+    return dict(forecast_s=max(upper, floor), mode="measured_mediant_upper", model_s=model, ratios=ratios,
+                upper_s=upper, certain_s=lower, central_s=central, floor_s=floor, floor_binds=bool(floor > upper))
 
 
 def next_job_cap(campaign, job_name, measured_usage, submitted_caps=None, factor=None, reserve_s=None,
@@ -150,13 +173,16 @@ def next_job_cap(campaign, job_name, measured_usage, submitted_caps=None, factor
     # the forecast term needs a MEASURED job (or an explicit forecast); before the first job the registered cap holds
     apply_fc = bool(measured) or forecast_s is not None
     cap = int(max(0, min(cap_reg, int(fz["cap_s"]), room, cap_fc if apply_fc else cap_reg)))
+    warnings = []
     if cap < int(min_cap_s):
         reasons.append("CAP_BELOW_MINIMUM")
-    if apply_fc and cap < fc["forecast_s"]:
-        reasons.append("CAP_BELOW_FORECAST")
+    if cap < fc["certain_s"]:
+        reasons.append("CAP_BELOW_CERTAIN_USAGE")      # the job would be cut for every R5-family cost structure
+    if apply_fc and cap < fc["central_s"]:
+        warnings.append("CAP_BELOW_CENTRAL_FORECAST")   # likely cut (operator information; not a stop by itself)
     stop = bool(reasons)
     return dict(job=job_name, campaign_sha256=campaign.sha256, cap_s=cap, stop=stop, submit=not stop,
-                reasons=sorted(reasons), spent_s=spent, measured_s=measured, submitted_caps_s=caps_sub,
+                reasons=sorted(reasons), warnings=warnings, spent_s=spent, measured_s=measured, submitted_caps_s=caps_sub,
                 params=prm, forecast=fc,
                 terms=dict(registered_cap_s=cap_reg, frozen_rolling_cap_s=int(fz["cap_s"]), forecast_cap_s=cap_fc,
                            forecast_term_applied=apply_fc, room_s=room, worst_remaining_caps_after_s=after),

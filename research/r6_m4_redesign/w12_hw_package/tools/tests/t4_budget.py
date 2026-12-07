@@ -49,10 +49,19 @@ try:
     def cost(job, v, m):
         return fb.job_cost(real, J[job], v, m)
 
+    def comps(job):
+        pubs = J[job]["pubs"]
+        dur = real["budget"]["durations_us"]
+        return dict(per_job=1.0, per_pub=float(len(pubs)), shots=float(sum(p["shots"] for p in pubs)),
+                    dur_base=sum(p["shots"] * dur[p["role"]]["base"] for p in pubs),
+                    dur_pess=sum(p["shots"] * dur[p["role"]]["pess"] for p in pubs))
+    CA, CB = comps("A"), comps("B")
+    RATIOS = {k: CB[k] / CA[k] for k in CA}
+
     def independent(UA):
-        """Own re-computation of the rule from the registration (not using budget_hw)."""
-        ratios = [cost("B", v, m) / cost("A", v, m) for v in ("base", "pess") for m in ("per_job", "per_pub")]
-        fc = max(UA * max(ratios), cost("B", "base", "per_job"))
+        """Own re-computation of the rule from the registration (not using budget_hw): mediant bounds."""
+        fc = max(UA * max(RATIOS.values()), cost("B", "base", "per_job"))
+        certain = UA * min(RATIOS.values())
         frozen_cap = min(capB, math.floor(limit - UA - 5.0))
         cap = max(0, min(capB, frozen_cap, math.ceil(1.5 * fc), math.floor(limit - UA - 5.0)))
         reasons = []
@@ -60,12 +69,12 @@ try:
             reasons.append("CAP_NOT_HONOURED:A")
         if cap < 1:
             reasons.append("CAP_BELOW_MINIMUM")
-        if cap < fc:
-            reasons.append("CAP_BELOW_FORECAST")
+        if cap < certain:
+            reasons.append("CAP_BELOW_CERTAIN_USAGE")
         return cap, sorted(reasons), fc
 
     grid = np.round(np.arange(0.0, 200.0001, 0.25), 2)
-    mism, worst, over_cap, stops = 0, 0.0, 0, {}
+    mism, worst, over_cap, stops, warns = 0, 0.0, 0, {}, {}
     first_stop = None
     first_overrun_stop = None
     for UA in grid:
@@ -73,6 +82,8 @@ try:
         cap_i, reasons_i, fc_i = independent(float(UA))
         if r["cap_s"] != cap_i or r["reasons"] != reasons_i or abs(r["forecast"]["forecast_s"] - fc_i) > 1e-9:
             mism += 1
+        for x in r["warnings"]:
+            warns[x] = warns.get(x, 0) + 1
         if r["cap_s"] > r["frozen"]["cap_s"] or r["cap_s"] > capB:
             over_cap += 1
         if r["submit"]:
@@ -90,6 +101,7 @@ try:
                          worst_total_submitted_s=worst, worst_total_bound_s=limit - 5.0,
                          first_U_A_with_stop=first_stop, first_U_A_with_overrun_stop=first_overrun_stop,
                          stop_reason_counts=stops,
+                         warning_counts=warns,
                          example_U_A_30=dict(cap_B=r30["cap_s"], forecast_B=round(r30["forecast"]["forecast_s"], 3),
                                              terms=r30["terms"], frozen_cap=r30["frozen"]["cap_s"]),
                          example_U_A_pess_per_pub=dict(cap_B=r60["cap_s"],
@@ -99,7 +111,9 @@ try:
     r0 = BU.next_job_cap(real, "A", {})
     r1 = BU.next_job_cap(real, "B", {"A": 1.0})
     res["c_forecast"] = dict(
-        scaled_variants=r30["forecast"]["scaled_s"], floor_s=r30["forecast"]["floor_s"],
+        component_ratios_B_over_A=r30["forecast"]["ratios"], independent_ratios=RATIOS,
+        upper_at_U_A_30=r30["forecast"]["upper_s"], certain_at_U_A_30=r30["forecast"]["certain_s"],
+        central_at_U_A_30=r30["forecast"]["central_s"], floor_s=r30["forecast"]["floor_s"],
         floor_binds_at_U_A_1=r1["forecast"]["floor_binds"], cap_at_U_A_1=r1["cap_s"],
         explicit_forecast_cap=rf["cap_s"], explicit_forecast_mode=rf["forecast"]["mode"],
         first_job_cap=r0["cap_s"], first_job_registered=capA, first_job_forecast_term_applied=
