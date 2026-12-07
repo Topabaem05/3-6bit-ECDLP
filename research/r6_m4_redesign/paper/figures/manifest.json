@@ -57,6 +57,216 @@
         "KAT keys are shown sorted; no file-ID linkage."
       ],
       "not_made": []
+    },
+    "fig2_resources": {
+      "script": "r6_m4_redesign/paper/figures/scripts/fig2_resources.py",
+      "script_sha256": "714d8011aeb7b633142dcfbc8dd29920e422f1ed7bd8f030ee50ce8db750c867",
+      "figlib_sha256": "cd5962bbfbad8e57915bccfe1171f1888322f7ab6920ece8b37bf12021974bf2",
+      "outputs": [
+        {
+          "path": "r6_m4_redesign/paper/figures/fig2_resources.png",
+          "sha256": "b194aea0fe36b398b41f1ebf1f35b37bcffc451686e61ba055d0faa9c0042584"
+        },
+        {
+          "path": "r6_m4_redesign/paper/figures/fig2_resources.pdf",
+          "sha256": "a7b86b08e07f5c849b39a21c233a8d29e9c178ddb742b9b7306f1199d853b8f7"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "r1_qasm_audit/out_s5_resources.json",
+          "sha256": "cad0875a093208e4b4ba294554a2132db5215e3642fac520c06f6558e9708e6d",
+          "keys": [
+            "cz_total"
+          ]
+        },
+        {
+          "path": "r6_m4_redesign/SPEC.md",
+          "sha256": "6cb738938ca22f0a95318a6bf05ecaee841410acf4c042a63e29098eb77397f0",
+          "keys": [
+            "regex:package key is d\\* = (\\d+)#g1"
+          ]
+        },
+        {
+          "path": "r6_m4_redesign/w4_eval/out/s5_breakeven.json",
+          "sha256": "52a1faf32587e871ce221ea79d4b4ce8d7d7c147bbd0c4956313a25244bc7ce5",
+          "keys": [
+            "curves/K-good/crossings_worst_key/N90_worst=2048/cz",
+            "curves/K-good/crossings_worst_key/N90_worst=8192/cz",
+            "curves/K-good/emulated_below_base/[]/cz_effective_d7",
+            "curves/K-good/emulated_below_base/[]/n90_worst",
+            "curves/K-good/points/[]/cz_d7",
+            "curves/K-good/points/[]/cz_max",
+            "curves/K-good/points/[]/cz_min",
+            "curves/K-good/points/[]/n90_worst",
+            "curves/K-median/crossings_worst_key/N90_worst=2048/cz",
+            "curves/K-median/crossings_worst_key/N90_worst=8192/cz",
+            "curves/K-median/emulated_below_base/[]/cz_effective_d7",
+            "curves/K-median/emulated_below_base/[]/n90_worst",
+            "curves/K-median/points/[]/cz_d7",
+            "curves/K-median/points/[]/cz_max",
+            "curves/K-median/points/[]/cz_min",
+            "curves/K-median/points/[]/n90_worst",
+            "design/base_cz_d7",
+            "design/ma",
+            "design/mb"
+          ]
+        },
+        {
+          "path": "r6_m4_redesign/w4_eval/results.json",
+          "sha256": "ca4b97e42da1a3d3f968bb231f04eca71e5984dfa17cd4f819426a67d90ca196",
+          "keys": [
+            "noiseless/cz_by_design/H-direct|T5|4,4/cz_range/[]",
+            "noiseless/cz_by_design/L-conj|T5|4,4/cz_range/[]",
+            "noiseless/cz_by_design/L-direct|T5|4,4/cz_d7",
+            "noiseless/cz_by_design/L-direct|T5|4,4/cz_range/[]",
+            "noiseless/cz_by_design/L-merged|T5|4,4/cz_range/[]"
+          ]
+        }
+      ],
+      "caption_draft": "Two-qubit-gate cost and break-even. (a) CZ count per key circuit for the original package circuit (2,412 CZ, key 7 only) and the redesigned (4,4) circuits on the T5 layout; labels give the minimum to maximum over keys 1-10 (L-conj 896-914, L-merged 447-486 [structure-exposing, d readable from the circuit, hatched], L-direct 509-530, H-direct 323-337). (b) Worst-key N90 under rule R for H-direct circuits padded with logically trivial CZ pairs (W4); K-median crossings at about 423 CZ (N90 = 2,048) and 737 CZ (N90 = 8,192). Points below 330 CZ (the unpadded key-7 circuit) are an error-scaled emulation (estimate); arrows above the axis mark N90 = infinity (rule R margin below its floor), which has no position on the log axis. The curve was not recomputed under rule S. Simulation only, assumed noise model.",
+      "notes": [
+        "x-axis of (b) uses the CZ count of the key-7 member of each padded family; the per-key spread is at most +-7 CZ (cz_min/cz_max in the evidence).",
+        "Per-key CZ values are shown only as ranges (no per-key or per-file values)."
+      ],
+      "not_made": []
+    },
+    "fig3_power": {
+      "script": "r6_m4_redesign/paper/figures/scripts/fig3_power.py",
+      "script_sha256": "36583ea19be7a8983843aa6db33771d1f2ea8fcfdd7c48ebf84447248562b5ef",
+      "figlib_sha256": "cd5962bbfbad8e57915bccfe1171f1888322f7ab6920ece8b37bf12021974bf2",
+      "outputs": [
+        {
+          "path": "r6_m4_redesign/paper/figures/fig3_power.png",
+          "sha256": "104c24af25ed121a25968256ff8d5c44b073f88c8b456e60555b5f5f2d9ec630"
+        },
+        {
+          "path": "r6_m4_redesign/paper/figures/fig3_power.pdf",
+          "sha256": "00896e8939361f22e5f0a0608f262c9870fa2bc1e2c317cf0b018cdcb4d8d3a3"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "r6_m4_redesign/MILESTONE.md",
+          "sha256": "6884adfb93e3f2b4311eb57fa002e66e0da4729e52378a17da442dbdd8ef6d86",
+          "keys": [
+            "regex:P\\(certified\\) ≥ ([0-9.]+)#g1",
+            "regex:QPU 시간이 ([0-9]+) s의 ([0-9]+)%#g1",
+            "regex:QPU 시간이 ([0-9]+) s의 ([0-9]+)%#g2",
+            "regex:\\|ΔP_cert\\| ≤ ([0-9.]+)#g1",
+            "regex:분석적 상한이 ([0-9.e\\-]+) 이하#g1",
+            "regex:시행 10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)회 이상#g1"
+          ]
+        },
+        {
+          "path": "r6_m4_redesign/MILESTONE_H.md",
+          "sha256": "48607842365685aabc01eb2d2f519728a22b063c5ab9f61e31f8c460cdd53c0f",
+          "keys": [
+            "regex:고정 N_T = ([0-9,]+)#g1"
+          ]
+        },
+        {
+          "path": "r6_m4_redesign/verification/v_eval2/out/e6_D.json",
+          "sha256": "3b5412526d130f57ac6fb6e6b69ae85b157a3e25ea80a9e12a747ad6c2ac665c",
+          "keys": [
+            "fixed/10240/min_p",
+            "fixed/10240/trials_per_key",
+            "fixed/5120/min_p",
+            "fixed/5120/trials_per_key",
+            "fixed/6144/min_p",
+            "fixed/6144/trials_per_key",
+            "fixed/8192/min_p",
+            "fixed/8192/trials_per_key"
+          ]
+        },
+        {
+          "path": "r6_m4_redesign/w6_rigorous/out/s5_power.json",
+          "sha256": "da902f75a19a30851ecddb3ac8854b38bdb4e23a147fda36662b784a595abff7",
+          "keys": [
+            "rows/[]/N90_hist/[]/[]",
+            "rows/[]/N99_hist/[]/[]",
+            "rows/[]/d",
+            "rows/[]/design",
+            "rows/[]/grid/12288/p_cert",
+            "rows/[]/grid/16384/p_cert",
+            "rows/[]/grid/24576/p_cert",
+            "rows/[]/grid/32768/p_cert",
+            "rows/[]/grid/4096/p_cert",
+            "rows/[]/grid/8192/p_cert",
+            "rows/[]/scenario",
+            "summary/H-direct/T5/(4,4)|K-layered/N90_worst",
+            "summary/H-direct/T5/(4,4)|K-median/N90_worst",
+            "summary/L-direct/T5/(4,4)|K-layered/N90_worst",
+            "summary/L-direct/T5/(4,4)|K-median/N90_worst",
+            "trials"
+          ]
+        },
+        {
+          "path": "r6_m4_redesign/w7_campaign/out/s3_oc.json",
+          "sha256": "cb42d670a95b910b6347d9321857ac0841679e1a192e92e3417e9b6c0512c51c",
+          "keys": [
+            "protocol_rows/[]/N_T_hist/0",
+            "protocol_rows/[]/N_T_hist/10240",
+            "protocol_rows/[]/N_T_hist/16384",
+            "protocol_rows/[]/N_T_hist/20480",
+            "protocol_rows/[]/N_T_hist/24576",
+            "protocol_rows/[]/N_T_hist/32768",
+            "protocol_rows/[]/N_T_hist/40960",
+            "protocol_rows/[]/N_T_hist/6144",
+            "protocol_rows/[]/N_T_hist/8192",
+            "protocol_rows/[]/scenario",
+            "protocol_rows/[]/tag",
+            "protocol_rows/[]/trials"
+          ]
+        }
+      ],
+      "caption_draft": "Power of rule S (frozen preregistration v2, alpha1 = alpha2 = 1e-7). Probability that the true key is certified versus shots per key under (a) K-median and (b) K-layered noise. Thin lines join each key's Monte Carlo estimates (2,000 trials per point, at the N values visited by the N90/N99 bisection; W6a); bold lines are their pointwise minimum (worst key, log-linear interpolation, no extrapolation beyond the N range evaluated for all keys). Diamonds mark the worst-key N90 (L-direct 3,370 / 10,554; H-direct 1,046 / 2,139 shots). Dashed horizontal line: criterion D (P >= 0.9); dotted vertical line: the H-direct fixed N_T = 8,192 chosen by decision H-D1 for campaign v4 (not yet registered); triangles (size ~ share): N_T values chosen by the L-direct campaign-v3 rule in 10^4 simulated campaigns (shares printed above each panel). Stars: independent V-eval2 worst-key estimates for L-direct under K-median. Power is in-sample (statistic and visibilities were fitted to these simulated laws). Simulation only, assumed noise model.",
+      "notes": [
+        "Curves interpolate per-key MC points linearly in log N; no extrapolation outside the N range evaluated for every key.",
+        "Per-key points are plotted unlabelled, in key order (not file-ID order)."
+      ],
+      "not_made": []
+    },
+    "fig4_margins": {
+      "script": "r6_m4_redesign/paper/figures/scripts/fig4_margins.py",
+      "script_sha256": "3855f30f7e9fd5dfa1c450a1a0575563edf477e4d9d04dfbdbcbcbff86f35b0a",
+      "figlib_sha256": "cd5962bbfbad8e57915bccfe1171f1888322f7ab6920ece8b37bf12021974bf2",
+      "outputs": [
+        {
+          "path": "r6_m4_redesign/paper/figures/fig4_margins.png",
+          "sha256": "ab4aaa658def13458ff5f815144f772e966244b991eb1a1cd5171f271b427345"
+        },
+        {
+          "path": "r6_m4_redesign/paper/figures/fig4_margins.pdf",
+          "sha256": "f0a05a080382de14f359b3ec3c8023c334f8d8baed7a02aacf996c3188d555ec"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "r6_m4_redesign/w6_rigorous/out/s5b_margins.json",
+          "sha256": "f61b1b9dd323aaf1d1f28ec5e69ede0aa0673f23a895c816b5887112055e9080",
+          "keys": [
+            "designs/H-direct/T5/(4,4)/[]/SPEC_default_g/margin_min_normalised",
+            "designs/H-direct/T5/(4,4)/[]/SPEC_default_g/n_keys_negative",
+            "designs/H-direct/T5/(4,4)/[]/f",
+            "designs/H-direct/T5/(4,4)/[]/frozen/margin_min",
+            "designs/H-direct/T5/(4,4)/[]/frozen/margin_min_normalised",
+            "designs/H-direct/T5/(4,4)/[]/frozen/n_keys_negative",
+            "designs/L-direct/T5/(4,4)/[]/SPEC_default_g/margin_min_normalised",
+            "designs/L-direct/T5/(4,4)/[]/SPEC_default_g/n_keys_negative",
+            "designs/L-direct/T5/(4,4)/[]/f",
+            "designs/L-direct/T5/(4,4)/[]/frozen/margin_min",
+            "designs/L-direct/T5/(4,4)/[]/frozen/margin_min_normalised",
+            "designs/L-direct/T5/(4,4)/[]/frozen/n_keys_negative"
+          ]
+        }
+      ],
+      "caption_draft": "Class-(ii) margin of rule S under uniform noise degradation (all K-median error rates times f, T1/T2 divided by f; exact laws, W6a). (a, b) Normalised margin (margin divided by the statistic's range) of the frozen double-centred log-visibility statistic and of the statistic g first proposed in SPEC section 9, for L-direct and H-direct. For L-direct, g turns negative at x2 (8 keys), whereas the frozen statistic stays positive up to the last factor before x4. (c) Raw (unnormalised) margin of the frozen statistic, the value quoted in the text. A negative margin means the data law leaves class (ii) and the false-certification bound no longer applies. Symmetric-log y axes, linear within +-0.0001; the factor axis is categorical and no line is drawn across a sign change, because margins were computed only at the listed factors (no crossing factor is estimated). Simulation only, assumed noise model; hardware laws are not shown to lie in class (i) or (ii).",
+      "notes": [
+        "(a,b) use margin_min_normalised; (c) uses margin_min (raw).",
+        "Minimum over the 10 keys; counts of negative keys from n_keys_negative."
+      ],
+      "not_made": []
     }
   },
   "about": {
