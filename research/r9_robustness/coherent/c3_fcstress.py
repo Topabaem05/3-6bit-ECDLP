@@ -5,7 +5,9 @@ wrong candidate j != d, the rule S v3 population growth rs.growth(Q_d, j) (expec
 weakest of j's 9 pair tests, best theta).  g_wrong(d) = max_j growth(Q_d, j) > 0 means that the pair tests of a
 wrong key grow in expectation (class (ii) violated in the dangerous direction); only the independence test, the
 order guard and the campaign defences can then block a false certification.
-The TOP points by g_wrong get a single-table stress: TT i.i.d. 8,192-shot tables of Q_d analysed exactly as a target
+Sweep: every such (point, key) gets 400 rule-S tables (how often a wrong key passes its 9 pair tests, how often the
+independence test rejects, how often both).  The TOP pairs (by P(both), then min of the two, then g_wrong) get a
+single-table stress: TT i.i.d. 8,192-shot tables of Q_d analysed exactly as a target
 PUB (w11sim.analyse_pub: rule S v3 + order guard), counting raw wrong-key certifications (no gate, no replica).
 Output: out/c3_fcstress.json.  Run: OMP_NUM_THREADS=2 python -I -B c3_fcstress.py [top=12] [tables=20000]
 """
@@ -45,9 +47,29 @@ def main():
                              margin_true=float(rs.margins(Q, d)[0])))
     pos = [x for x in rows if x["g_wrong"] > 0]
     print(f"{len(rows)} (point, key) pairs, {len(pos)} with g_wrong > 0", flush=True)
-    pos.sort(key=lambda x: -x["g_wrong"])
-    sel = pos[:top]
     rng = np.random.default_rng(C.seed_of("c3_fcstress"))
+    # sweep: every (point, key) with g_wrong > 0, TS tables: how often does a WRONG key pass its 9 pair tests, how
+    # often does the independence test reject, how often both (= a rule-S false certification before uniqueness / OG)
+    TS = 400
+    for x in pos:
+        Q = C.norm(C.get_laws(x["spec"])[f"d{x['key']}"])
+        cells = K.V.WS.draw_cells(Q, 8192, TS, rng)
+        full = K.V.WS.counts_rows(cells)
+        m0 = (np.arange(8192) % rs.split_den) < rs.split_num
+        d0 = K.V.WS.counts_rows(cells[:, m0])
+        rr = rs.decide_batch(full, d0, full - d0, return_pairs=False)
+        wrong_pass = (rr["n_pass"] >= 1) & (rr["d_hat"] != x["key"])
+        x.update(sweep_tables=TS, p_wrong_key_passes_pairs=float(wrong_pass.mean()),
+                 p_indep_reject=float(rr["indep_reject"].mean()),
+                 p_both=float((wrong_pass & rr["indep_reject"]).mean()),
+                 log_EI_median=float(np.median(rr["log_EI"])),
+                 sweep_false_cert=int((rr["certified"].astype(bool) & (rr["d_hat"] != x["key"])).sum()))
+    print("sweep: pairs", len(pos), "max P(wrong key passes pairs)", max(x["p_wrong_key_passes_pairs"] for x in pos),
+          "max P(indep reject | g_wrong>0)", max(x["p_indep_reject"] for x in pos),
+          "max P(both)", max(x["p_both"] for x in pos), "false", sum(x["sweep_false_cert"] for x in pos), flush=True)
+    # stress the most dangerous pairs: rank by P(both), then by min(P(wrong passes), P(indep reject)), then g_wrong
+    pos.sort(key=lambda x: (-x["p_both"], -min(x["p_wrong_key_passes_pairs"], x["p_indep_reject"]), -x["g_wrong"]))
+    sel = pos[:top]
     stress = []
     for x in sel:
         Q = C.norm(C.get_laws(x["spec"])[f"d{x['key']}"])
@@ -70,8 +92,15 @@ def main():
                g_wrong_max=max(x["g_wrong"] for x in rows), top=stress,
                total_stress_tables=TT * len(stress), total_raw_false=sum(s["raw_false_cert"] for s in stress),
                pooled_upper95=C.upper95_one_sided(sum(s["raw_false_cert"] for s in stress), TT * len(stress)),
-               all_pairs_g_wrong_positive=[dict(tag=x["tag"], key=x["key"], g_wrong=x["g_wrong"], wrong_key=x["wrong_key"],
-                                                mi=x["mi"]) for x in pos],
+               sweep_tables_per_pair=400, sweep_total_tables=400 * len(pos),
+               sweep_false_cert_total=sum(x["sweep_false_cert"] for x in pos),
+               sweep_max_p_wrong_key_passes_pairs=max(x["p_wrong_key_passes_pairs"] for x in pos),
+               sweep_max_p_indep_reject=max(x["p_indep_reject"] for x in pos),
+               sweep_max_p_both=max(x["p_both"] for x in pos),
+               sweep_pairs_wrong_key_passes_ge_0_5=sum(1 for x in pos if x["p_wrong_key_passes_pairs"] >= 0.5),
+               all_pairs_g_wrong_positive=[{k: x[k] for k in ("tag", "key", "g_wrong", "wrong_key", "mi",
+                                                              "p_wrong_key_passes_pairs", "p_indep_reject", "p_both",
+                                                              "log_EI_median", "sweep_false_cert")} for x in pos],
                note="per (point, key) rows are key-indexed (our own compiled circuits); no delivered file IDs",
                sec=round(time.time() - t0, 1))
     C.dumpj(out, os.path.join(C.OUT, "c3_fcstress.json"))
