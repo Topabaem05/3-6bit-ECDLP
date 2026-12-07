@@ -132,6 +132,10 @@ def run_scan(public_dir, new_sealed_path, old_sealed_paths, cfg=None, r6_dir=Non
             sm = json.load(fh)
         digests.add(sha256_bytes(canonical(sm)))
     if sealed_run_dir:
+        sec_path = os.path.join(sealed_run_dir, "referee", "commitment_secret.json")
+        if os.path.exists(sec_path):
+            with open(sec_path) as fh:
+                forb.add(json.load(fh)["salt_hex"])
         for root, _d, files in os.walk(sealed_run_dir):
             if ".public_staging" in root.split(os.sep):
                 continue

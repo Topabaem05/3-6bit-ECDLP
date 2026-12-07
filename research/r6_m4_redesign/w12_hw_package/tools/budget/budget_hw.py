@@ -14,6 +14,8 @@
           (guards against a zero / lagging usage report); before any measurement: the R5 pessimistic per-PUB cost.
         * STOP also if cap_next < forecast (the job would most likely be cut: no conclusion, money spent) or
           cap_next < 1 s.
+        * before the FIRST job nothing is measured: the forecast is reported (R5 pessimistic per-PUB) but does not
+          lower the registered cap (only min(cap, floor(limit - reserve - after)) applies).
       The new cap is never above the frozen rolling cap, so every budget statement of rev 1 (sum of caps on every
       path <= 480 s; rolling worst case <= 475 s) still holds.  factor / reserve / tolerance can be changed only by
       the registration (budget.rolling_cap.{forecast_factor, reserve_s} or the amendment "budget" block).
@@ -145,17 +147,19 @@ def next_job_cap(campaign, job_name, measured_usage, submitted_caps=None, factor
     cap_reg = int(J[job_name]["max_execution_time_s"])
     cap_fc = int(math.ceil(prm["factor"] * fc["forecast_s"]))
     room = int(math.floor(limit - spent - prm["reserve_s"] - after))
-    cap = int(max(0, min(cap_reg, int(fz["cap_s"]), cap_fc, room)))
+    # the forecast term needs a MEASURED job (or an explicit forecast); before the first job the registered cap holds
+    apply_fc = bool(measured) or forecast_s is not None
+    cap = int(max(0, min(cap_reg, int(fz["cap_s"]), room, cap_fc if apply_fc else cap_reg)))
     if cap < int(min_cap_s):
         reasons.append("CAP_BELOW_MINIMUM")
-    if cap < fc["forecast_s"]:
+    if apply_fc and cap < fc["forecast_s"]:
         reasons.append("CAP_BELOW_FORECAST")
     stop = bool(reasons)
     return dict(job=job_name, campaign_sha256=campaign.sha256, cap_s=cap, stop=stop, submit=not stop,
                 reasons=sorted(reasons), spent_s=spent, measured_s=measured, submitted_caps_s=caps_sub,
                 params=prm, forecast=fc,
                 terms=dict(registered_cap_s=cap_reg, frozen_rolling_cap_s=int(fz["cap_s"]), forecast_cap_s=cap_fc,
-                           room_s=room, worst_remaining_caps_after_s=after),
+                           forecast_term_applied=apply_fc, room_s=room, worst_remaining_caps_after_s=after),
                 frozen=dict(cap_s=int(fz["cap_s"]), stop=bool(fz["stop"])),
                 worst_total_if_submitted_s=spent + cap + after,
                 within_limit=bool(spent + cap + after <= limit))
