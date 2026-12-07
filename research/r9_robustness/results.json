@@ -1,0 +1,448 @@
+{
+  "report": "R9 Robustness, Backup, Frontier, and H7 High-Resolution Synthesis",
+  "date": "2026-12-08",
+  "simulation_only": true,
+  "model_based": true,
+  "ibm_run_performed": false,
+  "credentials_accessed": false,
+  "git_run": false,
+  "referee_sealed_read": false,
+  "id_key_mapping_written": false,
+  "provenance": {
+    "workflow": "r9-parallel-tracks",
+    "claude_opus_5_5_completed": [
+      "all 7 producer tracks (coherent, crosstalk, drift, hetero, ldirect_backup, frontier_std, v_h7plus)",
+      "6 independent checker tracks (coherent_check, crosstalk_check, drift_check, hetero_check, ldirect_backup_check, frontier_std_check)",
+      "v_h7plus_check scripts s1_validate, s2_aer (180M shots), s3_points (58 steep points + N=8192)"
+    ],
+    "handoff_reason": "Claude Opus 5.5 hit its weekly usage limit at 2026-12-08 03:03 KST",
+    "antigravity_gemini_4_completed": [
+      "v_h7plus_check remaining scripts (s4_configs, s5_prejob 72M shots, s7_crn_check, s8_rulecheck, s6_aggregate) and final RESULTS.md / results.json / COMMANDS.md",
+      "direct disk verification of all 14 producer/checker results.json & RESULTS.md files",
+      "synthesis of research/r9_robustness/REPORT_R9.md and research/r9_robustness/results.json"
+    ]
+  },
+  "tracks": {
+    "coherent": {
+      "producer_path": "research/r9_robustness/coherent/results.json",
+      "producer_sha256": "fc18a8f41d105d06c95282afdc16bdb9cb33f7ed98c67e4e1baa2258e8ca7551",
+      "checker_path": "research/r9_robustness/coherent_check/results.json",
+      "checker_sha256": "7f5f87f27966c6c0df998f419af442b98eca5450569d8d326d2894ea31e426a6",
+      "checker_verdict": "PARTLY CONFIRMED",
+      "rechecked_agreement": "19/22 agree, 3 disagree",
+      "confirmed_headlines": {
+        "k_median_limits_rad": {
+          "OR_plus": {"p99": 0.0641, "p50": 0.0774, "zero_from": 0.09},
+          "OR_minus": {"p99": 0.0706, "p50": 0.0811, "zero_from": 0.09},
+          "CP_plus": {"p99": 0.0805, "p50_range": [0.0931, 0.0939], "zero_from": 0.11},
+          "CP_minus": {"p99": 0.0818, "p50": 0.0957, "zero_from": 0.11},
+          "RB_y": {"p99_range": [0.457, 0.459], "p50_range": [0.525, 0.530], "zero_from": 0.60},
+          "RB_x": {"survives_to": 1.3, "p50": 1.45, "zero_from": 1.6}
+        },
+        "noiseless_p50_rad": {"OR_plus": 0.108, "OR_minus": 0.116, "CP_plus": 0.127, "CP_minus": 0.142, "RB_y": [0.635, 0.636]},
+        "damage_ratio_incoh_inc_over_coh_infid_at_p50": {"CP": [2.77, 2.93], "RB": [1.86, 1.90], "OR": [1.23, 1.35]},
+        "baseline_incoherent_margin": {"f99": [1.54, 1.56], "f50": [1.72, 1.725]},
+        "mixed_sign_combined_s50": [0.595, 0.60],
+        "or_cp_only_at_s07": [0.875, 0.879],
+        "false_certifications_reaching_referee": 0,
+        "false_certifications_raw_counterfactual": 0,
+        "campaigns_simulated": {"producer_coherent": 314000, "checker_coherent": 114000},
+        "prejob_behavior": {
+          "CP": "blind up to phi=pi",
+          "OR": "catches only at |eps| ~ 0.18-0.187 (2x past 0.09 cliff)",
+          "RB_y": "over-conservatively blocks well before 0.46 cliff",
+          "prejob_v41_report_bug_confirmed": true
+        },
+        "stopping_gates": ["Job A KAT NOT_CERTIFIED", "Job B strict replica KAT", "canary only at extreme RB >= 0.65 / RBx >= 1.6"],
+        "per_key_bound_failure_assumption": "Large coherent errors break class (ii) and let wrong keys pass all 9 pair tests (55/182 pairs prod; 34/77 chk); false certs are blocked only by E_I model misfit (median log E_I in [-98, -41]), not by the proven 9e-7 class-(ii) theorem."
+      },
+      "discrepancies": [
+        {
+          "item": "combined OR+CP+RB s99 / s50",
+          "producer": "0.51 / 0.645 (coarse grid 0.5, 0.6, 0.7)",
+          "checker": "0.554 / 0.631 (refined grid with 0.55, 0.65; P(0.55)=0.9965)"
+        },
+        {
+          "item": "pre-job DNS 50% point for RB(y)",
+          "producer": "theta ~ 0.15",
+          "checker": "theta ~ 0.179 (P(DNS)=0.0001 at 0.15, 0.405 at 0.175, 0.9996 at 0.20)"
+        },
+        {
+          "item": "F1 noiseless limit widening phrasing",
+          "producer": "25-35% wider",
+          "checker": "+20% to +48% (RB +20%, CP+ +37%, OR+ +39%, OR- +43%, CP- +48%)"
+        }
+      ]
+    },
+    "crosstalk": {
+      "producer_path": "research/r9_robustness/crosstalk/results.json",
+      "producer_sha256": "9ecf453faa55655e8b84870a157fa9e9f80d2bdaeb1b21c8bc7d4d8cb6588319",
+      "checker_path": "research/r9_robustness/crosstalk_check/results.json",
+      "checker_sha256": "8b15c19bcbb312a2541a380613cb4b2597e441a1b862e2e9c2bdf1eb2af42bdc",
+      "checker_verdict": "CONFIRMED",
+      "confirmed_headlines": {
+        "heron_range_zz_le_5khz": {"f_eq_max": 1.02, "p_success": 1.0},
+        "zz_cliff_4edges_khz": {
+          "20": {"p": 1.0, "f_eq": 1.30},
+          "25": {"p_range": [0.9992, 0.9998], "f_eq": 1.49},
+          "30": {"p_producer": 0.490, "p_checker": 0.4865, "f_eq": 1.72},
+          "-30": {"p_producer": 0.348, "p_checker": 0.339, "f_eq": 1.74},
+          "ge_40": {"p": 0.0}
+        },
+        "single_mechanisms_k_median": {
+          "p_md": {"le_0.05": {"p": 1.0, "f_eq": 1.50}, "0.10": {"p": 0.0}},
+          "control_spillover_c": {"le_0.3": 1.0, "0.5": [0.998, 0.9992], "1.0": 0.0},
+          "drive_phase_delta": {"le_5e-3": 1.0, "1e-2": 0.0}
+        },
+        "bundles": {
+          "plausible": {"f_eq": 1.16, "k_median": 1.0, "x1_5_producer": 0.568, "x1_5_checker": 0.563, "x2": 0.0, "effective_margin": "~1.4x"},
+          "pessimistic": {"f_eq": 1.42, "k_median": 1.0, "x1_5": 0.0, "x2": 0.0, "effective_margin": "~1.1x"},
+          "stress": {"f_eq": 1.84, "k_median_producer": 0.0013, "k_median_checker": 0.0008}
+        },
+        "false_certifications_reaching_referee": 0,
+        "false_certifications_raw_counterfactual": 0,
+        "campaigns_simulated": {"producer": 292000, "checker_total": 212000},
+        "prejob_behavior": {
+          "structurally_blind": true,
+          "max_p_dns_across_65_scenarios": 2.9e-19,
+          "prejob_v41_report_bug_confirmed": true
+        },
+        "stopping_gates": ["Job A KAT NOT_CERTIFIED", "Job B strict replica KAT"],
+        "per_key_bound_failure_assumption": "Class (ii) breaks at ZZ >= 60 kHz, delta >= 0.015, p_md >= 0.3, c ~ 10 (max wrong-key advantage 0.0046); 0/20,000 wrong certs per worst law due to weak power and 100% KAT stop."
+      },
+      "discrepancies": [
+        {
+          "item": "undocumented timing conventions (p_md start vs mid; neighbor gate order) and kappa SE definition",
+          "producer": "default convention; kappa SE 1.8e-3",
+          "checker": "cliff |delta P| <= 0.015 under alt conventions; kappa SE 2.5e-3 (verdict unchanged)"
+        }
+      ]
+    },
+    "drift": {
+      "producer_path": "research/r9_robustness/drift/results.json",
+      "producer_sha256": "dbadcf103acd5ed1410097e67d5180fa1b8544bf0330fc357213ab89e001e0b3",
+      "checker_path": "research/r9_robustness/drift_check/results.json",
+      "checker_sha256": "2678bce508a1d43a466390a2814ff9fe49cf6843a6ecaa3a0ccb12d490d4c6e0",
+      "checker_verdict": "CONFIRMED (with 4 minor corrections)",
+      "confirmed_headlines": {
+        "proposition_d1_confirmed": true,
+        "plausible_box_in_Md": {"producer": "1000/1000 positive (min +1.2e-3)", "checker": "150/150 positive (min +3.4e-3)", "hill_climb_corner": -2.36e-3},
+        "in_class_drift_false_certs": 0,
+        "in_class_exact_markov_bound_max": 9.41e-8,
+        "single_state_extreme_iid_false_certs": {"producer": "0/320000", "checker": "0/80000"},
+        "false_certifications_reaching_referee": true,
+        "readout_failure_one_pub_window_job_b": {
+          "e01_0.5": {
+            "v41_producer": "10/1000 (1.0%)",
+            "v41_checker": "99/6000 (1.65% [1.36, 2.00]%)",
+            "v42_rule_a_producer": "0/1000",
+            "v42_rule_a_checker": "0/6000"
+          },
+          "e01_0.6": {
+            "v41_producer": "83/1000 (8.3%)",
+            "v41_checker": "159/2000 (7.95% [6.84, 9.22]%)",
+            "v42_rule_a_producer": "2/1000 (0.20%)",
+            "v42_rule_a_checker": "4/2000 (0.20%)"
+          },
+          "e01_0.7": {
+            "v41_producer": "158/1000 (15.8%)",
+            "v41_checker": "279/2000 (13.95% [12.5, 15.5]%)",
+            "v42_rule_a_producer": "6/1000 (0.60%)",
+            "v42_rule_a_checker": "16/2000 (0.80%)"
+          }
+        },
+        "target_only_shot_mix_e01_0.6_p0.7": {
+          "v41_reported_tables_producer": 1861,
+          "v41_reported_tables_checker": 1907,
+          "v42_rule_a_both": 0
+        },
+        "job_b_wide_shot_mix_kfg_catch": "1000/1000 (0 reported FCs)",
+        "d0_d1_aligned_adversarial_fc": 0,
+        "stopping_gates": ["v4.2 rule (a) duplicate-key blocking (primary for localized window)", "KF-G (100% only when mixture hits KF table)", "order guard blind to in-class drift, partial on blocky e01 >= 0.6"],
+        "per_key_bound_failure_assumption": "Two-state mixture combining normal K-median shots with readout-discriminator failure (e01 >= 0.45) exits convex class (ii) M_d while normal shots retain E_I u-v dependence, falsely certifying key 1 at up to ~35% per table and reaching the referee in localized Job B windows."
+      },
+      "discrepancies": [
+        {
+          "item": "two-state mixture per-table FC rate (key 10, e01=0.45, lambda=0.8)",
+          "producer": "1334/4000 = 0.333 [0.319, 0.348]",
+          "checker": "7019/20000 = 0.351 [0.344, 0.358]"
+        },
+        {
+          "item": "e01=0.5 1-PUB window v4.1 reported FC rate",
+          "producer": "10/1000 = 1.0% [0.54, 1.83]%",
+          "checker": "99/6000 = 1.65% [1.36, 2.00]%"
+        },
+        {
+          "item": "reset-failure memory r crossing out of M_d",
+          "producer": "negative only at r = 1 (coarse grid 0.01..1)",
+          "checker": "r_cross = 0.737 (x2), 0.867 (K-median); r <= 0.5 safe range confirmed"
+        },
+        {
+          "item": "conceptual wording on shot-level mixture and CAL order-guard max",
+          "producer": "grouped shot mix under non-stationarity; CAL <= 0.784",
+          "checker": "shot-level i.i.d. mix is stationary outside M_d (genuine non-stationarity is 1-PUB window); CAL change-row max is 0.800"
+        }
+      ]
+    },
+    "hetero": {
+      "producer_path": "research/r9_robustness/hetero/results.json",
+      "producer_sha256": "9525e3a8bde527c55f32bc5f982d1f111543655db852059eb26197ea6ecc5a20",
+      "checker_path": "research/r9_robustness/hetero_check/results.json",
+      "checker_sha256": "3d74509a6300a8d9cb2fdd433a90476208415bb232137f633ca06761b27bbe1c",
+      "checker_verdict": "PARTLY CONFIRMED",
+      "confirmed_headlines": {
+        "spread_alone_sigma_le_0.4": 1.0,
+        "spread_sigma_0.6": {"producer": 0.989, "checker": 0.9935},
+        "heron_mix_H8": {
+          "producer": {"p_success": 0.864, "cluster_ci95": [0.824, 0.905], "good_days": 0.824},
+          "checker_400dev": {"p_success": 0.868, "cluster_ci95": [0.836, 0.899], "good_days": 0.848}
+        },
+        "bad_elements_5pct_H5": {
+          "producer": {"p_success": 0.909, "cluster_ci95": [0.875, 0.944]},
+          "checker": {"p_success": 0.883, "cluster_ci95": [0.848, 0.918]}
+        },
+        "bad_elements_15pct_H6": {
+          "producer": {"p_success": 0.743, "cluster_ci95": [0.674, 0.811]},
+          "checker": {"p_success": 0.650, "cluster_ci95": [0.559, 0.741]}
+        },
+        "heron_mix_plus_AB_drift_H10": {
+          "producer": {"p_success": 0.741, "cluster_ci95": [0.671, 0.810], "replica_invalid": 0.110},
+          "checker": {"p_success": 0.783, "cluster_ci95": [0.719, 0.847], "replica_invalid": 0.107}
+        },
+        "pessimistic_H12": {
+          "producer": {"p_success": 0.599, "p_start": 0.943},
+          "checker": {"p_success": 0.559, "cluster_ci95": [0.463, 0.654], "p_start": 0.919}
+        },
+        "min_eta_star_cliff": {"range": [0.05, 0.06], "auc": [0.9998, 0.9999]},
+        "worst_single_defect": "CZ (1,3) (good days 0.33 prod / 0.39 chk)",
+        "invisible_to_prejob_and_kf": ["qubit $23", "coupler (3,4) (TVD = 0)"],
+        "kf0_p_cell0_predictor": {"auc": 0.93, "threshold_0.35_bad_day_catch": [0.80, 0.83], "good_day_false_alarm": [0.074, 0.087]},
+        "false_certifications_reaching_referee": 0,
+        "false_certifications_raw_counterfactual": 0,
+        "campaigns_simulated": {"producer": 161680, "checker": 95400},
+        "stopping_gates": ["Job A KAT NOT_CERTIFIED", "Job B strict replica KAT"],
+        "per_key_bound_failure_assumption": "None observed under physical heterogeneity (0 false certs in 257k+ campaigns); class (ii) holds whenever individual elements stay in M_d."
+      },
+      "discrepancies": [
+        {
+          "item": "H9 placement selection (best of 10) P(success)",
+          "producer": "0.974 (good days 0.973; drew independent day factor per candidate, median 0.777)",
+          "checker": "H9s (shared day factor, 200 devices): 0.925 [0.890, 0.960], good days 0.910 (days < x1.5: 13.5% vs 3.5%)"
+        },
+        {
+          "item": "95% confidence intervals for P(success)",
+          "producer": "campaign-level Wilson CIs (~3x too narrow, e.g. H8 [0.858, 0.871])",
+          "checker": "device-clustered CIs (e.g. prod H8 [0.824, 0.905], chk H8 [0.836, 0.899])"
+        },
+        {
+          "item": "pooled pre-job bad-day catch / AUC / H12 P(START)",
+          "producer": "10.0% / AUC 0.68 / P(START) >= 0.94",
+          "checker": "6.5% / AUC 0.57 / H12 P(START) = 0.919"
+        }
+      ]
+    },
+    "ldirect_backup": {
+      "producer_path": "research/r9_robustness/ldirect_backup/results.json",
+      "producer_sha256": "6f8ac772c9268374b9e28c37d5bdeb644f22065832d77471688add2d5eb9180f",
+      "checker_path": "research/r9_robustness/ldirect_backup_check/results.json",
+      "checker_sha256": "17d667771ed6dd2ac35f42fdd1ec5d891578cc127cb7403212c8a078234c7350",
+      "checker_verdict": "CONFIRMED",
+      "confirmed_headlines": {
+        "n8192_h3_outcome": "FAILS 2 of 3 H3 thresholds",
+        "n8192_p_success": {
+          "K-median": 1.0,
+          "K-layered_producer": 0.0435,
+          "K-layered_checker": 0.0482,
+          "K-layered_checker_ci95": [0.0442, 0.0526],
+          "x1_5": 0.0,
+          "x2": 0.0,
+          "K-good": 1.0
+        },
+        "first_n_meeting_x1_5_ge_0.90": {
+          "N": 36864,
+          "p_producer": 0.9605,
+          "p_checker": 0.9585,
+          "c_star_ms_per_shot": [0.564, 0.565],
+          "r5_recorded_ms_per_shot": [1.03, 1.28],
+          "pess_per_pub_s": 492.6,
+          "cap_sum_s": 469.0,
+          "checker_caveat": "base per-PUB (239.8 s) and pess per-job (382.6 s) fit 469 s caps; infeasibility rests on pess per-PUB or R5 1.03-1.28 ms/shot billing record"
+        },
+        "false_certifications_reaching_referee": 0,
+        "false_certifications_raw_counterfactual": 0
+      },
+      "discrepancies": []
+    },
+    "frontier_std": {
+      "producer_path": "research/r8_followup/frontier_std/results.json",
+      "producer_sha256": "6d0a618ec24b1ec16688190308ecdbd7a4ebfdbf48a4d924e3d9cbacc4a3769a",
+      "checker_path": "research/r8_followup/frontier_std_check/results.json",
+      "checker_sha256": "e88e479b333db31d9d98bd1f398e35d6527b5ab7c6d05f871805049d783daecb",
+      "checker_verdict": "CONFIRMED",
+      "confirmed_headlines": {
+        "max_certifiable_r_B_opt_H4_budget": {"K-median": 13, "K-good": 13},
+        "max_certifiable_r_with_c_star_ge_1.5ms": {"K-median": 11, "K-good": 13},
+        "max_certifiable_r_B_cons": "infeasible even at r=13",
+        "r13_B_opt_K_median": {
+          "N": 12288,
+          "N_pow2": 16384,
+          "p_x1_5_producer": [0.956, 0.946],
+          "p_x1_5_checker": [0.949, 0.946],
+          "caps_s": [35, 105, 330],
+          "c_star_v42P_ms": 1.221,
+          "c_star_v42S_ms": 1.029
+        },
+        "r13_B_opt_K_good": {
+          "N": 2048,
+          "p_x1_5_producer": 0.942,
+          "p_x1_5_checker": [0.948, 0.937],
+          "caps_s": [35, 158, 276],
+          "c_star_ms": 1.831
+        },
+        "r17_weakest_keys": "keys +/-2 mod 17 (15, 2), 3.3x-8x harder; K-median x1.5 pair growth negative",
+        "r19_r23": "non-positive x1.5 growth across all 8 designs",
+        "false_certifications_reaching_referee": 0,
+        "kf_kfg_alarms": 0
+      },
+      "discrepancies": [
+        {
+          "item": "non-verdict minor differences (B_cons r=13 K-good N bracket & L-BFGS-B visibility sensitivity)",
+          "producer": "B_cons r=13 K-good N in (81920, 98304]",
+          "checker": "B_cons r=13 K-good N in (73728, 81920]; L-BFGS-B fit sensitivity <= 0.0056 (freeze numeric V in future prereg)"
+        }
+      ]
+    },
+    "v_h7plus": {
+      "producer_path": "research/r6_m4_redesign/verification/v_h7plus/results.json",
+      "producer_sha256": "25ae062c119308762ca3b858a2c0f728a91d6ac32adbe26c57531112d454a7de",
+      "checker_path": "research/r6_m4_redesign/verification/v_h7plus_check/results.json",
+      "checker_sha256": "f1e53c0d449a28de0beb8ce6b33be8e31d1d5c20bf4a0dc377b9d906839488a3",
+      "checker_verdict": "CONFIRMED",
+      "rechecked_agreement": "12/13 agree, 1 disagree (secondary Finding F3)",
+      "confirmed_headlines": {
+        "eta_39_configs_limit_0.005": {
+          "producer_max_abs_delta": 0.00038,
+          "producer_max_abs_ci95": 0.00067,
+          "checker_mine_max_abs_delta": 0.00047,
+          "checker_mine_max_abs_ci95": 0.00097,
+          "checker_prod_counts_max_abs_delta": 0.000385,
+          "mine_vs_prod_fisher_p": 0.697
+        },
+        "n8192_36_keyed_configs": {
+          "p_cert": 1.0,
+          "max_abs_delta_p_producer": 0.0002,
+          "max_abs_delta_p_checker": 0.0,
+          "false_certs": 0,
+          "kf_kfg_alarms": 0
+        },
+        "steep_58_points_limit_0.05": {
+          "producer_resampled_max_abs_delta_p": 0.0112,
+          "producer_resampled_max_abs_ci95": 0.0213,
+          "checker_mine_resampled_max_abs_delta_p": 0.0144,
+          "checker_mine_resampled_max_abs_ci95": 0.0311,
+          "checker_prod_counts_resampled_max_abs_delta_p": 0.0095,
+          "checker_prod_counts_resampled_max_abs_ci95": 0.0202,
+          "mine_vs_prod_sum_z2": 50.45,
+          "mine_vs_prod_p": 0.75
+        },
+        "rule_implementation_check_s8": {
+          "tables": 232000,
+          "certified": 151143,
+          "cert_mismatches": 0,
+          "key_mismatches": 0
+        },
+        "prejob_4_circuits_72_configs": {
+          "exact_thresholds": {"S_leak": 92, "S_q0": 193, "S_q1": 192},
+          "producer_aer_thresholds": {"S_leak": 93, "S_q0": 193, "S_q1": 192},
+          "checker_aer_thresholds": {"S_leak": 92, "S_q0": 193, "S_q1": 191},
+          "checker_chi2_fisher_p": 0.834,
+          "checker_rule_sum_z2_p": 0.818,
+          "checker_nc3_no_leak_dephase_closed": {"chi2": 350.5, "p": 1.7e-41}
+        }
+      },
+      "discrepancies": [
+        {
+          "item": "Producer Finding F3: CRN pseudo-Aer scatter underestimates shot-noise SD",
+          "producer": "CRN underestimates shot-noise SD (first run 0.0023, 0.0012 vs quoted 0.0037, 0.0028)",
+          "checker": "NOT CONFIRMED: s7_crn_check (3 pts x R=12, T=8000, df=33) pooled CRN/sd_delta = 1.263 (p=0.0325, >1) and CRN/ind_pred = 0.978 (p=0.922); producer also misquoted point_v1_crn_pseudo shot_sd_delta (0.00335, 0.00227) / se_total (0.00391, 0.00273)"
+        }
+      ]
+    }
+  },
+  "model_based_heron_r2_success_estimate": {
+    "disclaimer": "Purely model-based synthesis of verified simulations; not an empirical IBM QPU measurement.",
+    "scenarios": [
+      {
+        "name": "Good/screened day (same-day placement selection H9s + plausible crosstalk f_eq<=1.16 + |phi|<=0.04, |eps|<=0.03 + mild A->B drift)",
+        "first_attempt_success_range": [0.65, 0.85]
+      },
+      {
+        "name": "Typical/unscreened day (random placement H8 + f_eq 1.16-1.30 + residual coherent |phi| 0.04-0.06, |eps| 0.03-0.05 + typical A->B drift H10)",
+        "first_attempt_success_range": [0.35, 0.65]
+      },
+      {
+        "name": "Adverse day (pessimistic crosstalk f_eq>=1.42 or uncalibrated |phi|>=0.08 or bad coupler (1,3)/(3,4))",
+        "first_attempt_success_range": [0.0, 0.30]
+      }
+    ],
+    "validity_note": "Failures are fail-safe (no conclusion via KAT gates) across all out-of-model families EXCEPT localized Job B readout-discriminator failure (e01 >= 0.45), where v4.2 rule (a) is mandatory and reduces reported false certifications from 1.65-15.8% to 0-0.8%."
+  },
+  "prejob_and_procedure_recommendations": [
+    {
+      "id": "R1",
+      "action": "Fix prejob_v41.report() key-name bug ('CALZ_err_rate'/'CALZXT_err_rate' instead of 'CALZ'/'CALZXT')",
+      "extra_shots": 0,
+      "r5_extra_time_s": {"per_job_base": 0.0, "per_job_pess": 0.0, "per_pub_base": 0.0, "per_pub_pess": 0.0},
+      "catches": "Restores registered report-only crosstalk diagnostic CALZXT_minus_CALZ_err (kappa)"
+    },
+    {
+      "id": "R2",
+      "action": "Register deterministic same-day key-free placement selection (prioritizing CZ (1,3) and avoiding bad couplers/control readout)",
+      "extra_shots": 0,
+      "r5_extra_time_s": {"per_job_base": 0.0, "per_job_pess": 0.0, "per_pub_base": 0.0, "per_pub_pess": 0.0},
+      "catches": "Bad couplers / TLS / poor readout (improves shared-day-factor P(success) from 0.868 to 0.925 in H9s)"
+    },
+    {
+      "id": "R3",
+      "action": "Enforce v4.2 rule (a) duplicate-key blocking + rule (b) randomization p-value + software within-table homogeneity check",
+      "extra_shots": 0,
+      "r5_extra_time_s": {"per_job_base": 0.0, "per_job_pess": 0.0, "per_pub_base": 0.0, "per_pub_pess": 0.0},
+      "catches": "Localized Job B readout-discriminator failure windows (e01 >= 0.45) that otherwise cause key-1 false certifications reaching referee"
+    },
+    {
+      "id": "R4",
+      "action": "Promote existing KF0 P(cell 0) to a day-quality pre-job gate/threshold (exploratory threshold 0.35)",
+      "extra_shots": 0,
+      "r5_extra_time_s": {"per_job_base": 0.0, "per_job_pess": 0.0, "per_pub_base": 0.0, "per_pub_pess": 0.0},
+      "catches": "Bad heterogeneous days on {$2,$3,$4,$16} (AUC 0.93; catches 80-83% of bad days at 7.4-8.7% good-day false alarm), saving 133 s Job A cap"
+    },
+    {
+      "id": "R5",
+      "action": "Add 1 PRE PUB covering qubit $23 and coupler (3,4) (2,048 shots)",
+      "extra_shots": 2048,
+      "r5_extra_time_s": {"per_job_base": 0.53, "per_job_pess": 1.20, "per_pub_base": 2.53, "per_pub_pess": 6.20},
+      "catches": "Complete TVD=0 blind spot of current PRE/KF/KF0 to $23 readout and coupler (3,4) defects"
+    },
+    {
+      "id": "R6",
+      "action": "Add 2 coherent-error amplification PRE PUBs: repeated-CZ |11> Ramsey (CP) + repeated-(sx) amplification (OR), 1,024-2,048 shots each",
+      "extra_shots": [2048, 4096],
+      "r5_extra_time_s": {"per_job_base": [0.54, 1.07], "per_job_pess": [1.08, 2.17], "per_pub_base": [4.54, 5.07], "per_pub_pess": [11.08, 12.17]},
+      "catches": "CP (100% blind in current PRE, 2.8-2.9x damage multiplier) and OR in the 0.06-0.09 rad cliff zone"
+    },
+    {
+      "id": "R7",
+      "action": "Add 1-2 superposition-state |+> neighbor-conditional ZZ / p_md Ramsey PRE PUBs, 1,024-2,048 shots each",
+      "extra_shots": [1024, 4096],
+      "r5_extra_time_s": {"per_job_base": [0.27, 1.07], "per_job_pess": [0.54, 2.17], "per_pub_base": [2.27, 5.07], "per_pub_pess": [5.54, 12.17]},
+      "catches": "Structural Z-eigenstate blindness of current PRE/KF (P(DNS) <= 2.9e-19 across all 65 crosstalk scenarios; ZZ >= 20-30 kHz, p_md >= 0.05)"
+    },
+    {
+      "id": "R8",
+      "action": "Optional: interleave 1-2 lightweight CALZ PUBs inside Job B (2,048 shots each)",
+      "extra_shots": [2048, 4096],
+      "r5_extra_time_s": {"per_job_base": [0.53, 1.07], "per_job_pess": [1.08, 2.17], "per_pub_base": [2.53, 5.07], "per_pub_pess": [6.08, 12.17]},
+      "catches": "Localized Job B readout-discriminator failure windows (e01 >= 0.6) that miss the single KF slot"
+    }
+  ]
+}
