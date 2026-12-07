@@ -145,7 +145,7 @@ def main():
     nw = int(sys.argv[1]) if len(sys.argv) > 1 else 8
     t0 = time.time()
     rows = []
-    for g in ("targets_a", "targets_b", "targets_c", "others"):
+    for g in ("targets_a", "targets_b", "targets_c", "others", "placement_extra"):
         p = os.path.join(C.OUT, f"t2_{g}.json")
         if os.path.exists(p):
             rows += C.loadj(p)["rows"]
@@ -157,7 +157,7 @@ def main():
     pick_lc = [lc[i] for i in sorted(rng.choice(len(lc), size=min(40, len(lc)), replace=False).tolist())]
     for r in app:
         if r["gt"].get("law_changed") is False and r["family"] not in ("place_rank2", "place_no_initial_layout",
-                                                                        "place_routing"):
+                                                                        "place_routing", "place_other_hub"):
             cls = "N" if r["ok_required"] else "P"
             sel = r
         elif r in pick_lc:

@@ -19,6 +19,7 @@ Families (per circuit; "ISA" = edit of the transpiled O1 circuit, "compile" = bu
   compile  regplace_mixed (2)          one stage's block taken from another register placement
   compile  kf_variant (KF: kf0, kfsym, kick3, realb)
   place    place_rank2 / place_automorphism / place_routing / place_no_initial_layout
+           (+ group placement_extra: place_other_hub = best admissible placement with another hub, all 17 circuits)
 Ground truth (X1's w8lib simulator on the faulty program, read-only): law changed?  noiseless rule-S v3 limit key
 wrong?  product law broken (KF)?  pattern cell lost (CAL)?
 Groups (each run stays below ~15 min): prescreen | targets_a (keys 1-3) | targets_b (4-6) | targets_c (7-10) |\n        others (KAT, KF, CAL)
@@ -202,6 +203,10 @@ def build_variant(name, fam, par, si, phys, base_prog):
         alt = si["ranked"][1]["phys"]
         isa, txt, dt, _ = RN.transpile_variant(name, si, alt, 1, 11)
         return txt, None, True, "transpiled onto the rank-2 placement", dt
+    if fam == "place_other_hub":
+        alt = [r["phys"] for r in si["ranked"] if r["phys"][1] != phys[1]][0]
+        isa, txt, dt, _ = RN.transpile_variant(name, si, alt, 1, 11)
+        return txt, None, True, "best admissible placement with another hub qubit", dt
     if fam == "place_automorphism":
         alt = [phys[2], phys[1], phys[0], phys[3], phys[4]]
         isa, txt, dt, _ = RN.transpile_variant(name, si, alt, 1, 11)
@@ -290,11 +295,13 @@ def main():
         nms = [n for n in RN.names(["target"]) if RN.circuits()[n]["key"] >= 7]
     elif group == "others":
         nms = RN.names(["kat", "kf", "cal"])
+    elif group == "placement_extra":
+        nms = RN.names()
     else:
         raise SystemExit("unknown group")
     tasks = []
     for n in nms:
-        sp = variant_specs(n, sel)
+        sp = [("place_other_hub", {})] if group == "placement_extra" else variant_specs(n, sel)
         tasks += [(n, sp[i:i + CHUNK]) for i in range(0, len(sp), CHUNK)]
     rows = []
     with Pool(nw) as pool:

@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import common as C  # noqa: E402
 
-PLACE_FAM = ("place_rank2", "place_automorphism", "place_routing", "place_no_initial_layout")
+PLACE_FAM = ("place_rank2", "place_automorphism", "place_routing", "place_no_initial_layout", "place_other_hub")
 
 
 def flags(r):
@@ -115,7 +115,7 @@ def main():
     pre = C.loadj(os.path.join(C.OUT, "t2_prescreen.json"))
     rows = []
     groups = {}
-    for g in ("targets_a", "targets_b", "targets_c", "others"):
+    for g in ("targets_a", "targets_b", "targets_c", "others", "placement_extra"):
         p = os.path.join(C.OUT, f"t2_{g}.json")
         if os.path.exists(p):
             d = C.loadj(p)
