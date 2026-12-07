@@ -1,8 +1,9 @@
-"""c6_rerun_summary.py -- check PART: collect the results of re-running the four parts' own tests in a byte-identical
-scratch MIRROR of research/r6_m4_redesign (the parts' directories were not written to).
+"""c6_rerun_summary.py -- w13 package check (copy of w12 check c6, adapted): collect the results of re-running the four
+FIXED parts' own tests in a byte-identical scratch MIRROR of research/r6_m4_redesign (the package directories were
+not written to), and compare them with the ORIGINAL w12 outputs (w12_hw_package/<part>/out, read-only).
 
 Run: python -I -B c6_rerun_summary.py <mirror_r6_dir> <out_json>
-Reads only aggregate outputs (booleans, counts) and compares them with the parts' original outputs.
+Reads only aggregate outputs (booleans, counts).
 """
 import collections
 import hashlib
@@ -13,7 +14,8 @@ import sys
 
 M, OUT = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 O = "/Users/topamini/code/양자연구/research/r6_m4_redesign"
-W = "w12_hw_package"
+W = "w13_campaign_v4_1/package"          # fixed copies (mirror and real)
+W12 = "w12_hw_package"                   # original outputs (read-only)
 res = {}
 
 
@@ -78,7 +80,7 @@ def strip(o):
 a = {}
 for f in ("t0_selftest.json", "t1_baseline_benign.json", "t2_prescreen.json", "t5_cli_e2e.json"):
     a[f] = strip(json.load(open(os.path.join(M, W, "audit_tests", "out", f)))) == \
-        strip(json.load(open(os.path.join(O, W, "audit_tests", "out", f))))
+        strip(json.load(open(os.path.join(O, W12, "audit_tests", "out", f))))
 for f in ("t2_targets_a.json", "t2_others.json"):
     def ms(rows):
         c = collections.Counter()
@@ -89,9 +91,9 @@ for f in ("t2_targets_a.json", "t2_others.json"):
                           gt.get("wrong_limit_key"), gt.get("implements_inverse_key")], sort_keys=True, default=str)] += 1
         return c
     a[f] = ms(json.load(open(os.path.join(M, W, "audit_tests", "out", f)))["rows"]) == \
-        ms(json.load(open(os.path.join(O, W, "audit_tests", "out", f)))["rows"])
+        ms(json.load(open(os.path.join(O, W12, "audit_tests", "out", f)))["rows"])
 t4m = json.load(open(os.path.join(M, W, "audit_tests", "out", "t4_instrument_xcheck.json")))
-t4o = json.load(open(os.path.join(O, W, "audit_tests", "out", "t4_instrument_xcheck.json")))
+t4o = json.load(open(os.path.join(O, W12, "audit_tests", "out", "t4_instrument_xcheck.json")))
 a["t4_instrument_xcheck_summary"] = t4m["summary"] == t4o["summary"]
 a["t4_disagreements"] = len(t4m.get("disagreements", []))
 t1 = json.load(open(os.path.join(M, W, "audit_tests", "out", "t1_baseline_benign.json")))
@@ -101,12 +103,16 @@ res["audit_all_ok"] = all(v is True for k, v in a.items() if isinstance(v, bool)
 
 # guide: selftest outputs
 g = {}
-for f in ("rerun_selftest_offline.json", "rerun_selftest_stub.json"):
+for f in ("rerun_selftest_offline_r1.json", "rerun_selftest_offline_v41.json", "rerun_selftest_stub_r1.json",
+          "rerun_selftest_stub_v41.json"):
     r = json.load(open(os.path.join(M, W, "guide", "out", f)))
     oc = r.get("outcome")
     g[f[6:-5]] = dict(ok=r.get("ok"), outcome=oc.get("outcome") if isinstance(oc, dict) else oc,
                       n_certified_correct=oc.get("n_certified_correct") if isinstance(oc, dict) else None,
-                      n_false_reported=oc.get("n_false_reported") if isinstance(oc, dict) else None)
+                      n_false_reported=oc.get("n_false_reported") if isinstance(oc, dict) else None,
+                      v41=r.get("v41"), all_steps_ok=r.get("all_steps_ok"), tamper_ok=r.get("tamper_ok"),
+                      calib_adversarial_ok=r.get("calib_adversarial_ok"), kfg_gate_test_ok=r.get("kfg_gate_test_ok"),
+                      calib_prejob=r.get("calib_prejob"), seconds=r.get("seconds"))
 res["guide"] = g
 res["guide_all_ok"] = all(v["ok"] is True and v["outcome"] == "success" for v in g.values())
 json.dump(res, open(OUT, "w"), indent=1, sort_keys=True, default=str)
