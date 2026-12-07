@@ -1,0 +1,30 @@
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/Users/topamini/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ^^^^^^^^^^^^^^^^^^^
+  File "/Users/topamini/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/multiprocessing/pool.py", line 48, in mapstar
+    return list(map(*args))
+           ^^^^^^^^^^^^^^^^
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w11_campaign_v4/s8_isa_audit.py", line 88, in job
+    tvd_sealed=float(a["tvd_sealed"]))
+                     ~^^^^^^^^^^^^^^
+KeyError: 'tvd_sealed'
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w11_campaign_v4/s8_isa_audit.py", line 128, in <module>
+    main()
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w11_campaign_v4/s8_isa_audit.py", line 104, in main
+    rows = pool.map(job, [(cid, v["role"], v["key"]) for cid, v in sorted(truth.items())])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/topamini/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/multiprocessing/pool.py", line 367, in map
+    return self._map_async(func, iterable, mapstar, chunksize).get()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/topamini/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/multiprocessing/pool.py", line 774, in get
+    raise self._value
+KeyError: 'tvd_sealed'
+exit 1
