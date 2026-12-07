@@ -167,6 +167,39 @@ def part_C(rng):
         runs.append(dict(name=name, shots=shots, seconds=round(dt, 1), tvd=obs, null_q99=float(np.quantile(null, 0.99)),
                          p_null=p, adjacent_same_raw=adj, adjacent_same_iid=float((exact ** 2).sum())))
     res["aer_runs"] = runs
+    # pooled 4 x 10^6 shots with WIDELY separated seeds (Aer uses seed_simulator + shot index per shot, so seeds
+    # s and s+1 give almost the same sample; see seed_adjacency below)
+    qc = H.aer_circuit(ev, prm, readout="coin", nbits=8)
+    chunks = []
+    for k in range(4):
+        rec = H.run_aer(qc, 1_000_000, seed=300_000_000 + k * 10_000_000, threads=4)
+        chunks.append(np.bincount(rec, minlength=256))
+    chunks = np.array(chunks, float)
+    tot = chunks.sum(0)
+    n = tot.sum()
+    obs = H.tvd(tot / n, exact)
+    null = H.multinomial_tvd_null(exact, n, 200, rng)
+    m = exact > 0
+    from scipy.stats import chi2 as C
+    chi = float((((tot - n * exact) ** 2)[m] / (n * exact[m])).sum())
+    pool = tot / n
+    E = chunks.sum(1)[:, None] * pool[None, :]
+    mm = pool > 0
+    hom = float((((chunks - E) ** 2)[:, mm] / E[:, mm]).sum())
+    res["aer_pooled_4e6"] = dict(shots=int(n), tvd=obs, null_q99=float(np.quantile(null, 0.99)),
+                                 p_null=(1 + int((null >= obs).sum())) / (len(null) + 1), chi2=chi, df=int(m.sum() - 1),
+                                 p_chi2=float(C.sf(chi, m.sum() - 1)), chunk_homogeneity_chi2=hom,
+                                 chunk_homogeneity_df=int(3 * (mm.sum() - 1)),
+                                 p_homogeneity=float(C.sf(hom, 3 * (mm.sum() - 1))))
+    # seed adjacency diagnostic
+    a = np.bincount(H.run_aer(qc, 100_000, seed=2000, threads=4), minlength=256)
+    b = np.bincount(H.run_aer(qc, 100_000, seed=2001, threads=4), minlength=256)
+    c = np.bincount(H.run_aer(qc, 100_000, seed=987654, threads=4), minlength=256)
+    res["seed_adjacency"] = dict(shots=100_000, L1_counts_seed_s_vs_s_plus_1=int(np.abs(a - b).sum()),
+                                 L1_counts_seed_s_vs_far=int(np.abs(a - c).sum()),
+                                 note="Aer per-shot seeds are seed_simulator + shot index: runs whose seed ranges "
+                                      "[seed, seed + shots) overlap reuse random streams. H7 chunks use seeds spaced "
+                                      ">= 10^7 apart.")
     return res
 
 
