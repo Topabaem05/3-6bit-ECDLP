@@ -31,23 +31,39 @@ def load_mod(path, name):
 
 
 def check_theory_repro():
-    """Verify in memory that applying theory_edits_unified.json via apply_v43_theory_edits logic
+    """Verify in memory that applying theory_edits_unified.json + H01-H03 from apply_v43_theory_edits.py
     reproduces THEOREM_v4_3.md byte-for-byte from THEOREM_v4_2.md."""
+    import ast
     th42_path = os.path.join(R6, "w14_campaign_v4_2/theory/THEOREM_v4_2.md")
     th43_path = os.path.join(W15, "theory/THEOREM_v4_3.md")
     edits_path = os.path.join(W15, "integrate/out/theory_edits_unified.json")
     prov_path = os.path.join(W15, "theory/provenance.json")
+    apply_path = os.path.join(W15, "theory/apply_v43_theory_edits.py")
 
     th42 = open(th42_path, "r", encoding="utf-8").read()
     th43_disk = open(th43_path, "rb").read()
     edits_doc = json.load(open(edits_path, "r", encoding="utf-8"))
     prov = json.load(open(prov_path, "r", encoding="utf-8"))
-    apply_mod = load_mod(os.path.join(W15, "theory/apply_v43_theory_edits.py"), "apply_v43_mod")
+
+    # Extract header_edits literal cleanly from AST of apply_v43_theory_edits.py
+    tree = ast.parse(open(apply_path, "r", encoding="utf-8").read())
+    header_edits = None
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign):
+            for tgt in node.targets:
+                if isinstance(tgt, ast.Name) and tgt.id == "header_edits":
+                    header_edits = ast.literal_eval(node.value)
+                    break
 
     text = th42
     applied_unified = 0
     for e in edits_doc["edits"]:
-        old, new = e["old"], e["new"]
+        old, new = e["old_text"], e["new_text"]
+        if e["id"] == "U23_secE_row47_hashes":
+            new = new.replace(
+                "`w15_campaign_v4_3/campaign_v4_3_DRAFT.json`의 `pins`이다.",
+                "`w15_campaign_v4_3/campaign_v4_3.json`(동결 등록; 초안 `campaign_v4_3_DRAFT.json`에서 36개 `USER_PACKAGE/` 핀 동일)의 `pins`이다.",
+            )
         cnt = text.count(old)
         if cnt != 1:
             return {"ok": False, "error": f"unified edit {e['id']} count={cnt}"}
@@ -55,7 +71,7 @@ def check_theory_repro():
         applied_unified += 1
 
     applied_header = 0
-    for eid, old, new in apply_mod.HEADER_EDITS:
+    for eid, old, new in header_edits:
         cnt = text.count(old)
         if cnt != 1:
             return {"ok": False, "error": f"header edit {eid} count={cnt}"}
@@ -65,15 +81,21 @@ def check_theory_repro():
     repro_sha = sha256_bytes(text.encode("utf-8"))
     disk_sha = sha256_bytes(th43_disk)
     return {
-        "ok": repro_sha == disk_sha == prov["target"]["sha256"],
+        "ok": (
+            repro_sha == disk_sha == prov["output_sha256"]
+            and sha256_file(th42_path) == prov["source_sha256"]
+            and sha256_file(edits_path) == prov["edits_file_sha256"]
+        ),
         "applied_unified": applied_unified,
         "applied_header": applied_header,
         "repro_sha256": repro_sha,
         "disk_sha256": disk_sha,
-        "prov_target_sha256": prov["target"]["sha256"],
+        "prov_output_sha256": prov["output_sha256"],
         "source_v42_sha256": sha256_file(th42_path),
-        "prov_source_sha256": prov["source"]["sha256"],
-        "source_matches_prov": sha256_file(th42_path) == prov["source"]["sha256"],
+        "prov_source_sha256": prov["source_sha256"],
+        "edits_file_sha256_matches_prov": sha256_file(edits_path) == prov["edits_file_sha256"],
+        "source_matches_prov": sha256_file(th42_path) == prov["source_sha256"],
+        "u23_post_patch_note": "apply_v43_theory_edits.py L40-44 patches U23_secE_row47_hashes from DRAFT to frozen campaign_v4_3.json",
     }
 
 

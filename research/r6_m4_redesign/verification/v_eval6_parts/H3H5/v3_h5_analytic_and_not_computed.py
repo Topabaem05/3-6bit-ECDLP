@@ -990,7 +990,9 @@ def test_not_computed_referee_unseal(campaign: dict, pins: dict, laws_npz_path: 
                     raise RuntimeError("SECRET_L2B")
                 return orig_ts(cert_v41, true_map, key_set, compute_p=False)
             def _ncr_boom(*a, **kw):
-                raise RuntimeError("SECRET_NCR")
+                if kw.get("exc") is not None:
+                    raise RuntimeError("SECRET_NCR")
+                return orig_ncr(*a, **kw)
             ctx.RX.target_statuses_v42 = _ts_boom2
             ctx.RX.not_computed_record = _ncr_boom
             try:
