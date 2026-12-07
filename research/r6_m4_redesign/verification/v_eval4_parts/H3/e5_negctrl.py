@@ -299,11 +299,13 @@ def main():
     kat2 = [p for p in ev.jobs["A"]["pubs"] if p["role"] == "kat" and key_of[p["id"]] == 2][0]["id"]
     controls = {
         "N0_honest": {},
-        "N1a_KF_keyfree_crosstalk_eps0.05_A_and_B": {"law": {("A", "kf"): lambda P: crosstalk(P, 0.05),
-                                                             ("B", "kf"): lambda P: crosstalk(P, 0.05)}},
-        "N1b_KF_keyfree_crosstalk_eps0.02_A_and_B": {"law": {("A", "kf"): lambda P: crosstalk(P, 0.02),
-                                                             ("B", "kf"): lambda P: crosstalk(P, 0.02)}},
-        "N1c_KF_crosstalk_eps0.05_only_B": {"law": {("B", "kf"): lambda P: crosstalk(P, 0.05)}},
+        "N1a_KF_crosstalk_ca3cb3_eps0.05_A_and_B": {"law": {("A", "kf"): lambda P: crosstalk(P, 0.05, 3, 3),
+                                                            ("B", "kf"): lambda P: crosstalk(P, 0.05, 3, 3)}},
+        "N1b_KF_crosstalk_ca3cb3_eps0.01_A_and_B": {"law": {("A", "kf"): lambda P: crosstalk(P, 0.01, 3, 3),
+                                                            ("B", "kf"): lambda P: crosstalk(P, 0.01, 3, 3)}},
+        "N1c_KF_crosstalk_ca3cb3_eps0.05_only_B": {"law": {("B", "kf"): lambda P: crosstalk(P, 0.05, 3, 3)}},
+        "N1d_KF_crosstalk_ca3cb0_eps0.05_A_and_B": {"law": {("A", "kf"): lambda P: crosstalk(P, 0.05, 3, 0),
+                                                            ("B", "kf"): lambda P: crosstalk(P, 0.05, 3, 0)}},
         "N2_operator_submits_registered_order": {"registered_order": True},
         "N3_returned_metadata_order_differs": {"returned_swap": True},
         "N4_wrong_seed_released": {"wrong_seed": True},

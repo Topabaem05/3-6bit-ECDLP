@@ -77,8 +77,10 @@ def main():
         print("validity", k, v, flush=True)
     # power: injected key-free dependence on the K-median KF law
     power = {}
-    for eps in (0.002, 0.005, 0.01, 0.02, 0.05):
-        power[f"crosstalk_ca3_cb0_eps{eps:g}"] = kfg_rates(crosstalk(L["K-median|kf"], eps), 20000, rng, thr)
+    for bv in (3, 0):        # cb3: visible on the KF law; cb0: swaps v = 0 <-> 1, which the KF law weights equally
+        for eps in (0.002, 0.005, 0.01, 0.02, 0.05):
+            power[f"crosstalk_ca3_cb{bv}_eps{eps:g}"] = kfg_rates(crosstalk(L["K-median|kf"], eps, 3, bv), 20000,
+                                                                 rng, thr)
     for eps in (0.02, 0.05, 0.1):
         Q = (1 - eps) * L["K-median|kf"] + eps * L["K-median|target_by_key"][4]
         power[f"mixture_key5_target_eps{eps:g}"] = kfg_rates(Q, 20000, rng, thr)

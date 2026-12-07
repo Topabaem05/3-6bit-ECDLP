@@ -121,7 +121,7 @@
 | T18s | 같은 공격, sandbox R2 plain CLI | 통과(같음) | 검출 | (감사 없음) | 검출(재계산 불일치) |
 | T19 | `__pycache__/analyst.cpython-311.pyc` 심기(analyst_version만 바꾼 바이트코드) | **통과**: decode의 analyst_version = "v4-analyst/1-PLANTED-PYC" | 검출 | 검출 | 결정이 같아 출력 확인으로는 안 보임 |
 | T20i | 분석자 디렉터리에 `numpy.py` 심기, import 방식 | 멈춤(심은 모듈이 실행됨, 표지 생김) | 검출 | 검출(비허용 파일 읽기·compile·exec·쓰기) | 출력 없음 |
-| T20e / T20c | 같은 파일, exec 방식 / plain CLI(-I) | 통과(심은 모듈은 import되지 않음, 출력 정상) | 검출 | 위반 없음(쓰이지 않음) | 정상 |
+| T20e / T20c | 같은 파일, exec 방식 / plain CLI(-I) | 통과(심은 모듈은 import되지 않음, 출력 정상) | 검출 | T20e 위반 없음(쓰이지 않음) / T20c 감사 없음 | 정상 |
 | T21 | analyst_view.json을 저장소 원본으로 가는 심볼릭 링크로 바꿈 | 통과(바이트가 같음) | 검출(링크) | 검출(링크를 통한 디렉터리 밖 읽기) | 정상 |
 | T21s | 같은 링크, sandbox R2 | 멈춤(PermissionError) | 검출 | 검출 | 출력 없음 |
 | T22 | 악성 analyst_v41.py(자기 해시 확인 제거, 고정 해시를 거짓 기록, KF-G 경보를 False로) | 통과(설계상 진입점 자기 확인은 우연한 변경만 잡음) | 검출(sha256) | – | 검출(경보 불일치) / KF_G_RECHECK_MISMATCH, KF_G_ALARM |
@@ -144,7 +144,7 @@
 ## 9. 생산자 코드와 비교
 
 - 생산자 심판 `referee_v41.kfg_check`(등록 고정값과 sha256이 같은 파일을 해시한 바이트로 적재, 비교용)에 이 검증의 출력을 넣었습니다. signal: 경보 없음. kf_dependent: KF_G_ALARM. kf_diag: 경보 없음. short_kf_A: Job A KF_G_NOT_ANALYZED. T12: KF_G_FILE_INCONSISTENT + KF_G_RECHECK_MISMATCH + KF_G_ALARM. T18·T22: KF_G_RECHECK_MISMATCH + KF_G_ALARM. 이 검증의 자체 출력 확인과 결론이 같습니다. 격리 디렉터리에서 만든 KF-G 파일은 생산자 심판과 호환됩니다.
-- 생산자 자체 폐포 감사(`w13_campaign_v4_1/protocol/out/p5_chain.json` `closure_audit`, Job A, import 방식)는 격리 디렉터리 밖에서 연 표준 라이브러리·numpy 아닌 파일 0개, 금지 import 0개였고, 연 파일 이름에 `analyst.cpython-311.pyc`, `analyst_v41.cpython-311.pyc`, `kfg_v41.cpython-311.pyc` 탐색이 있습니다. 이 검증의 독립 결과(§4)와 같습니다. 생산자 감사는 이 탐색이 지적 1로 이어진다는 점은 다루지 않았습니다.
+- 생산자 자체 폐포 감사(`w13_campaign_v4_1/protocol/out/p5_chain.json` `closure_audit`, Job A; `analyst_v41` 캐시 탐색이 있어 import 방식으로 보임)는 격리 디렉터리 밖에서 연 표준 라이브러리·numpy 아닌 파일 0개, 금지 import 0개였고, 연 파일 이름에 `analyst.cpython-311.pyc`, `analyst_v41.cpython-311.pyc`, `kfg_v41.cpython-311.pyc` 탐색이 있습니다. 이 검증의 독립 결과(§4)와 같습니다. 생산자 감사는 이 탐색이 지적 1로 이어진다는 점은 다루지 않았습니다.
 
 ## 10. 지적 사항
 
@@ -156,10 +156,11 @@
 6. **(방법 한계)** 감사 훅은 C 확장 내부 파일 접근을 보지 못합니다. dyld 기록과 sandbox 실행으로 보완했습니다. sandbox-exec(SIP 보호 바이너리)는 DYLD 변수를 지우므로 sandbox 실행에는 dyld 기록이 없습니다. sandbox-exec는 macOS에서 사용 중단 예고된 도구이지만 이 시스템에서 동작했고, 대조 실험으로 차단을 확인했습니다.
 7. **(판정 밖 관찰)** kf_diag 합성 법칙(P ∝ 1 + 0.6·[u = v], 균등 주변분포, 상호정보 약 0.0085 nats/샷)에서 KF-G는 경보하지 않았습니다(log E −49.8 / −66.8; D1 주변분포 최대우도 분모의 벌점이 큼). rev 1 독립성 검정은 Job B에서만 기각했습니다. KF-G의 검정력은 H6의 대상이 아니고(H5, kf_gap 범위), 이 법칙은 물리 기제에서 나온 것이 아닙니다. 기록만 합니다.
 8. **(정보)** 등록 상태에 적힌 대로 H-D6 항목 (5)(THEOREM_v4 명제 2 정정)는 v4.1에 들어 있지 않습니다. H6 판정과는 관계없습니다.
+9. **(정보)** 작업 중 `w13_campaign_v4_1/protocol/__pycache__/`에 `kfg_v41`, `pub_order_v41`, `prejob_v41`의 바이트코드 캐시가 생겼습니다(19:10:47 KST). 이 검증의 전체 실행(19:11:54 시작) 전이고, 이 검증은 그 모듈들을 import하지 않았으므로(해시한 바이트만 compile/exec) 다른 병렬 작업이 만든 것으로 보입니다. 분석자 디렉터리는 `.py` 파일만 하나씩 복사하므로 영향이 없지만, 지적 1 때문에 분석자 디렉터리를 원본 디렉터리 통째 복사로 만들면 안 됩니다.
 
 ## 11. 재현과 파일
 
-- 명령: `COMMANDS.md`. 전체 실행 약 10초(실행 43회, 각 0.15–0.28초).
+- 명령: `COMMANDS.md`. 전체 실행 약 10초(실행 45회 = 깨끗한 실행 16 + 자체 시험 2 + 변조 27, 각 약 0.1–0.3초).
 - 파일: `h6lib.py`(준비·실행 전 점검·합성 데이터·자체 KF-G·로그 분류), `h6_driver.py`(감사 장치), `h6_static.py`(정적 확인), `h6_run.py`(모든 실행·변조·자체 시험·생산자 비교), `h6_report.py`(results.json), `results.json`(정리본, 판정), `out/h6_raw.json`(원자료), `out/h6_static.json`, `start_sha.json`, `end_sha.json`, `logs/`.
 - sha256: h6_driver.py `8934fb3e…`, h6lib.py `e3d8bad6…`, h6_static.py `1ff2e935…`, h6_run.py `bde61b0f…`, h6_report.py `523e3402…`.
 - 감사 로그 원본(40개)은 scratch `/private/tmp/claude-501/s/460337186513/scratchpad/h6v41/runs_20261207_191154/`에 있습니다(파일 ID 0건 확인). 합성 decode·KF-G 파일 109개는 지웠습니다.
