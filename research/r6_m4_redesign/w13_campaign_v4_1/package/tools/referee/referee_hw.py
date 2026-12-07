@@ -10,7 +10,9 @@ against the PINNED campaign.  This wrapper only adds checks that refuse or block
       decode.inputs.shot_file.sha256 = sha256 of the shot file the referee reads = operator manifest; the shot file
       belongs to this campaign and job, every PUB has a verified circuit metadata id, per-PUB cells sha256 recompute,
       PUB IDs = registered order = manifest; the exporter is the pinned one; the decode commitment recomputes and
-      equals the PUBLISHED commitment; decoded jobs = exported jobs (no selective reporting); optional preflight
+      equals the PUBLISHED commitment -- the referee passes the commitments file(s) AS DOWNLOADED FROM THE PUBLIC
+      RECORD (w13 fix: never the analyst's or operator's local copy; --public-commitment JOB=HEX additionally pins
+      each value read off the public record); decoded jobs = exported jobs (no selective reporting); optional preflight
       record (allow-list sha256, staged analyst package hashes) agrees.  Any difference -> RefereeInputError
       (no verdict; the campaign result is "no conclusion").
   * registered outcome table: target rows of an INVALID job are reported as NOT_ANALYZED (the raw frozen value is kept
@@ -384,7 +386,10 @@ def main(argv=None):
     ap.add_argument("--shots", nargs="+", required=True)
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--commitments", nargs="+", required=True,
-                    help="published commitments file(s) (written by run_analyst.py, one per analyst run)")
+                    help="published commitments file(s) (written by run_analyst.py, one per analyst run) AS "
+                         "DOWNLOADED FROM THE PUBLIC RECORD (w13 fix), not the local copy")
+    ap.add_argument("--public-commitment", action="append", default=[],
+                    help="JOB=HEX read off the public record; each must equal the commitments file (w13 fix)")
     ap.add_argument("--preflight-record", nargs="*", default=[])
     ap.add_argument("--out", required=True, help="verdict JSON path; must lie under a referee_sealed/ directory")
     ap.add_argument("--frozen-dir", default=None)
@@ -397,6 +402,17 @@ def main(argv=None):
     except PinError as e:
         print(f"REFUSED: {e}")
         return 2
+    # w13 fix: values read off the public record must equal the commitments file(s) the referee was given
+    try:
+        com_now = merge_commitments(a.commitments)
+    except Exception as e:  # noqa: BLE001
+        print(f"REFUSED: commitments file(s) unreadable: {e}")
+        return 2
+    for item in a.public_commitment:
+        j, _, hx = item.partition("=")
+        if (com_now.get("commitments") or {}).get(j.strip()) != hx.strip().lower():
+            print(f"REFUSED: the public commitment of job {j.strip()} differs from the commitments file")
+            return 2
     decs, shots = {}, {}
     for p in a.decode:
         d = _obj(p)[0]
