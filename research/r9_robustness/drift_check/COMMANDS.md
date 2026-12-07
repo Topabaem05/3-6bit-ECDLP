@@ -17,7 +17,7 @@ CPU는 2코어까지만 썼다(동시에 프로세스 2개까지, 각 `OMP_NUM_T
 | 1a | `OMP_NUM_THREADS=1 $P -I -B c1_margins.py fam` | `out/c1_fam.json` | 24 s | SPEC ×f 계열(×1–×12)의 최소 여유 |
 | 1b | `OMP_NUM_THREADS=1 $P -I -B c1_margins.py points` | `out/c1_points.json` | 7 s | 생산자의 언덕 오르기 최악점과 무작위 최악점을 자체 법칙으로 다시 계산 |
 | 1c | `OMP_NUM_THREADS=1 $P -I -B c1_margins.py rand_0` | `out/c1_rand_0.json` | 약 30 min | 자체 무작위 표본(개연 상자, 로그 균일 분포) 150점 |
-| 1d | `OMP_NUM_THREADS=1 $P -I -B c1_margins.py rand_1` | `out/c1_rand_1.json` | (실행 여부는 RESULTS.md 참조) | 같은 상자, 다른 씨앗 150점 |
+| 1d | `OMP_NUM_THREADS=1 $P -I -B c1_margins.py rand_1` | (돌리지 않음) | — | 같은 상자, 다른 씨앗 150점. 공유 기계 부하(평균 24–32) 때문에 시간이 길어 대기열에서 뺐다 |
 | 2a | `OMP_NUM_THREADS=1 $P -I -B c2_tables.py A` | `out/c2_A.json` | 89 s | M_d 밖 단일 상태 독립동일 법칙 8개 × 키 10개 × 표 1,000개, λ* |
 | 2b | `OMP_NUM_THREADS=1 $P -I -B c2_tables.py B` | `out/c2_B.json` | 약 120 s | 두 상태 혼합: 키 10 확인 칸 3개(표 4,000개), 혼합 지도 칸 9개(키별 500표) |
 | 2c | `OMP_NUM_THREADS=1 $P -I -B c2_tables.py C` | `out/c2_C.json` | 75 s | D0/D1 정렬 대 정렬 없음(같은 나쁜 비율) |
@@ -28,7 +28,8 @@ CPU는 2코어까지만 썼다(동시에 프로세스 2개까지, 각 `OMP_NUM_T
 | 3x | `OMP_NUM_THREADS=1 $P -I -B c3_campaign_extra.py` | `out/c3x_X_e01_0.5_pubwin_B_more.json` | 약 90 s | e01 = 0.5 창 시나리오를 새 씨앗 4,000 캠페인으로 더 |
 | 4 | `OMP_NUM_THREADS=1 $P -I -B c4_guards.py` | `out/c4_guards.json` | 39 s | 순서 가드 기대 초과/여유(정확 계산), KF n1·MI, KF-G 표 몬테카를로 |
 | 5 | `OMP_NUM_THREADS=1 $P -I -B c5_memory.py KM` / `... x2` | `out/c5_memory_KM.json`, `out/c5_memory_x2.json` | 각 약 2–3 min | 리셋 실패 기억: 시작 기저 상태 32개 × 키 10개 법칙, 조건부 여유 |
+| 5b | `OMP_NUM_THREADS=1 $P -I -B c5b_memory_crossing.py` | `out/c5b_memory_crossing.json` | 약 10 min | 조건부 법칙이 M_d 밖으로 나가는 최소 r(이분법), K-median과 ×2 |
 | 6 | `OMP_NUM_THREADS=1 $P -I -B c6_markov.py` | `out/c6_markov.json` | 약 3 min | 정확한 비적응 Markov 키당 양(AB ×f, Job B 선형 ×1→×3), 순서 가드 자체 구현 대 고정 analyst 300표 |
 | 9 | `$P -I -B c9_results.py` | `results.json` | 1 s | 집계(엄격 JSON, 출력 sha256 포함) |
 
-`run_after.sh`는 `run_c3.sh`가 끝난 뒤 5, 6, 1d를 차례로 돌리는 대기 스크립트다(동시 프로세스 2개 제한을 지키려고 썼다).
+`run_after.sh`는 `run_c3.sh`가 끝난 뒤 5, 6, 1d를 차례로 돌리는 대기 스크립트다(동시 프로세스 2개 제한을 지키려고 썼다). 6이 도는 동안 이 대기 스크립트를 멈춰 1d는 실행하지 않았다. `run_after2.sh`는 1c가 끝난 뒤 3x를 돌렸다. `summ_c3.py`는 캠페인 출력을 화면에 요약하는 보조 스크립트다.
