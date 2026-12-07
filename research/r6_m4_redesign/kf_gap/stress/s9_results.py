@@ -47,6 +47,28 @@ def fmt(x, nd=3):
     return str(x)
 
 
+def _s7_summary():
+    p = os.path.join(S.OUT, "s7_markov.json")
+    if not os.path.exists(p):
+        return None
+    r = S.loadj(p)
+
+    def phys(v):
+        last = v.split("_")[-1]
+        return not (last.startswith("mul") and last != "mul2")
+    cells = r["cells"]
+    ph = [c for c in cells if phys(c["variant"])]
+    nm = [c for c in cells if not c["variant"].endswith("mul10")]
+    le = [c for c in cells if c["eps"] <= 0.2 + 1e-12]
+    pick = lambda xs, k: max(xs, key=lambda c: c[k]) if xs else None  # noqa: E731
+    return dict(n_cells=len(cells), cells_upper_above_1e6=r["cells_upper_above_1e6"],
+                max_upper_eps_le_0p2=pick(le, "upper_combined"), max_point_eps_le_0p2=pick(le, "point_estimate"),
+                max_upper_physical_maps=pick(ph, "upper_combined"), max_point_physical_maps=pick(ph, "point_estimate"),
+                max_upper_without_mul10=pick(nm, "upper_combined"),
+                physical_maps="id, neg, rev (task list) and bit-wiring copies mul2 (cb[i] <- ca[i-1]), shr1, rot1, rotr1; "
+                              "all N2 / N3 variants; N4 with these maps")
+
+
 def main():
     s1 = S.loadj(os.path.join(S.OUT, "s1_exact_laws.json"))
     s2 = S.loadj(os.path.join(S.OUT, "s2_margins.json"))
@@ -187,6 +209,7 @@ def main():
         margins=msum, margins_exact_fine=s1b_sum, kf_power_population=s6_sum, grid_analytic_class_counts=cls_count,
         danger_windows=s4w, grid=grid, extra_runs=extra_rows, factorised=worst,
         factorised_top=s4top,
+        markov_combined=_s7_summary(),
         note="per-key lists in KEY order 1..10; no file IDs; counts are campaigns (trials)")
     S.dumpj(res, os.path.join(HERE, "results.json"))
     with open(os.path.join(S.OUT, "tables.md"), "w") as fh:
