@@ -1,6 +1,6 @@
 # 체크리스트 — 캠페인 v4.3 하드웨어 실행 (한 장)
 
-상세: `OPERATOR_GUIDE_KO.md`(괄호 안 § 번호). 사용자 패키지는 `w15_campaign_v4_3/USER_PACKAGE/` **하나뿐**이다(`w14_campaign_v4_2/package/`, `integrate/chain/`은 쓰지 않는다, 부록 D). 모든 파이썬 명령은 `r6py`로 한다. 숫자의 정본은 `check_user_package.py --show` 출력이다. 모든 상자는 스크립트 출력으로 확인한다. **[사용자만]** = 사용자 본인만 하는 일(§0.7).
+상세: `OPERATOR_GUIDE_KO.md`(괄호 안 § 번호). 사용자 패키지는 `w15_campaign_v4_3/USER_PACKAGE/` **하나뿐**(36파일)이다(`w14_campaign_v4_2/package/`, `integrate/chain/`은 쓰지 않는다, 부록 D). 모든 파이썬 명령은 `r6py`로 하며, 18개 CLI 진입점은 `guide/ref/verified_run.py` 검증 바이트 실행기를 거친다. 숫자의 정본은 `check_user_package.py --show` 출력이다. 모든 상자는 스크립트 출력으로 확인한다. **[사용자만]** = 사용자 본인만 하는 일(§0.7).
 
 ## 0. 시작 (QPU 없음)
 - [ ] `export R6PKG=…/w15_campaign_v4_3/USER_PACKAGE`, `export R6_TAG=<이 시도의 태그>`, `export PY=$HOME/r6_hw_venv/bin/python`, `source $R6PKG/tools/r6env.sh` (§0.5). 새 터미널마다 같은 태그로 다시
@@ -10,7 +10,7 @@
 
 ## 1. 전날까지 (QPU 없음)
 - [ ] 운영 venv 설치: qiskit 2.6.3, qiskit-aer 0.18.4, qiskit-qasm3-import 0.6.0, numpy 2.4.6, **qiskit-ibm-runtime 0.51.0** → 버전 출력 확인 **[사용자만]** (§1.1)
-- [ ] 필수 예행연습: `reblind_v4x.py prepare --out $RH/inst` → `rehearsal_v42.py --phase all` → **`"ok": true`, `"happy": "success"`, `"failed": []`** (약 10분) → `rm -rf "$RH"` (§1.2 (a))
+- [ ] 필수 예행연습: `reblind_v4x.py prepare --out $RH/inst` → `rehearsal_v42.py --phase all` → **`"ok": true`, `"happy": "success"`, `"n_branches_ok" == 39`, `"n_package_all_ok" == "n_package_all"`, `"failed": []`** (약 10분) → `rm -rf "$RH"` (§1.2 (a))
 
 ## 2. 재블라인드와 공개 (QPU 없음) **[사용자만]**
 - [ ] `reblind_v4x.py prepare --out $INST` → 출력 `leak_scan.n_unkeyed_sigma_dependent` 0 (§2)
@@ -26,7 +26,7 @@
 
 ## 4. 당일 준비 (QPU 없음) (§3)
 - [ ] `s2_backend.py --backend $BK` → BACKEND CHECK OK (rep_delay ≤ 등록 한도)
-- [ ] `s4a_layout.py --snapshot $WS/operator/calib_${BK}_<UTC>.json` exit 0 (필터 통과, 시뮬레이션 영역 안; 아니면 그날 실행 안 함)
+- [ ] `s4a_layout.py --snapshot $WS/operator/calib_${BK}_<UTC>.json` exit 0 (필터 통과, 시뮬레이션 영역 안: T1 ≥ 176.6 µs, T2 ≥ 90.6 µs 등; 아니면 그날 실행 안 함)
 - [ ] `s4b_prepare.py` → PREPARE OK (실패하면 `--force --level 0` 한 번, 감사 다시)
 - [ ] `s4c_audit.py --job A`, `--job B` → 두 감사 모두 깨끗
 - [ ] `s4p_order.py check` → SEED OK
@@ -34,7 +34,7 @@
 ## 5. 프로브 (§4) **[사용자만: submit]**
 - [ ] 남은 허용량 ≥ `--show`의 `required_remaining_s`(v4.2: 전체 선언 499 s, P1만 465 s)
 - [ ] `s3_probe.py declare --set …` → 공개
-- [ ] P1 build / submit / fetch(exit 3이면 fetch 다시, exit 4면 usage를 60초마다 최대 30번) → PASS, budget after continue → 출력 `PUBLISH NOW`의 sha256으로 `probe_P1.json` 공개 확인
+- [ ] P1 build / submit / fetch(exit 3이면 fetch 다시, exit 4면 usage를 60초마다 최대 30번) → PASS(F8 6개 정확 계수 통과), budget after continue → 출력 `PUBLISH NOW`의 sha256으로 `probe_P1.json` 공개 확인
 - [ ] (선언했으면) P1b, P2 → PASS 또는 cap 거부 시 `reconcile` → `skip`
 
 ## 6. 사전 job PRE (§5) **[사용자만: submit]**
@@ -60,10 +60,10 @@
 ## 실패했을 때 (§9)
 - [ ] 제출 오류 → 같은 명령 재실행 금지 → `reconcile --job <J>` (대시보드 확인 **[사용자만]** → `--dashboard-shows-none`; 중복 → `--cancel-duplicates`)
 - [ ] `gate`·`final`이 "re-fetch … has not been run"으로 거부 → 출력된 `refetch` 명령 → 다시 (기록 없음, 시도 계속)
-- [ ] 시도가 멈추면 `s4g_referee.py final`(약속값 없이; A 데이터가 있으면 A 공개 파일 둘) → 종료 기록 공개 → `s6_package.py`
-- [ ] 재시도는 **새 `R6_TAG`**(새 `$INST` 재블라인드, 새 `$WS`) + `--prior-attempt-ws`, 예산 규칙이 허락할 때만(같은 창에서 PRE 실패 뒤는 불가). 멈춘 시도의 인스턴스는 다시 쓰지 않음
+- [ ] 시도가 멈추면 `s4g_referee.py final`(약속값 없이; A 데이터가 있으면 A 공개 파일 둘) → SIGMA는 열리지 않음(`outcome.json` `sigma_seal: closed`) → 종료 기록 공개 → `s6_package.py` → 공개 부분만 공개
+- [ ] 재시도는 예산 규칙이 허락할 때만(같은 창에서 PRE 실패 뒤는 불가) 새 `$WS` + `--prior-attempt-ws`. 인스턴스 재사용: `s6_package.py` 출력이 `instance: not burned`(Job B 제출 전 멈춤, SIGMA 닫힘, 비공개 부분 미공개)일 때만 같은 `$INST` 허용, `BURNED`(SIGMA 개봉·Job B 제출 의도·`--record-burn`)면 **반드시 새 `R6_TAG`로 새 재블라인드**(애매하면 언제나 새 `$INST`, §2)
 
 ## 끝내기 (§10)
-- [ ] `s6_package.py` → 누설 검사 clean
+- [ ] `s6_package.py` → 누설 검사 clean, **σ 위생 0건**(`sigma_hygiene.json`) → **공개 부분만 공개**(`return/public/`, `return/SHA256SUMS`, `leakscan_public.json`, `sigma_hygiene.json`); `operator_side/`·`referee_sealed/`는 비공개(공개 시 `--record-burn`, §10.1)
 - [ ] 계정 정리(`delete_account` 또는 파일 항목 삭제), 전용 API 키 삭제·교체 **[사용자만]**
 - [ ] 예행연습 `$RH` 삭제. `$WS`, `$INST`, `$RB0`는 오프라인 보관(저장소에 넣지 않음). `$HOME/.r6_empty_pycache`가 비어 있음

@@ -1,12 +1,12 @@
 # 운영자 안내서 — 캠페인 v4.3 하드웨어 실행 (IBM Open Plan, 사용자 본인 계정)
 
-- 작성일: 2026-12-08 · 위치: `research/r6_m4_redesign/w15_campaign_v4_3/USER_PACKAGE/guide/` · 작성: M4H v4.3 FIXER package(Claude 에이전트, 같은 모델, 사람 검토 없음).
-- **이 디렉터리(`USER_PACKAGE/`)가 사용자가 쓰는 유일한 패키지다(결정 H-D8 (4)).** 동결된 v4.3 등록이 이 디렉터리의 **모든 파일**을 sha256으로 고정한다. 첫 단계(§0.6)의 `check_user_package.py`가 이것을 확인한다.
+- 작성일: 2026-12-08 · 위치: `research/r6_m4_redesign/w15_campaign_v4_3/USER_PACKAGE/guide/` · 작성: M4H v4.3 통합(결정 H-D8 (1)–(5), 에이전트 작성, 사람 검토 없음).
+- **이 디렉터리(`USER_PACKAGE/`)가 사용자가 쓰는 유일한 패키지다(결정 H-D8 (4)).** 동결된 v4.3 등록이 이 디렉터리의 **모든 파일**(36개)을 sha256으로 고정한다. 첫 단계(§0.6)의 `check_user_package.py`가 이것을 확인하고, 모든 체인 R 스크립트는 검증 실행기 `guide/ref/verified_run.py`를 거쳐 고정 바이트에서만 실행된다(H-D8 (2)).
 - **쓰지 않는 것(낡은 사본, 부록 D):** `w14_campaign_v4_2/package/`(고정되지 않은 통합 전 사본: v1 재블라인드 도구가 공개 파일로 σ를 드러내고, 관문 A가 늘 STOP하고, 종료 기록이 예외로 끝난다), `w14_campaign_v4_2/integrate/chain/`(v4.2 고정 사본; v4.3 등록이 고정하지 않으므로 사전 점검이 거부한다), 그 밖의 옛 안내서. 그 디렉터리의 명령은 하나도 실행하지 않는다.
 - 출처: `w14_campaign_v4_2/integrate/chain/`(v4.2 등록이 고정한 체인 R)과 `integrate/rule/`을 복사해 고쳤다. 고친 이유는 V-eval5 판정(`verification/v_eval5/VERIFICATION.md` §4: P1–P3, G1–G8)과 결정 H-D8이다. 바뀐 것은 §0.1.
 - 대상 독자: 자기 IBM Open Plan 계정으로 직접 제출할 사용자. 운영자·분석자·심판 역할을 **한 기계에서 디렉터리로 나누어** 함께 맡는 경우를 기본으로 적었다(§0.2). 별도 분석자는 선택이다.
 - 범위: 준비, 제출 명령, 결과 처리, 종료. 이 안내서와 스크립트를 만든 에이전트는 IBM에 아무것도 제출하지 않았고, 자격 증명을 쓰지 않았고, IBM 계정에 접속하지 않았다. **사용자만 하는 일은 §0.7에 모았다.**
-- **숫자.** 캡, 허용 오차, α_KF, 시간 창, 샘플러 옵션, 배치 필터, 시뮬레이션 영역, 프로브 문턱은 모두 **등록에서** 온다. 스크립트에는 숫자를 고정하지 않았다. 이 안내서 표의 숫자는 v4.2 동결 등록의 값이다. v4.3 등록의 값은 `check_user_package.py --show`(§0.6)의 출력이 정본이다. 둘이 다르면 출력과 스크립트를 따른다.
+- **숫자.** 캡, 허용 오차, α_KF, 시간 창, 샘플러 옵션, 배치 필터, 시뮬레이션 영역(v4.3: T1 ≥ 176.6 µs, T2 ≥ 90.6 µs), 프로브 F8 정확 계수 문턱은 모두 **등록에서** 온다. 스크립트에는 숫자를 고정하지 않았다. 이 안내서 표의 숫자는 v4.3 / v4.2 기준 값이며, `check_user_package.py --show`(§0.6)의 출력이 정본이다. 둘이 다르면 출력과 스크립트를 따른다.
 - 판정 근거와 한계: M4H 기준 H1–H8은 가정 잡음 모형 안에서 조건부로 판정된다. 하드웨어 성공을 보장하지 않는다. 이 연구는 하드웨어 벤치마크이고 암호해독이 아니다.
 - 한 장 요약: `CHECKLIST_KO.md`.
 
@@ -24,13 +24,13 @@
 
 1. **API 키를 저장소 안의 어떤 파일에도 쓰지 않는다.** 계정은 `getpass`로 입력해 `~/.qiskit/qiskit-ibm.json`에만 저장한다(§1.3).
 2. **작업 공간 `$WS`, 재블라인드 인스턴스 `$INST`, 내려받기 디렉터리 `$RB0`, 예행연습 디렉터리 `$RH`는 모두 저장소와 모든 git 작업 트리 밖에 둔다.** `tools/autosync.sh`가 저장소 변경을 즉시 푸시한다. 스크립트가 거부한다 [스텁 확인].
-3. **모든 파이썬 명령은 `r6py`로 실행한다**(§0.5). `r6py`는 `"$PY" -I -B -X pycache_prefix=<빈 디렉터리>`다. 저장소에 바이트코드(.pyc)를 쓰지 않고, 체인 파일 옆의 바이트코드를 읽지 않는다. `$PY -I ...`를 직접 쓰지 않는다.
-4. **작업 공간 하나 = 시도 하나 = 재블라인드 인스턴스 하나.** 설정은 첫 사전 점검이 고정한다. 새 시도에는 새 태그 `R6_TAG`로 새 `$INST`와 새 `$WS`를 만든다(§2, §9).
+3. **모든 파이썬 명령은 `r6py`로 실행한다**(§0.5). `r6py`는 `"$PY" -I -B -X pycache_prefix=<빈 디렉터리>`다. 또한 모든 체인 R 진입점(18개 CLI)은 검증 실행기 `guide/ref/verified_run.py`를 거쳐 매 실행마다 새 빈 0700 `pycache_prefix`에서 등록 핀과 대조한 바이트만 컴파일·실행하며, 패키지·작업 공간·인스턴스의 바이트코드(`.pyc`/`__pycache__`)·심볼릭 링크·비고정 파일을 거부한다(H-D8 (2)). `$PY -I ...`를 직접 쓰지 않는다.
+4. **작업 공간 하나 = 시도 하나; 소각된 인스턴스는 다시 쓰지 않는다.** 설정은 첫 사전 점검이 고정한다. 인스턴스 재사용·소각 규칙은 §2를 따른다(SIGMA 개봉, Job B 제출 의도, 비공개 자료 공개 `--record-burn` 시 즉시 소각; 새 시도는 새 `R6_TAG`로 새 `$INST`와 새 `$WS`를 만드는 것이 가장 안전하다, §2·§9).
 5. **등록된 job 하나 = IBM job 하나.** 제출 전에 의도 기록을 남긴다. 오류가 나면 다시 제출하지 말고 `reconcile`을 쓴다(§5.3) [등록 규칙].
 6. **데이터 전에 공개하고, 공개본을 다시 내려받아 sha256을 확인한 값만 쓴다**(§0.4). 로컬 사본의 값을 그대로 옮겨 적지 않는다.
-7. **봉인은 둘이다.** PSI 봉인(`$INST/referee_psi/`: KAT 키, KF, Job B 순서 시드)은 감사·관문·Job B 유효성·순서 도구가 데이터 전에 읽는다. SIGMA 봉인(`$INST/referee_sigma/`: 표적 ID → 키)은 **분석자 약속값(decode와 KF-G)과 중복 키 차단 결과가 공개된 뒤, 최종 판정 명령 안에서만** 열린다(스크립트가 그 전의 열기를 거부한다).
+7. **봉인은 둘이다.** PSI 봉인(`$INST/referee_psi/`: KAT 키, KF, Job B 순서 시드)은 감사·관문·Job B 유효성·순서 도구가 데이터 전에 읽는다. SIGMA 봉인(`$INST/referee_sigma/`: 표적 ID → 키)은 **표적 데이터(Job B)가 내보내지고 분석된 경우에 한해**, 분석자 약속값(decode와 KF-G)과 중복 키 차단 결과가 공개된 뒤 최종 판정 명령 안에서만 열린다. 멈춘 시도의 종료 기록과 `s6_package.py`는 SIGMA를 절대 열지 않는다(S3).
 8. **심판은 판정 전에 IBM job을 다시 가져온다(내보내기 충실도, §6.3).** 순서는 `refetch` → `gate`(Job A), `refetch` → `final`(Job B)이다. `refetch` 기록이 없으면 `gate`와 `final`은 아무것도 쓰지 않고 거부한다(시도는 멈추지 않는다).
-9. **ID와 키를 잇는 정보는 봉인 디렉터리에만 있다.** 회로 파일, ID별 회로 해시, 운영자 매니페스트의 sha256은 최종 판정 전에 공개하지 않는다. 공개 파일에 있는 σ 관련 값은 비밀 솔트(32바이트)가 든 약속값뿐이다.
+9. **ID와 키를 잇는 정보는 봉인 디렉터리에만 있다.** 회로 파일, ID별 회로 해시, 운영자 매니페스트의 sha256은 최종 판정 전에 공개하지 않는다. 공개 파일에 있는 σ 관련 값은 비밀 솔트(32바이트)가 든 약속값뿐이다. 이 규칙은 **멈춘 시도와 데이터 없는 종료 기록을 포함한 모든 시도의 반환 묶음**에 적용된다(S1, S2, S5): `preflight.json`·실행 파일 목록(`r6-hw-run-files/3`)·이벤트·감사 영수증·공개 `SHA256SUMS`에도 솔트 없는 σ 의존 값이 없다.
 10. 결과는 등록된 분류(성공 / 거짓 인증 / 부분 / 부분(DUPLICATE_KEY) / 결론 없음) 중 하나와 중복 키 표지, 무작위화 p-값(또는 "계산 안 됨")으로만 보고한다(§7.4).
 
 ## 실행 순서 (이 순서대로 한다; 절 번호는 내용의 위치)
@@ -58,21 +58,19 @@
 
 ## 0. 전제
 
-### 0.1 v4.2 안내서에서 바뀐 것 (v4.3, 결정 H-D8 (4), V-eval5)
+### 0.1 v4.2 안내서에서 바뀐 것 (v4.3, 결정 H-D8 (1)–(5), V-eval5)
 
 | # | 바뀐 것 | 근거 |
 |--:|:--|:--|
-| 1 | 사용자 패키지가 하나다: `w15_campaign_v4_3/USER_PACKAGE/`(guide, protocol42, secrets, rule, tools). 등록이 모든 파일을 고정한다. 옛 사본(`w14_campaign_v4_2/package/`, `integrate/chain/`)은 쓰지 않는다 | V-eval5 P1, P2, REHEARSE B1, B2 |
-| 2 | `tools/r6env.sh`가 모든 경로와 `r6py` 함수를 정한다. 등록 파일 위치와 sha256 확인 방법을 적었다(§0.5, §0.6) | G1(M2), G7(M4) |
-| 3 | `tools/check_user_package.py`: 이 디렉터리가 등록된 패키지인지, 모든 파일이 고정값과 같은지, 바이트코드가 없는지 확인. `--show`가 등록 숫자를 출력 | P1, P4 |
-| 4 | 필수 예행연습이 등록의 사용량 읽기 상한(`max_reads`)까지 읽는다(B10, B15, B25). 관문 결정(SUBMIT)도 확인한다. 실패해도 결과 JSON을 쓴다 | P3, REHEARSE B4, m5 |
-| 5 | 심판 다시 가져오기(내보내기 충실도) 절차와 관문 STOP 사유표(§6.3, §6.4). `refetch` 전의 `gate`·`final`은 기록 없이 거부 | REHEARSE B3, G6 |
-| 6 | 인스턴스 공개 4파일의 다시 내려받기 확인 `s5_publish.py readback-instance`(사전 점검 전), `list`에 인스턴스 파일과 `refetch_*.json` 표시 | G5(m1) |
-| 7 | 프로브 결과 출력이 **공개할 파일**의 sha256을 `PUBLISH NOW`로 출력 | G8(m2) |
-| 8 | 운영 venv 설치는 사용자만 한다. 예행연습은 스텁이 실제 패키지를 가리므로 설치 전후 모두 돈다. 스텁 거부 문구를 고쳤다(§1.1, §1.4) | G2(M3), G4 |
-| 9 | 스텁으로 안내서 단계를 손으로 따라 하는 방법(선택): `rehearsal_v42.py --phase stubenv`(§1.2 (d)) | G3(M1), G4 |
-| 10 | 새 시도에는 언제나 새 재블라인드 인스턴스(§2, §9) | H-D8 (3), V-eval5 H2-f |
-| 11 | 스크립트 메시지의 옛 절 번호 대응표(§0.8) | REHEARSE §4 |
+| 1 | 사용자 패키지가 하나다: `w15_campaign_v4_3/USER_PACKAGE/`(guide, protocol42, secrets, rule, tools; 총 36파일). 등록이 모든 파일을 고정한다. 옛 사본(`w14_campaign_v4_2/package/`, `integrate/chain/`)은 쓰지 않는다 | H-D8 (4), V-eval5 P1, P2, REHEARSE B1, B2 |
+| 2 | `tools/r6env.sh`가 모든 경로와 `r6py` 함수를 정하고, `tools/check_user_package.py --show`가 등록 sha256·패키지 고정값·바이트코드 없음·권위 숫자를 확인한다(§0.5, §0.6) | H-D8 (4), G1(M2), G7(M4), P1, P4 |
+| 3 | **프로브 F8 정확 계수 문턱 & 시뮬레이션 영역 내림:** `s3_probe.py` F8이 `PRB_PAT`+`PRB_PATC` 6개 정확 계수(`first_1/0`, `pooled_0/1`, `fresh_0/1`)를 정확 합성곱 모서리 문턱(α = 0.01)과 대조하고, `sim_region`은 `T1 ≥ 176.6 µs`, `T2 ≥ 90.6 µs`로 내림(§3, §4.3) | H-D8 (1), V-eval5 H3H5 |
+| 4 | **검증 바이트 실행기와 적재 무결성:** `guide/ref/verified_run.py`가 18개 CLI 진입점과 `hwlib`·`protocol42`·`rule_v42_extras`를 새 빈 0700 `pycache_prefix`에서 핀 검증 바이트로만 컴파일·실행. 분석자 실행도 빈 `pycache_prefix`와 명령 재구성(K25/K26) 강제. `rule_v42_extras` v3 + `referee_v42` 이중 보호로 p 계산의 모든 예외를 `p = "NOT COMPUTED"`로 기록(표적 상태·판정 불변) | H-D8 (2)·(5), V-eval5 H2-c2, P4, K25–K27, H3H5 #3 |
+| 5 | **σ 위생(S1–S5)과 인스턴스 소각 규칙:** `preflight.json`·`RUN_FILES.sha256` 공개 전용(`r6-hw-run-files/3`), 감사 영수증 `isa_manifest_sha256`을 비공개 `audit_binding_{A,B}.json`으로 분리, 표적 데이터 없을 때 SIGMA 비개봉(`s4g final` 종료·`s6_package`), `$INST/USE_LEDGER.jsonl` 소각 규칙, 반환 묶음 공개/비공개 `SHA256SUMS` 분리 및 σ 위생 0건 검사(§2, §7.3, §9, §10.1) | H-D8 (3), V-eval5 H2-f |
+| 6 | 필수 예행연습이 등록 `max_reads`(30)까지 읽고(B10·B15·B25), 관문 `SUBMIT` 확인, `refetch` 분기(B39–B41) + 인스턴스 재사용·소각 분기(B42) + 모든 분기 `package_all`(SIGMA chmod 000) 검증, 예외 시에도 결과 JSON 기록 | H-D8 (3)·(4), P3, REHEARSE B4, m5 |
+| 7 | 심판 다시 가져오기(내보내기 충실도) 절차와 관문 STOP 사유표(§6.3, §6.4). `refetch` 전의 `gate`·`final`은 기록 없이 거부 | H-D8 (4), REHEARSE B3, G6 |
+| 8 | 인스턴스 공개 4파일 다시 내려받기 확인 `s5_publish.py readback-instance`(사전 점검 전), `list`에 인스턴스 파일과 `refetch_*.json` 표시, 프로브 출력 `PUBLISH NOW` sha256(§0.4, §4.2) | H-D8 (4), G5(m1), G8(m2) |
+| 9 | 운영 venv 설치는 사용자만 한다. 스텁 거부 문구 개선 및 선택 수동 스텁 워크스루 `rehearsal_v42.py --phase stubenv`(§1.1, §1.2 (d), §1.4), 옛 절 번호 대응표(§0.8) | H-D8 (4), G2–G4 |
 
 ### 0.2 역할 (한 기계, 디렉터리로 구분)
 
@@ -161,7 +159,8 @@ r6py $G/s5_publish.py --ws $WS list       # 공개할 파일, 순서, 지금 상
 | `shots_B.sha256`, `submission_B.json`, `commitments_B.txt` | B 분석 뒤, 최종 판정 전 | `refetch --job B`, `final --public-file` |
 | `refetch_B.json` | 다시 가져오기 뒤, 최종 판정 전 | 기록 |
 | `dupblock_B.json`, `outcome.json`, `PUB_ORDER_B.opening.json` | 최종 판정 뒤 | 기록 |
-| SIGMA·PSI 봉인 열기(`$INST/referee_sigma/`, `referee_psi/`의 사상과 솔트) | 최종 판정과 `outcome.json` 공개 뒤 | 누구나 약속값을 다시 계산 |
+| SIGMA·PSI 봉인 열기(`$INST/referee_sigma/`, `referee_psi/`의 사상과 솔트) | **표적 데이터가 있는** 최종 판정과 `outcome.json` 공개 뒤. 멈춘 시도(Job B 데이터 없음)에서는 열지도 공개하지도 않는다(§2 재사용 규칙) | 누구나 약속값을 다시 계산 |
+| 반환 묶음의 공개 부분(`return/public/`, `return/SHA256SUMS`, `return/leakscan_public.json`, `return/sigma_hygiene.json`) | `s6_package.py` 뒤, 누설·σ 위생 두 검사가 깨끗할 때(모든 시도) | 기록 |
 
 ### 0.5 환경 설정 (터미널마다 한 번, 모든 명령 앞)
 
@@ -188,7 +187,8 @@ r6py $PKG/tools/check_user_package.py --registration $REG --registration-sha256 
 #   -> PACKAGE OK: this is the registered user package; every file equals its pin; no bytecode
 #   -> REGISTERED NUMBERS ...  (cap, 허용 오차, 필요 남은 허용량, 프로브 규칙, 배치 필터·시뮬레이션 영역, 사용량 읽기, 시간 창, 버전)
 ```
-- `PACKAGE REFUSED`면 멈춘다. 사유 코드: R1 등록 sha256 불일치, R2 이 디렉터리가 등록된 패키지가 아님(예: 옛 사본에서 실행), R3 고정되지 않았거나 다른 파일, R4 `__pycache__`·.pyc·링크, R5 `r6py`가 아닌 실행. 파일을 고쳐서 통과시키지 않는다(등록 개정이 필요하다).
+- `PACKAGE REFUSED`면 멈춘다. 사유 코드: R1 등록 sha256 불일치, R2 이 디렉터리가 등록된 패키지가 아님(예: 옛 사본에서 실행), R3 고정되지 않았거나 다른 파일, R4 `__pycache__`·.pyc·링크, R5 `r6py`가 아닌 실행 또는 `R6_PYCACHE` 비어 있지 않음. 파일을 고쳐서 통과시키지 않는다(등록 개정이 필요하다).
+- 이 확인은 검증 실행기 `$G/verified_run.py` 자체의 sha256도 등록 핀과 대조한다(루트 오브 트러스트 확인).
 
 ### 0.7 사용자만 하는 일 [사용자만]
 
@@ -248,7 +248,7 @@ r6py $PKG/secrets/reblind_v4x.py prepare --registration $REG --registration-sha2
 r6py $G/rehearsal_v42.py --base $RH/run --registration $REG --registration-sha256 $REG_SHA \
     --instance $RH/inst --phase all --out $RH/rehearsal.json
 ```
-- **기대 출력(마지막 JSON):** `"ok": true`, `"happy": "success"`, `"n_branches_ok"`가 `"n_branches"`와 같음(이 패키지는 분기 38개), `"failed": []`, `"errors": []`. 종료 코드 0.
+- **기대 출력(마지막 JSON):** `"ok": true`, `"happy": "success"`, `"n_branches_ok"`가 `"n_branches"`와 같음(이 패키지는 분기 39개: B01–B42), `"n_package_all_ok"`가 `"n_package_all"`과 같음(모든 분기의 종료·반환 묶음을 SIGMA chmod 000에서 검증), `"failed": []`, `"errors": []`. 종료 코드 0.
 - 걸리는 시간: 이 기계에서 약 10분(사용량 미보고 분기 B10·B15·B25가 등록 상한 `max_reads`(30)까지 다시 읽는다. 예행연습은 읽기 사이에 기다리지 않는다).
 - `"ok": false`면 하드웨어로 가지 않는다. `"failed"`와 `"errors"`의 이름을 그대로 보고한다. 결과 파일 `$RH/rehearsal.json`은 실패해도 쓰인다.
 - 예행연습은 IBM에 접속하지 않는다. 가짜 런타임은 `$RH/run/stubs/`에만 쓰이고, 실제 실행의 import 경로에는 없다. 예행연습 작업 공간은 스텁에만 제출할 수 있다(실제 런타임이면 거부) [스텁 확인].
@@ -274,8 +274,8 @@ r6py $G/api_smoke.py --ws $WS account --backend $BK
 
 필수가 아니다(필수 예행연습 (a)가 모든 단계를 자동으로 돈다). 손으로 따라 해 보고 싶을 때만:
 ```bash
-r6py $G/rehearsal_v42.py --base $RH/manual --phase stubenv
-#   -> 출력된 한 줄 "r6stub() { ... }" 을 그대로 터미널에 붙여 넣는다
+r6py $G/rehearsal_v42.py --base $RH/manual --registration $REG --registration-sha256 $REG_SHA --phase stubenv
+#   -> 출력된 한 줄 "r6stub() { "$PY" -I -B .../verified_run.py --stub-path ... "$@"; }" 을 그대로 터미널에 붙여 넣는다
 r6stub $G/s0_preflight.py --ws $RH/manual_ws --rehearsal --instance $RH/inst --campaign-sha256 <$RH/inst의 파생 sha256>
 #   이후 이 안내서의 명령에서 r6py 를 r6stub 으로, $WS 를 $RH/manual_ws 로 바꿔 실행한다
 ```
@@ -303,7 +303,7 @@ r6py $G/s0_preflight.py --ws $WS --instance $INST --campaign-sha256 $INST_SHA \
     --account-name r6-open [--prior-attempt-ws <같은 등록의 앞선 $WS> ...]
 #   -> PREFLIGHT OK, run files N hashed, "PUBLISH NOW: publish/RUN_FILES.sha256 ..."
 ```
-- 하는 일: `$WS`가 저장소·git 밖인지 → 등록 sha256 → v4.x 블록, 예산 블록 해석 → 모든 모듈 고정값 → 강화 감사 파일 고정값(C2) → 분석자 보기·허용 목록·운영자 매니페스트 결합 → 납품 회로 → 사전 job·프로브 회로 → 봉인 대응표와 시드가 저장소 밖이고 모드 600인지 → 버전(0.51.0, qiskit 2.6.3) → **실행 파일 전부가 등록 고정값과 같은지** → **인스턴스가 등록된 재블라인드 규칙·도구로 만들어졌는지와 derive_check 공개 검사** → **문제가 하나라도 있으면 아무것도 쓰지 않고 거부.** 통과하면 설정을 쓰고 `RUN_FILES.sha256`을 만든다.
+- 하는 일: `$WS`가 저장소·git 밖인지 → `verified_run.py` 검증 바이트 실행 및 패키지·작업 공간·인스턴스 바이트코드/링크/핀 검사(H-D8 (2)) → 인스턴스가 소각(BURNED)되지 않았는지(`$INST/USE_LEDGER.jsonl` + `--prior-attempt-ws`, S4) → 등록 sha256 → v4.x 블록, 예산 블록 해석 → 모든 모듈 고정값 → 강화 감사 파일 고정값(C2) → 분석자 보기·허용 목록·운영자 매니페스트 결합 → 납품 회로 → 사전 job·프로브 회로 → 봉인 대응표와 시드가 저장소 밖이고 모드 600인지 → 버전(0.51.0, qiskit 2.6.3) → **실행 파일 전부가 등록 고정값과 같은지** → **인스턴스가 등록된 재블라인드 규칙·도구로 만들어졌는지와 derive_check 공개 검사** → **문제가 하나라도 있으면 아무것도 쓰지 않고 거부.** 통과하면 설정을 쓰고 공개 전용 실행 파일 목록(`r6-hw-run-files/3`, S1: 운영자 매니페스트는 솔트 약속값만)으로 `operator/preflight.json`과 `RUN_FILES.sha256`을 만든다.
 - 거부 문구 "the imported qiskit_ibm_runtime is the rehearsal STUB"는 스텁 경로가 섞인 것이다(운영 venv로 직접 실행). "qiskit-ibm-runtime is not installed"는 `$PY`가 운영 venv가 아닌 것이다(§1.1).
 - 같은 `$WS`에서 다른 인자로 다시 부르면 거부한다("needs a new workspace") [스텁 확인]. 확인만 하려면 `r6py $G/s0_preflight.py --ws $WS --recheck`.
 - 같은 등록의 앞선 시도가 28일 창 안에 있으면 그 `$WS`를 `--prior-attempt-ws`로 모두 준다. 그 사용량이 예산 규칙 H에 들어간다(§8).
@@ -326,7 +326,11 @@ r6py $PKG/secrets/derive_check.py --instance $INST --mode psi --mode operator   
 - `$INST`가 저장소나 git 작업 트리 안이면 거부한다. 봉인 파일은 모드 600, 디렉터리 700이다.
 - 이어서 §0.4 (1)대로 `$INST/public/`의 네 파일(파생 등록, 분석자 보기, 허용 목록, `COMMITMENTS.txt`)을 공개하고, `$RB0`에 다시 내려받아 `readback-instance`로 확인하고, `INST_SHA`를 적는다.
 - **봉인 파일 백업(심판):** `$INST/referee_psi/` 세 파일(KAT 사상, 솔트, Job B 시드)과 `$INST/referee_sigma/` 두 파일(표적 사상, 솔트)을 오프라인 두 번째 장소에 복사한다. SIGMA 백업은 열지 않은 채로 둔다. 잃으면 Job B를 검증할 수 없다(무효).
-- **인스턴스 하나는 시도 하나에만 쓴다.** 새 시도(§9)에는 새 `R6_TAG`로 새 `$INST`를 만든다. 멈춘 시도의 반환 묶음을 공개했거나, SIGMA 봉인을 열었거나, Job B 데이터를 분석한 인스턴스는 다시 쓰면 안 된다(결정 H-D8 (3), 무작위화 통계의 전제). 이 안내서는 경우를 가리지 않고 언제나 새 인스턴스를 쓴다.
+- **인스턴스 재사용·소각 규칙 [등록 규칙, H-D8 (3) S4; 정리 문서 §B4 요구 3, 6, 12]:** 인스턴스는 다음 중 하나가 일어나는 순간 **소각(BURNED)**된다.
+  - (a) SIGMA 봉인을 열었다(`s4g_referee.py final`이 표적 데이터가 있는 판정에서만 연다; 열기 **전에** 기록).
+  - (b) σ에 의존하는 자료가 운영자 쪽을 떠났다: Job B(표적 job) 제출 의도 기록(표적 회로가 ID와 함께 IBM으로 감; `sampler.run` **전에** 기록), 또는 사용자가 반환 묶음의 비공개 부분 `operator_side/`·`referee_sealed/`, 회로·ISA 파일, ID별 파일을 공개하거나 넘김(`r6py $G/s6_package.py --ws $WS --record-burn "<무엇>"`으로 기록).
+  - 기록은 `$INST/USE_LEDGER.jsonl`(모드 600, ID·키 없음)에 남는다. **소각된 인스턴스로는 새 시도를 할 수 없다**: `s0_preflight.py`가 새 `$WS`를 거부하고(`--prior-attempt-ws` 기록도 함께 검사), 다른 시도가 소각한 인스턴스로는 Job B를 제출하지 않는다. 소각된 뒤의 새 시도에는 반드시 **새 `R6_TAG`와 새 재블라인드**(위 명령, 새 `$INST`)가 필요하다.
+  - Job B 제출 전에 멈춘 시도(프로브·사전 job DO_NOT_START, 감사 경보, 관문 STOP, 규칙 U2·H, Job B 창 지남, A 끊김 등)는 SIGMA를 열지 않고 종료되며(§9), 반환 묶음 공개 부분에 솔트 없는 σ 의존 값이 없다(`s6_package.py` 출력 `instance: not burned`). 비공개 부분(`operator_side/`, `referee_sealed/`)을 공개하지 않은 한 같은 인스턴스를 다시 쓸 수 있으나, 운영 단순화를 위해 새 `R6_TAG`로 새 인스턴스를 만드는 것도 언제나 허용·권장된다(판단이 애매하면 새 인스턴스를 만들며, 재블라인드 결정은 봉인 내용을 보지 않고 이 규칙으로만 한다).
 
 ---
 
@@ -343,7 +347,7 @@ r6py $G/s4p_order.py --ws $WS check                                # 심판: 봉
 ```
 - 스냅샷 경로는 `s2_backend.py` 출력의 `snapshot -> …` 줄에 있다. 놓쳤으면 `ls -t $WS/operator/calib_${BK}_*.json`의 첫 줄(가장 최근)을 쓴다.
 - **백엔드 점검:** operational, `if_else`, CZ, T5 배치 수, 기본 rep_delay ≤ 등록 한도(v4.2 값 1.60 ms; 이보다 크면 비관 모형에서 B가 cap에 끊김 → 시작 안 함), 모든 등록 cap으로 sampler 생성.
-- **배치 [등록 규칙]:** 등록 필터(`--show`의 `layout`: v4.2 값 CZ ≤ 5e-3, 제어 판독 ≤ 3e-2, T1 ≥ 100 µs, T2 ≥ 50 µs)를 통과하고 **시뮬레이션 영역 안**(`layout.sim_region`)이어야 한다. 아니면 그날은 실행하지 않는다(덮어쓰기 옵션 없음). `--pick 2` 등으로 다른 순위를 고를 수는 있다.
+- **배치 [등록 규칙]:** 등록 필터(`--show`의 `layout`: CZ ≤ 5e-3, 제어 판독 ≤ 3e-2, T1 ≥ 100 µs, T2 ≥ 50 µs)를 통과하고 **시뮬레이션 영역 안**(`layout.sim_region`: CZ ≤ 3.35e-3, 판독 ≤ 5e-2, **T1 ≥ 176.6 µs, T2 ≥ 90.6 µs**, sx ≤ 3.75e-4; x1.5 경계 내림, H-D8 (1))이어야 한다. 아니면 그날은 실행하지 않는다(덮어쓰기 옵션 없음). `--pick 2` 등으로 다른 순위를 고를 수는 있다.
 - **ISA 준비가 구조 검사에서 실패하면** `r6py $G/s4b_prepare.py --ws $WS --backend $BK --force --level 0`으로 한 번 더 준비하고 감사(A, B)를 다시 한다(등록이 0과 1을 허용). Job A를 제출한 뒤에는 다시 준비할 수 없다.
 - **감사 경보**(등록 감사 또는 강화 감사)면 제출하지 않는다. 시도가 끝난다(결론 없음, 고친 뒤 재등록) [등록 규칙]. §9의 종료 기록을 만든다.
 - **감사의 키:** KAT·KF 키는 PSI 봉인에서 읽는다. 표적 키는 봉인에서 읽지 않는다. 표적 회로마다 노출된 기반 회로 중 ID 주석 줄만 다른 것을 찾아 그 키로 감사하고(라벨 불변 결합), 표적 키들이 1..10의 전단사인지 확인한다. 최종 판정은 SIGMA를 연 뒤 이 결합이 SIGMA와 같은지 확인한다(다르면 결론 없음, `AUDIT_BINDING_NOT_SIGMA`).
@@ -385,14 +389,14 @@ for i in $(seq 1 30); do r6py $G/s3_probe.py --ws $WS usage --job P1; rc=$?; [ $
 
 ### 4.3 판정 [등록 규칙: operator_chain.probe_rules]
 
-F5 문턱, F13 문턱, PAT/PATC 기대 패턴, F8의 기준은 등록 `operator_chain.probe_rules`와 `operator_chain.settings.layout`에서 읽는다(`--show` 출력). 보고서의 `constants_source`가 "registration operator_chain.probe_rules"여야 한다.
+F5 문턱(0.5), F8 계수 문턱(`F8_expected_shots`, `F8_do_not_start_counts`, `F8_other_placement_counts`), F13 문턱(π1 ≥ 0.05, p11 < π1²/3), PAT/PATC 기대 패턴은 등록 `operator_chain.probe_rules.thresholds`, `expected_patterns`에서 읽는다(F3, H-D8 (1); 정본은 `--show` 출력). 보고서의 `constants_source`가 "registration operator_chain.probe_rules"여야 한다.
 
 | 항목 | 통과 기준 | 실패하면 |
 |:--|:--|:--|
 | F1 완료, F2 레지스터·shots | DONE, ca·cb 4비트, shots = 등록 | 시작 안 함 |
 | F3 메타데이터 반환, F4 고정 내보내기 | 모든 PUB의 `circuit_metadata.id` = ID | 시작 안 함(Job B 순서 되돌리기와 내보내기가 이것에 기댄다) |
-| F5 행 맞춤, F6 순서 가드, F7 비트 규약 | u = v ≥ 문턱(v4.2: 0.5), 경보 없음, PAT 30 / PATC 225 | 시작 안 함 |
-| F8 회로 속 측정 오류 | 등록 `probe_rules.F8`의 통계량과 문턱(정본은 `--show`; v4.2 문장: 시뮬레이션 영역 판독 한도 이하) | 영역 밖 → 시작 안 함. 배치 통제 문턱 초과 → 다른 배치 권고(PRE 전; 배치를 바꾸면 ISA 준비·감사 다시) |
+| F5 행 맞춤, F6 순서 가드, F7 비트 규약 | u = v ≥ 문턱(0.5), 경보 없음, PAT 30 / PATC 225 | 시작 안 함 |
+| F8 회로 속 측정 오류 | PRB_PAT(512샷)+PRB_PATC(1,024샷) 6개 정확 계수 ≤ 시뮬레이션 영역 모서리 문턱(α = 0.01): `first_1` ≤ 41/512, `first_0` ≤ 73/1,024, `pooled_0` ≤ 583/5,120, `pooled_1` ≤ 659/5,632, `fresh_0` ≤ 303/5,120, `fresh_1` ≤ 357/5,632 | 하나라도 초과 → 시작 안 함. 배치 통제 문턱(e_ro = 0.03 모서리, α = 0.01: 28 / 48 / 381 / 442 / 202 / 250) 초과 → PRE 전 다른 배치 권고(배치를 바꾸면 ISA 준비·감사 다시) |
 | F9 사용량 | **보고되어야 함**(아니면 사전 job이 P5로 끝나므로 시작 안 함). 사용량 ÷ 비관 예측 ≤ 등록 최대비 | 시작 안 함 |
 | F11 cap 수락 | P1이 등록 cap으로 제출됨 | P1 거부 → 시작 안 함(등록 개정). P1b·P2 거부 → `reconcile`(§5.3) 뒤 `r6py $G/s3_probe.py --ws $WS skip --job <J>`(0 s, 기록·공개) |
 | F12 cap 준수(P2) | P2가 cap으로 끊기고 사용량 ≤ cap + P2 허용 오차 | 시작 안 함(규칙 U2) |
@@ -541,7 +545,9 @@ r6py $G/s4p_order.py --ws $WS open
 ```
 - `refetch --job B` 없이 `final`을 부르면 기록 없이 거부된다(§6.3과 같음). `refetch`가 MISMATCH(DONE인데 sha256 다름)면 그대로 `final`을 부른다: Job B는 무효, 결론 없음이 기록된다.
 - 순서: 내보내기 충실도와 C1(모든 job) → 공개 decode에서 중복 키 차단 계산·`dupblock_B.json` 기록 → **PSI 봉인만으로** 관문과 Job B 유효성을 정한다(`outcome.json`의 `psi_phase`) → **그 뒤에** SIGMA 봉인을 연다(약속값 확인) → 합친 대응표로 `referee_v41`을 다시 돌려 PSI 단계와 같은지 확인 → 감사의 라벨 불변 결합 = SIGMA 확인 → Job B가 유효하면 표적 상태·중복 키 차단·분류를 먼저 정하고 **마지막에** 무작위화 p-값을 계산한다(계산이 안 되면 p = "NOT COMPUTED", 분류는 그대로).
-- 출력: `referee_sealed/referee_final.json`(ID–키, 심판만), `referee_sealed/opened_map.json`(열린 사상, 심판만), `publish/outcome.json`(ID 없음: 키 순서로 정렬한 표적별 결과, 분류와 표지, 중복 정보, p-값, C1·내보내기 충실도 결과, PSI 단계).
+- 출력: `referee_sealed/referee_final.json`(ID–키, 심판만), `referee_sealed/opened_map.json`(열린 사상, 심판만), `publish/outcome.json`(ID 없음: 키 순서로 정렬한 표적별 결과, 분류와 표지, 중복 정보, p-값 또는 "NOT COMPUTED", C1·내보내기 충실도 결과, PSI 단계, `sigma_seal`).
+- **SIGMA는 표적 데이터가 있을 때만 열린다(S3).** Job B 데이터가 없으면(관문 STOP, 규칙 U2·H, Job B 창 지남, B 미제출·끊김) `final`은 PSI 봉인만으로 판정하고(고정 `referee_v42.unseal`에 빈 SIGMA를 준다: 표적 항목을 읽지 않으며 표적 단계 도달 시 닫힌 쪽 실패) `opened_map.json`을 만들지 않는다. `outcome.json`의 `sigma_seal`이 `closed`다. SIGMA를 열면 인스턴스가 소각된다(§2).
+- **p 계산 예외 보호(H-D8 (5)):** `rule_v42_extras.py` v3와 `referee_v42.unseal`의 이중 보호로 p 계산에서 어떤 예외가 나도 `p = "NOT COMPUTED"`(예외 형 기록)로 두고 표적 상태·중복 키 차단·캠페인 분류는 절대 바뀌거나 중단되지 않는다.
 
 ### 7.4 보고하는 것
 
@@ -610,8 +616,8 @@ r6py $G/s4g_referee.py --ws $WS final       # 약속값 없이: outcome.json "no
 r6py $G/s6_package.py --ws $WS              # 반환 묶음
 ```
 - A 데이터가 있는 시도(관문 STOP 뒤 등)의 종료 기록은 `final`에 A의 공개 파일 두 개(`--public-file commitments_A.txt`, `shots_A.sha256`)를 준다. `refetch_A.json`이 없으면 먼저 `refetch --job A`를 한다.
-- 모든 시도를 공개한다(등록: 사전 job의 모든 시도 공개).
-- **멈춘 시도의 인스턴스는 다시 쓰지 않는다.** 새 시도는 새 `R6_TAG`로 §2(재블라인드)부터 다시 한다(H-D8 (3)). 앞선 `$WS`는 `--prior-attempt-ws`로 넘긴다.
+- 모든 시도를 공개한다(등록: 사전 job의 모든 시도 공개). 공개하는 것은 반환 묶음의 **공개 부분**뿐이다(§10.1).
+- **종료 기록과 반환 묶음은 SIGMA를 열지 않는다(S3; Job B 데이터가 없을 때).** `s6_package.py`가 `instance: not burned`를 출력하고 비공개 부분을 공개하지 않았다면 같은 인스턴스로 새 시도를 할 수 있다(새 `$WS` + `--prior-attempt-ws`, 예산 규칙이 허락할 때). `BURNED`면 반드시 새 `R6_TAG`로 §2(새 재블라인드)부터 다시 하며, 애매하면 언제나 새 `R6_TAG`·새 인스턴스를 만든다(§2). 앞선 `$WS`는 `--prior-attempt-ws`로 넘긴다.
 
 ---
 
@@ -620,10 +626,13 @@ r6py $G/s6_package.py --ws $WS              # 반환 묶음
 ### 10.1 반환 묶음
 
 ```bash
-r6py $G/s6_package.py --ws $WS      # $WS/return/{public, operator_side, referee_sealed}, SHA256SUMS, 누설 검사
+r6py $G/s6_package.py --ws $WS      # $WS/return/{public, operator_side, referee_sealed}, 분리된 SHA256SUMS, 누설·σ 위생 검사
 ```
-- public에는 decode·KF-G 파일이 들어간다(인증 키와 ID를 짝짓는 파일; 최종 판정 뒤라 공개, 누설 검사 대상에서 제외).
-- 회로와 ISA는 operator_side에 둔다(KAT = 키 2·3 표적과 같은 회로). 공개 여부는 판정 뒤 사용자가 정한다.
+- **공개 부분:** `return/public/`, `return/SHA256SUMS`(공개 파일만 나열), `return/leakscan_public.json`, `return/sigma_hygiene.json`. **비공개 부분:** `return/operator_side/`, `return/referee_sealed/`(각자 안에 자기 `SHA256SUMS`). 비공개 부분을 공개하거나 넘기면 인스턴스가 소각된다(`r6py $G/s6_package.py --ws $WS --record-burn "<무엇>"`, §2).
+- `s6_package.py`는 SIGMA 봉인을 열지 않는다(S3). 누설 검사(`w10_tools/leakscan.py`, `verified_run.py` 검증 바이트 실행)는 최종 판정이 쓴 `opened_map.json`이 있으면 그것을, 없으면 PSI 봉인 + 라벨 불변 표적 결합으로 만든 임시 사상(`referee_sealed/` 안 0700 디렉터리, 검사 뒤 바로 삭제)을 쓴다.
+- **σ 위생 검사(S5):** 운영자·심판 쪽이 가진 솔트 없는 σ 의존 값 전부(운영자 매니페스트·ISA 매니페스트의 파일/정규형 sha256, ID별 회로·ISA·QPY 해시, v4.2 형식 실행 파일 다이제스트, `referee_sealed/` 파일의 sha256)를 공개 부분 전체에서 찾는다(전체 64-hex와 12자 이상 접두). 하나라도 있으면 exit 1이다: 공개하지 말고 보고한다. 결과는 `sigma_hygiene.json`(개수와 종류만, 값·ID 없음).
+- public에는 decode·KF-G 파일이 들어간다(인증 키와 ID를 짝짓는 파일; 최종 판정 뒤라 공개, 누설 검사 대상에서 제외). 표적 데이터가 없는 시도에는 decode B가 없다.
+- 회로와 ISA는 `operator_side/`에 둔다(KAT = 키 2·3 표적과 같은 회로). 공개 여부는 판정 뒤 사용자가 정한다(공개 시 `--record-burn`).
 - 자격 증명처럼 보이는 파일이 있으면 거부한다: 그 파일을 `$WS`에서 지우고 다시 실행한다. API 키가 한 번이라도 파일에 쓰였다면 키를 바꾼다(§10.2).
 
 ### 10.2 계정 정리 [사용자만]
@@ -643,7 +652,7 @@ ls -l ~/.qiskit/qiskit-ibm.json        # 남은 계정 항목 확인 (내용을 
 
 ### 10.4 절대 커밋하지 않을 것
 
-API 키, `~/.qiskit/`, `$WS`(공개 표의 사본 제외), `$INST/operator`, `$INST/referee_psi`, `$INST/referee_sigma`, 예행연습 디렉터리.
+API 키, `~/.qiskit/`, `$WS`(공개 표의 사본 제외), `$INST/operator`, `$INST/referee_psi`, `$INST/referee_sigma`, `$INST/USE_LEDGER.jsonl`, 반환 묶음의 `operator_side/`·`referee_sealed/`(공개하면 인스턴스 소각: `--record-burn`), 예행연습 디렉터리.
 
 ---
 
@@ -715,7 +724,8 @@ r6py $G/s6_package.py --ws $WS                                # 공개: outcome.
 | 경로 | 무엇 |
 |:--|:--|
 | `guide/OPERATOR_GUIDE_KO.md`, `guide/CHECKLIST_KO.md` | 이 안내서와 한 장 체크리스트 |
-| `guide/ref/hwlib.py` | 공통 함수(설정, 사용량, 제출 멱등성, 원장, 감사 로더) |
+| `guide/ref/verified_run.py` | 검증 바이트 실행기(18개 CLI 진입점과 패키지 모듈을 핀 대조 바이트에서만 컴파일·실행, H-D8 (2)) |
+| `guide/ref/hwlib.py` | 공통 함수(설정, 사용량, 제출 멱등성, 원장, 감사 로더, 무결성·σ 위생·소각 원장) |
 | `guide/ref/s0_…s6_*.py`, `api_smoke.py`, `s5_publish.py` | 단계별 명령 |
 | `guide/ref/rehearsal_v42.py`, `stub_runtime_src.py` | 예행연습(필수 §1.2 (a), 선택 `--phase stubenv`)과 가짜 런타임 소스 |
 | `guide/probe_circuits/` | 프로브 회로 4개 + 매니페스트 + 생성 스크립트 |
