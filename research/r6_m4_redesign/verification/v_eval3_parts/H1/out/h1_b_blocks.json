@@ -1,0 +1,258 @@
+{
+ "qcec_semantics": [
+  {
+   "test": "V1 differs only on ancilla != 0 (cz anc-q)",
+   "result": "equivalent",
+   "expected_equivalent": true,
+   "as_expected": true
+  },
+  {
+   "test": "V1b differs only on ancilla != 0 (cx anc->q)",
+   "result": "equivalent",
+   "expected_equivalent": true,
+   "as_expected": true
+  },
+  {
+   "test": "V2 relative phase inside subspace (rz 0.3)",
+   "result": "not_equivalent",
+   "expected_equivalent": false,
+   "as_expected": true
+  },
+  {
+   "test": "V3 permutation inside subspace (x)",
+   "result": "not_equivalent",
+   "expected_equivalent": false,
+   "as_expected": true
+  },
+  {
+   "test": "V4 global phase -1 (x z x z)",
+   "result": "equivalent_up_to_global_phase",
+   "expected_equivalent": true,
+   "as_expected": true
+  },
+  {
+   "test": "V4b rz on ancilla (phase only on subspace)",
+   "result": "equivalent_up_to_global_phase",
+   "expected_equivalent": true,
+   "as_expected": true
+  },
+  {
+   "test": "V5 leaves subspace (cx q->anc)",
+   "result": "not_equivalent",
+   "expected_equivalent": false,
+   "as_expected": true
+  }
+ ],
+ "template": {
+  "issues": {},
+  "files": 13
+ },
+ "placement": {
+  "valid_placements_per_file": [
+   [
+    1,
+    12
+   ]
+  ],
+  "unique_and_equal_to_compiler": 12,
+  "files": 12
+ },
+ "blocks": {
+  "a": {
+   "blocks": 48,
+   "path1_own_ok": 48,
+   "path3_qiskit_ok": 48,
+   "path2_qcec_ok": 48,
+   "qcec_reference_classically_verified": 48,
+   "all_three_ok": 48
+  },
+  "b": {
+   "blocks": 48,
+   "path1_own_ok": 48,
+   "path3_qiskit_ok": 48,
+   "path2_qcec_ok": 48,
+   "qcec_reference_classically_verified": 48,
+   "all_three_ok": 48,
+   "completion_within_11_15_control_kept": 48
+  }
+ },
+ "max_dev": {
+  "a_path1": 2.6202204231231423e-15,
+  "a_path3": 3.0303191209571215e-15,
+  "b_path1": 8.805519245851e-15,
+  "b_path3": 9.437916079723831e-15
+ },
+ "path1_vs_path3_max_abs_diff_up_to_phase": 3.320012388187283e-15,
+ "qcec_results": {
+  "equivalent_up_to_global_phase": 92,
+  "equivalent": 4
+ },
+ "mutations": {
+  "a | M1 delete first CZ": {
+   "n": 48,
+   "rejected_path1": 48,
+   "rejected_path3": 48,
+   "rejected_qcec": 48,
+   "qcec_alone_rejects": 48
+  },
+  "a | M2 append X on register qubit": {
+   "n": 48,
+   "rejected_path1": 48,
+   "rejected_path3": 48,
+   "rejected_qcec": 48,
+   "qcec_alone_rejects": 48
+  },
+  "a | M3 append rz(0.3) on control": {
+   "n": 48,
+   "rejected_path1": 48,
+   "rejected_path3": 48,
+   "rejected_qcec": 48,
+   "qcec_alone_rejects": 48
+  },
+  "a | M4 append rz(0.3) on varying register bit": {
+   "n": 48,
+   "rejected_path1": 48,
+   "rejected_path3": 48,
+   "rejected_qcec": 48,
+   "qcec_alone_rejects": 48
+  },
+  "a | M5 wrong constant (C+G block)": {
+   "n": 48,
+   "rejected_path1": 48,
+   "rejected_path3": 48,
+   "rejected_qcec": 48,
+   "qcec_alone_rejects": 48
+  },
+  "a | M6 off-edge cz pair (0,4)": {
+   "n": 48,
+   "rejected_path1": 48,
+   "rejected_path3": 48,
+   "rejected_qcec": 48,
+   "qcec_alone_rejects": 0
+  },
+  "b | M1 delete first CZ": {
+   "n": 48,
+   "rejected_path1": 48,
+   "rejected_path3": 48,
+   "rejected_qcec": 48,
+   "qcec_alone_rejects": 48
+  },
+  "b | M2 append X on register qubit": {
+   "n": 48,
+   "rejected_path1": 48,
+   "rejected_path3": 48,
+   "rejected_qcec": 48,
+   "qcec_alone_rejects": 48
+  },
+  "b | M3 append rz(0.3) on control": {
+   "n": 48,
+   "rejected_path1": 48,
+   "rejected_path3": 48,
+   "rejected_qcec": 48,
+   "qcec_alone_rejects": 48
+  },
+  "b | M4 append rz(0.3) on varying register bit": {
+   "n": 48,
+   "rejected_path1": 48,
+   "rejected_path3": 48,
+   "rejected_qcec": 48,
+   "qcec_alone_rejects": 48
+  },
+  "b | M5 wrong constant (C+G block)": {
+   "n": 48,
+   "rejected_path1": 48,
+   "rejected_path3": 48,
+   "rejected_qcec": 48,
+   "qcec_alone_rejects": 48
+  },
+  "b | M6 off-edge cz pair (0,4)": {
+   "n": 48,
+   "rejected_path1": 48,
+   "rejected_path3": 48,
+   "rejected_qcec": 48,
+   "qcec_alone_rejects": 0
+  }
+ },
+ "positive_controls": {
+  "a | P1 insert cz;cz on an edge (identity) [expect accept]": {
+   "n": 48,
+   "as_expected_path1": 48,
+   "as_expected_path3": 48,
+   "as_expected_qcec": 48
+  },
+  "a | P2 prepend cz(3,4) (acts only where both bits set) [expect accept]": {
+   "n": 48,
+   "as_expected_path1": 48,
+   "as_expected_path3": 48,
+   "as_expected_qcec": 48
+  },
+  "b | P1 insert cz;cz on an edge (identity) [expect accept]": {
+   "n": 48,
+   "as_expected_path1": 48,
+   "as_expected_path3": 48,
+   "as_expected_qcec": 48
+  },
+  "b | P2 prepend cz(3,4) (acts only where both bits set) [expect reject]": {
+   "n": 48,
+   "as_expected_path1": 48,
+   "as_expected_path3": 48,
+   "as_expected_qcec": 48
+  }
+ },
+ "kf_blocks": {
+  "stages": 8,
+  "max_dev_register_identity": 3.6739403974420594e-16,
+  "alpha_rad": [
+   -0.0,
+   0.0,
+   0.0,
+   -0.0,
+   1.570796326795,
+   0.785398163397,
+   0.392699081699,
+   0.196349540849
+  ],
+  "alpha_claimed": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.570796326795,
+   0.785398163397,
+   0.392699081699,
+   0.196349540849
+  ],
+  "alpha_match": true,
+  "cz_per_stage": [
+   4,
+   8,
+   20,
+   34,
+   66,
+   66,
+   66,
+   66
+  ],
+  "template_issues": []
+ },
+ "library_audit": {
+  "domain": 78,
+  "n_domain": 78,
+  "full": 240,
+  "n_full": 240,
+  "max_dev": 4.693880623138337e-14,
+  "domain_keys": [
+   "0",
+   "0,1,2,3,6,8,9,10",
+   "0,1,6,10",
+   "0,10"
+  ],
+  "own_reachable_domains": [
+   "0",
+   "0,10",
+   "0,1,6,10",
+   "0,1,2,3,6,8,9,10"
+  ]
+ },
+ "runtime_s": 129.5
+}

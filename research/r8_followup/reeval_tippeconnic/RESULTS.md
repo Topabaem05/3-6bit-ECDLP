@@ -246,6 +246,8 @@ py finalize.py --r5 out/results_5bit.json --r6 out/results_6bit.json --supp out/
 
 환경: Python(.venv) numpy 2.4.6, scipy 1.17.1, qiskit 2.6.3(이상 분포만). 모든 난수는 시드를 고정했다(사전 등록 파일과 코드 참조).
 
+재현 확인: 2026-12-07에 위 블록을 RESULTS.md에서 그대로 뽑아 zsh로 실행했다(종료 코드 0). `results.json`(sha256 `cdcdd5a8…7073`)과 `out/ideal_law.json`(sha256 `3da4cdea…194c`)이 처음 실행과 바이트 단위로 같았다. 벽시계 시간은 약 10분이었다(다른 트랙의 계산과 CPU를 나눠 씀; 단독이면 약 4분).
+
 ## 9. 파일
 
 | 파일 | 내용 |
