@@ -169,6 +169,8 @@ def validate(cfg, campaign, ws, a):
                 P.append(f"{k}: file mode allows group/other access (chmod 600)")
     if not cfg["rehearsal"] and not cfg.get("instance"):
         P.append("hardware runs need a re-blinded instance (--instance; V-eval4 C4: the v4.1 IDs are exposed)")
+    P += registered_run_file_problems(cfg, campaign)
+    P += reblind_derivation_problems(cfg, campaign)
     st = H.settings(campaign)
     v = versions()
     if not cfg["rehearsal"]:
@@ -184,6 +186,70 @@ def validate(cfg, campaign, ws, a):
                 sum(s for _c, s in probe_reg[name]) != int(pj[name]["shots"]):
             P.append(f"probe {name}: settings shots differ from the registered budget job")
     return P, BV, R
+
+
+def registered_run_file_problems(cfg, campaign):
+    """w14 PART integrate fix F1.  A registration that declares operator_chain.run_files_pinned (v4.2 DRAFT) pins every
+    file chain R executes or reads; each must equal its REGISTRATION pin before anything is written (RUN_FILES.sha256
+    alone only fixes the files at preflight time, not against the registration)."""
+    oc = campaign.get("operator_chain") or {}
+    if not oc.get("run_files_pinned"):
+        return []
+    try:
+        files = H.inventory_files(cfg, campaign)
+    except (Exception, SystemExit) as exc:
+        return [f"run-file inventory not computable: {exc}"]
+    unpinned, differ = [], []
+    for rel in files:
+        if os.path.isabs(rel):
+            continue                       # instance files: checked against the (derived) registration above
+        pin = campaign["pins"].get(rel)
+        if pin is None:
+            unpinned.append(rel)
+        elif not os.path.exists(H.rp(cfg, rel)) or H.sha256_file(H.rp(cfg, rel)) != pin:
+            differ.append(rel)
+    out = []
+    if unpinned:
+        out.append(f"{len(unpinned)} run file(s) not pinned by the registration (operator_chain.run_files_pinned): "
+                   + ", ".join(os.path.basename(x) for x in unpinned[:6]))
+    if differ:
+        out.append(f"{len(differ)} run file(s) differ from their registration pin: "
+                   + ", ".join(os.path.basename(x) for x in differ[:6]))
+    return out
+
+
+def reblind_derivation_problems(cfg, campaign):
+    """w14 PART integrate fix F2.  With a registered derivation rule (block reblind_derivation): an instance must have
+    been derived by the registered tool under the registered rule, and the pinned derive_check.py (public mode) must
+    pass on it before the workspace is configured."""
+    rd = campaign.get("reblind_derivation")
+    rb = campaign.get("reblinding")
+    if not rd:
+        return []
+    out = []
+    for k in ("rule_file", "tool_file", "check_file"):
+        rel = rd.get(k)
+        pin = rd.get(k.replace("_file", "_sha256"))
+        if not rel or campaign["pins"].get(rel) != pin or not os.path.exists(H.rp(cfg, rel)) or \
+                H.sha256_file(H.rp(cfg, rel)) != pin:
+            out.append(f"reblind_derivation.{k} missing, not pinned or differs from its pin")
+    if out or not cfg.get("instance"):
+        return out
+    if rb.get("rule_sha256") != rd["rule_sha256"]:
+        out.append("the instance was derived under an UNREGISTERED derivation rule (reblinding.rule_sha256)")
+    if rb.get("tool_sha256") != rd["tool_sha256"]:
+        out.append("the instance was derived by an UNREGISTERED re-blind tool (reblinding.tool_sha256)")
+    try:
+        RBm = H._exec_verified(H.rp(cfg, rd["tool_file"]), rd["tool_sha256"], "reblind_v4x")
+        DC = H._exec_verified(H.rp(cfg, rd["check_file"]), rd["check_sha256"], "pf_derive_check")
+        res = DC.check(cfg["instance"], referee=False)
+        if not res.get("ok"):
+            bad = sorted(k for k, v in res.items() if v is False)
+            out.append("derive_check.py (public mode) FAILS on the instance: " + ", ".join(bad[:6]))
+        _ = RBm
+    except (Exception, SystemExit) as exc:
+        out.append(f"derive_check.py could not run on the instance: {type(exc).__name__}: {exc}"[:300])
+    return out
 
 
 def prior_attempts(cfg, campaign, BV, R, dirs):
