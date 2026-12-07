@@ -229,7 +229,8 @@ def main(out):
         h = honest[name]
         def g(s):
             return f"{h[s]['success']:.4f}" if h.get(s) else "  n/a "
-        print(f"{name:24s} {worst[name]['overall_max_campaign_fc']!s:>10.8} {str(worst[name]['worst_family']):>10s} "
+        wv = worst[name]['overall_max_campaign_fc']
+        print(f"{name:24s} {wv:>10.2e} {str(worst[name]['worst_family']):>10s} "
               f"{g('K-median'):>13s} {g('K-layered'):>8s} {g('K-median-x1.5'):>8s} {B[name]['sum_caps_s']:>6} "
               f"{B[name]['path_AB_cost_s']['pess_per_pub']:>8.1f} {B[name]['hard_ok']}")
 
