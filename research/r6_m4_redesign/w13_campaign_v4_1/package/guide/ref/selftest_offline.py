@@ -4,7 +4,7 @@ deletion that the registered audit misses; a qubit outside the placement), publi
 referee (--public-commitment), and with --config-template ../v41_rehearsal_config.json the v4.1 features:
 calibration pre-job (GO on noiseless Aer; DO_NOT_START on injected sticky 1s / high base error / missing metadata),
 sealed + committed Job B PUB order (submitted shuffled, exported in registered order, opened after the verdict) and
-KF-G (u <- v copy dependence injected into the Job A KF -> gate STOP).
+KF-G (u <- v copy dependence in 5 % of the Job A KF rows: the frozen KF rule passes, KF-G alarms -> gate STOP).
 
 Usage:
   $PY -I selftest_offline.py --ws <scratch dir OUTSIDE the repository> [--out <json>]
@@ -234,8 +234,8 @@ def decode_tamper_tests(py, ws):
 
 def kfg_gate_test(py, ws):
     """v4.1 KF-G end to end on a copy after Job A: the KF PUB of shots_A gets a key-free u <- v copy dependence
-    (30 % of the rows), the shot-file hash is re-published, the analyst re-runs (honest commitment of the new data),
-    and the gate must STOP with the KF-G alarm."""
+    (5 % of the rows: on the noiseless KF the FROZEN KF rule does not alarm, KF-G does), the shot-file hash is
+    re-published, the analyst re-runs (honest commitment of the new data), and the gate must STOP because of KF-G."""
     import base64
     import numpy as np
     w2 = ws + "_kfg"
@@ -257,7 +257,7 @@ def kfg_gate_test(py, ws):
         if p["id"] == kf_id:
             cells = np.frombuffer(base64.b64decode(p["cells_b64"]), dtype=np.uint8).astype(np.int64)
             u, v = cells >> 4, cells & 15
-            m = rng.random(len(cells)) < 0.30
+            m = rng.random(len(cells)) < 0.05
             u = np.where(m, v, u)
             raw = ((u << 4) | v).astype(np.uint8).tobytes()
             p["cells_b64"] = base64.b64encode(raw).decode("ascii")
@@ -275,8 +275,11 @@ def kfg_gate_test(py, ws):
     out["kfg_log_e"] = (g.get("kfg") or {}).get("log_e")
     out["frozen_gate_action_reasons"] = g.get("gate_reasons")
     out["next"] = nxt["action"]
-    out["ok"] = out["kfg_alarm"] and nxt["action"] == "STOP" and all(v["ok"] for k, v in out.items()
-                                                                       if isinstance(v, dict))
+    out["gate_action"] = g.get("gate_action")
+    out["stopped_by_kfg_only"] = any("KFG_ALARM" in str(r) for r in (g.get("gate_reasons") or [])) and \
+        g.get("gate_action") == "STOP"
+    out["ok"] = out["kfg_alarm"] and nxt["action"] == "STOP" and out["stopped_by_kfg_only"] and \
+        all(v["ok"] for k, v in out.items() if isinstance(v, dict))
     shutil.rmtree(w2)
     return out
 

@@ -4178,6 +4178,10 @@ def build_appendix_v03(nb: Numbers):
                f"eps of argmax over {CHK} :: c3_counter > vneg_circuits_noKAT|K-median|* of frames_only_alarm fc/T")
     nb.derived(g, "apxKfCTwoFramePct", c3[worst_c2]["configs"]["frames_only_alarm"]["fc"] / c3[worst_c2]["T"],
                f_pct(1), f"{CHK} :: c3_counter > {worst_c2} > configs > frames_only_alarm > fc / T (not adopted)")
+    # campaign v4.1 (w13_campaign_v4_1, verification/v_eval4) is being re-verified: placeholder only
+    nb.add(g, "apxVFourOnePending", None, r"\textbf{[pending v4.1]}",
+           "placeholder: campaign v4.1 results are not read (w13_campaign_v4_1, verification/v_eval4)",
+           "campaign v4.1 re-verification pending")
 
 
 _build_paper_before_appendix_v03 = build_paper
