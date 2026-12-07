@@ -5,12 +5,16 @@ such values by a stated formula.  Nothing is typed by hand.
 
 Also writes paper/numbers_manifest.json (macro -> value, source, keys, sha256).
 
-M4H placeholders: macros for the running milestone M4H default to
-\\textbf{[pending M4H]}.  With --m4h auto (default) they are filled only if
-research/r6_m4_redesign/verification/v_eval3/results.json exists AND contains a
-final verdict: an explicit final 'status' and a bare REACHED / NOT REACHED verdict (see
-m4h_final_verdict()); partial outputs are never used.
---m4h off keeps all placeholders; --m4h require fails if no final verdict.
+M4H placeholders: macros of milestone M4H (campaign v4 rev 1) default to
+\\textbf{[pending M4H]}.  With --m4h auto (default) they are filled only if three
+records agree on a FINAL verdict (v0.3; see m4h_crosscheck()): the single verifier
+research/r6_m4_redesign/verification/v_eval3/results.json (verdict dict with an anchored
+'overall' and decided H1..H8, or the v0.2 form: final 'status' + bare verdict), the parallel
+judge results_parallel.json (final 'status', same verdict and H1..H8, same campaign sha256)
+and the final-verdict record of MILESTONE_H.md that names V-eval3; and only if every
+registered M4H macro resolves and passes its checks.  Otherwise all M4H macros stay
+placeholders; partial outputs are never used.
+--m4h off keeps all placeholders; --m4h require fails unless all of the above hold.
 
 Privacy: no file-ID -> key mapping and no per-key data in file-ID order are read
 or written.  Simulation-only results under an assumed noise model.
@@ -157,111 +161,368 @@ class Numbers:
 
 
 # ---------------------------------------------------------------------------
-# M4H
+# M4H -- core binding (v0.3, 2026-12-07; owner: core M4H binding)
 # ---------------------------------------------------------------------------
-
-# Audit v0.1 m18: a verdict counts as final only if (1) the file carries an explicit status that
-# is one of M4H_FINAL_STATUS (a missing status is NOT final) and (2) the verdict string is a bare
-# final verdict, optionally prefixed by "M4H" (anchored, so an interim "H1-H3 reached" does not
-# match).
-M4H_FINAL = re.compile(r"^\s*(?:M4H\s*[:=-]?\s*)?(NOT[ _]REACHED|REACHED|미도달|도달)\s*[.!]?\s*$", re.I)
+# Audit v0.1 m18, revised for v0.3 after inspecting the final files.  The M4H macros are filled
+# only if three records agree on a FINAL verdict for the same campaign registration:
+#   (1) single verifier V_EVAL3 (verification/v_eval3/results.json).  Its 'verdict' is either a
+#       bare final string (v0.2 form; then an explicit final 'status' is required) or a dict
+#       whose 'overall' entry is an anchored final verdict ("MILESTONE M4H REACHED") and whose
+#       H1..H8 entries all carry a decided judgement (MET / NOT MET, optionally followed by one
+#       parenthesised condition) that is consistent with 'overall'.  A 'status' that is present
+#       but not final refuses.  The final file has no 'status': its finality is established by
+#       (2) and (3), never by results.json alone.
+#   (2) parallel judge V_EVAL3_PAR (results_parallel.json): explicit final 'status', anchored
+#       'verdict', H1..H8 judgements consistent with it, no stale part.
+#   (3) MILESTONE_H.md, section "판정 기록": every heading "### 최종 판정 ..." that names V-eval3
+#       must read "— 도달" or "— 미도달" with one and the same verdict, quote the overall string
+#       of (1) and give the campaign sha256 of (1) (first 8 and last 6 hex digits).
+# The verdicts of (1), (2) and (3), the H1..H8 judgements of (1) and (2) and the campaign sha256
+# of (1) and (2) must be equal, and every registered M4H macro (M4H_SPECS) must resolve and pass
+# its consistency checks.  Otherwise ALL M4H macros stay placeholders (--m4h auto, WARNING) or
+# the build stops (--m4h require).  Partial or running outputs are never used.  The bound
+# campaign is v4 rev 1; v4.1 results (w13_campaign_v4_1, verification/v_eval4) are not read here.
+V_EVAL3_PAR = "r6_m4_redesign/verification/v_eval3/results_parallel.json"
+MILESTONE_H = "r6_m4_redesign/MILESTONE_H.md"
+M4H_FINAL = re.compile(r"^\s*(?:(?:MILESTONE\s+)?M4H\s*[:=-]?\s*)?(NOT[ _]REACHED|REACHED|미도달|도달)\s*[.!]?\s*$",
+                       re.I)
+M4H_CRIT = re.compile(r"^\s*(NOT MET|MET)(?:\s*\([^()]*\))?\s*$", re.I)
 M4H_FINAL_STATUS = {"final", "complete", "completed", "done", "closed"}
 M4H_NONFINAL_STATUS = {"running", "partial", "in_progress", "in progress", "draft", "pending"}
+M4H_CRITERIA = tuple(f"H{i}" for i in range(1, 9))
+M4H_RECORD_HEAD = re.compile(r"^###\s*최종 판정(.*)$", re.M)
+M4H_RECORD_VERDICT = re.compile(r"^\s*[—–-]+\s*(미도달|도달)(?![가-힣])")
 
-# Placeholder macros and candidate key paths inside v_eval3/results.json.  The
-# schema of that file is not known yet; extend the candidates once it exists.
-M4H_MACROS = [
-    ("MfourHVerdict", "final M4H verdict", [("verdict", "overall"), ("verdict", "milestone"),
-                                            ("overall_verdict",), ("verdict",)], "str"),
-    ("MfourHPallKmedian", "P(all 10 certified), K-median, v4 end-to-end",
-     [("verdict", "H3", "p_all10", "K-median"), ("H3", "p_all10", "K-median")], f_fix(4)),
-    ("MfourHPallKlayered", "P(all 10 certified), K-layered, v4 end-to-end",
-     [("verdict", "H3", "p_all10", "K-layered"), ("H3", "p_all10", "K-layered")], f_fix(4)),
-    ("MfourHPallKmedianXOnePtFive", "P(all 10 certified), K-median x1.5, v4 end-to-end",
-     [("verdict", "H3", "p_all10", "K-median-x1.5"), ("H3", "p_all10", "K-median-x1.5")], f_fix(4)),
-    ("MfourHFalseCert", "false certifications in all v4 simulations",
-     [("verdict", "H3", "false_cert_total"), ("H3", "false_cert_total")], f_int),
-    ("MfourHCapSumMax", "max over allowed paths of the summed max_execution_time caps (s)",
-     [("verdict", "H4", "cap_sum_max_s"), ("H4", "cap_sum_max_s")], f_fix(1)),
-    ("MfourHNullTrials", "null trials (four nulls) in the v4 check",
-     [("verdict", "H5", "null_trials_total"), ("H5", "null_trials_total")], f_int),
-    ("MfourHAerDeltaEta", "max |Delta eta| Aer vs dmsim (H-direct v4 and KF)",
-     [("verdict", "H7", "max_abs_d_eta"), ("H7", "max_abs_d_eta")], f_fix(4)),
-    ("MfourHAerDeltaP", "max |Delta P_cert| Aer vs dmsim (H-direct v4 and KF)",
-     [("verdict", "H7", "max_abs_dP"), ("H7", "max_abs_dP")], f_fix(3)),
-    ("MfourHKFStatus", "key-free control circuit result",
-     [("verdict", "H5", "kf_status"), ("KF", "status")], "str"),
-]
+
+def m4h_norm(s):
+    """'MILESTONE M4H REACHED' / 'REACHED' / '도달' -> 'REACHED'; 'NOT REACHED' / '미도달' ->
+    'NOT REACHED'; anything else (e.g. 'H1-H3 reached') -> None."""
+    if not isinstance(s, str):
+        return None
+    m = M4H_FINAL.match(s)
+    if not m:
+        return None
+    w = m.group(1)
+    return {"도달": "REACHED", "미도달": "NOT REACHED"}.get(w, w.upper().replace("_", " "))
+
+
+def _m4h_criteria(d, where: str, reasons: list):
+    """H1..H8 -> 'MET' / 'NOT MET' from a dict of strings or of {'verdict': str}; None if any
+    criterion is missing or undecided."""
+    out = {}
+    for h in M4H_CRITERIA:
+        v = d.get(h) if isinstance(d, dict) else None
+        if isinstance(v, dict):
+            v = v.get("verdict")
+        m = M4H_CRIT.match(v) if isinstance(v, str) else None
+        if not m:
+            reasons.append(f"{where}: {h} has no decided judgement ({v!r})")
+            return None
+        out[h] = m.group(1).upper()
+    return out
+
+
+def _m4h_consistent(verdict: str, crit: dict, where: str, reasons: list) -> bool:
+    if (verdict == "REACHED") != all(j == "MET" for j in crit.values()):
+        reasons.append(f"{where}: overall {verdict} is inconsistent with criteria {crit}")
+        return False
+    return True
 
 
 def m4h_final_verdict(data: dict):
-    """Return the verdict string if `data` carries a FINAL M4H verdict, else None.
+    """Single verifier V_EVAL3: return (verdict, criteria or None, path of the verdict, reasons).
+    verdict is None if the file does not carry a decided final verdict (see block comment)."""
+    reasons: list = []
+    if not isinstance(data, dict):
+        return None, None, None, ["single verifier: not a JSON object"]
+    st = data.get("status")
+    if st is not None and str(st).strip().lower() not in M4H_FINAL_STATUS:
+        return None, None, None, [f"single verifier: status {st!r} is not final"]
+    v = data.get("verdict")
+    if isinstance(v, str):  # v0.2 form: bare string, needs an explicit final status
+        if st is None:
+            return None, None, None, ["single verifier: bare verdict string without a final status"]
+        n = m4h_norm(v)
+        if n is None:
+            return None, None, None, [f"single verifier: verdict {v!r} is not a bare final verdict"]
+        return n, None, ("verdict",), []
+    if not isinstance(v, dict):
+        return None, None, None, ["single verifier: no verdict"]
+    key = next((k for k in ("overall", "milestone", "M4H", "final") if k in v), None)
+    n = m4h_norm(v.get(key)) if key else None   # the first present key decides; no fall-through
+    if n is None:
+        return None, None, None, [f"single verifier: verdict dict has no anchored final overall "
+                                  f"verdict ({key}={v.get(key)!r})"]
+    crit = _m4h_criteria(v, "single verifier", reasons)
+    if crit is None or not _m4h_consistent(n, crit, "single verifier", reasons):
+        return None, None, None, reasons
+    return n, crit, ("verdict", key), []
 
-    Final means: an explicit 'status' in M4H_FINAL_STATUS and a verdict string that matches the
-    anchored M4H_FINAL pattern at one of the candidate paths of MfourHVerdict (audit v0.1 m18).
-    """
-    status = str(data.get("status", "")).strip().lower()
-    if status not in M4H_FINAL_STATUS:
-        return None
-    for path in M4H_MACROS[0][2]:
-        cur = data
-        try:
-            for k in path:
-                cur = cur[k]
-        except (KeyError, TypeError):
+
+def m4h_parallel_verdict(par: dict):
+    """Parallel judge V_EVAL3_PAR: return (verdict, criteria, reasons)."""
+    reasons: list = []
+    if not isinstance(par, dict):
+        return None, None, ["parallel judge: not a JSON object"]
+    st = str(par.get("status", "")).strip().lower()
+    if st not in M4H_FINAL_STATUS:
+        return None, None, [f"parallel judge: status {par.get('status')!r} is not final"]
+    n = m4h_norm(par.get("verdict"))
+    if n is None:
+        return None, None, [f"parallel judge: verdict {par.get('verdict')!r} is not a bare final verdict"]
+    cr = par.get("criteria")
+    crit = _m4h_criteria(cr, "parallel judge", reasons)
+    if crit is None:
+        return None, None, reasons
+    stale = [h for h in M4H_CRITERIA if cr[h].get("stale") is not False] + list(par.get("stale_parts") or [])
+    if stale:
+        return None, None, [f"parallel judge: stale or unmarked parts {stale}"]
+    if not _m4h_consistent(n, crit, "parallel judge", reasons):
+        return None, None, reasons
+    return n, crit, []
+
+
+def m4h_milestone_record(text: str, overall, sha):
+    """MILESTONE_H.md: return (verdict, reasons) of the final-verdict record(s) naming V-eval3."""
+    if not isinstance(text, str) or "## 판정 기록" not in text:
+        return None, ["MILESTONE_H.md: no '## 판정 기록' section"]
+    body = text.split("## 판정 기록", 1)[1]
+    nxt = re.search(r"^## ", body, re.M)
+    body = body[:nxt.start()] if nxt else body
+    recs = []
+    for h in M4H_RECORD_HEAD.finditer(body):
+        rest = body[h.end():]
+        stop = re.search(r"^#{2,3} ", rest, re.M)
+        full = h.group(0) + rest[:stop.start() if stop else len(rest)]
+        if "V-eval3" not in full:
             continue
-        if isinstance(cur, str) and M4H_FINAL.search(cur):
-            return cur
-        if isinstance(cur, dict):
-            for k in ("overall", "milestone", "M4H", "final"):
-                if isinstance(cur.get(k), str) and M4H_FINAL.search(cur[k]):
-                    return cur[k]
-    return None
+        m = M4H_RECORD_VERDICT.match(h.group(1))
+        if not m:
+            return None, [f"MILESTONE_H.md: final record naming V-eval3 without a 도달/미도달 verdict: "
+                          f"{h.group(0).strip()!r}"]
+        recs.append(("REACHED" if m.group(1) == "도달" else "NOT REACHED", full))
+    if not recs:
+        return None, ["MILESTONE_H.md: no '### 최종 판정' record naming V-eval3"]
+    verdicts = {v for v, _ in recs}
+    if len(verdicts) != 1:
+        return None, [f"MILESTONE_H.md: final records naming V-eval3 disagree: {sorted(verdicts)}"]
+    reasons = []
+    for _, full in recs:
+        if isinstance(overall, str) and overall.strip() not in full:
+            reasons.append(f"MILESTONE_H.md: final record does not quote the V-eval3 verdict {overall!r}")
+        if not (isinstance(sha, str) and sha[:8] in full and sha[-6:] in full):
+            reasons.append("MILESTONE_H.md: final record does not name the V-eval3 campaign sha256")
+    return (None, reasons) if reasons else (verdicts.pop(), [])
+
+
+def m4h_crosscheck(single: dict, par: dict, ms_text: str) -> dict:
+    """Agreement of the three M4H records (see block comment).  'verdict' is None unless all agree."""
+    s, sc, spath, r1 = m4h_final_verdict(single)
+    p, pc, r2 = m4h_parallel_verdict(par)
+    reasons = r1 + r2
+    sha = single.get("campaign_sha256") if isinstance(single, dict) else None
+    if not (isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha)):
+        reasons.append("single verifier: no campaign_sha256")
+        sha = None
+    if isinstance(par, dict):
+        for k in ("campaign_sha256_published", "campaign_sha256_end_of_judge"):
+            if par.get(k) != sha:
+                reasons.append(f"campaign sha256 differs: single verifier vs parallel judge {k}")
+    overall = None
+    if spath is not None:
+        overall = single["verdict"] if spath == ("verdict",) else single["verdict"][spath[1]]
+    m, r3 = m4h_milestone_record(ms_text, overall, sha)
+    reasons += r3
+    if s and p and m and not s == p == m:
+        reasons.append(f"DISAGREEMENT: single verifier {s}, parallel judge {p}, MILESTONE_H.md {m}")
+    if sc is not None and pc is not None and sc != pc:
+        reasons.append(f"DISAGREEMENT in H1..H8: single verifier {sc}, parallel judge {pc}")
+    return {"verdict": None if reasons else s, "single": s, "parallel": p, "milestone_record": m,
+            "criteria": sc or pc, "single_verdict_path": list(spath) if spath else None,
+            "campaign_sha256": sha, "reasons": reasons}
+
+
+# Registry of M4H macros: (name, description, formatter, getter).  getter(ctx) returns
+# (value, source); it raises KeyError/ValueError/... if the value is missing or a consistency
+# check fails.  Further specs are registered by the v0.3 block at the end of this file.
+M4H_SPECS: list = []
+
+
+def m4h_spec(name: str, desc: str, fmt):
+    def deco(fn):
+        if any(s[0] == name for s in M4H_SPECS):
+            raise ValueError(f"duplicate M4H spec {name}")
+        M4H_SPECS.append((name, desc, fmt, fn))
+        return fn
+    return deco
+
+
+def m4h_need(cond, msg: str):
+    if not cond:
+        raise ValueError(f"consistency check failed: {msg}")
+
+
+def _m4h_frac(s):
+    """'10/10' or '16/16 rejected' -> (10, 10)."""
+    m = re.match(r"^\s*(\d[\d,]*)\s*/\s*(\d[\d,]*)\b", str(s))
+    if not m:
+        raise ValueError(f"not an a/b count: {s!r}")
+    return int(m.group(1).replace(",", "")), int(m.group(2).replace(",", ""))
+
+
+class M4HCtx:
+    """Read access for M4H getters; every leaf read goes through the recording proxy."""
+
+    def __init__(self, nb: "Numbers", cc: dict):
+        self.nb, self.cc = nb, cc
+        self.have = {it["name"]: it["value"] for it in nb.items}
+
+    def v(self, *keys):                       # value in V_EVAL3 (Node for dicts/lists)
+        return self.nb.get(V_EVAL3, keys)
+
+    def leaf(self, *keys, f=V_EVAL3):         # (value, source) of one leaf
+        return self.nb.get(f, keys), f"{f} :: {' > '.join(map(str, keys))}"
+
+    def keys(self, *keys, f=V_EVAL3):         # dict keys of a node (names, not values)
+        return list(self.nb.get(f, keys).keys())
+
+    def crit(self, h: str):                   # 'met' / 'not met' of criterion h (single verifier)
+        v = self.v("verdict", h)
+        m = M4H_CRIT.match(v) if isinstance(v, str) else None
+        m4h_need(m and m.group(1).upper() == self.cc["criteria"][h], f"{h} judgement")
+        return m.group(1).lower(), f"{V_EVAL3} :: verdict > {h} (judgement word; = {V_EVAL3_PAR} :: criteria > {h} > verdict)"
+
+
+@m4h_spec("MfourHVerdict", "final M4H verdict (V-eval3 = parallel judge = MILESTONE_H.md final record)",
+          lambda v: tex_escape(str(v)))
+def _m4h_verdict(c):
+    c.v(*c.cc["single_verdict_path"])  # record the key path
+    return c.cc["verdict"], (f"{V_EVAL3} :: {' > '.join(c.cc['single_verdict_path'])} (anchored); "
+                             f"= {V_EVAL3_PAR} :: verdict; = {MILESTONE_H} :: 판정 기록 > 최종 판정")
+
+
+@m4h_spec("MfourHPallKmedian", "H3: P(success: all 10 targets correct, no false or invalid result), "
+          "K-median, own end-to-end simulation of the v4 procedure", f_fix(4))
+def _m4h_pall_kmedian(c):
+    return c.leaf("H3", "scenarios", "K-median", "P_success")
+
+
+@m4h_spec("MfourHPallKlayered", "H3: P(success), K-layered", f_fix(4))
+def _m4h_pall_klayered(c):
+    return c.leaf("H3", "scenarios", "K-layered", "P_success")
+
+
+@m4h_spec("MfourHPallKmedianXOnePtFive", "H3: P(success), K-median x1.5", f_fix(4))
+def _m4h_pall_x15(c):
+    return c.leaf("H3", "scenarios", "K-median-x1.5", "P_success")
+
+
+@m4h_spec("MfourHFalseCert", "H3: campaigns ending in a false certification, all nine scenarios", f_int)
+def _m4h_false_cert(c):
+    sc = c.keys("H3", "scenarios")
+    camp = sum(c.v("H3", "scenarios", s, "outcomes", "failure-false-certification") for s in sc)
+    tgt = sum(c.v("H3", "scenarios", s, "false_cert_targets_valid") for s in sc)
+    m4h_need((camp == 0) == (tgt == 0), "false-certification campaigns vs targets")
+    return camp, (f"derived: sum over {V_EVAL3} :: H3 > scenarios > * > outcomes > "
+                  f"failure-false-certification ({len(sc)} scenarios)")
+
+
+@m4h_spec("MfourHCapSumMax", "H4: largest sum of max_execution_time caps over the allowed paths (s)", f_int)
+def _m4h_capsum(c):
+    w, src = c.leaf("H4", "x3_hard_cap_table", "worst_sum_caps_s")
+    sums = [c.v("H4", "cap_sums", k) for k in c.keys("H4", "cap_sums")]
+    m4h_need(w == max(sums) and float(w).is_integer(), "worst cap sum = max over cap_sums, integral")
+    m4h_need(w <= c.v("H4", "limit_s") == c.have["critElimitS"], "cap sum <= limit = critElimitS")
+    return w, src
+
+
+@m4h_spec("MfourHNullTrials", "H5: null tables, four nulls together (own Monte Carlo)", f_int)
+def _m4h_null_trials(c):
+    t, src = c.leaf("H5_nulls", "total_tables")
+    m4h_need(t == sum(c.v("H5_nulls", "nulls", k, "tables") for k in c.keys("H5_nulls", "nulls")),
+             "total_tables = sum over nulls")
+    return t, src
+
+
+@m4h_spec("MfourHAerDeltaEta", "H7: max |Delta eta|, own Aer runs vs own exact laws (39 runs)", f_fix(4))
+def _m4h_aer_deta(c):
+    v, src = c.leaf("H7", "max_abs_d_eta")
+    m4h_need(v <= c.have["hSevenEta"], "max |d eta| <= hSevenEta")
+    return v, src
+
+
+@m4h_spec("MfourHAerDeltaP", "H7: max |Delta P_cert|, first run (2,000 tables per point), over the "
+          "campaign N and the steep region", f_fix(4))
+def _m4h_aer_dp(c):
+    a = c.v("H7", "max_abs_dP_steep")
+    b = c.v("H7", "max_abs_dP_N8192")
+    m4h_need(max(a, b) <= c.have["hSevenP"], "max |dP| <= hSevenP")
+    return max(a, b), f"derived: max({V_EVAL3} :: H7 > max_abs_dP_steep, H7 > max_abs_dP_N8192)"
+
+
+def _m4h_kf_alarms(c):
+    sc = c.keys("H3", "scenarios")
+    h3 = sum(c.v("H3", "scenarios", s, "stop_reasons", "kf_alarm") for s in sc)
+    kf = c.v("H7", "kf")
+    h7 = sum(kf[i]["aer"]["alarm"] + kf[i]["exact"]["alarm"] for i in range(len(kf)))
+    return h3 + h7, (f"derived: sum over {V_EVAL3} :: H3 > scenarios > * > stop_reasons > kf_alarm "
+                     f"(campaigns) + H7 > kf > [] > aer|exact > alarm (tables)")
+
+
+@m4h_spec("MfourHKFStatus", "key-free control circuit: KF alarms in the H3 campaigns and H7 tables",
+          lambda v: f"{f_int(v)} alarm{'' if v == 1 else 's'}")
+def _m4h_kf_status(c):
+    return _m4h_kf_alarms(c)
 
 
 def add_m4h(nb: Numbers, mode: str) -> dict:
-    info = {"mode": mode, "file": V_EVAL3, "used": False, "unresolved": []}
-    data = None
-    if mode != "off" and nb.rec.exists(V_EVAL3):
-        raw = json.loads((ev.RESEARCH / V_EVAL3).read_text(encoding="utf-8"))
-        if m4h_final_verdict(raw) is not None:
-            data = raw
+    info = {"mode": mode, "file": V_EVAL3, "crosscheck_files": [V_EVAL3_PAR, MILESTONE_H],
+            "used": False, "unresolved": [], "crosscheck": None}
+    cc = None
+    if mode != "off":
+        missing = [f for f in (V_EVAL3, V_EVAL3_PAR, MILESTONE_H) if not nb.rec.exists(f)]
+        if missing:
+            print(f"WARNING: M4H record(s) missing: {missing}; M4H placeholders kept")
         else:
-            print(f"WARNING: {V_EVAL3} exists but carries no final verdict (needs status in "
-                  f"{sorted(M4H_FINAL_STATUS)} and a bare REACHED/NOT REACHED verdict); "
-                  f"M4H placeholders kept")
-    if mode == "require" and data is None:
-        raise SystemExit(f"--m4h require: no final verdict in {V_EVAL3}")
-    if data is not None:
-        node = nb.node(V_EVAL3)  # records sha256 + keys through the proxy
-        info["used"] = True
-    for name, desc, cands, fmt in M4H_MACROS:
-        filled = False
-        if data is not None:
-            for path in cands:
-                try:
-                    cur = node
-                    for k in path:
-                        cur = cur[k]
-                except (KeyError, TypeError, IndexError):
-                    continue
-                if isinstance(cur, ev.Node):
-                    if path == ("verdict",):
-                        continue
-                    cur = None
-                if cur is None:
-                    continue
-                if fmt == "str":
-                    nb.add("M4H", name, cur, lambda v: tex_escape(str(v)),
-                           f"{V_EVAL3} :: {' > '.join(path)}", desc)
-                else:
-                    nb.add("M4H", name, cur, fmt, f"{V_EVAL3} :: {' > '.join(path)}", desc)
-                filled = True
-                break
-        if not filled:
-            nb.add("M4H", name, None, r"\MfourHPending", "placeholder (M4H running)", desc)
-            if data is not None:
+            single = json.loads((ev.RESEARCH / V_EVAL3).read_text(encoding="utf-8"))
+            par = json.loads((ev.RESEARCH / V_EVAL3_PAR).read_text(encoding="utf-8"))
+            ms = (ev.RESEARCH / MILESTONE_H).read_text(encoding="utf-8")
+            res = m4h_crosscheck(single, par, ms)
+            info["crosscheck"] = res
+            if res["verdict"] is not None:
+                cc = res
+            else:
+                print("WARNING: no agreed final M4H verdict; M4H placeholders kept:\n  - "
+                      + "\n  - ".join(res["reasons"]))
+    if mode == "require" and cc is None:
+        raise SystemExit(f"--m4h require: no agreed final verdict in {V_EVAL3}, {V_EVAL3_PAR}, {MILESTONE_H}")
+    filled = []
+    if cc is not None:
+        # provenance of the gate itself (sha256 + key paths in numbers_manifest.json)
+        nb.get(V_EVAL3_PAR, ("status",)), nb.get(V_EVAL3_PAR, ("verdict",))
+        nb.get(V_EVAL3_PAR, ("campaign_sha256_published",)), nb.get(V_EVAL3, ("campaign_sha256",))
+        for h in M4H_CRITERIA:
+            nb.get(V_EVAL3_PAR, ("criteria", h, "verdict"))
+        nb.rec.text(MILESTONE_H)
+        ctx = M4HCtx(nb, cc)
+        for name, desc, fmt, fn in M4H_SPECS:
+            try:
+                value, source = fn(ctx)
+            except (KeyError, TypeError, IndexError, ValueError, AttributeError, PermissionError) as e:
                 info["unresolved"].append(name)
+                print(f"WARNING: M4H macro {name} unresolved: {type(e).__name__}: {e}")
+                continue
+            filled.append((name, value, fmt, source, desc))
+        if info["unresolved"] and mode == "require":
+            raise SystemExit(f"--m4h require: unresolved M4H macros {info['unresolved']}")
+    if cc is not None and not info["unresolved"]:
+        for name, value, fmt, source, desc in filled:
+            nb.add("M4H", name, value, fmt, source, desc)
+        info["used"] = True
+    else:
+        # refuse to fill: every M4H macro stays a placeholder (no partial table)
+        for name, desc, _fmt, _fn in M4H_SPECS:
+            nb.add("M4H", name, None, r"\MfourHPending", "placeholder (no agreed final M4H verdict)", desc)
     return info
 
 
@@ -946,6 +1207,9 @@ def write(nb: Numbers, m4h: dict):
         "% noise model; nothing was run on quantum hardware.",
         "% No file-ID -> key mapping and no per-key data in file-ID order appear here.",
         f"% M4H placeholders: mode={m4h['mode']}, final verdict used={m4h['used']}"
+        + (f" ({m4h['crosscheck']['verdict']}; agreed by v_eval3/results.json, results_parallel.json and"
+           f" MILESTONE_H.md; campaign sha256 {m4h['crosscheck']['campaign_sha256'][:8]}...)"
+           if m4h["used"] else "")
         + (f", unresolved={','.join(m4h['unresolved'])}" if m4h["unresolved"] else ""),
         "%",
         r"\newcommand{\MfourHPending}{\textbf{[pending M4H]}}",
@@ -987,7 +1251,8 @@ def main():
     write(nb, m4h)
     print(f"wrote {OUT_TEX} ({len(nb.items)} macros; M4H used={m4h['used']})")
     if m4h["unresolved"]:
-        print("WARNING: M4H macros not found in v_eval3 results:", ", ".join(m4h["unresolved"]))
+        print("WARNING: M4H macros unresolved or failing a check (all M4H macros kept as placeholders):",
+              ", ".join(m4h["unresolved"]))
 
 
 # ===========================================================================
