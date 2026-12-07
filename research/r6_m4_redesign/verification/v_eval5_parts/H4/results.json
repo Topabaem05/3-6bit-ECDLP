@@ -1,0 +1,63 @@
+{
+ "part": "H4",
+ "verifier": "V-eval5 part H4 (independent; same model, separate session)",
+ "date": "2026-12-08",
+ "registration": "/Users/topamini/code/양자연구/research/r6_m4_redesign/w14_campaign_v4_2/campaign_v4_2.json",
+ "campaign_sha256_start": "6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3",
+ "campaign_sha256_end": "6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3",
+ "scope": "simulation / arithmetic only; nothing submitted; no IBM account calls; HONOUR = max_execution_time honoured within 5 s (registration budget.worst_totals.assumption)",
+ "verdicts": [
+  {
+   "criterion": "H4-a cap sum <= 480 s on every allowed path incl. PRE and probes",
+   "verdict": "MET",
+   "deciding_numbers": "16 paths (4 declared sets x every prefix); worst P1->P1b->P2->PRE->A->B = 21+10+3+35+111+278 = 458 s; reserve sum 469.0 s; PRE+A+B = 424 s; with tolerance rule H rolls B -> worst true usage 480.0 s (DFS 110752 leaves, 0 > 480)"
+  },
+  {
+   "criterion": "H-D7 item 2: pre-job counted inside 480 s (V-eval4 carve-out reverted)",
+   "verdict": "MET",
+   "deciding_numbers": "budget.jobs.PRE.counted_in_480 = true, calibration_prejob.outside_campaign = false, PRE cap 35 s; v4.1 30+469 = 499 s -> v4.2 worst cap sum 458 s, worst counted 480.0 s"
+  },
+  {
+   "criterion": "H4-b R5 base / pessimistic expected cost <= 480 s on every path",
+   "verdict": "MET",
+   "deciding_numbers": "worst path base per-job 65.961, base per-PUB 119.961, pess per-job 138.128, pess per-PUB 273.128 s; all 24 registered job costs reproduced (max |diff| < 1e-4 s); pess per-PUB <= cap for P1, P1b, PRE, A, B; P2 13.684 > 3 by design"
+  },
+  {
+   "criterion": "H4-c per-shot break-even (reported; 1.5 ms test; R5 record 1.03-1.28 ms)",
+   "verdict": "MET",
+   "deciding_numbers": "pess 5 s/PUB: B 1.6828, A 1.6868, PRE 1.8311, P1 1.6741 ms; B at capB_min 274 s 1.6479 ms = 1.287 x 1.28 ms; v4.1 PRE 1.2207 ms -> v4.2 1.8311 ms; at 1.28 ms + 5 s/PUB B 231.8 <= 274 s"
+  },
+  {
+   "criterion": "H4-d worst total against 600 s allowance",
+   "verdict": "MET",
+   "deciding_numbers": "worst attempt / window usage under HONOUR 480.0 s of 600 s; rule W need before P1 499 s (P1 only 465 s); outside HONOUR (B cap ignored, A reported <= 116 s) <= 498.8 s < 600 s"
+  },
+  {
+   "criterion": "H4-e unreported-usage rule (U1, C5)",
+   "verdict": "MET",
+   "deciding_numbers": "pinned budget_v42.py (sha a4d6b47e... = pin): 10 invalid kinds x 6 jobs all unreported, counted max(cap, reserve)+5 = P1 26, P1b 15, P2 19, PRE 40, A 116, B 283 s; PRE -> P5_USAGE_NOT_REPORTED, P2 -> P2_USAGE_NOT_REPORTED; NaN / missing / inf registration values rejected; v4.1 shape accepted; 0 / 32,530 decision mismatches vs my rules; literal-cap counting (N1) 484 s; ISSUE: U1 text 'cap + 5' gives P2 8 s -> constructed window 482 s (random 483 s)"
+  },
+  {
+   "criterion": "caps consistent across registration blocks",
+   "verdict": "MET",
+   "deciding_numbers": "budget.caps = budget.jobs = jobs[] = constants.v4_2 = calibration_prejob.budget (P1 21, P1b 10, P2 3, PRE 35, A 111, B 278); only operator_chain.settings.probe_caps_v41.P1 = 20 (v4.1 fallback; s3_probe.py:66 reads budget for v4.2); c* = 45/26624 s, capA 111, capB 278, capB_min 274 re-derived"
+  }
+ ],
+ "overall": "H4 MET in-model under HONOUR (worst 480.0 s counted = true; cap sum 458 s; pess cost 273.1 s), with issues below",
+ "issues": [
+  "U1 text (budget.rules.U1_unreported_usage: 'counts as the job's cap + 5 s') differs from operator_chain.budget_C5 and pinned budget_v42.py (max(submitted cap, reserve) + 5). Only P2 differs (8 vs 19 s). Under the literal U1 text: P1 3 s, P2 not cut (true 14 s) and unreported -> stop; a new P1-only attempt in the same window then runs to 482 s true (random window search: 483 s). The pinned tool is safe (0 violations). Align the text to the tool.",
+  "Repeated attempts in one rolling window: the literal sum of submitted caps is not bounded by 480 s (random windows up to 1,348 s when earlier attempts report near-zero usage). The hard guarantee is rule H on counted usage (<= 480 s under HONOUR, 0 violations in 160,000 random windows). It depends on the operator listing every earlier attempt workspace (s0_preflight --prior-attempt-ws); there is no automatic discovery.",
+  "Window age uses submit_time_utc (s0_preflight.prior_attempts); if IBM's rolling window counts by run or charge time, an entry can leave S_L early by the queue delay (non-conservative; unverified against IBM documentation).",
+  "Break-even margin: B at capB_min 274 s is 1.648 ms/shot, 1.287 x the top of the R5 package record (1.28 ms, an unmeasured planned value). v4.1 B had 2.19 ms. Above 1.648 ms B is cut -> no conclusion (budget still safe).",
+  "budget.variant.reason gives the binding break-even as 1.683 ms (Job B) over PRE, A, B; the mandatory probe P1 binds slightly lower (1.674 ms). Both pass the 1.5 ms test. Nit.",
+  "budget.rules.repeat_and_expiry mentions an attempt without probes (PRE -> A -> B, S_L <= 45 s), but paths.rule makes P1 mandatory and budget_v42.before returns OUT_OF_ORDER without P1. Harmless text inconsistency (cap sum 424 s).",
+  "Outside HONOUR: if B's cap were ignored, given A reported <= 116 s, B's uncut R5 cost <= 297.8 s -> attempt <= 498.8 s (> 480, < 600). If A's usage is unreported (U1: counted 116 s, continue) and P2 is not declared, nothing inside the attempt bounds B under a cap that is ignored.",
+  "Pinned prejob_v41.evaluate lets a NaN remaining_after_s pass (NaN < 399 is False) and treats +inf usage as P5_CAP_NOT_HONOURED. The chain (s3c_calib.py) changes a non-finite R_rule to None, requires agreement with an independent evaluator, and BV.before(A) checks again -> no budget effect. Nit."
+ ],
+ "files": {
+  "recompute": "out/h4_recompute.json",
+  "rules_sim": "out/h4_rules_sim.json",
+  "extra": "out/h4_extra.json"
+ },
+ "refused_tool_calls": "none"
+}
