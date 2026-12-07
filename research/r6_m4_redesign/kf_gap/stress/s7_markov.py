@@ -84,8 +84,32 @@ def main():
                         kat_pass_mc_upper=[f["kat2"], f["kat3"]], kat_pass_markov=[m2, m3],
                         upper_s4=c["best_upper_bound"], upper_combined=best))
     out.sort(key=lambda r: -r["upper_combined"])
+    # ---- every cell of the s3 main grid (K-median, K-layered): rigorous analytic bound without sampling
+    #      KAT f-max lost -> alpha1^2;  otherwise q_markov summed over the 10 targets (<= 9e-6 in class (ii));
+    #      danger cells -> the combined bound of the factorised cell above (same eps)
+    comb = {(r["setting"], r["variant"], round(r["eps"], 4)): r["upper_combined"] for r in out}
+    grid = []
+    for st in ("K-median", "K-layered"):
+        for spec in S.family_specs():
+            for e in S.EPS_GRID:
+                nl = S.NoisyLaws(spec, e, st)
+                fm = {d: S.margin_profile(nl.law("target", d), d)["fmax"] for d in S.KEYS}
+                kat_lost = any(fm[k] != k for k in S.KAT_KEYS)
+                wrong = [d for d in S.KEYS if fm[d] != d]
+                qm = min(1.0, sum(markov_q(nl.law("target", d), d)[0] for d in S.KEYS))
+                if kat_lost:
+                    cls, ub = "KAT_FMAX_LOST", min(1e-14, qm)
+                elif not wrong:
+                    cls, ub = "CLASS_II_ALL", min(qm, 9e-6)
+                else:
+                    cls, ub = "DANGER", comb.get((st, spec["variant"], round(e, 4)))
+                grid.append(dict(setting=st, variant=spec["variant"], eps=e, analytic_class=cls, q_markov=qm,
+                                 upper=ub))
+    gmax = max((g for g in grid if g["upper"] is not None), key=lambda g: g["upper"])
     le = [r for r in out if r["eps"] <= 0.2 + 1e-12]
-    res = dict(cells=out, max_upper_combined_eps_le_0p2=le[0] if le else None,
+    res = dict(cells=out, grid_cells=grid, grid_max_upper=gmax,
+               grid_missing_upper=[g for g in grid if g["upper"] is None],
+               max_upper_combined_eps_le_0p2=le[0] if le else None,
                n_cells_upper_above_1e6=sum(r["upper_combined"] > 1e-6 for r in out),
                cells_upper_above_1e6=[r for r in out if r["upper_combined"] > 1e-6],
                note="analytic Markov bound at fixed N_T on the frozen pair e-processes (i.i.d. rows); per-key in KEY "
@@ -95,6 +119,7 @@ def main():
     for r in res["cells_upper_above_1e6"]:
         print("  ", r["setting"], r["variant"], r["eps"], "point %.3g" % r["point_estimate"],
               "upper %.3g" % r["upper_combined"], "q_mc %.3g q_markov %.3g" % (r["q_mc_upper"], r["q_markov"]))
+    print("grid (K-median, K-layered) max analytic/combined upper:", gmax, "missing:", len(res["grid_missing_upper"]))
     if le:
         r = le[0]
         print("max combined upper for eps <= 0.2:", r["setting"], r["variant"], r["eps"], "%.3g" % r["upper_combined"],
