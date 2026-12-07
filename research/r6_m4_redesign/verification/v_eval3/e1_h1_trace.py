@@ -317,8 +317,7 @@ def main():
             same = 0
             for d in L.KEYS:
                 res, kinds, _ = run_compile(Qs[d], mode, rule=rule)
-                same += int([tuple(map(lambda x: x if not isinstance(x, list) else tuple(x), o)) for o in res["ops"]] ==
-                            [tuple(map(lambda x: x if not isinstance(x, list) else tuple(x), o)) for o in plain[d]["ops"]])
+                same += int(json.dumps(res["ops"]) == json.dumps(plain[d]["ops"]))
                 for k, v in kinds.items():
                     agg[k] = agg.get(k, 0) + v
             out["modes"][f"{mode}/{rule}"] = dict(counts=agg, instrumented_output_equals_plain=f"{same}/10")
