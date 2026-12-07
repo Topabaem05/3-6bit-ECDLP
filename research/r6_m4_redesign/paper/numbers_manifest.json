@@ -86,6 +86,10 @@
       "path": "r6_m4_redesign/REPORT_M4_재설계.md",
       "sha256": "64207610514f6a4d81ec498e150c54b8bd2e2f59b74959424cf158369146f498",
       "keys": [
+        "regex:P\\(인증\\)이 (\\d\\.\\d)–(\\d\\.\\d)인 구간#g1",
+        "regex:P\\(인증\\)이 (\\d\\.\\d)–(\\d\\.\\d)인 구간#g2",
+        "regex:α = 10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)로 다시 등록#g1",
+        "regex:샷 수는 약 ([0-9.]+)배로#g1",
         "regex:패키지가 주장한 (\\d+) CZ#g1"
       ]
     },
@@ -114,6 +118,20 @@
         "regex:CALA/CALB × ([0-9,]+) \\(KF replica optional\\)#g1",
         "regex:Job B: \\d+ targets × ([0-9,]+),#g1",
         "regex:KF × ([0-9,]+)\\.#g1"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/paper/figures/scripts/fig4_margins.py",
+      "sha256": "3980266d89ea8473f0719f73730af269b11fa77e621df27f6d77e7aa70c9fe8e",
+      "keys": [
+        "regex:(?m)^LINTHRESH = ([0-9.eE+\\-]+)#g1"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/paper/figures/scripts/fig7_nulls.py",
+      "sha256": "33d9a2a8e722640060ba56d4b895bc88a0d92d7b00a035f0db87c452dd7bb916",
+      "keys": [
+        "regex:set_xscale\\(\"symlog\", linthresh=([0-9.]+)#g1"
       ]
     },
     {
@@ -164,7 +182,9 @@
       "path": "r6_m4_redesign/verification/v_eval2/out/e3_C.json",
       "sha256": "53de9e4bf510141b22d9da06ee865bdd319da5b99d92b4b31cec4a7bff093a01",
       "keys": [
-        "summary/max_tvd_own"
+        "summary/max_tvd_own",
+        "summary/max_tvd_vlib",
+        "summary/max_tvd_w2"
       ]
     },
     {
@@ -193,7 +213,15 @@
       "path": "r6_m4_redesign/verification/v_eval2/out/e7_E.json",
       "sha256": "08e4f4d92ebce30d1183f4a113d6fef87df6bc2fa285ccabdb34bde5ea21e565",
       "keys": [
-        "worst/base_one/calibration_shots"
+        "worst/base_one/calibration_shots",
+        "worst/base_one/seconds",
+        "worst/base_one/shots",
+        "worst/base_per_pub/seconds",
+        "worst/base_per_pub/shots",
+        "worst/pess_one/seconds",
+        "worst/pess_one/shots",
+        "worst/pess_per_pub/seconds",
+        "worst/pess_per_pub/shots"
       ]
     },
     {
@@ -279,6 +307,7 @@
       "sha256": "0f66e4c3dfc423492bda940c6346f05d46ef0682934a55586930da9d5f9cab2a",
       "keys": [
         "package_comparison_d7_44/W1a_T5_common_assignment/[]",
+        "package_comparison_d7_44/W1a_T5_per_constant_best/[]",
         "package_comparison_d7_44/package_T5/[]",
         "package_comparison_d7_44/stages_k/[]",
         "per_constant_best/k10|T5/cz",
@@ -634,6 +663,12 @@
       "path": "r6_m4_redesign/w7_campaign/out/s2_budget.json",
       "sha256": "b25f64723660b0301edc64843f39cd5a53bbd6238395283ba969fb7512d62857",
       "keys": [
+        "dynamic_guard_table/[]/a_s",
+        "dynamic_guard_table/[]/c_ms",
+        "dynamic_guard_table/[]/effective_cap",
+        "dynamic_guard_table/[]/per_pub",
+        "jobs_worst_allowed/[]/name",
+        "jobs_worst_allowed/[]/shots",
         "max_execution_time_s_job_B_by_N_T/32768",
         "max_execution_time_s_job_B_by_N_T/40960",
         "paths/[]/base_one",
@@ -651,6 +686,7 @@
         "variants/pess/rep_delay_us",
         "worst_allowed/base_one",
         "worst_allowed/base_per_pub",
+        "worst_allowed/jobs",
         "worst_allowed/pess_one",
         "worst_allowed/pess_per_pub",
         "worst_allowed/shots"
@@ -664,11 +700,14 @@
         "fixed_rows/[]/N",
         "fixed_rows/[]/p_all10",
         "fixed_rows/[]/scenario",
+        "fixed_rows/[]/trials",
         "protocol/NT_grid/[]",
         "protocol/N_A2",
         "protocol/N_KAT",
         "protocol/cap",
         "protocol_rows/[]/N_T_hist/10240",
+        "protocol_rows/[]/N_T_hist/32768",
+        "protocol_rows/[]/N_T_hist/40960",
         "protocol_rows/[]/N_T_hist/6144",
         "protocol_rows/[]/N_T_hist/8192",
         "protocol_rows/[]/p_all10",
@@ -699,9 +738,13 @@
         "budget_fixed_N/8192/pess_per_pub",
         "budget_fixed_N/8192/shots",
         "durations_us/pess",
+        "false_cert_total",
         "rows/[]/N",
+        "rows/[]/min_p_key",
         "rows/[]/p_all10",
-        "rows/[]/scenario"
+        "rows/[]/scenario",
+        "rows/[]/trials",
+        "tables_total"
       ]
     },
     {
@@ -717,11 +760,19 @@
         "kat_errors/gate/[]/outcomes_kat_only/STOP_beyond_table",
         "kat_errors/gate/[]/outcomes_kat_only/STOP_canary_A",
         "kat_errors/gate/[]/outcomes_kat_only/STOP_not_certified_A2",
+        "kat_errors/gate/[]/scenario",
         "kat_errors/missed_kat_only",
         "kat_errors/missed_with_canary",
         "oc_protocol/K-median/ruleR_diag_p_all10",
         "protocol/N_CAL_A",
         "protocol/N_CAL_B"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/w7_campaign/s5_hdirect.py",
+      "sha256": "97ee89441579cb01941863452823f4d96a15825efee6310f3dee5bbda2c265d3",
+      "keys": [
+        "regex:\\((\\d+) if \\(j\\[\"name\"\\]\\.startswith\\(\"A \"\\) and c in ids_k\\)#g1"
       ]
     },
     {
@@ -4449,6 +4500,14 @@
       "note": ""
     },
     {
+      "name": "pdcARegLdirectBestPlacements",
+      "group": "pdc-v0.2",
+      "value": 256,
+      "tex": "256",
+      "source": "derived: sum of the first numMa entries of r6_m4_redesign/w1a_direct/results.json :: package_comparison_d7_44 > W1a_T5_per_constant_best (each constant at its own best placement; not realisable in one circuit if the placements differ)",
+      "note": ""
+    },
+    {
       "name": "pdcARegSynthFactor",
       "group": "pdc-v0.2",
       "value": 4.578947368421052,
@@ -4583,6 +4642,342 @@
       "tex": "120",
       "source": "r6_m4_redesign/verification/v_eval2/out/e9_G.json :: summary > w6b_all120 > n",
       "note": "W6b Aer file-setting pairs"
+    },
+    {
+      "name": "rlBlocksPassPathOne",
+      "group": "results-hw-limits-v0.2",
+      "value": 96,
+      "tex": "96",
+      "source": "r6_m4_redesign/verification/v_eval2/out/e2_B.json :: summary > pass_path1",
+      "note": "stage blocks passing the verifier's own code path (criterion B)"
+    },
+    {
+      "name": "rlNDevalVevalTwo",
+      "group": "results-hw-limits-v0.2",
+      "value": 6144,
+      "tex": "6{,}144",
+      "source": "derived: key of r6_m4_redesign/verification/v_eval2/out/e6_D.json :: fixed > 6144 (the key vevalMinPSixK is read from)",
+      "note": ""
+    },
+    {
+      "name": "rlTvdMaxThreePaths",
+      "group": "results-hw-limits-v0.2",
+      "value": 4.142492555578303e-15,
+      "tex": "\\ensuremath{4.1\\times10^{-15}}",
+      "source": "derived: max of r6_m4_redesign/verification/v_eval2/out/e3_C.json :: summary > max_tvd_own | max_tvd_w2 | max_tvd_vlib",
+      "note": ""
+    },
+    {
+      "name": "rlVevalQpuWorstBase",
+      "group": "results-hw-limits-v0.2",
+      "value": 188.6388632960004,
+      "tex": "188.6",
+      "source": "r6_m4_redesign/verification/v_eval2/out/e7_E.json :: worst > base_one > seconds",
+      "note": "V-eval2, worst allowed path"
+    },
+    {
+      "name": "rlVevalQpuWorstBasePerPub",
+      "group": "results-hw-limits-v0.2",
+      "value": 228.6388632960004,
+      "tex": "228.6",
+      "source": "r6_m4_redesign/verification/v_eval2/out/e7_E.json :: worst > base_per_pub > seconds",
+      "note": "V-eval2, worst allowed path"
+    },
+    {
+      "name": "rlVevalQpuWorstPess",
+      "group": "results-hw-limits-v0.2",
+      "value": 373.3351552800005,
+      "tex": "373.3",
+      "source": "r6_m4_redesign/verification/v_eval2/out/e7_E.json :: worst > pess_one > seconds",
+      "note": "V-eval2, worst allowed path"
+    },
+    {
+      "name": "rlVevalQpuWorstPessPerPub",
+      "group": "results-hw-limits-v0.2",
+      "value": 473.3351552800005,
+      "tex": "473.3",
+      "source": "r6_m4_redesign/verification/v_eval2/out/e7_E.json :: worst > pess_per_pub > seconds",
+      "note": "V-eval2, worst allowed path"
+    },
+    {
+      "name": "rlVevalPessPubMargin",
+      "group": "results-hw-limits-v0.2",
+      "value": 6.664844719999508,
+      "tex": "6.7",
+      "source": "derived: critElimitS - rlVevalQpuWorstPessPerPub",
+      "note": ""
+    },
+    {
+      "name": "rlShotCostRFiveLo",
+      "group": "results-hw-limits-v0.2",
+      "value": 1.03,
+      "tex": "1.03",
+      "source": "r5_context/RESULTS.md :: regex /shot당 시간은 ([0-9.]+)–([0-9.]+) ms/ group 1",
+      "note": ""
+    },
+    {
+      "name": "rlShotCostRFiveHi",
+      "group": "results-hw-limits-v0.2",
+      "value": 1.28,
+      "tex": "1.28",
+      "source": "r5_context/RESULTS.md :: regex /shot당 시간은 ([0-9.]+)–([0-9.]+) ms/ group 2",
+      "note": ""
+    },
+    {
+      "name": "rlPessPubMargin",
+      "group": "results-hw-limits-v0.2",
+      "value": 6.664844719999508,
+      "tex": "6.7",
+      "source": "derived: critElimitS - qpuWorstPessPerPub (producer's worst allowed path)",
+      "note": ""
+    },
+    {
+      "name": "rlGuardCms",
+      "group": "results-hw-limits-v0.2",
+      "value": 1.0,
+      "tex": "1.0",
+      "source": "derived: largest r6_m4_redesign/w7_campaign/out/s2_budget.json :: dynamic_guard_table > [] > c_ms not above rlShotCostRFiveLo",
+      "note": ""
+    },
+    {
+      "name": "rlGuardCap",
+      "group": "results-hw-limits-v0.2",
+      "value": 24576,
+      "tex": "24{,}576",
+      "source": "derived: max over the variants of r6_m4_redesign/w7_campaign/out/s2_budget.json :: dynamic_guard_table > [c_ms = rlGuardCms] > effective_cap",
+      "note": ""
+    },
+    {
+      "name": "rlShareKlayeredAboveGuardCap",
+      "group": "results-hw-limits-v0.2",
+      "value": 0.7422,
+      "tex": "74\\%",
+      "source": "derived: (r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol_rows > 1 > N_T_hist > [N_T > rlGuardCap] + stopCapKlayered) / trials",
+      "note": ""
+    },
+    {
+      "name": "rlKatTrialsEFourKgood",
+      "group": "results-hw-limits-v0.2",
+      "value": 2000,
+      "tex": "2{,}000",
+      "source": "derived: sum r6_m4_redesign/w7_campaign/results.json :: kat_errors > gate > 22 (K-good, E4_*) > outcomes_kat_only > *",
+      "note": ""
+    },
+    {
+      "name": "rlAlphaWide",
+      "group": "results-hw-limits-v0.2",
+      "value": 1e-08,
+      "tex": "\\ensuremath{10^{-8}}",
+      "source": "r6_m4_redesign/REPORT_M4_재설계.md :: regex /α = 10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)로 다시 등록/ group 1",
+      "note": ""
+    },
+    {
+      "name": "rlShotFactorWide",
+      "group": "results-hw-limits-v0.2",
+      "value": 1.12,
+      "tex": "1.12",
+      "source": "r6_m4_redesign/REPORT_M4_재설계.md :: regex /샷 수는 약 ([0-9.]+)배로/ group 1",
+      "note": ""
+    },
+    {
+      "name": "rlNWFourLow",
+      "group": "results-hw-limits-v0.2",
+      "value": 4096,
+      "tex": "4{,}096",
+      "source": "derived: key of r6_m4_redesign/w4_eval/results.json :: design_eval > L-direct|T5|4|4|K-median > min_p_cert > 4096 (the key ruleRLdirectMinPFourK is read from)",
+      "note": ""
+    },
+    {
+      "name": "rlNWFourHigh",
+      "group": "results-hw-limits-v0.2",
+      "value": 8192,
+      "tex": "8{,}192",
+      "source": "derived: key of r6_m4_redesign/w4_eval/results.json :: design_eval > L-direct|T5|4|4|K-median > min_p_cert > 8192 (the key ruleRLdirectMinPEightK is read from)",
+      "note": ""
+    },
+    {
+      "name": "rlNAerSixK",
+      "group": "results-hw-limits-v0.2",
+      "value": 6144,
+      "tex": "6{,}144",
+      "source": "derived: key of r6_m4_redesign/verification/v_eval2/out/e9_G.json :: summary > own|K-median > max_abs_dP > 6144 (the key aerMaxdPSixK is read from)",
+      "note": ""
+    },
+    {
+      "name": "rlNAerEightK",
+      "group": "results-hw-limits-v0.2",
+      "value": 8192,
+      "tex": "8{,}192",
+      "source": "derived: key of r6_m4_redesign/verification/v_eval2/out/e9_G.json :: summary > own|K-median > max_abs_dP > 8192 (the key aerMaxdPEightK is read from)",
+      "note": ""
+    },
+    {
+      "name": "rlSteepLo",
+      "group": "results-hw-limits-v0.2",
+      "value": 0.2,
+      "tex": "0.2",
+      "source": "r6_m4_redesign/REPORT_M4_재설계.md :: regex /P\\(인증\\)이 (\\d\\.\\d)–(\\d\\.\\d)인 구간/ group 1",
+      "note": ""
+    },
+    {
+      "name": "rlSteepHi",
+      "group": "results-hw-limits-v0.2",
+      "value": 0.9,
+      "tex": "0.9",
+      "source": "r6_m4_redesign/REPORT_M4_재설계.md :: regex /P\\(인증\\)이 (\\d\\.\\d)–(\\d\\.\\d)인 구간/ group 2",
+      "note": ""
+    },
+    {
+      "name": "rlAerMaxdEtaAllEntries",
+      "group": "results-hw-limits-v0.2",
+      "value": 0.001334102114073421,
+      "tex": "0.0013",
+      "source": "derived: max over r6_m4_redesign/verification/v_eval2/out/e9_G.json :: summary > * > max_abs_d_eta (attained at own|K-layered)",
+      "note": ""
+    },
+    {
+      "name": "rlAerMaxdEtaOwnKlayered",
+      "group": "results-hw-limits-v0.2",
+      "value": 0.001334102114073421,
+      "tex": "0.0013",
+      "source": "r6_m4_redesign/verification/v_eval2/out/e9_G.json :: summary > own|K-layered > max_abs_d_eta",
+      "note": ""
+    },
+    {
+      "name": "rlWsixbPairs",
+      "group": "results-hw-limits-v0.2",
+      "value": 120,
+      "tex": "120",
+      "source": "r6_m4_redesign/verification/v_eval2/out/e9_G.json :: summary > w6b_all120 > n",
+      "note": "file-setting pairs of W6b's Aer samples"
+    },
+    {
+      "name": "rlShotsProbes",
+      "group": "results-hw-limits-v0.2",
+      "value": 8692,
+      "tex": "8{,}692",
+      "source": "derived: sum r6_m4_redesign/w7_campaign/out/s2_budget.json :: jobs_worst_allowed > [name P1-P3] > shots",
+      "note": ""
+    },
+    {
+      "name": "rlJobsWorstPath",
+      "group": "results-hw-limits-v0.2",
+      "value": 6,
+      "tex": "6",
+      "source": "r6_m4_redesign/w7_campaign/out/s2_budget.json :: worst_allowed > jobs",
+      "note": ""
+    },
+    {
+      "name": "rlFixedTrialsLdirect",
+      "group": "results-hw-limits-v0.2",
+      "value": 2000,
+      "tex": "2{,}000",
+      "source": "derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: fixed_rows > [] > trials (all equal)",
+      "note": ""
+    },
+    {
+      "name": "rlFixedTrialsHdirect",
+      "group": "results-hw-limits-v0.2",
+      "value": 2000,
+      "tex": "2{,}000",
+      "source": "derived: r6_m4_redesign/w7_campaign/out/s5_hdirect.json :: rows > [] > trials (all equal)",
+      "note": ""
+    },
+    {
+      "name": "rlKatShotsHdirPlan",
+      "group": "results-hw-limits-v0.2",
+      "value": 4096,
+      "tex": "4{,}096",
+      "source": "r6_m4_redesign/w7_campaign/s5_hdirect.py :: regex /\\((\\d+) if \\(j\\[\"name\"\\]\\.startswith\\(\"A \"\\) and c in ids_k\\)/ group 1",
+      "note": ""
+    },
+    {
+      "name": "rlHdirMinPXOnePtFiveKatN",
+      "group": "results-hw-limits-v0.2",
+      "value": 0.8655,
+      "tex": "0.866",
+      "source": "r6_m4_redesign/w7_campaign/out/s5_hdirect.json :: rows > 26 > min_p_key",
+      "note": "smallest per-key P(certified), H-direct, x1.5, N = KAT shots of the W7 plan, targets only"
+    },
+    {
+      "name": "rlHdTables",
+      "group": "results-hw-limits-v0.2",
+      "value": 720000,
+      "tex": "720{,}000",
+      "source": "r6_m4_redesign/w7_campaign/out/s5_hdirect.json :: tables_total",
+      "note": "H-direct fixed-N tables (W7)"
+    },
+    {
+      "name": "rlHdFalseCert",
+      "group": "results-hw-limits-v0.2",
+      "value": 0,
+      "tex": "0",
+      "source": "r6_m4_redesign/w7_campaign/out/s5_hdirect.json :: false_cert_total",
+      "note": ""
+    },
+    {
+      "name": "rlFigFiveTables",
+      "group": "results-hw-limits-v0.2",
+      "value": 2871124,
+      "tex": "2{,}871{,}124",
+      "source": "derived: ocTables + rlHdTables (count printed in Fig. 5a)",
+      "note": ""
+    },
+    {
+      "name": "rlFigFourLinthresh",
+      "group": "results-hw-limits-v0.2",
+      "value": 0.0001,
+      "tex": "\\ensuremath{10^{-4}}",
+      "source": "r6_m4_redesign/paper/figures/scripts/fig4_margins.py :: regex /(?m)^LINTHRESH = ([0-9.eE+\\-]+)/ group 1",
+      "note": ""
+    },
+    {
+      "name": "rlFigSevenLinthresh",
+      "group": "results-hw-limits-v0.2",
+      "value": 10.0,
+      "tex": "10",
+      "source": "r6_m4_redesign/paper/figures/scripts/fig7_nulls.py :: regex /set_xscale\\(\"symlog\", linthresh=([0-9.]+)/ group 1",
+      "note": ""
+    },
+    {
+      "name": "rlROneSettingsAdditive",
+      "group": "results-hw-limits-v0.2",
+      "value": 64,
+      "tex": "64",
+      "source": "r1_qasm_audit/results.json :: goal6_noise_actual > additive > n_settings",
+      "note": ""
+    },
+    {
+      "name": "rlROneSettingsBudgeted",
+      "group": "results-hw-limits-v0.2",
+      "value": 32,
+      "tex": "32",
+      "source": "r1_qasm_audit/results.json :: goal6_noise_actual > budgeted > n_settings",
+      "note": ""
+    },
+    {
+      "name": "rlEtaPackageMaxAdditive",
+      "group": "results-hw-limits-v0.2",
+      "value": 0.007462296487703953,
+      "tex": "0.0075",
+      "source": "r1_qasm_audit/results.json :: goal6_noise_actual > additive > eta_range > 1",
+      "note": ""
+    },
+    {
+      "name": "rlEtaPackageMaxBudgeted",
+      "group": "results-hw-limits-v0.2",
+      "value": 0.014391269717282109,
+      "tex": "0.0144",
+      "source": "r1_qasm_audit/results.json :: goal6_noise_actual > budgeted > eta_range > 1",
+      "note": ""
+    },
+    {
+      "name": "FOnePending",
+      "group": "results-hw-limits-v0.2",
+      "value": null,
+      "tex": "\\textbf{[pending F1]}",
+      "source": "placeholder (follow-up F1 running; to be filled only from a final F1 result; no partial output used)",
+      "note": ""
     },
     {
       "name": "MfourHVerdict",

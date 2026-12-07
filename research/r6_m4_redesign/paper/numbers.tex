@@ -974,6 +974,8 @@
 % ---- pdc-v0.2 ----------------------------------------------------
 % derived: sum of the first numMa entries of r6_m4_redesign/w1a_direct/results.json :: package_comparison_d7_44 > W1a_T5_common_assignment (register a of the L-direct T5 circuit for the package key; all entries sum to czLdirectRefKey)
 \newcommand{\pdcARegLdirectRefKey}{266}
+% derived: sum of the first numMa entries of r6_m4_redesign/w1a_direct/results.json :: package_comparison_d7_44 > W1a_T5_per_constant_best (each constant at its own best placement; not realisable in one circuit if the placements differ)
+\newcommand{\pdcARegLdirectBestPlacements}{256}
 % derived: aRegPackageTFive / pdcARegLdirectRefKey (full domain: package synthesis -> L-direct synthesis)
 \newcommand{\pdcARegSynthFactor}{4.6}
 % derived: pdcARegLdirectRefKey / aRegTotalTFive (L-direct full domain -> R-variant reachable domain)
@@ -1008,6 +1010,92 @@
 \newcommand{\pdcAerOwnKlayeredTables}{3}
 % r6_m4_redesign/verification/v_eval2/out/e9_G.json :: summary > w6b_all120 > n  [W6b Aer file-setting pairs]
 \newcommand{\pdcAerWSixBPairs}{120}
+
+% ---- results-hw-limits-v0.2 --------------------------------------
+% r6_m4_redesign/verification/v_eval2/out/e2_B.json :: summary > pass_path1  [stage blocks passing the verifier's own code path (criterion B)]
+\newcommand{\rlBlocksPassPathOne}{96}
+% derived: key of r6_m4_redesign/verification/v_eval2/out/e6_D.json :: fixed > 6144 (the key vevalMinPSixK is read from)
+\newcommand{\rlNDevalVevalTwo}{6{,}144}
+% derived: max of r6_m4_redesign/verification/v_eval2/out/e3_C.json :: summary > max_tvd_own | max_tvd_w2 | max_tvd_vlib
+\newcommand{\rlTvdMaxThreePaths}{\ensuremath{4.1\times10^{-15}}}
+% r6_m4_redesign/verification/v_eval2/out/e7_E.json :: worst > base_one > seconds  [V-eval2, worst allowed path]
+\newcommand{\rlVevalQpuWorstBase}{188.6}
+% r6_m4_redesign/verification/v_eval2/out/e7_E.json :: worst > base_per_pub > seconds  [V-eval2, worst allowed path]
+\newcommand{\rlVevalQpuWorstBasePerPub}{228.6}
+% r6_m4_redesign/verification/v_eval2/out/e7_E.json :: worst > pess_one > seconds  [V-eval2, worst allowed path]
+\newcommand{\rlVevalQpuWorstPess}{373.3}
+% r6_m4_redesign/verification/v_eval2/out/e7_E.json :: worst > pess_per_pub > seconds  [V-eval2, worst allowed path]
+\newcommand{\rlVevalQpuWorstPessPerPub}{473.3}
+% derived: critElimitS - rlVevalQpuWorstPessPerPub
+\newcommand{\rlVevalPessPubMargin}{6.7}
+% r5_context/RESULTS.md :: regex /shot당 시간은 ([0-9.]+)–([0-9.]+) ms/ group 1
+\newcommand{\rlShotCostRFiveLo}{1.03}
+% r5_context/RESULTS.md :: regex /shot당 시간은 ([0-9.]+)–([0-9.]+) ms/ group 2
+\newcommand{\rlShotCostRFiveHi}{1.28}
+% derived: critElimitS - qpuWorstPessPerPub (producer's worst allowed path)
+\newcommand{\rlPessPubMargin}{6.7}
+% derived: largest r6_m4_redesign/w7_campaign/out/s2_budget.json :: dynamic_guard_table > [] > c_ms not above rlShotCostRFiveLo
+\newcommand{\rlGuardCms}{1.0}
+% derived: max over the variants of r6_m4_redesign/w7_campaign/out/s2_budget.json :: dynamic_guard_table > [c_ms = rlGuardCms] > effective_cap
+\newcommand{\rlGuardCap}{24{,}576}
+% derived: (r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol_rows > 1 > N_T_hist > [N_T > rlGuardCap] + stopCapKlayered) / trials
+\newcommand{\rlShareKlayeredAboveGuardCap}{74\%}
+% derived: sum r6_m4_redesign/w7_campaign/results.json :: kat_errors > gate > 22 (K-good, E4_*) > outcomes_kat_only > *
+\newcommand{\rlKatTrialsEFourKgood}{2{,}000}
+% r6_m4_redesign/REPORT_M4_재설계.md :: regex /α = 10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)로 다시 등록/ group 1
+\newcommand{\rlAlphaWide}{\ensuremath{10^{-8}}}
+% r6_m4_redesign/REPORT_M4_재설계.md :: regex /샷 수는 약 ([0-9.]+)배로/ group 1
+\newcommand{\rlShotFactorWide}{1.12}
+% derived: key of r6_m4_redesign/w4_eval/results.json :: design_eval > L-direct|T5|4|4|K-median > min_p_cert > 4096 (the key ruleRLdirectMinPFourK is read from)
+\newcommand{\rlNWFourLow}{4{,}096}
+% derived: key of r6_m4_redesign/w4_eval/results.json :: design_eval > L-direct|T5|4|4|K-median > min_p_cert > 8192 (the key ruleRLdirectMinPEightK is read from)
+\newcommand{\rlNWFourHigh}{8{,}192}
+% derived: key of r6_m4_redesign/verification/v_eval2/out/e9_G.json :: summary > own|K-median > max_abs_dP > 6144 (the key aerMaxdPSixK is read from)
+\newcommand{\rlNAerSixK}{6{,}144}
+% derived: key of r6_m4_redesign/verification/v_eval2/out/e9_G.json :: summary > own|K-median > max_abs_dP > 8192 (the key aerMaxdPEightK is read from)
+\newcommand{\rlNAerEightK}{8{,}192}
+% r6_m4_redesign/REPORT_M4_재설계.md :: regex /P\(인증\)이 (\d\.\d)–(\d\.\d)인 구간/ group 1
+\newcommand{\rlSteepLo}{0.2}
+% r6_m4_redesign/REPORT_M4_재설계.md :: regex /P\(인증\)이 (\d\.\d)–(\d\.\d)인 구간/ group 2
+\newcommand{\rlSteepHi}{0.9}
+% derived: max over r6_m4_redesign/verification/v_eval2/out/e9_G.json :: summary > * > max_abs_d_eta (attained at own|K-layered)
+\newcommand{\rlAerMaxdEtaAllEntries}{0.0013}
+% r6_m4_redesign/verification/v_eval2/out/e9_G.json :: summary > own|K-layered > max_abs_d_eta
+\newcommand{\rlAerMaxdEtaOwnKlayered}{0.0013}
+% r6_m4_redesign/verification/v_eval2/out/e9_G.json :: summary > w6b_all120 > n  [file-setting pairs of W6b's Aer samples]
+\newcommand{\rlWsixbPairs}{120}
+% derived: sum r6_m4_redesign/w7_campaign/out/s2_budget.json :: jobs_worst_allowed > [name P1-P3] > shots
+\newcommand{\rlShotsProbes}{8{,}692}
+% r6_m4_redesign/w7_campaign/out/s2_budget.json :: worst_allowed > jobs
+\newcommand{\rlJobsWorstPath}{6}
+% derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: fixed_rows > [] > trials (all equal)
+\newcommand{\rlFixedTrialsLdirect}{2{,}000}
+% derived: r6_m4_redesign/w7_campaign/out/s5_hdirect.json :: rows > [] > trials (all equal)
+\newcommand{\rlFixedTrialsHdirect}{2{,}000}
+% r6_m4_redesign/w7_campaign/s5_hdirect.py :: regex /\((\d+) if \(j\["name"\]\.startswith\("A "\) and c in ids_k\)/ group 1
+\newcommand{\rlKatShotsHdirPlan}{4{,}096}
+% r6_m4_redesign/w7_campaign/out/s5_hdirect.json :: rows > 26 > min_p_key  [smallest per-key P(certified), H-direct, x1.5, N = KAT shots of the W7 plan, targets only]
+\newcommand{\rlHdirMinPXOnePtFiveKatN}{0.866}
+% r6_m4_redesign/w7_campaign/out/s5_hdirect.json :: tables_total  [H-direct fixed-N tables (W7)]
+\newcommand{\rlHdTables}{720{,}000}
+% r6_m4_redesign/w7_campaign/out/s5_hdirect.json :: false_cert_total
+\newcommand{\rlHdFalseCert}{0}
+% derived: ocTables + rlHdTables (count printed in Fig. 5a)
+\newcommand{\rlFigFiveTables}{2{,}871{,}124}
+% r6_m4_redesign/paper/figures/scripts/fig4_margins.py :: regex /(?m)^LINTHRESH = ([0-9.eE+\-]+)/ group 1
+\newcommand{\rlFigFourLinthresh}{\ensuremath{10^{-4}}}
+% r6_m4_redesign/paper/figures/scripts/fig7_nulls.py :: regex /set_xscale\("symlog", linthresh=([0-9.]+)/ group 1
+\newcommand{\rlFigSevenLinthresh}{10}
+% r1_qasm_audit/results.json :: goal6_noise_actual > additive > n_settings
+\newcommand{\rlROneSettingsAdditive}{64}
+% r1_qasm_audit/results.json :: goal6_noise_actual > budgeted > n_settings
+\newcommand{\rlROneSettingsBudgeted}{32}
+% r1_qasm_audit/results.json :: goal6_noise_actual > additive > eta_range > 1
+\newcommand{\rlEtaPackageMaxAdditive}{0.0075}
+% r1_qasm_audit/results.json :: goal6_noise_actual > budgeted > eta_range > 1
+\newcommand{\rlEtaPackageMaxBudgeted}{0.0144}
+% placeholder (follow-up F1 running; to be filled only from a final F1 result; no partial output used)
+\newcommand{\FOnePending}{\textbf{[pending F1]}}
 
 % ---- M4H ---------------------------------------------------------
 % placeholder (M4H running)  [final M4H verdict]
