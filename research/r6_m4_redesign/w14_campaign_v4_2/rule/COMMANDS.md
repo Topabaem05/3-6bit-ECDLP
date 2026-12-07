@@ -13,7 +13,7 @@ OMP_NUM_THREADS=4 $PY r1_selftest.py > logs/r1_selftest.log  # out/r1_selftest.j
 
 # 2. 끝에서 끝까지 시뮬레이션 (v4.1 경로 + 규칙 (a), (b))
 OMP_NUM_THREADS=1 $PY r2_sim.py honest 13 > logs/r2_honest.log   # out/r2_honest.json   (~3 분, 84,000 캠페인 + H0 사후 계열)
-OMP_NUM_THREADS=1 $PY r2_sim.py stress 13 > logs/r2_stress.log   # out/r2_stress.json   (~6 분, 157,000 캠페인)
+OMP_NUM_THREADS=1 $PY r2_sim.py stress 13 > logs/r2_stress.log   # out/r2_stress.json   (~6 분, 135,000 캠페인)
 
 # 3. 등록 조각 초안 (자체 시험 통과와 모듈 sha256 일치를 확인한 뒤 씀)
 $PY r8_fragment.py                                          # campaign_v4_2_rule_fragment.json
