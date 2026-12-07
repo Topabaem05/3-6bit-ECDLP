@@ -9,6 +9,7 @@ Usage:
   $PY -I s3_probe.py --ws $WS fetch   --job P1                   # PENDING -> exit 3: wait and fetch again
   $PY -I s3_probe.py --ws $WS usage   --job P1                   # re-read the usage only (bounded)
   $PY -I s3_probe.py --ws $WS reconcile --job P1 [--dashboard-shows-none] [--cancel-duplicates]
+  $PY -I s3_probe.py --ws $WS skip    --job P2                   # optional probe without an IBM job: 0 s, recorded
   $PY -I s3_probe.py --ws $WS offline --job P1                   # rehearsal: fake backend + qiskit-aer, no IBM
 
 Registered decisions (operator_chain.probe_rules): F1-F7 must pass; F8 readout above the filter -> other placement,
@@ -198,7 +199,7 @@ def analyse(cfg, campaign, BV, R, job, plan, result, record, ws):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--ws", required=True)
-    ap.add_argument("cmd", choices=["declare", "build", "submit", "fetch", "usage", "reconcile", "offline"])
+    ap.add_argument("cmd", choices=["declare", "build", "submit", "fetch", "usage", "reconcile", "skip", "offline"])
     ap.add_argument("--job", default=None, choices=["P1", "P1b", "P2"])
     ap.add_argument("--set", default=None)
     ap.add_argument("--backend", default=None)
@@ -260,6 +261,21 @@ def main(argv=None):
         backend = H.runtime_service(cfg).backend(a.backend)
         plan, _ = build(cfg, campaign, R, ws, a.job, backend, qubit_default())
         H.say(f"probe {a.job} built on {a.backend} qubit {plan['qubit']}: {plan['pubs']} cap {plan['cap_s']} s")
+        return 0
+    if a.cmd == "skip":
+        # an OPTIONAL declared probe that has no IBM job (never submitted, or reconciled VOID after a refusal) is
+        # skipped: it counts 0 s and frees its reserve (registered rule F11 for P1b / P2)
+        decl = H.load_json(decl_path(ws))
+        if a.job == "P1" or a.job not in decl["plan"]:
+            raise SystemExit("REFUSED: only a declared OPTIONAL probe (P1b, P2) can be skipped; P1 is mandatory")
+        ip = H.intent_path(ws, a.job)
+        if os.path.exists(rec_path) or (os.path.exists(ip) and H.load_json(ip).get("state") != "void"):
+            raise SystemExit("REFUSED: this probe has (or may have) an IBM job: fetch it or reconcile first")
+        H.ledger_add(ws, a.job, None, R["jobs"][a.job]["cap_s"], H.now_utc())
+        H.ledger_set_usage(ws, a.job, 0.0, "skipped")
+        H.event(ws, "probe_skipped", job=a.job)
+        H.dump_json(dict(job=a.job, verdict="SKIPPED", time_utc=H.now_utc()), os.path.join(P["publish"], f"probe_{a.job}.json"))
+        H.say(f"probe {a.job} skipped (0 s; recorded and published)")
         return 0
     if a.cmd == "reconcile":
         H.runtime_check(cfg, campaign, submitting=False)
@@ -330,6 +346,7 @@ def main(argv=None):
         m = H.runtime_metrics(job)
         rec["usage_s"], rec["usage_status"] = m["usage"]["usage_s"], m["usage"].get("status")
         rec["usage_keys"] = m["usage"].get("raw_keys")
+        rec["usage_reads"] = int(rec.get("usage_reads", 0)) + 1
         rec["fetch_time_utc"] = H.now_utc()
         H.ledger_set_usage(ws, a.job, rec["usage_s"], rec["usage_status"])
         if res is not None:
@@ -357,8 +374,15 @@ def main(argv=None):
         sha = H.dump_json(dict(record=rec, report=rep), os.path.join(P["probe"], f"{a.job}_report.json"))
         H.dump_json(dict(job=a.job, verdict=rep["verdict"], failed=rep["failed"], budget_after=aft,
                          usage_s=rec["usage_s"], time_utc=H.now_utc()), os.path.join(P["publish"], f"probe_{a.job}.json"))
-        final_usage = rec["usage_s"] is not None or a.cmd == "usage"
-        if rep["verdict"] != "PASS" or (aft != "continue" and final_usage):
+        us = H.settings(campaign)["usage"]
+        final_usage = rec["usage_s"] is not None or str(rec["usage_status"]).lower() == "complete" or \
+            rec["usage_reads"] >= int(us["max_reads"])
+        only_usage = set(rep["failed"]) <= {"F9_usage"} and rec["usage_s"] is None
+        if not final_usage and (only_usage or aft != "continue"):
+            H.say(f"PROBE {a.job}: waiting for the usage report (read {rec['usage_reads']}/{us['max_reads']}): run "
+                  f"`usage --job {a.job}` again in {us['read_interval_s']} s; no decision yet")
+            return 4
+        if rep["verdict"] != "PASS" or aft != "continue":
             H.event(ws, "attempt_stop", job=a.job, reason=f"probe {a.job}: {rep['verdict']} {rep['failed']} {aft}")
         H.say(f"PROBE {a.job}: {rep['verdict']}  failed={rep['failed']}  budget after: {aft}  (report sha256 {sha})")
         return 0 if (rep["verdict"] == "PASS" and aft == "continue") else 1
