@@ -526,8 +526,12 @@ def verify_public_dir(public_dir, cfg, r6_dir, extra_forbidden_tokens=(), extra_
     base_cmp["pins"] = {k: v for k, v in base_cmp["pins"].items() if k not in (bv["pin_key"], ba["pin_key"])}
     if normalize(allowed_reg, new_role) != normalize(base_cmp, old_rb):
         fails.append("derived registration differs from the base beyond the ID substitution")
-    if len([k for k in reg["pins"] if k.endswith("/" + bv["out_name"]) or k.endswith("/" + ba["out_name"])]) != 2:
-        fails.append("derived registration must carry exactly the two replaced pins")
+    vk = [k for k in reg["pins"] if k.endswith("/" + bv["out_name"])]
+    ak = [k for k in reg["pins"] if k.endswith("/" + ba["out_name"])]
+    if len(vk) != 1 or len(ak) != 1 or vk[0] == bv["pin_key"] or ak[0] == ba["pin_key"] or \
+            reg["pins"][vk[0]] != view_sha or reg["pins"][ak[0]] != allow_sha or \
+            os.path.dirname(vk[0]) != os.path.dirname(ak[0]):
+        fails.append("derived registration must carry exactly the two replaced pins (new keys, published hashes)")
     view_cmp = copy.deepcopy(view)
     view_cmp.pop("reblinding", None)
     base_view = read_json(os.path.join(r6_dir, bv["file"]))[0]
