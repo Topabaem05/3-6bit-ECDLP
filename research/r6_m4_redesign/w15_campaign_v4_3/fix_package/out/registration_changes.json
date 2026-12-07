@@ -1,0 +1,452 @@
+{
+ "format": "fix-package-registration-changes/1",
+ "date_utc": "2026-12-07",
+ "decision": "H-D8 item 4 (Campaign v4.3)",
+ "base_registration": {
+  "file": "w14_campaign_v4_2/campaign_v4_2.json",
+  "sha256": "6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3"
+ },
+ "trial_registration": {
+  "file": "w15_campaign_v4_3/fix_package/trial/campaign_v4_3_TRIAL.json",
+  "sha256": "d1e4cc482711abbfc97966fb1fa68caaf943b636fbaad40d9aa5664eb74215f9",
+  "note": "Test-only registration for fix_package rehearsal; orchestrator builds real w15_campaign_v4_3/campaign_v4_3.json after merging all H-D8 fixers"
+ },
+ "target_user_package": {
+  "root": "w15_campaign_v4_3/USER_PACKAGE",
+  "assembler": {
+   "file": "w15_campaign_v4_3/fix_package/assemble_user_package.py",
+   "sha256": "7c30ca2bfc08152e1b6b3664cabab2eeccb54eac4d7ad8c2ee871f184a896ca4"
+  },
+  "layout_dirs": [
+   "guide",
+   "protocol42",
+   "secrets",
+   "rule",
+   "tools"
+  ],
+  "n_files_fix_package_alone": 35,
+  "package_tree_digest_fix_package_alone": "16d02241901f565c800cab7fbd88d499815f9fafd1181c803b8e34aeececca2a",
+  "excluded_paths": [
+   "w14_campaign_v4_2/integrate/chain/draft/* (unpinned reference fragments)",
+   "w14_campaign_v4_2/package/** (stale unpinned copy: v1 re-blind tool, guide without refetch)",
+   "__pycache__ / *.pyc"
+  ],
+  "note_on_final_hashes": "Recompute pins, operator_chain.documents, operator_chain.modules.*.sha256, reblind_derivation.*_sha256, duplicate_key_block.module_sha256, and hardware_package.package_tree.digest after merging overlays from fix_probe, fix_integrity, fix_sigma, and H-D8 (5)."
+ },
+ "modified_files": [
+  {
+   "rel_path": "guide/CHECKLIST_KO.md",
+   "base_v42_path": "w14_campaign_v4_2/integrate/chain/guide/CHECKLIST_KO.md",
+   "target_v43_path": "w15_campaign_v4_3/USER_PACKAGE/guide/CHECKLIST_KO.md",
+   "old_sha256": "34a60c1696c2195903888cdee5b921c2820b716cc2bee95bc698f8bacf6f4367",
+   "new_sha256": "5db6864c2dc4313c53dad855a249a8ee6b75cdc6e06a7a6d1c3c86342dee7553",
+   "reason": "Aligned 1-page checklist with USER_PACKAGE/, r6env.sh / r6py, check_user_package.py --show, user-only tags, readback-instance ($RB0), refetch A/B before gate/final, G8 PUBLISH NOW check, fresh instance per attempt, empty pycache check"
+  },
+  {
+   "rel_path": "guide/OPERATOR_GUIDE_KO.md",
+   "base_v42_path": "w14_campaign_v4_2/integrate/chain/guide/OPERATOR_GUIDE_KO.md",
+   "target_v43_path": "w15_campaign_v4_3/USER_PACKAGE/guide/OPERATOR_GUIDE_KO.md",
+   "old_sha256": "d00d1021857a37036e3afa6e6b7f440f776a71a295e475eb53625ef1b0ba9fe7",
+   "new_sha256": "42a02c433f1420e7dae50ce94197ecf86a1421a489e19120ac5c159b0cb05ac5",
+   "reason": "ONE user package (USER_PACKAGE/), deprecates stale v4.2 package/ & integrate/chain/ (Appendix D), fixes G1-G8, adds refetch (export fidelity) + GATE STOP reason table (6.3-6.4), r6env.sh / r6py (0.5), check_user_package.py --show (0.6), user-only summary (0.7), old section-number map (0.8), manual stubenv (1.2 d), fresh instance per attempt (2, 9)"
+  },
+  {
+   "rel_path": "guide/ref/rehearsal_v42.py",
+   "base_v42_path": "w14_campaign_v4_2/integrate/chain/guide/ref/rehearsal_v42.py",
+   "target_v43_path": "w15_campaign_v4_3/USER_PACKAGE/guide/ref/rehearsal_v42.py",
+   "old_sha256": "6957278dfddd125b53b4c7739710738b5f1bd5a0a79077c0ea7777d43334f565",
+   "new_sha256": "bad2e12b25b20c6de9d719867186bf3851f7bc2992b0521104c4f02edb5d0e90",
+   "reason": "Fixes B10/B15/B25 to re-read usage up to registered operator_chain.settings.usage.max_reads (30); runs every child with -I -B -X pycache_prefix=<empty>; checks gate decision SUBMIT (m5); always writes output JSON even on exception (B4); adds --phase stubenv (G3) and branches B39/B40/B41 (38 branches total)"
+  },
+  {
+   "rel_path": "guide/ref/s0_preflight.py",
+   "base_v42_path": "w14_campaign_v4_2/integrate/chain/guide/ref/s0_preflight.py",
+   "target_v43_path": "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s0_preflight.py",
+   "old_sha256": "28eee00be0ebe692e2092d45a296ea3c8b19bad1649947fe8194455bb7fdcb34",
+   "new_sha256": "07224a4f9c6baa13593e657709dbffd44c7317ad895dbbb9a8fda6517d29d7e5",
+   "reason": "Fixes G4/G2: distinguishes rehearsal STUB vs missing qiskit-ibm-runtime vs wrong version in non-rehearsal refusal messages with guide 1.1 / 1.2 (d) pointers; updates docstring for --rehearsal --instance"
+  },
+  {
+   "rel_path": "guide/ref/s3_probe.py",
+   "base_v42_path": "w14_campaign_v4_2/integrate/chain/guide/ref/s3_probe.py",
+   "target_v43_path": "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s3_probe.py",
+   "old_sha256": "17dc357d4e7f08592e2f8765f1c2a31f079ab7e02c795ab4ef2be44087c70553",
+   "new_sha256": "3a0a1cf119ce72626fa378903a7982be0f10e3bf173cdff3a78ae516628361a0",
+   "reason": "Fixes G8 (m2): fetch/usage and skip now print PUBLISH NOW: publish/probe_<J>.json (sha256 <publish_sha>) distinct from operator/probe/<J>_report.json sha256"
+  },
+  {
+   "rel_path": "guide/ref/s4g_referee.py",
+   "base_v42_path": "w14_campaign_v4_2/integrate/chain/guide/ref/s4g_referee.py",
+   "target_v43_path": "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s4g_referee.py",
+   "old_sha256": "ae19d58fc1c0eb9a91264b1d2d8fcb1eb44677afe37376f02448b7b0c6c79018",
+   "new_sha256": "65d51b55e4f646e9276bdf9d65d57b3ec59f0de0d79c7b045a352cf1cb1afa14",
+   "reason": "Fixes G6 (B3): require_refetch refuses gate/final BEFORE writing anything (attempt continues) when refetch_<job>.json is missing, printing the exact r6py refetch command; gate STOP points to guide section 6.4 table"
+  },
+  {
+   "rel_path": "guide/ref/s5_publish.py",
+   "base_v42_path": "w14_campaign_v4_2/integrate/chain/guide/ref/s5_publish.py",
+   "target_v43_path": "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s5_publish.py",
+   "old_sha256": "07ba1114993c2e24b101b53ad3a13687909b321b7443732c38181a0dae93ca59",
+   "new_sha256": "74b48559acd01064ca378a852d58895945989949f4f797668c477e336d96ab98",
+   "reason": "Fixes G5 (m1), m3, G7: adds readback-instance subcommand (before s0_preflight, outside $INST & repo, verifies derived_sha256); list displays instance public 4 files + refetch_{A,B}.json + r6py command; readback marks shots_PRE.sha256 as record only"
+  }
+ ],
+ "added_files": [
+  {
+   "rel_path": "tools/check_user_package.py",
+   "target_v43_path": "w15_campaign_v4_3/USER_PACKAGE/tools/check_user_package.py",
+   "sha256": "7f45fb6e1ca20b8ee90c26ce61c0b6132474a3441c0e5f69ce04522830a3e0eb",
+   "pinned_in_user_package": true,
+   "reason": "Step 0.6 pre-check (R1-R5): verifies registration sha256, that THIS directory is operator_chain.package and all registered paths lie inside it, every regular file matches its pin, no __pycache__/.pyc/symlinks, isolated -I -B -X pycache_prefix execution; --show prints authoritative registered numbers (P1/P4/G1/G7)"
+  },
+  {
+   "rel_path": "tools/r6env.sh",
+   "target_v43_path": "w15_campaign_v4_3/USER_PACKAGE/tools/r6env.sh",
+   "sha256": "6a5792217c1266df61ddaae59383a857763a7607076019cffa0d31ee33f00b6f",
+   "pinned_in_user_package": true,
+   "reason": "Step 0.5 bash/zsh environment helper: sets PKG, G, REG, REG_SHA_FILE, PY, INST, RB0, WS, RH, BK, R6_PYCACHE and shell function r6py = \"$PY\" -I -B -X pycache_prefix=$R6_PYCACHE (fixes zsh unquoted flag splitting, G1/G5/G7)"
+  },
+  {
+   "rel_path": "assemble_user_package.py",
+   "location": "w15_campaign_v4_3/fix_package/assemble_user_package.py",
+   "sha256": "7c30ca2bfc08152e1b6b3664cabab2eeccb54eac4d7ad8c2ee871f184a896ca4",
+   "pinned_in_user_package": false,
+   "reason": "Deterministic builder that assembles the ONE USER_PACKAGE/ from pinned w14 integrate/{chain,rule} + ordered overlays, excluding draft/, __pycache__/*.pyc, and stale w14 package/, and computes re-pointed registration fields/pins"
+  }
+ ],
+ "patch_diff": {
+  "file": "w15_campaign_v4_3/fix_package/patch.diff",
+  "sha256": "c0e4f4ef0f451f379b6b8dfc31c9324bcfbaac92eac23545c86c62fdf31a5a41",
+  "base": "w14_campaign_v4_2/integrate/chain/ (copy_v42/chain/)",
+  "n_modified": 7,
+  "n_added_in_patch": 2
+ },
+ "field_changes_for_v4_3_registration": [
+  {
+   "field": "operator_chain.package",
+   "old": "w14_campaign_v4_2/integrate/chain",
+   "new": "w15_campaign_v4_3/USER_PACKAGE"
+  },
+  {
+   "field": "operator_chain.modules.budget_v42.file",
+   "old": "w14_campaign_v4_2/integrate/chain/protocol42/budget_v42.py",
+   "new": "w15_campaign_v4_3/USER_PACKAGE/protocol42/budget_v42.py"
+  },
+  {
+   "field": "operator_chain.modules.referee_v42.file",
+   "old": "w14_campaign_v4_2/integrate/chain/protocol42/referee_v42.py",
+   "new": "w15_campaign_v4_3/USER_PACKAGE/protocol42/referee_v42.py"
+  },
+  {
+   "field": "operator_chain.settings.probe_circuits.dir",
+   "old": "w14_campaign_v4_2/integrate/chain/guide/probe_circuits",
+   "new": "w15_campaign_v4_3/USER_PACKAGE/guide/probe_circuits"
+  },
+  {
+   "field": "operator_chain.reblind.rule_file",
+   "old": "w14_campaign_v4_2/integrate/chain/secrets/REBLIND_V4X_RULE.json",
+   "new": "w15_campaign_v4_3/USER_PACKAGE/secrets/REBLIND_V4X_RULE.json"
+  },
+  {
+   "field": "operator_chain.reblind.tool",
+   "old": "w14_campaign_v4_2/integrate/chain/secrets/reblind_v4x.py",
+   "new": "w15_campaign_v4_3/USER_PACKAGE/secrets/reblind_v4x.py"
+  },
+  {
+   "field": "operator_chain.reblind.checker",
+   "old": "w14_campaign_v4_2/integrate/chain/secrets/derive_check.py",
+   "new": "w15_campaign_v4_3/USER_PACKAGE/secrets/derive_check.py"
+  },
+  {
+   "field": "operator_chain.runtime.smoke_test",
+   "old": "w14_campaign_v4_2/integrate/chain/guide/ref/api_smoke.py offline + account (no QPU job) before any submission",
+   "new": "w15_campaign_v4_3/USER_PACKAGE/guide/ref/api_smoke.py offline + account (no QPU job) before any submission"
+  },
+  {
+   "field": "reblind_derivation.rule_file",
+   "old": "w14_campaign_v4_2/integrate/chain/secrets/REBLIND_V4X_RULE.json",
+   "new": "w15_campaign_v4_3/USER_PACKAGE/secrets/REBLIND_V4X_RULE.json"
+  },
+  {
+   "field": "reblind_derivation.tool_file",
+   "old": "w14_campaign_v4_2/integrate/chain/secrets/reblind_v4x.py",
+   "new": "w15_campaign_v4_3/USER_PACKAGE/secrets/reblind_v4x.py"
+  },
+  {
+   "field": "reblind_derivation.check_file",
+   "old": "w14_campaign_v4_2/integrate/chain/secrets/derive_check.py",
+   "new": "w15_campaign_v4_3/USER_PACKAGE/secrets/derive_check.py"
+  },
+  {
+   "field": "duplicate_key_block.code",
+   "old": "w14_campaign_v4_2/integrate/rule/rule_v42_extras.py: dup_key_block (referee call: target_statuses_v42)",
+   "new": "w15_campaign_v4_3/USER_PACKAGE/rule/rule_v42_extras.py: dup_key_block (referee call: target_statuses_v42)"
+  },
+  {
+   "field": "randomisation_statistic.code",
+   "old": "w14_campaign_v4_2/integrate/rule/rule_v42_extras.py: perm_pvalue / perm_pvalue_or_not_computed (referee call: target_statuses_v42)",
+   "new": "w15_campaign_v4_3/USER_PACKAGE/rule/rule_v42_extras.py: perm_pvalue / perm_pvalue_or_not_computed (referee call: target_statuses_v42)"
+  },
+  {
+   "field": "outcome_table.code",
+   "old": "w14_campaign_v4_2/integrate/rule/rule_v42_extras.py: target_statuses_v42 (wrapped by the v4.2 referee of H-D7 item 1)",
+   "new": "w15_campaign_v4_3/USER_PACKAGE/rule/rule_v42_extras.py: target_statuses_v42 (wrapped by the v4.2 referee of H-D7 item 1)"
+  },
+  {
+   "field": "theory.v4_2_rule_note.note_file",
+   "old": "w14_campaign_v4_2/integrate/rule/RULE_V42_NOTE.md",
+   "new": "w15_campaign_v4_3/USER_PACKAGE/rule/RULE_V42_NOTE.md"
+  },
+  {
+   "field": "hardware_package.source",
+   "old": "w14_campaign_v4_2/integrate/chain/ (integrate copy of w14 PART chain package/: guide, protocol42, secrets tools; provenance integrate/PROVENANCE_COPY_INTEGRATE.json, fixes integrate/out/i2_fixes.json); the hardened audit stays the w13 files below (pinned)",
+   "new": "w15_campaign_v4_3/USER_PACKAGE/ (the ONE user package, H-D8 item 4: guide, protocol42, secrets, rule, tools; assembled by fix_package/assemble_user_package.py)"
+  },
+  {
+   "field": "operator_procedure.0",
+   "old": "GUIDE: integrate/chain/guide/OPERATOR_GUIDE_KO.md (pinned in operator_chain.documents); every number is read from this registration by the pinned chain R scripts.",
+   "new": "GUIDE: w15_campaign_v4_3/USER_PACKAGE/guide/OPERATOR_GUIDE_KO.md (pinned in operator_chain.documents); every number is read from this registration by the pinned chain R scripts."
+  },
+  {
+   "field": "operator_chain.documents",
+   "old": {
+    "guide/OPERATOR_GUIDE_KO.md": "d00d1021857a37036e3afa6e6b7f440f776a71a295e475eb53625ef1b0ba9fe7",
+    "guide/CHECKLIST_KO.md": "34a60c1696c2195903888cdee5b921c2820b716cc2bee95bc698f8bacf6f4367"
+   },
+   "new": {
+    "guide/CHECKLIST_KO.md": "5db6864c2dc4313c53dad855a249a8ee6b75cdc6e06a7a6d1c3c86342dee7553",
+    "guide/OPERATOR_GUIDE_KO.md": "42a02c433f1420e7dae50ce94197ecf86a1421a489e19120ac5c159b0cb05ac5"
+   }
+  },
+  {
+   "field": "hardware_package.package_tree",
+   "old": {
+    "root": "w14_campaign_v4_2/integrate/chain",
+    "n_files": 31,
+    "digest": "5df2cae51682cb5d1f594b7f4ba38c5411f3e40828f632ba6d5c710609d5bfbb",
+    "note": "aggregate digest of the integrate chain copy (every file is also pinned)"
+   },
+   "new": {
+    "root": "w15_campaign_v4_3/USER_PACKAGE",
+    "n_files": 35,
+    "digest": "16d02241901f565c800cab7fbd88d499815f9fafd1181c803b8e34aeececca2a",
+    "note": "aggregate digest sha256 of 'path:sha256\\n' over every file of the user package (every file is also pinned)"
+   }
+  }
+ ],
+ "pins_diff_for_v4_3": {
+  "removed_count": 33,
+  "added_count": 35,
+  "removed_keys": [
+   "w14_campaign_v4_2/integrate/chain/guide/CHECKLIST_KO.md",
+   "w14_campaign_v4_2/integrate/chain/guide/OPERATOR_GUIDE_KO.md",
+   "w14_campaign_v4_2/integrate/chain/guide/probe_circuits/PRB_ALIGN.qasm",
+   "w14_campaign_v4_2/integrate/chain/guide/probe_circuits/PRB_MEMORY.qasm",
+   "w14_campaign_v4_2/integrate/chain/guide/probe_circuits/PRB_PAT.qasm",
+   "w14_campaign_v4_2/integrate/chain/guide/probe_circuits/PRB_PATC.qasm",
+   "w14_campaign_v4_2/integrate/chain/guide/probe_circuits/make_probe_qasm.py",
+   "w14_campaign_v4_2/integrate/chain/guide/probe_circuits/probe_manifest.json",
+   "w14_campaign_v4_2/integrate/chain/guide/ref/api_smoke.py",
+   "w14_campaign_v4_2/integrate/chain/guide/ref/hwlib.py",
+   "w14_campaign_v4_2/integrate/chain/guide/ref/rehearsal_v42.py",
+   "w14_campaign_v4_2/integrate/chain/guide/ref/s0_preflight.py",
+   "w14_campaign_v4_2/integrate/chain/guide/ref/s2_backend.py",
+   "w14_campaign_v4_2/integrate/chain/guide/ref/s3_probe.py",
+   "w14_campaign_v4_2/integrate/chain/guide/ref/s3c_calib.py",
+   "w14_campaign_v4_2/integrate/chain/guide/ref/s4a_layout.py",
+   "w14_campaign_v4_2/integrate/chain/guide/ref/s4b_prepare.py",
+   "w14_campaign_v4_2/integrate/chain/guide/ref/s4c_audit.py",
+   "w14_campaign_v4_2/integrate/chain/guide/ref/s4d_submit.py",
+   "w14_campaign_v4_2/integrate/chain/guide/ref/s4e_fetch.py",
+   "w14_campaign_v4_2/integrate/chain/guide/ref/s4f_analyst.py",
+   "w14_campaign_v4_2/integrate/chain/guide/ref/s4g_referee.py",
+   "w14_campaign_v4_2/integrate/chain/guide/ref/s4p_order.py",
+   "w14_campaign_v4_2/integrate/chain/guide/ref/s5_publish.py",
+   "w14_campaign_v4_2/integrate/chain/guide/ref/s6_package.py",
+   "w14_campaign_v4_2/integrate/chain/guide/ref/stub_runtime_src.py",
+   "w14_campaign_v4_2/integrate/chain/protocol42/budget_v42.py",
+   "w14_campaign_v4_2/integrate/chain/protocol42/referee_v42.py",
+   "w14_campaign_v4_2/integrate/chain/secrets/REBLIND_V4X_RULE.json",
+   "w14_campaign_v4_2/integrate/chain/secrets/derive_check.py",
+   "w14_campaign_v4_2/integrate/chain/secrets/reblind_v4x.py",
+   "w14_campaign_v4_2/integrate/rule/RULE_V42_NOTE.md",
+   "w14_campaign_v4_2/integrate/rule/rule_v42_extras.py"
+  ],
+  "target_pins_fix_package_alone": {
+   "w15_campaign_v4_3/USER_PACKAGE/guide/CHECKLIST_KO.md": "5db6864c2dc4313c53dad855a249a8ee6b75cdc6e06a7a6d1c3c86342dee7553",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/OPERATOR_GUIDE_KO.md": "42a02c433f1420e7dae50ce94197ecf86a1421a489e19120ac5c159b0cb05ac5",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/probe_circuits/PRB_ALIGN.qasm": "f3693669f0043dbdbeec9dea57784b8b297c87380ecd418bf167c3a50ef9e2ae",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/probe_circuits/PRB_MEMORY.qasm": "16fb90f7e5fc4fe04adb8cb6c5e8d2c19d7a40563d2f9bc39d821afa373bc8f4",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/probe_circuits/PRB_PAT.qasm": "f48f39d8f692497182f9708d685942556c7395a66a74dba8e950de94e7ffe7a6",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/probe_circuits/PRB_PATC.qasm": "4d37b39eab9cbac0822045b9bb6d3e84c7f2050781a147f2bcf157da039f80f9",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/probe_circuits/make_probe_qasm.py": "9ddfb1e3b270d37ccae57f993df66a9d21295d1643bdcab41aaf7032bb45d13a",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/probe_circuits/probe_manifest.json": "e589f2385dceddd6073f5d8315ff171d15d9eb59c40f6910189b6ebaa49a453b",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/ref/api_smoke.py": "84561dd7e07471d3c7a99cf7d0e92f9eb14a9d37fb7a0c06da9f76ca0e619f5e",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/ref/hwlib.py": "fd825c81637f9447c36bdd074ea9ebd7964e65245bfcd0ae4d35e5dbc7da0dca",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/ref/rehearsal_v42.py": "bad2e12b25b20c6de9d719867186bf3851f7bc2992b0521104c4f02edb5d0e90",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s0_preflight.py": "07224a4f9c6baa13593e657709dbffd44c7317ad895dbbb9a8fda6517d29d7e5",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s2_backend.py": "5a3f65eef2f81df92eb1141c2f1932e9f5306a6a30377a8849d57c439c6269ac",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s3_probe.py": "3a0a1cf119ce72626fa378903a7982be0f10e3bf173cdff3a78ae516628361a0",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s3c_calib.py": "18ed11e4fed91a9587644505bea0b0c4fee85a474eaa20d8c790168a1af6359a",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s4a_layout.py": "75f8858f7ac417b6ca6bb3fd553af640a2656f764964461d7a770b737ccbcc51",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s4b_prepare.py": "9dbd94bc92d9b9ed2b3f581ae2f115025579e31d4c96b8810dc6fda0ccf54443",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s4c_audit.py": "42f86e6ccea898ff32c1b74c478561ab3ece6a1c83b9a19cbb937e846bc1f325",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s4d_submit.py": "af67a886244bc8941e3e9af06006e301ee4459f8f2f2585bffc630c818c57493",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s4e_fetch.py": "89298bbce582d734fa1bbf044a8faefecfb834e3ffd0d0fb575c2840da0bcd37",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s4f_analyst.py": "f5057b118596926f3fc29550400860117ca878756bb1e4e4dfa06d15eb07e734",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s4g_referee.py": "65d51b55e4f646e9276bdf9d65d57b3ec59f0de0d79c7b045a352cf1cb1afa14",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s4p_order.py": "7fe6067b640810729f7c4c310814d348ac6a72eccf5e70ee130d60e2e2a93335",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s5_publish.py": "74b48559acd01064ca378a852d58895945989949f4f797668c477e336d96ab98",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s6_package.py": "6c9ba77064761522cee8e6a6df61f926f21ded07728536b0e98d9c00776ab272",
+   "w15_campaign_v4_3/USER_PACKAGE/guide/ref/stub_runtime_src.py": "76aa75cf71399fbfdd0c96e3511e03dd28e424307f4a729b70cdc49e526d1ffa",
+   "w15_campaign_v4_3/USER_PACKAGE/protocol42/budget_v42.py": "a4d6b47ee3a1d788c0562f089defed8cc8ff8e8f462ba06366031262ba958823",
+   "w15_campaign_v4_3/USER_PACKAGE/protocol42/referee_v42.py": "a38256e469c82552d3e4ef7278473737d0083d2e355e6fe744ad257fc2b1b6ca",
+   "w15_campaign_v4_3/USER_PACKAGE/rule/RULE_V42_NOTE.md": "8e6b14ff15ccab4a7e08a582d397e74e4de814a740d6ed009e56d9c4923835e1",
+   "w15_campaign_v4_3/USER_PACKAGE/rule/rule_v42_extras.py": "d955b7a2faf4722503c22aa72ba7f336cda273acfc3e76d18bc3e5573b9b32a7",
+   "w15_campaign_v4_3/USER_PACKAGE/secrets/REBLIND_V4X_RULE.json": "38ca4205d6bcd9ed02d03a6d37bf3d2cd85cad19886fc08202731ecbc32bb34e",
+   "w15_campaign_v4_3/USER_PACKAGE/secrets/derive_check.py": "5d0950dc150ad2dbf6d9bb4ae674f87999c3fbd7eed0492ddf42163c5bee2fae",
+   "w15_campaign_v4_3/USER_PACKAGE/secrets/reblind_v4x.py": "e3b113245a6565624a774457d309cf839242f37de1814492ffda91a75bd37e68",
+   "w15_campaign_v4_3/USER_PACKAGE/tools/check_user_package.py": "7f45fb6e1ca20b8ee90c26ce61c0b6132474a3441c0e5f69ce04522830a3e0eb",
+   "w15_campaign_v4_3/USER_PACKAGE/tools/r6env.sh": "6a5792217c1266df61ddaae59383a857763a7607076019cffa0d31ee33f00b6f"
+  }
+ },
+ "recommended_text_updates": [
+  {
+   "field": "operator_chain.publication",
+   "old": "every artefact of guide table 0.3 is copied to a public, time-stamped place chosen by the user (option 1: public GitHub gist; option 2: a public repository of the user's choice) and read back by download + sha256 before the value is used",
+   "proposed": "every artefact of guide section 0.4 is copied to a public, time-stamped place chosen by the user (option 1: public GitHub gist; option 2: a public repository of the user's choice) and read back by download + sha256 before the value is used (instance public 4 files via s5_publish.py readback-instance into $RB0 before s0_preflight; attempt files via s5_publish.py readback into $WS/readback/)",
+   "reason": "G5 / m1: aligns section number (0.3 -> 0.4) and explicitly documents pre-preflight instance readback"
+  },
+  {
+   "field": "operator_chain.export_fidelity.on_failure",
+   "old": "missing record, failed re-fetch, other job id or sha256 mismatch: Job A -> gate STOP (no conclusion); Job B -> INVALID (no conclusion); blocking only",
+   "proposed": "s4g_referee.py refuses gate/final without writing anything (attempt continues) if publish/refetch_<job>.json is absent and prints the exact r6py refetch command; once run, failed re-fetch, other job id, sha256 mismatch (or missing record if referee_v42 is called directly): Job A -> gate STOP (no conclusion); Job B -> INVALID (no conclusion); blocking only",
+   "reason": "G6 / B3: matches s4g_referee.py require_refetch() while preserving blocking-only guarantee in protocol42/referee_v42.py"
+  },
+  {
+   "field": "operator_chain.package_check",
+   "old": null,
+   "proposed": {
+    "tool": "w15_campaign_v4_3/USER_PACKAGE/tools/check_user_package.py",
+    "env_helper": "w15_campaign_v4_3/USER_PACKAGE/tools/r6env.sh",
+    "rule": "before any step, source tools/r6env.sh (defines r6py = python -I -B -X pycache_prefix=<empty dir>) and run tools/check_user_package.py --registration $REG --registration-sha256 <public sha256> --show; refuses any non-registered package copy, unpinned/edited file, bytecode directory/file, symlink, or non-isolated Python invocation"
+   },
+   "reason": "H-D8 (4), P1/P4/G1/G7"
+  },
+  {
+   "field": "hardware_package.deprecated_copies",
+   "old": null,
+   "proposed": [
+    "w14_campaign_v4_2/package/ (stale unpinned pre-integrate copy: v1 re-blind tool leaks sigma, guide lacks refetch, final crashes)",
+    "w14_campaign_v4_2/integrate/chain/ (superseded v4.2 copy; refused by v4.3 check_user_package.py and s0_preflight.py)"
+   ],
+   "reason": "H-D8 (4), P1/P2: single canonical user package only"
+  },
+  {
+   "field": "operator_chain.attempt_rules",
+   "old": "one workspace = one attempt; usage of earlier attempts of the same base registration inside the 28-day window enters rule H through s0_preflight --prior-attempt-ws; a new attempt after any QPU usage is allowed only when rules H and W hold; a pre-data failure never changes a cap or a rule; every attempt is published",
+   "proposed": "one workspace = one attempt = one fresh re-blinded instance (H-D8 (3); never reuse an instance whose return package was published, whose SIGMA seal was opened, or whose Job B data were analysed); usage of earlier attempts of the same base registration inside the 28-day window enters rule H through s0_preflight --prior-attempt-ws; a new attempt after any QPU usage is allowed only when rules H and W hold; a pre-data failure never changes a cap or a rule; every attempt is published",
+   "reason": "H-D8 (3) alignment with OPERATOR_GUIDE_KO.md sections 2 and 9 (coordinate exact reuse/burn wording with fix_sigma)"
+  }
+ ],
+ "integration_notes_with_sibling_fixers": {
+  "untouched_by_fix_package": [
+   "guide/ref/hwlib.py",
+   "guide/ref/api_smoke.py",
+   "guide/ref/s2_backend.py",
+   "guide/ref/s3c_calib.py",
+   "guide/ref/s4a_layout.py",
+   "guide/ref/s4b_prepare.py",
+   "guide/ref/s4c_audit.py",
+   "guide/ref/s4d_submit.py",
+   "guide/ref/s4e_fetch.py",
+   "guide/ref/s4f_analyst.py",
+   "guide/ref/s4p_order.py",
+   "guide/ref/s6_package.py",
+   "guide/ref/stub_runtime_src.py",
+   "protocol42/budget_v42.py",
+   "protocol42/referee_v42.py",
+   "secrets/REBLIND_V4X_RULE.json",
+   "secrets/derive_check.py",
+   "secrets/reblind_v4x.py",
+   "rule/rule_v42_extras.py",
+   "rule/RULE_V42_NOTE.md",
+   "guide/probe_circuits/*"
+  ],
+  "overlapping_files_requiring_line_level_merge": [
+   "guide/OPERATOR_GUIDE_KO.md (fix_sigma adds S1-S5 return/burn wording; fix_probe updates F8/sim_region; fix_integrity updates bytecode checks)",
+   "guide/CHECKLIST_KO.md (fix_sigma updates return-package & burn checklist items)",
+   "guide/ref/rehearsal_v42.py (fix_integrity adds verified-bytes/bytecode checks; fix_sigma adds return-package/sigma-hygiene checks across branches)",
+   "guide/ref/s0_preflight.py (fix_integrity bytecode check; fix_sigma public-format preflight.json)",
+   "guide/ref/s3_probe.py (fix_probe F8 exact-law statistic & threshold; fix_integrity verified load)",
+   "guide/ref/s4g_referee.py (fix_sigma keeps SIGMA closed on no-B close-out; fix_integrity verified load)",
+   "guide/ref/s5_publish.py (fix_integrity verified load)"
+  ],
+  "note": "Do NOT blindly apply fix_package/tree/ on top of sibling overlays for the 7 overlapping files; apply fix_package/patch.diff line-by-line (or merge cleanly) first, then run assemble_user_package.py with the merged overlay directory."
+ },
+ "theorem_v4_2_suggestions": [
+  {
+   "line": 65,
+   "section": "Introduction / 이름 대응",
+   "current_ref": "w14_campaign_v4_2/rule/RULE_V42_NOTE.md",
+   "suggestion": "Update canonical path reference to w15_campaign_v4_3/USER_PACKAGE/rule/RULE_V42_NOTE.md (keeping w14_campaign_v4_2/rule/ as historical v4.2 draft provenance)."
+  },
+  {
+   "line": 765,
+   "section": "§A6 item 13 (등록 밖 재분석과 재실행)",
+   "current_ref": "package/guide/OPERATOR_GUIDE_KO.md §9",
+   "suggestion": "Replace stale unpinned path `package/guide/OPERATOR_GUIDE_KO.md` with `w15_campaign_v4_3/USER_PACKAGE/guide/OPERATOR_GUIDE_KO.md` §9 (and note v4.3 §2/§9 mandates a fresh re-blinded instance per attempt, H-D8 (3))."
+  },
+  {
+   "line": 767,
+   "section": "§A6 item 15 (결정 경로 무결성 (INT))",
+   "current_ref": "package/draft/campaign_v4_2_chain_fragment.json; states no code implements (INT-E)",
+   "suggestion": "Update path away from stale `package/draft/` and record that v4.3 enforces (INT-E) via `USER_PACKAGE/guide/ref/s4g_referee.py refetch` (required before `gate`/`final`) and `USER_PACKAGE/protocol42/referee_v42.py` `export_check`, while retaining the one-person-mode caveat (removes operator local file from trust path, not account holder)."
+  },
+  {
+   "line": 805,
+   "section": "PART B header",
+   "current_ref": "w14_campaign_v4_2/rule/ (RULE_V42_NOTE.md 4857ba1e..., rule_v42_extras.py 62f4793d...)",
+   "suggestion": "Update to pinned v4.3 package paths `w15_campaign_v4_3/USER_PACKAGE/rule/RULE_V42_NOTE.md` and `rule_v42_extras.py` with their v4.3 sha256 pins (already required by H-D8 (5) / V-eval5 H3H5)."
+  },
+  {
+   "lines": [
+    1329,
+    1330,
+    1345,
+    1359,
+    1363,
+    1651
+   ],
+   "section": "§B4 (reblind_v4x.py, requirements 6, 11, 12) & §E row 47",
+   "current_ref": "v1 reblind_v4x.py (5a939ec4...) & REBLIND_V4X_RULE.json (380ca6be...) leaking operator_manifest_sha256; single sealed map",
+   "suggestion": "Distinguish historical v1 draft (`w14_campaign_v4_2/package/secrets/`, now deprecated/refused) from the pinned v4.3 package `w15_campaign_v4_3/USER_PACKAGE/secrets/` (v2 `REBLIND_V4X_RULE.json` 38ca4205..., `reblind_v4x.py` e3b11324..., `derive_check.py` 5d0950dc...), which uses salted `operator_manifest_commitment_sha256`, passes built-in leak scan + 10!*2! enumeration with 0 matches, and separates PSI / SIGMA seals (requirement 12(i)); coordinate return-package sigma hygiene updates with fix_sigma and H-D8 (5)."
+  }
+ ],
+ "verification_summary": {
+  "t1_mandatory_rehearsal": {
+   "ok": true,
+   "happy": "success",
+   "happy_steps": 58,
+   "n_branches_ok": 38,
+   "n_branches": 38,
+   "usage_max_reads": 30,
+   "seconds": 391.2
+  },
+  "t2_package_check": {
+   "ok": true,
+   "n_ok": 10,
+   "n_cases": 10
+  },
+  "t3_readback_instance": {
+   "ok": true,
+   "n_ok": 9,
+   "n_cases": 9
+  },
+  "t4_stubenv_and_ux": {
+   "ok": true,
+   "n_ok": 9,
+   "n_cases": 9
+  }
+ }
+}
