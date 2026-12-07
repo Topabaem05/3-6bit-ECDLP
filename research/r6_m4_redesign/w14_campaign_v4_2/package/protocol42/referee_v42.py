@@ -193,7 +193,6 @@ def gate(ctx, decode_A, kfg_A, shot_A, sealed_path, published_A, published_shots
 
 def unseal(ctx, pre, decodes, kfgs, shot_paths, sealed_path, sealed_order, submission_record_B, published):
     """Verdict after preseal.  Opens the sealed map (sealed_path) and uses the sealed Job B order block."""
-    first = ctx.RV41.__dict__.get("first_job") or None
     RF = ctx.ctx41.RF
     first = RF.first_job(ctx.c)
     bad = {j: r for j, r in pre["c1"].items() if not r["ok"]}
