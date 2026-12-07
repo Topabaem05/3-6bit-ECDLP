@@ -13,6 +13,7 @@ Parts:
 Run: python -I s5_prejob.py V | X | R SHOTS CHUNK W NW | A mine|prod
 """
 import glob
+import zlib
 import json
 import math
 import os
@@ -81,7 +82,7 @@ def h_vectors():
     return h
 
 
-def sum_pmf(p_h, n=NSHOT, cap=4000):
+def sum_pmf(p_h, n=NSHOT, cap=600):
     """pmf of the sum of n iid draws with per-shot pmf p_h on 0..len-1, truncated at cap (exact below cap)."""
     out = np.array([1.0])
     base = np.asarray(p_h, float)
@@ -248,7 +249,7 @@ def part_A(which, B=400):
                     continue
                 C = sum(np.load(f).astype(np.int64) for f in fs)
                 M = int(C.sum())
-                obs, q99, p = K.tvd_null_p(C, L, R=400, seed=(hash((m, s, cid)) % 1000))
+                obs, q99, p = K.tvd_null_p(C, L, R=400, seed=zlib.crc32(f"{which}|{m}|{s}|{cid}".encode()))
                 x2, df, pc = K.chi2_pooled(C, L)
                 rows.append(dict(mech=m, setting=s, circuit=cid, M=M, tvd=obs, tvd_ratio=obs / q99, tvd_p=p, chi2=x2,
                                  df=df, chi2_p=pc, modal_ok=int(np.argmax(C.ravel())) == exp_cell[cid]))

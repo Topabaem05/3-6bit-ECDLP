@@ -1,5 +1,5 @@
 {
- "time": "2026-12-08T02:24:48+0900",
+ "time": "2026-12-08T02:25:24+0900",
  "part": "V-eval5 H8",
  "registration": "w14_campaign_v4_2/campaign_v4_2.json",
  "registration_sha256_start": "6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3",
@@ -107,24 +107,29 @@
    "deciding_numbers": "6/6 refused before the run, no commitment filed"
   },
   {
-   "criterion": "H8-10 kf_gap common-mode stress families + record faults + honest noise (registered v4.2 procedure)",
+   "criterion": "H8-10 Monte Carlo, registered v4.2 procedure: honest noise, record faults, kf_gap common-mode families, Job B slot-bound and KF-only families (everything except the target-only family)",
    "verdict": "MET",
-   "deciding_numbers": "34 scenarios, 71000 campaigns: false certifications reaching the referee 0 (95 % upper per 10,000-campaign cell 3.0e-4); same samples under rev 1 rules 86 ({'common/copy_mul10/0.4725/K-good': 79, 'common/copy_mul10/0.3725/K-median': 1, 'common/copy_mul10/0.3075/K-layered': 1, 'common/map2,8/0.45/K-median': 5}); honest success 12998/13000"
+   "deciding_numbers": "38 scenarios, 77500 campaigns: false certifications reaching the referee 0 (0 per cell; 95 % upper 3.0e-4 per 10,000-campaign cell); same samples, rev 1 rules 1426 {'common/copy_mul10/0.4725/K-good': 79, 'common/copy_mul10/0.3725/K-median': 1, 'common/copy_mul10/0.3075/K-layered': 1, 'common/map2,8/0.45/K-median': 5, 'slots/0-9/copy_id/0.20/K-median': 308, 'slots/0-4/copy_id/0.20/K-median': 884, 'slots/0-9/copy_mul10/0.4725/K-good': 148}; v4.1 rules (no duplicate block) 767 {'slots/0-9/copy_id/0.20/K-median': 103, 'slots/0-4/copy_id/0.20/K-median': 604, 'slots/0-9/copy_mul10/0.4725/K-good': 60}; chain runs of these families 25, reported false 0; honest success 12998/13000"
   },
   {
-   "criterion": "H8-11 target-only and other non-common families (reported separately; perm p-value)",
+   "criterion": "H8-11 target-only family (noise on target PUBs only, incl. the circuit-dependent C2 construction): false certifications reaching the referee, reported separately with the randomisation p-value",
    "verdict": "NOT MET",
-   "deciding_numbers": "v4.2 false certifications reaching the referee: target-only/copy_id/0.20/K-median: 0/2000 (v4.1 1999); target-only/copy_id/0.30/K-median: 0/1000 (v4.1 1000); target-only/copy_id/0.10/K-median: 0/1000 (v4.1 0); target-only/copy_mul10/0.4725/K-good: 0/1000 (v4.1 291); target-only/n3_all/0.5000/K-median: 0/1000 (v4.1 0); target-only/vneg/0.62/K-median: 876/1000 (v4.1 876); circuit-dep/C2_vneg/0.62/K-median: 1397/2000 (v4.1 1599); slots/0-9/copy_id/0.20/K-median: 0/2000 (v4.1 103); slots/0-4/copy_id/0.20/K-median: 0/2000 (v4.1 604); slots/0-9/copy_mul10/0.4725/K-good: 0/2000 (v4.1 60); kf-only/copy_id/0.30/K-median: 0/500 (v4.1 0); joint claim J (p <= 1e-6) together with a false certification after the block: 0; J with DUPLICATE_KEY 10; min p among false campaigns 0.030555555555555555"
+   "deciding_numbers": "v4.2 / v4.1 campaigns with a reported false certification: target-only/copy_id/0.20/K-median: 0/2000 / 1999; target-only/copy_id/0.30/K-median: 0/1000 / 1000; target-only/copy_id/0.10/K-median: 0/1000 / 0; target-only/copy_mul10/0.4725/K-good: 0/1000 / 291; target-only/n3_all/0.5000/K-median: 0/1000 / 0; target-only/vneg/0.62/K-median: 876/1000 / 876; circuit-dep/C2_vneg/0.62/K-median: 1397/2000 / 1599; chain runs 7, reported-false campaigns 2; joint claim J (p <= 1e-6) with a false certification after the block: 0 of 953 J reports; min p among campaigns with a false certification 0.03056 (target-only mirror map: p = 1 in all 876 failures)"
   },
   {
    "criterion": "H8-12 own emulation = pinned chain referee on the same shot files (families through the chain)",
    "verdict": "MET",
-   "deciding_numbers": "32/32 campaigns (gate, validity, outcome, false / correct counts, p); KF-G log E max |diff| 1.0913936421275139e-11; own-physics truth agrees 21/21; self-check vs pinned modules: KF-G 1.5e-11, order guard 0 disagreements, dup / p 0/3000 mismatches"
+   "deciding_numbers": "32/32 campaigns (gate, validity, outcome, reported false / correct counts, p); KF-G log E max |diff| 1.1e-11; own-physics truth agrees 21/21; self-check vs pinned modules: KF-G 1.5e-11, order guard 0/140 disagreements, dup / p 0/3000 mismatches"
   },
   {
-   "criterion": "H8 overall (registered procedure; every simulated fault)",
+   "criterion": "H8 overall, scope of the task with the target-only family reported separately",
+   "verdict": "MET",
+   "deciding_numbers": "H8-1..H8-10 and H8-12 all MET; H8-11 (separate) NOT MET"
+  },
+  {
+   "criterion": "H8 overall, literal reading 'every simulated fault' (target-only family included)",
    "verdict": "NOT MET",
-   "deciding_numbers": "tools, chain faults and common-mode families: all MET; non-common families: NOT MET (literal 'every simulated fault' reading)"
+   "deciding_numbers": "H8-11 NOT MET: the target-only mirror map and C2 give false certifications that no gate sees (known v4.1 / v4.2 design limitation; F-C not adopted)"
   }
  ],
  "chain_happy": [

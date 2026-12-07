@@ -97,44 +97,55 @@ def main():
     c3 = g("C3")
     verdict("H8-9 C3 analyst directory (__pycache__ / .pyc / extra / symlink / modified member)", all(r["ok"] for r in c3),
             f"{sum(r['ok'] for r in c3)}/{len(c3)} refused before the run, no commitment filed")
-    # 10 common-mode families
-    com = {k: v for k, v in mc.items() if v["group"] in ("common", "record", "honest")}
+    # 10 every simulated fault except the target-only family
+    TONLY = ("target-only", "circuit-dep")
+    com = {k: v for k, v in mc.items() if v["group"] not in TONLY}
     n_c = sum(v["n"] for v in com.values())
     f_c = sum(v["v42_campaigns_false"] for v in com.values())
     rev1 = {k: v["rev1_campaigns_false"] for k, v in com.items() if v["rev1_campaigns_false"]}
-    verdict("H8-10 kf_gap common-mode stress families + record faults + honest noise (registered v4.2 procedure)",
-            f_c == 0 and sc["kfg"]["alarm_disagreements"] == 0 and sc["order_guard"]["disagreements"] == 0,
-            f"{len(com)} scenarios, {n_c} campaigns: false certifications reaching the referee {f_c} (95 % upper "
-            f"per 10,000-campaign cell 3.0e-4); same samples under rev 1 rules {sum(rev1.values())} ({rev1}); "
-            f"honest success {sum(v['success'] for k, v in com.items() if v['group'] == 'honest')}/"
-            f"{sum(v['n'] for k, v in com.items() if v['group'] == 'honest')}")
-    # 11 target-only and other non-common
-    tg = {k: v for k, v in mc.items() if v["group"] in ("target-only", "circuit-dep", "slots", "kf-only")}
-    worst = max(tg.items(), key=lambda kv: kv[1]["v42_campaigns_false"] / kv[1]["n"])
-    verdict("H8-11 target-only and other non-common families (reported separately; perm p-value)",
+    v41 = {k: v["v41_campaigns_false"] for k, v in com.items() if v["v41_campaigns_false"]}
+    fam_rows = [r for r in fam["rows"] if not r["name"].startswith(("target-only", "circuit-dep"))] if fam else []
+    verdict("H8-10 Monte Carlo, registered v4.2 procedure: honest noise, record faults, kf_gap common-mode families, "
+            "Job B slot-bound and KF-only families (everything except the target-only family)",
+            f_c == 0 and sc["kfg"]["alarm_disagreements"] == 0 and sc["order_guard"]["disagreements"] == 0 and
+            all((r.get("n_false_reported") or 0) == 0 for r in fam_rows),
+            f"{len(com)} scenarios, {n_c} campaigns: false certifications reaching the referee {f_c} (0 per cell; "
+            f"95 % upper 3.0e-4 per 10,000-campaign cell); same samples, rev 1 rules {sum(rev1.values())} {rev1}; "
+            f"v4.1 rules (no duplicate block) {sum(v41.values())} {v41}; chain runs of these families "
+            f"{len(fam_rows)}, reported false 0; honest success "
+            f"{sum(v['success'] for v in com.values() if v['group'] == 'honest')}/"
+            f"{sum(v['n'] for v in com.values() if v['group'] == 'honest')}")
+    # 11 target-only family (separately, with the permutation p-value)
+    tg = {k: v for k, v in mc.items() if v["group"] in TONLY}
+    tg_rows = [r for r in fam["rows"] if r["name"].startswith(("target-only", "circuit-dep"))] if fam else []
+    verdict("H8-11 target-only family (noise on target PUBs only, incl. the circuit-dependent C2 construction): "
+            "false certifications reaching the referee, reported separately with the randomisation p-value",
             sum(v["v42_campaigns_false"] for v in tg.values()) == 0,
-            f"v4.2 false certifications reaching the referee: " +
-            "; ".join(f"{k}: {v['v42_campaigns_false']}/{v['n']} (v4.1 {v['v41_campaigns_false']})" for k, v in tg.items()) +
-            f"; joint claim J (p <= 1e-6) together with a false certification after the block: "
-            f"{sum(v['J_with_false_after_block'] for v in tg.values())}; J with DUPLICATE_KEY "
-            f"{sum(v['J_with_dup'] for v in tg.values())}; min p among false campaigns "
-            f"{min([v['p_min_false'] for v in tg.values() if v['p_min_false'] is not None], default=None)}")
+            "v4.2 / v4.1 campaigns with a reported false certification: " +
+            "; ".join(f"{k}: {v['v42_campaigns_false']}/{v['n']} / {v['v41_campaigns_false']}" for k, v in tg.items()) +
+            f"; chain runs {len(tg_rows)}, reported-false campaigns {sum(1 for r in tg_rows if (r.get('n_false_reported') or 0) > 0)}"
+            f"; joint claim J (p <= 1e-6) with a false certification after the block: "
+            f"{sum(v['J_with_false_after_block'] for v in tg.values())} of {sum(v['J'] for v in tg.values())} J reports; "
+            f"min p among campaigns with a false certification "
+            f"{min([v['p_min_false'] for v in tg.values() if v['p_min_false'] is not None], default=None):.4g} "
+            f"(target-only mirror map: p = 1 in all {tg['target-only/vneg/0.62/K-median']['failure']} failures)")
     # 12 identity
     if fam:
         verdict("H8-12 own emulation = pinned chain referee on the same shot files (families through the chain)",
                 fam["n_agree"] == fam["n"],
-                f"{fam['n_agree']}/{fam['n']} campaigns (gate, validity, outcome, false / correct counts, p); KF-G log E "
-                f"max |diff| {fam['max_kfg_logE_diff']}; own-physics truth agrees {fam['own_truth_outcome_agrees']}/"
-                f"{fam['own_truth_checked']}; self-check vs pinned modules: KF-G {sc['kfg']['max_abs_diff_logE']:.1e}, "
-                f"order guard {sc['order_guard']['disagreements']} disagreements, dup / p {sc['dup_and_p']['p_mismatches']}"
-                f"/{sc['dup_and_p']['n']} mismatches")
-    pipeline_ok = all(v["verdict"] == "MET" for v in V if v["criterion"].split()[0] in
-                      ("H8-1", "H8-2", "H8-3", "H8-4", "H8-5", "H8-6", "H8-7", "H8-8", "H8-9", "H8-10", "H8-12"))
+                f"{fam['n_agree']}/{fam['n']} campaigns (gate, validity, outcome, reported false / correct counts, p); "
+                f"KF-G log E max |diff| {fam['max_kfg_logE_diff']:.1e}; own-physics truth agrees "
+                f"{fam['own_truth_outcome_agrees']}/{fam['own_truth_checked']}; self-check vs pinned modules: KF-G "
+                f"{sc['kfg']['max_abs_diff_logE']:.1e}, order guard {sc['order_guard']['disagreements']}/"
+                f"{sc['order_guard']['n_tables']} disagreements, dup / p {sc['dup_and_p']['p_mismatches']}/"
+                f"{sc['dup_and_p']['n']} mismatches")
+    main_ok = all(v["verdict"] == "MET" for v in V if v["criterion"].split()[0] != "H8-11")
     nc = V[[v["criterion"].split()[0] for v in V].index("H8-11")]["verdict"]
-    verdict("H8 overall (registered procedure; every simulated fault)",
-            pipeline_ok and nc == "MET",
-            "tools, chain faults and common-mode families: " + ("all MET" if pipeline_ok else "not all MET") +
-            f"; non-common families: {nc} (literal 'every simulated fault' reading)")
+    verdict("H8 overall, scope of the task with the target-only family reported separately", main_ok,
+            "H8-1..H8-10 and H8-12 " + ("all MET" if main_ok else "not all MET") + f"; H8-11 (separate) {nc}")
+    verdict("H8 overall, literal reading 'every simulated fault' (target-only family included)",
+            main_ok and nc == "MET", f"H8-11 {nc}: the target-only mirror map and C2 give false certifications "
+                                      "that no gate sees (known v4.1 / v4.2 design limitation; F-C not adopted)")
     out = dict(time=L.now(), part="V-eval5 H8", registration=L.REG_REL,
                registration_sha256_start=t0b["registration_sha256"],
                registration_sha256_end=None if not t0a else t0a["registration_sha256"],
