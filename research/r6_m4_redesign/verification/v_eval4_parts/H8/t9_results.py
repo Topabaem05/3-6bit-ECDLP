@@ -35,6 +35,7 @@ def main():
     t4 = j("t4_v41_modules.json")
     R["v41_modules"] = {k: t4[k] for k in t4 if k != "seconds"}
     R["referee_states"] = j("t5_referee_states.json")
+    R["decode_tamper"] = j("t5b_decode_tamper.json")
     cm, cx = j("t8_chain_main.json"), j("t8_chain_mix400.json")
     R["chain_identity"] = dict(main=dict(n=cm["n_campaigns"], agree=cm["n_agree"], by_case=cm["by_case"]),
                                mix=dict(n=cx["n_campaigns"], agree=cx["n_agree"], by_case=cx["by_case"]),
