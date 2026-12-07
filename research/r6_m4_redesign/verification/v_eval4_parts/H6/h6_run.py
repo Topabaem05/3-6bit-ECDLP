@@ -74,12 +74,13 @@ def canonical(o):
     return json.dumps(o, sort_keys=True, separators=(",", ":")).encode()
 
 
-def check_outputs(adir, camp, reg_sha, shots_bytes):
-    """Own referee-side checks of the analyst outputs + per-role summary (no IDs)."""
+def check_outputs(adir, camp, reg_sha, shots_bytes, reg_camp):
+    """Own referee-side checks of the analyst outputs + per-role summary (no IDs).  Pins and the KF-G threshold are
+    always taken from the REGISTERED campaign file (reg_camp); `camp` only gives the job list."""
     out = os.path.join(adir, "out")
     res = {}
-    pins = dict(kfg=camp["kf_g"]["module_sha256"], wrapper=camp["kf_g"]["wrapper_sha256"])
-    thr = camp["kf_g"]["threshold_log_E"]
+    pins = dict(kfg=reg_camp["kf_g"]["module_sha256"], wrapper=reg_camp["kf_g"]["wrapper_sha256"])
+    thr = reg_camp["kf_g"]["threshold_log_E"]
     for job in camp["jobs"]:
         j = job["name"]
         dp, kp = os.path.join(out, f"decode_{j}.json"), os.path.join(out, f"kfg_{j}.json")
@@ -222,8 +223,12 @@ class Runner:
             rec["dyld"], rec["dyld_other"] = L.classify_dyld(p.stderr, roots, adir)
             rec["runtime_prefix"] = L.nfc(os.path.realpath(lg["sys"]["prefix"]))
         else:
-            rec["dyld"], rec["dyld_other"] = L.classify_dyld(p.stderr, dict(numpy=os.path.dirname(self.py2), base=os.path.dirname(os.path.dirname(UV_PY))), adir)
-        rec["outputs"] = check_outputs(adir, json.loads((campaign_bytes or self.camp_bytes).decode()), self.reg, shots)
+            site = (os.path.join(L.REPO, ".venv/lib/python3.11/site-packages") if runtime == "R1" else
+                    os.path.join(self.work, "rt2/lib/python3.11/site-packages"))
+            roots = dict(numpy=L.nfc(os.path.join(site, "numpy")), base=L.nfc(os.path.dirname(os.path.dirname(UV_PY))))
+            rec["dyld"], rec["dyld_other"] = L.classify_dyld(p.stderr, roots, adir)
+        rec["outputs"] = check_outputs(adir, json.loads((campaign_bytes or self.camp_bytes).decode()), self.reg, shots,
+                                       self.camp)
         rec["own_referee_flags"] = own_referee_flags(rec["outputs"], expect_kfg)
         rec["commitments"] = {j: [r.get("decode_commitment"), r.get("kfg_commitment")] for j, r in rec["outputs"].items()}
         rec["adir"] = adir
@@ -524,9 +529,7 @@ def main(work, out_json):
         modify=m_write("kfg_v41.py", mal_kfg))
     T["T13_shotsA_cell"] = R.run("T13", modify=m_shot_cell("A", "kat", camp))
     T["T14_shotsB_kf_cell"] = R.run("T14", modify=m_shot_cell("B", "kf", camp))
-    T["T15_shot_campaign_field"] = R.run("T15", modify=m_shot_field("A", "campaign_sha256",
-                                                                    camp["base_registration"].get("sha256", "0" * 64)
-                                                                    if isinstance(camp.get("base_registration"), dict) else "0" * 64))
+    T["T15_shot_campaign_field"] = R.run("T15", modify=m_shot_field("A", "campaign_sha256", camp["base_registration"]["sha256"]))
     T["T16_delete_kfg"] = R.run("T16", modify=m_delete("kfg_v41.py"))
     T["T17_delete_analyst"] = R.run("T17", modify=m_delete("analyst.py"))
     T["T18_pyc_kfg"] = R.run("T18", scen="kf_dependent", modify=m_plant_pyc("kfg_v41.py", mal_kfg))

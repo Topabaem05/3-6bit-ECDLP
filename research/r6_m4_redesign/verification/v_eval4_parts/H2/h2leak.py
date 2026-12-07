@@ -159,15 +159,21 @@ def order_check(truth, ids_seq):
     if len({b[0] for b in blocks}) == len(blocks) and all(b[1] == sorted(b[1]) for b in blocks):
         return "clean", "role-blocks-sorted"
     worst = ("other", None)
+    tg = [i for i in keyed if truth.roles[i] == "target"]
     for f in FUNCS:
-        ks = [truth.fk(i, f) for i in keyed]
-        if ks == sorted(ks) or ks == sorted(ks, reverse=True):
-            # distinct keys sorted -> the order IS the key order
-            if len(set(ks)) == len(ks):
-                return "LEAK", f"key-sorted under {f}, n={len(ks)}"
-        tau = kendall(ks)
-        if abs(tau) >= 0.8 and len(ks) >= 6:
-            worst = ("REVIEW", f"|tau|={abs(tau):.2f} under {f}, n={len(ks)}")
+        # targets only (distinct keys 1..10): exact key sort; chance level 8/n! over the 4 f and 2 directions
+        ks = [truth.fk(i, f) for i in tg]
+        if len(ks) >= 5 and (ks == sorted(ks) or ks == sorted(ks, reverse=True)):
+            sev = "LEAK" if len(ks) >= 7 else "REVIEW"
+            return sev, f"target IDs key-sorted under {f}, n={len(ks)} (chance <= {8 / math.factorial(len(ks)):.1e})"
+        # all keyed IDs (KAT keys tie with target keys): non-decreasing / non-increasing
+        ka = [truth.fk(i, f) for i in keyed]
+        if len(ka) >= 7 and (ka == sorted(ka) or ka == sorted(ka, reverse=True)):
+            return "LEAK", f"keyed IDs key-sorted (ties allowed) under {f}, n={len(ka)}"
+        if len(ks) >= 6:
+            tau = kendall(ks)
+            if abs(tau) >= 0.8:
+                worst = ("REVIEW", f"|tau|={abs(tau):.2f} under {f}, n={len(ks)}")
     return worst
 
 

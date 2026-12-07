@@ -86,6 +86,18 @@ def main():
             st["certified_tables"] += int(a["certified"].sum())
             near = (np.abs(a["Lmin"].max(1) - mine.thr1) < 2) | (np.abs(a["LI"] - mine.thr2) < 2)
             st["near_threshold_tables"] += int(near.sum())
+            # profile-solver diagnostic: which solver reaches the higher D0 profile log-likelihood?
+            for cm, cp in zip(mine.comps, prod.components):
+                Bg = mine._bg(d0, cm)
+                _, l1 = mine.profile(d0, Bg, mine.mvis)
+                _, l2 = prod.profile_eta(d0, Bg, cp["_laws"], iters=40)
+                st["profile_ll_own_minus_prod_min"] = min(st.get("profile_ll_own_minus_prod_min", 0.0), float((l1 - l2).min()))
+                st["profile_ll_own_minus_prod_max"] = max(st.get("profile_ll_own_minus_prod_max", 0.0), float((l1 - l2).max()))
+            i_w = int(np.argmax(np.abs(a["LI"] - b["log_EI"])))
+            if abs(a["LI"][i_w] - b["log_EI"][i_w]) > st.get("worst_LI_diff", 0.0):
+                st["worst_LI_diff"] = float(abs(a["LI"][i_w] - b["log_EI"][i_w]))
+                st["worst_LI_case"] = dict(N=N, own=float(a["LI"][i_w]), prod=float(b["log_EI"][i_w]),
+                                           thr=mine.thr2)
             ka = H.kfg_log_e(d0, d1)
             kb = KGm.kfg_log_e(d0, d1)
             st["kfg_tables"] += reps

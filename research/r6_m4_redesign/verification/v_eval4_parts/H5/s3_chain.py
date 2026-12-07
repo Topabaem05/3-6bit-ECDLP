@@ -66,10 +66,10 @@ def copy_dep(cells, eps, rng):
     return np.where(m, 16 * u + u, cells.astype(np.int64)).astype(np.uint8)
 
 
-def own_path(C, jobs, cells, keyof, po_ok):
+def own_path(C, jobs, cells, keyof, po_ok, pub_ok):
     """Own v4.1 decision path on one campaign -> dict(gate, valid, reported {target id: cert key})."""
     A, B = jobs["A"], jobs["B"]
-    stop = False
+    stop = not pub_ok.get("A", False)          # registered rule: a missing public commitment record blocks
     pas = []
     for p in A["pubs"]:
         x = cells["A"][p["id"]][None, :]
@@ -87,7 +87,7 @@ def own_path(C, jobs, cells, keyof, po_ok):
             stop |= bool(d["cert"][0] or d["indep"][0] or d["og"][0])
             stop |= bool(H.kfg_log_e(d["c0"], d["c1"], C.lams)[0] >= C.thr_kf)
     gate = "RUN_B" if (not stop and len(pas) == 2 and all(pas)) else "STOP"
-    inv = not po_ok
+    inv = (not po_ok) or (not pub_ok.get("B", False))
     rep = {}
     for p in B["pubs"]:
         x = cells["B"][p["id"]][None, :]
@@ -219,7 +219,7 @@ def main():
         v41 = RV.campaign_referee_v41(ctx, decodes, kfgs, sealed, shots, submission_record_B=rec, published=published)
         r1 = R4.campaign_referee(decodes, sealed, rev1, shot_files=shots)
         po_ok = H.po_verify(sim_seed, sim["job_b_pub_order"]["commitment_sha256"], C.B_ids, sub, list(sub))
-        own = own_path(C, jobs, cells, keyof, po_ok)
+        own = own_path(C, jobs, cells, keyof, po_ok, {j: j in published for j in ("A", "B")})
         # ---- v4.1 chain summary
         g41 = v41["trail"][0]["action"]
         val41 = v41["trail"][1]["validity"] if len(v41["trail"]) > 1 else None
