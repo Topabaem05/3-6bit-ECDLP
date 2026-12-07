@@ -377,7 +377,10 @@ class NoisyLaws:
                 P = self._base(role, ident)
             else:
                 name = {"target": f"d{ident}", "kat": f"d{ident}", "kf": "KF", "cal": str(ident)}[role]
-                P = norm(z[f"{name}|{self.setting}|{eps_tag(self.eps)}"])
+                key = f"{name}|{self.setting}|{eps_tag(self.eps)}"
+                if key not in z.files:                      # finer eps grid of s1b (n3_all, n2f_all only)
+                    z = exact_npz(s["exact"] + "_fine")
+                P = norm(z[key])
         else:
             P = self.transform(self._base(role, ident))
         self._c[k] = P
