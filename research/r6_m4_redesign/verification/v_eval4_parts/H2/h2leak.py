@@ -58,7 +58,7 @@ class Truth:
         self.roles = dict(roles)
         self.keys = dict(keys)
         self.cz = dict(cz)
-        self.file_sha = dict(file_sha)
+        self.file_sha = {i: (set(v) if isinstance(v, (set, list, tuple)) else {v}) for i, v in dict(file_sha).items()}
         self.key_laws = key_laws               # {d: (256,)}
         self.points = points                   # {d: (x, y)}
         self.ids = sorted(self.roles)
@@ -159,6 +159,9 @@ def _order_check(truth, ids_seq):
         blocks[-1][1].append(i)
     if len({b[0] for b in blocks}) == len(blocks) and all(b[1] == sorted(b[1]) for b in blocks):
         return "clean", "role-blocks-sorted"
+    czs = [truth.cz.get(i) for i in keyed if truth.cz.get(i) is not None]
+    if len(czs) >= 7 and len(set(czs)) >= 3 and (czs == sorted(czs) or czs == sorted(czs, reverse=True)):
+        return "LEAK", f"IDs ordered by their (key-dependent) CZ count, n={len(czs)}"
     worst = ("other", None)
     tg = [i for i in keyed if truth.roles[i] == "target"]
     for f in FUNCS:
@@ -203,18 +206,36 @@ def json_checks(truth, obj, findings, seqs, fname):
             idk = [k for k in o if k in truth.roles]
             if idk:
                 yield "dict", {k: o[k] for k in idk}, list(o.keys())
+            tmpl = {}
+            for k in o:
+                if isinstance(k, str) and k not in truth.roles:
+                    hits = set(truth.id_re.findall(k))
+                    if len(hits) == 1:
+                        i = next(iter(hits))
+                        tmpl.setdefault(k.replace(i, "{ID}"), {})[i] = o[k]
+            for t, grp in tmpl.items():
+                yield "dict", grp, list(grp.keys())
             for v in o.values():
                 yield from per_id_objects(v)
         elif isinstance(o, list):
             group = {}
+            fgroups = {}
             for v in o:
                 if isinstance(v, dict):
                     for fld in ("id", "cid", "circuit", "circuit_id", "file_id", "ID"):
                         if isinstance(v.get(fld), str) and v[fld] in truth.roles:
                             group[v[fld]] = v
                             break
+                    else:
+                        for fld, x in v.items():
+                            if isinstance(x, str):
+                                hits = set(truth.id_re.findall(x))
+                                if len(hits) == 1:
+                                    fgroups.setdefault(fld, {})[next(iter(hits))] = v
             if group:
                 yield "list", group, None
+            for fld, grp in fgroups.items():
+                yield "list", grp, list(grp.keys())
             ids_in_list = [v for v in o if isinstance(v, str) and v in truth.roles]
             if ids_in_list:
                 yield "idlist", ids_in_list, None
@@ -294,7 +315,7 @@ def json_checks(truth, obj, findings, seqs, fname):
             czn = sum(1 for i, x in d.items() if is_int(x))
             if czm >= 3 and czm == czn and len({truth.cz[i] for i in d if i in truth.cz}) > 1:
                 add("J5_per_id_cz", "LEAK", f"leaf '{name}' equals per-ID CZ for {czm} IDs")
-            shm = sum(1 for i, x in d.items() if isinstance(x, str) and x == truth.file_sha.get(i))
+            shm = sum(1 for i, x in d.items() if isinstance(x, str) and x in truth.file_sha.get(i, ()))
             if shm:
                 add("J5_circuit_sha", "CIRCUIT_LINK", f"leaf '{name}' equals the circuit-file sha256 for {shm} IDs")
             arr = {i: x for i, x in d.items() if isinstance(x, list) and len(x) == 256 and truth.keys.get(i)}

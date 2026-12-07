@@ -39,7 +39,11 @@ def build_truth(manifest_rel, roles_from, registered_order, base_dir):
         P, info = T.simulate(txt)
         laws[m["id"]] = P
         cz[m["id"]] = info["cz"]
-        fsha[m["id"]] = L.sha_f(os.path.join(base_dir, m["file"]))
+        shas = {L.sha_f(os.path.join(base_dir, m["file"]))}
+        ops = os.path.join(base_dir, os.path.dirname(os.path.dirname(m["file"])), "ops", m["id"] + ".json")
+        if os.path.isfile(ops):
+            shas.add(L.sha_f(ops))
+        fsha[m["id"]] = shas
         roles[m["id"]] = roles_from.get(m["id"], m.get("role"))
     lk = {d: T.key_law(d, +1) for d in range(1, 11)}
     keys, diag = {}, dict(max_min_tvd=0.0, min_second_tvd=1.0)
@@ -114,6 +118,11 @@ def main():
         ltruth, ldiag = None, dict(error=repr(e)[:200])
     print("truth (aggregates):", {k: v for k, v in diag.items()}, "| L-direct:", ldiag)
 
+    al = L.loadj(L.ab("w13_campaign_v4_1/analyst_allowlist_v4_1.json"))
+    analyst_files = {R6REL + m["source"].split(" ")[0] for m in al["fixed_members"]} | \
+        {R6REL + "w13_campaign_v4_1/campaign_v4_1.json", R6REL + "w13_campaign_v4_1/campaign_v4_1.sha256",
+         R6REL + "w13_campaign_v4_1/analyst_allowlist_v4_1.json", R6REL + "w9_rules3/rule_s_v3.py",
+         R6REL + "w9_rules3/prereg_rule_s_v3.json"}
     counts = collections.defaultdict(lambda: collections.Counter())
     findings = []
     lfindings = []
@@ -127,7 +136,7 @@ def main():
             if os.path.islink(p) or not os.path.isfile(p) or f.endswith(".pyc"):
                 continue
             rel = os.path.relpath(p, L.REPO)
-            cls = classify(rel)
+            cls = "analyst" if rel in analyst_files else classify(rel)
             nfiles += 1
             counts[cls]["files"] += 1
             if cls == "sealed":
@@ -153,21 +162,6 @@ def main():
                     x["class"] = cls
                 lfindings += lf
                 lseqs += lsq if cls in ("public", "analyst", "own", "in-progress") else []
-    # analyst class: allow-list member sources + registration files (re-label from public)
-    al = L.loadj(L.ab("w13_campaign_v4_1/analyst_allowlist_v4_1.json"))
-    analyst_files = {R6REL + m["source"].split(" ")[0] for m in al["fixed_members"]} | \
-        {R6REL + "w13_campaign_v4_1/campaign_v4_1.json", R6REL + "w13_campaign_v4_1/campaign_v4_1.sha256",
-         R6REL + "w13_campaign_v4_1/analyst_allowlist_v4_1.json", R6REL + "w9_rules3/rule_s_v3.py",
-         R6REL + "w9_rules3/prereg_rule_s_v3.json"}
-    for x in findings + lfindings:
-        if x["file"] in analyst_files:
-            x["class"] = "analyst"
-    an_ids = 0
-    for rel in sorted(analyst_files):
-        raw = open(os.path.join(L.REPO, rel), "rb").read().decode("utf-8", errors="replace")
-        an_ids += int(bool(truth.id_re.search(raw)))
-    counts["analyst"]["files"] = len(analyst_files)
-    counts["analyst"]["files_with_registered_ids"] = an_ids
     # S1 direct and cross-file permutation test
     D.seq_direct_checks(truth, seqs, findings)
     D.permutation_test(truth, seqs, findings)
@@ -184,8 +178,9 @@ def main():
         return {k: dict(v) for k, v in t.items()}
     sev = tally(findings)
     lsev = tally(lfindings)
-    bad = [x for x in findings if x["severity"] in ("LEAK", "REVIEW") and x["class"] in ("public", "analyst", "own")]
-    lbad = [x for x in lfindings if x["severity"] in ("LEAK", "REVIEW") and x["class"] in ("public", "analyst", "own")]
+    BADSEV = ("LEAK", "REVIEW", "CIRCUIT_LINK", "NPZ_ID_NAMES")
+    bad = [x for x in findings if x["severity"] in BADSEV and x["class"] in ("public", "analyst", "own")]
+    lbad = [x for x in lfindings if x["severity"] in BADSEV and x["class"] in ("public", "analyst", "own")]
     res = dict(script="h2_04_leak.py", registration_sha256=sha, files_scanned=nfiles,
                classes={k: dict(v) for k, v in counts.items()}, truth_diagnostics=diag, ldirect_diagnostics=ldiag,
                n_sequences=len(seqs), n_sequences_ldirect=len(lseqs), order_stats=dict(D.ORDER_STATS),
