@@ -65,7 +65,13 @@ def budget_check(setting):
                 out[f"{model}|{src}|{j}"] = dict(usage_per_pub_overhead_s=round(use, 3), cap_s=cap,
                                                  within_cap=bool(use <= cap),
                                                  within_capB_min=bool(use <= b["capB_min_s"]) if j == "B" else None)
-    out["own_durations_us"] = {k: round(v * 1e6, 3) for k, v in sorted(own_dur.items())}
+    # aggregated by role only (no per-file-ID values are written)
+    rl = {c["id"]: c["role"] for c in circuits()}
+    agg = {}
+    for cid, v in own_dur.items():
+        a = agg.setdefault(rl[cid], [math.inf, -math.inf])
+        a[0], a[1] = min(a[0], v * 1e6), max(a[1], v * 1e6)
+    out["own_durations_us_by_role_min_max"] = {k: [round(x, 3) for x in v] for k, v in sorted(agg.items())}
     return out
 
 
