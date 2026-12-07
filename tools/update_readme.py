@@ -83,8 +83,12 @@ def warn(msg: str) -> None:
 
 
 def rel(p: Path) -> str:
-    """Repository-relative POSIX path (used for README links and images)."""
-    return p.resolve().relative_to(REPO).as_posix()
+    """Repository-relative POSIX path (used for README links and images).
+
+    Paths outside the repository (test fixtures) fall back to their absolute POSIX form.
+    """
+    rp = p.resolve()
+    return rp.relative_to(REPO).as_posix() if rp.is_relative_to(REPO) else rp.as_posix()
 
 
 # ---------------------------------------------------------------------------
