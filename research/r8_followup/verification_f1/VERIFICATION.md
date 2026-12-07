@@ -232,7 +232,7 @@ cd /Users/topamini/code/양자연구/research/r8_followup/verification_f1
 ```
 
 - 각 명령과 인자는 `run_all.sh`에 있다. Python은 `/Users/topamini/code/양자연구/.venv/bin/python -I`(numpy 2.4.6, scipy 1.17.1, qiskit 2.6.3)이다. 모든 난수는 시드를 고정했다.
-- 재현 확인 결과는 §8 끝에 적는다.
+- 재현 확인(2026-12-07): 개별 실행으로 만든 결과의 sha256을 `logs/sha256_first_run.txt`에 적은 뒤 `run_all.sh`를 처음부터 다시 실행했다(벽시계 12분, 종료 코드 0). `results.json`(키 정렬)과 `out/` JSON 9개가 바이트 단위로 같았다. `out/vl3_ideal.json`만 항목 순서가 달랐다(실행 순서 차이; 값은 같고, 그 값을 담은 `results.json`은 같다). 두 번째 실행의 sha256은 `logs/sha256_second_run.txt`에 있다.
 
 ## 8. 파일
 
