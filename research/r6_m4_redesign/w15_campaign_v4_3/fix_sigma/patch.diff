@@ -1,0 +1,1544 @@
+--- a/chain/guide/CHECKLIST_KO.md
++++ b/chain/guide/CHECKLIST_KO.md
+@@ -55,10 +55,11 @@
+ 
+ ## 실패했을 때 (§9)
+ - [ ] 제출 오류 → 같은 명령 재실행 금지 → `reconcile --job <J>` (PRE도 `--job PRE`; 대시보드 확인 → `--dashboard-shows-none`; 중복 → `--cancel-duplicates`)
+-- [ ] 시도가 멈추면 `s4g_referee.py final`(약속값 없이) → 종료 기록 공개 → `s6_package.py`
++- [ ] 시도가 멈추면 `s4g_referee.py final`(약속값 없이; A 데이터가 있으면 A의 공개 파일과 함께) → SIGMA는 열리지 않음(`outcome.json` `sigma_seal: closed`) → `s6_package.py` → 공개 부분만 공개
+ - [ ] 재시도는 새 `$WS` + `--prior-attempt-ws`, 예산 규칙이 허락할 때만(같은 창에서 PRE 실패 뒤는 불가)
++- [ ] 인스턴스 재사용: `s6_package.py` 출력이 `instance: not burned`(Job B 제출 전 멈춤, SIGMA 닫힘)일 때만 같은 `$INST`. `BURNED`(SIGMA 개봉, Job B 제출 의도, `--record-burn`)면 새 재블라인드 (§2)
+ 
+ ## 끝내기 (§10)
+-- [ ] `s6_package.py` → 누설 검사 clean
++- [ ] `s6_package.py` → 누설 검사 clean, σ 위생 0건(`sigma_hygiene.json`) → 공개 부분만 공개(`return/public/`, `return/SHA256SUMS`, `leakscan_public.json`, `sigma_hygiene.json`); `operator_side/`·`referee_sealed/`는 비공개 (§10.1)
+ - [ ] 계정 정리(`delete_account` 또는 파일 항목 삭제), 전용 API 키 삭제·교체
+ - [ ] 예행연습 `$RH` 삭제. `$WS`, `$INST`는 오프라인 보관(저장소에 넣지 않음)
+--- a/chain/guide/OPERATOR_GUIDE_KO.md
++++ b/chain/guide/OPERATOR_GUIDE_KO.md
+@@ -2,6 +2,7 @@
+ 
+ - 작성일: 2026-12-07 · 위치: `research/r6_m4_redesign/w14_campaign_v4_2/integrate/chain/guide/` · 작성: w14 PART chain(Claude 에이전트, 같은 모델, 사람 검토 없음), 통합 사본 수정: w14 PART integrate
+ - **통합 사본 (w14 PART integrate, 2026-12-07).** 이 안내서와 `$PKG` 아래 스크립트는 `w14_campaign_v4_2/package/`의 사본이다(복사 기록 `../../PROVENANCE_COPY_INTEGRATE.json`). 초안 등록 `w14_campaign_v4_2/integrate/campaign_v4_2_DRAFT.json`(동결 전)이 이 사본의 모든 파일을 고정한다. 통합 단계에서 고친 것(F1–F5, `../../out/i2_fixes.json`): 사전 점검이 실행 파일을 **등록 고정값**과 대조한다(F1); 재블라인드 규칙·도구가 등록된 것인지 확인하고 derive_check 공개 검사를 사전 점검이 돌린다(F2); 프로브 판정 상수(F5·F13 문턱, PAT/PATC 패턴)를 등록에서 읽는다(F3); 등록의 `paths`는 캠페인 job 그래프로 두었다(F4, 초안 조립); 이 문서의 경로(F5). 2회차(F6–F14, 정리 문서 `THEOREM_v4_2.md`의 검증 V-theory42 반영): 허용량 창 길이를 등록에서 읽음(F6); `reconcile --job PRE` 형식(F7); **재블라인드 v2 — 공개 파일에 σ에 의존하는 솔트 없는 값이 없다**(F8, §2); **봉인 둘 — PSI(KAT 키·KF·Job B 순서 시드)와 SIGMA(표적 배정). SIGMA는 최종 판정만 연다**(F9, §2, §7.3); p 계산 실패는 "계산 안 됨"으로 적고 판정은 그대로(F10); "부분(DUPLICATE_KEY)" 표지(F11, §7.4); **내보내기 충실도 — 심판이 IBM job을 다시 가져와 다시 내보내고 공개 샷 파일 sha256과 비교**(F13, §6.3, §7.3).
++- **σ 위생 수정 (w15 FIXER sigma, 2026-12-08; V-eval5 H2-f, 결정 H-D8 (3)).** S1: `operator/preflight.json`과 모든 실행 기록은 실행 파일 목록을 **공개 형식으로만** 담는다(운영자 매니페스트는 솔트가 든 약속값으로만; 솔트 없는 sha256과 그것을 넣은 다이제스트는 계산하지 않는다). S2: 감사 영수증에서 ISA 매니페스트 sha256을 빼 운영자 쪽 파일 `operator/isa/audit_binding_<job>.json`으로 옮겼다. S3: SIGMA 봉인은 **판정할 표적 데이터가 있을 때만**(Job B가 내보내지고 분석됨) 최종 판정이 연다. 멈춘 시도의 종료 기록과 반환 묶음은 SIGMA를 열지 않는다. S4: 인스턴스 재사용 규칙과 사용 기록 `$INST/USE_LEDGER.jsonl`(§2). S5: 반환 묶음의 공개 부분을 운영자·심판 쪽의 솔트 없는 σ 의존 값 전부와 대조하는 σ 위생 검사, 공개용 `SHA256SUMS`와 비공개 부분의 분리(§10.1). 예행연습은 모든 실패 분기의 작업 공간을 종료 기록·반환 묶음까지 만든다(SIGMA 파일을 읽을 수 없게 둔 채로).
+ - 출처: `w13_campaign_v4_1/package/`를 복사해 고쳤다(복사 기록과 sha256: `../PROVENANCE_COPY_W14.json`, 바꾼 파일: `../PROVENANCE_W14.json`). 고친 이유는 Fable 5.2 Max 하드웨어 패키지 검토(`verification/fable_egm_v41/egm_v41_raw.json` reviews[2])와 V-eval4 조건 C1–C5, 결정 H-D7(`MILESTONE_H.md`)이다. 지적별 처리표는 `../RESULTS.md` §2.
+ - 대상 독자: 자기 IBM Open Plan 계정으로 직접 제출할 사용자. 운영자·분석자·심판 역할을 **한 기계에서 디렉터리로 나누어** 함께 맡는 경우를 기본으로 적었다(§0.2). 별도 분석자는 선택이다.
+ - 범위: 준비, 제출 명령, 결과 처리, 종료. 이 안내서와 스크립트를 만든 에이전트는 IBM에 아무것도 제출하지 않았고, 자격 증명을 쓰지 않았고, IBM 계정에 접속하지 않았다. 제출은 사용자가 한다.
+@@ -27,7 +28,7 @@
+ 4. **등록된 job 하나 = IBM job 하나.** 제출 전에 의도 기록을 남긴다. 오류가 나면 다시 제출하지 말고 `reconcile`을 쓴다(§5.3) [등록 규칙].
+ 5. **데이터 전에 공개하고, 공개본을 다시 내려받아 sha256을 확인한 값만 쓴다**(§0.4). 로컬 사본의 값을 그대로 옮겨 적지 않는다.
+ 6. **봉인은 둘이다.** PSI 봉인(`$INST/referee_psi/`: KAT 키, KF, Job B 순서 시드)은 감사·관문·Job B 유효성·순서 도구가 데이터 전에 읽는다. SIGMA 봉인(`$INST/referee_sigma/`: 표적 ID → 키)은 **분석자 약속값(decode와 KF-G)과 중복 키 차단 결과가 공개된 뒤, 최종 판정 명령 안에서만** 열린다. 그 전에는 열지 않는다(스크립트가 거부한다). 심판은 decode 약속값을 내용에서 다시 계산하고, 입력 해시와 공개값을 대조하고, 고정 분석자로 다시 재현한다(C1). 심판은 IBM job을 기록된 job id로 다시 가져와 고정 내보내기로 다시 내보내고 공개 샷 파일 sha256과 비교한다(내보내기 충실도, F13) [등록 규칙].
+-7. **ID와 키를 잇는 정보는 봉인 디렉터리에만 있다.** 회로 파일, ID별 회로 해시, 운영자 매니페스트의 sha256은 최종 판정 전에 공개하지 않는다. 공개 파일에 있는 σ 관련 값은 비밀 솔트(32바이트)가 든 약속값뿐이다(F8). KAT 회로는 키 2·3 표적 회로와 ID 주석 한 줄만 다르기 때문이다.
++7. **ID와 키를 잇는 정보는 봉인 디렉터리에만 있다.** 회로 파일, ID별 회로 해시, 운영자 매니페스트의 sha256은 최종 판정 전에 공개하지 않는다. 공개 파일에 있는 σ 관련 값은 비밀 솔트(32바이트)가 든 약속값뿐이다(F8). KAT 회로는 키 2·3 표적 회로와 ID 주석 한 줄만 다르기 때문이다. 이 규칙은 **멈춘 시도와 데이터 없는 종료 기록을 포함한 모든 시도의 반환 묶음**에 적용된다(S1, S5): `preflight.json`·이벤트 기록·감사 영수증·`SHA256SUMS`에도 솔트 없는 σ 의존 값(운영자 매니페스트·ISA 매니페스트의 sha256, ID별 회로·ISA 해시, 그것들을 넣은 다이제스트, 심판 쪽 파일의 sha256)이 없다.
+ 8. 결과는 등록된 분류(성공 / 거짓 인증 / 부분 / 부분(DUPLICATE_KEY) / 결론 없음) 중 하나와 중복 키 표지, 무작위화 p-값(또는 "계산 안 됨")으로만 보고한다(§7.4).
+ 
+ ## 공통 환경 변수 (모든 명령 앞에 한 번)
+@@ -128,7 +129,8 @@
+ | `shots_B.sha256`, `submission_B.json`, `commitments_B.txt` | B 분석 뒤, 최종 판정 전 | `s4g_referee.py refetch --job B`, `final --public-file` |
+ | `refetch_B.json` | 다시 가져오기 뒤, 최종 판정 전(F13) | 최종 판정이 읽음 |
+ | `dupblock_B.json`, `outcome.json`, `PUB_ORDER_B.opening.json` | 최종 판정 뒤 | 기록 |
+-| SIGMA·PSI 봉인 열기(`$INST/referee_sigma/`, `referee_psi/`의 사상과 솔트) | 최종 판정과 `outcome.json` 공개 뒤 | 누구나 약속값을 다시 계산 |
++| SIGMA·PSI 봉인 열기(`$INST/referee_sigma/`, `referee_psi/`의 사상과 솔트) | **표적 데이터가 있는** 최종 판정과 `outcome.json` 공개 뒤. 멈춘 시도(Job B 데이터 없음)에서는 열지도 공개하지도 않는다(§2 재사용 규칙) | 누구나 약속값을 다시 계산 |
++| 반환 묶음의 공개 부분(`return/public/`, `return/SHA256SUMS`, `return/leakscan_public.json`, `return/sigma_hygiene.json`) | `s6_package.py` 뒤, 두 검사가 깨끗할 때(모든 시도) | 기록 |
+ 
+ ---
+ 
+@@ -213,7 +215,12 @@
+ - `$INST`가 저장소나 git 작업 트리 안이면 거부한다. 봉인 파일은 모드 600, 디렉터리 700이다.
+ - `$INST/public/`의 네 파일(파생 등록, 분석자 보기, 허용 목록, `COMMITMENTS.txt`)을 §0.4대로 공개하고, 파생 등록을 다시 내려받아 `shasum -a 256`으로 확인한 값을 사전 점검에 준다.
+ - **봉인 파일 백업(심판):** `$INST/referee_psi/` 세 파일(KAT 사상, 솔트, Job B 시드)과 `$INST/referee_sigma/` 두 파일(표적 사상, 솔트)을 오프라인 두 번째 장소에 복사한다. SIGMA 백업은 열지 않은 채로 둔다. 잃으면 Job B를 검증할 수 없다(무효).
+-- 인스턴스 하나는 시도 하나에 쓴다. 시도를 새로 하면(§9) 새 인스턴스를 만들 필요는 없다. 다만 Job B 데이터가 한 번이라도 분석되었다면 같은 σ로 다시 하지 않는다(무작위화 통계의 전제).
++- **인스턴스 재사용 규칙 [등록 규칙, S4; 정리 문서 §B4 요구 3, 6, 12].** 인스턴스는 다음 중 하나가 일어나는 순간 **소각**된다.
++  - (a) SIGMA 봉인을 열었다(`s4g_referee.py final`이 표적 데이터가 있는 판정에서만 연다; 열기 **전에** 기록).
++  - (b) σ에 의존하는 자료가 운영자 쪽을 떠났다: Job B(표적 job) 제출 의도 기록(표적 회로가 ID와 함께 IBM으로 감; `sampler.run` **전에** 기록), 또는 사용자가 반환 묶음의 `operator_side/`·`referee_sealed/`, 회로·ISA 파일, ID별 파일을 공개하거나 넘김(`s6_package.py --ws $WS --record-burn "<무엇>"`으로 기록).
++  - 기록은 `$INST/USE_LEDGER.jsonl`(ID·키 없음, 모드 600)에 남는다. **소각된 인스턴스로는 새 시도를 할 수 없다**: `s0_preflight.py`가 새 `$WS`를 거부하고(`--prior-attempt-ws`로 준 앞선 작업 공간의 기록도 본다), 다른 시도가 소각한 인스턴스로는 Job B를 제출하지 않는다. 새 시도에는 **새 재블라인드**(위 명령, 새 `$INST`)가 필요하다.
++  - Job B 제출 전에 멈춘 시도(프로브·사전 job DO_NOT_START, 감사 경보, 관문 STOP, 규칙 U2·H, Job B 창 지남, A 끊김 등)는 SIGMA를 열지 않고 종료되고(§9), 반환 묶음에도 솔트 없는 σ 의존 값이 없다. 그 인스턴스는 소각되지 않았으므로 다음 시도에 **다시 쓸 수 있다**(`s6_package.py` 출력 `instance: not burned`). 다만 `operator_side/`와 `referee_sealed/`는 공개하지 않는다.
++  - 판단이 애매하면 새 인스턴스를 만든다. 재블라인드 결정은 봉인 사상의 내용을 보지 않고 이 규칙으로만 한다(정리 문서 §B4 요구 2).
+ 
+ ---
+ 
+@@ -393,7 +400,8 @@
+ $PY -I $G/s4p_order.py --ws $WS open
+ ```
+ - 순서: 내보내기 충실도(F13)와 C1(모든 job) → 공개 decode에서 중복 키 차단 계산·`dupblock_B.json` 기록 → **PSI 봉인만으로** 관문과 Job B 유효성을 정한다(Rep; `outcome.json`의 `psi_phase`) → **그 뒤에** SIGMA 봉인을 연다(약속값 확인) → 합친 대응표로 `referee_v41`(rev 1 판정, KF-G, PUB 순서 검증)을 다시 돌려 PSI 단계와 같은지 확인 → 감사의 라벨 불변 결합 = SIGMA 확인 → Job B가 유효하면 표적 상태·중복 키 차단·분류를 먼저 정하고 **마지막에** 무작위화 p-값을 계산한다(두 정확 계산이 다르면 p = "NOT COMPUTED", 분류는 그대로; F10).
+-- 출력: `referee_sealed/referee_final.json`(ID–키, 심판만), `referee_sealed/opened_map.json`(열린 사상, 심판만), `publish/outcome.json`(ID 없음: 키 순서로 정렬한 표적별 결과, 분류와 표지, 중복 정보, p-값, C1·F13 결과, PSI 단계).
++- 출력: `referee_sealed/referee_final.json`(ID–키, 심판만), `referee_sealed/opened_map.json`(열린 사상, 심판만), `publish/outcome.json`(ID 없음: 키 순서로 정렬한 표적별 결과, 분류와 표지, 중복 정보, p-값, C1·F13 결과, PSI 단계, `sigma_seal`).
++- **SIGMA는 표적 데이터가 있을 때만 열린다(S3).** Job B 데이터가 없으면(관문 STOP, 규칙 U2·H, Job B 창 지남, B 미제출·끊김) `final`은 PSI 봉인만으로 판정하고(고정 `referee_v42.unseal`에 빈 SIGMA를 준다: v4.1 판정 경로는 관문이나 "job B has no analysed data"에서 멈추고 표적 항목을 읽지 않는다) `opened_map.json`을 만들지 않는다. `outcome.json`의 `sigma_seal`이 `closed`다. SIGMA를 열면 인스턴스가 소각된다(§2).
+ 
+ ### 7.4 보고하는 것
+ 
+@@ -457,7 +465,8 @@
+ $PY -I $G/s4g_referee.py --ws $WS final       # 약속값 없이: outcome.json "no-conclusion" + 기록된 정지 사유
+ $PY -I $G/s6_package.py --ws $WS              # 반환 묶음
+ ```
+-- 모든 시도를 공개한다(등록: 사전 job의 모든 시도 공개).
++- 모든 시도를 공개한다(등록: 사전 job의 모든 시도 공개). 공개하는 것은 반환 묶음의 공개 부분뿐이다(§10.1).
++- **종료 기록과 반환 묶음은 SIGMA를 열지 않는다**(S3; Job B 데이터가 없을 때). `s6_package.py`가 `instance: not burned`를 출력하면 같은 인스턴스로 새 시도를 할 수 있다(새 `$WS` + `--prior-attempt-ws`, 예산 규칙이 허락할 때). `BURNED`면 새 재블라인드가 필요하다(§2).
+ 
+ ---
+ 
+@@ -468,7 +477,10 @@
+ ```bash
+ $PY -I $G/s6_package.py --ws $WS      # $WS/return/{public, operator_side, referee_sealed}, SHA256SUMS, 누설 검사
+ ```
+-- public에는 decode·KF-G 파일이 들어간다(인증 키와 ID를 짝짓는 파일; 최종 판정 뒤라 공개, 누설 검사 대상에서 제외).
++- **공개 부분**: `return/public/`, `return/SHA256SUMS`(공개 파일만 나열), `return/leakscan_public.json`, `return/sigma_hygiene.json`. **비공개 부분**: `return/operator_side/`, `return/referee_sealed/`(각자 안에 자기 `SHA256SUMS`). v4.2의 단일 `SHA256SUMS`는 비공개 파일(ID별 ISA, 열린 사상 등)의 sha256까지 나열했으므로 나누었다(S5).
++- `s6_package.py`는 SIGMA 봉인을 열지 않는다(S3). 누설 검사(`w10_tools/leakscan.py`)는 최종 판정이 쓴 `opened_map.json`이 있으면 그것을, 없으면 PSI 봉인 + 감사의 라벨 불변 표적 결합으로 만든 임시 사상(`referee_sealed/` 안 0700 디렉터리, 검사 뒤 바로 지움)을 쓴다.
++- **σ 위생 검사(S5):** 운영자·심판 쪽이 가진 솔트 없는 σ 의존 값 전부(운영자 매니페스트·ISA 매니페스트의 sha256(파일과 정규형), ID별 회로·ISA·QPY 해시, v4.2 형식 실행 파일 다이제스트, `referee_sealed/` 파일의 sha256)를 공개 부분의 모든 파일에서 찾는다(전체 값과 12자 이상 접두). 하나라도 있으면 exit 1이다: 공개하지 말고 보고한다. 결과는 `sigma_hygiene.json`(개수와 종류만, 값·ID 없음).
++- public에는 decode·KF-G 파일이 들어간다(인증 키와 ID를 짝짓는 파일; 최종 판정 뒤라 공개, 누설 검사 대상에서 제외). 표적 데이터가 없는 시도에는 decode B가 없다.
+ - 회로와 ISA는 operator_side에 둔다(KAT = 키 2·3 표적과 같은 회로). 공개 여부는 판정 뒤 사용자가 정한다.
+ - 자격 증명처럼 보이는 파일이 있으면 거부한다: 그 파일을 `$WS`에서 지우고 다시 실행한다. API 키가 한 번이라도 파일에 쓰였다면 키를 바꾼다(§10.2).
+ 
+@@ -488,7 +500,7 @@
+ 
+ ### 10.4 절대 커밋하지 않을 것
+ 
+-API 키, `~/.qiskit/`, `$WS`(공개 표의 사본 제외), `$INST/operator`, `$INST/referee_psi`, `$INST/referee_sigma`, 예행연습 디렉터리.
++API 키, `~/.qiskit/`, `$WS`(공개 표의 사본 제외), `$INST/operator`, `$INST/referee_psi`, `$INST/referee_sigma`, 반환 묶음의 `operator_side/`·`referee_sealed/`(공개하면 인스턴스 소각: `--record-burn`), 예행연습 디렉터리.
+ 
+ ---
+ 
+--- a/chain/guide/ref/hwlib.py
++++ b/chain/guide/ref/hwlib.py
+@@ -22,6 +22,12 @@
+   * the hardened ISA audit files are hash-checked against the registration pins at load (C2).
+   * rehearsal configurations can only submit to the STUB runtime (module attribute __r6_stub__).
+   * no credential is read, written or printed; no file pairs an ID with a key outside referee_sealed/.
++  * sigma hygiene (w15 FIXER sigma, V-eval5 H2-f; THEOREM_v4_2 B4 requirements 3, 6, 12): S1 every run record holds
++    the run-file inventory in PUBLIC form only (the operator manifest as its salted commitment; no plain hash of it, no
++    digest over one); S3 the SIGMA seal opens only when a verdict on the targets is due (verdict_due); S4 instance use
++    ledger $INST/USE_LEDGER.jsonl: opening SIGMA or the targets job's submission intent BURNS the instance, a burned
++    instance is refused for a new attempt; S5 sigma_dependent_digests / hygiene_scan: the return package of every
++    attempt is searched for every unsalted sigma-dependent value the operator / referee side holds.
+ """
+ from __future__ import annotations
+ 
+@@ -330,17 +336,24 @@
+ 
+ 
+ # ============================================================================================ circuits
++def manifest_commitment_now(cfg):
++    """SALTED commitment of the operator manifest's CURRENT bytes (operator-side salt; w15 FIXER sigma S1).  Equals the
++    registered reblinding.operator_manifest_commitment_sha256 iff the manifest is unchanged.  This is the only form in
++    which the manifest ever enters a run record: its plain sha256 is an unsalted function of sigma (THEOREM_v4_2 B4
++    requirement 6; V-eval5 H2-f)."""
++    sec = load_json(rp(cfg, cfg["manifest_secret"]))
++    with open(rp(cfg, cfg["manifest"]), "rb") as fh:
++        raw = fh.read()
++    return sha256_bytes(sec["tag"].encode() + bytes.fromhex(sec["salt_hex"]) + raw)
++
++
+ def manifest_ok(cfg):
+     """The operator manifest equals its registration binding: for a re-blinded instance the SALTED commitment
+     reblinding.operator_manifest_commitment_sha256 opened with the operator-side salt (w14 PART integrate fix F8: no
+     plain sha256 of the manifest exists in any public file); otherwise the registration pin of the w8 manifest."""
+     mp = rp(cfg, cfg["manifest"])
+     if cfg.get("manifest_commitment_sha256"):
+-        sec = load_json(rp(cfg, cfg["manifest_secret"]))
+-        with open(mp, "rb") as fh:
+-            raw = fh.read()
+-        return sha256_bytes(sec["tag"].encode() + bytes.fromhex(sec["salt_hex"]) + raw) == \
+-            cfg["manifest_commitment_sha256"]
++        return manifest_commitment_now(cfg) == cfg["manifest_commitment_sha256"]
+     return sha256_file(mp) == cfg["manifest_sha256"]
+ 
+ 
+@@ -790,6 +803,12 @@
+     """Write the intent record, call sampler.run ONCE, write the job record.  Any exception after the intent is
+     written leaves the intent 'ambiguous' (reconcile before any retry)."""
+     guard_before_submit(ws, job)
++    if job == targets_job(campaign) and cfg.get("instance"):         # w15 FIXER sigma S4: one sigma, one data batch
++        other = [u for u in instance_uses(cfg["instance"]) if u.get("burn") and u.get("attempt_id") != cfg.get("attempt_id")]
++        if other:
++            raise SystemExit(f"REFUSED: the instance was BURNED by another attempt ({other[0]['kind']}, attempt "
++                             f"{other[0].get('attempt_id')}): job {job} is not submitted with this sigma; a new attempt "
++                             "needs a NEW re-blinded instance")
+     ip = intent_path(ws, job)
+     prev = load_json(ip) if os.path.exists(ip) else None
+     nonce = secrets.token_hex(4)
+@@ -799,6 +818,8 @@
+                   plan_record=plan_record,
+                   previous_void_intents=(prev or {}).get("previous_void_intents", []) + ([prev] if prev else []))
+     dump_json(intent, ip)
++    if job == targets_job(campaign):        # w15 FIXER sigma S4: the target circuits (with their IDs) leave the operator
++        instance_record(cfg, ws, "targets_job_submission_intent", job=job, nonce=nonce)    # side -> instance burned
+     event(ws, "submit_intent", job=job, nonce=nonce)
+     try:
+         rjob = sampler.run(pubs)
+@@ -958,7 +979,8 @@
+ 
+ 
+ # ============================================================================================ run-file inventory
+-INVENTORY_FORMAT = "r6-hw-run-files/2"
++INVENTORY_FORMAT = "r6-hw-run-files/3"          # /3 (w15 FIXER sigma S1): public form only
++MANIFEST_PUBLIC_KEY = "INSTANCE:operator manifest (salted commitment)"
+ 
+ 
+ def inventory_files(cfg, campaign):
+@@ -989,7 +1011,23 @@
+ 
+ 
+ def inventory(cfg, campaign, ws):
+-    inv = {rel: sha256_file(rp(cfg, rel)) for rel in inventory_files(cfg, campaign)}
++    """The run-file inventory, PUBLIC FORM ONLY (w15 FIXER sigma S1; V-eval5 H2-f).  Keys: paths relative to r6_dir,
++    'INSTANCE:<basename>' for an instance's public files (analyst view, allow-list; their sha256 are in the derived
++    registration), 'INSTANCE:operator manifest (salted commitment)' for an instance's operator manifest and
++    'WS:run_config.json'.  The operator manifest enters ONLY as the salted commitment of its CURRENT bytes
++    (manifest_commitment_now; equal to the registered value iff unchanged), never as its plain sha256: that value is an
++    unsalted function of sigma (THEOREM_v4_2 B4 requirement 6) and v4.2 wrote it into operator/preflight.json, which
++    the return package publishes (sigma recoverable by enumerating the 10! x 2! assignments).  The same public form is
++    what operator/preflight.json records, what load_config re-verifies and what RUN_FILES.sha256 publishes; no
++    unsalted sigma-dependent value (and no digest over one) is ever computed for a run record."""
++    inv = {}
++    for rel in inventory_files(cfg, campaign):
++        if cfg.get("manifest_commitment_sha256") and rel == cfg["manifest"]:
++            inv[MANIFEST_PUBLIC_KEY] = manifest_commitment_now(cfg)
++        elif os.path.isabs(rel):
++            inv["INSTANCE:" + os.path.basename(rel)] = sha256_file(rel)
++        else:
++            inv[rel] = sha256_file(rp(cfg, rel))
+     inv["WS:run_config.json"] = sha256_file(os.path.join(ws, "run_config.json"))
+     return inv
+ 
+@@ -999,32 +1037,22 @@
+ 
+ 
+ def public_inventory(cfg, inv):
+-    """The PUBLIC form of the run-file inventory (w14 PART integrate fix F8): an instance's operator manifest is listed
+-    by its SALTED registration commitment, never by its plain sha256 (a plain hash of the per-ID circuit hashes is an
+-    unkeyed function of sigma: THEOREM_v4_2 B4 requirement 6).  The full inventory stays in operator/preflight.json."""
+-    out = {}
+-    for k, v in inv.items():
+-        if cfg.get("manifest_commitment_sha256") and k == cfg["manifest"]:
+-            out["INSTANCE:operator manifest (salted commitment)"] = cfg["manifest_commitment_sha256"]
+-        elif os.path.isabs(k):
+-            out["INSTANCE:" + os.path.basename(k)] = v
+-        else:
+-            out[k] = v
+-    return out
++    """Kept for callers of v4.2: the inventory is already in public form (S1); returned unchanged."""
++    return dict(inv)
+ 
+ 
+ def write_run_files(ws, cfg, campaign):
+     inv = inventory(cfg, campaign, ws)
+-    pinv = public_inventory(cfg, inv)
+     lines = [f"# R6 hardware run files ({INVENTORY_FORMAT}); publish BEFORE any data (guide 0.3)",
+              f"# chain: {CHAIN}; attempt {cfg['attempt_id']}; rehearsal={cfg.get('rehearsal')}",
+-             f"# run-file set digest (public form): {inventory_digest(pinv)}",
++             f"# run-file set digest (public form): {inventory_digest(inv)}",
+              f"{cfg['campaign_sha256']}  REGISTRATION {os.path.basename(cfg['campaign'])}"]
+-    lines += [f"{v}  {k}" for k, v in sorted(pinv.items())]
++    lines += [f"{v}  {k}" for k, v in sorted(inv.items())]
+     p = os.path.join(ws_paths(ws)["publish"], "RUN_FILES.sha256")
+     with open(p, "w") as fh:
+         fh.write("\n".join(lines) + "\n")
+-    return dict(sha256=inv, digest=inventory_digest(inv), publish_file=p, publish_file_sha256=sha256_file(p))
++    return dict(form="public", sha256=inv, digest=inventory_digest(inv), publish_file=p,
++                publish_file_sha256=sha256_file(p))
+ 
+ 
+ def load_config(ws, verify=True):
+@@ -1113,7 +1141,8 @@
+ #   PSI   = S0: KAT IDs -> key, KF ID -> none (+ the Job B order seed, cfg["pub_order_seed"]); read by the gate, Job B
+ #           validity, the audits and the order tools BEFORE any data.
+ #   SIGMA = target IDs -> key; opened ONLY by s4g_referee.py final, after the decode commitments and the duplicate-key
+-#           block are public (load_sigma_checked refuses otherwise).
++#           block are public, and ONLY when a verdict on the targets is due (w15 FIXER sigma S3: the targets job has
++#           exported and analysed data; load_sigma_checked refuses otherwise; close-out and s6_package never open it).
+ # A canonical (non-instance) REHEARSAL registration has one exposed map (w8): its non-target part is PSI, its target
+ # part SIGMA (rehearsal only; hardware needs an instance).
+ def _open_commitment(cfg, campaign, which):
+@@ -1147,15 +1176,114 @@
+     return _canonical_rehearsal_map(cfg, campaign, ("kat", "kf"))
+ 
+ 
+-def load_sigma_checked(cfg, campaign, ws):
+-    """REFEREE FINAL VERDICT ONLY.  The SIGMA seal {"circuits": {target ID: {role, key}}}; refuses unless the decode
+-    commitments are public (their files exist in publish/) for every job with data and no final verdict exists yet."""
++def targets_job(campaign):
++    """Name of the registered job that carries the target PUBs (v4.x: B)."""
++    t = [j["name"] for j in campaign["jobs"] if j.get("kind") == "targets" or
++         any(p.get("role") == "target" for p in j["pubs"])]
++    return t[0] if t else None
++
++
++def verdict_due(campaign, ws):
++    """w15 FIXER sigma S3: a verdict on the targets is due iff the targets job has exported AND analysed data in this
++    workspace (handoff/decode_<T>.json and handoff/shots_<T>.json).  Only then may the SIGMA seal be opened (by
++    s4g_referee.py final).  An attempt that stopped before (probe / pre-job DO_NOT_START, audit alarm, gate STOP, rule
++    U2 / H, Job B window, cut / failed / refused Job A or B, ...) is closed out with the SIGMA seal CLOSED."""
++    t = targets_job(campaign)
+     P = ws_paths(ws)
++    return bool(t) and os.path.exists(os.path.join(P["handoff"], f"decode_{t}.json")) and \
++        os.path.exists(os.path.join(P["handoff"], f"shots_{t}.json"))
++
++
++# ---------------------------------------------------------------------------- instance use ledger (w15 FIXER sigma S4)
++# Instance reuse rule (THEOREM_v4_2 B4 requirements 3, 6, 12): an instance is BURNED as soon as
++#   (a) its SIGMA seal was opened (hwlib.load_sigma_checked: recorded BEFORE the seal is read), or
++#   (b) sigma-dependent material left the operator side: the submission intent of the targets job (its circuits carry
++#       the target IDs to IBM; recorded BEFORE sampler.run), or the user publishes / hands over operator_side/ or
++#       referee_sealed/ of a return package, an ISA / circuit file or any other per-ID file (recorded by the user with
++#       `s6_package.py --ws $WS --record-burn "<what left>"`).
++# A burned instance is never used for a new attempt: s0_preflight refuses a NEW workspace on it; the next attempt needs a
++# NEW re-blind (reblind_v4x.py prepare).  An attempt that stopped before (a) and (b) leaves the instance reusable; its
++# close-out and its return package do not open the SIGMA seal and carry no unsalted sigma-dependent value.
++INSTANCE_LEDGER = "USE_LEDGER.jsonl"
++BURN_KINDS = ("sigma_seal_opened", "targets_job_submission_intent", "user_recorded_release")
++
++
++def instance_ledger_path(instance_dir):
++    return os.path.join(instance_dir, INSTANCE_LEDGER)
++
++
++def instance_record(cfg, ws, kind, **kw):
++    """Append one line (no ID, no key) to $INST/USE_LEDGER.jsonl (instance runs only; mode 0600).  Burn kinds are
++    written BEFORE the action they record (fail safe)."""
++    inst = cfg.get("instance")
++    if not inst:
++        return None
++    p = instance_ledger_path(inst)
++    rec = dict(time_utc=now_utc(), kind=kind, burn=kind in BURN_KINDS, ws=ws, attempt_id=cfg.get("attempt_id"),
++               campaign_sha256=cfg.get("campaign_sha256"), **kw)
++    fd = os.open(p, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
++    with os.fdopen(fd, "a") as fh:
++        fh.write(json.dumps(rec, sort_keys=True, default=str) + "\n")
++        fh.flush()
++        os.fsync(fh.fileno())
++    if ws:
++        event(ws, "instance_" + kind, burn=rec["burn"], **kw)
++    return rec
++
++
++def instance_uses(instance_dir):
++    p = instance_ledger_path(instance_dir)
++    if not os.path.exists(p):
++        return []
++    with open(p) as fh:
++        return [json.loads(x) for x in fh if x.strip()]
++
++
++def instance_burn_reasons(instance_dir, campaign_sha256=None, prior_ws=()):
++    """Burn records of an instance: its USE_LEDGER.jsonl plus (defense in depth) the event logs / job records of the
++    given earlier workspaces of the SAME derived registration (an instance's derived sha256 is unique: salted
++    commitments).  Returns a list of short reasons (no ID, no key); empty = reusable."""
++    out = [f"{u['kind']} ({u.get('time_utc')}, attempt {u.get('attempt_id')})" for u in instance_uses(instance_dir)
++           if u.get("burn")]
++    for d in prior_ws:
++        try:
++            pc = load_json(os.path.join(d, "run_config.json"))
++        except Exception:
++            continue
++        if campaign_sha256 is None or pc.get("campaign_sha256") != campaign_sha256:
++            continue
++        ev = events(d)
++        if any(e.get("step") in ("sigma_seal_opened", "instance_sigma_seal_opened",
++                                 "instance_targets_job_submission_intent", "instance_user_recorded_release")
++               for e in ev):
++            out.append(f"earlier workspace {d}: SIGMA opened or sigma-dependent material released (event log)")
++        try:
++            camp = load_json(rp(pc, pc["campaign"]))
++            t = targets_job(camp)
++        except Exception:
++            t = "B"
++        if t and (os.path.exists(intent_path(d, t)) or os.path.exists(record_path(d, t))):
++            out.append(f"earlier workspace {d}: job {t} submission intent / record exists")
++        if os.path.exists(os.path.join(d, "referee_sealed", "opened_map.json")):
++            out.append(f"earlier workspace {d}: opened SIGMA map exists")
++    return out
++
++
++def load_sigma_checked(cfg, campaign, ws):
++    """REFEREE FINAL VERDICT ONLY.  The SIGMA seal {"circuits": {target ID: {role, key}}}; refuses unless a verdict on
++    the targets is due (w15 FIXER sigma S3: the targets job has exported and analysed data), the decode commitments are
++    public (their files exist in publish/) for every job with data and no final verdict exists yet.  Burns the instance
++    (USE_LEDGER.jsonl) BEFORE the seal is read."""
++    P = ws_paths(ws)
++    if not verdict_due(campaign, ws):
++        raise SystemExit("REFUSED: no verdict is due (the targets job has no exported and analysed data): the SIGMA "
++                         "seal stays closed (close-out / package of a stopped attempt never open it)")
+     for j in campaign["jobs"]:
+         if os.path.exists(os.path.join(P["handoff"], f"decode_{j['name']}.json")) and \
+                 not os.path.exists(os.path.join(P["publish"], f"commitments_{j['name']}.txt")):
+             raise SystemExit(f"REFUSED: the SIGMA seal opens only after the decode commitments of job {j['name']} are "
+                              "public")
++    instance_record(cfg, ws, "sigma_seal_opened")
+     event(ws, "sigma_seal_opened")
+     if campaign.get("reblinding"):
+         m = _open_commitment(cfg, campaign, "sigma")
+@@ -1165,6 +1293,85 @@
+     return _canonical_rehearsal_map(cfg, campaign, ("target",))
+ 
+ 
++def sigma_dependent_digests(cfg, campaign, ws, exclude=()):
++    """w15 FIXER sigma S5: {value: label} of every UNSALTED sigma-dependent digest the operator / referee side of this
++    attempt holds, computed WITHOUT opening the SIGMA seal: the plain and canonical sha256 of the instance's operator
++    manifest, every per-ID delivered circuit sha256 of the instance, the v4.2-style run-file digest with the plain
++    manifest hash inside, the plain / canonical sha256 of operator/isa/isa_manifest.json and its per-ID ISA / QPY /
++    delivered hashes, and the sha256 of every referee-side file in $WS/referee_sealed/ (files under `exclude` skipped).
++    None of these may occur in a file that can become public (return package of every attempt, stopped or not)."""
++    out = {}
++
++    def add(v, label):
++        if isinstance(v, str) and len(v) == 64:
++            out.setdefault(v.lower(), label)
++    P = ws_paths(ws)
++    if cfg.get("instance"):
++        with open(rp(cfg, cfg["manifest"]), "rb") as fh:
++            raw = fh.read()
++        add(sha256_bytes(raw), "operator manifest: plain sha256")
++        man = json.loads(raw.decode("utf-8"))
++        add(sha256_bytes(canonical(man)), "operator manifest: canonical sha256")
++        for c in man.get("circuits", []):
++            add(c.get("sha256"), "per-ID delivered circuit sha256")
++        full = {k: v for k, v in inventory(cfg, campaign, ws).items() if not k.startswith("INSTANCE:")}
++        for k in ("analyst_view", "allowlist"):
++            full[cfg[k]] = sha256_file(rp(cfg, cfg[k]))
++        full[cfg["manifest"]] = sha256_bytes(raw)
++        add(inventory_digest(full), "v4.2 full run-file digest (plain operator-manifest sha256 inside)")
++    im = os.path.join(P["isa"], "isa_manifest.json")
++    if os.path.exists(im):
++        add(sha256_file(im), "ISA manifest: plain sha256")
++        m = load_json(im)
++        add(sha256_bytes(canonical(m)), "ISA manifest: canonical sha256")
++        for row in (m.get("circuits") or {}).values():
++            for k in ("isa_qasm_sha256", "qpy_sha256", "delivered_sha256"):
++                add(row.get(k), f"per-ID ISA manifest value ({k})")
++    ex = {os.path.realpath(x) for x in exclude}
++    for dp, dn, fs in os.walk(P["sealed"]):
++        if os.path.realpath(dp) in ex:
++            dn[:] = []
++            continue
++        for f in fs:
++            fp = os.path.join(dp, f)
++            if os.path.realpath(fp) not in ex and os.path.isfile(fp):
++                add(sha256_file(fp), "referee-side file sha256 ($WS/referee_sealed)")
++    return out
++
++
++def hygiene_scan(paths, forbidden, rel_to=None):
++    """Search files for the forbidden values: a value occurring anywhere in the (lower-cased) text, or a hex run of >= 12
++    characters that is a prefix of a value (truncated hashes).  Returns dict(n_files, n_findings, findings=[{path,
++    label, kind}]) -- no value, no ID, no key."""
++    import re as _re
++    hexrun = _re.compile(r"(?<![0-9a-f])[0-9a-f]{12,}(?![0-9a-f])")
++    pre = {}
++    for v in forbidden:
++        pre.setdefault(v[:12], []).append(v)
++    files = []
++    for p in paths:
++        if os.path.isdir(p):
++            for dp, _dn, fs in os.walk(p):
++                files += [os.path.join(dp, f) for f in sorted(fs)]
++        elif os.path.isfile(p):
++            files.append(p)
++    findings = []
++    for fp in files:
++        with open(fp, "rb") as fh:
++            text = fh.read().decode("utf-8", errors="ignore").lower()
++        where = os.path.relpath(fp, rel_to) if rel_to else fp
++        hit = set()
++        for v, label in forbidden.items():
++            if v in text:
++                hit.add((label, "full value"))
++        for t in set(hexrun.findall(text)):
++            for v in pre.get(t[:12], ()):
++                if len(t) < 64 and v.startswith(t):
++                    hit.add((forbidden[v], "truncated prefix"))
++        findings += [dict(path=where, label=lb, kind=k) for lb, k in sorted(hit)]
++    return dict(n_files=len(files), n_forbidden_values=len(forbidden), n_findings=len(findings), findings=findings)
++
++
+ def merged_map(psi, sigma):
+     out = dict(psi["circuits"])
+     for k, v in sigma["circuits"].items():
+--- a/chain/guide/ref/rehearsal_v42.py
++++ b/chain/guide/ref/rehearsal_v42.py
+@@ -12,6 +12,14 @@
+ record whose IBM job id is not a stub / offline id (never point --base at a real run).
+ Output JSON: per step script, arguments (paths masked), exit code, expected exit, ok; per branch the checks; no ID, no
+ key.
++w15 FIXER sigma (V-eval5 H2-f): phase "package" (part of "all") closes out EVERY branch workspace that has no outcome
++yet (s4g_referee.py final, with the public commitments of the jobs that have data) and packages it (s6_package.py),
++with the instance's SIGMA seal files made UNREADABLE (mode 000) for the whole phase -- a close-out or package that
++tried to open SIGMA would fail; per workspace it records the outcome, whether SIGMA was opened, whether a verdict was
++due, the sigma-hygiene scan and the publishable file list (the sigma-enumeration leak test of fix_sigma/tests runs over
++these return packages).  B34 now needs a FRESH re-blinded instance (the rehearsal instance is burned by the happy
++path); B39 tests the instance reuse rule (stopped attempt -> SIGMA closed -> instance reusable; recorded release ->
++burned -> refused).
+ """
+ import argparse
+ import json
+@@ -173,6 +181,77 @@
+         p = os.path.join(ws, "publish", "outcome.json")
+         return H.load_json(p) if os.path.exists(p) else None
+ 
++    def fresh_instance(self, name):
++        """A new throw-away re-blinded instance of the BASE registration (registered tool) inside --base."""
++        d = os.path.join(self.base, name)
++        self.rm(d)
++        tool = os.path.join(H.PKG_DEFAULT, "secrets", "reblind_v4x.py")
++        r = subprocess.run([self.py, "-I", "-B", tool, "prepare", "--registration", self.reg, "--registration-sha256",
++                            self.a.registration_sha256, "--out", d], capture_output=True, text=True, cwd=self.base,
++                           env={"PATH": "/usr/bin:/bin", "HOME": os.environ.get("HOME", "/tmp")})
++        if r.returncode != 0:
++            raise SystemExit(f"fresh instance {name} not made: {(r.stdout + r.stderr)[-400:]}")
++        return d
++
++    # ------------------------------------------------------------------------------------------ package every branch
++    def package_all(self):
++        """w15 FIXER sigma: close out and package EVERY branch workspace (SIGMA seal files of the rehearsal instance
++        unreadable for the whole phase)."""
++        out = {}
++        wsd = os.path.join(self.base, "ws")
++        sig = []
++        if self.inst:
++            sd = os.path.join(self.inst, "referee_sigma")
++            sig = [os.path.join(sd, f) for f in os.listdir(sd)]
++        modes = {f: os.stat(f).st_mode & 0o777 for f in sig}
++        try:
++            for f in sig:
++                os.chmod(f, 0)
++            for name in sorted(os.listdir(wsd)):
++                ws = os.path.join(wsd, name)
++                if not os.path.exists(os.path.join(ws, "run_config.json")):
++                    continue
++                stub = os.path.join(self.base, "stubs", name)
++                stub = stub if os.path.isdir(stub) else None
++                row = dict(had_outcome=self.outcome(ws) is not None, had_return=os.path.exists(os.path.join(ws, "return")))
++                cfg = H.load_json(os.path.join(ws, "run_config.json"))
++                tampered = False
++                try:
++                    H.load_config(ws, verify=True)
++                except SystemExit as exc:
++                    tampered = True
++                    row["config_refused"] = str(exc)[:160]
++                if not row["had_outcome"]:
++                    jobs = [j for j in ("A", "B") if os.path.exists(os.path.join(ws, "handoff", f"decode_{j}.json"))
++                            and os.path.exists(os.path.join(ws, "publish", f"commitments_{j}.txt"))]
++                    pf = self.pubfiles(ws, jobs) if jobs and not tampered else []
++                    rec, _o = self.call(stub, "s4g_referee.py", "--ws", ws, "final", *pf, expect=1 if tampered else 0,
++                                        tag=f"package phase: close-out {name}")
++                    row["final_exit"] = rec["exit"]
++                if not row["had_return"]:
++                    rec, o = self.call(stub, "s6_package.py", "--ws", ws, expect=1 if tampered else 0,
++                                       tag=f"package phase: s6 {name}")
++                    row["package_exit"] = rec["exit"]
++                o = self.outcome(ws)
++                ev = [e["step"] for e in H.events(ws)]
++                due = H.verdict_due(H.load_json(H.rp(cfg, cfg["campaign"])), ws)
++                hp = os.path.join(ws, "return", "sigma_hygiene.json")
++                hy = H.load_json(hp) if os.path.exists(hp) else None
++                row.update(outcome=(o or {}).get("outcome"), verdict_due=due,
++                           sigma_opened="sigma_seal_opened" in ev,
++                           opened_map=os.path.exists(os.path.join(ws, "referee_sealed", "opened_map.json")),
++                           hygiene_findings=None if hy is None else hy["hygiene"]["n_findings"],
++                           leakscan_exit=None if hy is None else hy["leakscan_exit"],
++                           packaged=hy is not None, tampered_config=tampered)
++                row["ok"] = (tampered and not row["packaged"]) or (
++                    row["packaged"] and row["hygiene_findings"] == 0 and row["leakscan_exit"] == 0 and
++                    row["sigma_opened"] == due and row["opened_map"] == due)
++                out[name] = row
++        finally:
++            for f, m in modes.items():
++                os.chmod(f, m)
++        return out
++
+     def stopped(self, ws):
+         return [e for e in H.events(ws) if e["step"] == "attempt_stop"]
+ 
+@@ -712,7 +791,18 @@
+             ws = R.ws("b34")
+             R.rm(ws)
+             st = R.stub("b34", dict(pending_reads={}, usage_pending_reads={}))
+-            R.preflight(st, ws, extra=("--prior-attempt-ws", prior))
++            burned_refused = None
++            if R.inst:                       # w15 FIXER sigma S4: the rehearsal instance is BURNED by the happy path
++                _, o0 = R.preflight(st, ws, extra=("--prior-attempt-ws", prior), expect=1,
++                                    tag="same burned instance refused (reuse rule)")
++                burned_refused = "BURNED" in o0 and not os.path.exists(os.path.join(ws, "run_config.json"))
++                R.rm(ws)
++                inst2 = R.fresh_instance("inst_b34")
++                R.call(st, "s0_preflight.py", "--ws", ws, "--rehearsal", "--instance", inst2, "--campaign-sha256",
++                       H.load_json(os.path.join(inst2, "INSTANCE.json"))["derived_sha256"], "--prior-attempt-ws", prior,
++                       tag="preflight on a fresh instance with the prior attempt")
++            else:
++                R.preflight(st, ws, extra=("--prior-attempt-ws", prior))
+             pre = H.load_json(os.path.join(ws, "operator", "preflight.json"))
+             R.call(st, "s3_probe.py", "--ws", ws, "declare", "--set", "P1,P1b,P2")
+             snapdir = os.path.join(R.base, "ckpt", "T1", "ws", "operator")
+@@ -720,10 +810,53 @@
+             R.call(st, "s3_probe.py", "--ws", ws, "build", "--job", "P1", "--backend", "ibm_kingston")
+             _, out = R.call(st, "s3_probe.py", "--ws", ws, "submit", "--job", "P1", "--backend", "ibm_kingston",
+                             "--confirm", "P1", "--public-run-files", R.rf(ws), expect=1, tag="same-window repeat refused")
+-            return dict(ok="HARD_BUDGET" in out and pre["prior_window_counted_s"] > 0,
+-                        prior_counted_s=pre["prior_window_counted_s"])
++            return dict(ok="HARD_BUDGET" in out and pre["prior_window_counted_s"] > 0 and burned_refused is not False,
++                        prior_counted_s=pre["prior_window_counted_s"], burned_instance_refused=burned_refused)
+         R.B("B34_same_window_retry_refused_by_rule_H", b34)
+ 
++        def b39():
++            """w15 FIXER sigma S3 / S4: instance reuse rule on a FRESH instance.  Attempt 1 stops before any QPU job and
++            is closed out and packaged with the SIGMA seal files UNREADABLE -> no-conclusion, SIGMA not opened, package
++            clean, instance not burned; attempt 2 on the SAME instance -> preflight accepted (reuse allowed); a recorded
++            release of private material (s6 --record-burn) burns it -> attempt 3 refused."""
++            if not R.inst:
++                return dict(ok=True, skipped="no instance in this run")
++            inst = R.fresh_instance("inst_b39")
++            dsha = H.load_json(os.path.join(inst, "INSTANCE.json"))["derived_sha256"]
++            st = R.stub("b39", dict(pending_reads={}, usage_pending_reads={}))
++            w1, w2, w3 = R.ws("b39_a1"), R.ws("b39_a2"), R.ws("b39_a3")
++            for w in (w1, w2, w3):
++                R.rm(w)
++            pf = lambda w, *x, **k: R.call(st, "s0_preflight.py", "--ws", w, "--rehearsal", "--instance", inst,  # noqa
++                                           "--campaign-sha256", dsha, *x, **k)
++            pf(w1, tag="attempt 1 preflight (fresh instance)")
++            sig = [os.path.join(inst, "referee_sigma", f) for f in os.listdir(os.path.join(inst, "referee_sigma"))]
++            modes = {f: os.stat(f).st_mode & 0o777 for f in sig}
++            try:
++                for f in sig:
++                    os.chmod(f, 0)
++                R.call(st, "s4g_referee.py", "--ws", w1, "final", tag="attempt 1 close-out, SIGMA unreadable")
++                _, o6 = R.call(st, "s6_package.py", "--ws", w1, tag="attempt 1 package, SIGMA unreadable")
++            finally:
++                for f, m in modes.items():
++                    os.chmod(f, m)
++            hy = H.load_json(os.path.join(w1, "return", "sigma_hygiene.json"))
++            ev1 = [e["step"] for e in H.events(w1)]
++            _, o2 = pf(w2, "--prior-attempt-ws", w1, tag="attempt 2 on the SAME unburned instance accepted")
++            R.call(st, "s6_package.py", "--ws", w2, "--record-burn", "rehearsal: operator_side published",
++                   tag="record a release of private material (burns the instance)")
++            _, o3 = pf(w3, "--prior-attempt-ws", w1, "--prior-attempt-ws", w2, expect=1,
++                       tag="attempt 3 on the burned instance refused")
++            o = R.outcome(w1)
++            return dict(ok=o["outcome"] == "no-conclusion" and "sigma_seal_opened" not in ev1 and
++                        not hy["sigma_seal_opened"] and hy["hygiene"]["n_findings"] == 0 and hy["leakscan_exit"] == 0 and
++                        hy["instance"]["reusable_for_a_new_attempt"] and "PREFLIGHT OK" in o2 and "BURNED" in o3 and
++                        not os.path.exists(os.path.join(w3, "run_config.json")),
++                        attempt1_outcome=o["outcome"], attempt1_sigma_opened="sigma_seal_opened" in ev1,
++                        attempt1_hygiene_findings=hy["hygiene"]["n_findings"], attempt2_accepted="PREFLIGHT OK" in o2,
++                        attempt3_refused_burned="BURNED" in o3)
++        R.B("B39_instance_reuse_rule_sigma_closed_closeout", b39)
++
+         def b37():
+             ws, st = R.from_ckpt("T2", "b37")
+             R.call(st, "s4b_prepare.py", "--ws", ws, "--backend", "ibm_kingston", "--force", "--level", "0",
+@@ -776,7 +909,7 @@
+     ap.add_argument("--registration-sha256", required=True)
+     ap.add_argument("--seed-file", default=None, help="sealed rehearsal seed (only without --instance)")
+     ap.add_argument("--instance", default=None)
+-    ap.add_argument("--phase", default="all", choices=["happy", "branches", "all"])
++    ap.add_argument("--phase", default="all", choices=["happy", "branches", "package", "all"])
+     ap.add_argument("--only", default=None)
+     ap.add_argument("--out", required=True)
+     a = ap.parse_args(argv)
+@@ -797,14 +930,18 @@
+     if a.phase in ("branches", "all"):
+         R.branches_all(R.ws("happy"), None)
+         out["branches"] = R.branches
++    if a.phase in ("package", "all"):
++        out["package_all"] = R.package_all()
+     out["steps"] = R.steps
+     out["seconds"] = round(time.time() - t0, 1)
+     out["ok"] = all(s["ok"] for s in R.steps) and all(b["ok"] for b in R.branches.values()) and \
+-        (a.phase == "branches" or (out.get("happy", {}).get("result", {}).get("outcome") == "success"))
++        all(r["ok"] for r in out.get("package_all", {}).values()) and \
++        (a.phase in ("branches", "package") or (out.get("happy", {}).get("result", {}).get("outcome") == "success"))
+     with open(a.out, "w") as fh:
+         json.dump(out, fh, indent=1, default=str)
+     print(json.dumps(dict(ok=out["ok"], seconds=out["seconds"], happy=out.get("happy", {}).get("result", {}).get("outcome"),
+-                          branches={k: v["ok"] for k, v in R.branches.items()}), indent=1))
++                          branches={k: v["ok"] for k, v in R.branches.items()},
++                          package_all={k: v["ok"] for k, v in out.get("package_all", {}).items()}), indent=1))
+     return 0 if out["ok"] else 1
+ 
+ 
+--- a/chain/guide/ref/s0_preflight.py
++++ b/chain/guide/ref/s0_preflight.py
+@@ -20,6 +20,14 @@
+ opened); the pinned derive_check.py in modes public + psi + operator (never sigma); earlier attempts of the same
+ registration inside the registered allowance window (budget.allowance_window_days, fix F6; their counted usage enters
+ rule H).  Prints counts only (no ID, no key).
++w15 FIXER sigma (V-eval5 H2-f; THEOREM_v4_2 B4 requirements 3, 6): operator/preflight.json and RUN_FILES.sha256 hold
++the run-file inventory in PUBLIC form only (S1: the operator manifest as its salted commitment, no plain hash of it and
++no digest over one; preflight.json is published in every return package, also of a stopped attempt).  INSTANCE REUSE
++RULE (S4): a NEW workspace on an instance is refused when the instance is BURNED -- its USE_LEDGER.jsonl (or an earlier
++workspace of the same derived registration given by --prior-attempt-ws) records that the SIGMA seal was opened or that
++sigma-dependent material left the operator side (targets-job submission intent, user-recorded release); the next
++attempt then needs a NEW re-blind.  An unburned instance (attempt stopped before Job B, closed out without SIGMA) may be
++reused; the new attempt is recorded in the ledger.
+ """
+ import argparse
+ import importlib
+@@ -327,6 +335,14 @@
+         for p in problems:
+             H.say("  - " + p)
+         return 1
++    if not os.path.exists(cfg_path) and cfg.get("instance"):      # w15 FIXER sigma S4: instance reuse rule
++        burned = H.instance_burn_reasons(cfg["instance"], cfg["campaign_sha256"],
++                                         [_abs(x) for x in a.prior_attempt_ws])
++        if burned:
++            H.say("PREFLIGHT REFUSED (nothing written): the instance is BURNED -- " + "; ".join(burned[:4]))
++            H.say("  a burned instance is never used again (THEOREM_v4_2 B4 requirement 3): make a NEW re-blinded instance "
++                  "(reblind_v4x.py prepare, guide section 2) and a new $WS")
++            return 1
+     if os.path.exists(cfg_path):
+         old = H.load_json(cfg_path)
+         strip = lambda c: {k: v for k, v in c.items() if k not in ("created_utc", "attempt_id")}  # noqa: E731
+@@ -338,6 +354,8 @@
+     else:
+         H.make_workspace(ws)
+         H.dump_json(cfg, cfg_path)
++        H.instance_record(cfg, ws, "attempt_started", reused=bool(H.instance_uses(cfg["instance"]))
++                          if cfg.get("instance") else False)
+     H.make_workspace(ws)
+     rf = H.write_run_files(ws, cfg, campaign)
+     v = versions()
+@@ -345,7 +363,8 @@
+     out = dict(step="s0_preflight", time_utc=H.now_utc(), ws=ws, versions=v, rehearsal=cfg["rehearsal"],
+                registration=dict(sha256=cfg["campaign_sha256"], revision=campaign.get("revision"),
+                                  budget_mode=R["mode"], reblinded=bool(campaign.get("reblinding"))),
+-               run_files=rf, prior_window_counted_s=sum(x["counted_s"] for x in cfg.get("prior_attempts", [])),
++               run_files=rf, run_files_form="public (w15 FIXER sigma S1: operator manifest as salted commitment only)",
++               prior_window_counted_s=sum(x["counted_s"] for x in cfg.get("prior_attempts", [])),
+                settings_source="registration operator_chain" if campaign.get("operator_chain") else "chain defaults",
+                runtime_pin=st["runtime"]["pin"], ok=True)
+     sha = H.dump_json(out, os.path.join(ws, "operator", "preflight.json"))
+--- a/chain/guide/ref/s4c_audit.py
++++ b/chain/guide/ref/s4c_audit.py
+@@ -23,6 +23,11 @@
+ WITHOUT their key.
+ Outputs: $WS/referee_sealed/audit_<job>.json (KAT rows pair IDs with keys: REFEREE ONLY; target rows carry no key) and
+ $WS/operator/audit_receipt_<job>.json (verdicts, counts by role, ISA set digest, audit code sha256; no ID, no key).
++w15 FIXER sigma S2: for jobs A / B the sha256 of operator/isa/isa_manifest.json (per-ID ISA hashes: an UNSALTED
++function of sigma, THEOREM_v4_2 B4 requirement 6) is NOT written into the receipt (which every return package
++publishes); it goes to the operator-side binding file $WS/operator/isa/audit_binding_<job>.json (never public; checked by
++s4d_submit together with the receipt) and to the referee-side audit file.  The receipt keeps the sorted ISA set digest
++(sigma-invariant: the ISA texts carry no ID).  PRE keeps calib_plan.json's sha256 (public file, no instance ID).
+ Prints counts only.
+ """
+ import argparse
+@@ -154,7 +159,8 @@
+                      delivered=strip(res_deliv), isa=strip(res_isa), cal=cal_rows, registered_ok=reg_ok,
+                      hardened=dict(rows={c: dict(role=roles[c], checks=r["checks"], ok=r["ok_required"])
+                                          for c, r in hres["rows"].items()}, verdict=hres["verdict"]),
+-                     verdict=verdict, job_isa_digest=digest), os.path.join(P["sealed"], f"audit_{a.job}.json"))
++                     verdict=verdict, job_isa_digest=digest, isa_manifest_sha256=man_sha),
++                os.path.join(P["sealed"], f"audit_{a.job}.json"))
+     receipt = dict(step="s4c_audit", time_utc=H.now_utc(), job=a.job, campaign_sha256=csha, verdict=verdict,
+                    target_binding="label-invariant (fix F9): bijection onto the key set " +
+                                   ("FAILED" if binding_alarm else "ok"),
+@@ -163,7 +169,14 @@
+                    hardened=dict(required=True, verdict=hres["verdict"], n=hres["n"], n_alarm=hres["n_alarm"],
+                                  by_role=by_role, failed_checks=failed, code_sha256=codes,
+                                  required_checks=list(acfg["required_checks"])),
+-                   placement=list(placement), job_isa_digest=digest, isa_manifest_sha256=man_sha)
++                   placement=list(placement), job_isa_digest=digest)
++    if a.job == "PRE":
++        receipt["isa_manifest_sha256"] = man_sha              # calib_plan.json: public, no instance ID
++    else:                                                     # w15 FIXER sigma S2: operator side only
++        H.dump_json(dict(side="OPERATOR ONLY (never public: the ISA manifest sha256 is an unsalted function of sigma)",
++                         job=a.job, receipt_time_utc=receipt["time_utc"], campaign_sha256=csha, verdict=verdict,
++                         job_isa_digest=digest, isa_manifest_sha256=man_sha),
++                    os.path.join(P["isa"], f"audit_binding_{a.job}.json"))
+     sha = H.dump_json(receipt, os.path.join(P["operator"], f"audit_receipt_{a.job}.json"))
+     H.event(ws, "audit", job=a.job, verdict=verdict)
+     if not ok:
+--- a/chain/guide/ref/s4d_submit.py
++++ b/chain/guide/ref/s4d_submit.py
+@@ -59,9 +59,13 @@
+     if not os.path.exists(rc_path):
+         raise SystemExit(f"REFUSED: no referee audit receipt for job {job} (s4c_audit.py --job {job})")
+     rc = H.load_json(rc_path)
++    bd_path = os.path.join(P["isa"], f"audit_binding_{job}.json")      # w15 FIXER sigma S2: operator-side binding
++    bd = H.load_json(bd_path) if os.path.exists(bd_path) else {}
+     digest = H.sha256_text("\n".join(sorted(man["circuits"][c]["isa_qasm_sha256"] for c in ids)))
+     if rc["verdict"] != "ALL_CIRCUITS_MATCH_SEALED_KEYS" or rc["job_isa_digest"] != digest or \
+-            rc["isa_manifest_sha256"] != H.sha256_file(man_path) or rc["campaign_sha256"] != cfg["campaign_sha256"] or \
++            bd.get("isa_manifest_sha256") != H.sha256_file(man_path) or bd.get("job") != job or \
++            bd.get("receipt_time_utc") != rc.get("time_utc") or bd.get("job_isa_digest") != digest or \
++            rc["campaign_sha256"] != cfg["campaign_sha256"] or \
+             (rc.get("hardened") or {}).get("verdict") != "SUBMIT_ALLOWED" or not (rc.get("registered") or {}).get("ok"):
+         raise SystemExit("REFUSED: the audit receipt does not cover exactly these ISA circuits with BOTH audits clean")
+     lc = H.load_json(os.path.join(P["operator"], "layout_choice.json"))
+--- a/chain/guide/ref/s4g_referee.py
++++ b/chain/guide/ref/s4g_referee.py
+@@ -27,6 +27,12 @@
+        file) -> v4.2 per-target statuses + randomisation p-value -> referee_sealed/referee_final.json (pairs IDs with
+        keys) + publish/outcome.json (ID-free).  Without any committed data: outcome.json "no-conclusion" with the
+        recorded stop reason (the registered close-out).
++       w15 FIXER sigma S3: the SIGMA seal is opened ONLY when a verdict on the targets is due (hwlib.verdict_due: the
++       targets job has exported and analysed data).  A stopped attempt with data of the gate job only (gate STOP, rule
++       U2 / H, Job B window, Job B cut / failed / not submitted) is decided from the PSI seal alone: the pinned
++       referee_v42.unseal runs with an EMPTY sigma map (the pinned v4.1 walk stops at the gate or at "job B has no
++       analysed data" and reads no target entry; a trail that reaches the targets job fails closed), no opened map is
++       written, and outcome.json records "sigma_seal": "closed".  The instance stays reusable (guide section 2).
+ """
+ import argparse
+ import math
+@@ -245,10 +251,12 @@
+         out = dict(format="r6-campaign-v4.2-closeout/1", time_utc=H.now_utc(), campaign_sha256=csha,
+                    outcome="no-conclusion", reason=reason, stop_events=stops, jobs_with_committed_data=[],
+                    per_target_sorted_by_key=[], n_certified_correct=0, n_false_reported=0,
++                   sigma_seal="closed (no verdict due; w15 FIXER sigma S3)",
+                    note="registered close-out: an attempt without campaign data ends with no conclusion; publish this "
+                         "record with the pre-job / probe reports")
+         sha = H.dump_json(out, os.path.join(P["publish"], "outcome.json"))
+-        H.event(ws, "final", outcome="no-conclusion", closeout=True)
++        H.event(ws, "final", outcome="no-conclusion", closeout=True, sigma_opened=False)
++        H.instance_record(cfg, ws, "closeout_sigma_closed")
+         H.say(f"CLOSE-OUT: no-conclusion ({reason})  -> publish/outcome.json sha256 {sha}")
+         return 0
+     RV, ctx = ctx42(cfg, campaign, ws)
+@@ -269,8 +277,11 @@
+         tids = [str(p["id"]) for p in H.job_by_name(campaign, tj[0])["pubs"] if p["role"] == "target"]
+         binding = H.circuit_bound_keys(cfg, campaign, tids)
+     opened = {}
++    due = H.verdict_due(campaign, ws)                                  # w15 FIXER sigma S3
+ 
+     def open_sigma():                                                  # SIGMA seal: called by unseal after Rep
++        if not due:                                                    # no target data: the seal stays CLOSED
++            return {"circuits": {}}
+         opened["sigma"] = H.load_sigma_checked(cfg, campaign, ws)
+         return opened["sigma"]
+     PO = H.load_module(cfg, campaign, "pub_order")
+@@ -286,16 +297,24 @@
+     sp = os.path.join(P["publish"], f"submission_{campaign['job_b_pub_order']['job']}.json")
+     sub = H.load_json(sp) if os.path.exists(sp) else None
+     res = RV.unseal(ctx, pre, decodes, kfgs, shots, psi, open_sigma, sealed_order, sub, published, binding=binding)
+-    H.dump_json(dict(side="REFEREE ONLY", time_utc=H.now_utc(), campaign_sha256=csha, result=res, stop_events=stops),
+-                os.path.join(P["sealed"], "referee_final.json"))
+-    if "sigma" not in opened:                                          # leak scan of the package needs the full map
+-        opened["sigma"] = H.load_sigma_checked(cfg, campaign, ws)
+-    H.dump_json(dict(H.merged_map(psi, opened["sigma"]), side="REFEREE ONLY (opened after the final verdict)"),
+-                os.path.join(P["sealed"], "opened_map.json"))
++    if not due and any(t.get("kind") == "targets" for t in (res.get("trail") or [])):
++        raise SystemExit("REFUSED (fail closed): the verdict walk reached the targets job although no verdict is due")
++    H.dump_json(dict(side="REFEREE ONLY", time_utc=H.now_utc(), campaign_sha256=csha, result=res, stop_events=stops,
++                     sigma_seal="opened" if due else "closed (no verdict due)"),
++                os.path.join(P["sealed"], "referee_final.json"))
++    if due:
++        if "sigma" not in opened:                                      # leak scan of the package needs the full map
++            opened["sigma"] = H.load_sigma_checked(cfg, campaign, ws)
++        H.dump_json(dict(H.merged_map(psi, opened["sigma"]), side="REFEREE ONLY (opened after the final verdict)"),
++                    os.path.join(P["sealed"], "opened_map.json"))
++    else:
++        H.instance_record(cfg, ws, "closeout_sigma_closed", jobs_with_data=sorted(data))
+     summ = RV.public_summary(ctx, res)
+-    summ.update(time_utc=H.now_utc(), stop_events=stops, jobs_with_committed_data=sorted(data))
++    summ.update(time_utc=H.now_utc(), stop_events=stops, jobs_with_committed_data=sorted(data),
++                sigma_seal="opened by this final verdict" if due else
++                "closed (no verdict due: the targets job has no analysed data; w15 FIXER sigma S3)")
+     sha = H.dump_json(summ, os.path.join(P["publish"], "outcome.json"))
+-    H.event(ws, "final", outcome=res["outcome"])
++    H.event(ws, "final", outcome=res["outcome"], sigma_opened=due)
+     rnd = summ.get("randomisation")
+     H.say(f"CAMPAIGN OUTCOME: {res['outcome']}  ({res.get('reason')})")
+     H.say(f"certified correct {res.get('n_certified_correct')}/{res.get('n_targets')}, false certifications reported "
+--- a/chain/guide/ref/s6_package.py
++++ b/chain/guide/ref/s6_package.py
+@@ -15,13 +15,32 @@
+ Refuses a file that looks like a credential or account identifier (API key / token fields, instance CRN,
+ qiskit-ibm.json): remove that file from $WS (it should never have been written there), re-run; if the IBM API key was
+ ever written into $WS, rotate it in the IBM Cloud console (guide 6.3).
++
++w15 FIXER sigma (V-eval5 H2-f; THEOREM_v4_2 B4 requirements 3, 6, 12):
++  * PUBLISHABLE part = return/public/ + return/SHA256SUMS (lists ONLY the publishable files) + return/leakscan_public.json
++    + return/sigma_hygiene.json.  operator_side/ and referee_sealed/ are PRIVATE; each has its own SHA256SUMS inside (v4.2
++    listed their per-ID / sealed file hashes in the one top-level SHA256SUMS).  Publishing any private part (or handing
++    it over) BURNS the instance: record it with `--record-burn "<what>"` (guide section 2).
++  * the SIGMA seal is NEVER opened here (v4.2 opened it for the leak scan of a close-out).  The leak scan uses
++    referee_sealed/opened_map.json when the final verdict wrote it (a verdict was due); otherwise a temporary map
++    (PSI seal + the audits' label-invariant target binding, no seal read) inside a 0700 directory under referee_sealed/,
++    deleted right after the scan and never packaged.
++  * sigma-hygiene scan: every unsalted sigma-dependent value the operator / referee side holds (hwlib
++    sigma_dependent_digests: plain / canonical sha256 of the operator manifest and of the ISA manifest, per-ID circuit /
++    ISA / QPY hashes, the v4.2-style run-file digest, sha256 of every referee-side file) is searched in every publishable
++    file (full value or a >= 12-hex prefix).  Any finding -> exit 1 (do not publish; report).
++  * return/sigma_hygiene.json (publishable; counts, labels, no value, no ID): SIGMA seal state, verdict due, instance
++    burn state, scan results.  Exit 0 only if both scans are clean and the SIGMA seal was opened only with a verdict due.
++Usage (record a release of private material; writes nothing else):  $PY -I s6_package.py --ws $WS --record-burn "<what>"
+ """
+ import argparse
++import json
+ import os
+ import re
+ import shutil
+ import subprocess
+ import sys
++import tempfile
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ import hwlib as H  # noqa: E402
+@@ -44,15 +63,56 @@
+     return None
+ 
+ 
++def sums(paths, rel_to):
++    out = []
++    for p in paths:
++        out.append(f"{H.sha256_file(p)}  {os.path.relpath(p, rel_to)}")
++    return "\n".join(sorted(out, key=lambda x: x.split("  ", 1)[1])) + "\n"
++
++
++def files_under(d):
++    return [os.path.join(dp, f) for dp, _dn, fs in os.walk(d) for f in sorted(fs)]
++
++
++def scan_map(cfg, campaign, ws, P):
++    """(path, kind, tmpdir) of the ID -> key map for the pinned leak scan.  Never opens the SIGMA seal."""
++    opened = os.path.join(P["sealed"], "opened_map.json")              # written by the final verdict (verdict due)
++    if os.path.exists(opened):
++        return opened, "opened map (SIGMA opened by the final verdict)", None
++    tmp = tempfile.mkdtemp(prefix=".s6_scanmap_", dir=P["sealed"])
++    os.chmod(tmp, 0o700)
++    psi = H.load_psi_checked(cfg, campaign)
++    m = {"circuits": dict(psi["circuits"])}
++    t = H.targets_job(campaign)
++    tids = [str(p["id"]) for p in H.job_by_name(campaign, t)["pubs"] if p["role"] == "target"] if t else []
++    bound = H.circuit_bound_keys(cfg, campaign, tids) if tids else {}  # label-invariant, operator side, no seal
++    for cid, k in bound.items():
++        if isinstance(k, int):
++            m["circuits"][cid] = dict(role="target", key=k)
++    p = os.path.join(tmp, "scan_map.json")
++    fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
++    with os.fdopen(fd, "w") as fh:
++        json.dump(dict(m, side="REFEREE ONLY (temporary scan map; SIGMA seal closed; deleted after the scan)"), fh)
++    return p, "PSI seal + label-invariant target binding (SIGMA seal CLOSED: no verdict due)", tmp
++
++
+ def main(argv=None):
+     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+     ap.add_argument("--ws", required=True)
+     ap.add_argument("--python", default=sys.executable)
++    ap.add_argument("--record-burn", default=None, help="record that private sigma-dependent material left the operator "
++                                                         "side (burns the instance); nothing else is done")
+     a = ap.parse_args(argv)
+     ws = os.path.abspath(os.path.expanduser(a.ws))
+     cfg = H.load_config(ws)
+     campaign, csha, cpath = H.load_campaign(cfg)
+     P = H.ws_paths(ws)
++    if a.record_burn is not None:
++        if not cfg.get("instance"):
++            raise SystemExit("REFUSED: this workspace has no re-blinded instance")
++        H.instance_record(cfg, ws, "user_recorded_release", what=str(a.record_burn)[:200])
++        H.say("instance BURNED (recorded in $INST/USE_LEDGER.jsonl): a new attempt needs a new re-blinded instance")
++        return 0
+     if not os.path.exists(os.path.join(P["publish"], "outcome.json")):
+         raise SystemExit("REFUSED: package only after the final verdict or the close-out (s4g_referee.py final)")
+     R = P["ret"]
+@@ -74,7 +134,8 @@
+             if os.path.isfile(os.path.join(d, f)):
+                 plan.append((os.path.join(d, f), os.path.join(pub, f)))
+     for f in sorted(os.listdir(P["sealed"])):
+-        plan.append((os.path.join(P["sealed"], f), os.path.join(sea, f)))
++        if os.path.isfile(os.path.join(P["sealed"], f)):
++            plan.append((os.path.join(P["sealed"], f), os.path.join(sea, f)))
+     plan.append((os.path.join(ws, "run_config.json"), os.path.join(pub, "run_config.json")))
+     bad = [(s, m) for s, _ in plan for m in [scan_secret(s)] if m]
+     if bad:
+@@ -94,23 +155,56 @@
+     targets = [os.path.join(dp, f) for dp, _dn, fs in os.walk(pub) for f in fs
+                if not f.startswith(("decode_", "kfg_", "dupblock_"))]
+     out_json = os.path.join(R, "leakscan_public.json")
+-    opened = os.path.join(P["sealed"], "opened_map.json")             # fix F9: written by the final verdict
+-    if not os.path.exists(opened):
+-        H.dump_json(dict(H.merged_map(H.load_psi_checked(cfg, campaign), H.load_sigma_checked(cfg, campaign, ws)),
+-                         side="REFEREE ONLY (opened after the final verdict / close-out)"), opened)
+-    r = subprocess.run([a.python, "-I", LS, "--sealed", opened, *targets, "--json",
+-                        out_json, "--rel-to", R], capture_output=True, text=True)
+-    sums = []
+-    for dp, _dn, fs in os.walk(R):
+-        for f in sorted(fs):
+-            p = os.path.join(dp, f)
+-            sums.append(f"{H.sha256_file(p)}  {os.path.relpath(p, R)}")
++    smap, map_kind, tmp = scan_map(cfg, campaign, ws, P)              # never opens the SIGMA seal (S3)
++    try:
++        r = subprocess.run([a.python, "-I", "-B", LS, "--sealed", smap, *targets, "--json",
++                            out_json, "--rel-to", R], capture_output=True, text=True)
++    finally:
++        if tmp:
++            shutil.rmtree(tmp, ignore_errors=True)
++    # ------------------------------------------------------------------ sums: publishable part / private parts
+     with open(os.path.join(R, "SHA256SUMS"), "w") as fh:
+-        fh.write("\n".join(sorted(sums, key=lambda s: s.split("  ", 1)[1])) + "\n")
+-    H.event(ws, "package", leakscan_exit=r.returncode)
+-    H.say(f"package {R}: {len(sums)} files; leakscan exit {r.returncode} "
+-          f"({'clean' if r.returncode == 0 else 'FINDINGS: see leakscan_public.json'})")
+-    return 0 if r.returncode == 0 else 1
++        fh.write(sums(files_under(pub) + [out_json], R))
++    for d in (ops, sea):
++        body = sums(files_under(d), d)
++        with open(os.path.join(d, "SHA256SUMS"), "w") as fh:
++            fh.write(body)
++    # ------------------------------------------------------------------ sigma hygiene (S5)
++    forbidden = H.sigma_dependent_digests(cfg, campaign, ws)
++    publishable = [pub, os.path.join(R, "SHA256SUMS"), out_json]
++    hyg = H.hygiene_scan(publishable, forbidden, rel_to=R)
++    ev = H.events(ws)
++    sigma_opened = any(e.get("step") == "sigma_seal_opened" for e in ev)
++    due = H.verdict_due(campaign, ws)
++    burned = H.instance_burn_reasons(cfg["instance"]) if cfg.get("instance") else []
++    rep = dict(format="r6-return-sigma-hygiene/1", time_utc=H.now_utc(), campaign_sha256=csha,
++               publishable=["public/", "SHA256SUMS", "leakscan_public.json", "sigma_hygiene.json"],
++               private=["operator_side/ (own SHA256SUMS)", "referee_sealed/ (own SHA256SUMS)"],
++               verdict_due=due, sigma_seal_opened=sigma_opened, sigma_opened_only_with_verdict_due=(not sigma_opened) or due,
++               leakscan_map=map_kind, leakscan_exit=r.returncode,
++               instance=None if not cfg.get("instance") else dict(burned=bool(burned), n_burn_records=len(burned),
++                                                                  reusable_for_a_new_attempt=not burned),
++               hygiene=dict(n_files=hyg["n_files"], n_forbidden_values=hyg["n_forbidden_values"],
++                            n_findings=hyg["n_findings"], findings=hyg["findings"],
++                            note="forbidden = every unsalted sigma-dependent digest of the operator / referee side "
++                                 "(hwlib.sigma_dependent_digests); searched as full value and as >= 12-hex prefix"))
++    H.dump_json(rep, os.path.join(R, "sigma_hygiene.json"))
++    ok = r.returncode == 0 and hyg["n_findings"] == 0 and rep["sigma_opened_only_with_verdict_due"]
++    H.event(ws, "package", leakscan_exit=r.returncode, hygiene_findings=hyg["n_findings"], sigma_opened=sigma_opened,
++            verdict_due=due)
++    H.instance_record(cfg, ws, "package", hygiene_findings=hyg["n_findings"], leakscan_exit=r.returncode)
++    n = len(files_under(R))
++    H.say(f"package {R}: {n} files; leakscan exit {r.returncode} "
++          f"({'clean' if r.returncode == 0 else 'FINDINGS: see leakscan_public.json'}); sigma hygiene "
++          f"{hyg['n_findings']} finding(s) over {hyg['n_forbidden_values']} forbidden values")
++    H.say(f"  SIGMA seal: {'opened by the final verdict' if sigma_opened else 'CLOSED'} (verdict due: {due}); leak-scan "
++          f"map: {map_kind}")
++    if cfg.get("instance"):
++        H.say("  instance: " + ("BURNED -- a new attempt needs a NEW re-blind" if burned else
++                                "not burned -- reusable for a new attempt (guide section 2); keep operator_side/ and "
++                                "referee_sealed/ private (publishing them burns it: --record-burn)"))
++    H.say("  publish ONLY: return/public/, return/SHA256SUMS, return/leakscan_public.json, return/sigma_hygiene.json")
++    return 0 if ok else 1
+ 
+ 
+ if __name__ == "__main__":
+--- a/tools/t_sigma_leak_enum.py
++++ b/tools/t_sigma_leak_enum.py
+@@ -1,25 +1,45 @@
+-"""t_sigma_leak_enum.py -- w14 PART integrate, regression test for V-theory42 code finding B-1 (THEOREM_v4_2 section B4
+-requirements 6, 7): can sigma be recovered from the PUBLIC files of a re-blinded instance by enumerating assignments?
++"""t_sigma_leak_enum.py -- regression test for V-theory42 code finding B-1 and V-eval5 H2-f (THEOREM_v4_2 section B4
++requirements 6, 7): can sigma be recovered from PUBLISHABLE files by enumerating ALL assignments?
+ 
+-Attacker model (the repository is auto-pushed): the attacker has the public files of the instance (derived
+-registration, analyst view, allow-list, COMMITMENTS.txt), the exposed v4.1 circuits / operator manifest / sealed map
+-(w8_hdirect, in the repository) and the source of both re-blind tool versions.  For EVERY assignment (10! target
+-bijections x 2! KAT bijections = 7,257,600) it computes every unkeyed digest the tools could publish:
+-  * sha256 of the operator manifest (dump and canonical form; v1 and v2 'note' text),
+-  * sha256 of the joint sealed map (v1 format), of the v2 SIGMA map and PSI map (dump and canonical form),
+-and it checks per ID the sha256 of every candidate circuit text (old circuit with the ID line replaced).  A digest
+-found among the 64-hex values of the public files recovers the assignment.  Prefix-sharing DFS over the slots in the
+-order the bytes are hashed (sha256 state copies), split over worker processes by the first target slot.
++v2 (w15 FIXER sigma): named publishable SETS (e.g. the return package of every rehearsal branch), the return-package
++families of V-eval5 H2-f, prefix matching of truncated hashes, template validation against the real operator-side
++values, and per-set attribution.  v1 behaviour (--instance [--extra-public DIR]) is unchanged.
+ 
+-  $PY -I -B tools/t_sigma_leak_enum.py --instance <dir> [--workers 8] [--json out.json]
+-         [--check-sealed]   # negative control only: compare a recovered assignment with the instance's sealed map
+-                            # (read through the pinned referee load_sealed: leak-scan code, never printed)
++Attacker model (the repository is auto-pushed): the attacker has every publishable file (instance public files;
++per set: e.g. return/public/, return/SHA256SUMS, return/leakscan_public.json, return/sigma_hygiene.json, publish/),
++the exposed v4.1 circuits / operator manifest / sealed map (w8_hdirect, in the repository), the source of every tool
++version and every run configuration (run_config.json is published).  For EVERY assignment (10! target bijections x 2!
++KAT bijections = 7,257,600) it computes every unkeyed digest a chain version could publish:
++  pi-families (which base circuit sits behind each new ID):
++    operator_manifest_{v1,v2}_{dump,canonical}   sha256 of the operator manifest (tool formats)
++    run_files_digest_v42[<ws>]                    v4.2 preflight / events: digest of the FULL run-file inventory with the
++                                                  plain manifest sha256 inside (H2-f, second order; one template per
++                                                  distinct workspace inventory given by --ws)
++  kappa-families (which key each new ID carries):
++    joint_map_v1_{dump,canonical}, sigma_map_v2_{dump,canonical}, psi_map_v2_{dump,canonical}
++    opened_map_{s4g,s6v42}_{dump,canonical}       the referee's opened (PSI + SIGMA) map as written by s4g final / the
++                                                  v4.2 s6 close-out (sha256 listed by a v4.2 top-level SHA256SUMS)
++  per-ID families:
++    per_id_circuit_hash                           sha256 of every candidate circuit text (old circuit, new ID line)
++    isa_hash_next_to_id[<ws>]                     a per-key ISA / QPY sha256 written on a line that names an ID (the
++                                                  v4.2 SHA256SUMS listing operator_side/isa/<ID>.qasm); attacker power
++                                                  ASSUMED: can reproduce the transpilation (fake backend / published
++                                                  backend snapshot and layout), i.e. knows the ISA hash of every key
++Match: a candidate equals a publishable 64-hex token, or a publishable hex token of >= 12 characters is its prefix.
++Validation (template correctness; leak-scan code; the values are never printed): the plain sha256 of the operator
++manifest, of the SIGMA / PSI map files, the real v4.2-style run-file digest of every --ws, and the sha256 of every
++opened_map.json found under the --ws directories must each be produced by EXACTLY ONE enumerated assignment.
++
++  $PY -I -B tools/t_sigma_leak_enum.py --instance <dir> [--set NAME=PATH[,PATH..] ...] [--ws <workspace> ...]
++         [--workers 3] [--json out.json] [--check-sealed] [--extra-public DIR ...]
+ Prints counts only (no ID, no key).
+ """
+ import argparse
+ import hashlib
++import importlib.util
+ import itertools
+ import json
++import math
+ import os
+ import re
+ import sys
+@@ -29,34 +49,65 @@
+ sys.dont_write_bytecode = True
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ INTEG = os.path.dirname(HERE)
+-sys.path.insert(0, os.path.join(INTEG, "chain", "secrets"))
+-import reblind_v4x as RB  # noqa: E402  (helpers only: canonical, dump_bytes, norm/ID line regex, R6)
++SEC = os.environ.get("R6_SIGMA_ENUM_SECRETS") or os.path.join(INTEG, "chain", "secrets")
++if not os.path.exists(os.path.join(SEC, "reblind_v4x.py")):
++    SEC = os.path.join(INTEG, "base", "chain", "secrets")
++sys.path.insert(0, SEC)
++import reblind_v4x as RB  # noqa: E402  (helpers only: canonical, dump_bytes, ID line regex, R6, load_verified)
+ 
+ NOTE_V1 = ("OPERATOR manifest of a re-blinded instance (reblind_v4x; per-ID circuit hashes: never publish "
+            "before the final verdict)")
+ NOTE_V2 = ("OPERATOR manifest of a re-blinded instance (reblind_v4x v2; per-ID circuit hashes: operator "
+            "side only, never published before the final verdict; its public trace is the SALTED "
+            "operator_manifest_commitment_sha256)")
++OPENED_SIDES = (("s4g", "REFEREE ONLY (opened after the final verdict)"),
++                ("s6v42", "REFEREE ONLY (opened after the final verdict / close-out)"))
++HEXTOK = re.compile(r"(?<![0-9a-f])[0-9a-f]{12,}(?![0-9a-f])")
++MANIFEST_PUBLIC_KEY = "INSTANCE:operator manifest (salted commitment)"
+ G = {}
+ 
+ 
+-def public_hexes(inst_dir, inst, extra_dirs=()):
+-    """64-hex values of the instance's public files plus every file of the given extra public directories (e.g. a
+-    run workspace's publish/ directory: RUN_FILES.sha256, probe / pre-job reports, gate file, commitments, shot hashes,
+-    submission record, dupblock, outcome)."""
+-    files = [os.path.join(inst_dir, f) for f in (inst["derived_registration"], inst["public"]["analyst_view"],
+-                                                 inst["public"]["allowlist"], inst["public"]["commitments"])]
+-    for d in extra_dirs:
+-        for dp, _dn, fs in os.walk(d):
+-            files += [os.path.join(dp, f) for f in sorted(fs)]
+-    t = "".join(open(f, encoding="utf-8", errors="ignore").read() for f in files)
+-    return set(RB.HEX64.findall(t)), len(files)
++# ============================================================================================ publishable tokens
++def tokens_of(paths):
++    toks, n = {}, 0
++    files = []
++    for p in paths:
++        if os.path.isdir(p):
++            for dp, _dn, fs in os.walk(p):
++                files += [os.path.join(dp, f) for f in sorted(fs)]
++        elif os.path.isfile(p):
++            files.append(p)
++    lines = []
++    for f in files:
++        with open(f, "rb") as fh:
++            t = fh.read().decode("utf-8", errors="ignore").lower()
++        n += 1
++        for tok in HEXTOK.findall(t):
++            toks[tok] = toks.get(tok, 0) + 1
++        lines += [ln for ln in t.splitlines() if HEXTOK.search(ln)]
++    return set(toks), n, lines
+ 
+ 
++def instance_public_files(inst_dir, inst):
++    return [os.path.join(inst_dir, f) for f in (inst["derived_registration"], inst["public"]["analyst_view"],
++                                                inst["public"]["allowlist"], inst["public"]["commitments"])]
++
++
++# ============================================================================================ templates
+ def placeholder_template(obj_fn, slots, form, quoted):
+     """Bytes of obj_fn(placeholder per slot) split into pieces around the slots (in byte order)."""
+     ph = {s: f"@@SLOT{i:02d}@@" for i, s in enumerate(slots)}
+-    b = (RB.dump_bytes if form == "dump" else RB.canonical)(obj_fn(ph))
++    o = obj_fn(ph)
++    if form == "dump":
++        b = RB.dump_bytes(o)
++    elif form == "canonical":
++        b = RB.canonical(o)
++    elif form == "hwdump":                        # hwlib.dump_json: indent=1, sort_keys, no newline
++        b = json.dumps(o, indent=1, sort_keys=True, default=str, ensure_ascii=False).encode("utf-8")
++    elif form == "hwcanonical":                   # hwlib.canonical
++        b = json.dumps(o, sort_keys=True, separators=(",", ":"), ensure_ascii=True, default=str).encode()
++    else:
++        raise ValueError(form)
+     text = b.decode("utf-8")
+     order = sorted(slots, key=lambda s: text.index(ph[s]))
+     pieces, rest = [], text
+@@ -68,7 +119,44 @@
+     return order, pieces
+ 
+ 
+-def build_templates(inst_dir):
++def load_hwlib(ws):
++    cfg = json.load(open(os.path.join(ws, "run_config.json")))
++    p = os.path.join(cfg["r6_dir"], cfg["package"], "guide", "ref", "hwlib.py")
++    name = "enum_hwlib_" + hashlib.sha256(p.encode()).hexdigest()[:10]
++    if name in sys.modules:
++        return sys.modules[name], cfg
++    sys.path.insert(0, os.path.dirname(p))
++    spec = importlib.util.spec_from_file_location(name, p)
++    m = importlib.util.module_from_spec(spec)
++    sys.modules[name] = m
++    spec.loader.exec_module(m)
++    return m, cfg
++
++
++def inventory_template(ws):
++    """(prefix bytes, suffix bytes, real digest) of the v4.2 FULL run-file digest of a workspace: sorted 'k:v\\n' lines
++    with the instance manifest's abs path -> plain sha256 (the slot); other instance files under their abs path."""
++    H, cfg = load_hwlib(ws)
++    camp = json.load(open(H.rp(cfg, cfg["campaign"])))
++    inv = H.inventory(cfg, camp, ws)
++    full = {}
++    by_base = {os.path.basename(cfg[k]): cfg[k] for k in ("analyst_view", "allowlist", "manifest")}
++    for k, v in inv.items():
++        if k == MANIFEST_PUBLIC_KEY:
++            continue
++        if k.startswith("INSTANCE:"):
++            full[by_base[k.split(":", 1)[1]]] = v
++        else:
++            full[k] = v
++    full[cfg["manifest"]] = "@@SLOT@@"
++    text = "".join(f"{k}:{v}\n" for k, v in sorted(full.items()))
++    a, b = text.split("@@SLOT@@")
++    with open(H.rp(cfg, cfg["manifest"]), "rb") as fh:
++        real = hashlib.sha256((a + hashlib.sha256(fh.read()).hexdigest() + b).encode()).hexdigest()
++    return a.encode(), b.encode(), real, cfg
++
++
++def build(inst_dir, ws_list):
+     inst = json.load(open(os.path.join(inst_dir, "INSTANCE.json")))
+     D = json.load(open(os.path.join(inst_dir, inst["derived_registration"])))
+     bfile = inst["base_registration"]["file"]
+@@ -78,7 +166,6 @@
+         for p in j["pubs"]:
+             if p["role"] in RB.ROLES_RB:
+                 roles[p["id"]] = p["role"]
+-    # exposed base material (the attacker's inputs)
+     reg_old = {p["id"]: p["role"] for j in F["jobs"] for p in j["pubs"] if p["role"] in RB.ROLES_RB}
+     RF = RB.load_verified(os.path.join(RB.R6, "w10_tools/referee/referee.py"), F["pins"]["w10_tools/referee/referee.py"],
+                           "enum_referee")
+@@ -113,7 +200,7 @@
+         for form in ("dump", "canonical"):
+             order, pieces = placeholder_template(opman_fn(note), nids, form, quoted=False)
+             templates.append(dict(name=f"operator_manifest_{note_name}_{form}", order=order, pieces=pieces,
+-                                  value="circuit_hash", ids=order))
++                                  value="circuit_hash", space="pi"))
+ 
+     def map_fn(fmt, which, extra=None):
+         def f(ph):
+@@ -125,35 +212,120 @@
+         return f
+ 
+     for form in ("dump", "canonical"):
+-        sl = [n for n in nids]
+-        order, pieces = placeholder_template(map_fn("r6-reblind-v4x-sealed/1", RB.ROLES_RB), sl, form, quoted=True)
+-        templates.append(dict(name=f"joint_map_v1_{form}", order=order, pieces=pieces, value="key", ids=order))
++        order, pieces = placeholder_template(map_fn("r6-reblind-v4x-sealed/1", RB.ROLES_RB), nids, form, quoted=True)
++        templates.append(dict(name=f"joint_map_v1_{form}", order=order, pieces=pieces, value="key", space="kappa"))
+         sl = [n for n in nids if roles[n] == "target"]
+         order, pieces = placeholder_template(map_fn("r6-reblind-v4x-sigma/1", ("target",), dict(
+             seal="SIGMA (target assignment; opened only by the final verdict)")), sl, form, quoted=True)
+-        templates.append(dict(name=f"sigma_map_v2_{form}", order=order, pieces=pieces, value="key", ids=order))
++        templates.append(dict(name=f"sigma_map_v2_{form}", order=order, pieces=pieces, value="key", space="kappa_t"))
+         sl = [n for n in nids if roles[n] in ("kat", "kf")]
+         order, pieces = placeholder_template(map_fn("r6-reblind-v4x-psi/1", ("kat", "kf"), dict(
+             seal="PSI (KAT keys + key-free KF; read by gate / validity / audit)")), sl, form, quoted=True)
+-        templates.append(dict(name=f"psi_map_v2_{form}", order=order, pieces=pieces, value="key", ids=order))
+-    return dict(inst=inst, roles=roles, keys=keys, circ_hash=circ_hash, templates=templates, nids=nids)
++        templates.append(dict(name=f"psi_map_v2_{form}", order=order, pieces=pieces, value="key", space="kappa_k"))
++
++    def opened_fn(side):
++        def f(ph):
++            return {"circuits": {n: dict(role=roles[n], key=ph[n]) for n in nids}, "side": side}
++        return f
++    for sname, side in OPENED_SIDES:
++        for form in ("hwdump", "hwcanonical"):
++            order, pieces = placeholder_template(opened_fn(side), nids, form, quoted=True)
++            templates.append(dict(name=f"opened_map_{sname}_{form}", order=order, pieces=pieces, value="key",
++                                  space="kappa"))
++    # ---- per-workspace templates
++    inv_t, isa_pairs, validation = [], {}, {}
++    rows = {}
++    with open(os.path.join(inst_dir, inst["operator"]["manifest"]), "rb") as fh:
++        om_raw = fh.read()
++    om = json.loads(om_raw.decode("utf-8"))
++    validation["operator_manifest_v2_dump"] = [hashlib.sha256(om_raw).hexdigest()]
++    validation["operator_manifest_v2_canonical"] = [hashlib.sha256(RB.canonical(om)).hexdigest()]
++    bound = {}
++    for c in om["circuits"]:                       # label-invariant binding (operator side; no seal read)
++        ks = [k for k in keys[roles[c["id"]]] if circ_hash[(c["id"], k)] == c["sha256"]]
++        bound[c["id"]] = ks[0] if len(ks) == 1 else "NO_MATCH"
++    for which, rel in (("sigma_map_v2_dump", (inst.get("sigma") or {}).get("map")),
++                       ("psi_map_v2_dump", (inst.get("psi") or {}).get("map"))):
++        if rel and os.path.exists(os.path.join(inst_dir, rel)):
++            try:
++                validation[which] = [RB.sha_f(os.path.join(inst_dir, rel))]
++            except PermissionError:
++                pass
++    seen_inv = {}
++    opened_real = set()
++    for ws in ws_list:
++        try:
++            a, b, real, cfg = inventory_template(ws)
++        except Exception as exc:                   # a workspace whose run files changed (tampered config) etc.
++            isa_pairs.setdefault("_skipped_ws", []).append(f"{os.path.basename(ws)}: {type(exc).__name__}")
++            continue
++        if os.path.realpath(cfg.get("instance") or "") != os.path.realpath(inst_dir):
++            continue
++        key = (a, b)
++        if key not in seen_inv:
++            seen_inv[key] = len(inv_t)
++            inv_t.append(dict(name=f"run_files_digest_v42[{len(inv_t)}]", prefix=a, suffix=b, ws=[os.path.basename(ws)]))
++            validation.setdefault("run_files_digest_v42", []).append(real)
++        else:
++            inv_t[seen_inv[key]]["ws"].append(os.path.basename(ws))
++        om_p = os.path.join(ws, "referee_sealed", "opened_map.json")
++        if os.path.exists(om_p):
++            opened_real.add(RB.sha_f(om_p))
++        im = os.path.join(ws, "operator", "isa", "isa_manifest.json")
++        if os.path.exists(im):
++            m = json.load(open(im))
++            for nid, row in (m.get("circuits") or {}).items():
++                if nid in bound and isinstance(bound[nid], (int, type(None))):
++                    for k2 in ("isa_qasm_sha256", "qpy_sha256"):
++                        isa_pairs.setdefault((roles[nid], bound[nid]), set()).add(row[k2])
++    if opened_real:
++        validation["opened_map_s4g_hwdump"] = sorted(opened_real)
++    ids_by_role = {r: [n for n in nids if roles[n] == r] for r in RB.ROLES_RB}
++    return dict(inst=inst, roles=roles, keys=keys, circ_hash=circ_hash, templates=templates, nids=nids, inv_t=inv_t,
++                isa_pairs={k: sorted(v) for k, v in isa_pairs.items() if k != "_skipped_ws"},
++                skipped_ws=isa_pairs.get("_skipped_ws", []), validation=validation, ids_by_role=ids_by_role)
+ 
+ 
++# ============================================================================================ enumeration workers
+ def slot_value(T, nid, k):
+     if T["value"] == "circuit_hash":
+         return G["circ_hash"][(nid, k)].encode()
+     return b"null" if k is None else str(k).encode()
+ 
+ 
+-def dfs(T, idx, h, used, pub, found, assign):
++def hit(h):
++    if h in G["full"]:
++        return True
++    for t in G["pre"].get(h[:12], ()):
++        if h.startswith(t):
++            return True
++    return False
++
++
++def leaf(T, hx, assign, out):
++    out["n"] += 1
++    if hit(hx):
++        out["found"].append((T["name"], dict(assign)))
++    for v in G["valset"].get(T["name"], ()):
++        if hx == v:
++            out["val"][T["name"]] = out["val"].get(T["name"], 0) + 1
++    if T["name"] == "operator_manifest_v2_dump" and G["inv_t"]:
++        hb = hx.encode()
++        for it in G["inv_t"]:
++            d = hashlib.sha256(it["prefix"] + hb + it["suffix"]).hexdigest()
++            if hit(d):
++                out["found"].append((it["name"], dict(assign)))
++            if d in G["valset"].get("run_files_digest_v42", ()):
++                out["val"]["run_files_digest_v42"] = out["val"].get("run_files_digest_v42", 0) + 1
++
++
++def dfs(T, idx, h, used, assign, out):
+     order, pieces = T["order"], T["pieces"]
+     if idx == len(order):
+-        if h.hexdigest() in pub:
+-            found.append(dict(assign))
+-        return 1
++        leaf(T, h.hexdigest(), assign, out)
++        return
+     nid = order[idx]
+     r = G["roles"][nid]
+-    n = 0
+     for k in G["keys"][r]:
+         if (r, k) in used:
+             continue
+@@ -161,87 +333,159 @@
+         h2.update(slot_value(T, nid, k) + pieces[idx + 1])
+         used.add((r, k))
+         assign[nid] = k
+-        n += dfs(T, idx + 1, h2, used, pub, found, assign)
++        dfs(T, idx + 1, h2, used, assign, out)
+         used.discard((r, k))
+         del assign[nid]
+-    return n
+ 
+ 
+ def worker(args):
+     ti, first_key = args
+     T = G["templates"][ti]
+-    order = T["order"]
+-    nid0 = order[0]
++    nid0 = T["order"][0]
+     r0 = G["roles"][nid0]
+     h = hashlib.sha256(T["pieces"][0])
+     h.update(slot_value(T, nid0, first_key) + T["pieces"][1])
+-    found = []
+-    n = dfs(T, 1, h, {(r0, first_key)}, G["pub"], found, {nid0: first_key})
+-    return ti, n, found
++    out = dict(n=0, found=[], val={})
++    dfs(T, 1, h, {(r0, first_key)}, {nid0: first_key}, out)
++    return ti, out
+ 
+ 
+ def init(state):
+     G.update(state)
++    G["full"] = {t for t in state["toks"] if len(t) == 64}
++    pre = {}
++    for t in state["toks"]:
++        if len(t) < 64:
++            pre.setdefault(t[:12], []).append(t)
++    G["pre"] = pre
+ 
+ 
++# ============================================================================================ main
+ def main(argv=None):
+     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+     ap.add_argument("--instance", required=True)
+-    ap.add_argument("--workers", type=int, default=8)
++    ap.add_argument("--workers", type=int, default=3)
+     ap.add_argument("--json", default=None)
+     ap.add_argument("--check-sealed", action="store_true")
+-    ap.add_argument("--extra-public", action="append", default=[], help="extra public directory (e.g. $WS/publish)")
++    ap.add_argument("--extra-public", action="append", default=[], help="(v1) extra public directory, set 'extra'")
++    ap.add_argument("--set", action="append", default=[], help="NAME=PATH[,PATH...] publishable set (dirs or files)")
++    ap.add_argument("--ws", action="append", default=[], help="workspace whose operator-side material defines "
++                                                              "per-workspace templates / validation values")
+     a = ap.parse_args(argv)
+     t0 = time.time()
+     inst_dir = os.path.abspath(a.instance)
+-    st = build_templates(inst_dir)
+-    pub, n_files = public_hexes(inst_dir, st["inst"], a.extra_public)
+-    per_id_hits = sum(1 for v in st["circ_hash"].values() if v in pub)
+-    state = dict(roles=st["roles"], keys=st["keys"], circ_hash=st["circ_hash"], templates=st["templates"], pub=pub)
+-    G.update(state)
++    st = build(inst_dir, [os.path.abspath(w) for w in a.ws])
++    sets = {"instance_public": instance_public_files(inst_dir, st["inst"])}
++    if a.extra_public:
++        sets["extra"] = [os.path.abspath(x) for x in a.extra_public]
++    for s in a.set:
++        name, paths = s.split("=", 1)
++        sets[name] = [os.path.abspath(x) for x in paths.split(",") if x]
++    tok_by_set, nfiles, lines_by_set = {}, {}, {}
++    for name, paths in sets.items():
++        tok_by_set[name], nfiles[name], lines_by_set[name] = tokens_of(paths)
++    all_toks = set().union(*tok_by_set.values())
++    # per-ID families (main process)
++    per_id = {}
++    for name in sets:
++        tk = tok_by_set[name]
++        full = {t for t in tk if len(t) == 64}
++        prel = [t for t in tk if len(t) < 64]
++        n1 = sum(1 for v in st["circ_hash"].values() if v in full or any(v.startswith(t) for t in prel))
++        n2 = 0
++        for (role, k), hs in st["isa_pairs"].items():
++            idset = st["ids_by_role"].get(role, [])
++            for ln in lines_by_set[name]:
++                if any(hh[:12] in ln for hh in hs) and any(i.lower() in ln for i in idset):
++                    n2 += 1
++        per_id[name] = dict(per_id_circuit_hash=n1, isa_hash_next_to_id=n2)
++    valset = {k: tuple(v) for k, v in st["validation"].items()}
++    state = dict(roles=st["roles"], keys=st["keys"], circ_hash=st["circ_hash"], templates=st["templates"],
++                 toks=sorted(all_toks), inv_t=st["inv_t"], valset=valset)
++    init(state)
+     jobs = []
+     for ti, T in enumerate(st["templates"]):
+         r0 = st["roles"][T["order"][0]]
+         jobs += [(ti, k) for k in st["keys"][r0]]
+     with Pool(a.workers, initializer=init, initargs=(state,)) as pool:
+         res = pool.map(worker, jobs, chunksize=1)
+-    rows = {}
+-    recovered = []
+-    for ti, n, found in res:
++    rows, recovered, val = {}, [], {}
++    for ti, out in res:
+         T = st["templates"][ti]
+         r = rows.setdefault(T["name"], dict(n_assignments=0, n_matches=0))
+-        r["n_assignments"] += n
+-        r["n_matches"] += len(found)
+-        recovered += [(T["name"], f) for f in found]
++        r["n_assignments"] += out["n"]
++        for name, f in out["found"]:
++            rows.setdefault(name, dict(n_assignments=0, n_matches=0))["n_matches"] += 1
++            recovered.append((name, f))
++        for k, v in out["val"].items():
++            val[k] = val.get(k, 0) + v
++    for it in st["inv_t"]:
++        rows.setdefault(it["name"], dict(n_assignments=0, n_matches=0))["n_assignments"] = \
++            rows["operator_manifest_v2_dump"]["n_assignments"]
++    # attribute every match to the sets holding the matched token (recompute the matched digests: few)
+     n_t = sum(1 for v in st["roles"].values() if v == "target")
+     n_k = sum(1 for v in st["roles"].values() if v == "kat")
+-    import math
+-    expect_full = math.factorial(n_t) * math.factorial(n_k)
+-    out = dict(format="w14-integrate-sigma-leak-enum/1", instance_format=st["inst"].get("format"),
+-               n_public_files=n_files, n_public_hex=len(pub), per_id_circuit_hash_hits=per_id_hits,
+-               templates=rows, expected_assignments_joint=expect_full,
+-               every_assignment_enumerated=all(
+-                   r["n_assignments"] == (expect_full if not name.startswith(("sigma", "psi")) else
+-                                          (math.factorial(n_t) if name.startswith("sigma") else math.factorial(n_k)))
+-                   for name, r in rows.items()),
+-               n_recovered=len(recovered), sigma_recoverable=bool(recovered) or per_id_hits > 0,
++    expect = {"pi": math.factorial(n_t) * math.factorial(n_k), "kappa": math.factorial(n_t) * math.factorial(n_k),
++              "kappa_t": math.factorial(n_t), "kappa_k": math.factorial(n_k)}
++    every = all(rows[T["name"]]["n_assignments"] == expect[T["space"]] for T in st["templates"])
++    by_set = {name: dict(n_files=nfiles[name], n_hex_tokens=len(tok_by_set[name]), per_id=per_id[name],
++                         enumerated_matches=0) for name in sets}
++    for name_t, f in recovered:
++        digests = recompute(st, name_t, f)
++        for sname in sets:
++            if any(d in tok_by_set[sname] or any(d.startswith(t) for t in tok_by_set[sname] if len(t) < 64)
++                   for d in digests):
++                by_set[sname]["enumerated_matches"] += 1
++    validation = {k: dict(n_values=len(v), n_hits=val.get(k, 0), exactly_one_per_value=val.get(k, 0) == len(v))
++                  for k, v in st["validation"].items()}
++    out = dict(format="w15-fix-sigma-leak-enum/2", instance_format=st["inst"].get("format"),
++               n_sets=len(sets), sets=by_set, n_public_hex_tokens=len(all_toks),
++               templates=rows, n_templates=len(rows), n_run_files_digest_templates=len(st["inv_t"]),
++               run_files_digest_template_ws=[it["ws"] for it in st["inv_t"]], skipped_ws=st["skipped_ws"],
++               n_isa_keys_known_to_attacker=len(st["isa_pairs"]),
++               expected_assignments=expect, every_assignment_enumerated=every, validation=validation,
++               validation_ok=all(v["exactly_one_per_value"] for v in validation.values()),
++               n_recovered=len(recovered),
++               sigma_recoverable=bool(recovered) or any(v["per_id"]["per_id_circuit_hash"] or
++                                                        v["per_id"]["isa_hash_next_to_id"] for v in by_set.values()),
+                sec=round(time.time() - t0, 1))
+     if a.check_sealed and recovered:
+-        # leak-scan code: compare with the instance's sealed map through the pinned referee loader (never printed)
++        # leak-scan code: compare a recovered assignment with the instance's seals (pinned referee loader; never printed)
+         D = json.load(open(os.path.join(inst_dir, st["inst"]["derived_registration"])))
+         RF = RB.load_verified(os.path.join(RB.R6, "w10_tools/referee/referee.py"),
+                               D["pins"]["w10_tools/referee/referee.py"], "enum_referee2")
++        sealed = {}
++        for which in ("sigma", "psi"):
++            sp = (st["inst"].get(which) or {}).get("map")
++            if sp:
++                sealed.update(RF.load_sealed(os.path.join(inst_dir, sp)))
+         ref = st["inst"].get("referee") or {}
+-        sp = ref.get("sealed_map") or (st["inst"].get("sigma") or {}).get("map")
+-        sealed = RF.load_sealed(os.path.join(inst_dir, sp))
++        if ref.get("sealed_map"):
++            sealed.update(RF.load_sealed(os.path.join(inst_dir, ref["sealed_map"])))
+         out["recovered_equals_sealed"] = all(all(sealed[n]["key"] == k for n, k in f.items()) for _n, f in recovered)
+     if a.json:
+         with open(a.json, "w") as fh:
+             json.dump(out, fh, indent=1)
+     print(json.dumps(out, indent=1))
+-    _ = itertools, re
++    _ = itertools
+     return 0
+ 
+ 
++def recompute(st, name, assign):
++    """Digest(s) of one recovered assignment for one template (main process; for set attribution only)."""
++    out = []
++    for T in st["templates"]:
++        if T["name"] == name or (name.startswith("run_files_digest_v42") and T["name"] == "operator_manifest_v2_dump"):
++            G.setdefault("circ_hash", st["circ_hash"])
++            b = T["pieces"][0] + b"".join(slot_value(T, n, assign[n]) + T["pieces"][i + 1]
++                                          for i, n in enumerate(T["order"]))
++            h = hashlib.sha256(b).hexdigest()
++            if name.startswith("run_files_digest_v42"):
++                it = next(x for x in st["inv_t"] if x["name"] == name)
++                h = hashlib.sha256(it["prefix"] + h.encode() + it["suffix"]).hexdigest()
++            out.append(h)
++    return out
++
++
+ if __name__ == "__main__":
+     sys.exit(main())
