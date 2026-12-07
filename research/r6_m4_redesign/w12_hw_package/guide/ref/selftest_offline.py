@@ -8,7 +8,8 @@ backend (qiskit GenericBackendV2, control flow) and the qiskit-aer SamplerV2 (no
   s0 preflight -> s2 backend (--fake) -> s4a layout -> s3 probe P1 (offline) -> s4b prepare (--fake)
   -> s4c audit A -> s4d submit A (--offline) -> s4e fetch A -> s4f analyst A -> s4g gate
   -> s4c audit B -> s4d submit B (--offline) -> s4e fetch B -> s4f analyst B -> s4g final -> s6 package
-plus negative cases: workspace inside the repository refused; probe detectors on misaligned / grouped / metadata-free
+plus negative cases: workspace inside the repository refused; placement outside the simulated noise region refused
+without the explicit operator flag (the fake backend's T1 values are below the K-median x1.5 bound); probe detectors on misaligned / grouped / metadata-free
 / register-swapped results; acquisition-order detector on synthetic sequences; tampered ISA file refused; ISA circuit
 with one CZ removed -> audit alarm -> submission refused; second submission of a job refused.
 What this CANNOT show (needs the real service): IBM row order, circuit_metadata echo, usage reporting, sub-jobs,
@@ -216,7 +217,10 @@ def main(argv=None):
     steps.append(dict(name="submit_A_dry_run", **run(py, "s4d_submit.py", "--ws", ws, "--job", "A")))
     steps.append(dict(name="submit_B_before_gate_refused",
                       **run(py, "s4d_submit.py", "--ws", ws, "--job", "B", "--offline", expect=1)))
-    steps.append(dict(name="submit_A_offline", **run(py, "s4d_submit.py", "--ws", ws, "--job", "A", "--offline")))
+    steps.append(dict(name="submit_A_outside_sim_region_refused",
+                      **run(py, "s4d_submit.py", "--ws", ws, "--job", "A", "--offline", expect=1)))
+    steps.append(dict(name="submit_A_offline", **run(py, "s4d_submit.py", "--ws", ws, "--job", "A", "--offline",
+                                                     "--accept-outside-sim-region")))
     steps.append(dict(name="submit_A_again_refused",
                       **run(py, "s4d_submit.py", "--ws", ws, "--job", "A", "--offline", expect=1)))
     steps.append(dict(name="fetch_export_A", **run(py, "s4e_fetch.py", "--ws", ws, "--job", "A")))
@@ -226,7 +230,8 @@ def main(argv=None):
                       **run(py, "s4g_referee.py", "--ws", ws, "gate", expect=1)))
     steps.append(dict(name="gate", **run(py, "s4g_referee.py", "--ws", ws, "gate", "--i-published-the-commitments")))
     steps.append(dict(name="audit_B", **run(py, "s4c_audit.py", "--ws", ws, "--job", "B")))
-    steps.append(dict(name="submit_B_offline", **run(py, "s4d_submit.py", "--ws", ws, "--job", "B", "--offline")))
+    steps.append(dict(name="submit_B_offline", **run(py, "s4d_submit.py", "--ws", ws, "--job", "B", "--offline",
+                                                     "--accept-outside-sim-region")))
     steps.append(dict(name="fetch_export_B", **run(py, "s4e_fetch.py", "--ws", ws, "--job", "B")))
     steps.append(dict(name="analyst_prepare_B", **run(py, "s4f_analyst.py", "--ws", ws, "prepare", "--job", "B")))
     steps.append(dict(name="analyst_run_B", **run(py, "s4f_analyst.py", "--ws", ws, "run", "--job", "B")))

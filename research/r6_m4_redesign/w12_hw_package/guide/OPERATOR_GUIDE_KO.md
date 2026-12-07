@@ -376,7 +376,8 @@ $PY -I $G/s4d_submit.py --ws $WS --job A                                   # 시
 $PY -I $G/s4d_submit.py --ws $WS --job A --submit --confirm A [--remaining-s <대시보드 값>]
 ```
 
-- 제출 전 검사: 등록 sha256, ISA 파일 = manifest, QPY 회로의 QASM3 = 감사한 텍스트, 감사 영수증(이 job, 이 ISA 묶음, 통과), **남은 사용량 ≥ 479 s**, 백엔드 operational. PUB는 고정 `export_shots.prepare_pubs`가 등록 순서·샷 수·메타데이터 `{"id"}`로 만든다.
+- 제출 전 검사: 등록 sha256, ISA 파일 = manifest, QPY 회로의 QASM3 = 감사한 텍스트, 감사 영수증(이 job, 이 ISA 묶음, 통과), **남은 사용량 ≥ 479 s**, 백엔드 operational, 배치가 시뮬레이션 영역 안(§4.1). PUB는 고정 `export_shots.prepare_pubs`가 등록 순서·샷 수·메타데이터 `{"id"}`로 만든다.
+- 배치가 시뮬레이션 영역 밖이면 제출을 거부한다. 사용자가 U-8에서 그래도 실행하기로 정했으면 `--accept-outside-sim-region`을 붙이고, 이 선택은 job 기록에 남는다(논문의 편차 기록에 적는다) [오프라인 확인: 플래그 없이 거부].
 - Sampler 옵션 [등록 규칙]: 트월링 끔, DD 끔, 그 밖의 오류 완화 없음, `init_qubits=True`, rep_delay 기본값(설정하지 않음), `max_execution_time = 133`. job 태그 `r6-campaign-v4`, `A`. 등록 job 하나 = `sampler.run` 한 번 = IBM job 하나. 이미 제출 기록이 있으면 거부한다.
 - 출력: `$WS/operator/job_A.json`(IBM job ID, 제출 시각, 옵션, cap). **job ID를 바로 따로 적어 둔다.**
 - 옵션 이름(`options.max_execution_time`, `dynamical_decoupling.enable`, `twirling.enable_gates`, `twirling.enable_measure`, `execution.init_qubits`, `environment.job_tags`)은 [스텁 확인]이고 실제 버전의 이름은 **[미확인-IBM]**. 설정 오류가 나면 제출되지 않는다(사용량 없음).

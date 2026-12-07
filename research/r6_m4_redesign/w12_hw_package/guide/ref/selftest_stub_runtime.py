@@ -178,8 +178,10 @@ def main(argv=None):
     run("audit_A", "s4c_audit.py", "--ws", ws, "--job", "A")
     run("audit_B_early", "s4c_audit.py", "--ws", ws, "--job", "B")
     run("submit_A_dry", "s4d_submit.py", "--ws", ws, "--job", "A")
-    run("submit_A_without_confirm_refused", "s4d_submit.py", "--ws", ws, "--job", "A", "--submit", expect=1)
-    run("submit_A", "s4d_submit.py", "--ws", ws, "--job", "A", "--submit", "--confirm", "A")
+    run("submit_A_without_confirm_refused", "s4d_submit.py", "--ws", ws, "--job", "A", "--submit",
+        "--accept-outside-sim-region", expect=1)
+    run("submit_A", "s4d_submit.py", "--ws", ws, "--job", "A", "--submit", "--confirm", "A",
+        "--accept-outside-sim-region")
     run("fetch_A", "s4e_fetch.py", "--ws", ws, "--job", "A")
     run("analyst_prepare_A", "s4f_analyst.py", "--ws", ws, "prepare", "--job", "A")
     run("analyst_run_A", "s4f_analyst.py", "--ws", ws, "run", "--job", "A")
@@ -196,9 +198,10 @@ def main(argv=None):
     run("gate_overrun", "s4g_referee.py", "--ws", w2, "gate", "--i-published-the-commitments")
     over = H.load_json(os.path.join(w2, "operator", "next_cap_B.json"))
     run("submit_B_after_overrun_refused", "s4d_submit.py", "--ws", w2, "--job", "B", "--submit", "--confirm", "B",
-        expect=1)
+        "--accept-outside-sim-region", expect=1)
     shutil.rmtree(w2)
-    run("submit_B", "s4d_submit.py", "--ws", ws, "--job", "B", "--submit", "--confirm", "B")
+    run("submit_B", "s4d_submit.py", "--ws", ws, "--job", "B", "--submit", "--confirm", "B",
+        "--accept-outside-sim-region")
     run("fetch_B", "s4e_fetch.py", "--ws", ws, "--job", "B")
     run("analyst_prepare_B", "s4f_analyst.py", "--ws", ws, "prepare", "--job", "B")
     run("analyst_run_B", "s4f_analyst.py", "--ws", ws, "run", "--job", "B")
