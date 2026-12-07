@@ -1,31 +1,27 @@
-"""hwlib.py -- shared helpers of the OPERATOR GUIDE reference scripts (w13_campaign_v4_1/package/guide/ref; copied
-from w12_hw_package/guide/ref and amended by the w13 PART fixes, see the package PROVENANCE.json).
+"""hwlib.py -- shared helpers of chain R for a v4.x registration (w14_campaign_v4_2/package/guide/ref; v4.2 rewrite of
+the w13 file, provenance in the package PROVENANCE_W14.json).
 
-These scripts are the reference commands of OPERATOR_GUIDE_KO.md.  They only CALL the pinned campaign tools
-(w10_tools/*, w11_campaign_v4/referee_v4.py) after checking each file's sha256 against the registration pins, and the
-standard qiskit / qiskit-ibm-runtime API.  They never modify a pinned file.
+The reference scripts of OPERATOR_GUIDE_KO.md only CALL the registered decision-path modules (w10/w11 tools, the v4.1
+protocol modules pub_order_v41 / operator_v41 / analyst_v41 / kfg_v41 / prejob_v41 / referee_v41, and the v4.2 chain
+modules protocol42/budget_v42 + referee_v42 and rule_v42_extras) after checking every file's sha256 against the
+registration pins AT LOAD, and the qiskit / qiskit-ibm-runtime API.  They never modify a pinned file.
 
-Safety rules built in:
-  * qiskit-ibm-runtime is imported LAZILY, only inside functions that talk to IBM (runtime_service, submit, fetch).
-    Every other function (and the whole offline self-test) runs without it.
-  * No credential is ever read, written or printed here.  The account must be saved by the user with
-    QiskitRuntimeService.save_account(...) (default file ~/.qiskit/qiskit-ibm.json, outside the repository).
-  * Nothing here writes a file-ID -> key pairing outside a directory named referee_sealed/.
-  * The run workspace must be OUTSIDE the research repository (tools/autosync.sh pushes every repository change).
-  * Every path and constant comes from a run_config.json, so a protocol amendment (e.g. v4.1, or a re-blinded
-    delivery with new IDs) only changes the configuration, not the scripts.
-w13 additions (PART fixes):
-  * fix 5: s0_preflight records the sha256 of every reference script and every package file chain R executes or
-    reads (hardened audit, KF-G, calibration circuits) and writes $WS/publish/RUN_FILES.sha256 (registration sha256 +
-    those files) for publication BEFORE any data; every later step re-hashes the files and refuses on a difference
-    (verify_inventory);
-  * the HARDENED ISA audit (package audit_tests/isa_audit.py: KF fixed law, CAL pattern, placement E1-E3, CZ
-    skeleton, instrument equality) is MANDATORY in s4c_audit next to the registered audit; s4d_submit refuses
-    without both;
-  * the referee reads every commitment from the PUBLIC RECORD (--public-commitment JOB=HEX), never only from the
-    local publish/ copy;
-  * v4.1 operating features (run_config "v41" block): KF-G (alpha_KF = 1e-3, blocking only), sealed + committed
-    Job B PUB-order randomisation, calibration pre-job (KF0, CALZ, CALT, CALZXT; results only lead to "do not start").
+Built-in rules (w14 PART chain; Fable hardware-package review and V-eval4 C1-C5):
+  * run_config.json is BUILT from the registration (no template to fill), VALIDATED before it is written, hashed into
+    RUN_FILES.sha256 and re-verified at every step; a different configuration needs a new workspace ($WS = one attempt).
+  * every decision-relevant number (caps, tolerances, alpha_KF, split, windows, sampler options, layout filters,
+    transpile settings, probe plan) is read from the REGISTRATION (operator_chain settings when present, else the
+    defaults below, which are themselves fixed by RUN_FILES.sha256).
+  * usage: job.metrics()['usage']['qpu_charge_time_seconds'] counts only when usage.status == 'complete' (REST
+    2026-03-15; API facts M02); remaining allowance read BY NAME (usage_remaining_seconds, else limit/allocation -
+    consumed), never a *_ru value (M03); a dashboard value can only lower it (min).
+  * idempotent submission: an intent record is written BEFORE sampler.run; a retry needs `reconcile` (IBM jobs listed
+    by the registered tags; one -> adopt; none -> only after the user checked the dashboard; several -> the earliest is
+    the registered job, the others are cancelled and never fetched).
+  * fetch reads the status first: QUEUED / RUNNING is "wait and fetch again", never "no conclusion" (M06).
+  * the hardened ISA audit files are hash-checked against the registration pins at load (C2).
+  * rehearsal configurations can only submit to the STUB runtime (module attribute __r6_stub__).
+  * no credential is read, written or printed; no file pairs an ID with a key outside referee_sealed/.
 """
 from __future__ import annotations
 
@@ -36,11 +32,12 @@ import itertools
 import json
 import math
 import os
+import secrets
 import sys
 
+
 def _find_r6(start):
-    """research/r6_m4_redesign = the nearest ancestor holding w11_campaign_v4/campaign_v4.json and w10_tools/
-    (w13 package layout: three levels above a part; the old w12 layout: two).  Added in w13 PART fixes."""
+    """research/r6_m4_redesign = the nearest ancestor holding w11_campaign_v4/campaign_v4.json and w10_tools/."""
     p = os.path.abspath(start)
     while True:
         if os.path.isfile(os.path.join(p, "w11_campaign_v4", "campaign_v4.json")) and \
@@ -53,82 +50,53 @@ def _find_r6(start):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-R6_DEFAULT = _find_r6(HERE)                                                   # research/r6_m4_redesign
-REPO_DEFAULT = os.path.abspath(os.path.join(R6_DEFAULT, "..", ".."))       # repository root
-PKG_DEFAULT = os.path.dirname(os.path.dirname(HERE))                         # the package holding guide/ and audit_tests/
+R6_DEFAULT = _find_r6(HERE)
+REPO_DEFAULT = os.path.abspath(os.path.join(R6_DEFAULT, "..", ".."))
+PKG_DEFAULT = os.path.dirname(os.path.dirname(HERE))
 PKG_REL = os.path.relpath(PKG_DEFAULT, R6_DEFAULT)
 
-CONFIG_FORMAT = "r6-hw-run-config/1"
+CONFIG_FORMAT = "r6-hw-run-config/2"
+CHAIN = "chain R v4.2 (w14 PART chain)"
+WINDOW_DAYS = 28
 
-DEFAULT_CONFIG = {
-    "format": CONFIG_FORMAT,
-    "protocol": "campaign v4 rev 1",
-    "r6_dir": R6_DEFAULT,
-    "repo_root": REPO_DEFAULT,
-    # registration (paths relative to r6_dir)
-    "campaign": "w11_campaign_v4/campaign_v4.json",
-    "campaign_sha256": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
-    "revisions": "w11_campaign_v4/campaign_v4_revisions.json",
-    # operator-side circuit bundle and referee-side sealed map
-    "manifest": "w8_hdirect/qasm/manifest.json",
-    "manifest_base": "w8_hdirect",
-    "sealed": "w8_hdirect/referee_sealed/sealed_manifest.json",
-    "allowlist": "w11_campaign_v4/analyst_allowlist_v4.json",
-    # pinned code (every one must appear in campaign["pins"] with the same relative path)
-    "modules": {
-        "export_shots": "w10_tools/operator/export_shots.py",
-        "circuit_audit": "w10_tools/referee/circuit_audit.py",
-        "referee_x3": "w10_tools/referee/referee.py",
-        "referee": "w11_campaign_v4/referee_v4.py",
-        "budget": "w10_tools/budget/budget.py",
-        "analyst": "w10_tools/analyst/analyst.py",
-        "leakscan": "w10_tools/leakscan.py",
-    },
-    # T5 layout of the delivered circuits (physical-qubit QASM): local qubits and edges, control = hub
+# Operator settings used when the registration has no operator_chain.settings block (v4.1).  They are fixed by
+# RUN_FILES.sha256 (this file is hashed); the v4.2 chain fragment registers the same values.
+DEFAULT_SETTINGS = {
     "local_qubits": [2, 3, 4, 16, 23],
     "local_edges": [[2, 3], [3, 4], [3, 16], [16, 23]],
     "control_local": 3,
-    "transpile": {"optimization_level": 1, "seed_transpiler": 11},
-    # layout filters (operator heuristics, NOT registered rules; see guide section 4.1)
-    "layout": {
-        "cz_error_max": 5.0e-3,           # w11 checklist item 4
-        "readout_error_max_control": 3.0e-2,
-        "t1_min_us": 100.0,
-        "t2_min_us": 50.0,
-        # region covered by the registered simulations (K-layered e2, K-mcm5 e_ro, K-median x1.5 T1/T2)
-        "sim_region": {"cz_error_max": 3.35e-3, "readout_error_max": 5.0e-2, "t1_min_us": 176.7, "t2_min_us": 90.7,
-                       "sq_error_max": 3.75e-4},
-    },
-    # sampler options (registration: operator_procedure item 4)
+    "transpile": {"levels_allowed": [0, 1], "default_level": 1, "seed_transpiler": 11, "qubits_initially_zero": False},
+    "layout": {"cz_error_max": 5.0e-3, "readout_error_max_control": 3.0e-2, "t1_min_us": 100.0, "t2_min_us": 50.0,
+               "sim_region": {"cz_error_max": 3.35e-3, "readout_error_max": 5.0e-2, "t1_min_us": 176.7,
+                              "t2_min_us": 90.7, "sq_error_max": 3.75e-4},
+               "outside_sim_region": "do_not_run"},
+    "windows_h": {"prejob_verdict_max_age": 2.0, "job_b_after_a_results": 2.0},
     "sampler": {"twirling": False, "dynamical_decoupling": False, "init_qubits": True, "rep_delay": None},
-    "account_name": None,
-    "backend": None,
-    # probe (guide section 3; NOT part of the campaign registration)
-    "probe": {"P1_cap_s": 20, "P1b_cap_s": 10, "P2_cap_s": 3, "P2_shots": 16384,
-              "reserve_s": 45},
-    # protocol amendment placeholder (guide section 0.4).  null for v4 rev 1.
-    "amendment": None,
-    # w13: package files chain R executes or reads (paths relative to r6_dir); hashed at preflight and published
-    "package": PKG_REL,
-    "hardened_audit": {"dir": PKG_REL + "/audit_tests", "config": "audit_config.json", "required": True},
-    # w13: v4.1 operating features (guide section 0.4); null = rev 1 procedure.  Template: guide/v41_config_template.json
-    "v41": None,
-}
-
-V41_DEFAULT = {
-    "id": "v4.1 (decision H-D6)",
-    "kfg": {"enabled": True, "alpha_kf": 1e-3, "module": PKG_REL + "/guide/ref/kfg_v41.py",
-            "on_gate_job": "STOP", "on_later_job": "INVALID"},
-    "pub_order": {"jobs": ["B"], "mode": "sealed_runtime"},
-    # block: rehearsal stand-in; a registration with a "calibration_prejob" block overrides it (s3c_calib.block)
-    "calib_prejob": {"required": True, "block": PKG_REL + "/guide/calib/calib_prejob_block_rehearsal.json",
-                     "max_age_h": 2},
+    "runtime": {"package": "qiskit-ibm-runtime", "pin": "0.51.0", "sampler_module": "qiskit_ibm_runtime.sampler",
+                "qiskit": "2.6.3", "qiskit_aer": "0.18.4", "qiskit_qasm3_import": "0.6.0", "numpy": "2.4.6",
+                "python": "3.11"},
+    "usage": {"read_interval_s": 60, "max_reads": 30},
+    "job_tags": {"prefix": "r6v42"},
+    "probe_circuits": {"dir": "w14_campaign_v4_2/package/guide/probe_circuits", "manifest": "probe_manifest.json",
+                      "manifest_sha256": "e589f2385dceddd6073f5d8315ff171d15d9eb59c40f6910189b6ebaa49a453b"},
+    "probe_jobs": {"P1": [["PRB_ALIGN", 2048], ["PRB_PAT", 512], ["PRB_PATC", 1024]],
+                   "P1b": [["PRB_MEMORY", 2048]], "P2": [["PRB_ALIGN", 16384]]},
+    "probe_sampler_overrides": {"P1b": {"init_qubits": False}},
+    "probe_caps_v41": {"P1": 20, "P1b": 10, "P2": 3},
 }
 
 
 # ============================================================================================ basics
 def now_utc():
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse_utc(s):
+    return datetime.datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+
+
+def age_h(stamp):
+    return (datetime.datetime.now(datetime.timezone.utc) - parse_utc(stamp)).total_seconds() / 3600.0
 
 
 def sha256_bytes(b):
@@ -144,11 +112,17 @@ def sha256_text(s):
     return sha256_bytes(s.encode("utf-8"))
 
 
-def dump_json(obj, path):
+def canonical(obj):
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=True, default=str).encode()
+
+
+def dump_json(obj, path, mode=None):
     tmp = path + ".tmp"
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(tmp, "w") as fh:
         json.dump(obj, fh, indent=1, sort_keys=True, default=str, ensure_ascii=False)
+    if mode is not None:
+        os.chmod(tmp, mode)
     os.replace(tmp, path)
     return sha256_file(path)
 
@@ -162,7 +136,27 @@ def say(*a):
     print(*a, flush=True)
 
 
-# ============================================================================================ workspace / config
+def valid_number(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) and x >= 0
+
+
+def event(ws, step, **kw):
+    """Append one line to $WS/operator/events.jsonl (the attempt's record of steps and stop reasons; no key)."""
+    p = os.path.join(ws, "operator", "events.jsonl")
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "a") as fh:
+        fh.write(json.dumps(dict(time_utc=now_utc(), step=step, **kw), sort_keys=True, default=str) + "\n")
+
+
+def events(ws):
+    p = os.path.join(ws, "operator", "events.jsonl")
+    if not os.path.exists(p):
+        return []
+    with open(p) as fh:
+        return [json.loads(x) for x in fh if x.strip()]
+
+
+# ============================================================================================ workspace
 def inside(path, root):
     path, root = os.path.realpath(path), os.path.realpath(root)
     return path == root or path.startswith(root + os.sep)
@@ -179,106 +173,54 @@ def git_ancestor(path):
         p = q
 
 
-def check_workspace(ws, cfg, allow_inside_repo=False):
-    """The run workspace must be outside the repository and outside any git work tree (autosync pushes it)."""
-    problems = []
-    if inside(ws, cfg["repo_root"]):
-        problems.append("workspace is inside the research repository (tools/autosync.sh would push it)")
-    g = git_ancestor(ws)
+def outside_repo_problems(path, repo_root):
+    probs = []
+    if inside(path, repo_root):
+        probs.append(f"{path} is inside the research repository (tools/autosync.sh pushes it)")
+    g = git_ancestor(path if os.path.exists(path) else os.path.dirname(os.path.abspath(path)))
     if g is not None:
-        problems.append(f"workspace is inside a git work tree ({g})")
-    if problems and not allow_inside_repo:
-        raise SystemExit("REFUSED: " + "; ".join(problems))
-    return problems
+        probs.append(f"{path} is inside a git work tree ({g})")
+    return probs
 
 
 def ws_paths(ws):
-    d = dict(ws=ws, operator=os.path.join(ws, "operator"), isa=os.path.join(ws, "operator", "isa"),
-             sealed=os.path.join(ws, "referee_sealed"), publish=os.path.join(ws, "publish"),
-             handoff=os.path.join(ws, "handoff"), probe=os.path.join(ws, "operator", "probe"),
-             ret=os.path.join(ws, "return"))
-    return d
+    return dict(ws=ws, operator=os.path.join(ws, "operator"), isa=os.path.join(ws, "operator", "isa"),
+                sealed=os.path.join(ws, "referee_sealed"), publish=os.path.join(ws, "publish"),
+                handoff=os.path.join(ws, "handoff"), probe=os.path.join(ws, "operator", "probe"),
+                calib=os.path.join(ws, "operator", "calib"), ret=os.path.join(ws, "return"))
 
 
 def make_workspace(ws):
     p = ws_paths(ws)
-    for k in ("operator", "isa", "sealed", "publish", "handoff", "probe"):
+    for k in ("operator", "isa", "sealed", "publish", "handoff", "probe", "calib"):
         os.makedirs(p[k], exist_ok=True)
-    try:
-        os.chmod(p["sealed"], 0o700)
-    except OSError:
-        pass
+    os.chmod(p["sealed"], 0o700)
     return p
 
 
-def load_config(ws, verify=True):
-    """run_config.json of the workspace.  verify=True (every step after the preflight): the package files must equal
-    the preflight inventory, i.e. the published RUN_FILES.sha256 (w13 fix 5)."""
-    path = os.path.join(ws, "run_config.json")
-    if not os.path.exists(path):
-        raise SystemExit(f"no run_config.json in {ws}: run s0_preflight.py --ws {ws} first")
-    cfg = load_json(path)
-    if cfg.get("format") != CONFIG_FORMAT:
-        raise SystemExit("run_config.json has an unknown format")
-    if verify:
-        verify_inventory(ws, cfg)
-    return cfg
-
-
 def rp(cfg, rel):
-    """Path relative to r6_dir (absolute paths are kept)."""
     return rel if os.path.isabs(rel) else os.path.join(cfg["r6_dir"], rel)
 
 
 # ============================================================================================ registration
-def load_campaign(cfg):
-    """Read the campaign file ONCE, check its sha256 against the expected value, parse those bytes."""
-    path = rp(cfg, cfg["campaign"])
+def read_registration(path, expected_sha):
     with open(path, "rb") as fh:
         raw = fh.read()
     sha = sha256_bytes(raw)
-    if sha != cfg["campaign_sha256"]:
-        raise SystemExit(f"REFUSED: campaign sha256 {sha} != expected {cfg['campaign_sha256']}")
-    return json.loads(raw.decode("utf-8")), sha, path
+    if sha != expected_sha:
+        raise SystemExit(f"REFUSED: registration sha256 {sha} != expected {expected_sha}")
+    return json.loads(raw.decode("utf-8")), sha
 
 
-def load_pinned(cfg, campaign, key, modname=None):
-    """Execute a pinned module from exactly the bytes whose sha256 equals the registration pin."""
-    rel = cfg["modules"][key]
-    pin = campaign["pins"].get(rel)
-    if pin is None:
-        raise SystemExit(f"REFUSED: {rel} is not pinned in the campaign file")
-    path = rp(cfg, rel)
-    with open(path, "rb") as fh:
-        raw = fh.read()
-    if sha256_bytes(raw) != pin:
-        raise SystemExit(f"REFUSED: {rel} sha256 differs from the registration pin")
-    name = modname or f"pinned_{key}"
-    spec = importlib.util.spec_from_file_location(name, path)
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[name] = mod
-    exec(compile(raw, path, "exec"), mod.__dict__)
-    return mod
+def load_campaign(cfg):
+    path = rp(cfg, cfg["campaign"])
+    c, sha = read_registration(path, cfg["campaign_sha256"])
+    return c, sha, path
 
 
-def manifest_circuits(cfg):
-    """Operator-side: {id: (absolute qasm path, sha256, role)} from the delivery manifest."""
-    man = load_json(rp(cfg, cfg["manifest"]))
-    base = rp(cfg, cfg["manifest_base"])
-    return {str(c["id"]): (os.path.join(base, c["file"]), c["sha256"], c.get("role")) for c in man["circuits"]}
-
-
-def calibration_circuits(cfg, campaign):
-    out = {}
-    for cid, rel in campaign["calibration"]["circuits"].items():
-        out[str(cid)] = (rp(cfg, rel), campaign["pins"].get(rel), "cal")
-    return out
-
-
-def all_circuit_sources(cfg, campaign):
-    src = dict(manifest_circuits(cfg))
-    src.update(calibration_circuits(cfg, campaign))
-    return src
+def settings(campaign):
+    s = ((campaign.get("operator_chain") or {}).get("settings"))
+    return s if isinstance(s, dict) else DEFAULT_SETTINGS
 
 
 def job_by_name(campaign, name):
@@ -303,47 +245,103 @@ def next_job(campaign, name, decision="RUN_B"):
     return None
 
 
-def verify_registration(cfg):
-    """Counts only (no per-ID output): campaign sha, revision log, pins on disk, delivery manifest, CAL circuits."""
-    campaign, sha, path = load_campaign(cfg)
-    res = dict(campaign_sha256=sha, revision=campaign.get("revision"), pins_total=0, pins_ok=0, pins_bad=[],
-               manifest_total=0, manifest_ok=0, cal_total=0, cal_ok=0, job_ids_resolved=True)
-    for rel, pin in campaign.get("pins", {}).items():
-        res["pins_total"] += 1
-        p = rp(cfg, rel)
-        if os.path.exists(p) and sha256_file(p) == pin:
-            res["pins_ok"] += 1
-        else:
-            res["pins_bad"].append(rel)
-    for cid, (p, pin, _role) in manifest_circuits(cfg).items():
-        res["manifest_total"] += 1
-        res["manifest_ok"] += int(os.path.exists(p) and sha256_file(p) == pin)
-    for cid, (p, pin, _role) in calibration_circuits(cfg, campaign).items():
-        res["cal_total"] += 1
-        res["cal_ok"] += int(pin is not None and os.path.exists(p) and sha256_file(p) == pin)
-    src = all_circuit_sources(cfg, campaign)
-    for j in campaign["jobs"]:
-        for pub in j["pubs"]:
-            if str(pub["id"]) not in src:
-                res["job_ids_resolved"] = False
-    rev = rp(cfg, cfg["revisions"]) if cfg.get("revisions") else None
-    if rev and os.path.exists(rev):
-        log = load_json(rev)
-        res["revision_log_last_sha256"] = log[-1]["new_sha256"] if log else None
-        res["revision_log_matches"] = bool(log) and log[-1]["new_sha256"] == sha
-    for key in cfg["modules"]:
-        if cfg["modules"][key] not in campaign["pins"]:
-            res.setdefault("modules_not_pinned", []).append(key)
-    res["ok"] = (not res["pins_bad"] and res["manifest_ok"] == res["manifest_total"] and res["cal_ok"] == res["cal_total"]
-                 and res["job_ids_resolved"] and res.get("revision_log_matches", True)
-                 and not res.get("modules_not_pinned"))
-    return res, campaign
+def _pin_key_with_sha(campaign, sha):
+    keys = sorted(k for k, v in campaign["pins"].items() if v == sha)
+    return keys[0] if keys else None
+
+
+def _pin_suffix(campaign, suffix):
+    hits = [k for k in campaign["pins"] if k.endswith(suffix)]
+    return hits[0] if len(hits) == 1 else None
+
+
+def module_paths(campaign):
+    """Pinned module paths (relative to r6_dir) of a v4.x registration."""
+    kg, po, pj = campaign["kf_g"], campaign["job_b_pub_order"], campaign["calibration_prejob"]
+    oc = (campaign.get("operator_chain") or {}).get("modules") or {}
+    m = {"export_shots": "w10_tools/operator/export_shots.py", "circuit_audit": "w10_tools/referee/circuit_audit.py",
+         "referee_x3": "w10_tools/referee/referee.py", "referee_v4": "w11_campaign_v4/referee_v4.py",
+         "budget_w10": "w10_tools/budget/budget.py", "analyst": "w10_tools/analyst/analyst.py",
+         "rule_s": "w10_tools/analyst/rule_s_v3.py", "prereg": "w10_tools/analyst/prereg_rule_s_v3.json",
+         "leakscan": "w10_tools/leakscan.py", "kfg": kg["module_file"], "analyst_v41": kg["wrapper_file"],
+         "pub_order": po["module_file"], "operator_v41": po["operator_module_file"], "prejob": pj["module_file"],
+         "referee_v41": _pin_suffix(campaign, "/referee_v41.py"),
+         "budget_v42": (oc.get("budget_v42") or {}).get("file", PKG_REL + "/protocol42/budget_v42.py"),
+         "referee_v42": (oc.get("referee_v42") or {}).get("file", PKG_REL + "/protocol42/referee_v42.py")}
+    dk = campaign.get("duplicate_key_block") or {}
+    if dk.get("enabled"):
+        m["rule_extras"] = str(dk["code"]).split(":")[0].strip()
+    return m
+
+
+def module_sha(campaign, key, rel):
+    """The registered sha256 of a module: registration pins (or the operator_chain / rule blocks); None if the
+    registration does not pin it (then RUN_FILES.sha256 is its only fixation)."""
+    if rel in campaign.get("pins", {}):
+        return campaign["pins"][rel]
+    oc = (campaign.get("operator_chain") or {}).get("modules") or {}
+    if key in oc and oc[key].get("sha256"):
+        return oc[key]["sha256"]
+    if key == "rule_extras":
+        return (campaign.get("duplicate_key_block") or {}).get("module_sha256")
+    return None
+
+
+def _exec_verified(path, sha, name):
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    if sha256_bytes(raw) != sha:
+        raise SystemExit(f"REFUSED: {os.path.basename(path)} sha256 differs from its registered / published value")
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    exec(compile(raw, path, "exec"), mod.__dict__)
+    return mod
+
+
+def load_module(cfg, campaign, key, ws=None):
+    """Execute a decision-path module from exactly the bytes whose sha256 is registered (or, for chain modules the
+    registration does not pin, the sha256 in the preflight inventory = the published RUN_FILES.sha256)."""
+    rel = cfg["modules"][key]
+    sha = module_sha(campaign, key, rel)
+    if sha is None:
+        if key not in ("budget_v42", "referee_v42") or ws is None:
+            raise SystemExit(f"REFUSED: {rel} is not pinned by the registration")
+        sha = load_json(os.path.join(ws, "operator", "preflight.json"))["run_files"]["sha256"].get(rel)
+        if sha is None:
+            raise SystemExit(f"REFUSED: {rel} is neither registered nor in the preflight run-file list")
+    return _exec_verified(rp(cfg, rel), sha, f"pinned_{key}")
+
+
+def budget_rules(cfg, campaign, ws):
+    BV = load_module(cfg, campaign, "budget_v42", ws)
+    return BV, BV.rules(campaign)
+
+
+# ============================================================================================ circuits
+def manifest_circuits(cfg):
+    """Operator-side {id: (absolute qasm path, sha256, role)} from the delivery manifest (sha256-checked)."""
+    mp = rp(cfg, cfg["manifest"])
+    if sha256_file(mp) != cfg["manifest_sha256"]:
+        raise SystemExit("REFUSED: the operator circuit manifest differs from its registered sha256")
+    man = load_json(mp)
+    base = rp(cfg, cfg["manifest_base"])
+    return {str(c["id"]): (os.path.join(base, c["file"]), c["sha256"], c.get("role")) for c in man["circuits"]}
+
+
+def calibration_circuits(cfg, campaign):
+    return {str(cid): (rp(cfg, rel), campaign["pins"].get(rel), "cal")
+            for cid, rel in campaign["calibration"]["circuits"].items()}
+
+
+def all_circuit_sources(cfg, campaign):
+    src = dict(manifest_circuits(cfg))
+    src.update(calibration_circuits(cfg, campaign))
+    return src
 
 
 def read_delivered(cfg, campaign, cid):
-    """Delivered QASM text of one ID after the sha256 check (operator side)."""
-    src = all_circuit_sources(cfg, campaign)
-    p, pin, _role = src[str(cid)]
+    p, pin, _role = all_circuit_sources(cfg, campaign)[str(cid)]
     with open(p, "rb") as fh:
         raw = fh.read()
     if pin is None or sha256_bytes(raw) != pin:
@@ -351,7 +349,37 @@ def read_delivered(cfg, campaign, cid):
     return raw.decode("utf-8")
 
 
-# ============================================================================================ circuits
+def prejob_block(cfg, campaign):
+    """The registered calibration_prejob block and its circuit texts (sha256-checked)."""
+    blk = campaign["calibration_prejob"]
+    texts = {}
+    for p in blk["pubs"]:
+        with open(rp(cfg, p["circuit"]), "rb") as fh:
+            raw = fh.read()
+        if sha256_bytes(raw) != p["sha256"]:
+            raise SystemExit("REFUSED: a pre-job circuit differs from its registered sha256")
+        texts[p["id"]] = raw.decode("utf-8")
+    return blk, texts
+
+
+def probe_circuits_files(cfg, campaign):
+    """{id: QuantumCircuit} of the probe circuits from the pinned QASM files."""
+    import qiskit.qasm3 as Q3
+    st = settings(campaign)["probe_circuits"]
+    d = rp(cfg, st["dir"])
+    mp = os.path.join(d, st["manifest"])
+    if sha256_file(mp) != st["manifest_sha256"]:
+        raise SystemExit("REFUSED: probe manifest differs from its registered sha256")
+    out = {}
+    for c in load_json(mp)["circuits"]:
+        with open(os.path.join(d, c["file"]), "rb") as fh:
+            raw = fh.read()
+        if sha256_bytes(raw) != c["sha256"]:
+            raise SystemExit("REFUSED: a probe circuit differs from the probe manifest")
+        out[c["id"]] = Q3.loads(raw.decode("utf-8"))
+    return out
+
+
 def cz_count(circ):
     n = 0
     for ci in circ.data:
@@ -368,7 +396,6 @@ def used_qubits(circ):
         for q in ci.qubits:
             s.add(circ.find_bit(q).index)
         for blk in getattr(ci.operation, "blocks", ()) or ():
-            # blocks use the outer circuit's qubits in qiskit >= 1; map by position
             for bq in used_qubits(blk):
                 s.add(circ.find_bit(ci.qubits[bq]).index if bq < len(ci.qubits) else bq)
     return s
@@ -379,8 +406,6 @@ def register_shape(circ):
 
 
 def t5_embeddings(edges):
-    """All placements (p2, p3, p4, p16, p23) of the T5 tree on an undirected coupling graph:
-    hub h = p3 with neighbours a = p2, b = p4, c = p16; d = p23 a neighbour of c, all distinct."""
     G = {}
     for a, b in edges:
         if a == b:
@@ -401,8 +426,6 @@ def t5_embeddings(edges):
 
 
 def layout_list(n_virtual, local_qubits, emb, n_physical, used):
-    """initial_layout for a delivered circuit with n_virtual qubits: local qubit q -> emb position; unused virtual
-    qubits are parked on distinct physical qubits outside the embedding (they carry no operation)."""
     m = dict(zip(local_qubits, emb))
     bad = sorted(set(used) - set(m))
     if bad:
@@ -411,15 +434,18 @@ def layout_list(n_virtual, local_qubits, emb, n_physical, used):
     return [m[v] if v in m else next(free) for v in range(n_virtual)]
 
 
+def pattern_cell(bits):
+    b = [int(c) for c in bits]
+    return 16 * sum(b[i] << i for i in range(4)) + sum(b[4 + i] << i for i in range(4))
+
+
 # ============================================================================================ backend / calibration
 def backend_basics(backend):
     out = dict(name=getattr(backend, "name", None), num_qubits=getattr(backend, "num_qubits", None))
-    tgt = backend.target
-    ops = sorted(tgt.operation_names)
+    ops = sorted(backend.target.operation_names)
     out["operation_names"] = ops
     out["if_else"] = "if_else" in ops
     out["measure_2_in_target"] = "measure_2" in ops
-    conf = None
     try:
         conf = backend.configuration()
     except Exception:
@@ -431,8 +457,6 @@ def backend_basics(backend):
         out["default_rep_delay_s"] = getattr(conf, "default_rep_delay", None)
         out["rep_delay_range_s"] = getattr(conf, "rep_delay_range", None)
         out["dynamic_reprate_enabled"] = getattr(conf, "dynamic_reprate_enabled", None)
-        out["max_shots"] = getattr(conf, "max_shots", None)
-        out["max_experiments"] = getattr(conf, "max_experiments", None)
         out["processor_type"] = getattr(conf, "processor_type", None)
         out["basis_gates"] = list(getattr(conf, "basis_gates", []) or [])
     out["dt_s"] = getattr(backend, "dt", None)
@@ -444,7 +468,6 @@ def backend_basics(backend):
 
 
 def calibration_snapshot(backend):
-    """Per-qubit and per-edge numbers from backend.target (works for IBM backends and offline fakes)."""
     tgt = backend.target
     n = backend.num_qubits
     two = backend_basics(backend).get("two_qubit_gate")
@@ -475,9 +498,8 @@ def calibration_snapshot(backend):
         props = backend.properties()
         if props is not None:
             snap["properties_last_update"] = str(getattr(props, "last_update_date", None))
-            snap["properties_raw"] = props.to_dict()
-    except Exception as exc:                                     # offline fakes, or a deprecated call
-        snap["properties_raw_error"] = f"{type(exc).__name__}: {exc}"[:300]
+    except Exception as exc:
+        snap["properties_error"] = f"{type(exc).__name__}"
     return snap
 
 
@@ -496,18 +518,14 @@ def snapshot_edges(snap):
     return sorted(out)
 
 
-def score_layout(snap, emb, weights, cfg):
-    """Heuristic infidelity proxy of one T5 placement (lower is better) + filter flags.  NOT a registered rule."""
-    L = cfg["layout"]
-    loc = cfg["local_qubits"]
+def score_layout(snap, emb, weights, st):
+    """Heuristic infidelity proxy of one T5 placement + the REGISTERED filters (operator_chain.settings.layout)."""
+    L = st["layout"]
+    loc = st["local_qubits"]
     m = dict(zip(loc, emb))
-    h = m[cfg["control_local"]]
-    reasons, sim_out = [], []
-    s = 0.0
-    edges = {}
-    for (u, v) in cfg["local_edges"]:
-        a, b = m[u], m[v]
-        err = edge_error(snap, a, b)
+    reasons, sim_out, s, edges = [], [], 0.0, {}
+    for (u, v) in st["local_edges"]:
+        err = edge_error(snap, m[u], m[v])
         edges[f"{u}-{v}"] = err
         if err is None:
             reasons.append(f"edge {u}-{v} has no calibration")
@@ -520,7 +538,7 @@ def score_layout(snap, emb, weights, cfg):
             sim_out.append(f"edge {u}-{v} CZ error {err:.2e} > simulated {L['sim_region']['cz_error_max']:.2e}")
         s += weights.get(f"{u}-{v}", 1.0) * err
     qrow = {lq: snap["qubits"].get(str(m[lq]), {}) for lq in loc}
-    ro = qrow[cfg["control_local"]].get("measure_error")
+    ro = qrow[st["control_local"]].get("measure_error")
     if ro is None:
         reasons.append("control readout error unknown")
     else:
@@ -542,92 +560,21 @@ def score_layout(snap, emb, weights, cfg):
         sqe = r.get("sx_error")
         if sqe is not None and sqe > L["sim_region"]["sq_error_max"]:
             sim_out.append(f"qubit {lq} sx error {sqe:.1e} > simulated {L['sim_region']['sq_error_max']:.2e}")
-        dur = 42.7e-6
         if t1:
-            s += dur / (t1 * 1e-6) / 2
+            s += 42.7e-6 / (t1 * 1e-6) / 2
         if t2:
-            s += dur / (t2 * 1e-6) / 2
-    return dict(embedding=list(emb), control_physical=h, score=s, ok=not reasons, reasons=reasons,
-                inside_simulated_region=not sim_out, outside_reasons=sim_out, edge_errors=edges,
+            s += 42.7e-6 / (t2 * 1e-6) / 2
+    return dict(embedding=list(emb), control_physical=m[st["control_local"]], score=s, ok=not reasons,
+                reasons=reasons, inside_simulated_region=not sim_out, outside_reasons=sim_out, edge_errors=edges,
                 control_readout_error=ro, qubits={str(k): qrow[k] for k in qrow})
-
-
-# ============================================================================================ probe circuits
-PROBE_PAT = "10000111"            # ca[0..3] = 1,0,0,0 -> u = 1; cb[0..3] = 0,1,1,1 -> v = 14; cell 30
-PROBE_PATC = "01111000"           # u = 14, v = 1; cell 225
-
-
-def pattern_cell(bits):
-    b = [int(c) for c in bits]
-    return 16 * sum(b[i] << i for i in range(4)) + sum(b[4 + i] << i for i in range(4))
-
-
-def probe_circuits():
-    """Single-qubit probe circuits with the campaign's classical registers (ca[4], cb[4]); metadata ids are set by
-    the caller.  ALIGN: per round, H, measure into ca[i], measure again into cb[i], conditional X reset -> ca[i] = cb[i]
-    up to readout error (row alignment of the two registers).  PAT/PATC: CAL-like deterministic patterns (bit order).
-    MEMORY: measure into ca[0], then X without reset (with init_qubits=False the next shot starts from this state)."""
-    from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister
-
-    def base():
-        return QuantumCircuit(QuantumRegister(1, "q"), ClassicalRegister(4, "ca"), ClassicalRegister(4, "cb"))
-
-    al = base()
-    ca, cb = al.cregs
-    for i in range(4):
-        al.h(0)
-        al.measure(0, ca[i])
-        al.measure(0, cb[i])
-        with al.if_test((cb[i], 1)):
-            al.x(0)
-
-    def pat(bits):
-        qc = base()
-        ca, cb = qc.cregs
-        regs = [ca[0], ca[1], ca[2], ca[3], cb[0], cb[1], cb[2], cb[3]]
-        for i, c in enumerate(bits):
-            if c == "1":
-                qc.x(0)
-            qc.measure(0, regs[i])
-            with qc.if_test((regs[i], 1)):
-                qc.x(0)
-        return qc
-
-    mem = base()
-    mem.measure(0, mem.cregs[0][0])
-    mem.x(0)
-    return dict(PRB_ALIGN=al, PRB_PAT=pat(PROBE_PAT), PRB_PATC=pat(PROBE_PATC), PRB_MEMORY=mem)
-
-
-PROBE_JOBS = {
-    # name: (list of (id, shots), sampler overrides)
-    "P1": ([("PRB_ALIGN", 2048), ("PRB_PAT", 512), ("PRB_PATC", 1024)], {}),
-    "P1b": ([("PRB_MEMORY", 2048)], {"init_qubits": False}),
-    "P2": ([("PRB_ALIGN", None)], {}),            # shots from config probe.P2_shots
-}
-
-
-def r5_cost(shots_by_pub, duration_us, overhead_s, rep_delay_s, per_pub):
-    n_sub = len(shots_by_pub) if per_pub else 1
-    return n_sub * overhead_s + sum(shots_by_pub) * (rep_delay_s + duration_us * 1e-6)
-
-
-def probe_prediction(shots_by_pub):
-    """R5 model numbers for a probe job (probe circuits <= 30 us pessimistic, 20 us base)."""
-    return dict(base_per_job=r5_cost(shots_by_pub, 20.0, 2.0, 250e-6, False),
-                base_per_pub=r5_cost(shots_by_pub, 20.0, 2.0, 250e-6, True),
-                pess_per_job=r5_cost(shots_by_pub, 30.0, 5.0, 500e-6, False),
-                pess_per_pub=r5_cost(shots_by_pub, 30.0, 5.0, 500e-6, True))
 
 
 # ============================================================================================ result readers
 def pub_rows(pr, reg_a="ca", reg_b="cb"):
-    """Row-order integers of both registers of one SamplerPubResult (no counts, no regrouping)."""
     import numpy as np
     out = {}
     for r in (reg_a, reg_b):
-        ba = getattr(pr.data, r)
-        arr = np.asarray(ba.array)
+        arr = np.asarray(getattr(pr.data, r).array)
         v = np.zeros(arr.shape[0], dtype=np.int64)
         for j in range(arr.shape[1]):
             v = (v << 8) | arr[:, j].astype(np.int64)
@@ -635,30 +582,89 @@ def pub_rows(pr, reg_a="ca", reg_b="cb"):
     return out
 
 
+def execution_spans(result):
+    md = getattr(result, "metadata", None) or {}
+    ex = md.get("execution") if isinstance(md, dict) else None
+    if not ex:
+        return dict(available=False)
+    spans = ex.get("execution_spans") if isinstance(ex, dict) else None
+    if spans is None:
+        return dict(available=False)
+    rows = []
+    try:
+        for s in spans:
+            rows.append(dict(start=str(getattr(s, "start", None)), stop=str(getattr(s, "stop", None)),
+                             size=getattr(s, "size", None)))
+    except Exception as exc:
+        return dict(available=True, error=f"{type(exc).__name__}")
+    return dict(available=True, n_spans=len(rows), spans=rows)
+
+
+# ============================================================================================ usage (API facts M02 / M03)
+def parse_usage(metrics):
+    """job.metrics() -> dict(usage_s or None, status, valid, value_ru, unit, raw_keys).  usage_s counts only if
+    usage.status == 'complete' and qpu_charge_time_seconds is a finite number >= 0 (REST 2026-03-15; job.usage()
+    returns 0 while pending and is never used as a measurement)."""
+    u = (metrics or {}).get("usage") if isinstance(metrics, dict) else None
+    if not isinstance(u, dict):
+        return dict(usage_s=None, status=None, valid=False, reason="NO_USAGE_BLOCK")
+    st = u.get("status")
+    v = u.get("qpu_charge_time_seconds")
+    out = dict(status=st, value_ru=u.get("value") if valid_number(u.get("value")) else None, unit=u.get("unit"),
+               raw_keys=sorted(str(k) for k in u))
+    if "quantum_seconds" in u:
+        out["legacy_quantum_seconds_present"] = True           # recorded only (removed by REST 2026-03-15)
+    if str(st).lower() != "complete":
+        return dict(out, usage_s=None, valid=False, reason="USAGE_STATUS_NOT_COMPLETE")
+    if not valid_number(v):
+        return dict(out, usage_s=None, valid=False, reason="QPU_CHARGE_TIME_INVALID")
+    return dict(out, usage_s=float(v), valid=True, reason="OK")
+
+
+def remaining_usage(service):
+    """Remaining allowance in SECONDS read by name (M03).  Returns (seconds or None, clean record without ids)."""
+    try:
+        u = service.usage()
+    except Exception as exc:
+        return None, dict(error=f"{type(exc).__name__}")
+    if not isinstance(u, dict):
+        return None, dict(_type=type(u).__name__)
+    clean = {str(k): v for k, v in u.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
+    clean["_other_keys"] = sorted(str(k) for k, v in u.items() if not (isinstance(v, (int, float))
+                                                                        and not isinstance(v, bool)))
+    rem = u.get("usage_remaining_seconds")
+    if valid_number(rem):
+        return float(rem), dict(clean, _source="usage_remaining_seconds")
+    lim = u.get("usage_limit_seconds") if valid_number(u.get("usage_limit_seconds")) else u.get("usage_allocation_seconds")
+    con = u.get("usage_consumed_seconds")
+    if valid_number(lim) and valid_number(con):
+        return max(float(lim) - float(con), 0.0), dict(clean, _source="limit_or_allocation_minus_consumed")
+    return None, dict(clean, _source="none (no time field; *_ru values are never read as seconds)")
+
+
+def remaining_for_rule(service_value, dashboard_value):
+    """Value used by rule W: the smaller of the service value (by name) and the dashboard value (--remaining-s); at
+    least one must be a valid number.  Returns (value or None, record)."""
+    vals = [v for v in (service_value, dashboard_value) if valid_number(v)]
+    rec = dict(service_s=service_value, dashboard_s=dashboard_value)
+    if dashboard_value is not None and not valid_number(dashboard_value):
+        return None, dict(rec, used=None, reason="DASHBOARD_VALUE_INVALID")
+    if not vals:
+        return None, dict(rec, used=None, reason="REMAINING_NOT_GIVEN")
+    return min(vals), dict(rec, used=min(vals), reason="OK")
+
+
 def runtime_metrics(job):
-    """Best-effort extraction of usage numbers from an IBM runtime job (field names vary by version)."""
     out = {}
-    for attr in ("metrics",):
-        try:
-            m = getattr(job, attr)()
-            out["metrics"] = m
-            u = (m or {}).get("usage", {}) if isinstance(m, dict) else {}
-            out["quantum_seconds"] = u.get("quantum_seconds")
-            out["seconds"] = u.get("seconds")
-        except Exception as exc:
-            out["metrics_error"] = f"{type(exc).__name__}: {exc}"[:300]
     try:
-        out["usage_estimation"] = getattr(job, "usage_estimation")
+        out["metrics"] = job.metrics()
     except Exception as exc:
-        out["usage_estimation_error"] = f"{type(exc).__name__}: {exc}"[:200]
-    try:
-        out["usage_method"] = job.usage()
-    except Exception as exc:
-        out["usage_method_error"] = f"{type(exc).__name__}: {exc}"[:200]
+        out["metrics_error"] = f"{type(exc).__name__}: {exc}"[:300]
+    out["usage"] = parse_usage(out.get("metrics"))
     try:
         out["status"] = str(job.status())
     except Exception as exc:
-        out["status_error"] = f"{type(exc).__name__}: {exc}"[:200]
+        out["status_error"] = f"{type(exc).__name__}"
     try:
         out["error_message"] = job.error_message()
     except Exception:
@@ -666,50 +672,51 @@ def runtime_metrics(job):
     return out
 
 
-def execution_spans(result):
-    """Number and extent of execution spans in result.metadata (qiskit-ibm-runtime; absent offline)."""
-    md = getattr(result, "metadata", None) or {}
-    ex = md.get("execution") if isinstance(md, dict) else None
-    if not ex:
-        return dict(available=False)
-    spans = ex.get("execution_spans") if isinstance(ex, dict) else None
-    if spans is None:
-        return dict(available=False, execution_keys=list(ex.keys()) if isinstance(ex, dict) else None)
-    rows = []
-    try:
-        for s in spans:
-            rows.append(dict(start=str(getattr(s, "start", None)), stop=str(getattr(s, "stop", None)),
-                             size=getattr(s, "size", None)))
-    except Exception as exc:
-        return dict(available=True, error=f"{type(exc).__name__}: {exc}"[:200])
-    return dict(available=True, n_spans=len(rows), spans=rows)
-
-
 # ============================================================================================ IBM runtime (lazy)
-def runtime_service(cfg):
-    """QiskitRuntimeService from the account the USER saved (never a token argument)."""
+def runtime_module():
     try:
-        from qiskit_ibm_runtime import QiskitRuntimeService
+        import qiskit_ibm_runtime as QR
     except ImportError:
-        raise SystemExit("qiskit-ibm-runtime is not installed in this Python (install it in the operator venv, "
-                         "guide section 1)")
+        raise SystemExit("qiskit-ibm-runtime is not installed in this Python (operator venv, guide section 1.1)")
+    return QR
+
+
+def runtime_check(cfg, campaign, submitting):
+    """The installed qiskit-ibm-runtime must be the registered pin (or the chain's STUB for a rehearsal).  A rehearsal
+    configuration can never submit to the real service."""
+    QR = runtime_module()
+    st = settings(campaign)["runtime"]
+    is_stub = bool(getattr(QR, "__r6_stub__", False))
+    ver = getattr(QR, "__version__", None)
+    if cfg.get("rehearsal") and submitting and not is_stub:
+        raise SystemExit("REFUSED: this is a REHEARSAL workspace; it submits only to the chain's stub runtime")
+    if not is_stub and ver != st["pin"]:
+        raise SystemExit(f"REFUSED: qiskit-ibm-runtime {ver} installed, registered pin {st['pin']} (API facts M01: "
+                         "0.52+ refuses the registered per-PUB shots); install the pin and repeat api_smoke.py")
+    return dict(version=ver, stub=is_stub, pin=st["pin"])
+
+
+def runtime_service(cfg):
+    QR = runtime_module()
     name = cfg.get("account_name")
-    return QiskitRuntimeService(name=name) if name else QiskitRuntimeService()
+    return QR.QiskitRuntimeService(name=name) if name else QR.QiskitRuntimeService()
 
 
-def make_sampler(backend, cfg, cap_s, overrides=None, offline=False, tags=None):
-    """SamplerV2 with the registered options: no twirling, no DD, no other mitigation, init_qubits=True, default
-    rep_delay, max_execution_time = cap.  offline=True returns the qiskit-aer SamplerV2 (no IBM)."""
-    so = dict(cfg["sampler"])
+def make_sampler(backend, campaign, cap_s, overrides=None, offline=False, tags=None):
+    """SamplerV2 with the REGISTERED options: no twirling, no DD, no other mitigation, init_qubits as registered,
+    default rep_delay, max_execution_time = cap (top-level), job tags.  offline=True -> qiskit-aer (no IBM)."""
+    so = dict(settings(campaign)["sampler"])
     so.update(overrides or {})
+    if not valid_number(cap_s) or int(cap_s) != cap_s or cap_s <= 0:
+        raise SystemExit(f"REFUSED: cap {cap_s!r} is not a positive integer number of seconds")
     record = dict(max_execution_time=int(cap_s), twirling_enable_gates=False, twirling_enable_measure=False,
                   dynamical_decoupling=False, init_qubits=bool(so["init_qubits"]), rep_delay=so.get("rep_delay"),
-                  job_tags=tags or [])
+                  job_tags=list(tags or []))
     if offline:
         from qiskit_aer.primitives import SamplerV2 as AerSampler
         return AerSampler(options=dict(run_options=dict(seed_simulator=20261207))), dict(record, offline=True)
-    from qiskit_ibm_runtime import SamplerV2
-    s = SamplerV2(mode=backend)
+    QR = runtime_module()
+    s = QR.SamplerV2(mode=backend)
     s.options.max_execution_time = int(cap_s)
     s.options.dynamical_decoupling.enable = False
     s.options.twirling.enable_gates = False
@@ -719,216 +726,373 @@ def make_sampler(backend, cfg, cap_s, overrides=None, offline=False, tags=None):
         s.options.execution.rep_delay = float(so["rep_delay"])
     if tags:
         s.options.environment.job_tags = list(tags)
+    record["sampler_class"] = f"{type(s).__module__}.{type(s).__name__}"
+    record["runtime_version"] = getattr(QR, "__version__", None)
     try:
-        record["options_dump"] = str(s.options)
+        record["options_dump"] = str(s.options)[:4000]
     except Exception:
         pass
     return s, record
 
 
-def remaining_usage(service):
-    """Best-effort read of the instance's remaining usage (seconds).  Returns (value or None, raw)."""
+def job_tags(cfg, campaign, job_name):
+    """Registered tags of one job of this registration (environment.job_tags: <= 8 tags of <= 86 characters)."""
+    pre = settings(campaign)["job_tags"]["prefix"]
+    return [pre, f"reg-{cfg['campaign_sha256'][:16]}", f"job-{job_name}"]
+
+
+# ============================================================================================ idempotent submission
+def intent_path(ws, job):
+    return os.path.join(ws, "operator", f"intent_{job}.json")
+
+
+def record_path(ws, job):
+    return os.path.join(ws, "operator", f"job_{job}.json")
+
+
+def guard_before_submit(ws, job):
+    if os.path.exists(record_path(ws, job)):
+        raise SystemExit(f"REFUSED: job {job} already has an IBM job record (one registered job = one IBM job)")
+    ip = intent_path(ws, job)
+    if os.path.exists(ip):
+        st = load_json(ip).get("state")
+        if st != "void":
+            raise SystemExit(f"REFUSED: an earlier submission of {job} may have reached IBM (intent state {st}). Run "
+                             f"`... reconcile --job {job}` (lists IBM jobs by tag; adopts an existing one)")
+
+
+def submit_job(ws, cfg, campaign, job, sampler, pubs, tags, plan_record):
+    """Write the intent record, call sampler.run ONCE, write the job record.  Any exception after the intent is
+    written leaves the intent 'ambiguous' (reconcile before any retry)."""
+    guard_before_submit(ws, job)
+    ip = intent_path(ws, job)
+    prev = load_json(ip) if os.path.exists(ip) else None
+    nonce = secrets.token_hex(4)
+    intent = dict(job=job, state="submitting", time_utc=now_utc(), tags=list(tags), nonce=nonce,
+                  campaign_sha256=cfg["campaign_sha256"], attempt_id=cfg["attempt_id"],
+                  n_pubs=len(pubs), shots=[int(p[2]) for p in pubs], cap_s=plan_record.get("cap_s"),
+                  previous_void_intents=(prev or {}).get("previous_void_intents", []) + ([prev] if prev else []))
+    dump_json(intent, ip)
+    event(ws, "submit_intent", job=job, nonce=nonce)
     try:
-        u = service.usage()
+        rjob = sampler.run(pubs)
+        jid = rjob.job_id()
+    except BaseException as exc:
+        intent.update(state="ambiguous", error=f"{type(exc).__name__}: {exc}"[:600], error_time_utc=now_utc())
+        dump_json(intent, ip)
+        event(ws, "submit_ambiguous", job=job, error=intent["error"][:200])
+        raise SystemExit(f"SUBMISSION OF {job} AMBIGUOUS ({type(exc).__name__}). Do NOT run submit again. Run "
+                         f"`reconcile --job {job}`: it lists IBM jobs with tags {tags} and adopts an existing one.")
+    rec = dict(plan_record, step="submit", job=job, job_id=jid, submitted=True, submit_time_utc=now_utc(),
+               tags=list(tags), nonce=nonce, adopted=False)
+    sha = dump_json(rec, record_path(ws, job))
+    intent.update(state="submitted", job_id=jid)
+    dump_json(intent, ip)
+    ledger_add(ws, job, jid, plan_record.get("cap_s"), rec["submit_time_utc"])
+    event(ws, "submitted", job=job, job_id=jid, cap_s=plan_record.get("cap_s"))
+    return rec, sha
+
+
+def reconcile_job(ws, cfg, campaign, job, service, dashboard_shows_none=False, cancel_duplicates=False,
+                  plan_record=None):
+    """After an ambiguous submission (or before any retry): list IBM jobs of this registration with the job's tags.
+    Returns the decision dict and writes the job record when a job is adopted."""
+    ip = intent_path(ws, job)
+    if not os.path.exists(ip):
+        raise SystemExit(f"nothing to reconcile: no intent record for {job}")
+    intent = load_json(ip)
+    if os.path.exists(record_path(ws, job)) and intent.get("state") == "submitted":
+        return dict(decision="ALREADY_RECORDED", job_id=load_json(record_path(ws, job))["job_id"])
+    tags = intent["tags"]
+    after = parse_utc(intent["time_utc"]) - datetime.timedelta(hours=1)
+    found = list(service.jobs(job_tags=list(tags), created_after=after, limit=50))
+    rows = []
+    for j in found:
+        try:
+            cd = getattr(j, "creation_date", None)
+            cd = cd.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if hasattr(cd, "astimezone") else str(cd)
+        except Exception:
+            cd = None
+        rows.append(dict(job_id=j.job_id(), creation_utc=cd, status=str(j.status())))
+    rows.sort(key=lambda r: (r["creation_utc"] or "", r["job_id"]))
+    out = dict(job=job, time_utc=now_utc(), tags=tags, n_found=len(rows), found=rows)
+    if not rows:
+        if not dashboard_shows_none:
+            out["decision"] = "NONE_FOUND_CHECK_DASHBOARD"
+            dump_json(out, os.path.join(ws, "operator", f"reconcile_{job}.json"))
+            return out
+        intent.update(state="void", void_time_utc=now_utc(), void_reason="no IBM job with the tags; dashboard "
+                      "checked by the user (--dashboard-shows-none)")
+        dump_json(intent, ip)
+        out["decision"] = "VOID_RETRY_ALLOWED"
+        dump_json(out, os.path.join(ws, "operator", f"reconcile_{job}.json"))
+        event(ws, "reconcile_void", job=job)
+        return out
+    reg = rows[0]                                       # registered rule: earliest creation = the registered job
+    dups = rows[1:]
+    rec = dict(plan_record or {}, step="submit", job=job, job_id=reg["job_id"], submitted=True,
+               submit_time_utc=reg["creation_utc"] or intent["time_utc"], tags=tags, adopted=True,
+               duplicates=[d["job_id"] for d in dups], cap_s=(plan_record or {}).get("cap_s", intent.get("cap_s")))
+    dump_json(rec, record_path(ws, job))
+    intent.update(state="submitted", job_id=reg["job_id"], adopted=True)
+    dump_json(intent, ip)
+    ledger_add(ws, job, reg["job_id"], rec["cap_s"], rec["submit_time_utc"])
+    cancelled = []
+    for d in dups:
+        ledger_add(ws, job + "#dup", d["job_id"], rec["cap_s"], d["creation_utc"] or now_utc(), duplicate=True)
+        if cancel_duplicates:
+            try:
+                service.job(d["job_id"]).cancel()
+                cancelled.append(d["job_id"])
+            except Exception as exc:
+                cancelled.append(f"{d['job_id']}: cancel failed ({type(exc).__name__})")
+    out.update(decision="ADOPTED" if not dups else "ADOPTED_EARLIEST_DUPLICATES_PRESENT", adopted=reg["job_id"],
+               duplicates=[d["job_id"] for d in dups], cancelled=cancelled,
+               rule="the earliest-created IBM job carrying the registered tags is the registered job; later ones are "
+                    "cancelled, never fetched or analysed, and their usage counts (cap + tolerance if not reported)")
+    dump_json(out, os.path.join(ws, "operator", f"reconcile_{job}.json"))
+    event(ws, "reconcile", job=job, decision=out["decision"], n_found=len(rows))
+    return out
+
+
+def fetch_status(job):
+    """Status-first fetch (API facts M06).  Returns dict(state, result or None, detail).  state in PENDING, DONE,
+    CUT_BY_CAP, FAILED, CANCELLED."""
+    st = str(job.status()).upper().split(".")[-1]
+    if st in ("INITIALIZING", "QUEUED", "RUNNING", "VALIDATING"):
+        return dict(state="PENDING", status=st, result=None)
+    if st == "DONE":
+        return dict(state="DONE", status=st, result=job.result())
+    msg = None
+    try:
+        msg = job.error_message()
+    except Exception:
+        pass
+    if st == "CANCELLED":
+        return dict(state="CANCELLED", status=st, result=None, error_message=msg)
+    cut = False
+    try:
+        job.result()
     except Exception as exc:
-        return None, f"{type(exc).__name__}: {exc}"[:300]
-    rem = None
-    clean = None
-    if isinstance(u, dict):
-        for k, v in u.items():
-            if "remaining" in str(k).lower() and isinstance(v, (int, float)):
-                rem = float(v)
-        if rem is None and isinstance(u.get("usage_limit_seconds"), (int, float)) and \
-                isinstance(u.get("usage_consumed_seconds"), (int, float)):
-            rem = float(u["usage_limit_seconds"]) - float(u["usage_consumed_seconds"])
-        # keep only numbers and booleans: account identifiers (instance CRN etc.) are never stored
-        clean = {str(k): v for k, v in u.items() if isinstance(v, (int, float, bool))}
-        clean["_other_keys"] = sorted(str(k) for k, v in u.items() if not isinstance(v, (int, float, bool)))
-    else:
-        clean = dict(_type=type(u).__name__)
-    return rem, clean
+        cut = type(exc).__name__ == "RuntimeJobMaxTimeoutError"
+        msg = msg or f"{type(exc).__name__}: {exc}"[:300]
+    if msg and ("1305" in str(msg) or "max_execution_time" in str(msg).lower()
+                or "maximum execution time" in str(msg).lower()):
+        cut = True
+    return dict(state="CUT_BY_CAP" if cut else "FAILED", status=st, result=None, error_message=msg)
 
 
-# ============================================================================================ w13: file inventory (fix 5)
-INVENTORY_FORMAT = "r6-hw-run-files/1"
+# ============================================================================================ ledger (window accounting)
+def ledger_path(ws):
+    return os.path.join(ws, "operator", "ledger.json")
 
 
-def inventory_files(cfg):
-    """Files of the package that chain R executes or reads, relative to r6_dir: every reference script, the hardened
-    audit (code, config, vendor copy of the registered audit, provenance), the KF-G module and the calibration-pre-job
-    circuits and manifest (if the run uses v4.1)."""
-    r6 = cfg["r6_dir"]
+def ledger(ws):
+    p = ledger_path(ws)
+    return load_json(p) if os.path.exists(p) else dict(format="r6-hw-ledger/1", entries=[], R_start=None)
+
+
+def ledger_add(ws, job, job_id, cap_s, time_utc, duplicate=False):
+    L = ledger(ws)
+    L["entries"].append(dict(job=job, job_id=job_id, cap_s=cap_s, submit_time_utc=time_utc, usage_s=None,
+                             usage_status=None, duplicate=duplicate))
+    dump_json(L, ledger_path(ws))
+
+
+def ledger_set_usage(ws, job, usage_s, status):
+    L = ledger(ws)
+    for e in L["entries"]:
+        if e["job"] == job:
+            e["usage_s"], e["usage_status"] = usage_s, status
+    dump_json(L, ledger_path(ws))
+
+
+def ledger_set_R_start(ws, value):
+    L = ledger(ws)
+    if L.get("R_start") is None:
+        L["R_start"] = value
+        L["R_start_time_utc"] = now_utc()
+        dump_json(L, ledger_path(ws))
+    return L["R_start"]
+
+
+def executed_for_budget(ws):
+    """[(name, submitted cap, usage or None)] of this attempt (registered jobs; duplicates counted as extra entries)."""
     out = []
-    ref = os.path.join(r6, cfg.get("package", PKG_REL), "guide", "ref")
-    out += sorted(os.path.relpath(os.path.join(ref, f), r6) for f in os.listdir(ref) if f.endswith(".py"))
-    ha = cfg.get("hardened_audit") or {}
-    if ha:
-        d = ha["dir"]
-        out += [f"{d}/isa_audit.py", f"{d}/referee_isa_audit.py", f"{d}/common.py", f"{d}/{ha['config']}",
-                f"{d}/vendor/circuit_audit_w10.py", f"{d}/vendor/PROVENANCE.json"]
-    v = cfg.get("v41") or {}
-    if v.get("kfg", {}).get("module"):
-        out.append(v["kfg"]["module"])
-    cp = v.get("calib_prejob") or {}
-    if cp.get("block"):
-        out.append(cp["block"])
-        out += [p["circuit"] for p in load_json(rp(cfg, cp["block"]))["pubs"]]
-    return sorted(set(out))
+    for e in ledger(ws)["entries"]:
+        out.append((e["job"].split("#")[0], e["cap_s"], e["usage_s"]))
+    return out
 
 
-def inventory(cfg):
-    return {rel: sha256_file(rp(cfg, rel)) for rel in inventory_files(cfg)}
+def prior_window_usage(cfg, BV, R):
+    """Counted usage of earlier attempts (other workspaces) of this registration inside the rolling window, from the
+    ledgers recorded at preflight (frozen then: entries only leave the window later, so this is conservative)."""
+    return float(sum(a["counted_s"] for a in cfg.get("prior_attempts", [])))
+
+
+# ============================================================================================ run-file inventory
+INVENTORY_FORMAT = "r6-hw-run-files/2"
+
+
+def inventory_files(cfg, campaign):
+    """Files chain R executes or reads (relative to r6_dir, or absolute for an instance): every reference script, the
+    chain modules, the probe circuits, the hardened-audit files (registration list), every pinned decision-path module,
+    the pre-job circuits, the analyst view and allow-list, the operator manifest (hash only: never the circuits one by
+    one), and the run configuration itself (key WS:run_config.json)."""
+    out = set()
+    ref = os.path.join(cfg["r6_dir"], cfg["package"], "guide", "ref")
+    out |= {os.path.relpath(os.path.join(ref, f), cfg["r6_dir"]) for f in os.listdir(ref) if f.endswith(".py")}
+    pd = os.path.join(cfg["r6_dir"], cfg["package"], "protocol42")
+    out |= {os.path.relpath(os.path.join(pd, f), cfg["r6_dir"]) for f in os.listdir(pd) if f.endswith(".py")}
+    st = settings(campaign)["probe_circuits"]
+    pdir = rp(cfg, st["dir"])
+    for f in sorted(os.listdir(pdir)):
+        if f.endswith((".qasm", ".json")):
+            out.add(os.path.relpath(os.path.join(pdir, f), cfg["r6_dir"]))
+    out |= set(cfg["hardened_audit"]["files"])
+    out |= set(v for v in cfg["modules"].values())
+    out |= {p["circuit"] for p in campaign["calibration_prejob"]["pubs"]}
+    for k in ("analyst_view", "allowlist", "manifest"):
+        out.add(cfg[k])
+    return sorted(out)
+
+
+def inventory(cfg, campaign, ws):
+    inv = {rel: sha256_file(rp(cfg, rel)) for rel in inventory_files(cfg, campaign)}
+    inv["WS:run_config.json"] = sha256_file(os.path.join(ws, "run_config.json"))
+    return inv
 
 
 def inventory_digest(inv):
     return sha256_text("".join(f"{k}:{v}\n" for k, v in sorted(inv.items())))
 
 
-def verify_inventory(ws, cfg):
-    """Every step: the package files must be byte-identical to the preflight record (and to the published list)."""
-    pre = os.path.join(ws, "operator", "preflight.json")
-    if not os.path.exists(pre):
-        raise SystemExit(f"REFUSED: no preflight record in {ws} (run s0_preflight.py first)")
-    rec = load_json(pre).get("run_files")
-    if not rec:
-        raise SystemExit("REFUSED: the preflight record has no run-file inventory (re-run s0_preflight.py)")
-    now = inventory(cfg)
-    if now != rec["sha256"]:
-        diff = sorted(k for k in set(now) | set(rec["sha256"]) if now.get(k) != rec["sha256"].get(k))
-        raise SystemExit(f"REFUSED: {len(diff)} package file(s) differ from the preflight / published list: "
-                         + ", ".join(diff[:5]))
-    return rec
-
-
-def write_run_files(ws, cfg, campaign_sha, campaign_rel):
-    """$WS/publish/RUN_FILES.sha256 (shasum format): registration + every run file.  Publish before any data."""
-    inv = inventory(cfg)
-    lines = [f"# R6 hardware run files ({INVENTORY_FORMAT}); publish BEFORE any data (guide 0.1, U-3)",
-             f"# protocol: {cfg.get('protocol')}",
+def write_run_files(ws, cfg, campaign):
+    inv = inventory(cfg, campaign, ws)
+    lines = [f"# R6 hardware run files ({INVENTORY_FORMAT}); publish BEFORE any data (guide 0.3)",
+             f"# chain: {CHAIN}; attempt {cfg['attempt_id']}; rehearsal={cfg.get('rehearsal')}",
              f"# run-file set digest: {inventory_digest(inv)}",
-             f"{campaign_sha}  {campaign_rel}"]
-    lines += [f"{v}  {k}" for k, v in sorted(inv.items())]
+             f"{cfg['campaign_sha256']}  REGISTRATION {os.path.basename(cfg['campaign'])}"]
+    lines += [f"{v}  {k if not os.path.isabs(k) else 'INSTANCE:' + os.path.basename(k)}" for k, v in sorted(inv.items())]
     p = os.path.join(ws_paths(ws)["publish"], "RUN_FILES.sha256")
     with open(p, "w") as fh:
         fh.write("\n".join(lines) + "\n")
     return dict(sha256=inv, digest=inventory_digest(inv), publish_file=p, publish_file_sha256=sha256_file(p))
 
 
-def parse_public(values):
-    """--public-commitment / --public-value arguments 'NAME=HEX' -> {NAME: hex}."""
-    out = {}
-    for v in values or []:
-        if "=" not in v:
-            raise SystemExit(f"REFUSED: expected NAME=HEX, got {v!r}")
-        k, h = v.split("=", 1)
-        h = h.strip().lower()
-        if len(h) != 64 or any(c not in "0123456789abcdef" for c in h):
-            raise SystemExit(f"REFUSED: {k}: not a sha256 hex value")
-        out[k.strip()] = h
-    return out
+def load_config(ws, verify=True):
+    """run_config.json of the workspace.  verify=True (every step after the preflight): the configuration and every
+    run file must equal the preflight record (= the published RUN_FILES.sha256)."""
+    path = os.path.join(ws, "run_config.json")
+    if not os.path.exists(path):
+        raise SystemExit(f"no run_config.json in {ws}: run s0_preflight.py first")
+    cfg = load_json(path)
+    if cfg.get("format") != CONFIG_FORMAT:
+        raise SystemExit("REFUSED: run_config.json has an unknown format (a w13 configuration?)")
+    if verify:
+        pre = os.path.join(ws, "operator", "preflight.json")
+        if not os.path.exists(pre):
+            raise SystemExit(f"REFUSED: no preflight record in {ws}")
+        rec = load_json(pre).get("run_files")
+        if not rec:
+            raise SystemExit("REFUSED: the preflight record has no run-file inventory (preflight failed)")
+        campaign, _, _ = load_campaign(cfg)
+        now = inventory(cfg, campaign, ws)
+        if now != rec["sha256"]:
+            diff = sorted(k for k in set(now) | set(rec["sha256"]) if now.get(k) != rec["sha256"].get(k))
+            raise SystemExit(f"REFUSED: {len(diff)} run file(s) differ from the preflight / published list: "
+                             + ", ".join(diff[:6]))
+    return cfg
+
+
+def parse_hex(v, what):
+    h = (v or "").strip().lower()
+    if len(h) != 64 or any(c not in "0123456789abcdef" for c in h):
+        raise SystemExit(f"REFUSED: {what}: not a sha256 hex value")
+    return h
 
 
 def require_public_run_files(ws, public_hex):
-    """The sha256 of RUN_FILES.sha256 as READ FROM THE PUBLIC RECORD must equal the local file's sha256."""
     p = os.path.join(ws_paths(ws)["publish"], "RUN_FILES.sha256")
     if not public_hex:
-        raise SystemExit("REFUSED: publish $WS/publish/RUN_FILES.sha256 first and pass the sha256 you read back from "
-                         "the PUBLIC record: --public-run-files HEX")
-    local = sha256_file(p)
-    if public_hex.lower() != local:
+        raise SystemExit("REFUSED: publish publish/RUN_FILES.sha256 first, download it back and pass its sha256 "
+                         "(s5_publish.py readback prints it): --public-run-files HEX")
+    if parse_hex(public_hex, "--public-run-files") != sha256_file(p):
         raise SystemExit("REFUSED: the published RUN_FILES.sha256 differs from the local one")
-    return local
+    return sha256_file(p)
 
 
-# ============================================================================================ w13: hardened audit
+# ============================================================================================ hardened audit (C2)
 def load_hardened(cfg, campaign):
-    """Package audit_tests/isa_audit.py + config, and the vendor copy of the registered audit (must equal the pin)."""
-    ha = cfg["hardened_audit"]
-    d = rp(cfg, ha["dir"])
-    A = _load_path(os.path.join(d, "isa_audit.py"), "w13_isa_audit")
-    acfg = A.load_config(os.path.join(d, ha["config"]))
-    pin = campaign["pins"].get("w10_tools/referee/circuit_audit.py")
-    vp = os.path.join(d, "vendor", "circuit_audit_w10.py")
-    if pin is None or sha256_file(vp) != pin:
+    """C2: every hardened-audit file listed by the registration (isa_audit.py, referee_isa_audit.py, common.py,
+    audit_config.json, vendor copy + provenance) must equal its registration pin AT LOAD; the audit module and its
+    config are executed / parsed from exactly those verified bytes."""
+    files = cfg["hardened_audit"]["files"]
+    raw = {}
+    for rel in files:
+        pin = campaign["pins"].get(rel)
+        if pin is None:
+            raise SystemExit(f"REFUSED: hardened-audit file {rel} is not pinned by the registration")
+        with open(rp(cfg, rel), "rb") as fh:
+            b = fh.read()
+        if sha256_bytes(b) != pin:
+            raise SystemExit(f"REFUSED: hardened-audit file {os.path.basename(rel)} differs from its registration pin")
+        raw[os.path.basename(rel)] = (rel, b)
+    need = ("isa_audit.py", "referee_isa_audit.py", "common.py", "audit_config.json", "circuit_audit_w10.py")
+    miss = [n for n in need if n not in raw]
+    if miss:
+        raise SystemExit(f"REFUSED: the registration's hardened-audit list lacks {miss}")
+    rel, b = raw["isa_audit.py"]
+    spec = importlib.util.spec_from_file_location("w14_isa_audit", rp(cfg, rel))
+    A = importlib.util.module_from_spec(spec)
+    sys.modules["w14_isa_audit"] = A
+    exec(compile(b, rp(cfg, rel), "exec"), A.__dict__)
+    acfg = json.loads(raw["audit_config.json"][1].decode("utf-8"))
+    if acfg.get("format") != "w12-isa-audit-config/1":
+        raise SystemExit("REFUSED: unknown hardened-audit config format")
+    vrel, vb = raw["circuit_audit_w10.py"]
+    if sha256_bytes(vb) != campaign["pins"].get("w10_tools/referee/circuit_audit.py"):
         raise SystemExit("REFUSED: the hardened audit's vendor copy differs from the registered audit pin")
-    REG = _load_path(vp, "w13_registered_audit_vendor")
-    codes = {os.path.relpath(p, cfg["r6_dir"]): sha256_file(p)
-             for p in (os.path.join(d, "isa_audit.py"), os.path.join(d, ha["config"]), vp)}
+    spec = importlib.util.spec_from_file_location("w14_registered_audit_vendor", rp(cfg, vrel))
+    REG = importlib.util.module_from_spec(spec)
+    sys.modules["w14_registered_audit_vendor"] = REG
+    exec(compile(vb, rp(cfg, vrel), "exec"), REG.__dict__)
+    codes = {r: sha256_bytes(b_) for _n, (r, b_) in raw.items()}
     return A, acfg, REG, codes
 
 
-def _load_path(path, name):
-    spec = importlib.util.spec_from_file_location(name, path)
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[name] = mod
-    spec.loader.exec_module(mod)
-    return mod
+# ============================================================================================ sealed material (referee)
+def load_sealed_checked(cfg, campaign):
+    """REFEREE ONLY.  The sealed map; for a re-blinded instance its commitment (registration block 'reblinding') is
+    verified with the sealed salt before use."""
+    path = rp(cfg, cfg["sealed_map"])
+    rb = campaign.get("reblinding")
+    if rb:
+        sec = load_json(rp(cfg, cfg["sealed_secret"]))
+        with open(path, "rb") as fh:
+            smap = json.loads(fh.read().decode("utf-8"))
+        tag = rb["commitment_scheme"]["tag"].encode()
+        com = sha256_bytes(tag + bytes.fromhex(sec["salt_hex"]) + canonical(smap))
+        if com != rb["sealed_map_commitment_sha256"]:
+            raise SystemExit("REFUSED: the sealed map does not open the registered commitment")
+    return path
 
 
-# ============================================================================================ w13: v4.1 helpers
-def v41(cfg):
-    return cfg.get("v41") or None
-
-
-def shot_cells(shot_file_obj, cid):
-    """Row-order cells of one PUB of an exported shot file (base64 bytes, sha256 checked)."""
-    import base64
-    import numpy as np
-    for p in shot_file_obj["pubs"]:
-        if str(p["id"]) == str(cid):
-            raw = base64.b64decode(p["cells_b64"])
-            if sha256_bytes(raw) != p["cells_sha256"]:
-                raise SystemExit("REFUSED: a PUB's cells differ from their sha256 in the shot file")
-            return np.frombuffer(raw, dtype=np.uint8).astype(np.int64)
-    raise SystemExit("REFUSED: a registered PUB is missing from the shot file")
-
-
-def rule_split(cfg, campaign):
-    """(num, den) of the rule-S index split from the PINNED prereg file."""
-    rel = "w10_tools/analyst/prereg_rule_s_v3.json"
-    pin = campaign["pins"].get(rel)
-    p = rp(cfg, rel)
-    if pin is None or sha256_file(p) != pin:
-        raise SystemExit("REFUSED: the prereg file differs from its pin")
-    sp = load_json(p)["rule"]["independence"]["split"]
-    return int(sp["num"]), int(sp["den"])
-
-
-def kfg_job(cfg, campaign, job_name, shot_file_obj):
-    """KF-G (v4.1) on every KF PUB of a job.  Returns dict(alarm, rows=[{log_e, threshold_log, ...}] (no ID))."""
-    v = v41(cfg)
-    if not v or not v.get("kfg", {}).get("enabled"):
-        return None
-    K = _load_path(rp(cfg, v["kfg"]["module"]), "w13_kfg")
-    num, den = rule_split(cfg, campaign)
-    rows = []
-    for p in job_by_name(campaign, job_name)["pubs"]:
-        if p["role"] != "kf":
-            continue
-        rows.append(K.kfg_from_cells(shot_cells(shot_file_obj, p["id"]), num, den, float(v["kfg"]["alpha_kf"])))
-    return dict(job=job_name, alpha_kf=float(v["kfg"]["alpha_kf"]), n_kf=len(rows),
-                alarm=any(r["alarm"] for r in rows), rows=rows, module_sha256=sha256_file(rp(cfg, v["kfg"]["module"])))
-
-
-ORDER_TAG = b"r6-hw-pub-order-commit/1\n"
-
-
-def order_commitment(job, order, salt_hex):
-    payload = json.dumps(dict(job=job, order=list(order)), sort_keys=True, separators=(",", ":")).encode()
-    return sha256_bytes(ORDER_TAG + bytes.fromhex(salt_hex) + payload)
-
-
-def pub_order_jobs(cfg):
-    v = v41(cfg)
-    if not v or not v.get("pub_order"):
-        return []
-    return list(v["pub_order"].get("jobs", []))
+def load_seed_block(cfg, campaign, BPO=None):
+    """REFEREE ONLY.  The sealed Job B order block {seed, commitment_sha256}; its commitment must equal the
+    registration's for the registered Job B ID list."""
+    s = load_json(rp(cfg, cfg["pub_order_seed"]))
+    blk = s.get("pub_order", s)
+    po = campaign["job_b_pub_order"]
+    if BPO is not None:
+        ids = [p["id"] for p in job_by_name(campaign, po["job"])["pubs"]]
+        if BPO.commitment(blk["seed"], ids) != po["commitment_sha256"]:
+            raise SystemExit("REFUSED: the sealed seed does not open the registered Job B order commitment")
+    return blk
 
 
 # ============================================================================================ offline fake backend
-def fake_heavy_hex_backend(distance=5, seed=5, bad_edges=0):
-    """Offline stand-in for an IBM Heron backend: heavy-hex coupling map, cz/rz/sx/x, control flow (if_else).
-    Random calibration numbers from GenericBackendV2.  Used only by the self-test and the offline rehearsal."""
+def fake_heavy_hex_backend(distance=5, seed=5):
     from qiskit.providers.fake_provider import GenericBackendV2
     from qiskit.transpiler import CouplingMap
     cm = CouplingMap.from_heavy_hex(distance)
