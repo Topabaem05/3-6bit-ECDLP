@@ -474,8 +474,12 @@ def main() -> int:
     stale_hits = []
     for lineno, ln in enumerate(cur.splitlines(), 1):
         if any(k in ln for k in ("package/draft/", "package/guide/", "package/secrets/")):
-            # Allow explicit historical v1 / v4.1 citations
-            cleaned = ln.replace("w14_campaign_v4_2/package/secrets/", "").replace("w13_campaign_v4_1/package/secrets/", "")
+            # Allow explicit historical v1 / v4.1 / w12 citations
+            cleaned = (
+                ln.replace("w14_campaign_v4_2/package/secrets/", "")
+                .replace("w13_campaign_v4_1/package/secrets/", "")
+                .replace("w12_hw_package/secrets/", "")
+            )
             if any(k in cleaned for k in ("package/draft/", "package/guide/", "package/secrets/")):
                 stale_hits.append({"line": lineno, "text": ln[:160]})
     if stale_hits:
