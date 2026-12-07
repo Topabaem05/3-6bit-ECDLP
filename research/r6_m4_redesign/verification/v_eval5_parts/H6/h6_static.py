@@ -162,7 +162,7 @@ def main():
             continue
         dn[:] = [x for x in dn if x not in ("__pycache__", ".git")]
         for f in fs:
-            if f.endswith((".py", ".qasm", ".npz")) and FORBIDDEN_NAME.search(f):
+            if f.endswith((".qasm", ".npz")) or (f.endswith(".py") and FORBIDDEN_NAME.search(f)):
                 p = os.path.join(dp, f)
                 n_forbidden += 1
                 s = L.sha256_file(p)

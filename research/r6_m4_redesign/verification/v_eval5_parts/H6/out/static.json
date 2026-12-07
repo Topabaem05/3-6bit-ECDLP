@@ -1,0 +1,229 @@
+{
+ "allowlist": {
+  "freeze_block": {
+   "file": "w14_campaign_v4_2/analyst_allowlist_v4_2.json",
+   "sha256": "65e69fe323487b9e98cb24415a1e282dba953abeed073ead70d218334d583fc6"
+  },
+  "path": "w14_campaign_v4_2/analyst_allowlist_v4_2.json",
+  "pin": "65e69fe323487b9e98cb24415a1e282dba953abeed073ead70d218334d583fc6",
+  "registration_field": "65e69fe323487b9e98cb24415a1e282dba953abeed073ead70d218334d583fc6",
+  "sha256": "65e69fe323487b9e98cb24415a1e282dba953abeed073ead70d218334d583fc6"
+ },
+ "allowlist_provenance_base_sha256_ok": true,
+ "ast": {
+  "analyst.py": {
+   "absolute_or_sealed_strings": [],
+   "dynamic_calls": [
+    "spec_from_file_location@92",
+    "module_from_spec@93",
+    "compile@94",
+    "exec@95"
+   ],
+   "imports": [
+    "__future__",
+    "argparse",
+    "base64",
+    "hashlib",
+    "importlib.util",
+    "json",
+    "math",
+    "numpy",
+    "os"
+   ],
+   "non_stdlib_numpy_imports": [],
+   "sys_env_use": []
+  },
+  "analyst_v41.py": {
+   "absolute_or_sealed_strings": [],
+   "dynamic_calls": [
+    "spec_from_file_location@35",
+    "module_from_spec@36",
+    "exec_module@37"
+   ],
+   "imports": [
+    "__future__",
+    "argparse",
+    "hashlib",
+    "importlib.util",
+    "json",
+    "os"
+   ],
+   "non_stdlib_numpy_imports": [],
+   "sys_env_use": []
+  },
+  "kfg_v41.py": {
+   "absolute_or_sealed_strings": [],
+   "dynamic_calls": [],
+   "imports": [
+    "__future__",
+    "math",
+    "numpy"
+   ],
+   "non_stdlib_numpy_imports": [],
+   "sys_env_use": []
+  },
+  "rule_s_v3.py": {
+   "absolute_or_sealed_strings": [],
+   "dynamic_calls": [],
+   "imports": [
+    "__future__",
+    "functools",
+    "hashlib",
+    "json",
+    "math",
+    "numpy",
+    "os"
+   ],
+   "non_stdlib_numpy_imports": [],
+   "sys_env_use": []
+  }
+ },
+ "c3_rule": {
+  "allowlist_text": "V-eval4 condition C3 (chain R guide/ref/s4f_analyst.py c3_check, before AND after the run): the directory holds exactly the fixed members below (regular files, sha256 equal to this list), the registration file (sha256 = the registration's) and shots_<job>.json (sha256 = the published value); no symlink, no subdirectory, no __pycache__, no .pyc / .pyo anywhere; after the run only out/ with decode_<job>.json and kfg_<job>.json may be added.  Any other entry -> REFUSED (no analysis, no commitment).",
+  "chain_ref_pycache_exists": false,
+  "checklist_lines": [
+   "- [ ] `s4f_analyst.py prepare/run --job A` (C3 통과) → `shots_A.sha256`, `commitments_A.txt` 공개 → 내려받기 확인"
+  ],
+  "guide_chain_invocations_without_B": [
+   "$PY -I $G/s4a_layout.py --ws $WS --snapshot $WS/operator/cal",
+   "$PY -I $G/s4b_prepare.py --ws $WS --backend $BK",
+   "$PY -I $G/s4b_prepare.py --ws $WS --backend $BK             ",
+   "$PY -I $G/s4c_audit.py --ws $WS --job A                     ",
+   "$PY -I $G/s4c_audit.py --ws $WS --job A && $PY -I $G/s4c_aud",
+   "$PY -I $G/s4c_audit.py --ws $WS --job B"
+  ],
+  "guide_lines": [
+   "| 5 | 분석자 디렉터리는 허용 목록 파일만, `__pycache__`/.pyc 없음, 실행 전후 검사 | C3 |",
+   "$PY -I $G/s4f_analyst.py --ws $WS run     --job A     # C3 검사 -> python -I -B analyst_v41.py -> C3 검사",
+   "- 분석자 디렉터리에 다른 파일, 하위 디렉터리, `__pycache__`, .pyc가 있거나 파일 해시가 다르면 실행 전후 모두 거부한다 [스텁 확인]."
+  ],
+  "hwlib_pin": "fd825c81637f9447c36bdd074ea9ebd7964e65245bfcd0ae4d35e5dbc7da0dca",
+  "hwlib_sha256": "fd825c81637f9447c36bdd074ea9ebd7964e65245bfcd0ae4d35e5dbc7da0dca",
+  "registration_text": "the analyst directory holds exactly the allow-list fixed members + the registration + the job's shot files (regular files, no symlink, no subdirectory, no __pycache__, no .pyc), each sha256 = allow-list / registration / published shot-file sha256, checked immediately before and after `python -I -B analyst_v41.py`; after the run only out/decode_<job>.json and out/kfg_<job>.json may be new.",
+  "s4f_imports_hwlib_by_normal_import": true,
+  "s4f_pin": "f5057b118596926f3fc29550400860117ca878756bb1e4e4dfa06d15eb07e734",
+  "s4f_record_has_no_c3": true,
+  "s4f_run_command_from_prepared_json": true,
+  "s4f_sha256": "f5057b118596926f3fc29550400860117ca878756bb1e4e4dfa06d15eb07e734"
+ },
+ "forbidden_category": {
+  "member_equal": [],
+  "n_files_hashed": 697,
+  "n_sealed_dirs": 13,
+  "sealed_dirs_names_only": [
+   "w11_campaign_v4/referee_sealed",
+   "w12_hw_package/secrets",
+   "w13_campaign_v4_1/package/check/out/rerun_parts/secrets",
+   "w13_campaign_v4_1/package/secrets",
+   "w13_campaign_v4_1/protocol/referee_sealed",
+   "w14_campaign_v4_2/integrate/chain/secrets",
+   "w14_campaign_v4_2/integrate/out/orig_before_fixes/chain/secrets",
+   "w14_campaign_v4_2/package/check/out/rerun_parts/secrets",
+   "w14_campaign_v4_2/package/secrets",
+   "w5_campaign/referee_sealed",
+   "w6_ldirect/referee_sealed",
+   "w7_campaign/referee_sim",
+   "w8_hdirect/referee_sealed"
+  ]
+ },
+ "id_key_pairs": {
+  "analyst_view": [],
+  "n_ids": 17,
+  "prereg": [],
+  "registration": [],
+  "view_keys": [
+   "cal_ids",
+   "cal_patterns",
+   "design",
+   "kat_ids",
+   "kat_key_set",
+   "kf_id",
+   "note",
+   "target_ids"
+  ]
+ },
+ "members": [
+  {
+   "all_equal": true,
+   "allowlist_sha256": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+   "file": "analyst.py",
+   "pin": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+   "registration_fields": [
+    "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191"
+   ],
+   "source": "w10_tools/analyst/analyst.py",
+   "source_sha256": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191"
+  },
+  {
+   "all_equal": true,
+   "allowlist_sha256": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+   "file": "rule_s_v3.py",
+   "pin": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+   "registration_fields": [
+    "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9"
+   ],
+   "source": "w10_tools/analyst/rule_s_v3.py",
+   "source_sha256": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9"
+  },
+  {
+   "all_equal": true,
+   "allowlist_sha256": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+   "file": "prereg_rule_s_v3.json",
+   "pin": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+   "registration_fields": [
+    "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d"
+   ],
+   "source": "w10_tools/analyst/prereg_rule_s_v3.json",
+   "source_sha256": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d"
+  },
+  {
+   "all_equal": true,
+   "allowlist_sha256": "b9c31ea2ad30e9673778e9db13d4559f3386d9aa0e8225b6fbc03981b8bd859f",
+   "file": "analyst_view.json",
+   "pin": "b9c31ea2ad30e9673778e9db13d4559f3386d9aa0e8225b6fbc03981b8bd859f",
+   "registration_fields": [
+    "b9c31ea2ad30e9673778e9db13d4559f3386d9aa0e8225b6fbc03981b8bd859f"
+   ],
+   "source": "w11_campaign_v4/analyst_view.json",
+   "source_sha256": "b9c31ea2ad30e9673778e9db13d4559f3386d9aa0e8225b6fbc03981b8bd859f"
+  },
+  {
+   "all_equal": true,
+   "allowlist_sha256": "e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4",
+   "file": "kfg_v41.py",
+   "pin": "e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4",
+   "registration_fields": [
+    "e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4"
+   ],
+   "source": "w13_campaign_v4_1/protocol/kfg_v41.py",
+   "source_sha256": "e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4"
+  },
+  {
+   "all_equal": true,
+   "allowlist_sha256": "071ae9f79834df9e13ab97980a134a19f7eb40ec31a1725d19842976ab94334c",
+   "file": "analyst_v41.py",
+   "pin": "071ae9f79834df9e13ab97980a134a19f7eb40ec31a1725d19842976ab94334c",
+   "registration_fields": [
+    "071ae9f79834df9e13ab97980a134a19f7eb40ec31a1725d19842976ab94334c",
+    "071ae9f79834df9e13ab97980a134a19f7eb40ec31a1725d19842976ab94334c"
+   ],
+   "source": "w13_campaign_v4_1/protocol/analyst_v41.py",
+   "source_sha256": "071ae9f79834df9e13ab97980a134a19f7eb40ec31a1725d19842976ab94334c"
+  }
+ ],
+ "members_all_equal": true,
+ "members_equal_v41_allowlist": true,
+ "registration": {
+  "path": "w14_campaign_v4_2/campaign_v4_2.json",
+  "published": "6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3",
+  "sha256": "6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3"
+ },
+ "registration_sha256_end": "6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3",
+ "runtime_R1": {
+  "direct_url": [],
+  "editable_installs": [],
+  "pth_files": {
+   "_virtualenv.pth": "import _virtualenv"
+  }
+ }
+}
