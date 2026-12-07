@@ -79,6 +79,29 @@ def main():
     for r, f in zip(b["rows"], b["f"]):
         L.append(row(r, f"×{f:g}"))
     L.append(f"\n50 % 지점(선형 보간) f50 = {f3(b['f50'])}, 0.99 지점 f99 = {f3(b['f99'])}.\n")
+    M = R.get("matched_incoherent", {})
+    if M:
+        L.append("### 표 B1. 비결맞음 단일 변수 대조 (K-median에서 한 변수만 올림, 캠페인 2,000회씩)\n")
+        L.append(HDR.format(p="변수 = 값"))
+        for par, m in M.items():
+            for r in m["rows"]:
+                L.append(row(r, r["base"].split(":")[1]))
+        L.append("")
+        for par, m in M.items():
+            L.append(f"- {par}: 50 % 지점 {sci(m['x50'])} (K-median 값에서 증가분 {sci(m['increment_at_50'])}), "
+                     f"0.99 지점 {sci(m['x99'])}.")
+        L.append("")
+    CV = R.get("coherent_vs_incoherent_at_50", {})
+    if CV:
+        L.append("### 표 B2. 50 % 지점에서 결맞는 오류의 평균 불충실도와 같은 변수의 비결맞음 증가분\n")
+        L.append("| 계열 | 50 % 지점 | 결맞는 오류의 불충실도(또는 할당 오류) | 비결맞음 단일 변수 | 비결맞음 50 % 증가분 | 비(비결맞음/결맞음) |")
+        L.append("|:--|--:|--:|:--|--:|--:|")
+        fld = {"e1": "r_sx", "e2": "r_cz", "e_ro": "p_assign"}
+        for k, c in CV.items():
+            L.append(f"| {k} | {f4(c['x50'])} | {sci(c['coherent_equiv_at_50'])} | {c['matched_param']} | "
+                     f"{sci(c['matched_incoherent_increment_at_50'])} | "
+                     f"{'—' if c['ratio_incoherent_over_coherent'] is None else format(c['ratio_incoherent_over_coherent'], '.2f')} |")
+        L.append("")
     names = {"OR": "1Q 과회전 OR (ε = sx 회전각 오차, x는 2ε; rad)", "CP": "CZ 조건부 위상 CP (φ, rad)",
              "RB": "판독 기저 기울기 RB (θ, y축; rad)", "ORe": "OR 변형 ORe (sx와 x 모두 ε)",
              "RBx": "RB 변형 RBx (x축 기울기)"}

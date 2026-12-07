@@ -159,12 +159,27 @@ def main():
         p = os.path.join(C.OUT, nm + ".json")
         out[nm] = C.loadj(p) if os.path.exists(p) else None
     # baseline (incoherent x_f axis)
-    base_rows = sorted([r for r in rows if r["kind"] == "none" and r["base"].startswith("K-median")],
+    base_rows = sorted([r for r in rows if r["kind"] == "none" and ":" not in r["base"] and
+                        (r["base"] == "K-median" or r["base"].startswith("K-median-x"))],
                        key=lambda r: 1.0 if r["base"] == "K-median" else float(r["base"][10:]))
     fx = [1.0 if r["base"] == "K-median" else float(r["base"][10:]) for r in base_rows]
     fp = [r["p_success"] for r in base_rows]
     out["baseline"] = dict(rows=base_rows, f=fx, p_success=fp, f99=crossing(fx, fp, 0.99), f90=crossing(fx, fp, 0.90),
                            f50=crossing(fx, fp, 0.5))
+    # matched incoherent controls: one parameter raised, the rest K-median
+    km = by.get("K-median|none")
+    matched = {}
+    for par, v0 in (("e2", E2), ("e1", E1), ("e_ro", ERO)):
+        rr = sorted([r for r in rows if r["base"].startswith(f"K-median:{par}=")],
+                    key=lambda r: float(r["base"].split("=")[1]))
+        if not rr or km is None:
+            continue
+        xs = [v0] + [float(r["base"].split("=")[1]) for r in rr]
+        ps = [km["p_success"]] + [r["p_success"] for r in rr]
+        x50 = crossing(xs, ps, 0.5)
+        matched[par] = dict(rows=rr, x=xs, p_success=ps, x50=x50, x99=crossing(xs, ps, 0.99),
+                            increment_at_50=(x50 - v0) if x50 is not None else None)
+    out["matched_incoherent"] = matched
     # coherent families
     fams = {}
     for base in ("K-median", "none"):
@@ -178,6 +193,21 @@ def main():
                 key = f"{base}|{kind}|{'+' if sgn > 0 else '-'}"
                 fams[key] = dict(rows=sorted(rr, key=lambda x: abs(x["value"])), summary=family_summary(rr, zero))
     out["families"] = fams
+    comp = {}
+    for kind, par, field in (("OR", "e1", "r_sx"), ("CP", "e2", "r_cz"), ("RB", "e_ro", "p_assign")):
+        m = matched.get(par)
+        for sg in ("+", "-"):
+            fk = f"K-median|{kind}|{sg}"
+            if fk not in fams or fams[fk]["summary"]["x50"] is None:
+                continue
+            x50 = fams[fk]["summary"]["x50"]
+            kw = C.coh_params(dict(base="K-median", kind=kind, eps=x50, phi=x50, theta=x50))
+            e = equiv(kind, kw)
+            inc = m["increment_at_50"] if m else None
+            comp[fk] = dict(x50=x50, coherent_equiv_at_50=e.get(field), equiv=e, matched_param=par,
+                            matched_incoherent_increment_at_50=inc,
+                            ratio_incoherent_over_coherent=(inc / e[field]) if inc and e.get(field) else None)
+    out["coherent_vs_incoherent_at_50"] = comp
     out["combined"] = sorted([r for r in rows if r["kind"] == "ALL"], key=lambda r: r["tag"])
     coh = [r for r in rows if r["kind"] != "none"]
     nfc = sum(r["false_cert_tables_reported"] for r in coh)

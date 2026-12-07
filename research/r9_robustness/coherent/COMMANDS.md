@@ -6,17 +6,21 @@
 PY=/Users/topamini/code/양자연구/.venv/bin/python
 cd /Users/topamini/code/양자연구/research/r9_robustness/coherent
 
+# (참고) 첫 탐색: 거친 격자 200회 (점 파일은 아래 2,000회 실행이 덮어쓴다; 기록 logs/c1_coarse_part1.log, logs/c1_coarse.log)
+# OMP_NUM_THREADS=1 $PY -I -B c1_scan.py coarse 200 2
+
 # 0. 자체 시험 (T1 dmsim 일치, T2 납품 법칙과 집합 일치, T3 독립 상태벡터 경로, T4 해석식, T5 훅 동작)
 OMP_NUM_THREADS=2 $PY -I -B c0_selftest.py                      # -> out/c0_selftest.json, logs/c0_selftest.log
 
 # 1. 격자 파일
-$PY -I -B grids.py                                               # -> g_baseline.json, g_kmedian.json, g_none.json
+$PY -I -B grids.py                                               # -> g_baseline.json, g_kmedian.json, g_none.json, g_matched.json
 
 # 2. 시나리오 스캔 (점마다 법칙 19개, 진단, 사전 job, 캠페인 2,000회; 점 파일 out/points/<hash>.json, 이어서 실행 가능)
 OMP_NUM_THREADS=1 $PY -I -B c1_scan.py file:g_baseline.json 2000 2   # 비결맞음 기준선 K-median ×1 … ×2.5
 OMP_NUM_THREADS=1 $PY -I -B c1_scan.py file:g_kmedian.json 2000 2    # OR / CP / RB 단독 + K-median, 양·음 부호
 OMP_NUM_THREADS=1 $PY -I -B c1_scan.py file:g_none.json 2000 2       # OR / CP / RB 단독(비결맞음 잡음 없음)
 OMP_NUM_THREADS=1 $PY -I -B c1_scan.py coarse 2000 2                 # 거친 격자의 나머지 점(같은 점은 건너뜀)
+OMP_NUM_THREADS=1 $PY -I -B c1_scan.py file:g_matched.json 2000 2    # 비결맞음 단일 변수 대조(e2, e1, e_ro만 올림)
 
 # 3. 1차 집계 후 2단계 격자(결합, 모형 변형, 잡음 0 점)
 OMP_NUM_THREADS=2 $PY -I -B c4_results.py
