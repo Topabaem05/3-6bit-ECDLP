@@ -39,8 +39,8 @@ export RB0="$HOME/r6_v43_inst_${R6_TAG}_readback"     # downloads of the instanc
 export WS="$HOME/r6_v43_ws_$R6_TAG"                   # workspace of this attempt (one workspace = one attempt)
 export RH="$HOME/r6_v43_rehearsal_tmp"                # rehearsal scratch (deleted after the rehearsal, guide 10.3)
 : "${BK:=ibm_kingston}"; export BK                   # backend (U-1)
-export R6_PYCACHE="$HOME/.r6_empty_pycache"           # stays EMPTY: -B writes nothing, so nothing is ever read from it
-mkdir -p "$R6_PYCACHE"
+: "${R6_PYCACHE:=$HOME/.r6_empty_pycache}"; export R6_PYCACHE  # stays EMPTY: -B writes nothing, so nothing is read from it
+mkdir -p "$R6_PYCACHE" && chmod 700 "$R6_PYCACHE"
 
 r6py() { "$PY" -I -B -X "pycache_prefix=$R6_PYCACHE" "$@"; }
 

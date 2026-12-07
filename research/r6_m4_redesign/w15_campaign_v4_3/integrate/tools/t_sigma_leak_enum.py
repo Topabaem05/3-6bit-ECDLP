@@ -50,11 +50,12 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 INTEG = os.path.dirname(HERE)
 SEC = next((p for p in (os.environ.get("R6_SIGMA_ENUM_SECRETS"),
+                        os.path.join(os.path.dirname(INTEG), "USER_PACKAGE", "secrets"),
                         os.path.join(INTEG, "chain", "secrets"),
                         os.path.join(INTEG, "base", "chain", "secrets"),
                         os.path.join(os.path.dirname(INTEG), "base", "chain", "secrets"))
             if p and os.path.exists(os.path.join(p, "reblind_v4x.py"))),
-           os.path.join(INTEG, "chain", "secrets"))
+           os.path.join(os.path.dirname(INTEG), "USER_PACKAGE", "secrets"))
 sys.path.insert(0, SEC)
 import reblind_v4x as RB  # noqa: E402  (helpers only: canonical, dump_bytes, ID line regex, R6, load_verified)
 

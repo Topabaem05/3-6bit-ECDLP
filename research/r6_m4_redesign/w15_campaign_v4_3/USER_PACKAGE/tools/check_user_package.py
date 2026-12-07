@@ -12,7 +12,7 @@ Checks (M4H decision H-D8 item 4; V-eval5 P1 / B1 / G1 / G7), all before any oth
   R5  this Python runs isolated (-I) without writing bytecode (-B) and with a pycache prefix (the r6py function)
 --show also prints the registered numbers the guide refers to (caps, tolerances, required remaining allowance, probe
 rules, placement filters and simulated region, usage re-reads, windows, version pins, job tag prefix): the guide's
-tables quote the v4.2 values; THIS output is authoritative for the registration given.
+tables quote the v4.3 / v4.2 baseline values; THIS output is authoritative for the registration given.
 Prints PACKAGE OK or PACKAGE REFUSED with the reasons; exit 0 / 1.  Standard library only; reads no sealed file,
 contacts nothing, writes nothing.
 """
@@ -71,6 +71,13 @@ def registered_paths(c):
             out[f"{blk}.code"] = str(code).split(":")[0].strip()
     for k in (oc.get("documents") or {}):
         out[f"operator_chain.documents.{k}"] = os.path.join(oc.get("package", ""), k)
+    for k in ("tool", "env_helper"):
+        v = (oc.get("package_check") or {}).get(k)
+        if v:
+            out[f"operator_chain.package_check.{k}"] = v
+    v = (oc.get("integrity") or {}).get("launcher")
+    if v:
+        out["operator_chain.integrity.launcher"] = v
     return out
 
 
@@ -88,7 +95,7 @@ def show(c):
                probe_jobs=st.get("probe_jobs"), probe_rules=oc.get("probe_rules"), layout=st.get("layout"),
                transpile=st.get("transpile"), usage_reads=st.get("usage"), windows_h=st.get("windows_h"),
                runtime=st.get("runtime"), job_tags=st.get("job_tags"), sampler=st.get("sampler"))
-    print("REGISTERED NUMBERS (authoritative; the guide's tables quote v4.2 values):")
+    print("REGISTERED NUMBERS (authoritative; the guide's tables quote v4.3 / v4.2 baseline values):")
     print(json.dumps(out, indent=1, ensure_ascii=False, sort_keys=True))
 
 
@@ -157,10 +164,13 @@ def main(argv=None):
             P.append(f"R3 pinned file missing from this package: {k}")
     # R5
     fl = sys.flags
-    if not (fl.isolated and fl.dont_write_bytecode and getattr(sys, "pycache_prefix", None)):
+    pfx = getattr(sys, "pycache_prefix", None)
+    if not (fl.isolated and fl.dont_write_bytecode and pfx):
         P.append("R5 run this check (and every guide command) through r6py: python -I -B -X pycache_prefix=<empty dir> "
                  f"(now isolated={fl.isolated}, dont_write_bytecode={fl.dont_write_bytecode}, "
-                 f"pycache_prefix={getattr(sys, 'pycache_prefix', None)!r})")
+                 f"pycache_prefix={pfx!r})")
+    elif os.path.isdir(pfx) and os.listdir(pfx):
+        P.append(f"R5 pycache_prefix directory {pfx} is not empty ({len(os.listdir(pfx))} entries; must stay empty)")
     print(f"package      : {PKG}")
     print(f"registration : {reg}  sha256 {got}  revision {c.get('revision')}  amendment {c.get('amendment_revision')}")
     print(f"files        : {n_files} regular files checked against {sum(1 for k in pins if k.startswith(pkg_rel + '/'))} "
