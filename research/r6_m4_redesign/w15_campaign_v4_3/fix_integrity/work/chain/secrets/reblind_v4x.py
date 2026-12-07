@@ -37,6 +37,12 @@ directories.  Nothing here contacts IBM, needs credentials or imports qiskit.  S
 stdlib-only modules.
 """
 from __future__ import annotations
+# v4.3 (H-D8 item 2): run only verified bytes
+if __name__ == "__main__" and "__r6_verified__" not in globals():
+    import os as _os, sys as _sys
+    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(_os.path.dirname(
+        _os.path.realpath(__file__))), "guide", "ref", "verified_run.py"), _os.path.realpath(__file__)]
+              + _sys.argv[1:])
 
 import argparse
 import copy

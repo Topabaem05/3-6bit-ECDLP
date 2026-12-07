@@ -11,6 +11,11 @@ do not start), and a SamplerV2 with every registered cap (probes, PRE, A, B; rea
 client side.  Writes $WS/operator/backend_<name>_<UTC>.json and calib_<name>_<UTC>.json (public calibration data).
 Candidates (API facts F15): ibm_kingston, ibm_fez, ibm_marrakesh (Heron r2); ibm_torino is retired.
 """
+# v4.3 (H-D8 item 2): run only verified bytes
+if __name__ == "__main__" and "__r6_verified__" not in globals():
+    import os as _os, sys as _sys
+    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
+        _os.path.realpath(__file__)), "verified_run.py"), _os.path.realpath(__file__)] + _sys.argv[1:])
 import argparse
 import os
 import sys

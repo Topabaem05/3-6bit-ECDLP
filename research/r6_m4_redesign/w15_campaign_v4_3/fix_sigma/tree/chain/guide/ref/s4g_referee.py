@@ -27,6 +27,12 @@ final: C1 for every job with data -> duplicate-key block from the public decode 
        file) -> v4.2 per-target statuses + randomisation p-value -> referee_sealed/referee_final.json (pairs IDs with
        keys) + publish/outcome.json (ID-free).  Without any committed data: outcome.json "no-conclusion" with the
        recorded stop reason (the registered close-out).
+       w15 FIXER sigma S3: the SIGMA seal is opened ONLY when a verdict on the targets is due (hwlib.verdict_due: the
+       targets job has exported and analysed data).  A stopped attempt with data of the gate job only (gate STOP, rule
+       U2 / H, Job B window, Job B cut / failed / not submitted) is decided from the PSI seal alone: the pinned
+       referee_v42.unseal runs with an EMPTY sigma map (the pinned v4.1 walk stops at the gate or at "job B has no
+       analysed data" and reads no target entry; a trail that reaches the targets job fails closed), no opened map is
+       written, and outcome.json records "sigma_seal": "closed".  The instance stays reusable (guide section 2).
 """
 import argparse
 import math
@@ -245,10 +251,12 @@ def main(argv=None):
         out = dict(format="r6-campaign-v4.2-closeout/1", time_utc=H.now_utc(), campaign_sha256=csha,
                    outcome="no-conclusion", reason=reason, stop_events=stops, jobs_with_committed_data=[],
                    per_target_sorted_by_key=[], n_certified_correct=0, n_false_reported=0,
+                   sigma_seal="closed (no verdict due; w15 FIXER sigma S3)",
                    note="registered close-out: an attempt without campaign data ends with no conclusion; publish this "
                         "record with the pre-job / probe reports")
         sha = H.dump_json(out, os.path.join(P["publish"], "outcome.json"))
-        H.event(ws, "final", outcome="no-conclusion", closeout=True)
+        H.event(ws, "final", outcome="no-conclusion", closeout=True, sigma_opened=False)
+        H.instance_record(cfg, ws, "closeout_sigma_closed")
         H.say(f"CLOSE-OUT: no-conclusion ({reason})  -> publish/outcome.json sha256 {sha}")
         return 0
     RV, ctx = ctx42(cfg, campaign, ws)
@@ -269,8 +277,11 @@ def main(argv=None):
         tids = [str(p["id"]) for p in H.job_by_name(campaign, tj[0])["pubs"] if p["role"] == "target"]
         binding = H.circuit_bound_keys(cfg, campaign, tids)
     opened = {}
+    due = H.verdict_due(campaign, ws)                                  # w15 FIXER sigma S3
 
     def open_sigma():                                                  # SIGMA seal: called by unseal after Rep
+        if not due:                                                    # no target data: the seal stays CLOSED
+            return {"circuits": {}}
         opened["sigma"] = H.load_sigma_checked(cfg, campaign, ws)
         return opened["sigma"]
     PO = H.load_module(cfg, campaign, "pub_order")
@@ -286,16 +297,24 @@ def main(argv=None):
     sp = os.path.join(P["publish"], f"submission_{campaign['job_b_pub_order']['job']}.json")
     sub = H.load_json(sp) if os.path.exists(sp) else None
     res = RV.unseal(ctx, pre, decodes, kfgs, shots, psi, open_sigma, sealed_order, sub, published, binding=binding)
-    H.dump_json(dict(side="REFEREE ONLY", time_utc=H.now_utc(), campaign_sha256=csha, result=res, stop_events=stops),
+    if not due and any(t.get("kind") == "targets" for t in (res.get("trail") or [])):
+        raise SystemExit("REFUSED (fail closed): the verdict walk reached the targets job although no verdict is due")
+    H.dump_json(dict(side="REFEREE ONLY", time_utc=H.now_utc(), campaign_sha256=csha, result=res, stop_events=stops,
+                     sigma_seal="opened" if due else "closed (no verdict due)"),
                 os.path.join(P["sealed"], "referee_final.json"))
-    if "sigma" not in opened:                                          # leak scan of the package needs the full map
-        opened["sigma"] = H.load_sigma_checked(cfg, campaign, ws)
-    H.dump_json(dict(H.merged_map(psi, opened["sigma"]), side="REFEREE ONLY (opened after the final verdict)"),
-                os.path.join(P["sealed"], "opened_map.json"))
+    if due:
+        if "sigma" not in opened:                                      # leak scan of the package needs the full map
+            opened["sigma"] = H.load_sigma_checked(cfg, campaign, ws)
+        H.dump_json(dict(H.merged_map(psi, opened["sigma"]), side="REFEREE ONLY (opened after the final verdict)"),
+                    os.path.join(P["sealed"], "opened_map.json"))
+    else:
+        H.instance_record(cfg, ws, "closeout_sigma_closed", jobs_with_data=sorted(data))
     summ = RV.public_summary(ctx, res)
-    summ.update(time_utc=H.now_utc(), stop_events=stops, jobs_with_committed_data=sorted(data))
+    summ.update(time_utc=H.now_utc(), stop_events=stops, jobs_with_committed_data=sorted(data),
+                sigma_seal="opened by this final verdict" if due else
+                "closed (no verdict due: the targets job has no analysed data; w15 FIXER sigma S3)")
     sha = H.dump_json(summ, os.path.join(P["publish"], "outcome.json"))
-    H.event(ws, "final", outcome=res["outcome"])
+    H.event(ws, "final", outcome=res["outcome"], sigma_opened=due)
     rnd = summ.get("randomisation")
     H.say(f"CAMPAIGN OUTCOME: {res['outcome']}  ({res.get('reason')})")
     H.say(f"certified correct {res.get('n_certified_correct')}/{res.get('n_targets')}, false certifications reported "

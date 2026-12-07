@@ -18,6 +18,11 @@ P5_USAGE_NOT_REPORTED), reported usage / pessimistic prediction > budget_v42.f9_
 refused for its cap -> do not start, P1b / P2 refused -> skipped (0 s); F12 P2 not cut or usage > cap + p2 tolerance ->
 do not start (rule U2); budget rules U1, U2, H, W before and after every probe (protocol42/budget_v42.py).
 """
+# v4.3 (H-D8 item 2): run only verified bytes
+if __name__ == "__main__" and "__r6_verified__" not in globals():
+    import os as _os, sys as _sys
+    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
+        _os.path.realpath(__file__)), "verified_run.py"), _os.path.realpath(__file__)] + _sys.argv[1:])
 import argparse
 import os
 import pickle

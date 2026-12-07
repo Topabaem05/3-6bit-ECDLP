@@ -16,6 +16,11 @@ verify  pub_order_v41.verify on publish/submission_B.json (the referee's final v
         referee_v41.order_check; a mismatch makes Job B INVALID).
 open    publish/PUB_ORDER_B.opening.json = seed + commitment, so anyone can re-derive the order after the verdict.
 """
+# v4.3 (H-D8 item 2): run only verified bytes
+if __name__ == "__main__" and "__r6_verified__" not in globals():
+    import os as _os, sys as _sys
+    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
+        _os.path.realpath(__file__)), "verified_run.py"), _os.path.realpath(__file__)] + _sys.argv[1:])
 import argparse
 import os
 import stat

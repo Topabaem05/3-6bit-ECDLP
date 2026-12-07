@@ -12,6 +12,11 @@ Writes $WS/operator/api_smoke_<mode>.json; exit 0 only on PASS.  s3_probe.py sub
 both PASS records (non-rehearsal workspaces).  What it cannot show: server-side acceptance of mixed shots, the job
 usage fields of a real job, row order, metadata echo by the server: probe P1 measures those (guide section 3).
 """
+# v4.3 (H-D8 item 2): run only verified bytes
+if __name__ == "__main__" and "__r6_verified__" not in globals():
+    import os as _os, sys as _sys
+    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
+        _os.path.realpath(__file__)), "verified_run.py"), _os.path.realpath(__file__)] + _sys.argv[1:])
 import argparse
 import os
 import sys

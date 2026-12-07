@@ -13,6 +13,11 @@ cap -> no conclusion; other ERROR / CANCELLED -> no conclusion.  Usage: qpu_char
 'complete'; registered rule U1 when it never becomes complete (counted as cap + tolerance); rule U2: usage above the
 submitted cap + tolerance stops the attempt (after A: B is not submitted).
 """
+# v4.3 (H-D8 item 2): run only verified bytes
+if __name__ == "__main__" and "__r6_verified__" not in globals():
+    import os as _os, sys as _sys
+    _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
+        _os.path.realpath(__file__)), "verified_run.py"), _os.path.realpath(__file__)] + _sys.argv[1:])
 import argparse
 import os
 import pickle
