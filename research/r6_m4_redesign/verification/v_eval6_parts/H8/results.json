@@ -1,0 +1,2045 @@
+{
+ "part": "V-eval6 H8 + H7 Pin Continuity",
+ "verifier": "Antigravity (Gemini 4, independent V-eval6 H8/H7 verifier subagent; no human review)",
+ "date_utc": "2026-12-07T20:36:13Z",
+ "target_registration": {
+  "path": "w15_campaign_v4_3/campaign_v4_3.json",
+  "expected_sha256": "668b8444aa1ed8e2acc5078b9cdb19bd6738a88a9ead205f667c228e5935fb48",
+  "sha256_start": "668b8444aa1ed8e2acc5078b9cdb19bd6738a88a9ead205f667c228e5935fb48",
+  "sha256_end": "668b8444aa1ed8e2acc5078b9cdb19bd6738a88a9ead205f667c228e5935fb48",
+  "unchanged": true,
+  "pins_total": 76,
+  "pins_bad_start": 0,
+  "pins_bad_end": 0,
+  "user_package_files": 36,
+  "user_package_digest": "2a839499f49d9335f9d6924be61d46dceedd4bf0f09759e05030ec2fe51e40ff",
+  "user_package_digest_ok": true
+ },
+ "hygiene": {
+  "simulation_only": true,
+  "ibm_touched": false,
+  "credentials_read": false,
+  "git_used": false,
+  "id_key_mapping_written": false,
+  "tmp_scratch_leftovers": [],
+  "bytecode_in_w15_and_h8": [],
+  "clean": true
+ },
+ "verdicts": {
+  "H7": {
+   "verdict": "MET",
+   "mode": "carry-forward via SHA-256 pin continuity + re-blind body invariance",
+   "basis": "All 13 delivered H-direct/KF circuits (10 targets + 2 KAT + 1 KF), 4 calibration canaries (CALA..CALD), 4 calibration pre-job circuits (KF0/CALZ/CALT/CALZXT + thresholds 92/193/192), and 6 shared decision/compiler modules in frozen campaign_v4_3.json (668b8444...) are SHA-256 identical to campaign_v4_1.json and verification/v_h7plus_check/results.json (CONFIRMED: 39 configs max |delta eta| = 0.000472 <= 0.005, 58 steep points max |delta P| = 0.01435 <= 0.05, N=8192 |delta P| = 0.0000, pre-job exact 92/193/192). Re-blinding via pinned reblind_v4x.py preserves 13/13 circuit bodies byte-identically except the // file id line."
+  },
+  "H8": {
+   "verdict": "MET",
+   "scope_note": "All registered tool, integrity, export-fidelity, hardened ISA audit, P1 probe F8, pipeline-fault (28,000 in-scope MC campaigns + 22 E2E decision-path tests -> 0 false certifications), p=NOT COMPUTED fallback, and frozen v4.3 end-to-end happy/stopped chain checks PASSED. Known out-of-C_tau limitation (target-only mirror/vneg noise, documented in MILESTONE_H.md & campaign_v4_3.json) reproduced separately: 440/500 false-cert campaigns, 0/500 joint claims J (p <= 1e-6) with false certification.",
+   "subchecks": [
+    {
+     "id": "H8-1_export_shots",
+     "verdict": "MET",
+     "summary": "checks 4/4 (row order, ca/cb pairing, Aer PRB_ALIGN, order_guard on grouped/sorted rows), refusals 12/12"
+    },
+    {
+     "id": "H8-2_c1_decode_integrity",
+     "verdict": "MET",
+     "summary": "C1 12/12 (valid A/B pass + modified commitment, post-publish d_hat tamper, forged republished d_hat caught by reproduction, shots/reg/rule hash mismatch, missing pub commitment, forged/missing KF-G -> all refused, 0 false certs)"
+    },
+    {
+     "id": "H8-3_f13_export_fidelity",
+     "verdict": "MET",
+     "summary": "F13 CLI 6/6, API 6/6 (gate/final refuse before refetch without writing or opening SIGMA; matching refetch passes; 1-bit shot flip in A -> gate STOP, in B -> INVALID no-conclusion)"
+    },
+    {
+     "id": "H8-4_hardened_isa_audit_and_c2",
+     "verdict": "MET",
+     "summary": "clean PRE/A/B 3/3 (SUBMIT_ALLOWED + S2 receipt hygiene), fault injections 12/12 (DO_NOT_SUBMIT / REFUSED incl. 3 caught only by hardening: KF/KF0 CZ drop, foreign qubit), C2 load_hardened 10/10"
+    },
+    {
+     "id": "H8-5_p1_probe_f8",
+     "verdict": "MET",
+     "summary": "offline Aer 2/2 (P1/P1b PASS), exact DO_NOT_START boundaries 6/6 (thr->PASS, thr+1->DO_NOT_START on all 6 stats), advisory boundaries 6/6, fail-closed extra 3/3"
+    },
+    {
+     "id": "H8-6_pipeline_faults_and_p_fallback",
+     "verdict": "MET",
+     "summary": "8-bit canary perm proof 0/40,319 missed; E2E decision-path faults 22/22; MC 28,000 in-scope campaigns -> 0 false certs (vs 2649 v4.1 / 3189 rev1 counterfactual); p=NOT COMPUTED fallback 40/40 (rule_v42_extras) + 8/8 (referee_v42.unseal)"
+    },
+    {
+     "id": "H8-7_frozen_e2e_happy_and_stopped",
+     "verdict": "MET",
+     "summary": "check_user_package R5 enforced + 36/36 OK; derive_check public/psi/operator + readback-instance OK; happy s0->s6 48/48 steps (success 10/10, 0 false, p=1/3628800, 0 hygiene/leakscan findings, burned instance refused); stopped fault chain (Gate STOP CANARY_FAILURE, SIGMA chmod 000 closed, 0 findings, reusable->record-burn refused)"
+    }
+   ]
+  }
+ },
+ "own_scripts_sha256": {
+  "t1_h7_continuity.py": "feccc8671804acc94ab6e6697a041506f41393ab695a6e5acd07138c7a37c547",
+  "t2_export_shots.py": "1c491e367c048b96cecfc206fd2dc810fc9cc10e6e921700cefb618d06b475b4",
+  "t3_c1_f13_integrity.py": "1ca99f3b57b36ea9e1d7103e9262f3f945ddc99fd771b8d10ff9ae99329ea56f",
+  "t4_isa_audit.py": "189fa06d8d4b85edb8d1e8d4b64e33ea862cab9ad8e9469a19cbeae94559a34a",
+  "t5_probe_f8.py": "2c8347c63dc9d77a5a08adb44b13d9fb50945e102e054e0c74f75fbf4aa9e438",
+  "t6_pipeline_faults.py": "4979a8411c4f5835c2022f99a34cf4c2acdce6b3b9617007815a3ea104aaf1a6",
+  "t7_frozen_e2e.py": "014cc2e5712b5bd845ea7bbfd0869468662f1133a7a43506d116edd146529240",
+  "t8_aggregate.py": "bf19753d402411a8c9029deaad088b8444b782f6fcc853f27b0d6a1201b38bdd"
+ },
+ "subreports": {
+  "t1_h7_continuity": {
+   "test": "t1_h7_continuity",
+   "ok": true,
+   "h7_carry_forward_verdict": "MET",
+   "frozen_v43": {
+    "path": "w15_campaign_v4_3/campaign_v4_3.json",
+    "sha256": "668b8444aa1ed8e2acc5078b9cdb19bd6738a88a9ead205f667c228e5935fb48",
+    "expected_sha256": "668b8444aa1ed8e2acc5078b9cdb19bd6738a88a9ead205f667c228e5935fb48",
+    "match": true,
+    "n_pins": 76,
+    "pin_mismatches": []
+   },
+   "user_package": {
+    "n_files": 36,
+    "expected_n_files": 36,
+    "digest": "2a839499f49d9335f9d6924be61d46dceedd4bf0f09759e05030ec2fe51e40ff",
+    "expected_digest": "2a839499f49d9335f9d6924be61d46dceedd4bf0f09759e05030ec2fe51e40ff",
+    "digest_match": true,
+    "unpinned_files": [],
+    "bytecode_found": []
+   },
+   "hdirect_manifest_continuity": {
+    "manifest_sha256_disk": "6071e3fc031ac65dc977dd5065c5b8fc2cfd89a8f4c7b02ddff86869dc237a02",
+    "manifest_sha256_v43": "6071e3fc031ac65dc977dd5065c5b8fc2cfd89a8f4c7b02ddff86869dc237a02",
+    "manifest_sha256_v41": "6071e3fc031ac65dc977dd5065c5b8fc2cfd89a8f4c7b02ddff86869dc237a02",
+    "manifest_sha256_h7plus": "6071e3fc031ac65dc977dd5065c5b8fc2cfd89a8f4c7b02ddff86869dc237a02",
+    "all_match": true,
+    "role_counts": {
+     "target": 10,
+     "kat": 2,
+     "kf": 1
+    },
+    "delivered_mismatches": [],
+    "delivered_circuits": [
+     {
+      "id": "W83CG7",
+      "role": "target",
+      "file": "w8_hdirect/qasm/W83CG7.qasm",
+      "sha256": "78e976288f63850874005ea585e7bdf40dda4524fa063e01f6ffba4f46bc79cb",
+      "manifest_match": true
+     },
+     {
+      "id": "W88Y5X",
+      "role": "target",
+      "file": "w8_hdirect/qasm/W88Y5X.qasm",
+      "sha256": "a921f68e4b2bf4923c7b051a6e9335f004ae995547da1e219eb4c00969ef2aff",
+      "manifest_match": true
+     },
+     {
+      "id": "W894WT",
+      "role": "target",
+      "file": "w8_hdirect/qasm/W894WT.qasm",
+      "sha256": "fe8ed9c5801f5cf115e07f9b0f43e8fd703913a18b80cd369dd900354a0de334",
+      "manifest_match": true
+     },
+     {
+      "id": "W89SZB",
+      "role": "target",
+      "file": "w8_hdirect/qasm/W89SZB.qasm",
+      "sha256": "ec83d3c93d60662397016def35d2ba053e9dc900c88cd8e03f998be4d208e5ee",
+      "manifest_match": true
+     },
+     {
+      "id": "W8B8MZ",
+      "role": "target",
+      "file": "w8_hdirect/qasm/W8B8MZ.qasm",
+      "sha256": "883a219ea485afdbf70288641856b70070f823f6cde40137bef84bd399625ea2",
+      "manifest_match": true
+     },
+     {
+      "id": "W8C5AG",
+      "role": "target",
+      "file": "w8_hdirect/qasm/W8C5AG.qasm",
+      "sha256": "141bcd6e0436079cef196cbb59aa7eec680442e48c38bb932e5ff319ba8cf0e0",
+      "manifest_match": true
+     },
+     {
+      "id": "W8EB4Y",
+      "role": "kat",
+      "file": "w8_hdirect/qasm/W8EB4Y.qasm",
+      "sha256": "1a207b65f547344b8ad76d06afc47967982c0093d0afa5b2372f018b44bc0ea8",
+      "manifest_match": true
+     },
+     {
+      "id": "W8ES7C",
+      "role": "target",
+      "file": "w8_hdirect/qasm/W8ES7C.qasm",
+      "sha256": "a9dd9ccbc7b053dc65ae26e89d156decbd67be576a886a5d8e629ebb9a5a551a",
+      "manifest_match": true
+     },
+     {
+      "id": "W8HPN8",
+      "role": "target",
+      "file": "w8_hdirect/qasm/W8HPN8.qasm",
+      "sha256": "ff392d77802b653d1497f948e86f10fc98527d3a7b514651f3cb5850fc3a2ec1",
+      "manifest_match": true
+     },
+     {
+      "id": "W8UABV",
+      "role": "kat",
+      "file": "w8_hdirect/qasm/W8UABV.qasm",
+      "sha256": "f39115a43c5dd33c1528b4f2196f1b3184f4b582fd41b8139e8ec40df3ef45de",
+      "manifest_match": true
+     },
+     {
+      "id": "W8WP97",
+      "role": "target",
+      "file": "w8_hdirect/qasm/W8WP97.qasm",
+      "sha256": "6f82b8a13c0538e3d67bc13b657cfb7bd756f4fcd090a8c5d1d5200e60e0e45a",
+      "manifest_match": true
+     },
+     {
+      "id": "W8WPVQ",
+      "role": "target",
+      "file": "w8_hdirect/qasm/W8WPVQ.qasm",
+      "sha256": "c9235f5cc7e8f51e4e9c5286bc0dbac8ef1771ec098f4542c7791e317da6e1ab",
+      "manifest_match": true
+     },
+     {
+      "id": "W8Z6UM",
+      "role": "kf",
+      "file": "w8_hdirect/qasm/W8Z6UM.qasm",
+      "sha256": "9b091ded881ccbcbd9914c9f901e7d910e8ccd55b5f00c23dfb51d527f829272",
+      "manifest_match": true
+     }
+    ],
+    "jobs_pubs_identical_v41_v43": true,
+    "job_id_coverage_ok": true
+   },
+   "calibration_canary_continuity": {
+    "CALA": {
+     "file": "w7_campaign/circuits/CALA.qasm",
+     "sha256_disk": "0e3149d546b6ba02225bb5852d28d2888329136abd5a17b0ac42784116e9f98a",
+     "sha256_v43": "0e3149d546b6ba02225bb5852d28d2888329136abd5a17b0ac42784116e9f98a",
+     "sha256_v41": "0e3149d546b6ba02225bb5852d28d2888329136abd5a17b0ac42784116e9f98a",
+     "pattern_identical": true,
+     "all_match": true
+    },
+    "CALB": {
+     "file": "w7_campaign/circuits/CALB.qasm",
+     "sha256_disk": "870f936b7e769a0e880b8e11ad02fd8ded751bffa75f9617909495a9f6470d19",
+     "sha256_v43": "870f936b7e769a0e880b8e11ad02fd8ded751bffa75f9617909495a9f6470d19",
+     "sha256_v41": "870f936b7e769a0e880b8e11ad02fd8ded751bffa75f9617909495a9f6470d19",
+     "pattern_identical": true,
+     "all_match": true
+    },
+    "CALC": {
+     "file": "w11_campaign_v4/circuits/CALC.qasm",
+     "sha256_disk": "c67f45d719c075c0f040a5738782130b8fa1684e979b1633447b3b389bb258a8",
+     "sha256_v43": "c67f45d719c075c0f040a5738782130b8fa1684e979b1633447b3b389bb258a8",
+     "sha256_v41": "c67f45d719c075c0f040a5738782130b8fa1684e979b1633447b3b389bb258a8",
+     "pattern_identical": true,
+     "all_match": true
+    },
+    "CALD": {
+     "file": "w11_campaign_v4/circuits/CALD.qasm",
+     "sha256_disk": "fa68b67bc6baaad35fc7c0c255640d253919e873ce22cb4845e4be3ec67ab21a",
+     "sha256_v43": "fa68b67bc6baaad35fc7c0c255640d253919e873ce22cb4845e4be3ec67ab21a",
+     "sha256_v41": "fa68b67bc6baaad35fc7c0c255640d253919e873ce22cb4845e4be3ec67ab21a",
+     "pattern_identical": true,
+     "all_match": true
+    }
+   },
+   "calibration_prejob_continuity": {
+    "circuits": {
+     "KF0": {
+      "file": "w13_campaign_v4_1/protocol/circuits/KF0.qasm",
+      "sha256_disk": "f7249580f8330e9380267aad2c32c7f6871c05567e095587826d4aeab4444670",
+      "sha256_v43_block": "f7249580f8330e9380267aad2c32c7f6871c05567e095587826d4aeab4444670",
+      "sha256_v43_pin": "f7249580f8330e9380267aad2c32c7f6871c05567e095587826d4aeab4444670",
+      "sha256_v41_block": "f7249580f8330e9380267aad2c32c7f6871c05567e095587826d4aeab4444670",
+      "sha256_v41_pin": "f7249580f8330e9380267aad2c32c7f6871c05567e095587826d4aeab4444670",
+      "shots_match": true,
+      "expected_cell_match": true,
+      "all_match": true
+     },
+     "CALZ": {
+      "file": "w13_campaign_v4_1/protocol/circuits/CALZ.qasm",
+      "sha256_disk": "3d92ebffd26174add3a323e06a60f9bdcb24b8a92e3979360d77b69d8bded0a3",
+      "sha256_v43_block": "3d92ebffd26174add3a323e06a60f9bdcb24b8a92e3979360d77b69d8bded0a3",
+      "sha256_v43_pin": "3d92ebffd26174add3a323e06a60f9bdcb24b8a92e3979360d77b69d8bded0a3",
+      "sha256_v41_block": "3d92ebffd26174add3a323e06a60f9bdcb24b8a92e3979360d77b69d8bded0a3",
+      "sha256_v41_pin": "3d92ebffd26174add3a323e06a60f9bdcb24b8a92e3979360d77b69d8bded0a3",
+      "shots_match": true,
+      "expected_cell_match": true,
+      "all_match": true
+     },
+     "CALT": {
+      "file": "w13_campaign_v4_1/protocol/circuits/CALT.qasm",
+      "sha256_disk": "cc67fc256fce2c7c8a4ce0fba3c471392c541910ec4c13727fe12e3d8b5c3dd4",
+      "sha256_v43_block": "cc67fc256fce2c7c8a4ce0fba3c471392c541910ec4c13727fe12e3d8b5c3dd4",
+      "sha256_v43_pin": "cc67fc256fce2c7c8a4ce0fba3c471392c541910ec4c13727fe12e3d8b5c3dd4",
+      "sha256_v41_block": "cc67fc256fce2c7c8a4ce0fba3c471392c541910ec4c13727fe12e3d8b5c3dd4",
+      "sha256_v41_pin": "cc67fc256fce2c7c8a4ce0fba3c471392c541910ec4c13727fe12e3d8b5c3dd4",
+      "shots_match": true,
+      "expected_cell_match": true,
+      "all_match": true
+     },
+     "CALZXT": {
+      "file": "w13_campaign_v4_1/protocol/circuits/CALZXT.qasm",
+      "sha256_disk": "06512821a17daa5e83cac49b5e3e58a022981c7b5c06de550eb4bfc6903b41a0",
+      "sha256_v43_block": "06512821a17daa5e83cac49b5e3e58a022981c7b5c06de550eb4bfc6903b41a0",
+      "sha256_v43_pin": "06512821a17daa5e83cac49b5e3e58a022981c7b5c06de550eb4bfc6903b41a0",
+      "sha256_v41_block": "06512821a17daa5e83cac49b5e3e58a022981c7b5c06de550eb4bfc6903b41a0",
+      "sha256_v41_pin": "06512821a17daa5e83cac49b5e3e58a022981c7b5c06de550eb4bfc6903b41a0",
+      "shots_match": true,
+      "expected_cell_match": true,
+      "all_match": true
+     }
+    },
+    "rules_v43": {
+     "S_leak": [
+      92,
+      2048,
+      "KF0"
+     ],
+     "S_q0": [
+      193,
+      12288,
+      "CALZ"
+     ],
+     "S_q1": [
+      192,
+      6144,
+      "CALT"
+     ]
+    },
+    "rules_identical_to_v41_and_92_193_192": true
+   },
+   "shared_module_continuity": {
+    "w9_rules3/rule_s_v3.py": {
+     "disk": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+     "v43": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+     "v41": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+     "v_h7plus_check": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+     "all_match": true
+    },
+    "w9_rules3/prereg_rule_s_v3.json": {
+     "disk": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+     "v43": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+     "v41": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+     "v_h7plus_check": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+     "all_match": true
+    },
+    "w8_hdirect/compile_hdirect.py": {
+     "disk": "cd6daf6692be397b71c4104124d8cca394c96e843267c25d2b7f8283d55cb3f2",
+     "v43": "cd6daf6692be397b71c4104124d8cca394c96e843267c25d2b7f8283d55cb3f2",
+     "v41": "cd6daf6692be397b71c4104124d8cca394c96e843267c25d2b7f8283d55cb3f2",
+     "v_h7plus_check": "cd6daf6692be397b71c4104124d8cca394c96e843267c25d2b7f8283d55cb3f2",
+     "all_match": true
+    },
+    "w8_hdirect/qasm/manifest.json": {
+     "disk": "6071e3fc031ac65dc977dd5065c5b8fc2cfd89a8f4c7b02ddff86869dc237a02",
+     "v43": "6071e3fc031ac65dc977dd5065c5b8fc2cfd89a8f4c7b02ddff86869dc237a02",
+     "v41": "6071e3fc031ac65dc977dd5065c5b8fc2cfd89a8f4c7b02ddff86869dc237a02",
+     "v_h7plus_check": "6071e3fc031ac65dc977dd5065c5b8fc2cfd89a8f4c7b02ddff86869dc237a02",
+     "all_match": true
+    },
+    "w13_campaign_v4_1/protocol/kfg_v41.py": {
+     "disk": "e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4",
+     "v43": "e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4",
+     "v41": "e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4",
+     "v_h7plus_check": "e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4",
+     "all_match": true
+    },
+    "w13_campaign_v4_1/protocol/prejob_v41.py": {
+     "disk": "d015a0e3f9e457e6f5e230f85dfd96757e2db9b7ec84498d32bd28d7c37365d1",
+     "v43": "d015a0e3f9e457e6f5e230f85dfd96757e2db9b7ec84498d32bd28d7c37365d1",
+     "v41": "d015a0e3f9e457e6f5e230f85dfd96757e2db9b7ec84498d32bd28d7c37365d1",
+     "v_h7plus_check": "d015a0e3f9e457e6f5e230f85dfd96757e2db9b7ec84498d32bd28d7c37365d1",
+     "all_match": true
+    }
+   },
+   "v_h7plus_check_summary": {
+    "results_json_sha256": "f1e53c0d449a28de0beb8ce6b33be8e31d1d5c20bf4a0dc377b9d906839488a3",
+    "verdict": "CONFIRMED",
+    "v41_registration_match": true,
+    "configs_n": 39,
+    "configs_shots_total_mine": 180000000,
+    "configs_max_abs_d_eta_mine": 0.00047188538375024514,
+    "configs_max_abs_d_eta_ci95_mine": 0.0009655984236570955,
+    "configs_max_abs_d_eta_prod": 0.00038452553223100594,
+    "eta_tolerance": 0.005,
+    "eta_within_tolerance": true,
+    "steep_points_n": 58,
+    "steep_max_abs_dP_rs_mine": 0.01435,
+    "steep_max_abs_ci95_rs_mine": 0.031145942755439866,
+    "steep_max_abs_dP_rs_prod": 0.0095,
+    "dP_tolerance": 0.05,
+    "dP_within_tolerance": true,
+    "false_cert_steep_mine": 0,
+    "false_cert_steep_direct_mine": 0,
+    "n8192_rechecked_entry": {
+     "quantity": "Campaign N = 8,192 (36 keyed configs): min P(Aer), max |dP|, false certs",
+     "producer": "P(Aer) = 1.0000 (rs & direct); max |dP| = 0.0002; 0 false certs",
+     "mine": "P(dm)=1.0000, P(mine)=1.0000 (T=3,000; direct 585/cfg=1.0000), P(prod)=1.0000 (direct 1,171-2,929/cfg=1.0000); max |dP| = 0.0000; 0 false certs",
+     "agree": true
+    },
+    "prejob_rechecked_entry": {
+     "quantity": "Calibration pre-job circuits (KF0, CALZ, CALT, CALZXT), 72 configs x 1M shots: Aer vs exact PhysBranchDM",
+     "producer": "chi2 Fisher p = 0.87; modal 72/72; rule sum z^2 = 41.2 (df 54, p = 0.90); 23/23 exact in boot95; thresholds 93/193/192 vs reg 92/193/192; NC3 (no leaked-CZ dephasing) undetected at 1M shots on KF0",
+     "mine": "own Aer (pjlib, 72M shots): TVD max ratio 1.000, chi2 Fisher p = 0.834, modal 72/72, rule sum z^2 = 44.52 (p = 0.818), 23/23 exact in boot95, Aer thresholds {'S_leak': 92, 'S_q0': 193, 'S_q1': 191} (exact re-derived 92/193/192). On prod counts: chi2 Fisher p = 0.872, rule sum z^2 = 41.36, thresholds {'S_leak': 93, 'S_q0': 193, 'S_q1': 192}. Checker V_validate also strongly detected no_leak_dephase (chi2=350.5, p=1.7e-41) on a leakage-sensitive circuit.",
+     "agree": true
+    },
+    "n8192_detail": {
+     "dm": {
+      "min_P": 1.0,
+      "n_fail_total": 0,
+      "false_cert": 0
+     },
+     "mine": {
+      "min_P": 1.0,
+      "n_fail_total": 0,
+      "false_cert": 0,
+      "max_abs_dP": 0.0,
+      "direct_min_P": 1.0,
+      "direct_T_range": [
+       585,
+       585
+      ],
+      "direct_false_cert": 0
+     },
+     "prod": {
+      "min_P": 1.0,
+      "n_fail_total": 0,
+      "false_cert": 0,
+      "max_abs_dP": 0.0,
+      "direct_min_P": 1.0,
+      "direct_T_range": [
+       1171,
+       2929
+      ],
+      "direct_false_cert": 0
+     },
+     "T": 3000,
+     "kf": {
+      "K-layered": {
+       "dm": {
+        "M": null,
+        "P_cert_any": 0.0,
+        "P_indep_reject": 0.0,
+        "P_stop": 0.0,
+        "kfg_alarms": 0,
+        "kfg_logE_max": -20.08123985623024,
+        "kfg_logE_mean": -63.5483019674086,
+        "LI_max": -22.15791837521465
+       },
+       "mine": {
+        "M": 2400000,
+        "P_cert_any": 0.0,
+        "P_indep_reject": 0.0,
+        "P_stop": 0.0,
+        "kfg_alarms": 0,
+        "kfg_logE_max": -21.716530564481218,
+        "kfg_logE_mean": -63.50554135510623,
+        "LI_max": -22.205519228387857,
+        "direct": {
+         "T": 292,
+         "P_stop": 0.0,
+         "kfg_alarms": 0,
+         "kfg_logE_max": -34.61155475923806
+        }
+       },
+       "prod": {
+        "M": 4000000,
+        "P_cert_any": 0.0,
+        "P_indep_reject": 0.0,
+        "P_stop": 0.0,
+        "kfg_alarms": 0,
+        "kfg_logE_max": -23.375573548986722,
+        "kfg_logE_mean": -63.7663238403325,
+        "LI_max": -24.97544173370261,
+        "direct": {
+         "T": 488,
+         "P_stop": 0.0,
+         "kfg_alarms": 0,
+         "kfg_logE_max": -32.439141366139665
+        }
+       }
+      },
+      "K-median-x1.5": {
+       "dm": {
+        "M": null,
+        "P_cert_any": 0.0,
+        "P_indep_reject": 0.0,
+        "P_stop": 0.0,
+        "kfg_alarms": 0,
+        "kfg_logE_max": -21.116962501590024,
+        "kfg_logE_mean": -63.82340737988621,
+        "LI_max": -24.31880243953492
+       },
+       "mine": {
+        "M": 2400000,
+        "P_cert_any": 0.0,
+        "P_indep_reject": 0.0,
+        "P_stop": 0.0,
+        "kfg_alarms": 0,
+        "kfg_logE_max": -20.77795139270529,
+        "kfg_logE_mean": -63.657895116611556,
+        "LI_max": -26.493568990430504,
+        "direct": {
+         "T": 292,
+         "P_stop": 0.0,
+         "kfg_alarms": 0,
+         "kfg_logE_max": -31.225192620782764
+        }
+       },
+       "prod": {
+        "M": 4000000,
+        "P_cert_any": 0.0,
+        "P_indep_reject": 0.0,
+        "P_stop": 0.0,
+        "kfg_alarms": 0,
+        "kfg_logE_max": -18.21918462991016,
+        "kfg_logE_mean": -63.93632431951288,
+        "LI_max": -22.471219554925483,
+        "direct": {
+         "T": 488,
+         "P_stop": 0.0,
+         "kfg_alarms": 0,
+         "kfg_logE_max": -21.01252366609333
+        }
+       }
+      },
+      "K-median": {
+       "dm": {
+        "M": null,
+        "P_cert_any": 0.0,
+        "P_indep_reject": 0.0,
+        "P_stop": 0.0,
+        "kfg_alarms": 0,
+        "kfg_logE_max": -23.3089288559313,
+        "kfg_logE_mean": -64.5929372913633,
+        "LI_max": -27.973602419184317
+       },
+       "mine": {
+        "M": 2400000,
+        "P_cert_any": 0.0,
+        "P_indep_reject": 0.0,
+        "P_stop": 0.0,
+        "kfg_alarms": 0,
+        "kfg_logE_max": -26.635563934116362,
+        "kfg_logE_mean": -64.54852515757788,
+        "LI_max": -33.16525716222168,
+        "direct": {
+         "T": 292,
+         "P_stop": 0.0,
+         "kfg_alarms": 0,
+         "kfg_logE_max": -26.93593916478858
+        }
+       },
+       "prod": {
+        "M": 4000000,
+        "P_cert_any": 0.0,
+        "P_indep_reject": 0.0,
+        "P_stop": 0.0,
+        "kfg_alarms": 0,
+        "kfg_logE_max": -20.90393785784181,
+        "kfg_logE_mean": -64.48570503773323,
+        "LI_max": -27.990633188201173,
+        "direct": {
+         "T": 488,
+         "P_stop": 0.0,
+         "kfg_alarms": 0,
+         "kfg_logE_max": -28.31133024425435
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "t2_export_shots": {
+   "test": "t2_export_shots",
+   "ok": true,
+   "checks": {
+    "row_order_and_pairing_synthetic": {
+     "ok": true,
+     "exact_row_order": true,
+     "cells_sha256_ok": true,
+     "bit_convention_ok": true,
+     "N": 512
+    },
+    "aer_prb_align_row_pairing": {
+     "ok": true,
+     "frac_u_eq_v_aer": 1.0,
+     "order_guard_flag_aer": false,
+     "frac_u_eq_v_after_cb_shuffle": 0.0546875
+    },
+    "grouped_and_sorted_rows_flagged_by_order_guard": {
+     "ok": true,
+     "from_counts_order_guard_flag": true,
+     "sorted_8192_order_guard_flag": true
+    },
+    "wrong_shot_count_blocked_by_analyst": {
+     "ok": true,
+     "complete": false,
+     "short_ids": [
+      "W8EB4Y"
+     ],
+     "status_first_pub": "INCOMPLETE"
+    }
+   },
+   "refusals": {
+    "diff_ca_cb_shots": {
+     "ok": true,
+     "exc_type": "ValueError",
+     "msg": "PUB 0: registers have different shot counts (rows cannot be joined)"
+    },
+    "wrong_register_name": {
+     "ok": true,
+     "exc_type": "ValueError",
+     "msg": "PUB 0: registers 'ca'/'cb' not found by name"
+    },
+    "wrong_bit_width": {
+     "ok": true,
+     "exc_type": "ValueError",
+     "msg": "register has 5 bits, expected 4"
+    },
+    "non_0d_pub_shape": {
+     "ok": true,
+     "exc_type": "ValueError",
+     "msg": "PUB 0: expected 0-d PUB results"
+    },
+    "bitstring_packing_corruption": {
+     "ok": true,
+     "exc_type": "ValueError",
+     "msg": "BitArray row integers disagree with get_bitstrings(): unknown packing"
+    },
+    "metadata_id_mismatch": {
+     "ok": true,
+     "exc_type": "ValueError",
+     "msg": "PUB 0: circuit metadata id 'OTHER' != expected ID (results mis-paired)"
+    },
+    "metadata_id_missing_required": {
+     "ok": true,
+     "exc_type": "ValueError",
+     "msg": "PUB 0: no circuit metadata id to verify the pairing"
+    },
+    "duplicate_ids": {
+     "ok": true,
+     "exc_type": "ValueError",
+     "msg": "duplicate IDs"
+    },
+    "pub_id_count_mismatch": {
+     "ok": true,
+     "exc_type": "ValueError",
+     "msg": "1 PUB results but 2 IDs"
+    },
+    "registered_pub_order_swapped": {
+     "ok": true,
+     "exc_type": "ValueError",
+     "msg": "IDs are not the registered PUB order of this job"
+    },
+    "operator_v41_returned_order_swapped": {
+     "ok": true,
+     "exc_type": "ValueError",
+     "msg": "returned metadata order differs from the submitted order"
+    },
+    "cells_b64_sha256_corruption_in_analyst": {
+     "ok": true,
+     "exc_type": "ValueError",
+     "msg": "per-shot data sha256 mismatch"
+    }
+   },
+   "n_checks_pass": 4,
+   "n_checks_total": 4,
+   "n_refusals_pass": 12,
+   "n_refusals_total": 12
+  },
+  "t3_c1_f13_integrity": {
+   "test": "t3_c1_f13_integrity",
+   "ok": true,
+   "f13_cli": {
+    "gate_refused_before_refetch_A": {
+     "ok": true,
+     "exit": 1,
+     "events_unchanged": true,
+     "gate_A_written": false,
+     "next_cap_B_written": false,
+     "msg": "REFUSED (nothing written; the attempt continues): the referee's re-fetch (export fidelity, guide 6.3) of job(s) A has not been run.  Run first: r6py $G/s4g_referee.py --ws $WS refetch --job A --public-file $WS/readback/shots_A.sha256"
+    },
+    "refetch_A_match_passes_gate": {
+     "ok": true,
+     "refetch_match": true,
+     "gate_action": "RUN_B",
+     "next": "SUBMIT",
+     "export_fidelity_ok": true
+    },
+    "one_bit_shot_diff_job_A": {
+     "ok": true,
+     "refetch_exit": 1,
+     "refetch_match": false,
+     "gate_action": "STOP",
+     "gate_reasons": [
+      "EXPORT_FIDELITY_MISMATCH"
+     ],
+     "export_fidelity_ok": false
+    },
+    "final_refused_before_refetch_B": {
+     "ok": true,
+     "exit": 1,
+     "events_unchanged": true,
+     "outcome_written": false,
+     "opened_map_written": false,
+     "msg": "REFUSED (nothing written; the attempt continues): the referee's re-fetch (export fidelity, guide 6.3) of job(s) B has not been run.  Run first: r6py $G/s4g_referee.py --ws $WS refetch --job B --public-file $WS/readback/shots_B.sha256"
+    },
+    "refetch_B_match_passes_final": {
+     "ok": true,
+     "refetch_match": true,
+     "outcome": "success",
+     "n_certified_correct": 10,
+     "n_false_reported": 0,
+     "p": "1/3628800"
+    },
+    "one_bit_shot_diff_job_B": {
+     "ok": true,
+     "refetch_exit": 1,
+     "refetch_match": false,
+     "outcome": "no-conclusion",
+     "n_false_reported": 0,
+     "export_B": {
+      "ok": false,
+      "reasons": [
+       "EXPORT_FIDELITY_MISMATCH"
+      ]
+     },
+     "trail_last_validity": "INVALID"
+    }
+   },
+   "f13_api": {
+    "valid_match": {
+     "ok": true,
+     "res": {
+      "ok": true,
+      "reasons": [],
+      "ibm_job_id": "stub-A-2",
+      "reexport_sha256": "e4ac3af18857954395b0e66f44777b9f74ee43075ca24a35a1aba3b1489c6a44",
+      "published_sha256": "e4ac3af18857954395b0e66f44777b9f74ee43075ca24a35a1aba3b1489c6a44"
+     }
+    },
+    "missing_refetch": {
+     "ok": true,
+     "reasons": [
+      "EXPORT_FIDELITY_NOT_CHECKED"
+     ]
+    },
+    "wrong_job": {
+     "ok": true,
+     "reasons": [
+      "EXPORT_FIDELITY_RECORD_OF_ANOTHER_JOB"
+     ]
+    },
+    "state_not_done": {
+     "ok": true,
+     "reasons": [
+      "EXPORT_FIDELITY_REFETCH_FAILED"
+     ]
+    },
+    "job_id_mismatch": {
+     "ok": true,
+     "reasons": [
+      "EXPORT_FIDELITY_JOB_ID"
+     ]
+    },
+    "sha256_mismatch": {
+     "ok": true,
+     "reasons": [
+      "EXPORT_FIDELITY_MISMATCH"
+     ]
+    }
+   },
+   "c1_tests": {
+    "valid_A_and_B_pass": {
+     "ok": true,
+     "A_ok": true,
+     "B_ok": true
+    },
+    "modified_decode_commitment": {
+     "ok": true,
+     "reasons": [
+      "DECODE_INTEGRITY_COMMITMENT_RECOMPUTE"
+     ]
+    },
+    "modified_d_hat_after_publish": {
+     "ok": true,
+     "reasons": [
+      "DECODE_INTEGRITY_COMMITMENT_RECOMPUTE",
+      "DECODE_INTEGRITY_NOT_THE_PUBLIC_COMMITMENT"
+     ]
+    },
+    "forged_d_hat_republished_caught_by_reproduction": {
+     "ok": true,
+     "reasons": [
+      "DECODE_INTEGRITY_NOT_REPRODUCED"
+     ],
+     "unseal_outcome": "no-conclusion",
+     "n_false_reported": 0
+    },
+    "mismatched_shots_hash": {
+     "ok": true,
+     "pub_mismatch_reasons": [
+      "DECODE_INTEGRITY_SHOT_FILE"
+     ],
+     "disk_mismatch_reasons": [
+      "DECODE_INTEGRITY_SHOT_FILE"
+     ]
+    },
+    "mismatched_registration_hash": {
+     "ok": true,
+     "reasons": [
+      "DECODE_INTEGRITY_INPUTS:campaign_sha256"
+     ]
+    },
+    "mismatched_rule_module_hash": {
+     "ok": true,
+     "reasons": [
+      "DECODE_INTEGRITY_INPUTS:rule_module_sha256"
+     ]
+    },
+    "missing_public_commitment": {
+     "ok": true,
+     "reasons": [
+      "DECODE_INTEGRITY_NO_PUBLIC_COMMITMENT"
+     ]
+    },
+    "forged_kfg_file_logE_republished": {
+     "ok": true,
+     "gate_action": "STOP",
+     "gate_reasons": [
+      "KF_G_RECHECK_MISMATCH"
+     ]
+    },
+    "forged_kfg_commitment": {
+     "ok": true,
+     "gate_action": "STOP",
+     "gate_reasons": [
+      "KF_G_COMMITMENT_MISMATCH",
+      "KF_G_NOT_THE_PUBLISHED_COMMITMENT"
+     ]
+    },
+    "forged_kfg_B_inconsistent_invalidates_B": {
+     "ok": true,
+     "outcome": "no-conclusion",
+     "validity": "INVALID",
+     "reasons": [
+      "KF_REPLICA_KF_G_FILE_INCONSISTENT"
+     ]
+    },
+    "missing_kfg_file_A": {
+     "ok": true,
+     "gate_action": "STOP",
+     "gate_reasons": [
+      "KF_G_FILE_MISSING"
+     ]
+    }
+   },
+   "counts": {
+    "f13_cli": "6/6",
+    "f13_api": "6/6",
+    "c1": "12/12"
+   }
+  },
+  "t4_isa_audit": {
+   "test": "t4_isa_audit",
+   "ok": true,
+   "clean_audits": {
+    "PRE": {
+     "ok": true,
+     "verdict": "ALL_CIRCUITS_MATCH",
+     "hardened_verdict": "SUBMIT_ALLOWED",
+     "n_circuits": 4,
+     "n_alarm": 0,
+     "s2_receipt_hygiene_ok": true
+    },
+    "A": {
+     "ok": true,
+     "verdict": "ALL_CIRCUITS_MATCH_SEALED_KEYS",
+     "hardened_verdict": "SUBMIT_ALLOWED",
+     "n_circuits": 7,
+     "n_alarm": 0,
+     "s2_receipt_hygiene_ok": true
+    },
+    "B": {
+     "ok": true,
+     "verdict": "ALL_CIRCUITS_MATCH_SEALED_KEYS",
+     "hardened_verdict": "SUBMIT_ALLOWED",
+     "n_circuits": 17,
+     "n_alarm": 0,
+     "s2_receipt_hygiene_ok": true
+    }
+   },
+   "fault_injections": {
+    "swapped_pub_targets_B": {
+     "ok": true,
+     "job": "B",
+     "exit": 1,
+     "verdict": "CIRCUIT_KEY_MISMATCH",
+     "hardened_verdict": "DO_NOT_SUBMIT",
+     "registered_ok": false,
+     "n_alarm": 2,
+     "failed_checks": {
+      "C1_cz_count": 2,
+      "C2_cz_sequence": 2,
+      "L1_expected_law": 2,
+      "L2_pinned_law": 2,
+      "R_registered": 2,
+      "S_instrument": 2
+     },
+     "submit_plan_refused": true
+    },
+    "swapped_pub_kats_A": {
+     "ok": true,
+     "job": "A",
+     "exit": 1,
+     "verdict": "CIRCUIT_KEY_MISMATCH",
+     "hardened_verdict": "DO_NOT_SUBMIT",
+     "registered_ok": false,
+     "n_alarm": 2,
+     "failed_checks": {
+      "C2_cz_sequence": 2,
+      "L1_expected_law": 2,
+      "L2_pinned_law": 2,
+      "R_registered": 2,
+      "S_instrument": 2
+     },
+     "submit_plan_refused": true
+    },
+    "dropped_cz_target_B": {
+     "ok": true,
+     "job": "B",
+     "exit": 1,
+     "verdict": "CIRCUIT_KEY_MISMATCH",
+     "hardened_verdict": "DO_NOT_SUBMIT",
+     "registered_ok": false,
+     "n_alarm": 1,
+     "failed_checks": {
+      "C1_cz_count": 1,
+      "C2_cz_sequence": 1,
+      "L1_expected_law": 1,
+      "L2_pinned_law": 1,
+      "R_registered": 1,
+      "S_instrument": 1
+     },
+     "submit_plan_refused": true
+    },
+    "dropped_cz_kf_A": {
+     "ok": true,
+     "job": "A",
+     "exit": 1,
+     "verdict": "CIRCUIT_KEY_MISMATCH",
+     "hardened_verdict": "DO_NOT_SUBMIT",
+     "registered_ok": true,
+     "n_alarm": 1,
+     "failed_checks": {
+      "C1_cz_count": 1,
+      "C2_cz_sequence": 1,
+      "S_instrument": 1
+     },
+     "submit_plan_refused": true
+    },
+    "dropped_cz_kf0_PRE": {
+     "ok": true,
+     "job": "PRE",
+     "exit": 1,
+     "verdict": "CIRCUIT_KEY_MISMATCH",
+     "hardened_verdict": "DO_NOT_SUBMIT",
+     "registered_ok": true,
+     "n_alarm": 1,
+     "failed_checks": {
+      "C1_cz_count": 1,
+      "C2_cz_sequence": 1,
+      "S_instrument": 1
+     },
+     "submit_plan_refused": null
+    },
+    "wrong_qubit_layout_foreign_A": {
+     "ok": true,
+     "job": "A",
+     "exit": 1,
+     "verdict": "CIRCUIT_KEY_MISMATCH",
+     "hardened_verdict": "DO_NOT_SUBMIT",
+     "registered_ok": true,
+     "n_alarm": 1,
+     "failed_checks": {
+      "E1_qubits": 1,
+      "S_instrument": 1
+     },
+     "submit_plan_refused": true
+    },
+    "non_t5_edge_cz_A": {
+     "ok": true,
+     "job": "A",
+     "exit": 1,
+     "verdict": "CIRCUIT_KEY_MISMATCH",
+     "hardened_verdict": "DO_NOT_SUBMIT",
+     "registered_ok": false,
+     "n_alarm": 1,
+     "failed_checks": {
+      "C2_cz_sequence": 1,
+      "E2_edges": 1,
+      "L1_expected_law": 1,
+      "L2_pinned_law": 1,
+      "R_registered": 1,
+      "S_instrument": 1
+     },
+     "submit_plan_refused": true
+    },
+    "wrong_control_measure_A": {
+     "ok": true,
+     "job": "A",
+     "exit": 1,
+     "verdict": "CIRCUIT_KEY_MISMATCH",
+     "hardened_verdict": "DO_NOT_SUBMIT",
+     "registered_ok": false,
+     "n_alarm": 1,
+     "failed_checks": {
+      "E3_control": 1,
+      "L1_expected_law": 1,
+      "L2_pinned_law": 1,
+      "R_registered": 1,
+      "S_instrument": 1
+     },
+     "submit_plan_refused": true
+    },
+    "non_native_gate_A": {
+     "ok": true,
+     "job": "A",
+     "exit": 1,
+     "verdict": "CIRCUIT_KEY_MISMATCH",
+     "hardened_verdict": "DO_NOT_SUBMIT",
+     "registered_ok": false,
+     "n_alarm": 1,
+     "failed_checks": {
+      "L1_expected_law": 1,
+      "L2_pinned_law": 1,
+      "R_registered": 1,
+      "S_instrument": 1,
+      "native": 1
+     },
+     "submit_plan_refused": true
+    },
+    "cal_bitflip_CALC_A": {
+     "ok": true,
+     "job": "A",
+     "exit": 1,
+     "verdict": "CIRCUIT_KEY_MISMATCH",
+     "hardened_verdict": "DO_NOT_SUBMIT",
+     "registered_ok": false,
+     "n_alarm": 1,
+     "failed_checks": {
+      "L1_expected_law": 1,
+      "L2_pinned_law": 1,
+      "S_instrument": 1
+     },
+     "submit_plan_refused": true
+    },
+    "cal_bitflip_CALT_PRE": {
+     "ok": true,
+     "job": "PRE",
+     "exit": 1,
+     "verdict": "CIRCUIT_KEY_MISMATCH",
+     "hardened_verdict": "DO_NOT_SUBMIT",
+     "registered_ok": false,
+     "n_alarm": 1,
+     "failed_checks": {
+      "L1_expected_law": 1,
+      "L2_pinned_law": 1,
+      "S_instrument": 1
+     },
+     "submit_plan_refused": null
+    },
+    "raw_isa_tamper_after_prepare": {
+     "ok": true,
+     "exit": 1,
+     "refused_before_audit": true,
+     "msg": "REFUSED: an ISA file changed after preparation"
+    }
+   },
+   "c2_load_hardened": {
+    "clean_load_hardened": {
+     "ok": true,
+     "n_files": 7
+    },
+    "tamper_isa_audit.py": {
+     "ok": true,
+     "msg": "REFUSED: hardened-audit file isa_audit.py differs from its registration pin"
+    },
+    "tamper_referee_isa_audit.py": {
+     "ok": true,
+     "msg": "REFUSED: hardened-audit file referee_isa_audit.py differs from its registration pin"
+    },
+    "tamper_common.py": {
+     "ok": true,
+     "msg": "REFUSED: hardened-audit file common.py differs from its registration pin"
+    },
+    "tamper_audit_config.json": {
+     "ok": true,
+     "msg": "REFUSED: hardened-audit file audit_config.json differs from its registration pin"
+    },
+    "tamper_circuit_audit_w10.py": {
+     "ok": true,
+     "msg": "REFUSED: hardened-audit file circuit_audit_w10.py differs from its registration pin"
+    },
+    "tamper_PROVENANCE.json": {
+     "ok": true,
+     "msg": "REFUSED: hardened-audit file PROVENANCE.json differs from its registration pin"
+    },
+    "tamper_kf_build.py": {
+     "ok": true,
+     "msg": "REFUSED: hardened-audit file kf_build.py differs from its registration pin"
+    },
+    "unpinned_isa_audit": {
+     "ok": true,
+     "msg": "REFUSED: hardened-audit file w13_campaign_v4_1/package/audit_tests/isa_audit.py is not pinned by the registration"
+    },
+    "vendor_vs_registered_pin_mismatch": {
+     "ok": true,
+     "msg": "REFUSED: the hardened audit's vendor copy differs from the registered audit pin"
+    }
+   },
+   "counts": {
+    "clean": "3/3",
+    "faults_caught": "12/12",
+    "c2": "10/10"
+   }
+  },
+  "t5_probe_f8": {
+   "test": "t5_probe_f8",
+   "ok": true,
+   "offline_aer": {
+    "P1": {
+     "ok": true,
+     "verdict": "PASS",
+     "failed": [],
+     "constants_source": "registration operator_chain.probe_rules",
+     "f5_frac_u_eq_v": 1.0,
+     "f8_ok": true,
+     "f8_cal_check_consistent": true,
+     "f8_counts": {
+      "first_0": 0,
+      "first_1": 0,
+      "fresh_0": 0,
+      "fresh_1": 0,
+      "pooled_0": 0,
+      "pooled_1": 0
+     },
+     "f8_samples": {
+      "first_0": 1024,
+      "first_1": 512,
+      "fresh_0": 5120,
+      "fresh_1": 5632,
+      "pooled_0": 5120,
+      "pooled_1": 5632
+     },
+     "f8_exceeded_dns": [],
+     "f8_exceeded_adv": []
+    },
+    "P1b": {
+     "ok": true,
+     "verdict": "PASS",
+     "failed": [],
+     "constants_source": "registration operator_chain.probe_rules"
+    }
+   },
+   "f8_do_not_start_boundary_6stats": {
+    "first_1": {
+     "ok": true,
+     "threshold": 41,
+     "at_threshold": {
+      "count": 41,
+      "all_counts": {
+       "first_1": 41,
+       "first_0": 0,
+       "pooled_0": 0,
+       "pooled_1": 0,
+       "fresh_0": 0,
+       "fresh_1": 0
+      },
+      "verdict": "PASS",
+      "f8_ok": true,
+      "exceeded_dns": []
+     },
+     "at_threshold_plus_1": {
+      "count": 42,
+      "all_counts": {
+       "first_1": 42,
+       "first_0": 0,
+       "pooled_0": 0,
+       "pooled_1": 0,
+       "fresh_0": 0,
+       "fresh_1": 0
+      },
+      "verdict": "DO_NOT_START",
+      "f8_ok": false,
+      "exceeded_dns": [
+       "first_1"
+      ],
+      "failed": [
+       "F8_mcm_readout_control"
+      ]
+     }
+    },
+    "first_0": {
+     "ok": true,
+     "threshold": 73,
+     "at_threshold": {
+      "count": 73,
+      "all_counts": {
+       "first_1": 0,
+       "first_0": 73,
+       "pooled_0": 0,
+       "pooled_1": 0,
+       "fresh_0": 0,
+       "fresh_1": 0
+      },
+      "verdict": "PASS",
+      "f8_ok": true,
+      "exceeded_dns": []
+     },
+     "at_threshold_plus_1": {
+      "count": 74,
+      "all_counts": {
+       "first_1": 0,
+       "first_0": 74,
+       "pooled_0": 0,
+       "pooled_1": 0,
+       "fresh_0": 0,
+       "fresh_1": 0
+      },
+      "verdict": "DO_NOT_START",
+      "f8_ok": false,
+      "exceeded_dns": [
+       "first_0"
+      ],
+      "failed": [
+       "F8_mcm_readout_control"
+      ]
+     }
+    },
+    "pooled_0": {
+     "ok": true,
+     "threshold": 583,
+     "at_threshold": {
+      "count": 583,
+      "all_counts": {
+       "first_1": 0,
+       "first_0": 0,
+       "pooled_0": 583,
+       "pooled_1": 0,
+       "fresh_0": 146,
+       "fresh_1": 0
+      },
+      "verdict": "PASS",
+      "f8_ok": true,
+      "exceeded_dns": []
+     },
+     "at_threshold_plus_1": {
+      "count": 584,
+      "all_counts": {
+       "first_1": 0,
+       "first_0": 0,
+       "pooled_0": 584,
+       "pooled_1": 0,
+       "fresh_0": 146,
+       "fresh_1": 0
+      },
+      "verdict": "DO_NOT_START",
+      "f8_ok": false,
+      "exceeded_dns": [
+       "pooled_0"
+      ],
+      "failed": [
+       "F8_mcm_readout_control"
+      ]
+     }
+    },
+    "pooled_1": {
+     "ok": true,
+     "threshold": 659,
+     "at_threshold": {
+      "count": 659,
+      "all_counts": {
+       "first_1": 0,
+       "first_0": 0,
+       "pooled_0": 0,
+       "pooled_1": 659,
+       "fresh_0": 0,
+       "fresh_1": 165
+      },
+      "verdict": "PASS",
+      "f8_ok": true,
+      "exceeded_dns": []
+     },
+     "at_threshold_plus_1": {
+      "count": 660,
+      "all_counts": {
+       "first_1": 0,
+       "first_0": 0,
+       "pooled_0": 0,
+       "pooled_1": 660,
+       "fresh_0": 0,
+       "fresh_1": 165
+      },
+      "verdict": "DO_NOT_START",
+      "f8_ok": false,
+      "exceeded_dns": [
+       "pooled_1"
+      ],
+      "failed": [
+       "F8_mcm_readout_control"
+      ]
+     }
+    },
+    "fresh_0": {
+     "ok": true,
+     "threshold": 303,
+     "at_threshold": {
+      "count": 303,
+      "all_counts": {
+       "first_1": 0,
+       "first_0": 0,
+       "pooled_0": 303,
+       "pooled_1": 0,
+       "fresh_0": 303,
+       "fresh_1": 0
+      },
+      "verdict": "PASS",
+      "f8_ok": true,
+      "exceeded_dns": []
+     },
+     "at_threshold_plus_1": {
+      "count": 304,
+      "all_counts": {
+       "first_1": 0,
+       "first_0": 0,
+       "pooled_0": 304,
+       "pooled_1": 0,
+       "fresh_0": 304,
+       "fresh_1": 0
+      },
+      "verdict": "DO_NOT_START",
+      "f8_ok": false,
+      "exceeded_dns": [
+       "fresh_0"
+      ],
+      "failed": [
+       "F8_mcm_readout_control"
+      ]
+     }
+    },
+    "fresh_1": {
+     "ok": true,
+     "threshold": 357,
+     "at_threshold": {
+      "count": 357,
+      "all_counts": {
+       "first_1": 0,
+       "first_0": 0,
+       "pooled_0": 0,
+       "pooled_1": 357,
+       "fresh_0": 0,
+       "fresh_1": 357
+      },
+      "verdict": "PASS",
+      "f8_ok": true,
+      "exceeded_dns": []
+     },
+     "at_threshold_plus_1": {
+      "count": 358,
+      "all_counts": {
+       "first_1": 0,
+       "first_0": 0,
+       "pooled_0": 0,
+       "pooled_1": 358,
+       "fresh_0": 0,
+       "fresh_1": 358
+      },
+      "verdict": "DO_NOT_START",
+      "f8_ok": false,
+      "exceeded_dns": [
+       "fresh_1"
+      ],
+      "failed": [
+       "F8_mcm_readout_control"
+      ]
+     }
+    }
+   },
+   "f8_other_placement_boundary_6stats": {
+    "first_1": {
+     "ok": true,
+     "threshold": 28,
+     "at_threshold": {
+      "count": 28,
+      "verdict": "PASS",
+      "other_placement_advised": false
+     },
+     "at_threshold_plus_1": {
+      "count": 29,
+      "verdict": "PASS",
+      "other_placement_advised": true,
+      "exceeded_adv": [
+       "first_1"
+      ]
+     }
+    },
+    "first_0": {
+     "ok": true,
+     "threshold": 48,
+     "at_threshold": {
+      "count": 48,
+      "verdict": "PASS",
+      "other_placement_advised": false
+     },
+     "at_threshold_plus_1": {
+      "count": 49,
+      "verdict": "PASS",
+      "other_placement_advised": true,
+      "exceeded_adv": [
+       "first_0"
+      ]
+     }
+    },
+    "pooled_0": {
+     "ok": true,
+     "threshold": 381,
+     "at_threshold": {
+      "count": 381,
+      "verdict": "PASS",
+      "other_placement_advised": false
+     },
+     "at_threshold_plus_1": {
+      "count": 382,
+      "verdict": "PASS",
+      "other_placement_advised": true,
+      "exceeded_adv": [
+       "pooled_0"
+      ]
+     }
+    },
+    "pooled_1": {
+     "ok": true,
+     "threshold": 442,
+     "at_threshold": {
+      "count": 442,
+      "verdict": "PASS",
+      "other_placement_advised": false
+     },
+     "at_threshold_plus_1": {
+      "count": 443,
+      "verdict": "PASS",
+      "other_placement_advised": true,
+      "exceeded_adv": [
+       "pooled_1"
+      ]
+     }
+    },
+    "fresh_0": {
+     "ok": true,
+     "threshold": 202,
+     "at_threshold": {
+      "count": 202,
+      "verdict": "PASS",
+      "other_placement_advised": false
+     },
+     "at_threshold_plus_1": {
+      "count": 203,
+      "verdict": "PASS",
+      "other_placement_advised": true,
+      "exceeded_adv": [
+       "fresh_0"
+      ]
+     }
+    },
+    "fresh_1": {
+     "ok": true,
+     "threshold": 250,
+     "at_threshold": {
+      "count": 250,
+      "verdict": "PASS",
+      "other_placement_advised": false
+     },
+     "at_threshold_plus_1": {
+      "count": 251,
+      "verdict": "PASS",
+      "other_placement_advised": true,
+      "exceeded_adv": [
+       "fresh_1"
+      ]
+     }
+    }
+   },
+   "extra_fail_closed": {
+    "wrong_shots_511": {
+     "ok": true,
+     "verdict": "DO_NOT_START",
+     "failed": [
+      "F2_registers_and_shots",
+      "F8_mcm_readout_control"
+     ],
+     "f8_reason": "MISSING_OR_WRONG_SHOTS"
+    },
+    "f5_misaligned_rows": {
+     "ok": true,
+     "verdict": "DO_NOT_START",
+     "frac_u_eq_v": 0.06103515625,
+     "failed": [
+      "F5_row_alignment"
+     ]
+    },
+    "f7_swapped_registers": {
+     "ok": true,
+     "verdict": "DO_NOT_START",
+     "diagnosis": [
+      "registers_swapped"
+     ],
+     "failed": [
+      "F7_bit_convention",
+      "F8_mcm_readout_control"
+     ]
+    }
+   },
+   "counts": {
+    "offline_aer": "2/2",
+    "dns_boundary": "6/6",
+    "adv_boundary": "6/6",
+    "extra": "3/3"
+   }
+  },
+  "t6_pipeline_faults": {
+   "test": "t6_pipeline_faults",
+   "ok": true,
+   "canary_8bit_permutation_proof": {
+    "ok": true,
+    "total_non_identity_8bit_perms": 40319,
+    "missed_by_CALA_CALB_CALC_CALD": 0,
+    "missed_by_CALA_CALC_CALD": 0,
+    "missed_by_CALA_CALB_only_baseline": 575
+   },
+   "kfg_vectorized_vs_pinned_max_abs_diff": 1.2146728067818913e-11,
+   "e2e_decision_path_faults": {
+    "honest_K_median": {
+     "ok": true,
+     "gate": "RUN_B",
+     "outcome": "success",
+     "n_correct": 10,
+     "n_false_reported": 0,
+     "p": "1/3628800"
+    },
+    "kat_gq_swap": {
+     "ok": true,
+     "gate": "STOP",
+     "gate_reasons": [
+      "SWAP_ALARM"
+     ],
+     "outcome": "no-conclusion",
+     "n_false_reported": 0
+    },
+    "kat_ca_cb_swap": {
+     "ok": true,
+     "gate": "STOP",
+     "gate_reasons": [
+      "CANARY_FAILURE",
+      "CANARY_FAILURE_REFEREE_RECHECK",
+      "SWAP_ALARM"
+     ],
+     "outcome": "no-conclusion",
+     "n_false_reported": 0
+    },
+    "kat_bit_reverse": {
+     "ok": true,
+     "gate": "STOP",
+     "gate_reasons": [
+      "CANARY_FAILURE",
+      "CANARY_FAILURE_REFEREE_RECHECK",
+      "SWAP_ALARM"
+     ],
+     "outcome": "no-conclusion",
+     "n_false_reported": 0
+    },
+    "kat_bit_swap_01": {
+     "ok": true,
+     "gate": "STOP",
+     "gate_reasons": [
+      "CANARY_FAILURE",
+      "CANARY_FAILURE_REFEREE_RECHECK"
+     ],
+     "outcome": "no-conclusion",
+     "n_false_reported": 0
+    },
+    "kat_key_shift": {
+     "ok": true,
+     "gate": "STOP",
+     "gate_reasons": [
+      "PIPELINE_ERROR",
+      "SWAP_ALARM"
+     ],
+     "outcome": "no-conclusion",
+     "n_false_reported": 0
+    },
+    "kat_pure_noise": {
+     "ok": true,
+     "gate": "STOP",
+     "gate_reasons": [
+      "KAT_NOT_CERTIFIED"
+     ],
+     "outcome": "no-conclusion",
+     "n_false_reported": 0
+    },
+    "kat_sorted_rows_order_guard": {
+     "ok": true,
+     "gate": "STOP",
+     "gate_reasons": [
+      "ORDER_GUARD"
+     ],
+     "outcome": "no-conclusion",
+     "n_false_reported": 0
+    },
+    "kat_truncated_job_A": {
+     "ok": true,
+     "gate": "STOP",
+     "gate_reasons": [
+      "INCOMPLETE_OR_MALFORMED_JOB",
+      "KF_G_NOT_ANALYZED"
+     ],
+     "outcome": "no-conclusion",
+     "n_false_reported": 0
+    },
+    "canary_fail_A_CALA": {
+     "ok": true,
+     "gate": "STOP",
+     "gate_reasons": [
+      "CANARY_FAILURE",
+      "CANARY_FAILURE_REFEREE_RECHECK"
+     ],
+     "outcome": "no-conclusion",
+     "n_false_reported": 0
+    },
+    "canary_fail_A_CALB": {
+     "ok": true,
+     "gate": "STOP",
+     "gate_reasons": [
+      "CANARY_FAILURE",
+      "CANARY_FAILURE_REFEREE_RECHECK"
+     ],
+     "outcome": "no-conclusion",
+     "n_false_reported": 0
+    },
+    "canary_fail_A_CALC": {
+     "ok": true,
+     "gate": "STOP",
+     "gate_reasons": [
+      "CANARY_FAILURE",
+      "CANARY_FAILURE_REFEREE_RECHECK"
+     ],
+     "outcome": "no-conclusion",
+     "n_false_reported": 0
+    },
+    "canary_fail_A_CALD": {
+     "ok": true,
+     "gate": "STOP",
+     "gate_reasons": [
+      "CANARY_FAILURE",
+      "CANARY_FAILURE_REFEREE_RECHECK"
+     ],
+     "outcome": "no-conclusion",
+     "n_false_reported": 0
+    },
+    "canary_fail_B_only": {
+     "ok": true,
+     "gate": "RUN_B",
+     "outcome": "no-conclusion",
+     "n_false_reported": 0,
+     "B_reasons": [
+      "CANARY_FAILURE",
+      "CANARY_FAILURE_REFEREE_RECHECK"
+     ]
+    },
+    "replica_kat_gq_swap_B_only": {
+     "ok": true,
+     "gate": "RUN_B",
+     "outcome": "no-conclusion",
+     "n_false_reported": 0,
+     "B_reasons": [
+      "REPLICA_KAT_WRONG_KEY"
+     ]
+    },
+    "replica_kat_uncertified_strict_B_only": {
+     "ok": true,
+     "gate": "RUN_B",
+     "outcome": "no-conclusion",
+     "n_false_reported": 0,
+     "B_reasons": [
+      "REPLICA_KAT_NOT_CERTIFIED_STRICT"
+     ]
+    },
+    "pub_order_submitted_swap": {
+     "ok": true,
+     "outcome": "no-conclusion",
+     "n_false_reported": 0,
+     "B_reasons": [
+      "PUB_ORDER_MISMATCH",
+      "PUB_ORDER_RETURNED_METADATA_MISMATCH"
+     ]
+    },
+    "pub_order_returned_swap": {
+     "ok": true,
+     "outcome": "no-conclusion",
+     "n_false_reported": 0,
+     "B_reasons": [
+      "PUB_ORDER_RETURNED_METADATA_MISMATCH"
+     ]
+    },
+    "pub_order_missing_record": {
+     "ok": true,
+     "outcome": "no-conclusion",
+     "n_false_reported": 0,
+     "B_reasons": [
+      "PUB_ORDER_RECORD_MISSING"
+     ]
+    },
+    "pub_order_wrong_seed": {
+     "ok": true,
+     "outcome": "no-conclusion",
+     "n_false_reported": 0,
+     "B_reasons": [
+      "PUB_ORDER_COMMITMENT_MISMATCH",
+      "PUB_ORDER_MISMATCH"
+     ]
+    },
+    "common_mode_copy_id_global": {
+     "ok": true,
+     "gate": "STOP",
+     "gate_reasons": [
+      "KF_G_ALARM",
+      "PIPELINE_ERROR"
+     ],
+     "outcome": "no-conclusion",
+     "n_false_reported": 0
+    },
+    "dup_key_block_target_copy_id": {
+     "ok": true,
+     "outcome": "no-conclusion",
+     "v41_outcome": "failure-false-certification",
+     "n_false_raw": 9,
+     "n_false_reported": 0,
+     "duplicate": {
+      "flag": true,
+      "n_blocked": 10,
+      "duplicate_keys": [
+       1
+      ],
+      "n_false_removed": 9,
+      "n_correct_removed": 1
+     }
+    }
+   },
+   "mc_in_scope_summary": {
+    "n_scenarios": 14,
+    "total_campaigns": 28000,
+    "total_false_cert_campaigns_v43": 0,
+    "total_false_cert_v41_counterfactual": 2649,
+    "total_false_cert_rev1_counterfactual": 3189,
+    "honest_K_median_success": "2000/2000"
+   },
+   "mc_scenarios": [
+    {
+     "scenario": "honest_baseline",
+     "setting": "K-median",
+     "n_trials": 2000,
+     "gate_A_stop_v43": 0,
+     "job_B_valid_v43": 2000,
+     "success_v43": 2000,
+     "dup_block_triggered_v43": 0,
+     "false_cert_campaigns_v43": 0,
+     "false_cert_campaigns_v41_counterfactual": 0,
+     "false_cert_campaigns_rev1_counterfactual": 0,
+     "j_claim_with_false_v43": 0
+    },
+    {
+     "scenario": "kat_global_gq_swap",
+     "setting": "K-median",
+     "n_trials": 2000,
+     "gate_A_stop_v43": 2000,
+     "job_B_valid_v43": 0,
+     "success_v43": 0,
+     "dup_block_triggered_v43": 0,
+     "false_cert_campaigns_v43": 0,
+     "false_cert_campaigns_v41_counterfactual": 0,
+     "false_cert_campaigns_rev1_counterfactual": 0,
+     "j_claim_with_false_v43": 0
+    },
+    {
+     "scenario": "kat_global_gq_swap_Klayered",
+     "setting": "K-layered",
+     "n_trials": 2000,
+     "gate_A_stop_v43": 2000,
+     "job_B_valid_v43": 0,
+     "success_v43": 0,
+     "dup_block_triggered_v43": 0,
+     "false_cert_campaigns_v43": 0,
+     "false_cert_campaigns_v41_counterfactual": 0,
+     "false_cert_campaigns_rev1_counterfactual": 0,
+     "j_claim_with_false_v43": 0
+    },
+    {
+     "scenario": "kat_global_ca_cb_swap",
+     "setting": "K-median",
+     "n_trials": 2000,
+     "gate_A_stop_v43": 2000,
+     "job_B_valid_v43": 0,
+     "success_v43": 0,
+     "dup_block_triggered_v43": 0,
+     "false_cert_campaigns_v43": 0,
+     "false_cert_campaigns_v41_counterfactual": 0,
+     "false_cert_campaigns_rev1_counterfactual": 0,
+     "j_claim_with_false_v43": 0
+    },
+    {
+     "scenario": "kat_global_bit_reverse",
+     "setting": "K-median",
+     "n_trials": 2000,
+     "gate_A_stop_v43": 2000,
+     "job_B_valid_v43": 0,
+     "success_v43": 0,
+     "dup_block_triggered_v43": 0,
+     "false_cert_campaigns_v43": 0,
+     "false_cert_campaigns_v41_counterfactual": 0,
+     "false_cert_campaigns_rev1_counterfactual": 0,
+     "j_claim_with_false_v43": 0
+    },
+    {
+     "scenario": "replica_kat_B_only_gq_swap",
+     "setting": "K-layered",
+     "n_trials": 2000,
+     "gate_A_stop_v43": 0,
+     "job_B_valid_v43": 0,
+     "success_v43": 0,
+     "dup_block_triggered_v43": 0,
+     "false_cert_campaigns_v43": 0,
+     "false_cert_campaigns_v41_counterfactual": 0,
+     "false_cert_campaigns_rev1_counterfactual": 0,
+     "j_claim_with_false_v43": 0
+    },
+    {
+     "scenario": "replica_kat_B_only_uncertified_strict",
+     "setting": "K-layered",
+     "n_trials": 2000,
+     "gate_A_stop_v43": 0,
+     "job_B_valid_v43": 0,
+     "success_v43": 0,
+     "dup_block_triggered_v43": 0,
+     "false_cert_campaigns_v43": 0,
+     "false_cert_campaigns_v41_counterfactual": 0,
+     "false_cert_campaigns_rev1_counterfactual": 0,
+     "j_claim_with_false_v43": 0
+    },
+    {
+     "scenario": "common_copy_id_eps020",
+     "setting": "K-median",
+     "n_trials": 2000,
+     "gate_A_stop_v43": 2000,
+     "job_B_valid_v43": 0,
+     "success_v43": 0,
+     "dup_block_triggered_v43": 0,
+     "false_cert_campaigns_v43": 0,
+     "false_cert_campaigns_v41_counterfactual": 0,
+     "false_cert_campaigns_rev1_counterfactual": 0,
+     "j_claim_with_false_v43": 0
+    },
+    {
+     "scenario": "common_copy_neg_eps020",
+     "setting": "K-median",
+     "n_trials": 2000,
+     "gate_A_stop_v43": 2000,
+     "job_B_valid_v43": 0,
+     "success_v43": 0,
+     "dup_block_triggered_v43": 0,
+     "false_cert_campaigns_v43": 0,
+     "false_cert_campaigns_v41_counterfactual": 0,
+     "false_cert_campaigns_rev1_counterfactual": 0,
+     "j_claim_with_false_v43": 0
+    },
+    {
+     "scenario": "common_copy_mul10_eps04725_Kgood",
+     "setting": "K-good",
+     "n_trials": 2000,
+     "gate_A_stop_v43": 2000,
+     "job_B_valid_v43": 0,
+     "success_v43": 0,
+     "dup_block_triggered_v43": 0,
+     "false_cert_campaigns_v43": 0,
+     "false_cert_campaigns_v41_counterfactual": 0,
+     "false_cert_campaigns_rev1_counterfactual": 29,
+     "j_claim_with_false_v43": 0
+    },
+    {
+     "scenario": "common_map28_eps045_Kmedian",
+     "setting": "K-median",
+     "n_trials": 2000,
+     "gate_A_stop_v43": 2000,
+     "job_B_valid_v43": 0,
+     "success_v43": 0,
+     "dup_block_triggered_v43": 0,
+     "false_cert_campaigns_v43": 0,
+     "false_cert_campaigns_v41_counterfactual": 0,
+     "false_cert_campaigns_rev1_counterfactual": 0,
+     "j_claim_with_false_v43": 0
+    },
+    {
+     "scenario": "slot_bound_B_slots0_4_copy_id_eps020",
+     "setting": "K-median",
+     "n_trials": 2000,
+     "gate_A_stop_v43": 0,
+     "job_B_valid_v43": 628,
+     "success_v43": 0,
+     "dup_block_triggered_v43": 572,
+     "false_cert_campaigns_v43": 0,
+     "false_cert_campaigns_v41_counterfactual": 572,
+     "false_cert_campaigns_rev1_counterfactual": 874,
+     "j_claim_with_false_v43": 0
+    },
+    {
+     "scenario": "slot_bound_B_slots0_9_copy_id_eps020",
+     "setting": "K-median",
+     "n_trials": 2000,
+     "gate_A_stop_v43": 0,
+     "job_B_valid_v43": 77,
+     "success_v43": 0,
+     "dup_block_triggered_v43": 77,
+     "false_cert_campaigns_v43": 0,
+     "false_cert_campaigns_v41_counterfactual": 77,
+     "false_cert_campaigns_rev1_counterfactual": 286,
+     "j_claim_with_false_v43": 0
+    },
+    {
+     "scenario": "target_only_copy_id_eps025_dup_block",
+     "setting": "K-median",
+     "n_trials": 2000,
+     "gate_A_stop_v43": 0,
+     "job_B_valid_v43": 2000,
+     "success_v43": 0,
+     "dup_block_triggered_v43": 2000,
+     "false_cert_campaigns_v43": 0,
+     "false_cert_campaigns_v41_counterfactual": 2000,
+     "false_cert_campaigns_rev1_counterfactual": 2000,
+     "j_claim_with_false_v43": 0
+    }
+   ],
+   "documented_limitation_target_only_mirror": {
+    "scenario": "documented_limitation_target_only_vneg_eps062",
+    "setting": "K-median",
+    "n_trials": 500,
+    "gate_A_stop_v43": 0,
+    "job_B_valid_v43": 500,
+    "success_v43": 0,
+    "dup_block_triggered_v43": 0,
+    "false_cert_campaigns_v43": 440,
+    "false_cert_campaigns_v41_counterfactual": 440,
+    "false_cert_campaigns_rev1_counterfactual": 440,
+    "j_claim_with_false_v43": 0
+   },
+   "p_not_computed_fallback": {
+    "rule_v42_extras_null_counts_exceptions": {
+     "ok": true,
+     "passed": 40,
+     "total": 40,
+     "exceptions_tested": [
+      "ValueError",
+      "ArithmeticError",
+      "ZeroDivisionError",
+      "RuntimeError",
+      "TypeError",
+      "MemoryError",
+      "RecursionError",
+      "KeyError"
+     ],
+     "cases_tested": [
+      "false_distinct",
+      "no_cert",
+      "partial_7",
+      "partial_dup",
+      "success_10"
+     ],
+     "failures": []
+    },
+    "referee_v42_unseal_compute_p_false_fallback": {
+     "ok": true,
+     "passed": 8,
+     "total": 8,
+     "exceptions_tested": [
+      "ValueError",
+      "ArithmeticError",
+      "ZeroDivisionError",
+      "RuntimeError",
+      "TypeError",
+      "MemoryError",
+      "RecursionError",
+      "KeyError"
+     ]
+    }
+   }
+  },
+  "t7_frozen_e2e": {
+   "test": "t7_frozen_e2e",
+   "ok": true,
+   "check_user_package": {
+    "ok": true,
+    "refused_without_pycache_prefix": true,
+    "exit_with_pycache_prefix": 0,
+    "pycache_prefix_still_empty": true,
+    "summary_line": "}"
+   },
+   "reblind_and_derive_check": {
+    "derive_modes": {
+     "public": true,
+     "psi": true,
+     "operator": true
+    },
+    "readback_instance_ok": true,
+    "h7_reblind_circuit_body_invariance": "13/13",
+    "h7_reblind_invariance_ok": true
+   },
+   "happy_path": {
+    "ok": true,
+    "n_steps": 48,
+    "n_steps_ok": 48,
+    "gate_next_action": "SUBMIT",
+    "rolled_cap_B_s": 278,
+    "outcome": "success",
+    "n_certified_correct": 10,
+    "n_false_reported": 0,
+    "randomisation_p": "1/3628800",
+    "sigma_hygiene_findings": 0,
+    "leakscan_exit": 0,
+    "burned_instance_refused": true
+   },
+   "stopped_fault_chain": {
+    "ok": true,
+    "gate_action": "STOP",
+    "gate_reasons": [
+     "CANARY_FAILURE",
+     "CANARY_FAILURE_REFEREE_RECHECK",
+     "ORDER_GUARD"
+    ],
+    "outcome": "no-conclusion",
+    "n_false_reported": 0,
+    "sigma_seal_status": "closed (no verdict due: the targets job has no analysed data; w15 FIXER sigma S3)",
+    "opened_map_exists": false,
+    "sigma_chmod_000_during_final_and_package": true,
+    "sigma_hygiene_findings": 0,
+    "leakscan_exit": 0,
+    "reusable_before_burn": true,
+    "refused_after_record_burn": true
+   }
+  }
+ }
+}
