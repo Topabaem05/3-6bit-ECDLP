@@ -13,7 +13,7 @@ No NoiseModel, no ReadoutError.  AerSimulator(method='density_matrix', shot bran
 Comparison: TVD(Aer counts, HBranchDM law) against the multinomial null at the same N (300 draws), and the TVD to two
 WRONG-placement laws (negative controls: qubit parameters permuted; readout asymmetry reversed), which must be far
 outside the null.
-Run: OMP_NUM_THREADS=2 python -I -B v1_aer.py [shots]
+Run: OMP_NUM_THREADS=2 python -I -B v1_aer.py [shots] [budget_s per circuit]
 """
 import os
 import sys
@@ -134,8 +134,31 @@ def aer_counts(ops, nz, shots, seed):
     return cnt
 
 
+def aer_counts_budget(ops, nz, shots, seed, budget_s, chunk=10000):
+    """Aer counts in chunks of `chunk` shots (seeds spaced 1e7 apart) until `shots` or the time budget is reached."""
+    t0 = time.time()
+    cnt = np.zeros(256, np.int64)
+    k = 0
+    while cnt.sum() < shots and (k == 0 or time.time() - t0 < budget_s):
+        cnt += aer_counts(ops, nz, min(chunk, shots - int(cnt.sum())), seed + k * 10_000_000)
+        k += 1
+    return cnt
+
+
+def llr(cnt, P, W):
+    """total log-likelihood ratio (nats) of the counts for law P against law W; > 0 favours P."""
+    m = cnt > 0
+    return float((cnt[m] * (np.log(np.maximum(P[m], 1e-300)) - np.log(np.maximum(W[m], 1e-300)))).sum())
+
+
+def kl(P, W):
+    m = P > 0
+    return float((P[m] * (np.log(P[m]) - np.log(np.maximum(W[m], 1e-300)))).sum())
+
+
 def main():
     shots = int(sys.argv[1]) if len(sys.argv) > 1 else 200000
+    budget = float(sys.argv[2]) if len(sys.argv) > 2 else 240.0
     C = H.circuits()
     out = dict(device=DEV.as_dict(), shots=shots, rows={})
     rng = np.random.default_rng(12345)
@@ -144,23 +167,34 @@ def main():
         P = H.h_law(C[nm], DEV)[0]
         Pw1 = H.h_law(C[nm], wrong_perm(DEV))[0]
         Pw2 = H.h_law(C[nm], wrong_asym(DEV))[0]
-        cnt = aer_counts(C[nm], DEV, shots, seed)
-        emp = cnt / cnt.sum()
+        cnt = aer_counts_budget(C[nm], DEV, shots, seed, budget)
+        n = int(cnt.sum())
+        emp = cnt / n
         tv = H.L8.tvd(emp, P)
-        null = np.array([H.L8.tvd(rng.multinomial(shots, P) / shots, P) for _ in range(300)])
+        null = np.array([H.L8.tvd(rng.multinomial(n, P) / n, P) for _ in range(300)])
+        null_llr = [llr(rng.multinomial(n, P), P, Pw1) for _ in range(100)]
         row = dict(tvd_aer_vs_hbranch=tv, null_mean=float(null.mean()), null_q99=float(np.quantile(null, 0.99)),
                    p_value=float((null >= tv).mean()), tvd_aer_vs_wrong_perm=H.L8.tvd(emp, Pw1),
                    tvd_aer_vs_wrong_asym=H.L8.tvd(emp, Pw2), tvd_law_vs_wrong_perm=H.L8.tvd(P, Pw1),
-                   tvd_law_vs_wrong_asym=H.L8.tvd(P, Pw2), sec=time.time() - t0)
+                   tvd_law_vs_wrong_asym=H.L8.tvd(P, Pw2), shots=n,
+                   llr_correct_vs_wrong_perm=llr(cnt, P, Pw1), llr_correct_vs_wrong_asym=llr(cnt, P, Pw2),
+                   expected_llr_if_correct_perm=n * kl(P, Pw1), expected_llr_if_wrong_perm=-n * kl(Pw1, P),
+                   null_llr_perm_q01=float(np.quantile(null_llr, 0.01)),
+                   expected_llr_if_correct_asym=n * kl(P, Pw2), expected_llr_if_wrong_asym=-n * kl(Pw2, P),
+                   sec=time.time() - t0)
         if nm.startswith("d"):
             row["eta_star_law"] = H.eta_star(P, 5)[0]
+            row["eta_hat_aer"] = H.eta_star(emp, 5)[0]
+            row["eta_star_wrong_perm"] = H.eta_star(Pw1, 5)[0]
+            row["eta_star_wrong_asym"] = H.eta_star(Pw2, 5)[0]
         out["rows"][nm] = row
         print(nm, {k: (round(v, 5) if isinstance(v, float) else v) for k, v in row.items()}, flush=True)
     rows = out["rows"].values()
+    # pass: Aer agrees with HBranchDM (TVD inside the multinomial null) AND the data reject both wrong placements
+    # (log-likelihood ratio for the correct law above the 1 % quantile of its own null and > 10 nats)
     out["pass"] = bool(all(r["tvd_aer_vs_hbranch"] <= r["null_q99"] for r in rows) and
-                       all(min(r["tvd_aer_vs_wrong_perm"], r["tvd_aer_vs_wrong_asym"]) > 2 * r["null_q99"]
-                           for r in rows if r["tvd_law_vs_wrong_perm"] > 3 * r["null_q99"]
-                           and r["tvd_law_vs_wrong_asym"] > 3 * r["null_q99"]))
+                       all(r["llr_correct_vs_wrong_perm"] > max(10.0, r["null_llr_perm_q01"]) and
+                           r["llr_correct_vs_wrong_asym"] > 10.0 for r in rows))
     H.dumpj(out, os.path.join(H.OUT, "v1_aer.json"))
     print("pass", out["pass"])
 
