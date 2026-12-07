@@ -1,0 +1,87 @@
+% sections/introduction.tex
+\section{Introduction}\label{sec:intro}
+
+Dynamic circuits---mid-circuit measurement, classical feed-forward and qubit reset inside one
+coherent run---are now offered on superconducting cloud processors. Shor-type phase estimation is
+a natural test of them: with the semiclassical quantum Fourier transform the whole control
+register collapses to one recycled qubit, and every inverse-QFT rotation becomes a single-qubit
+gate conditioned on bits measured earlier in the same
+shot~\citep{GriffithsNiu1996,MoscaEkert1999,ParkerPlenio2000,Beauregard2003}. Experiments
+with qubit recycling and feed-forward exist on photons, ions and superconducting
+qubits~\citep{MartinLopez2012,Monz2016,Corcoles2021}. Small Shor demonstrations have, however,
+often been compiled with knowledge of the answer~\citep{Smolin2013,Lanyon2007,Amico2019}, and
+their outcome is usually reported as a fidelity or as the probability of a correct output, not as
+a statistically certified answer to a question whose answer the analyst does not know.
+
+This paper asks a narrower question: can a small semiclassical Shor ECDLP circuit be made
+small enough that an IBM Heron~r2-class device could, in principle, recover hidden keys
+\emph{blind}, with a \emph{proved} finite-sample bound on the probability of certifying a wrong
+key, inside the IBM Open Plan budget of \critEtotalS{} QPU seconds per rolling
+\budgetDays-day window? We answer it for the group of order $r=\numGroupOrder$ of
+$E(\mathbb{F}_{\numFieldP})\colon y^2=x^3+\numCurveA x+\numCurveB$ and all keys
+$d=1,\dots,\numKeys$, and only in simulation under an assumed noise model.
+
+\paragraph{Starting point and its failure.}
+We started from a user-supplied package of nine milestones (M1--M9). Its milestone M4 is a
+semiclassical ECDLP circuit for this curve and the single key $d^\ast=\numPackageKey$. Its
+oracles are correct, but the circuit has \czPackage{} CZ gates (two-qubit depth
+\depthPackage), whereas the package claimed \czPackageClaimed{} CZ. An exact branch
+density-matrix simulation under \numROneSettings{} assumed Heron~r2-class noise settings gave a
+fitted signal fraction $\eta\le\etaPackageMax$ in every setting, and no setting allowed
+certification within \nPackageBudget{} shots per key (Section~\ref{sec:results:package}).
+
+\paragraph{What we did.}
+We redesigned the circuit, the certification rule and the campaign, and verified the result
+against a milestone (M4R, criteria A--G, Table~\ref{tab:criteria}) defined before the designs
+were evaluated. Agent sessions that did not write the producer code checked each criterion with
+their own code. All work used the same family of AI agents under the author's direction
+(Acknowledgments). The contributions are:
+\begin{enumerate}
+\item \textbf{Key-free, table-keyed compilation.} Each controlled point addition
+  $|c\rangle|P\rangle\mapsto|c\rangle|P+cC\rangle$ is a controlled permutation of
+  \numLabels{} register labels. A compiler that receives only the coordinates of the curve, $G$
+  and $Q$ computes the stage constants by point doubling, builds each stage's translation
+  table, and uses the table as the key of a fixed library of verified blocks; it never computes
+  or compares the key (Section~\ref{sec:design}). For \Ldirect{} every block is exact on all
+  \numBlockBasis{} basis states and the circuits have \czLdirectMin--\czLdirectMax{} CZ, a
+  factor \czReductionFactor{} fewer than the original for the same key.
+\item \textbf{Reachable-domain blocks.} Before stage $k$ of the first register the point
+  register is supported on a set fixed by $G$ alone. Blocks that are exact only on those
+  inputs (in the spirit of the first-stage simplification of~\citep{Monz2016}) cut the
+  first-register cost from \aRegPackageTFive{} CZ (original, full domain) to \aRegTotalTFive{}
+  CZ, and give the \Hdirect{} design with \czHdirectMin--\czHdirectMax{} CZ.
+\item \textbf{Rule S with a finite-sample guarantee.} A pre-registered rule combining betting
+  e-processes for all ordered key pairs with a split universal-inference test of $u$--$v$
+  dependence. We prove, without asymptotics, a per-key false-certification bound of
+  \boundPerKey{} for two classes of data laws (Theorem~\ref{thm:rules}), and we report a
+  negative result: the statistic first proposed in the specification leaves the protected
+  class under a twofold noise increase, and a double-centred statistic repairs this
+  (Section~\ref{sec:cert}).
+\item \textbf{Simulation verification.} Under the assumed noise model the \Ldirect{} design
+  meets criteria A--G, judged by a separate verifier session
+  (Section~\ref{sec:results}); a registered adaptive campaign certifies all \numKeys{} keys with
+  probability \pAllTenKmedian{} in \campaignTrials{} simulated campaigns at the median
+  setting, with a modelled worst-case QPU time of \qpuWorstBase~s.
+\item \textbf{An honest account} of what this does not show: hardware laws are not shown to lie
+  in the protected classes; the verdict uses seven interpretation decisions taken without user
+  confirmation; blinding failed in the repository and holds only under role separation; and
+  all verifiers are agents of the same model (Section~\ref{sec:limits}).
+\end{enumerate}
+
+\paragraph{Benchmark, not cryptanalysis.}
+Every oracle in this work is a lookup of point labels. Building it requires a classical
+enumeration of the \numGroupOrder-element group, which at this size is as much work as solving
+the discrete logarithm classically. The circuits are therefore hardware benchmarks of coherent
+dynamic-circuit execution with a statistically controlled readout, not demonstrations of
+cryptanalysis, and nothing here bears on the security of elliptic-curve cryptography. We also
+avoid the structure-exposing compilation class criticised in~\citep{Smolin2013}: the
+\Lmerged{} variant, whose transition block reveals $d$, is reported only as a lower bound and
+never used for any verdict.
+
+\paragraph{Outline.}
+Section~\ref{sec:background} reviews related work. Section~\ref{sec:problem} fixes the problem
+and its ideal law; Section~\ref{sec:design} describes the circuit designs;
+Section~\ref{sec:cert} defines \ruleS{} and states the theorem; Section~\ref{sec:methods} gives
+the noise model and simulation methods; Section~\ref{sec:results} reports milestone M4R;
+Section~\ref{sec:hardware} describes campaign v4 and the running milestone M4H;
+Section~\ref{sec:limits} lists the limitations.
