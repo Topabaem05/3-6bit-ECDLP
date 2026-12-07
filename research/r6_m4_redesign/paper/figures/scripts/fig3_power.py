@@ -1,0 +1,180 @@
+"""Figure 3: rule-S certification probability versus shots per key (worst key and
+range over the 10 keys) for L-direct and H-direct under K-median and K-layered.
+
+Evidence (read-only):
+  r6_m4_redesign/w6_rigorous/out/s5_power.json   per-key MC estimates (2,000 trials per point)
+  r6_m4_redesign/w7_campaign/out/s3_oc.json      L-direct campaign v3 N_T distribution
+  r6_m4_redesign/verification/v_eval2/out/e6_D.json  independent worst-key P(cert), L-direct K-median
+  r6_m4_redesign/MILESTONE.md                    criterion D threshold
+  r6_m4_redesign/MILESTONE_H.md                  H-direct fixed N_T (decision H-D1)
+Simulation-only, assumed noise model.
+"""
+from __future__ import annotations
+
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+
+PAPER = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(PAPER))
+import evlib as ev  # noqa: E402
+import figlib as fl  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.patches import Patch  # noqa: E402
+from matplotlib.ticker import FixedLocator, NullFormatter  # noqa: E402
+
+NAME = "fig3_power"
+DESIGNS = {"L-direct/T5/(4,4)": ("L-direct", fl.ROLE["L-direct"]),
+           "H-direct/T5/(4,4)": ("H-direct", fl.ROLE["H-direct-line"])}
+SCENARIOS = ["K-median", "K-layered"]
+
+
+def key_curves(rows, design, scenario):
+    """Per-key {N: mean p} from the bisection histories and the fixed grid."""
+    out = {}
+    for r in rows:
+        if r["design"] != design or r["scenario"] != scenario:
+            continue
+        acc = defaultdict(list)
+        for hist in ("N90_hist", "N99_hist"):
+            for pair in r[hist]:
+                acc[int(pair[0])].append(float(pair[1]))
+        for n, g in r["grid"].items():
+            acc[int(n)].append(float(g["p_cert"]))
+        out[r["d"]] = {n: float(np.mean(v)) for n, v in sorted(acc.items())}
+    return out
+
+
+def envelope(curves, n_dense=400):
+    """Worst/best key P(cert) on a dense log grid inside the common N range."""
+    lo = max(min(c) for c in curves.values())
+    hi = min(max(c) for c in curves.values())
+    grid = np.geomspace(lo, hi, n_dense)
+    mat = []
+    for c in curves.values():
+        ns = np.array(list(c.keys()), dtype=float)
+        ps = np.array(list(c.values()), dtype=float)
+        mat.append(np.interp(np.log(grid), np.log(ns), ps))
+    mat = np.array(mat)
+    return grid, mat.min(axis=0), mat.max(axis=0)
+
+
+def main():
+    rec = ev.Recorder()
+    pw = rec.json("r6_m4_redesign/w6_rigorous/out/s5_power.json")
+    oc = rec.json("r6_m4_redesign/w7_campaign/out/s3_oc.json")
+    e6 = rec.json("r6_m4_redesign/verification/v_eval2/out/e6_D.json")
+    crit = ev.milestone_constants(rec)
+    hd1 = ev.m4h_constants(rec)["HD1_fixed_NT"]
+    trials = pw["trials"]
+    rows = list(pw["rows"])
+
+    fl.apply_publication_style(fl.FigureStyle(font_size=16, axes_linewidth=2))
+    fig, axes = fl.create_subplots(1, 2, figsize=(15.5, 5.8), sharey=True,
+                                   gridspec_kw={"wspace": 0.08})
+    n90_text = {}
+    for ax, scen in zip(axes, SCENARIOS):
+        for design, (lab, col) in DESIGNS.items():
+            curves = key_curves(rows, design, scen)
+            for c in curves.values():
+                ax.plot(list(c.keys()), list(c.values()), linestyle="none", marker="o", ms=3,
+                        color=col, alpha=0.22, zorder=2)
+            grid, worst, best = envelope(curves)
+            fl.make_trend(ax, grid, [worst], [f"{lab}, worst key"], colors=[col],
+                          bands=[(worst, best)], show_shadow=True, linewidth=2.8,
+                          band_alpha=0.16)
+            n90 = pw["summary"][f"{design}|{scen}"]["N90_worst"]
+            n90_text[(lab, scen)] = n90
+            ax.plot([n90], [crit["D_p_cert"]], marker="D", ms=8.5, mfc="white", mec=col, mew=2.2,
+                    zorder=6)
+            dy = -0.075 if lab == "L-direct" else 0.035
+            ax.annotate(f"N90 = {fl.fmt_int(n90)}", (n90, crit["D_p_cert"]),
+                        xytext=(6, 0), textcoords="offset points", fontsize=12, color=col,
+                        ha="left", va="center",
+                        xycoords="data") if False else ax.text(
+                n90 * 1.06, crit["D_p_cert"] + dy, f"N90 = {fl.fmt_int(n90)}", fontsize=12,
+                color=col, ha="left", va="center", zorder=7)
+
+        # criterion D threshold
+        ax.axhline(crit["D_p_cert"], color=fl.ROLE["limit"], lw=1.3, ls=(0, (5, 3)), zorder=1)
+        # H-direct registered fixed N_T (decision H-D1)
+        ax.axvline(hd1, color=fl.ROLE["H-direct-line"], lw=1.8, ls=(0, (2, 2)), zorder=1)
+        # L-direct campaign v3: N_T chosen by the registered rule (share of runs)
+        prow = [r for r in oc["protocol_rows"] if r["scenario"] == scen and r["tag"] == "main"][0]
+        hist = {int(k): v for k, v in prow["N_T_hist"].items() if int(k) > 0}
+        total = prow["trials"]
+        for n_t, cnt in hist.items():
+            frac = cnt / total
+            ax.plot([n_t], [1.075], marker="v", ms=4 + 14 * np.sqrt(frac),
+                    color=fl.ROLE["L-direct"], zorder=6, clip_on=False)
+            if frac >= 0.02:
+                ax.text(n_t, 1.115, f"{100 * frac:.0f}%", ha="center", va="bottom", fontsize=11,
+                        color=fl.ROLE["L-direct"])
+        ax.set_xscale("log", base=2)
+        ax.set_xlim(256, 65536)
+        ax.xaxis.set_major_locator(FixedLocator([256, 1024, 4096, 16384, 65536]))
+        ax.set_xticklabels(["256", "1,024", "4,096", "16,384", "65,536"])
+        ax.xaxis.set_minor_locator(FixedLocator([512, 2048, 8192, 32768]))
+        ax.xaxis.set_minor_formatter(NullFormatter())
+        ax.set_ylim(-0.02, 1.16)
+        ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 0.9, 1.0])
+        ax.set_xlabel("Shots per key N")
+        ax.set_title(f"{scen} noise", fontsize=15, pad=26)
+        ax.text(0.015, 0.955, "D: P ≥ 0.9", transform=ax.get_yaxis_transform(),
+                fontsize=11, color=fl.ROLE["limit"], va="bottom") if False else None
+        ax.text(300, crit["D_p_cert"] + 0.012, f"criterion D: P ≥ {crit['D_p_cert']:g}",
+                fontsize=11, color=fl.ROLE["limit"], va="bottom")
+        ax.text(hd1 * 1.07, 0.04, f"H-direct fixed\nN_T = {fl.fmt_int(hd1)}", fontsize=11,
+                color=fl.ROLE["H-direct-line"], va="bottom")
+
+    # independent V-eval2 checks (L-direct, K-median, worst key, 10^4 trials per key)
+    vx, vy = [], []
+    for n, g in e6["fixed"].items():
+        vx.append(int(n))
+        vy.append(g["min_p"])
+    vtr = {g["trials_per_key"] for g in e6["fixed"].values()}
+    axes[0].plot(vx, vy, linestyle="none", marker="*", ms=15, mfc="white",
+                 mec=fl.PALETTE["grey_3"], mew=1.5, zorder=8)
+
+    axes[0].set_ylabel("P(certified), rule S")
+    fl.panel_label(axes[0], "(a)", x=-0.1, y=1.02)
+    fl.panel_label(axes[1], "(b)", x=-0.03, y=1.02)
+    handles = [Line2D([], [], color=fl.ROLE["L-direct"], lw=2.8, label="L-direct, worst key"),
+               Line2D([], [], color=fl.ROLE["H-direct-line"], lw=2.8, label="H-direct, worst key"),
+               Patch(facecolor=fl.PALETTE["grey_1"], alpha=0.25, label="range over keys 1–10"),
+               Line2D([], [], ls="none", marker="o", ms=4, color=fl.PALETTE["grey_1"],
+                      alpha=0.5, label=f"per-key estimates ({fl.fmt_int(trials)} trials)"),
+               Line2D([], [], ls="none", marker="*", ms=13, mfc="white",
+                      mec=fl.PALETTE["grey_3"], label=f"V-eval2 independent, worst key "
+                                                      f"({fl.fmt_int(min(vtr))} trials/key)"),
+               Line2D([], [], ls="none", marker="v", ms=10, color=fl.ROLE["L-direct"],
+                      label="L-direct campaign v3: N_T chosen by registered rule (share of runs)")]
+    fig.legend(handles=handles, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.13),
+               fontsize=12, columnspacing=1.6)
+    fl.add_caveat(fig, fl.SIM_CAVEAT, y=-0.17)
+    outs = fl.finalize_figure(fig, PAPER / "figures" / NAME, formats=["png", "pdf"], dpi=300)
+
+    caption = (
+        "Power of rule S (frozen preregistration v2, alpha1 = alpha2 = 1e-7). Probability that the true key is "
+        "certified versus shots per key under (a) K-median and (b) K-layered noise; bold lines are the worst of "
+        "the 10 keys and bands the range over keys, from per-key Monte Carlo estimates "
+        f"({trials:,} trials per point, log-linear interpolation between evaluated N; W6a). Diamonds mark the "
+        f"worst-key N90 (L-direct {n90_text[('L-direct', 'K-median')]:,} / {n90_text[('L-direct', 'K-layered')]:,}; "
+        f"H-direct {n90_text[('H-direct', 'K-median')]:,} / {n90_text[('H-direct', 'K-layered')]:,} shots). "
+        f"Dashed horizontal line: criterion D (P >= {crit['D_p_cert']:g}); dotted vertical line: the H-direct fixed "
+        f"N_T = {hd1:,} registered for campaign v4; triangles: N_T values chosen by the L-direct campaign-v3 rule in "
+        "10^4 simulated campaigns. Stars: independent V-eval2 worst-key estimates for L-direct under K-median. "
+        "Power is in-sample (statistic and visibilities were fitted to these simulated laws). Simulation only, "
+        "assumed noise model."
+    )
+    ev.update_manifest(NAME, Path(__file__), outs, rec, caption,
+                       notes=["Curves interpolate per-key MC points linearly in log N; no extrapolation "
+                              "outside the N range evaluated for every key.",
+                              "Per-key points are plotted unlabelled, in key order (not file-ID order)."])
+    print("wrote", *[str(p) for p in outs])
+
+
+if __name__ == "__main__":
+    main()
