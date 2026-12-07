@@ -78,9 +78,23 @@ def main():
                                         "pass_rate_min_over_k": min(r["top100_null_permutation"]["pass_rate_per_k"]),
                                         "trials": r["top100_null_permutation"]["trials"]}}
 
+    verdict = {
+        "5bit": {"key_information_detected": r5["permutation"]["p_value_G"] < 0.01,
+                 "claimed_k7_certified_familyA": r5["ruleS_family_A"]["certified"] == 7,
+                 "claimed_k7_certified_familyB": r5["ruleS_family_B"]["certified"] == 7,
+                 "any_key_certified": [r5["ruleS_family_A"]["certified"], r5["ruleS_family_B"]["certified"]],
+                 "ideal_prob_of_cells_decoding_to_7": 0.0,
+                 "authors_criterion_passes_for_n_of_32_keys_on_observed_data": r5["top100_observed"]["tie_order_json_insertion"]["n_distinct_k"]},
+        "6bit": {"key_information_detected": r6["permutation"]["p_value_G"] < 0.01,
+                 "claimed_k42_certified_familyA": r6["ruleS_family_A"]["certified"] == 42,
+                 "claimed_k42_certified_familyB": r6["ruleS_family_B"]["certified"] == 42,
+                 "any_key_certified": [r6["ruleS_family_A"]["certified"], r6["ruleS_family_B"]["certified"]],
+                 "ideal_prob_on_odd_b_cells_used_by_authors_decoder": 0.0,
+                 "authors_criterion_passes_for_n_of_64_keys_on_observed_data": r6["top100_observed"]["tie_order_json_insertion"]["n_distinct_k"]}}
     out = {
         "track": "F-A / RE-T (Tippeconnic 5-bit arXiv:2507.10592 and 6-bit qubits.work experiment76)",
         "date": "2026-12-07",
+        "verdict": verdict,
         "prereg": {"file": "prereg_reeval.json", "sha256": sha(a.prereg)},
         "problem_reconstruction": {
             "5bit": {"ORDER": 32, "P_IDX": 1, "Q_IDX": 23, "discrete_log_encoded_by_oracle": 23,

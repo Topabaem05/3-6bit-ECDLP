@@ -100,6 +100,10 @@ universal-inference argument of~\citep{Wasserman2020}. (iii) is the maximum of t
 and a union over targets. The complete proof, written without asymptotic approximations, is in
 \path{w6_rigorous/THEOREM.md}.
 \end{proof}
+In terms of null pass rates, part (i) says that on records without $u$--$v$ dependence (uniform
+noise included, if the shots are i.i.d.) \ruleS{} certifies anything with probability at most
+$\alpha_2$, whatever $N$ is fixed in advance. The null tests of Section~\ref{sec:results} at the
+default levels check the implementation; they cannot check a probability of this size.
 
 \begin{remark}[What the theorem does not cover]\label{rem:uncovered}
 (a) Laws under which another key is the $f$-maximiser: coherent phase errors, compilation with a
@@ -110,7 +114,10 @@ the data is not a weak maximiser. (c) Non-identically distributed product laws: 
 i.i.d.\ shots and an outcome-independent row order; a sequence of different product laws can be
 certified. (d) Increasing $N$ after looking at target data: $E_I$ is not a supermartingale in
 $N$, so $N$ must be fixed before the target data (fixing it from KAT data is allowed). (e)
-Post-hoc changes of the rule, and software or record-joining errors.
+Post-hoc changes of the rule, and software or record-joining errors. (f) Provenance: the theorem
+is about the law of the records. It does not show that a quantum computation produced them;
+records made by anyone who knows the key can be certified. Only the protocol (blinding, KATs,
+canaries) addresses this, and its blinding part is not yet implemented (Section~\ref{sec:limits}).
 \end{remark}
 
 \begin{lemma}[Double centring]\label{lem:centre}
@@ -155,13 +162,27 @@ Section~\ref{sec:results} are in-sample. The bound is unaffected because it hold
 statistic fixed in advance.
 
 \paragraph{Checks of the proof and implementation.}
-At loose levels the bound can be tested exactly. On adversarial two- and three-point laws the
-largest rejection rates at $\alpha=\alphaLoose$ were \validityWSixAFixed{} (fixed $N$) and
-\validityWSixAAnytime{} (anytime) in the producer's search, and \validityFixedMaxAlphaPtOne{} and
-\validityAnytimeMaxAlphaPtOne{} in the wider search of the verifier session V-proof, all below
-$\alpha$. V-proof checked the proof line by line, concluded that the bound holds for the stated
-classes, and re-implemented the rule independently; on \vproofTables{} tables the frozen decisions
-disagreed \vproofDecisionDisagree{} times. It also found that the pre-registration does not fix
-how exact ties in the $D_0$ key fit are broken; the implementation's arg-max is the de facto
-rule. This changes $\log E_I$ only on tiny tables and changed no decision; prereg v3 (milestone
-M4H) fixes it.
+At loose levels the bound can be probed numerically. At $\alpha=\alphaLoose$ the producer's search
+found largest rejection rates of \validityWSixAFixed{} (adversarial two-point laws, computed
+exactly, fixed $N=\pdcValidityFixedN$), \pdcValidityTwoPointAnytime{} (the same laws, computed
+exactly, anytime) and \validityWSixAAnytime{} (anytime, Monte Carlo on exponentially tilted
+boundary laws derived from the simulated noisy laws). The wider exact search of the verifier
+session V-proof found \validityFixedMaxAlphaPtOne{} (two-point laws, fixed
+$N=\pdcValidityVproofFixedN$) and \validityAnytimeMaxAlphaPtOne{} (two-point laws, anytime,
+exact dynamic programming). All rates are below $\alpha$. V-proof checked the proof line by line,
+concluded that the bound holds for the stated classes, and re-implemented the rule
+independently; on \vproofTables{} tables the frozen decisions disagreed \vproofDecisionDisagree{}
+times.
+
+Both verifier sessions noted that pre-registration v2 does not fix how exact ties between keys in
+the $D_0$ fit are broken; the implementation's arg-max over floating-point values is the de facto
+rule. Where V-proof broke such ties differently, $\log E_I$ differed by up to
+\pdcTieVproofMaxDiff{} nats, on small tables ($N\le\pdcTieVproofMaxN$; \pdcTieVproofTables{} of
+the \vproofTables{} tables), all with $\log E_I\le\pdcTieVproofMaxLogEI$. V-eval2's implementation
+treats keys within a relative \tieTol{} of the best $D_0$ log-likelihood as tied and takes the
+smallest; it differed from both other implementations by up to \pdcTieVevalTwoMaxDiff{} nats on
+\pdcTieVevalTwoTables{} tables, with $N=\pdcTieVevalTwoNLo$ and \pdcTieVevalTwoNHi. No
+certification decision changed, and validity is unaffected, because any tie rule is a function of
+$D_0$ alone. Decision H-D4 of milestone M4H plans a pre-registration v3 that adds this tolerance
+rule (relative \tieTol, smallest key) for campaign v4. Pre-registration v3 is not yet frozen;
+every result in this paper uses v2.

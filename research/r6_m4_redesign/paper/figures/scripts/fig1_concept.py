@@ -2,9 +2,12 @@
 recycled control qubit: a-register stages add [2^k]G, b-register stages add
 [2^k]Q, each stage ends with a mid-circuit measurement, a conditional reset and
 feed-forward phase corrections for later stages of the same register.
-(b) Blind certification pipeline: KAT gate -> blind targets -> rule S -> referee.
+(b) Certification pipeline, blind by design: KAT gate -> targets -> rule S -> referee.
+Blinding needs new random file IDs AND an analyst who receives allow-listed files only
+(audit v0.1 M6); the figure says so instead of claiming that file IDs hide the keys.
 
 Numbers shown (register sizes, KAT keys, alpha, split, bound) are read from:
+  r6_m4_redesign/SPEC.md                         (group order r -> register/block/record sizes)
   r6_m4_redesign/w4_eval/out/s5_breakeven.json   (m_a, m_b, layout)
   r6_m4_redesign/w6_ldirect/results.json         (targets, KAT keys -- sorted, no file IDs)
   r6_m4_redesign/w6_rigorous/results.json        (alpha1, alpha2, split, bounds)
@@ -54,6 +57,8 @@ def meter(ax, x, y, w=1.7, h=1.7):
 
 def main():
     rec = ev.Recorder()
+    r_order = rec.regex("r6_m4_redesign/SPEC.md", r"#E = r = (\d+)", cast=int)
+    n_reg = int(np.ceil(np.log2(r_order)))          # register qubits (labels 0..r-1)
     be = rec.json("r6_m4_redesign/w4_eval/out/s5_breakeven.json")
     w6b = rec.json("r6_m4_redesign/w6_ldirect/results.json")
     w6a = rec.json("r6_m4_redesign/w6_rigorous/results.json")
@@ -78,12 +83,12 @@ def main():
     yc, yr, yb = 24.0, 14.0, 5.0
     x_start, x_end = 9.0, 99.0
     ax.plot([x_start, x_end], [yc, yc], color="black", lw=1.6, zorder=1)
-    for k in range(4):
+    for k in range(n_reg):
         ax.plot([x_start, x_end], [yr - 1.2 + 0.8 * k, yr - 1.2 + 0.8 * k], color="black", lw=1.0,
                 zorder=1)
     dline(ax, x_start, yb, x_end, yb)
     ax.text(x_start - 0.6, yc, "control $c$\n$|0\\rangle$, recycled", ha="right", va="center", fontsize=13)
-    ax.text(x_start - 0.6, yr, f"register\n4 qubits, $|O\\rangle$\n({layout} layout)", ha="right",
+    ax.text(x_start - 0.6, yr, f"register\n{n_reg} qubits, $|O\\rangle$\n({layout} layout)", ha="right",
             va="center", fontsize=13)
     ax.text(x_start - 0.6, yb, "classical\nrecord", ha="right", va="center", fontsize=13)
 
@@ -144,14 +149,14 @@ def main():
         ax.plot([xa, xa, xb_, xb_], [28.0, 28.6, 28.6, 28.0], color=P["grey_2"], lw=1.4)
         ax.text((xa + xb_) / 2, 29.0, lab, ha="center", va="bottom", fontsize=12.5,
                 color=P["grey_3"])
-    items = [(11.0, 1.9, "controlled point addition (5-qubit block)"),
+    items = [(11.0, 1.9, f"controlled point addition ({1 + n_reg}-qubit block)"),
              (11.0, -0.3, "feed-forward phase correction (earlier bits, same register)"),
              (47.0, 1.9, "mid-circuit measurement"),
              (47.0, -0.3, "conditional reset of c")]
     for i, (xk, yk, txt) in enumerate(items, start=1):
         callout(xk, yk, i)
         ax.text(xk + 1.0, yk, txt, ha="left", va="center", fontsize=11.5, color=P["grey_2"])
-    ax.text(99.0, 0.8, "one shot → 8-bit record (u, v)\nu = Σ ca[i]·2$^i$,  v = Σ cb[i]·2$^i$\n"
+    ax.text(99.0, 0.8, f"one shot → {ma + mb}-bit record (u, v)\nu = Σ ca[i]·2$^i$,  v = Σ cb[i]·2$^i$\n"
             "d enters only the joint law of (u, v)",
             ha="right", va="center", fontsize=12, color=P["grey_3"], linespacing=1.35)
     fl.panel_label(ax, "(a)", x=0.0, y=0.98)
@@ -168,8 +173,9 @@ def main():
          P["neutral"], "black"),
         (30.0, "Fix N per key",
          "from KAT data only,\nbefore any target data\n(v3: rule; v4: fixed N)", "white", "black"),
-        (50.0, f"Job B: {n_targets} blind targets",
-         "random file IDs hide keys;\nKAT replicas + canaries", P["blue_light"], "black"),
+        (50.0, f"Job B: {n_targets} targets",
+         "new random file IDs;\nblind only if the analyst is\nisolated; KAT replicas + canaries",
+         P["blue_light"], "black"),
         (70.0, "Analyst: rule S",
          f"{n_targets - 1} pair e-processes per key\n+ independence e-value\n"
          f"(rows t mod {split['den']} < {split['num']} vs rest)", fl.ROLE["rule S"], "white"),
@@ -190,7 +196,10 @@ def main():
     # STOP branches
     ax.add_patch(FancyArrowPatch((10.5, yb_ - h / 2 - 0.2), (10.5, 7.2), arrowstyle="-|>",
                                  mutation_scale=16, lw=1.6, color=P["red_strong"], zorder=3))
-    box(ax, 10.5, 4.6, 16.0, 4.8, "STOP (no certification): canary\nfailure, swap or pipeline alarm,\nKAT not certified",
+    # v3: a KAT that is not certified at Job A leads to the escalation job A'; only a KAT still
+    # not certified after A' stops the campaign (audit v0.1 m12).
+    box(ax, 10.5, 3.9, 16.0, 6.2, "STOP (no certification):\ncanary failure, swap or pipeline\n"
+        "alarm; KAT not certified\n(v3: only after escalation job A')",
         fc=P["red_1"], ec=P["red_strong"], fs=10.5)
     ax.text(70.0, yb_ - h / 2 - 1.2,
             f"certify key j only if all its pair tests and the\nindependence test reach log(1/α) = "
@@ -203,19 +212,22 @@ def main():
             ha="center", va="center", fontsize=12, color=P["grey_3"])
     fl.panel_label(ax, "(b)", x=0.0, y=0.98)
 
-    fl.add_caveat(fig, fl.SIM_CAVEAT + "  Oracle construction enumerates the 11-point group: a hardware "
+    fl.add_caveat(fig, fl.SIM_CAVEAT + f"  Oracle construction enumerates the {r_order}-point group: a hardware "
                   "benchmark, not cryptanalysis.", y=0.03)
     outs = fl.finalize_figure(fig, PAPER / "figures" / NAME, formats=["png", "pdf"], dpi=300)
 
     caption = (
-        f"Concept. (a) Semiclassical phase-estimation dynamic circuit for E(F_7), r = 11, with one recycled "
-        f"control qubit and a 4-qubit point register ({layout} layout). Register a uses {ma} stages adding "
+        f"Concept. (a) Semiclassical phase-estimation dynamic circuit for E(F_7), r = {r_order}, with one recycled "
+        f"control qubit and a {n_reg}-qubit point register ({layout} layout). Register a uses {ma} stages adding "
         f"{', '.join(a_consts)}; register b uses {mb} stages adding {', '.join(b_consts)} with Q = [d]G. Each "
         "stage applies H, the controlled point addition, feed-forward phase corrections conditioned on earlier "
         "bits of the same register, H, a mid-circuit measurement and a conditional reset of the control. "
-        "(b) Blind certification pipeline: a known-answer (KAT) gate with canary calibration circuits, a shot "
-        "number fixed from KAT data only, blind target circuits, rule S applied mechanically by an analyst, and "
-        f"a referee holding the sealed file-to-key map. Rule S uses alpha1 = alpha2 = {a1:g}; the per-key "
+        "(b) Certification pipeline (blind by design): a known-answer (KAT) gate with canary calibration "
+        "circuits, a shot number fixed from KAT data only, target circuits under new random file IDs, rule S "
+        "applied mechanically by an analyst, and a referee holding the sealed file-to-key map. Blinding holds "
+        "only if the analyst receives allow-listed files alone; in campaign v3 a KAT that is not certified "
+        "first triggers the escalation job A' and stops the campaign only if it is still not certified."
+        f"  Rule S uses alpha1 = alpha2 = {a1:g}; the per-key "
         f"false-certification bound {bound:g} holds only for data laws in classes (i) or (ii). Building the "
         "oracle requires enumerating the group, so the circuits are hardware benchmarks, not cryptanalysis."
     )

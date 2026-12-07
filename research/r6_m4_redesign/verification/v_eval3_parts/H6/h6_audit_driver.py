@@ -52,6 +52,29 @@ def _s(x):
         return "<unrepr>"
 
 
+_ME = sys._getframe().f_code.co_filename
+
+
+def _caller():
+    """(immediate caller 'file:function', origin 'file:function') -- origin = innermost frame that is neither the
+    driver nor frozen import machinery."""
+    try:
+        f = sys._getframe(2)
+    except Exception:
+        return None, None
+    imm = org = None
+    while f is not None:
+        fn = f.f_code.co_filename
+        if fn != _ME:
+            if imm is None:
+                imm = fn + ":" + f.f_code.co_name
+            if not fn.startswith("<frozen"):
+                org = fn + ":" + f.f_code.co_name
+                break
+        f = f.f_back
+    return imm, org
+
+
 def _hook(event, args):
     ph = _PHASE[0]
     k = (ph, event)
@@ -60,26 +83,28 @@ def _hook(event, args):
                                                         "shutil.", "urllib.", "http.", "winreg.")):
         return
     try:
+        if event in ("marshal.load", "object.__setattr__", "object.__delattr__", "sys._getframe", "code.__new__",
+                     "function.__new__"):
+            return                                 # counted only (very frequent, no path argument)
+        imm, org = _caller() if event != "import" else (None, None)
         if event == "open":
             mode = args[1] if len(args) > 1 else None
             flags = args[2] if len(args) > 2 else None
-            _EVENTS.append((ph, event, _s(args[0]), _s(mode), flags if isinstance(flags, int) else _s(flags)))
+            _EVENTS.append((ph, event, _s(args[0]), _s(mode), flags if isinstance(flags, int) else _s(flags), imm, org))
         elif event == "import":
-            _EVENTS.append((ph, event, _s(args[0]), _s(args[1]) if len(args) > 1 else None, None))
+            _EVENTS.append((ph, event, _s(args[0]), _s(args[1]) if len(args) > 1 else None, None, None, None))
         elif event == "exec":
             co = args[0]
-            _EVENTS.append((ph, event, _s(getattr(co, "co_filename", None)), _s(getattr(co, "co_name", None)), None))
+            _EVENTS.append((ph, event, _s(getattr(co, "co_filename", None)), _s(getattr(co, "co_name", None)), None,
+                            imm, org))
         elif event == "compile":
-            _EVENTS.append((ph, event, _s(args[1]) if len(args) > 1 else None, None, None))
-        elif event in ("marshal.load", "object.__setattr__", "object.__delattr__", "sys._getframe", "code.__new__",
-                       "function.__new__"):
-            pass                                   # counted only (very frequent, no path argument)
+            _EVENTS.append((ph, event, _s(args[1]) if len(args) > 1 else None, None, None, imm, org))
         else:
             a = _s(args[0]) if len(args) > 0 else None
             b = _s(args[1]) if len(args) > 1 else None
-            _EVENTS.append((ph, event, a, b, None))
+            _EVENTS.append((ph, event, a, b, None, imm, org))
     except Exception as e:                         # never raise from the hook
-        _EVENTS.append((ph, "HOOK_ERROR", _s(e), event, None))
+        _EVENTS.append((ph, "HOOK_ERROR", _s(e), event, None, None, None))
 
 
 def _prof(frame, event, arg):
