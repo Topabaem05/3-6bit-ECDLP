@@ -107,8 +107,8 @@ def part_C():
     out = {"floors": {}, "rank_p_poisson": {}, "shots_randomisation": {}}
     for label, K in [(f"r={r}", r - 1) for r in R.PRIMES] + [("n=31 (6-bit row)", 30), ("order 32, keys 1..31", 31),
                                                             ("n=32497 (16-bit row)", 32496), ("n=65173 (17-bit row)", 65172)]:
-        out["floors"][label] = dict(K=K, min_p=1.0 / K, max_e=K, experiments_for_1e-6=exp_needed(K),
-                                    experiments_for_1e-3=exp_needed(K, 1e-3))
+        out["floors"][label] = dict(K=K, min_p=1.0 / K, max_e=K, experiments_for_1em6=exp_needed(K),
+                                    experiments_for_1em3=exp_needed(K, 1e-3))
     for label, n, S in [("16-bit row", 32497, 20000), ("17-bit row", 65173, 20000)]:
         K = n - 1
         lam = S / K

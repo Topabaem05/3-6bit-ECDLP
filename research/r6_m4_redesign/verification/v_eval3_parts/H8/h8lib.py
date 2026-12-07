@@ -520,7 +520,8 @@ class MyRuleS:
 
     PREREG_SHA = "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d"
 
-    def __init__(self, prereg_path=PREREG, design="H-direct/T5/(4,4)"):
+    def __init__(self, prereg_path=PREREG, design="H-direct/T5/(4,4)", early_stop=False):
+        self.early_stop = early_stop
         if sha256_file(prereg_path) != self.PREREG_SHA:
             raise RuntimeError("prereg sha256 mismatch")
         with open(prereg_path) as fh:
@@ -585,11 +586,8 @@ class MyRuleS:
         T, N = rows.shape
         t = np.arange(N)
         in0 = (t % self.split_den) < self.split_num
-        full = np.zeros((T, 256))
-        d0 = np.zeros((T, 256))
-        for i in range(T):
-            full[i] = np.bincount(rows[i], minlength=256)
-            d0[i] = np.bincount(rows[i, in0], minlength=256)
+        full = bincount2d(rows, 256).astype(float)
+        d0 = bincount2d(rows[:, in0], 256).astype(float)
         return full, d0, full - d0
 
     def _profile(self, n0, Bk):
@@ -615,7 +613,11 @@ class MyRuleS:
             with np.errstate(divide="ignore", invalid="ignore"):
                 newt = eta - s / h
             ok = np.isfinite(newt) & (newt > lo) & (newt < hi)
-            eta = np.where(ok, newt, 0.5 * (lo + hi))
+            new_eta = np.where(ok, newt, 0.5 * (lo + hi))
+            done = np.max(np.abs(new_eta - eta)) < 1e-15 if self.early_stop else False
+            eta = new_eta
+            if done:
+                break
         eta = np.where(s0 <= 0, 0.0, eta)
         eta = np.where(s1 >= 0, 1.0, eta)
         L = np.sum(n * np.log(Bb + eta[..., None] * D), -1)
@@ -683,6 +685,13 @@ class MyRuleS:
 
 
 # ===================================================================================== guard / canary
+def bincount2d(rows, nb):
+    rows = np.asarray(rows, dtype=np.int64)
+    T = rows.shape[0]
+    idx = rows + nb * np.arange(T, dtype=np.int64)[:, None]
+    return np.bincount(idx.ravel(), minlength=nb * T).reshape(T, nb)
+
+
 def order_guard_rows(rows, z=8.0, frac=0.01):
     """rows (T, N) -> flag (T,) bool. For x, u, v: A = #adjacent equal rows, E = sum c (c-1)/N; flag iff
     A > E + z sqrt(E + 1) + frac N for any of the three."""
@@ -691,9 +700,7 @@ def order_guard_rows(rows, z=8.0, frac=0.01):
     flag = np.zeros(T, bool)
     for arr, nb in ((rows, 256), (rows >> 4, 16), (rows & 15, 16)):
         A = np.count_nonzero(arr[:, 1:] == arr[:, :-1], axis=1)
-        c = np.zeros((T, nb))
-        for i in range(T):
-            c[i] = np.bincount(arr[i], minlength=nb)
+        c = bincount2d(arr, nb).astype(float)
         E = (c * (c - 1)).sum(1) / N
         flag |= A > E + z * np.sqrt(E + 1.0) + frac * N
     return flag
@@ -705,12 +712,8 @@ def pattern_cell(s):
 
 
 def canary_ok_rows(rows, pattern):
-    rows = np.asarray(rows, dtype=np.int64)
     exp = pattern_cell(pattern)
-    ok = np.zeros(rows.shape[0], bool)
-    for i in range(rows.shape[0]):
-        ok[i] = int(np.argmax(np.bincount(rows[i], minlength=256))) == exp
-    return ok
+    return np.argmax(bincount2d(rows, 256), axis=1) == exp
 
 
 # ===================================================================================== record transforms

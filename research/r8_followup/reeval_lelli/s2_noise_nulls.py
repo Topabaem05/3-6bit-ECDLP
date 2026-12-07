@@ -123,8 +123,12 @@ for run in s1["runs"]:
     if q_lb is not None and q_lb > 0.01:
         qs["lowerbound_allunique_q%.3f" % q_lb] = q_lb
     if run["file"] == "challenge_6-multirun.txt":
-        for qq in (0.25, 0.30, 0.35, 0.40, 0.45):
+        for qq in (0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45):
             qs["grid_q%.2f" % qq] = qq
+        # q fitted to the 8192-shot dense 6-bit run (ibm_torino) as a hardware-like reference
+        ref = [r for r in s1["runs"] if r["file"] == "challenge_6.txt"][0]
+        qref = fit_q(ref["measured_bits"], ref["shots"], ref["unique"])
+        qs["ref_ch6_8192shot_fit_q%.3f" % qref] = qref
     if key in done_keys:
         rec = dict(done_keys[key]); rec.update(file=run["file"], job_id=run["job_id"], reported_d=run["reported_d"],
                                                failed=run["failed"], unique=U)
@@ -139,6 +143,17 @@ for run in s1["runs"]:
         p_dir = direct_hit_prob(pj, pk, pr, d)          # per shot, verified direct candidate == d
         e = dict(q=q, p_direct_hit_per_shot=p_dir, n_times_p=p_dir * n, expected_direct_hits=S * p_dir,
                  P_success_direct_only=-math.expm1(S * math.log1p(-p_dir)))
+        # model-based key-shuffle: per-shot verified-hit probability for every other key d' under the same noise law
+        from lib_lelli import cyc_corr
+        C = cyc_corr(pj, pr)
+        keys = np.arange(1, n) if n <= 5000 else np.unique(np.concatenate([[d], rng.choice(np.arange(1, n), 2000, replace=False)]))
+        ks = np.arange(1, n)
+        pd_all = np.array([np.sum(pk[1:] * C[(int(dd) * ks) % n]) for dd in keys])
+        pd_true = pd_all[np.searchsorted(keys, d)]
+        e["key_shuffle"] = dict(keys_evaluated=int(len(keys)), rank_of_true_d=int(np.sum(pd_all > pd_true) + 1),
+                                frac_keys_with_p_ge_true=float(np.mean(pd_all >= pd_true)),
+                                n_times_p_min=float(pd_all.min() * n), n_times_p_median=float(np.median(pd_all) * n),
+                                n_times_p_max=float(pd_all.max() * n))
         if run["extraction"] == "direct+pairs" and e["P_success_direct_only"] < 1 - 1e-9:
             T = 400_000 if S <= 16 else (20_000 if S <= 2048 else 2_000)
             ps, _ = mc_success(run, ch, q, T)
