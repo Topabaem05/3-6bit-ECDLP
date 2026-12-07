@@ -129,7 +129,7 @@ def main():
                        if k.startswith("blocked_by_") and v) or "-"
         if rf["not_blocked"]:
             bl += f", 막지 못함 {rf['not_blocked']}"
-        kap = e["prejob"]["report_only_expected"].get("CALZXT_minus_CALZ_err", 0.0)
+        kap = e["prejob"]["report_only_expected"]["CALZXT_minus_CALZ_err_recomputed"]
         adv = e["best_wrong_key_advantage"]
         L.append(f"| {row['slug']} | {rf['raw_false_trials']} | {bl} | {cs['kat_pass_rate_A']['2']:.3f}/"
                  f"{cs['kat_pass_rate_A']['3']:.3f} | {cs['kfg_alarm_rate_A']:.4f} | {e['kf']['mi']:.2e} | "

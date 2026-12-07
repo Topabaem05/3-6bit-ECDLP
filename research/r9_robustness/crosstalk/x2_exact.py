@@ -64,7 +64,7 @@ def prejob(laws, c, rng):
         np.add.at(pmf, h, laws[cid])
         p_ex, mean = conv_power_tail(pmf, N_PRE, int(rule["count_threshold"]))
         out["rules"][r] = dict(circuit=cid, threshold=int(rule["count_threshold"]), expected_count=mean,
-                               p_exceed=p_ex)
+                               p_exceed=p_ex, p_exceed_below_fft_floor_1e-12=bool(p_ex < 1e-12))
     # Monte Carlo of the joint verdict (P0 / P5 assumed fine): P1 modal cells + P2..P4 counts
     exp_cell = {p["id"]: int(p["expected_cell"]) for p in blk["pubs"]}
     dns = np.zeros(MC_PRE, bool)
@@ -83,7 +83,16 @@ def prejob(laws, c, rng):
     out["p_do_not_start_mc"] = float(dns.mean())
     out["mc_draws"] = MC_PRE
     exp_counts = {cid: laws[cid] * N_PRE for cid in exp_cell}
-    out["report_only_expected"] = PJ.report(exp_counts)
+    rep = PJ.report(exp_counts)
+    # The pinned prejob_v41.report() tests `"CALZ" in out and "CALZXT" in out`, but `out` only holds the keys
+    # "<cid>_err_rate" / "<cid>_carry", so the registered report-only value "CALZXT - CALZ error rate (crosstalk
+    # kappa)" is never emitted.  It is computed here from the same expected rates (report-only; no verdict effect).
+    out["pinned_report_has_kappa_key"] = "CALZXT_minus_CALZ_err" in rep
+    rep["CALZXT_minus_CALZ_err_recomputed"] = rep["CALZXT_err_rate"] - rep["CALZ_err_rate"]
+    # binomial standard error of the observed difference at 2 x 2,048 shots x 8 bits (for detectability)
+    pz, px = rep["CALZ_err_rate"], rep["CALZXT_err_rate"]
+    rep["kappa_estimate_se"] = math.sqrt(pz * (1 - pz) / (8 * N_PRE) + px * (1 - px) / (8 * N_PRE))
+    out["report_only_expected"] = rep
     return out
 
 
@@ -143,7 +152,7 @@ def main():
         print(f"{s['slug']:28s} minm {mins:+.4f} f_eq {feq if feq is None else round(feq, 2)} "
               f"advW {r['best_wrong_key_advantage']} KF-MI {r['kf']['mi']:.2e} "
               f"PRE DNS {r['prejob']['p_do_not_start_mc']:.4f} "
-              f"kappa {r['prejob']['report_only_expected'].get('CALZXT_minus_CALZ_err', 0):+.2e}", flush=True)
+              f"kappa {r['prejob']['report_only_expected']['CALZXT_minus_CALZ_err_recomputed']:+.2e}", flush=True)
     out = dict(campaign_sha256=sha, baseline_min_margins=base_m, scenarios=rows, sec=round(time.time() - t0, 1),
                note="key-indexed / aggregated only; laws computed by x1_laws.py from per-key circuits of the pinned "
                     "coordinate-only compiler; no delivered file ID used")
