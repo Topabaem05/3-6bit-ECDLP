@@ -181,7 +181,8 @@ def main():
     fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "target_statuses_v42")
     body = fn.body
     ret_idx = max(i for i, s in enumerate(body) if isinstance(s, ast.Return))
-    calls = [i for i, s in enumerate(body) if "perm_pvalue" in ast.unparse(s)]
+    calls = [i for i, s in enumerate(body) if "perm_pvalue" in ast.unparse(s) and
+             not (isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant))]      # skip the docstring
     later_uses = [ast.unparse(s) for s in body[calls[0] + 1:ret_idx]] if calls else []
     res["D_ast_target_statuses_v42"] = dict(
         p_call_statement_index=calls, return_index=ret_idx, n_statements=len(body),
