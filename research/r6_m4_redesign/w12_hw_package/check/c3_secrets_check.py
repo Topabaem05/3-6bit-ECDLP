@@ -34,7 +34,7 @@ os.makedirs(ENV["TMPDIR"], exist_ok=True)
 
 def case(name, ok, **info):
     res["cases"][name] = dict(ok=bool(ok), **info)
-    print(f"{'PASS' if ok else 'FAIL'}  {name}  {json.dumps(info, sort_keys=True, default=str)[:400]}", flush=True)
+    print(f"{'PASS' if ok else 'FAIL'}  {name}  {json.dumps(info, sort_keys=True, default=str)[:1500]}", flush=True)
 
 
 def run(cmd, cwd, env=None, timeout=900):
@@ -143,8 +143,10 @@ try:
             sealed_files.append(os.path.join(dp, f))
     secret = json.load(open(os.path.join(sealed, "referee", "commitment_secret.json")))
     smap = json.load(open(os.path.join(sealed, "referee", "sealed_map.json")))
-    needles = [secret["salt_hex"], "registered_qasm_sha256", '"registered_id"'] + \
-              [e["qasm_sha256"] for e in smap["circuits"].values()]
+    # needles = VALUES that exist only in the sealed run (field names also occur in the public tool source code)
+    needles = [secret["salt_hex"]] + [e["qasm_sha256"] for e in smap["circuits"].values()] + \
+              [sha(open(p, "rb").read()) for p in sealed_files if p.endswith(".json")] + \
+              [sha(json.dumps(smap, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode())]
     hits = remote_blobs_containing(origin, needles)
     case("S2_autosync_pushes_no_sealed_material", sync_rc == 0 and n_sealed_remote == 0 and hits == 0
          and n_public_remote >= 5, sealed_files_on_disk=len(sealed_files), sealed_paths_in_remote=n_sealed_remote,
@@ -159,16 +161,41 @@ try:
     pub_text = {f: open(os.path.join(pub, f), encoding="utf-8").read() for f in sorted(os.listdir(pub))}
     allpub = "\n".join(pub_text.values())
     # (a) every 64-hex digest in the public files must be explainable by a PUBLIC preimage
+    # an attacker sees the whole public repository: every file, its sha256, and every digest written in it
     known = {}
-    for dp, dn, fn in os.walk(os.path.join(sr, R6REL)):
-        if "/hw_sealed" in dp:
+    for dp, dn, fn in os.walk(sr):
+        if "/hw_sealed" in dp or "/.git" in dp or dp.endswith(".git"):
             continue
         for f in fn:
             p = os.path.join(dp, f)
-            known[sha(open(p, "rb").read())] = "public file"
+            b = open(p, "rb").read()
+            known[sha(b)] = "sha256 of a public file"
+            if os.sep + "hw_public" + os.sep in p:
+                continue
+            for d in re.findall(rb"\b[0-9a-f]{64}\b", b):
+                known.setdefault(d.decode(), "digest written in a public repository file")
     known[commitment] = "commitment"
     digests = set(re.findall(r"\b[0-9a-f]{64}\b", allpub))
     unexplained = sorted(d for d in digests if d not in known)
+    # where do unexplained digests sit (JSON key paths only, no values)
+    where = []
+    for f, txt in pub_text.items():
+        for d in unexplained:
+            if d in txt:
+                try:
+                    obj = json.loads(txt)
+                except ValueError:
+                    where.append(f"{f}:text")
+                    continue
+                stack = [("", obj)]
+                while stack:
+                    pth, o = stack.pop()
+                    if isinstance(o, dict):
+                        stack += [(f"{pth}.{k}", v) for k, v in o.items()]
+                    elif isinstance(o, list):
+                        stack += [(f"{pth}[]", v) for v in o]
+                    elif o == d or (isinstance(o, str) and d in o):
+                        where.append(f"{f}:{pth}")
     # candidate SEALED preimages an attacker could rebuild without the salt
     sealed_digests = {sha(open(p, "rb").read()) for p in sealed_files}
     sealed_digests |= {e["qasm_sha256"] for e in smap["circuits"].values()}
@@ -220,7 +247,8 @@ try:
     case("S4_public_files_attacker_view",
          not unexplained and not leaked_sealed and not leaked_renamed and old_in_pub == 0 and sealed_str_in_pub == 0
          and jobs_equal and sorted_ok,
-         n_digests=len(digests), unexplained_digests=len(unexplained), sealed_digests_in_public=len(leaked_sealed),
+         n_digests=len(digests), unexplained_digests=len(unexplained), unexplained_at=sorted(set(where)),
+         sealed_digests_in_public=len(leaked_sealed),
          renamed_circuit_digests_in_public=len(leaked_renamed), old_ids_in_public=old_in_pub,
          sealed_strings_in_public=sealed_str_in_pub, derived_vs_base_top_level_diffs=diff_keys,
          jobs_identical_after_role_normalisation=jobs_equal, role_blocks_sorted=sorted_ok,
