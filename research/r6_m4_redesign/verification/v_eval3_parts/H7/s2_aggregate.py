@@ -27,6 +27,17 @@ def main():
     res["campaign_sha256_seen_by_runs"] = sorted({r["campaign_sha256_at_run"] for r in runs} |
                                                  {r["campaign_sha256_at_end"] for r in runs})
     res["campaign_sha256_now"] = H.sha256_file(os.path.join(H.W11, "campaign_v4.json"))
+    res["campaign_sha256_at_start_of_H7"] = dict(
+        sha256="a3252589b412947c14eb1d624a4f99db7285000b29f1a44564991358e27a18d2", observed="2026-12-07 13:36:25 KST",
+        note="X4 re-froze campaign_v4.json as revision 1 at 13:45:08 (w11_campaign_v4/campaign_v4_revisions.json: "
+             "strict replica rule + audit before each job). Fields H7 uses are the same in both versions: N_T = 8192, "
+             "rule module b1f699dd..., prereg f579e5e8..., circuit manifest pin 6071e3fc..., PUB ids and roles.")
+    res["inputs_sha256"] = {k: H.sha256_file(os.path.join(H.ROOT, k)) for k in
+                            ("w8_hdirect/out/laws_dmsim.npz", "w8_hdirect/qasm/manifest.json",
+                             "w9_rules3/prereg_rule_s_v3.json", "w9_rules3/rule_s_v3.py")}
+    res["own_code_sha256"] = {k: H.sha256_file(os.path.join(HERE, k)) for k in
+                              ("h7lib.py", "s0_validate.py", "s1_run.py", "s2_aggregate.py")}
+    res["wall_seconds_per_worker"] = [min(r["seconds_total"] for r in runs), max(r["seconds_total"] for r in runs)]
     res["shots_min"] = min(r["aer_shots"] for r in runs)
     res["qasm_sha256_ok"] = all(r["qasm_sha256_matches_manifest"] for r in runs)
     res["own_exact_vs_dmsim_max_abs"] = max(r["own_exact_vs_dmsim_max_abs"] for r in runs)
