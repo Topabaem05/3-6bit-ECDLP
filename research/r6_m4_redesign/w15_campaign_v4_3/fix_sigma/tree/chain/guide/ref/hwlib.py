@@ -22,6 +22,12 @@ Built-in rules (w14 PART chain; Fable hardware-package review and V-eval4 C1-C5)
   * the hardened ISA audit files are hash-checked against the registration pins at load (C2).
   * rehearsal configurations can only submit to the STUB runtime (module attribute __r6_stub__).
   * no credential is read, written or printed; no file pairs an ID with a key outside referee_sealed/.
+  * sigma hygiene (w15 FIXER sigma, V-eval5 H2-f; THEOREM_v4_2 B4 requirements 3, 6, 12): S1 every run record holds
+    the run-file inventory in PUBLIC form only (the operator manifest as its salted commitment; no plain hash of it, no
+    digest over one); S3 the SIGMA seal opens only when a verdict on the targets is due (verdict_due); S4 instance use
+    ledger $INST/USE_LEDGER.jsonl: opening SIGMA or the targets job's submission intent BURNS the instance, a burned
+    instance is refused for a new attempt; S5 sigma_dependent_digests / hygiene_scan: the return package of every
+    attempt is searched for every unsalted sigma-dependent value the operator / referee side holds.
 """
 from __future__ import annotations
 
@@ -1129,7 +1135,8 @@ def load_hardened(cfg, campaign):
 #   PSI   = S0: KAT IDs -> key, KF ID -> none (+ the Job B order seed, cfg["pub_order_seed"]); read by the gate, Job B
 #           validity, the audits and the order tools BEFORE any data.
 #   SIGMA = target IDs -> key; opened ONLY by s4g_referee.py final, after the decode commitments and the duplicate-key
-#           block are public (load_sigma_checked refuses otherwise).
+#           block are public, and ONLY when a verdict on the targets is due (w15 FIXER sigma S3: the targets job has
+#           exported and analysed data; load_sigma_checked refuses otherwise; close-out and s6_package never open it).
 # A canonical (non-instance) REHEARSAL registration has one exposed map (w8): its non-target part is PSI, its target
 # part SIGMA (rehearsal only; hardware needs an instance).
 def _open_commitment(cfg, campaign, which):

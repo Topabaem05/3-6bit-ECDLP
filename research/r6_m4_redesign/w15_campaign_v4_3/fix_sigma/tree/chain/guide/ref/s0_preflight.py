@@ -20,6 +20,14 @@ the repository with mode 0600 (hardware; fix F9: the SIGMA seal is only checked 
 opened); the pinned derive_check.py in modes public + psi + operator (never sigma); earlier attempts of the same
 registration inside the registered allowance window (budget.allowance_window_days, fix F6; their counted usage enters
 rule H).  Prints counts only (no ID, no key).
+w15 FIXER sigma (V-eval5 H2-f; THEOREM_v4_2 B4 requirements 3, 6): operator/preflight.json and RUN_FILES.sha256 hold
+the run-file inventory in PUBLIC form only (S1: the operator manifest as its salted commitment, no plain hash of it and
+no digest over one; preflight.json is published in every return package, also of a stopped attempt).  INSTANCE REUSE
+RULE (S4): a NEW workspace on an instance is refused when the instance is BURNED -- its USE_LEDGER.jsonl (or an earlier
+workspace of the same derived registration given by --prior-attempt-ws) records that the SIGMA seal was opened or that
+sigma-dependent material left the operator side (targets-job submission intent, user-recorded release); the next
+attempt then needs a NEW re-blind.  An unburned instance (attempt stopped before Job B, closed out without SIGMA) may be
+reused; the new attempt is recorded in the ledger.
 """
 import argparse
 import importlib
@@ -327,6 +335,14 @@ def main(argv=None):
         for p in problems:
             H.say("  - " + p)
         return 1
+    if not os.path.exists(cfg_path) and cfg.get("instance"):      # w15 FIXER sigma S4: instance reuse rule
+        burned = H.instance_burn_reasons(cfg["instance"], cfg["campaign_sha256"],
+                                         [_abs(x) for x in a.prior_attempt_ws])
+        if burned:
+            H.say("PREFLIGHT REFUSED (nothing written): the instance is BURNED -- " + "; ".join(burned[:4]))
+            H.say("  a burned instance is never used again (THEOREM_v4_2 B4 requirement 3): make a NEW re-blinded instance "
+                  "(reblind_v4x.py prepare, guide section 2) and a new $WS")
+            return 1
     if os.path.exists(cfg_path):
         old = H.load_json(cfg_path)
         strip = lambda c: {k: v for k, v in c.items() if k not in ("created_utc", "attempt_id")}  # noqa: E731
@@ -338,6 +354,8 @@ def main(argv=None):
     else:
         H.make_workspace(ws)
         H.dump_json(cfg, cfg_path)
+        H.instance_record(cfg, ws, "attempt_started", reused=bool(H.instance_uses(cfg["instance"]))
+                          if cfg.get("instance") else False)
     H.make_workspace(ws)
     rf = H.write_run_files(ws, cfg, campaign)
     v = versions()
@@ -345,7 +363,8 @@ def main(argv=None):
     out = dict(step="s0_preflight", time_utc=H.now_utc(), ws=ws, versions=v, rehearsal=cfg["rehearsal"],
                registration=dict(sha256=cfg["campaign_sha256"], revision=campaign.get("revision"),
                                  budget_mode=R["mode"], reblinded=bool(campaign.get("reblinding"))),
-               run_files=rf, prior_window_counted_s=sum(x["counted_s"] for x in cfg.get("prior_attempts", [])),
+               run_files=rf, run_files_form="public (w15 FIXER sigma S1: operator manifest as salted commitment only)",
+               prior_window_counted_s=sum(x["counted_s"] for x in cfg.get("prior_attempts", [])),
                settings_source="registration operator_chain" if campaign.get("operator_chain") else "chain defaults",
                runtime_pin=st["runtime"]["pin"], ok=True)
     sha = H.dump_json(out, os.path.join(ws, "operator", "preflight.json"))
