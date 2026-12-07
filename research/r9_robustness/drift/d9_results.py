@@ -112,6 +112,9 @@ def main():
                 res[key] = dict(lams=r["lams"], wrong_counts={bn: {lam: v["n_wrong"] for lam, v in g.items()}
                                                              for bn, g in r["grid"].items()},
                                 tables_per_cell=10 * r["T_per_key_cell"], worst=r["worst"])
+    w = load("d6_witness.json")
+    if w:
+        res["witness_false_certification"] = {k: v for k, v in w.items() if k != "cells_b64"}
     res["output_files_sha256"] = {os.path.basename(p): sha(p) for p in sorted(glob.glob(os.path.join(D.OUT, "*.json")))}
     D.dumpj(clean(res), os.path.join(HERE, "results.json"))
     print("results.json written;", len(res), "top-level keys")
