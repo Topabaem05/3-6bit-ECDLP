@@ -1,0 +1,40 @@
+/Users/topamini/code/양자연구/research/r8_followup/frontier_stats/f5_validity.py:69: RuntimeWarning: overflow encountered in subtract
+  w = Q * np.exp(t * Y - (t * Y).max())
+/Users/topamini/code/양자연구/research/r8_followup/frontier_stats/f5_validity.py:69: RuntimeWarning: invalid value encountered in subtract
+  w = Q * np.exp(t * Y - (t * Y).max())
+/Users/topamini/code/양자연구/research/r8_followup/frontier_stats/f5_validity.py:69: RuntimeWarning: invalid value encountered in multiply
+  w = Q * np.exp(t * Y - (t * Y).max())
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/Users/topamini/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ^^^^^^^^^^^^^^^^^^^
+  File "/Users/topamini/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/multiprocessing/pool.py", line 48, in mapstar
+    return list(map(*args))
+           ^^^^^^^^^^^^^^^^
+  File "/Users/topamini/code/양자연구/research/r8_followup/frontier_stats/f5_validity.py", line 110, in job_a1
+    Qt = tilt_one(Q[d - 1], pt.Y[row])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/topamini/code/양자연구/research/r8_followup/frontier_stats/f5_validity.py", line 76, in tilt_one
+    t = brentq(m, a, b, xtol=1e-14)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/topamini/code/양자연구/.venv/lib/python3.11/site-packages/scipy/optimize/_zeros_py.py", line 846, in brentq
+    r = _zeros._brentq(f, a, b, xtol, rtol, maxiter, args, full_output, disp)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/topamini/code/양자연구/.venv/lib/python3.11/site-packages/scipy/optimize/_zeros_py.py", line 102, in f_raise
+    raise err
+ValueError: The function value at x=-inf is NaN; solver cannot continue.
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/topamini/code/양자연구/research/r8_followup/frontier_stats/f5_validity.py", line 376, in <module>
+    main()
+  File "/Users/topamini/code/양자연구/research/r8_followup/frontier_stats/f5_validity.py", line 332, in main
+    out = dict(a1=ra1.get(), a2=ra2.get(), b=rb.get(), c=rc.get(), d=rd.get(), e=re.get())
+                  ^^^^^^^^^
+  File "/Users/topamini/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/multiprocessing/pool.py", line 774, in get
+    raise self._value
+ValueError: The function value at x=-inf is NaN; solver cannot continue.
