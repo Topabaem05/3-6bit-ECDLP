@@ -65,7 +65,9 @@ def job(name):
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    names = sys.argv[1:] or (HEADLINE + [n for n in S.SC if n not in HEADLINE])
+    ALT = ["zz_30kHz_alt", "md_0.01_x1.5_alt", "md_0.03_x1.5_alt", "md_0.1_alt", "drive_0.003_x1.5_alt", "drive_0.01_alt",
+           "spill_0.5_alt", "bundle_plausible_x1.5_alt", "bundle_stress_Kmedian_alt"]
+    names = sys.argv[1:] or (HEADLINE + [n for n in S.SC if n not in HEADLINE] + ALT)
     from multiprocessing import Pool
     with Pool(2) as pool:
         for name, dt, st in pool.imap_unordered(job, names):
