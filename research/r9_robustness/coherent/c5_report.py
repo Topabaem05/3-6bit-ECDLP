@@ -72,8 +72,49 @@ def row(r, val):
             f"{d['class_ii_margin_min']:+.4f} | {d['n_keys_wrong_key_growth_positive']} |")
 
 
+def summary_table():
+    L = ["### 표 S. 계열별 요약 (선형 보간; 50 % 지점의 등가 불충실도; 사전 job DNS 50 % 지점)\n",
+         "| 계열 (바탕, 종류, 부호) | 0.99 지점 | 0.90 지점 | 50 % 지점 | 성공 0 시작 격자값 | 50 % 지점 등가 불충실도 | "
+         "사전 job DNS 50 % 지점 | 사전 job이 절벽 전에 막음? | 보고된 거짓 인증 / 캠페인 |",
+         "|:--|--:|--:|--:|--:|:--|--:|:--|:--|"]
+    import math
+    for k, F in R["families"].items():
+        s = F["summary"]
+        base, kind, sg = k.split("|")
+        x50 = s["x50"]
+        e = "—"
+        if x50 is not None:
+            if kind in ("OR", "ORe"):
+                ex = 2 * x50 if kind == "OR" else x50
+                e = f"r_sx {(2 / 3) * math.sin(x50 / 2) ** 2:.1e}, r_x {(2 / 3) * math.sin(ex / 2) ** 2:.1e}"
+            elif kind == "CP":
+                F_ = abs((3 + complex(math.cos(x50), math.sin(x50))) / 4) ** 2
+                e = f"r_cz {1 - (4 * F_ + 1) / 5:.1e}"
+            else:
+                e = f"p_ro {math.sin(x50 / 2) ** 2:.1e}"
+        p50 = s["prejob_x50"]
+        if p50 is None:
+            ans = "아니오(전 구간 START)"
+        elif x50 is not None and p50 < (s["x99"] or x50):
+            ans = "예 — 캠페인 0.99 지점보다 먼저(보수적)"
+        elif x50 is not None and p50 < x50:
+            ans = "예 — 0.99와 50 % 사이"
+        else:
+            ans = "아니오(절벽 뒤에만)"
+        L.append(f"| {base}, {kind}, {sg} | {f4(s['x99'])} | {f4(s['x90'])} | {f4(x50)} | "
+                 f"{s['first_grid_value_success_0']} | {e} | {f4(p50)} | {ans} | "
+                 f"{s['false_cert_reported_total']} / {s['campaigns_total']} |")
+    b = R["baseline"]
+    L.append(f"| K-median ×f (비결맞음) | f {f3(b['f99'])} | f {f3(b['f90'])} | f {f3(b['f50'])} | ×2 | — | — | "
+             f"아니오(전 구간 START) | 0 / {sum(r['trials'] for r in b['rows'])} |")
+    for nm, cs in R.get("combined_summary", {}).items():
+        L.append(f"| 결합 {nm} (s축) | {f3(cs['s99'])} | — | {f3(cs['s50'])} | — | — | {f3(cs['prejob_s50'])} | "
+                 f"{'예' if cs['prejob_s50'] is not None and (cs['s50'] is None or cs['prejob_s50'] < cs['s50']) else '아니오'} | 0 |")
+    return L + [""]
+
+
 def main():
-    L = []
+    L = summary_table()
     b = R["baseline"]
     L.append("### 표 B0. 비결맞음 기준선 (K-median ×f, 결맞는 오류 없음, 캠페인 2,000회씩)\n")
     L.append(HDR.format(p="f"))

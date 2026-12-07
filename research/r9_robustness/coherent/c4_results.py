@@ -211,6 +211,21 @@ def main():
                             ratio_incoherent_over_coherent=(inc / e[field]) if inc and e.get(field) else None)
     out["coherent_vs_incoherent_at_50"] = comp
     out["combined"] = sorted([r for r in rows if r["kind"] == "ALL"], key=lambda r: r["tag"])
+    comb = out["combined"]
+    km0 = by.get("K-median|none")
+    csum = {}
+    for nm, sel in (("all_three_same_sign", lambda sp: sp["s"] > 0 and sp["theta"] != 0),
+                    ("mixed_sign_eps_phi_negative", lambda sp: sp["s"] < 0),
+                    ("OR_and_CP_only", lambda sp: sp["s"] > 0 and sp["theta"] == 0)):
+        rr = sorted([r for r in comb if sel(r["spec"])], key=lambda r: abs(r["spec"]["s"]))
+        if not rr or km0 is None:
+            continue
+        xs = [0.0] + [abs(r["spec"]["s"]) for r in rr]
+        ps = [km0["p_success"]] + [r["p_success"] for r in rr]
+        pdns = [km0["p_do_not_start"]] + [r["p_do_not_start"] for r in rr]
+        csum[nm] = dict(s=xs, p_success=ps, p_do_not_start=pdns, s99=crossing(xs, ps, 0.99), s50=crossing(xs, ps, 0.5),
+                        prejob_s50=rising(xs, pdns, 0.5))
+    out["combined_summary"] = csum
     coh = [r for r in rows if r["kind"] != "none"]
     nfc = sum(r["false_cert_tables_reported"] for r in coh)
     ncamp = sum(r["trials"] for r in coh)
