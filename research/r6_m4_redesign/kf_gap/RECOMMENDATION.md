@@ -3,7 +3,7 @@
 - 작성일: 2026-12-07 · PART recommend · 위치 `research/r6_m4_redesign/kf_gap/`
 - 대상: 동결 캠페인 v4 rev 1(sha256 `6763d569…241d1a`), 규칙 S v3, M4H 설계 H-direct / T5 / (4,4), N_T = 8,192.
 - 근거: 네 파트의 결과만 썼다. stress [S], mitigation [M], physics [P], 독립 점검 check [C]. 새 시뮬레이션은 하지 않았다.
-- 이 문서의 수치 73개는 모두 `recommend/r1_cite.py`가 각 파트의 `results.json`에서 다시 읽어 대조했다(불일치 0, `recommend/results.json`).
+- 파트 결과에서 가져온 수치는 `recommend/r1_cite.py`가 각 파트의 `results.json`에서 다시 읽어 대조했다(81개, 불일치 0, `recommend/results.json`). 차이·배수 같은 산술값, 등록 상수(α, H3 기준), 운영 안내서의 상수는 대조 대상이 아니다.
 - **시뮬레이션만 했다.** 잡음 계열과 물리 크기는 가정이다. IBM에 제출한 것은 없다.
 - w8–w11, verification/*, 다른 파트의 파일은 바꾸지 않았다. 파일 ID와 키를 잇는 정보는 쓰지 않았다.
 - llm-wiki CLI와 Hindsight 끝점을 쓸 수 없었다. 프로젝트 문서만 근거로 썼다.
@@ -70,7 +70,7 @@
 | V2 | 프레임 F-C | 표적마다 심판이 비밀 승수 c_2 ~ 균일{2..10}을 정한다(봉인). 운영자가 [c_2]Q를 계산해 좌표만으로 컴파일한다. 프레임 PUB 10개를 새 무작위 ID, 8,192샷으로 Job B에 넣는다. 분석자는 바꾸지 않는다(PUB마다 규칙 S v3) |
 | V3 | 심판 규칙 | 두 프레임이 모두 인증하고 ℓ_2 = c_2·ℓ_1 (mod 11)일 때만 표적을 ℓ_1으로 인증한다. 둘 다 인증했는데 일치하지 않으면 FRAME_ALARM → Job B 전체 무효. outcome 표를 이에 맞춘다 |
 | V4 | Job B PUB 순서 무작위화 | 표적·프레임·복제 KAT·KF 복제·CAL을 섞는다. 순서 난수는 제출 전에 봉인·약속한다. 정리의 가정 (F3b)에 필요하다 [C] |
-| V5 | 예산 | cap A 90 s, B 379 s(합 469 s ≤ 480 s). 손익분기 c* = 1.241 ms/샷을 기록한다. 운영 상수도 따라 바뀐다: 프로브 F11의 cap 기준 133 → 90 s, "U_A > cap_A + 5 s이면 B 미제출" 138 → 95 s |
+| V5 | 예산 | cap A 90 s, B 379 s(합 469 s ≤ 480 s). 손익분기 c* = 1.241 ms/샷을 기록한다. 운영 상수도 따라 바뀐다(운영 안내서 §3.4의 규칙으로 계산): 프로브 F11의 cap 기준 133 → 90 s, "U_A > cap_A + 5 s이면 B 미제출" 138 → 95 s |
 | V6 | 이론 문서 | THEOREM_FRAME을 THEOREM_v4의 보충으로 등록한다. check §3.4의 수정을 먼저 반영한다: m_f는 𝒢-가측, §6 항목 1은 "적응적 드리프트"로 좁힘, 정리 7F 둘째 줄의 범위를 "라벨 상수형(설정과 ε 범위에 따라 다름)"으로 |
 | V7 | 문서 수정 | mitigation의 map:2,8 서술을 "카나리아 포함 최악점 ε ≈ 0.45, 약 10⁻³"으로 고친다 |
 
@@ -202,7 +202,7 @@
 
 ```
 cd /Users/topamini/code/양자연구/research/r6_m4_redesign/kf_gap/recommend
-/Users/topamini/code/양자연구/.venv/bin/python -I -B r1_cite.py results.json   # 인용 수치 73개 대조, 불일치 0
+/Users/topamini/code/양자연구/.venv/bin/python -I -B r1_cite.py results.json   # 인용 수치 81개 대조, 불일치 0
 ```
 
 - 이 권고는 새 시뮬레이션을 하지 않았다. 파트 결과의 한계를 그대로 물려받는다.

@@ -193,6 +193,27 @@ cite("physics.A2_r_q99_pessimistic_Kmedian", a6["combo_pessimistic|K-median"]["r
 cite("physics.A2_r_expected_leak_def_0.015", a6["leak_cz_def|pL=0.015"]["r_expected"], "physics",
      "p6_proposed_kf_alarms.laws['leak_cz_def|pL=0.015'].r_expected", 0.55, rel=0.01)
 
+# ---------------- extra checks for statements in RECOMMENDATION.md ----------------
+cite("stress.grid_cells", sum(sum(v.values()) for v in S["grid_analytic_class_counts"].values()), "stress",
+     "grid_analytic_class_counts (sum over K-median, K-layered)", 168, absol=0)
+cite("stress.factorised_cells", mc["n_cells"], "stress", "markov_combined.n_cells", 231, absol=0)
+cite("check.rule_s_equivalence_tables_mismatch", [C["c0_selftest"]["rule_s_equivalence"]["tables"],
+                                                   C["c0_selftest"]["rule_s_equivalence"]["decision_mismatches"]],
+     "check", "c0_selftest.rule_s_equivalence.{tables,decision_mismatches}", [15900, 0], absol=0)
+cite("check.first_kappa_pos_eps_Klayered_x1.5", [min(e for _, e, _ in C["c7_misc"]["K-layered"]["first_kappa_pos"]),
+                                                  min(e for _, e, _ in C["c7_misc"]["K-median-x1.5"]["first_kappa_pos"])],
+     "check", "c7_misc[K-layered, K-median-x1.5].first_kappa_pos (min eps)", [0.25, 0.185], rel=0.001)
+m5f = c1["K-median|map2_8|0.5"]["defence_fire"]
+cite("check.map28_0.5_canary_fire_rate", [m5f["CAN_A"] / c1["K-median|map2_8|0.5"]["T"], m5f["CAN_B"] / c1["K-median|map2_8|0.5"]["T"]],
+     "check", "c1_protocol['K-median|map2_8|0.5'].defence_fire.{CAN_A,CAN_B} / T", [1.0, 1.0], absol=0)
+cite("mitigation.honest_v4_x1.5_success", hs["v4"]["K-median-x1.5"]["success"], "mitigation",
+     "honest_success_by_config.v4['K-median-x1.5'].success", 0.99995, rel=1e-6)
+cite("mitigation.honest_v4_Klayered_lower", hs["v4"]["K-layered"]["success_lower95_conservative"], "mitigation",
+     "honest_success_by_config.v4['K-layered'].success_lower95_conservative", 0.9969, rel=0.0002)
+pl = [x for x in P["magnitudes"] if x["component"].startswith("control leakage per CZ")][0]["range"]
+cite("physics.pL_cz_plausible_upper_2e-3", 1.0 if "1e-4 - 2e-3" in pl else 0.0, "physics",
+     "magnitudes[control leakage per CZ].range contains 'plausible 1e-4 - 2e-3'", 1.0, absol=0)
+
 rob = P["p2_mechanism_laws"]["robust"]
 cite("physics.robust_settings_positive_leak1e-3_nq12", [sum(1 for r in rob if r["name"].startswith("robust_leak1e-3|") and r["min_margin"] > 0),
                                                        sum(1 for r in rob if r["name"].startswith("robust_nq_high|") and r["min_margin"] > 0)],
