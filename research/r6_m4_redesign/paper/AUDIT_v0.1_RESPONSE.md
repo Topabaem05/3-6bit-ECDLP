@@ -7,6 +7,12 @@
 - Everything in the paper is simulation-only under an assumed noise model; nothing was run on
   hardware. M4H (campaign v4) and follow-up F1 are still running: their values stay placeholders
   (`\MfourHPending`, `\FOnePending`) and no partial output was read as a result.
+- v0.3 note (2026-12-07): M4H and follow-up F1 have since finished; draft v0.3 reports them (see
+  `CHANGELOG.md`). The M4H rule of item m18 below was revised for v0.3, because the final
+  `v_eval3/results.json` has no `status` and its `verdict` is a dict: the macros are now filled
+  only if the single verifier, the parallel judge (`results_parallel.json`, final `status`) and
+  the final-verdict record of `MILESTONE_H.md` agree on the verdict, H1-H8 and the campaign
+  sha256 (`m4h_crosscheck()`; 25 gate cases tested). The rest of this response describes v0.2.
 - This file contains no file-ID -> key mapping and no per-key data in file-ID order.
 - Line numbers refer to the v0.2 sources on 2026-12-07 and will drift with later edits; the
   paragraph names stay valid.

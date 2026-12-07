@@ -1,10 +1,15 @@
-# Paper: pre-registered, finitely certified benchmarking method for semiclassical Shor-ECDLP circuits on E(F_7), blind by design (draft v0.2)
+# Paper: pre-registered, finitely certified benchmarking method for semiclassical Shor-ECDLP circuits on E(F_7), blind by design (draft v0.3)
 
 English LaTeX draft of the R6 / M4 redesign results. **All results are simulation-only under an
 assumed noise model; nothing was run on quantum hardware.** The circuits are hardware benchmarks,
 not cryptanalysis (building the oracle enumerates the 11-point group). Computations, analysis and
 drafting were done with AI agents (Claude) under the author's direction; the rule-S theorem has
 not been reviewed by a human expert. Author placeholder: "Anonymous Author(s)".
+
+Status of draft v0.3 (2026-12-07): milestone M4H is reached for campaign v4 revision 1 (three
+agreeing records, see "Updating" below); the re-evaluation of public small-key claims (follow-up
+F1) and the key-free dependence study are integrated; campaign v4.1 (decision H-D6) is being
+re-verified and its results are placeholders (`[pending v4.1]`). See `CHANGELOG.md`.
 
 ## Layout
 
@@ -15,13 +20,13 @@ not been reviewed by a human expert. Author placeholder: "Anonymous Author(s)".
 | `numbers.tex` | **generated** `\newcommand` macros, one per number, each with its evidence file and key path |
 | `numbers_manifest.json` | **generated** macro -> value, source, evidence sha256 |
 | `references.bib` | **curated** since v0.2: refs.json entries (DOI-verified) with venue strings split into fields, plus the self-published sources of the `r7_literature/PRIOR_ART_CHECK.md` citation table; checked by `make_bib.py` |
-| `figures/` | fig1-fig7 (PDF + PNG), `manifest.json` (figure -> script -> evidence sha256 -> caption draft), `scripts/` |
+| `figures/` | fig1-fig9 (PDF + PNG), `manifest.json` (figure -> script -> evidence sha256 -> caption draft), `scripts/` |
 | `figlib.py`, `evlib.py` | figure style helpers (after figures4papers, CC BY-NC 4.0) and evidence recorder |
-| `scripts/make_numbers.py` | writes `numbers.tex` from evidence files (`build()` figure numbers, `build_paper()` text numbers) |
+| `scripts/make_numbers.py` | writes `numbers.tex` from evidence files (`build()` figure numbers, `build_paper()` text numbers chained through per-section blocks at the end of the file, `add_m4h()` gated M4H numbers) and stops the build if macros of different sections for the same quantity disagree |
 | `scripts/make_bib.py` | checks `references.bib` (default; never rewrites it): refs.json keys DOI-verified with matching DOI/year, other keys in the PRIOR_ART_CHECK.md citation table with matching DOI/URL, no stale entries. `--regenerate-from-refs` rewrites it from refs.json and refuses if that would drop entries |
 | `scripts/check_outputs.py` | figures exist, evidence hashes unchanged, leak scan, no Type 3 fonts, macro syntax |
 | `scripts/check_tex.py` | static LaTeX checks (see below) |
-| `scripts/build_all.sh` | runs all of the above |
+| `scripts/build_all.sh` | runs all of the above (v0.3 default `M4H_MODE=require`, and the filled M4H verdict must equal `M4H_TEXT_VERDICT`, default REACHED) |
 | `scripts/build_pdf.sh` | compiles the PDF only if an offline engine/cache exists; never downloads |
 
 ## Build
@@ -33,7 +38,7 @@ research/r6_m4_redesign/paper/scripts/build_pdf.sh     # PDF, only if possible o
 
 Python is the project virtual environment (`.venv/bin/python -I` at the repository root, found
 relative to `build_all.sh`; override with `PY=...`), matplotlib backend Agg. Status of the PDF
-build (re-tried for v0.2 on 2026-12-07 with tectonic 0.17.0): `tectonic --only-cached main.tex`
+build (re-tried for v0.2 and again for v0.3 on 2026-12-07 with tectonic 0.17.0): `tectonic --only-cached main.tex`
 fails because the local tectonic cache has no LaTeX format (`tectonic-format-latex.tex`), and no
 other TeX engine (pdflatex, xelatex, lualatex) is installed, so no PDF was produced. Nothing was downloaded. The sources use only
 standard packages (amsmath, amssymb, amsthm, graphicx, booktabs, xcolor, geometry, natbib with
@@ -46,8 +51,12 @@ plainnat, url, hyperref), are ASCII-only, and pass `scripts/check_tex.py`. On a 
    `numbers.tex`, which `scripts/make_numbers.py` reads from an evidence file by an explicit key
    path or regex (recorded as a comment above the macro and in `numbers_manifest.json` with the
    file's sha256), or derives by a stated formula.
-2. To add a number: add one line to `build_paper()` in `scripts/make_numbers.py` (use `nb.num`,
-   `nb.regex` or `nb.derived`), re-run `build_all.sh`, then use the macro. Never paste a value.
+2. To add a number: add one line to the block of your section at the end of
+   `scripts/make_numbers.py` (use `nb.num`, `nb.regex` or `nb.derived`; M4H numbers are
+   registered with `m4h_spec`), re-run `build_all.sh`, then use the macro. Never paste a value.
+   If another section already prints the same quantity, reuse its macro or add the pair to
+   `SYNONYM_MACROS_V03` / `NUMERIC_AGREE_V03` (block "consistency pass", end of the file), which
+   stop the build when the two print different numbers.
 3. `scripts/check_tex.py` rejects hand-typed numbers in running text. Allowed digits: identifiers
    (M4R, v3, H1, Heron r2), structural mathematics (0, 1, 2 inside math, sub/superscripts), paths,
    labels and verbatim blocks, and the short explicit `ALLOWED_PATTERNS` list (each with a
@@ -74,25 +83,32 @@ plainnat, url, hyperref), are ASCII-only, and pass `scripts/check_tex.py`. On a 
    figure's evidence hash changed without a rebuild; `numbers.tex` is regenerated, so the text
    updates automatically. Re-read the sentences around changed macros (`git diff numbers.tex`
    shows which values moved) because wording such as "positive up to x3" may need to change.
-2. **Milestone M4H (running).** The macros `\MfourH...` print **[pending M4H]**. `make_numbers.py
-   --m4h auto` (default) fills them only from a FINAL verdict in
-   `../verification/v_eval3/results.json` (explicit `status` "final"/"complete"/"completed"/
-   "done"/"closed" AND a bare REACHED / NOT REACHED / 도달 / 미도달 verdict; a missing status is
-   not final); partial or running outputs are never used, and a non-final file prints a WARNING.
-   When M4H finishes:
-   - inspect the final `v_eval3/results.json` schema and extend the candidate key paths in
-     `M4H_MACROS` (and add new macros in `build_paper()` for anything else Section 8 should quote);
-   - run `M4H_MODE=require scripts/build_all.sh` (fails if there is no final verdict or a macro
-     is unresolved);
-   - rewrite Section 8 (`sections/hardware.tex`) from "pending" to results, update the abstract,
-     introduction, limitations and conclusion, and add a CHANGELOG entry;
-   - if M4H changes the recommended design or campaign, regenerate or add figures through new
-     scripts in `figures/scripts/` (same evlib/figlib conventions).
-3. **New literature**: add the entry to `references.bib` by hand, and first either add it to
+2. **Milestone M4H (reached for campaign v4 rev 1; v0.3).** The `\MfourH...` macros are filled
+   only if three records agree (`m4h_crosscheck()` in `make_numbers.py`): the single verifier
+   `../verification/v_eval3/results.json` (its `verdict` is a dict: an anchored `overall` such as
+   "MILESTONE M4H REACHED" and decided H1-H8; the file has no `status`, so its finality comes only
+   from the other two records; a present but non-final `status` refuses), the parallel judge
+   `results_parallel.json` (explicit final `status`, same verdict and H1-H8, same campaign
+   sha256) and every `### 최종 판정` record of `../MILESTONE_H.md` that names V-eval3 (도달 /
+   미도달, the quoted `overall` string and the campaign sha256). If any check or any single M4H
+   macro fails, every M4H macro stays `[pending M4H]` in auto mode and the build stops in require
+   mode (the v0.3 default); this replaces the v0.2 rule of audit item m18, under which a missing
+   `status` was never final. `build_all.sh` also fails if the filled verdict differs from
+   `M4H_TEXT_VERDICT` (REACHED), because the prose states that every criterion was met.
+3. **Campaign v4.1 (being re-verified).** Its results print as `[pending v4.1]` through the
+   placeholder macros `icVFourOnePending`, `lcVFourOnePending`, `rhVFourOnePending` and
+   `apxVFourOnePending`; `w13_campaign_v4_1/` and `verification/v_eval4/` are not read. When v4.1
+   has a final, independently verified verdict: bind it by a cross-check of the same kind as
+   `m4h_crosscheck()` (verifier record, milestone record, registration sha256), replace the four
+   placeholders by gated macros, rewrite the v4.1 paragraphs (abstract, introduction, hardware
+   `sec:hardware:kf`, limitations `sec:limits:vfourone`, appendix `app:kfgap`, conclusion) and
+   add a CHANGELOG entry. If v4.1 replaces v4 rev 1 as the registration to run, the M4H prose
+   must say which registration the verdict covers.
+4. **New literature**: add the entry to `references.bib` by hand, and first either add it to
    `r7_literature/refs.json` with `doi_verified: true` (verified against Crossref/DataCite) or, for
    a self-published source, to the citation table of `r7_literature/PRIOR_ART_CHECK.md` (section 6)
    with the URL or DOI that was checked; `make_bib.py` refuses anything else.
-4. **Open items in the text** are marked `\todo{...}` (red); remove them before submission.
+5. **Open items in the text** are marked `\todo{...}` (red); remove them before submission.
 
 ## Checks performed by `check_tex.py`
 
