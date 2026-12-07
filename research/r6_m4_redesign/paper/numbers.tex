@@ -3,7 +3,7 @@
 % derived from such values by the stated formula.  Simulation-only results under an assumed
 % noise model; nothing was run on quantum hardware.
 % No file-ID -> key mapping and no per-key data in file-ID order appear here.
-% M4H placeholders: mode=auto, final verdict used=False
+% M4H placeholders: mode=off, final verdict used=False
 %
 \newcommand{\MfourHPending}{\textbf{[pending M4H]}}
 
@@ -916,6 +916,44 @@
 \newcommand{\ruleRLdirectMinPFourK}{0.923}
 % r6_m4_redesign/w4_eval/results.json :: design_eval > L-direct|T5|4|4|K-median > min_p_cert > 8192  [rule R, W4]
 \newcommand{\ruleRLdirectMinPEightK}{1.000}
+
+% ---- intro-v0.2 --------------------------------------------------
+% r7_literature/prior_art/noise_baselines.json :: tippeconnic_top100_pass_rate_uniform_noise  [P(true key among the top-K invertible outcomes | uniform outcomes), Tippeconnic arXiv:2507.10592 criterion]
+\newcommand{\icTippPassUniform}{97.2\%}
+% derived: parsed from key name r7_literature/prior_art/noise_baselines.json :: tippeconnic_top100_pass_rate_uniform_noise
+\newcommand{\icTippTopK}{100}
+% r7_literature/prior_art/noise_baselines.py :: regex /multinomial\((\d+),/ group 1
+\newcommand{\icTippShots}{16{,}384}
+% r7_literature/prior_art/noise_baselines.json :: trials  [Monte Carlo trials of the top-K re-computation]
+\newcommand{\icNullTrialsPrior}{20{,}000}
+% derived: parsed from key name r7_literature/prior_art/noise_baselines.json :: lelli_16bit_row
+\newcommand{\icLelliBitsLo}{16}
+% derived: parsed from key name r7_literature/prior_art/noise_baselines.json :: lelli_17bit_row
+\newcommand{\icLelliBitsHi}{17}
+% r7_literature/prior_art/noise_baselines.json :: lelli_16bit_row > P_true_d_among_random_candidates  [1-(1-1/n)^S: uniform candidates include the true key (any-candidate-passes-[d]G=Q criterion)]
+\newcommand{\icLelliPassLo}{46\%}
+% r7_literature/prior_art/noise_baselines.json :: lelli_17bit_row > P_true_d_among_random_candidates  [1-(1-1/n)^S, as above]
+\newcommand{\icLelliPassHi}{26\%}
+% r7_literature/prior_art/noise_baselines.json :: lelli_16bit_row > shots
+\newcommand{\icLelliShots}{20{,}000}
+% r5_context/RESULTS.md :: regex /shot당 시간은 ([0-9.]+)–([0-9.]+) ms/ group 1
+\newcommand{\icShotCostRFiveLo}{1.03}
+% r5_context/RESULTS.md :: regex /shot당 시간은 ([0-9.]+)–([0-9.]+) ms/ group 2
+\newcommand{\icShotCostRFiveHi}{1.28}
+% derived: critElimitS - qpuWorstPessPerPub (pessimistic per-PUB margin of the worst allowed v3 path)
+\newcommand{\icPessPubMargin}{6.7}
+% r5_context/sources.json :: regex /up to (\d+) minutes on a QPU per (\d+)-day rolling window/ group 1
+\newcommand{\icOpenPlanMinutes}{10}
+% r5_context/sources.json :: regex /up to (\d+) minutes on a QPU per (\d+)-day rolling window/ group 2
+\newcommand{\icOpenPlanDays}{28}
+% r5_context/sources.json :: accessed  [access date of R5 web sources]
+\newcommand{\icOpenPlanAccessed}{2026-12-06}
+% r6_m4_redesign/REPORT_M4_재설계.md :: regex /패키지가 주장한 (\d+) CZ/ group 1
+\newcommand{\icCzPackageClaimed}{145}
+% derived: sum of r6_m4_redesign/w1a_direct/results.json :: per_constant_best > {k8|T5, k4|T5, k2|T5, k1|T5} > cz, constants from r6_m4_redesign/w1c_reachable/results.json :: stages (m_a = numMa)
+\newcommand{\icARegLdirectFullTFive}{256}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /작성일: (\d{4}-\d{2}-\d{2})/ group 1
+\newcommand{\icPriorArtDate}{2026-12-07}
 
 % ---- M4H ---------------------------------------------------------
 % placeholder (M4H running)  [final M4H verdict]

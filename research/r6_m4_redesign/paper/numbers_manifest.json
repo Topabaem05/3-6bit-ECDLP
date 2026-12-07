@@ -2,7 +2,7 @@
   "generated_by": "paper/scripts/make_numbers.py",
   "caveat": "Simulation-only, assumed noise model; nothing was run on hardware.",
   "m4h": {
-    "mode": "auto",
+    "mode": "off",
     "file": "r6_m4_redesign/verification/v_eval3/results.json",
     "used": false,
     "unresolved": []
@@ -35,6 +35,23 @@
       ]
     },
     {
+      "path": "r5_context/RESULTS.md",
+      "sha256": "ff5e4a08e4eacbcead559678db6f88c4cfaefc4376e2997d69103d87e8e3f94b",
+      "keys": [
+        "regex:shot당 시간은 ([0-9.]+)–([0-9.]+) ms#g1",
+        "regex:shot당 시간은 ([0-9.]+)–([0-9.]+) ms#g2"
+      ]
+    },
+    {
+      "path": "r5_context/sources.json",
+      "sha256": "388698239ed165bbf9ecbf40d45a5b5a6426f7b72f9b2cf912a567fb4994334d",
+      "keys": [
+        "accessed",
+        "regex:up to (\\d+) minutes on a QPU per (\\d+)-day rolling window#g1",
+        "regex:up to (\\d+) minutes on a QPU per (\\d+)-day rolling window#g2"
+      ]
+    },
+    {
       "path": "r6_m4_redesign/MILESTONE.md",
       "sha256": "6884adfb93e3f2b4311eb57fa002e66e0da4729e52378a17da442dbdd8ef6d86",
       "keys": [
@@ -63,6 +80,13 @@
         "regex:고정 N_T = ([0-9,]+)#g1",
         "regex:상대 (1e-\\d+) 안이면 작은 키#g1",
         "regex:시나리오마다 10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)회 이상#g1"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/REPORT_M4_재설계.md",
+      "sha256": "64207610514f6a4d81ec498e150c54b8bd2e2f59b74959424cf158369146f498",
+      "keys": [
+        "regex:패키지가 주장한 (\\d+) CZ#g1"
       ]
     },
     {
@@ -301,6 +325,8 @@
       "path": "r6_m4_redesign/w1c_reachable/results.json",
       "sha256": "b054518a0990a1011b4e4b1bef7b50b0d5a8880eda2e1301f4a57a65c0194f78",
       "keys": [
+        "stages/[]/constant",
+        "stages/[]/m_a",
         "totals_summary/[]/layout",
         "totals_summary/[]/m_a",
         "totals_summary/[]/min_total_cz",
@@ -635,6 +661,32 @@
         "oc_protocol/K-median/ruleR_diag_p_all10",
         "protocol/N_CAL_A",
         "protocol/N_CAL_B"
+      ]
+    },
+    {
+      "path": "r7_literature/PRIOR_ART_CHECK.md",
+      "sha256": "634d9148718425111e78863ddf8cd97f6e4fbe177322f6e29b8163fa6605d620",
+      "keys": [
+        "regex:작성일: (\\d{4}-\\d{2}-\\d{2})#g1"
+      ]
+    },
+    {
+      "path": "r7_literature/prior_art/noise_baselines.json",
+      "sha256": "8870b249f160d3bc468b8c37a6983d1164439f041839c4107a5b3f71f28c932c",
+      "keys": [
+        "lelli_16bit_row/P_true_d_among_random_candidates",
+        "lelli_16bit_row/shots",
+        "lelli_17bit_row/P_true_d_among_random_candidates",
+        "lelli_17bit_row/shots",
+        "tippeconnic_top100_pass_rate_uniform_noise",
+        "trials"
+      ]
+    },
+    {
+      "path": "r7_literature/prior_art/noise_baselines.py",
+      "sha256": "52f978aa68aecca74d8984262176dfc3353b6133891b7cc6319f07e47b9b1e40",
+      "keys": [
+        "regex:multinomial\\((\\d+),#g1"
       ]
     },
     {
@@ -4126,6 +4178,150 @@
       "tex": "1.000",
       "source": "r6_m4_redesign/w4_eval/results.json :: design_eval > L-direct|T5|4|4|K-median > min_p_cert > 8192",
       "note": "rule R, W4"
+    },
+    {
+      "name": "icTippPassUniform",
+      "group": "intro-v0.2",
+      "value": 0.97215,
+      "tex": "97.2\\%",
+      "source": "r7_literature/prior_art/noise_baselines.json :: tippeconnic_top100_pass_rate_uniform_noise",
+      "note": "P(true key among the top-K invertible outcomes | uniform outcomes), Tippeconnic arXiv:2507.10592 criterion"
+    },
+    {
+      "name": "icTippTopK",
+      "group": "intro-v0.2",
+      "value": 100,
+      "tex": "100",
+      "source": "derived: parsed from key name r7_literature/prior_art/noise_baselines.json :: tippeconnic_top100_pass_rate_uniform_noise",
+      "note": ""
+    },
+    {
+      "name": "icTippShots",
+      "group": "intro-v0.2",
+      "value": 16384,
+      "tex": "16{,}384",
+      "source": "r7_literature/prior_art/noise_baselines.py :: regex /multinomial\\((\\d+),/ group 1",
+      "note": ""
+    },
+    {
+      "name": "icNullTrialsPrior",
+      "group": "intro-v0.2",
+      "value": 20000,
+      "tex": "20{,}000",
+      "source": "r7_literature/prior_art/noise_baselines.json :: trials",
+      "note": "Monte Carlo trials of the top-K re-computation"
+    },
+    {
+      "name": "icLelliBitsLo",
+      "group": "intro-v0.2",
+      "value": 16,
+      "tex": "16",
+      "source": "derived: parsed from key name r7_literature/prior_art/noise_baselines.json :: lelli_16bit_row",
+      "note": ""
+    },
+    {
+      "name": "icLelliBitsHi",
+      "group": "intro-v0.2",
+      "value": 17,
+      "tex": "17",
+      "source": "derived: parsed from key name r7_literature/prior_art/noise_baselines.json :: lelli_17bit_row",
+      "note": ""
+    },
+    {
+      "name": "icLelliPassLo",
+      "group": "intro-v0.2",
+      "value": 0.4596028218880275,
+      "tex": "46\\%",
+      "source": "r7_literature/prior_art/noise_baselines.json :: lelli_16bit_row > P_true_d_among_random_candidates",
+      "note": "1-(1-1/n)^S: uniform candidates include the true key (any-candidate-passes-[d]G=Q criterion)"
+    },
+    {
+      "name": "icLelliPassHi",
+      "group": "intro-v0.2",
+      "value": 0.26425957137825107,
+      "tex": "26\\%",
+      "source": "r7_literature/prior_art/noise_baselines.json :: lelli_17bit_row > P_true_d_among_random_candidates",
+      "note": "1-(1-1/n)^S, as above"
+    },
+    {
+      "name": "icLelliShots",
+      "group": "intro-v0.2",
+      "value": 20000,
+      "tex": "20{,}000",
+      "source": "r7_literature/prior_art/noise_baselines.json :: lelli_16bit_row > shots",
+      "note": ""
+    },
+    {
+      "name": "icShotCostRFiveLo",
+      "group": "intro-v0.2",
+      "value": 1.03,
+      "tex": "1.03",
+      "source": "r5_context/RESULTS.md :: regex /shot당 시간은 ([0-9.]+)–([0-9.]+) ms/ group 1",
+      "note": ""
+    },
+    {
+      "name": "icShotCostRFiveHi",
+      "group": "intro-v0.2",
+      "value": 1.28,
+      "tex": "1.28",
+      "source": "r5_context/RESULTS.md :: regex /shot당 시간은 ([0-9.]+)–([0-9.]+) ms/ group 2",
+      "note": ""
+    },
+    {
+      "name": "icPessPubMargin",
+      "group": "intro-v0.2",
+      "value": 6.664844719999508,
+      "tex": "6.7",
+      "source": "derived: critElimitS - qpuWorstPessPerPub (pessimistic per-PUB margin of the worst allowed v3 path)",
+      "note": ""
+    },
+    {
+      "name": "icOpenPlanMinutes",
+      "group": "intro-v0.2",
+      "value": 10,
+      "tex": "10",
+      "source": "r5_context/sources.json :: regex /up to (\\d+) minutes on a QPU per (\\d+)-day rolling window/ group 1",
+      "note": ""
+    },
+    {
+      "name": "icOpenPlanDays",
+      "group": "intro-v0.2",
+      "value": 28,
+      "tex": "28",
+      "source": "r5_context/sources.json :: regex /up to (\\d+) minutes on a QPU per (\\d+)-day rolling window/ group 2",
+      "note": ""
+    },
+    {
+      "name": "icOpenPlanAccessed",
+      "group": "intro-v0.2",
+      "value": "2026-12-06",
+      "tex": "2026-12-06",
+      "source": "r5_context/sources.json :: accessed",
+      "note": "access date of R5 web sources"
+    },
+    {
+      "name": "icCzPackageClaimed",
+      "group": "intro-v0.2",
+      "value": 145,
+      "tex": "145",
+      "source": "r6_m4_redesign/REPORT_M4_재설계.md :: regex /패키지가 주장한 (\\d+) CZ/ group 1",
+      "note": ""
+    },
+    {
+      "name": "icARegLdirectFullTFive",
+      "group": "intro-v0.2",
+      "value": 256,
+      "tex": "256",
+      "source": "derived: sum of r6_m4_redesign/w1a_direct/results.json :: per_constant_best > {k8|T5, k4|T5, k2|T5, k1|T5} > cz, constants from r6_m4_redesign/w1c_reachable/results.json :: stages (m_a = numMa)",
+      "note": ""
+    },
+    {
+      "name": "icPriorArtDate",
+      "group": "intro-v0.2",
+      "value": "2026-12-07",
+      "tex": "2026-12-07",
+      "source": "r7_literature/PRIOR_ART_CHECK.md :: regex /작성일: (\\d{4}-\\d{2}-\\d{2})/ group 1",
+      "note": ""
     },
     {
       "name": "MfourHVerdict",

@@ -116,7 +116,9 @@ def main():
                delivered_audit_ok=sum(r["audit_delivered_ok"] for r in rows), n=len(rows), by_level=summ, mutations_level1=mut,
                rows_by_role_and_key=[dict(role=r["role"], key=r["key"], cz_delivered=r["cz_delivered"],
                                           cz_by_level={lv: r["levels"][lv]["cz"] for lv in r["levels"]},
-                                          audit_ok_by_level={lv: r["levels"][lv]["audit_ok"] for lv in r["levels"]})
+                                          audit_ok_by_level={lv: r["levels"][lv]["audit_ok"] for lv in r["levels"]},
+                                          mutations_level1={k: r["levels"]["1"][f"mutation_{k}"]
+                                                            for k in ("drop_first_cz", "rz_register_b")})
                                      for r in rows],
                note="rows sorted by role then key (no IDs); synthetic coupling map, not the real ibm_kingston target",
                sec=round(time.time() - t0, 1))
