@@ -152,8 +152,7 @@ try:
     b[t1] = mutate_stage(w4text(d1), w4text(e1), stage=4)
     inj["c2_one_b_stage_from_other_key"] = b
     b = dict(base)
-    b[tg[1]] = mutate_stage(w4text(fx["targets"][tg[1]]), w4text(fx["targets"][tg[1]]).replace("measure", "measure", 1),
-                            stage=1) if False else mutate_within(w4text(fx["targets"][tg[1]]), dst=1, src=2)
+    b[tg[1]] = mutate_within(w4text(fx["targets"][tg[1]]), dst=1, src=2)
     inj["c2b_a1_stage_given_the_a2_constant"] = b
     kat2 = [c for c, k in fx["kats"].items() if k == 2][0]
     b = dict(base)
