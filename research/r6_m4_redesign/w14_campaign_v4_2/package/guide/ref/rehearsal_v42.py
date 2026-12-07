@@ -654,10 +654,14 @@ class Rehearsal:
             R.call(st, "s4g_referee.py", "--ws", ws, "final", *R.pubfiles(ws, ["A", "B"]))
             o = R.outcome(ws)
             dup = H.load_json(os.path.join(ws, "publish", "dupblock_B.json"))
+            # the duplicated key value is NOT recorded here: with the known copy direction it would link an ID to a key
             return dict(ok=o["duplicate"]["n_blocked"] == 2 and o["n_false_reported"] == 0 and
                         o["outcome"] == "partial" and o["randomisation"] is not None,
-                        outcome=o["outcome"], n_correct=o["n_certified_correct"], duplicate=o["duplicate"],
-                        randomisation=o["randomisation"], dupblock_written_before_unseal=dup["n_blocked"] == 2)
+                        outcome=o["outcome"], n_correct=o["n_certified_correct"],
+                        duplicate={k: o["duplicate"][k] for k in ("flag", "n_blocked", "n_false_removed",
+                                                                  "n_correct_removed")},
+                        randomisation={k: o["randomisation"][k] for k in ("M_obs", "r_certified", "p", "p_float")},
+                        dupblock_written_before_unseal=dup["n_blocked"] == 2)
         R.B("B30_duplicate_key_block_and_randomisation", b30)
 
         def b31():
