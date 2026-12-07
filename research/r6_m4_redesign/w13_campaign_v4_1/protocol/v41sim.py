@@ -34,7 +34,7 @@ def _jobs(c):
     return {j["name"]: j for j in c["jobs"]}
 
 
-def simulate_job(c, job, src, T, rng, rs, slots=None, noisy_slots=None):
+def simulate_job(c, job, src, T, rng, rs, slots=None, noisy_slots=None, keep=None):
     """One job, T trials.  slots: (T, n_pubs) slot index of PUB i in trial t (None: registered order).  For
     slot-dependent noise (noisy_slots given) the law of PUB i in trial t depends on whether its slot is noisy."""
     guard = (float(c["order_guard"]["z"]), float(c["order_guard"]["frac"]))
@@ -52,6 +52,8 @@ def simulate_job(c, job, src, T, rng, rs, slots=None, noisy_slots=None):
                 idx = np.where(mask == flag)[0]
                 if len(idx):
                     cells[idx] = WS.draw_cells(src.law(cid, role, job["name"], noisy=flag), n, len(idx), rng)
+        if keep is not None:
+            keep[cid] = cells
         pc = WL.pattern_cell(pats[cid]) if role == "cal" else None
         r = dict(role=role, **WS.analyse_pub(rs, cells, role, pc, guard))
         if role == "kf":
@@ -79,15 +81,18 @@ def _b_eval(c, JB, resB, truth, nB, thr):
     return vb, kfgB, kfgB_max
 
 
-def run_batch(c, src, T, tag, rs, alpha_kf=KG.ALPHA_KF, counterfactual_B=False):
-    """T campaigns.  Returns dict of per-trial arrays for rev 1 ('v4') and the v4.1 draft ('v41')."""
+def run_batch(c, src, T, tag, rs, alpha_kf=KG.ALPHA_KF, counterfactual_B=False, keep=False, slots41_all=None):
+    """T campaigns.  Returns dict of per-trial arrays for rev 1 ('v4') and the v4.1 draft ('v41').
+    keep: also return the per-shot cells (A; B of the v4.1 data) and the Job B trial index (chain check only).
+    slots41_all: (T, 17) slot of each Job B PUB per trial for v4.1 (default: uniformly random per trial)."""
     rng = np.random.default_rng(V.seed_of(tag))
     thr = KG.threshold(alpha_kf)
     J = _jobs(c)
     truth = src.truth
     spec = src.spec or {}
     noisy_slots = spec.get("b_slots")
-    resA = simulate_job(c, J["A"], src, T, rng, rs)
+    cellsA, cellsB = ({}, {}) if keep else (None, None)
+    resA = simulate_job(c, J["A"], src, T, rng, rs, keep=cellsA)
     g = WS.gate_arrays(c, J["A"], resA, truth, T)
     kfA = next(p["id"] for p in J["A"]["pubs"] if p["role"] == "kf")
     kfgA = resA[kfA]["kfg_logE"] >= thr
@@ -109,13 +114,14 @@ def run_batch(c, src, T, tag, rs, alpha_kf=KG.ALPHA_KF, counterfactual_B=False):
     kfgB_max = -np.inf
     if len(idx):
         nB = len(idx)
-        slots41 = random_slots(nB, nB_pubs, rng)
+        slots41 = random_slots(nB, nB_pubs, rng) if slots41_all is None else np.asarray(slots41_all)[idx]
         if noisy_slots is None:
             datas = [("both", None)]
         else:
             datas = [("v4", None), ("v41", slots41)]       # registered order for rev 1, random order for v4.1
         for which, slots in datas:
-            resB = simulate_job(c, J["B"], src, nB, rng, rs, slots=slots, noisy_slots=noisy_slots)
+            resB = simulate_job(c, J["B"], src, nB, rng, rs, slots=slots, noisy_slots=noisy_slots,
+                                keep=(cellsB if (keep and which in ("both", "v41")) else None))
             vb, kfgB, mx = _b_eval(c, J["B"], resB, truth, nB, thr)
             kfgB_max = max(kfgB_max, mx)
             for proto in (("v4", "v41") if which == "both" else (which,)):
@@ -147,6 +153,8 @@ def run_batch(c, src, T, tag, rs, alpha_kf=KG.ALPHA_KF, counterfactual_B=False):
         o["invalid_run"] = run & o["ran"] & ~o["valid"]
         o["per_key_ok_reported"] = {d: o["per_key_ok"][d] & rep for d in V.KEYS}
     out.update(per=per, kfgB_max=kfgB_max)
+    if keep:
+        out.update(cellsA=cellsA, cellsB=cellsB, b_idx=idx, resA=resA)
     return out
 
 

@@ -1,5 +1,5 @@
 #!/bin/sh
-# w12_hw_package/tools -- reproduction commands (simulation only; nothing is submitted to IBM; no credentials).
+# w13_campaign_v4_1/package/tools (copy of w12_hw_package/tools + w13 fixes) -- reproduction commands (simulation only; nothing is submitted to IBM; no credentials).
 set -e
 cd "$(dirname "$0")"
 PY=/Users/topamini/code/양자연구/.venv/bin/python

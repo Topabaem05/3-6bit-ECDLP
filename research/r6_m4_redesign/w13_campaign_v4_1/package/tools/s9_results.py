@@ -67,24 +67,30 @@ with open(os.path.join(HERE, "PROVENANCE.json"), "w") as fh:
                    all_byte_identical=all(x["byte_identical"] for x in prov),
                    all_equal_rev1_pins=all(x["equals_rev1_pin"] for x in prov)), fh, indent=1)
 manifest = dict(
-    title="w12 hardened tools manifest (sha256 of every file; PROPOSED pins for a registration revision)",
+    title="w13 package hardened tools manifest (w12 tools + w13 fixes; sha256 of every file; PROPOSED pins for a "
+          "registration revision)",
     created_utc=now, status="PROPOSAL ONLY - not a registration; the registration step must freeze its own copy",
     hardened={h: sha(os.path.join(HERE, h)) for h in hardened},
     frozen_copies={x["source"]: x["copy_sha256"] for x in prov},
     tests={t: sha(os.path.join(HERE, t)) for t in tests},
-    proposed_pins={f"w12_hw_package/tools/{h}": sha(os.path.join(HERE, h)) for h in hardened},
+    proposed_pins={f"{os.path.relpath(HERE, R6)}/{h}": sha(os.path.join(HERE, h)) for h in hardened},
     proposed_operator_procedure=[
         "budget: python -I -B budget/budget_hw.py CAMPAIGN --campaign-sha256-file campaign_v4.sha256 "
-        "(--usage-window <remaining s> before A; --next-job B --manifest operator_manifest.json before B)",
+        "(--usage-window <remaining s> before A; --next-job B --manifest operator_manifest.json before B); a job "
+        "submitted with a cap above its registered cap -> STOP (SUBMITTED_CAP_ABOVE_REGISTERED; w13 fix)",
         "export: operator/export_hw.prepare_pubs(pinned, job, circuits) -> sampler.run -> "
         "export_hw.export_shots(result, ids, shots_<job>.json, job, pinned, operator_manifest.json) "
         "(circuit metadata ids required); record_usage(...) after each job",
         "analyst: python -I -B preflight/run_analyst.py --analyst-dir DIR --allowlist analyst_allowlist_v4.json "
         "--campaign-sha256-file campaign_v4.sha256 --manifest operator_manifest.json --out OUT_<job>; publish "
         "OUT_<job>/commitments.json before the referee opens the sealed map",
-        "referee: python -I -B referee/referee_hw.py --campaign CAMPAIGN --campaign-sha256-file campaign_v4.sha256 "
-        "--sealed SEALED --decode ... --shots ... --manifest operator_manifest.json --commitments ... "
-        "--preflight-record ... --out referee_sealed/verdict_<job>.json"],
+        "referee: download OUT_<job>/commitments.json FROM THE PUBLIC RECORD (never the analyst's or operator's "
+        "local copy; w13 fix) and run python -I -B referee/referee_hw.py --campaign CAMPAIGN --campaign-sha256-file "
+        "campaign_v4.sha256 --sealed SEALED --decode ... --shots ... --manifest operator_manifest.json --commitments "
+        "<downloaded public copies> --public-commitment <JOB>=<hex read off the public record> ... --preflight-record ... "
+        "--out referee_sealed/verdict_<job>.json",
+        "ISA: the hardened ISA audit (audit_tests/referee_isa_audit.py --campaign CAMPAIGN --campaign-sha256-file ... "
+        "--manifest <operator manifest> --sealed SEALED) is MANDATORY before every job (w13; H-D6 item 4)"],
     note="Decision code is the rev-1 pinned code executed byte-identically; the hardened files only add refusals, "
          "the NOT_ANALYZED relabel of invalid-job rows, and the optional amendment hook.")
 with open(os.path.join(HERE, "TOOLS_MANIFEST.json"), "w") as fh:
@@ -118,7 +124,7 @@ sealed_dirs = [rel(os.path.join(r, d)) for r, ds, _ in os.walk(HERE) for d in ds
 
 t8 = {m: tests_out.get(f"t8_e2e_aer_{m}", {}) for m in ("noiseless", "noisy", "frames")}
 res = dict(
-    part="w12_hw_package/tools", date="2026-12-07", simulation_only=True, ibm_submissions=0, credentials_used=False,
+    part=os.path.relpath(HERE, R6), date="2026-12-07", simulation_only=True, ibm_submissions=0, credentials_used=False,
     qiskit_ibm_runtime_installed=False, git_used=False,
     frozen_registration=dict(campaign_v4_sha256=sha(REAL), published_sha256=real_sha_pub,
                              rev1=sha(REAL) == real_sha_pub == "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
@@ -152,7 +158,7 @@ res = dict(
                          tamper_checks=v.get("tamper_checks")) for m, v in t8.items()}),
     id_hygiene=dict(real_ids_checked=len(real_ids), files_with_real_ids=hits, persisted_referee_sealed_dirs=sealed_dirs),
     reproduce=[
-        "cd research/r6_m4_redesign/w12_hw_package/tools",
+        "cd research/r6_m4_redesign/w13_campaign_v4_1/package/tools",
         "PY=/Users/topamini/code/양자연구/.venv/bin/python; export OMP_NUM_THREADS=1",
         "$PY -I -B tests/t1_pinning.py; $PY -I -B tests/t2_referee_inputs.py; $PY -I -B tests/t3_export.py",
         "$PY -I -B tests/t4_budget.py; $PY -I -B tests/t5_preflight.py; $PY -I -B tests/t7_equivalence.py 6 6",
