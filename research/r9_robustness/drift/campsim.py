@@ -198,8 +198,12 @@ def _per_campaign(g, vb, resB, resA):
     per_key_ok = np.zeros((T, 10), bool)
     per_key_false = np.zeros((T, 10), bool)
     per_key_false_s = np.zeros((T, 10), bool)
-    min_logEI_false = np.full(T, np.nan)
     best_wrong_pair = np.full(T, -np.inf)
+    keys = np.stack([resB[f"t{d}"]["key"] for d in D.KEYS], axis=1)          # (T, 10) reported key per target
+    dup = np.zeros_like(keys, dtype=bool)
+    for k in D.KEYS:
+        hit = keys == k
+        dup |= hit & (hit.sum(1, keepdims=True) >= 2)
     for d in D.KEYS:
         r = resB[f"t{d}"]
         ok = r["key"] == d
@@ -217,7 +221,9 @@ def _per_campaign(g, vb, resB, resA):
         pm[:, d - 1] = -np.inf
         best_wrong_pair = np.maximum(best_wrong_pair, pm.max(1))
     rep = g["run_b"] & ~vb["invalid"]
-    return dict(run_b=g["run_b"], A_canary=g["canary"], A_og=g["og"], A_swap=g["swap"], A_pipe=g["pipe"],
+    n_false_v42 = (per_key_false & ~dup).sum(1)
+    n_ok_v42 = (per_key_ok & ~dup).sum(1)
+    return dict(n_false_v42=n_false_v42, n_ok_v42=n_ok_v42, n_dup=dup.any(1),run_b=g["run_b"], A_canary=g["canary"], A_og=g["og"], A_swap=g["swap"], A_pipe=g["pipe"],
                 A_kat_not_pass=g["kat_not_pass"], A_kf_alarm=g["kf_alarm"], A_kfg=g["kfg"], A_kfg_logE=g["kfg_logE"],
                 B_invalid=vb["invalid"], B_canary=vb["canary"], B_rep_wrong=vb["rep_wrong"], B_rep_nc=vb["rep_nc"],
                 B_kf_alarm=vb["kf_alarm"], B_og_nt=vb["og_nt"], B_kfg=vb["kfg"], B_kfg_logE=vb["kfg_logE"],
@@ -271,7 +277,13 @@ def summarise(a):
         kfg_logE_A_max=float(a["A_kfg_logE"].max()), kfg_logE_B_max=float(a["B_kfg_logE"].max()),
         kfg_logE_A_q=[float(x) for x in np.quantile(a["A_kfg_logE"], [0.5, 0.99])],
         kfg_logE_B_q=[float(x) for x in np.quantile(a["B_kfg_logE"], [0.5, 0.99])],
-        defence=blocked)
+        defence=blocked,
+        v42_duplicate_key_block=dict(
+            false_cert_tables_reported=int((a["n_false_v42"] * rep).sum()),
+            false_cert_campaigns_reported=int((rep & (a["n_false_v42"] > 0)).sum()),
+            campaigns_with_duplicate_key=int((rep & a["n_dup"]).sum()),
+            n_success=int((rep & (a["n_ok_v42"] == 10) & (a["n_false_v42"] == 0)).sum()),
+            note="v4.1 decisions + v4.2 rule (a): a key certified by two or more targets is certified for none"))
     return out
 
 
