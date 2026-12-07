@@ -343,8 +343,18 @@ def main():
     by_type = {}
     for h in hits:
         by_type.setdefault(h[0], set()).add(h[1])
+    fbt = {}
+    for k, v in by_type.items():
+        if k.startswith("circuit_file"):       # ID-named circuit files: report directories and counts only
+            dirs = {}
+            for f in v:
+                dirs[os.path.dirname(f)] = dirs.get(os.path.dirname(f), 0) + 1
+            fbt[k] = dict(n_files=len(v), by_directory=dirs)
+        else:
+            fbt[k] = sorted(v)
+    n_leak = sum(1 for h in hits if not h[0].startswith(("circuit_file", "npz_id_arrays", "two_element")))
     out["public_leak_search"] = dict(roots=[os.path.relpath(r, L.R6) for r in roots], files_scanned=nfiles,
-                                     n_hits=len(hits), files_by_type={k: sorted(v) for k, v in by_type.items()})
+                                     n_flags=len(hits), n_leak_hits=n_leak, files_by_type=fbt)
     out["truth_source"] = "own noiseless simulation of the delivered circuits (in memory only; sealed maps not opened)"
     out["n_ids_in_truth"] = len(cz)
     out["wall_s"] = time.time() - t0
