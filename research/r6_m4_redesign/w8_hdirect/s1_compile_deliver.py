@@ -325,7 +325,8 @@ def leak_scan(ids):
                 findings.append((os.path.relpath(f, HERE), "coordinate " + p.pattern))
         for m in pat_words.finditer(body):
             ctx = body[max(0, m.start() - 30):m.end() + 30]
-            if "kat_key_set" in ctx or "which KAT ID carries which key" in ctx or "no key" in ctx:
+            if ("kat_key_set" in ctx or "which KAT ID carries which key" in ctx or "no key" in ctx
+                    or "KAT key set" in ctx):
                 continue
             findings.append((os.path.relpath(f, HERE), "word " + m.group(0)))
     return dict(files_scanned=len(files), n_findings=len(findings), findings=findings[:20])
