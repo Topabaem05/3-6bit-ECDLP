@@ -28,6 +28,12 @@ Subcommands
   open            --sealed-run-dir D --out FILE --confirm-unblind     write the opening (salt + sealed map)
   verify-opening  --public-dir D --opening FILE [--deep]               anyone: check the opening against C
 
+w13 fixes (research/r6_m4_redesign/w13_campaign_v4_1/package, PART fixes; check RESULTS 3-2, 3-3):
+  * prepare queries git BEFORE writing anything and refuses a sealed root that holds tracked files; every .gitignore
+    it writes is removed again if the prepare is refused (no leftover '*' file in an existing directory);
+  * with --git-check require, prepare refuses when the PUBLIC directory is ignored by git (the commitment would never
+    be pushed); with warn it reports warning_public.
+
 Rules kept here: no output to stdout pairs an ID with a key or with a registered ID; sealed files are mode 0600 in
 0700 directories; nothing contacts IBM, needs credentials or imports qiskit; git is only queried read-only
 (check-ignore, ls-files) when --git-check is not off.  Standard library only (the optional leak scan needs numpy).
