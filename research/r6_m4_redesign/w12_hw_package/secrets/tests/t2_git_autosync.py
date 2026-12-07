@@ -124,6 +124,9 @@ def scenario(name, root_rule, nested, extra_sync=False):
             fh.write("new sealed note\n")
         files_sealed = sealed_files(work)
         rc1 = autosync(work, env, "second sync")
+        n_ignored = sum(git(["check-ignore", "-q", "--", f], work, env, check=False).returncode == 0
+                        for f in files_sealed)
+        st = git(["status", "--porcelain", "--ignored", "--untracked-files=all"], work, env).stdout.splitlines()
     tree = pushed(origin, env)
     n_sealed_pushed = sum(x.startswith(SEALED_REL + "/") for x in tree)
     n_public_pushed = sum(x.startswith(PUBLIC_REL + "/run1/") for x in tree)
