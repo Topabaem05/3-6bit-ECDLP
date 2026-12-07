@@ -1,21 +1,25 @@
-"""s4f_analyst.py -- guide steps 4.6 / 4.9: the blind analysis in an EMPTY directory with the allow-list files only.
+"""s4f_analyst.py -- guide steps 4.6 / 4.9: the blind analysis with the REGISTERED entry point analyst_v41.analyze_v41
+(rev-1 decode + KF-G file) in a directory that holds EXACTLY the allow-list (V-eval4 condition C3).
 
-Usage:
-  $PY -I s4f_analyst.py --ws $WS prepare --job A    # makes $WS/analyst_A/ with the allow-list files + shots_A.json
-  $PY -I s4f_analyst.py --ws $WS run     --job A    # runs the PINNED analyst there with python -I -B (same machine)
-  $PY -I s4f_analyst.py --ws $WS record  --job A --decode /path/decode_A.json   # separate analyst: file the result
+Usage (roles by directory on one machine: $WS/analyst_<job>/ is the analyst's directory):
+  $PY -I s4f_analyst.py --ws $WS prepare --job A     # copy exactly the allowed files (sha256-checked), nothing else
+  $PY -I s4f_analyst.py --ws $WS run     --job A     # C3 check -> python -I -B analyst_v41.py -> C3 check -> record
+  Optional separate analyst (U-4):
+  $PY -I s4f_analyst.py --ws $WS pack    --job A     # handoff/analyst_A.tar for the other person + the command
+  $PY -I s4f_analyst.py --ws $WS record  --job A --decode <decode_A.json> --kfg <kfg_A.json>   # file their result
 
-A separate analyst (recommended, guide 0.2) receives only the prepared directory and runs the printed command
-themselves.  Either way the commitment_sha256 of decode_<job>.json is PUBLISHED before the referee opens the sealed
-map ($WS/publish/commitment_<job>.txt is the record you publish).
-The run passes --campaign-sha256 explicitly (verifier open issue 4: the analyst checks the registration hash only
-when it is given).
+C3: before and after the run the directory must contain only regular files: the allow-list fixed members (sha256 =
+allow-list, which is pinned by the registration), the registration file (sha256 = registration) and shots_<job>.json
+(sha256 = the published value); no symlink, no subdirectory, no __pycache__, no .pyc.  After the run exactly one new
+subdirectory out/ with decode_<job>.json and kfg_<job>.json may exist.  The run uses python -I -B with a minimal
+environment.  Both commitments go into publish/commitments_<job>.txt: PUBLISH it before the referee step.
 """
 import argparse
 import os
 import shutil
 import subprocess
 import sys
+import tarfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hwlib as H  # noqa: E402
@@ -25,105 +29,156 @@ def adir(ws, job):
     return os.path.join(ws, f"analyst_{job}")
 
 
-def prepare(cfg, ws, job, campaign, csha, cpath):
+def resolve_source(cfg, src):
+    s = src.split()[0]
+    if s.startswith("INSTANCE:"):
+        return os.path.join(cfg["instance"], s[len("INSTANCE:"):])
+    return H.rp(cfg, s)
+
+
+def expected_files(cfg, campaign, ws, job):
     P = H.ws_paths(ws)
-    d = adir(ws, job)
-    if os.path.exists(d) and os.listdir(d):
-        raise SystemExit(f"REFUSED: {d} is not empty (the analyst directory must start empty)")
-    os.makedirs(d, exist_ok=True)
     allow = H.load_json(H.rp(cfg, cfg["allowlist"]))
-    copied = []
+    exp = {}
     for m in allow["fixed_members"]:
-        src = H.rp(cfg, m["source"].split()[0])
-        if H.sha256_file(src) != m["sha256"]:
-            raise SystemExit(f"REFUSED: allow-list member {m['file']} differs from its pinned sha256")
-        shutil.copyfile(src, os.path.join(d, m["file"]))
-        copied.append(m["file"])
-    shutil.copyfile(cpath, os.path.join(d, os.path.basename(cpath)))
-    if H.sha256_file(os.path.join(d, os.path.basename(cpath))) != csha:
-        raise SystemExit("REFUSED: campaign copy differs")
-    copied.append(os.path.basename(cpath))
+        src = resolve_source(cfg, m["source"]) if m["file"] != "analyst_view.json" else H.rp(cfg, cfg["analyst_view"])
+        exp[m["file"]] = (src, m["sha256"])
+    if exp["analyst_view.json"][1] != campaign["analyst"]["analyst_view_sha256"]:
+        raise SystemExit("REFUSED: the allow-list's analyst view is not the registered one")
+    cname = os.path.basename(H.rp(cfg, cfg["campaign"]))
+    exp[cname] = (H.rp(cfg, cfg["campaign"]), cfg["campaign_sha256"])
     sp = os.path.join(P["handoff"], f"shots_{job}.json")
     pub = open(os.path.join(P["publish"], f"shots_{job}.sha256")).read().split()[0]
-    if H.sha256_file(sp) != pub:
-        raise SystemExit("REFUSED: shot file differs from the published sha256")
-    shutil.copyfile(sp, os.path.join(d, f"shots_{job}.json"))
-    copied.append(f"shots_{job}.json")
-    names = {m["file"]: m["file"] for m in allow["fixed_members"]}
-    cmd = ["python", "-I", "-B", names.get("analyst.py", "analyst.py"), "--shots", f"shots_{job}.json",
-           "--view", "analyst_view.json", "--campaign", os.path.basename(cpath),
-           "--prereg", "prereg_rule_s_v3.json", "--out", "out", "--campaign-sha256", csha]
-    H.dump_json(dict(job=job, files=sorted(copied), command=" ".join(cmd), time_utc=H.now_utc()),
-                os.path.join(P["operator"], f"analyst_{job}_prepared.json"))
-    return d, cmd, copied
+    exp[f"shots_{job}.json"] = (sp, pub)
+    return exp, cname
 
 
-def record(cfg, ws, job, decode_path, csha):
-    """Separate analyst: file the returned decode and the commitment record (the analyst publishes the commitment)."""
+def c3_check(d, exp, after=False, job=None):
+    """V-eval4 C3: exactly the allowed regular files (sha256-checked); after the run only out/ with two files."""
+    probs = []
+    names = sorted(os.listdir(d))
+    for n in names:
+        p = os.path.join(d, n)
+        if os.path.islink(p):
+            probs.append(f"symlink {n}")
+        elif os.path.isdir(p):
+            if not (after and n == "out"):
+                probs.append(f"directory {n}")
+        elif n not in exp:
+            probs.append(f"unexpected file {n}")
+        elif H.sha256_file(p) != exp[n][1]:
+            probs.append(f"{n} differs from its registered / published sha256")
+    for n in exp:
+        if n not in names:
+            probs.append(f"missing {n}")
+    for dp, dn, fs in os.walk(d):
+        for x in dn + fs:
+            if x == "__pycache__" or x.endswith((".pyc", ".pyo")):
+                probs.append(f"bytecode {os.path.relpath(os.path.join(dp, x), d)}")
+    if after:
+        out = os.path.join(d, "out")
+        got = sorted(os.listdir(out)) if os.path.isdir(out) else []
+        if got != sorted([f"decode_{job}.json", f"kfg_{job}.json"]):
+            probs.append(f"out/ holds {got}")
+        for x in got:
+            if not os.path.isfile(os.path.join(out, x)) or os.path.islink(os.path.join(out, x)):
+                probs.append(f"out/{x} is not a regular file")
+    return sorted(set(probs))
+
+
+def commit_record(cfg, ws, job, dec_path, kfg_path):
     P = H.ws_paths(ws)
-    dec = H.load_json(decode_path)
-    if dec.get("job") != job or dec.get("inputs", {}).get("campaign_sha256") != csha:
-        raise SystemExit("REFUSED: the returned decode is not for this job / campaign")
-    dst = os.path.join(P["handoff"], f"decode_{job}.json")
-    if os.path.exists(dst):
-        raise SystemExit("REFUSED: a decode for this job is already filed")
-    shutil.copyfile(decode_path, dst)
-    com = dec["commitment_sha256"]
-    with open(os.path.join(P["publish"], f"commitment_{job}.txt"), "w") as fh:
-        fh.write(f"job {job} commitment_sha256 {com} decode_file_sha256 {H.sha256_file(dst)} "
-                 f"campaign_sha256 {csha} time_utc {H.now_utc()}\n")
-    return com
+    dec, kfg = H.load_json(dec_path), H.load_json(kfg_path)
+    if dec.get("job") != job or kfg.get("job") != job or kfg.get("decode_commitment_sha256") != dec["commitment_sha256"]:
+        raise SystemExit("REFUSED: decode / KF-G files are not a matching pair for this job")
+    for src, name in ((dec_path, f"decode_{job}.json"), (kfg_path, f"kfg_{job}.json")):
+        dst = os.path.join(P["handoff"], name)
+        if os.path.exists(dst):
+            raise SystemExit(f"REFUSED: {name} is already filed")
+        shutil.copyfile(src, dst)
+    line = (f"job {job} decode_commitment_sha256 {dec['commitment_sha256']} kfg_commitment_sha256 "
+            f"{kfg['commitment_sha256']} decode_file_sha256 {H.sha256_file(dec_path)} kfg_file_sha256 "
+            f"{H.sha256_file(kfg_path)} campaign_sha256 {cfg['campaign_sha256']} time_utc {H.now_utc()}\n")
+    with open(os.path.join(P["publish"], f"commitments_{job}.txt"), "w") as fh:
+        fh.write(line)
+    H.event(ws, "analyst_commitments", job=job, decode=dec["commitment_sha256"], kfg=kfg["commitment_sha256"])
+    return dec, kfg
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--ws", required=True)
-    ap.add_argument("cmd", choices=["prepare", "run", "record"])
-    ap.add_argument("--job", required=True)
-    ap.add_argument("--python", default=sys.executable, help="interpreter for the analyst (stdlib + numpy suffice)")
-    ap.add_argument("--decode", default=None, help="record: decode_<job>.json returned by a separate analyst")
+    ap.add_argument("cmd", choices=["prepare", "run", "pack", "record"])
+    ap.add_argument("--job", required=True, choices=["A", "B"])
+    ap.add_argument("--python", default=sys.executable)
+    ap.add_argument("--decode", default=None)
+    ap.add_argument("--kfg", default=None)
     a = ap.parse_args(argv)
     ws = os.path.abspath(os.path.expanduser(a.ws))
     cfg = H.load_config(ws)
-    campaign, csha, cpath = H.load_campaign(cfg)
+    campaign, csha, _ = H.load_campaign(cfg)
     P = H.ws_paths(ws)
+    d = adir(ws, a.job)
+    exp, cname = expected_files(cfg, campaign, ws, a.job)
     if a.cmd == "prepare":
-        d, cmd, copied = prepare(cfg, ws, a.job, campaign, csha, cpath)
-        H.say(f"analyst directory {d}: {len(copied)} files ({', '.join(sorted(copied))})")
-        H.say("analyst command (run inside that directory):\n  cd " + d + " && " + " ".join(cmd))
+        if os.path.exists(d) and os.listdir(d):
+            raise SystemExit(f"REFUSED: {d} is not empty (the analyst directory starts empty)")
+        os.makedirs(d, exist_ok=True)
+        for name, (src, sha) in exp.items():
+            if H.sha256_file(src) != sha:
+                raise SystemExit(f"REFUSED: source of {name} differs from its registered / published sha256")
+            shutil.copyfile(src, os.path.join(d, name))
+        probs = c3_check(d, exp)
+        if probs:
+            raise SystemExit(f"REFUSED (C3): {probs}")
+        cmd = ["python", "-I", "-B", "analyst_v41.py", "--shots", f"shots_{a.job}.json", "--view", "analyst_view.json",
+               "--campaign", cname, "--campaign-sha256", csha, "--prereg", "prereg_rule_s_v3.json", "--out", "out"]
+        H.dump_json(dict(job=a.job, files={n: s for n, (_p, s) in exp.items()}, command=cmd, time_utc=H.now_utc()),
+                    os.path.join(P["operator"], f"analyst_{a.job}_prepared.json"))
+        H.say(f"analyst directory {d}: {len(exp)} files, exactly the allow-list + registration + shots_{a.job}.json")
+        H.say("command (inside that directory): " + " ".join(cmd))
+        return 0
+    if a.cmd == "pack":
+        probs = c3_check(d, exp)
+        if probs:
+            raise SystemExit(f"REFUSED (C3): {probs}")
+        tp = os.path.join(P["handoff"], f"analyst_{a.job}.tar")
+        with tarfile.open(tp, "w") as tf:
+            for n in sorted(exp):
+                tf.add(os.path.join(d, n), arcname=f"analyst_{a.job}/{n}")
+        cmd = H.load_json(os.path.join(P["operator"], f"analyst_{a.job}_prepared.json"))["command"]
+        H.say(f"hand {tp} (sha256 {H.sha256_file(tp)}) to the analyst; they run in the unpacked directory: "
+              + " ".join(cmd) + f"  and return out/decode_{a.job}.json and out/kfg_{a.job}.json")
         return 0
     if a.cmd == "record":
-        if not a.decode:
-            raise SystemExit("record needs --decode <decode_<job>.json returned by the analyst>")
-        com = record(cfg, ws, a.job, a.decode, csha)
-        H.say(f"filed decode_{a.job}.json; commitment {com} (the analyst publishes it; check it is public)")
+        if not (a.decode and a.kfg):
+            raise SystemExit("record needs --decode and --kfg")
+        dec, kfg = commit_record(cfg, ws, a.job, a.decode, a.kfg)
+        H.say(f"filed; PUBLISH publish/commitments_{a.job}.txt (decode {dec['commitment_sha256']}, KF-G "
+              f"{kfg['commitment_sha256']})")
         return 0
-    d = adir(ws, a.job)
+    probs = c3_check(d, exp)
+    if probs:
+        raise SystemExit(f"REFUSED (C3, before the run): {probs}")
     prep = H.load_json(os.path.join(P["operator"], f"analyst_{a.job}_prepared.json"))
-    extra = sorted(set(os.listdir(d)) - set(prep["files"]) - {"out"})
-    if extra:
-        raise SystemExit(f"REFUSED: unexpected files in the analyst directory: {extra}")
-    cmd = prep["command"].split()
-    cmd[0] = a.python
+    cmd = [a.python] + prep["command"][1:]
     env = {"PATH": "/usr/bin:/bin", "HOME": d, "OMP_NUM_THREADS": "1"}
     r = subprocess.run(cmd, cwd=d, env=env, capture_output=True, text=True)
-    log = os.path.join(P["operator"], f"analyst_{a.job}_run.log")
-    with open(log, "w") as fh:
+    with open(os.path.join(P["operator"], f"analyst_{a.job}_run.log"), "w") as fh:
         fh.write(r.stdout + "\n--- stderr ---\n" + r.stderr)
     if r.returncode != 0:
-        H.say(r.stderr[-2000:])
-        raise SystemExit(f"ANALYST FAILED (exit {r.returncode}); log {log}")
-    dec_path = os.path.join(d, "out", f"decode_{a.job}.json")
-    dec = H.load_json(dec_path)
-    com = dec["commitment_sha256"]
-    with open(os.path.join(P["publish"], f"commitment_{a.job}.txt"), "w") as fh:
-        fh.write(f"job {a.job} commitment_sha256 {com} decode_file_sha256 {H.sha256_file(dec_path)} "
-                 f"campaign_sha256 {csha} time_utc {H.now_utc()}\n")
-    shutil.copyfile(dec_path, os.path.join(P["handoff"], f"decode_{a.job}.json"))
+        H.say(r.stderr[-1500:])
+        raise SystemExit(f"ANALYST FAILED (exit {r.returncode})")
+    probs = c3_check(d, exp, after=True, job=a.job)
+    if probs:
+        raise SystemExit(f"REFUSED (C3, after the run): {probs}")
+    dec, kfg = commit_record(cfg, ws, a.job, os.path.join(d, "out", f"decode_{a.job}.json"),
+                             os.path.join(d, "out", f"kfg_{a.job}.json"))
     H.say(r.stdout.strip())
-    H.say(f"PUBLISH NOW: commitment of job {a.job} = {com}  ({os.path.join(P['publish'], f'commitment_{a.job}.txt')})")
-    H.say(f"job flags: complete={dec['job_flags']['complete']} canary_ok={dec['job_flags'].get('canary_ok')} "
-          f"kf_alarm={dec['job_flags'].get('kf_alarm')} order_guard_flags={dec['job_flags'].get('n_order_guard_flags')}")
+    H.say(f"PUBLISH NOW: publish/commitments_{a.job}.txt  (decode {dec['commitment_sha256']}, KF-G "
+          f"{kfg['commitment_sha256']}); flags complete={dec['job_flags']['complete']} "
+          f"canary_ok={dec['job_flags'].get('canary_ok')} kf_alarm={dec['job_flags'].get('kf_alarm')} "
+          f"kfg_alarm={kfg['alarm']}")
     return 0
 
 
