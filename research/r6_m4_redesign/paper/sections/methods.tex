@@ -19,8 +19,8 @@ $T_1/T_2$ relaxation during the gate time (\gateTimeTwoQ~ns for CZ, \gateTimeOne
 $\sqrt{X}$ and $X$); the relaxation share is not subtracted from $e$ (``additive'' model). The
 earlier audit of the original package circuit (track R1) also used a ``budgeted'' variant that
 subtracts the relaxation share from $e$; its settings are reported together with the additive
-ones where R1 results are quoted. $R_z$ is virtual and error-free. Idle qubits relax, including while other
-qubits are measured or wait for feed-forward; the measured qubit itself is not relaxed during
+ones where R1 results are quoted. $R_z$ is virtual and error-free. Idle qubits relax, including
+while other qubits are measured or wait for feed-forward; the measured qubit itself is not relaxed during
 the measurement time, which slightly favours the circuit. Readout errors flip the recorded bit
 while the post-measurement state keeps the true value, and the conditional reset and the phase
 corrections act on the \emph{recorded} bit, so readout errors propagate into later stages.
@@ -74,11 +74,12 @@ exact laws.
 \paragraph{Aer cross-check.}
 The verifier session V-eval2 re-simulated the delivered circuits with \texttt{qiskit-aer}
 (density-matrix method with \texttt{if\_else}) from the exported OpenQASM~3 files, with its own
-circuit loader, schedule and readout-error construction. While building the Aer path we found
-that Aer's shot branching combined with a \texttt{NoiseModel} readout error does not apply the
-assignment error to the bit that drives a conditional reset: a three-measurement test at
-$e_{\mathrm{ro}}=\aerBugEro$ produced a wrong distribution (total variation distance
-\aerBugTvd). Re-expressing readout errors as ancilla channels restored agreement. For each
+circuit loader, schedule and readout-error construction. While building its own Aer path for
+criterion G, the producer found that Aer's shot branching combined with a \texttt{NoiseModel}
+readout error does not apply the assignment error to the bit that drives a conditional reset: a
+three-measurement test at $e_{\mathrm{ro}}=\aerBugEro$ produced a wrong distribution (total
+variation distance \aerBugTvd). Re-expressing readout errors as ancilla channels restored
+agreement, and both Aer paths use that construction. For each
 compared file and setting the verifier set $\Delta\eta=\hat\eta-\eta^\ast$, with $\hat\eta$ fitted
 to the Aer counts at the true key and $\eta^\ast$ from the exact dmsim law, and compared $\Pcert$
 from Aer tables with $\Pcert$ from exact-law tables (paired sampling). Both signal fractions were

@@ -355,6 +355,28 @@ def analyse_log(log, allowed_in_dir, forbidden_sha, forbidden_names, rule_tamper
         marker = os.path.exists(os.path.join(cwd, rule_tamper_marker))
         if marker:
             viol.append("tampered rule code was executed (marker file exists)")
+    # import attempts (audit 'import' events) in the closure phases: failed attempts and forbidden names
+    attempted = [e[2] for e in ev if e[1] == "import"]
+    loaded = set(log["new_modules"]) | set(log["pre_modules"])
+    failed = sorted({n for n in attempted if n not in loaded})
+    forb_att = sorted({n for n in attempted if n.split(".")[0] in forbidden_names})
+    for n in forb_att:
+        viol.append(f"attempted import of forbidden module: {n}")
+    # every event of every phase (incl. harness) that names a path inside the repository
+    repo = roots["repo"]
+    venv = roots["venv"]
+    rp_all, rp_nonvenv = 0, []
+    for e in log["events"]:
+        for x in (e[2], e[5] if len(e) > 5 else None):
+            if isinstance(x, str) and x.startswith("/"):
+                q = nfc(x.rpartition(":")[0] if (x is not e[2]) else x)
+                if _under(q, repo):
+                    rp_all += 1
+                    if not _under(q, venv):
+                        rp_nonvenv.append(f"{e[0]}:{e[1]}:{x}")
+    for x in rp_nonvenv:
+        if not x.startswith(("harness:", "post:")):
+            viol.append(f"repository path (outside the runtime venv) in closure event: {x}")
     pre_non_std = {n: m["file"] for n, m in log["pre_modules"].items()
                    if m.get("file") and classify_path(m["file"], roots, cwd) not in ("stdlib", "builtin_or_frozen")}
     return dict(status=log["status"], error_type=log["error_type"], error_message=log["error_message"],
@@ -367,7 +389,9 @@ def analyse_log(log, allowed_in_dir, forbidden_sha, forbidden_names, rule_tamper
                 executed_functions=funcs, pre_loaded_non_stdlib=pre_non_std, rule_tamper_marker_exists=marker,
                 analyst_dir_openers={k: sorted(v) for k, v in sorted(openers.items())},
                 import_cache_probes_absent=sorted(set(cache_probes)), benign_runtime_events=sorted(set(env_events)),
-                runtime_venv_hook_calls=venv_hook, violations=viol)
+                runtime_venv_hook_calls=venv_hook, import_attempts=len(attempted), import_attempts_failed=failed,
+                forbidden_import_attempts=forb_att, events_naming_repo_path_all_phases=rp_all,
+                events_naming_repo_path_outside_venv=rp_nonvenv[:20], violations=viol)
 
 
 def _short(loc, roots, cwd):

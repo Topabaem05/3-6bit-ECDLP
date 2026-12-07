@@ -235,6 +235,7 @@ def main():
         a = L.analyse_log(log, ALLOWED_IN_DIR, forbidden_sha, FORBIDDEN_MODULE_NAMES, marker)
         dcls, dviol = classify_dyld(proc["dyld"], log, adir)
         a["dyld_classes"] = dcls
+        a["dyld_paths_in_repo"] = sum(1 for d in proc["dyld"] if d.startswith("/") and L.nfc(d).startswith(L.nfc(L.REPO) + "/"))
         a["violations"] += dviol
         a["python_flags"] = log["info"]["flags"]
         a["sys_path_at_start_classes"] = [L.classify_path(p, L.roots_for(log), adir) for p in log["info"]["sys_path_at_start"]]
@@ -367,7 +368,11 @@ def main():
                               o.get("error_type") in ("RuntimeError", "ValueError", "FileNotFoundError") and msg_ok and dec_ok
                               and not o.get("rule_tamper_marker_exists") and
                               (tag not in ("T2_rule_py_payload", "T8_rule_substituted_by_v2", "T7_rule_missing") or not rule_exec))
+        if tag == "T8_rule_substituted_by_v2":       # expected: the substituted v2 file is read for hashing, then refused
+            o["violations"] = [v for v in o.get("violations", []) if "w6_rigorous/rule_s.py" not in v]
+            o.setdefault("notes", []).append("the substituted file (= w6_rigorous/rule_s.py) was read once to hash it and refused; never compiled or executed")
         tam.append(dict(tag=tag, rc=o.get("rc"), status=o.get("status"), error_type=o.get("error_type"),
+                        notes=o.get("notes"),
                         error_message=(o.get("error_message") or "")[:220], expected_pattern=pat,
                         decode_files=ndec, decode_jobs=sorted(dec.get("jobs", {}).keys()),
                         out_dir_exists=dec.get("out_dir_exists"), rule_code_exec_or_compile=rule_exec,

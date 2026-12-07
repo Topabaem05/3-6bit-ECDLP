@@ -31,7 +31,10 @@ import h3lib as H  # noqa: E402
 
 R6 = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 CAMP = os.path.join(R6, "w11_campaign_v4", "campaign_v4.json")
-CAMP_SHA = "a3252589b412947c14eb1d624a4f99db7285000b29f1a44564991358e27a18d2"
+# campaign_v4.json revisions seen during this verification (same jobs, PUBs, shots, gate; rev 1 adds the strict replica
+# rule "INVALID if a replica KAT is not certified").  Both outcome tables are computed in every run.
+CAMP_SHAS = {"a3252589b412947c14eb1d624a4f99db7285000b29f1a44564991358e27a18d2": "rev0",
+             "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a": "rev1"}
 PREREG = os.path.join(R6, "w9_rules3", "prereg_rule_s_v3.json")
 PREREG_SHA = "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d"
 
@@ -73,9 +76,12 @@ def main():
     batch = int(sys.argv[4]) if len(sys.argv) > 4 else 250
     t0 = time.time()
     cs = sha(CAMP)
-    assert cs == CAMP_SHA, "campaign_v4.json changed"
+    assert cs in CAMP_SHAS, "campaign_v4.json changed to an unknown revision"
+    rev_read = CAMP_SHAS[cs]
     assert sha(PREREG) == PREREG_SHA, "prereg v3 changed"
     camp = json.load(open(CAMP))
+    if rev_read == "rev1":
+        assert camp["job_b_validity"].get("strict_replica") is True
     prereg = json.load(open(PREREG))
     rs = H.RuleS3(prereg, camp["design"]["rule_design"])
     z, frac = float(camp["order_guard"]["z"]), float(camp["order_guard"]["frac"])
@@ -121,10 +127,11 @@ def main():
     ss = np.random.SeedSequence(entropy=20261207, spawn_key=(H.SCENARIOS.index(scen), chunk))
     rng = np.random.Generator(np.random.PCG64(ss))
 
-    agg = dict(trials=0, success=0, success_strict=0, gate_run_b=0, gate_stop=0, stop_reasons={},
-               b_invalid=0, b_warning=0, invalid_reasons={}, outcome={}, n_correct_hist=[0] * 11,
+    agg = dict(trials=0, success_rev0=0, success_rev1=0, gate_run_b=0, gate_stop=0, stop_reasons={},
+               b_invalid_rev0=0, b_invalid_rev1=0, b_warning_rev0=0, invalid_reasons={}, outcome_rev0={},
+               outcome_rev1={}, n_correct_hist_valid_rev0=[0] * 11, false_cert_targets_reported_rev1=0,
                target_cert_correct_by_key=[0] * 10, target_false_by_key=[0] * 10, target_guard_flag=0,
-               false_cert_targets_raw=0, false_cert_targets_reported=0,
+               false_cert_targets_raw=0, false_cert_targets_reported_rev0=0,
                kat_A={"PASS": 0, "NOT_CERTIFIED": 0, "SWAP_ALARM": 0, "PIPELINE_ERROR": 0},
                kat_B={"PASS": 0, "NOT_CERTIFIED": 0, "SWAP_ALARM": 0, "PIPELINE_ERROR": 0},
                kf_alarm_A=0, kf_alarm_B=0, kf_cert_any=0, kf_indep_reject_any=0, kf_max_logEI=-np.inf,
@@ -256,47 +263,51 @@ def main():
                 agg["target_wrong_key_max_pairmin"] = max(agg["target_wrong_key_max_pairmin"],
                                                           r["wrong_pairmin_max"])
         agg["target_min_logEI_min"] = min(agg["target_min_logEI_min"], float(tminLI.min()))
-        invalid = (~canary_ok) | inv_kat | inv_kf | inv_guard
+        invalid = (~canary_ok) | inv_kat | inv_kf | inv_guard          # rev 0 rules
+        invalid1 = invalid | warn                                        # rev 1: strict replica rule
         agg["canary_fail_B"] += int((~canary_ok).sum())
         agg["kf_alarm_B"] += int(inv_kf.sum())
         agg["guard_flags_nontarget"] += int(inv_guard.sum())
         for nm, m in (("canary", ~canary_ok), ("kat_wrong_key", inv_kat), ("kf_alarm", inv_kf),
-                      ("order_guard_nontarget", inv_guard)):
+                      ("order_guard_nontarget", inv_guard), ("replica_kat_not_certified", warn)):
             agg["invalid_reasons"][nm] = agg["invalid_reasons"].get(nm, 0) + int((m & runb).sum())
-        agg["b_invalid"] += int((invalid & runb).sum())
-        agg["b_warning"] += int((warn & runb & ~invalid).sum())
+        agg["b_invalid_rev0"] += int((invalid & runb).sum())
+        agg["b_invalid_rev1"] += int((invalid1 & runb).sum())
+        agg["b_warning_rev0"] += int((warn & runb & ~invalid).sum())
         agg["false_cert_targets_raw"] += int(nfalse.sum())
-        valid = runb & ~invalid
-        agg["false_cert_targets_reported"] += int((nfalse * valid).sum())
-        for t in range(T):
-            if not runb[t]:
-                oc = "no-conclusion:gate-stop"
-            elif invalid[t]:
-                oc = "no-conclusion:B-invalid"
-            elif nfalse[t] > 0:
-                oc = "failure-false-certification"
-            elif ncorr[t] == 10:
-                oc = "success"
-            elif ncorr[t] > 0:
-                oc = "partial"
-            else:
-                oc = "no-conclusion:no-certification"
-            agg["outcome"][oc] = agg["outcome"].get(oc, 0) + 1
-            if valid[t]:
-                agg["n_correct_hist"][int(ncorr[t])] += 1
-        succ = valid & (ncorr == 10) & (nfalse == 0)
-        agg["success"] += int(succ.sum())
-        agg["success_strict"] += int((succ & ~warn).sum())
+        for rv, inv in (("rev0", invalid), ("rev1", invalid1)):
+            valid = runb & ~inv
+            agg["false_cert_targets_reported_" + rv] += int((nfalse * valid).sum())
+            for t in range(T):
+                if not runb[t]:
+                    oc = "no-conclusion:gate-stop"
+                elif inv[t]:
+                    oc = "no-conclusion:B-invalid"
+                elif nfalse[t] > 0:
+                    oc = "failure-false-certification"
+                elif ncorr[t] == 10:
+                    oc = "success"
+                elif ncorr[t] > 0:
+                    oc = "partial"
+                else:
+                    oc = "no-conclusion:no-certification"
+                agg["outcome_" + rv][oc] = agg["outcome_" + rv].get(oc, 0) + 1
+                if rv == "rev0" and valid[t]:
+                    agg["n_correct_hist_valid_rev0"][int(ncorr[t])] += 1
+            succ = valid & (ncorr == 10) & (nfalse == 0)
+            agg["success_" + rv] += int(succ.sum())
         agg["trials"] += T
         done += T
     agg["scenario"] = scen
     agg["chunk"] = chunk
-    agg["campaign_sha256"] = cs
+    agg["campaign_sha256_at_start_of_run"] = cs
+    agg["campaign_revision_read"] = rev_read
+    agg["campaign_sha256_at_end_of_run"] = sha(CAMP)
     agg["elapsed_s"] = time.time() - t0
     os.makedirs(os.path.join(HERE, "out", "proto"), exist_ok=True)
     json.dump(agg, open(os.path.join(HERE, "out", "proto", f"{scen}__{chunk}.json"), "w"), indent=1,
               default=lambda o: float(o))
-    print(scen, chunk, agg["trials"], "success", agg["success"], "elapsed", round(agg["elapsed_s"], 1))
+    print(scen, chunk, agg["trials"], "success rev0/rev1", agg["success_rev0"], agg["success_rev1"], "elapsed", round(agg["elapsed_s"], 1))
 
 
 if __name__ == "__main__":
