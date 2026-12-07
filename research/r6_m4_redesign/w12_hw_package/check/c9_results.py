@@ -33,7 +33,9 @@ parts_same = all(pt.get(f"w12_hw_package/{p}") == {"changed": 0, "added": 0, "re
 add("registration and frozen trees", reg_ok and frozen_same and parts_same,
     f"campaign_v4.json = rev 1 (6763d569...1d1a) and 20/20 pins, 3/3 design screens before and after the check; "
     f"w7-w11 trees unchanged during the check: {frozen_same}; the four w12 parts unchanged by the check: {parts_same}. "
-    f"verification/ changed during the check: {pt.get('verification')} (other processes; no w12 code writes there).")
+    f"verification/ unchanged during the check: {pt.get('verification') == {'changed': 0, 'added': 0, 'removed': 0}} "
+    f"(files there dated 15:43-16:34, after w12 began, belong to the main V-eval3 / orchestrator runs; no w12 code "
+    f"writes there).")
 # ------------------------------------------------------------------ tools
 t_ok = c6 and c6["tools_all_ok"] and c6["mirror_code_identical"]["tools"]
 add("tools: own tests re-run (t1-t5, t7, t8 noiseless/frames/noisy)", t_ok,

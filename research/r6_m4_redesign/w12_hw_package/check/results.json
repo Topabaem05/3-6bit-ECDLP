@@ -1,0 +1,124 @@
+{
+ "part": "check",
+ "date": "2026-12-07",
+ "checks": [
+  {
+   "target": "registration and frozen trees",
+   "status": "PASS",
+   "notes": "campaign_v4.json = rev 1 (6763d569...1d1a) and 20/20 pins, 3/3 design screens before and after the check; w7-w11 trees unchanged during the check: True; the four w12 parts unchanged by the check: True. verification/ unchanged during the check: True (files there dated 15:43-16:34, after w12 began, belong to the main V-eval3 / orchestrator runs; no w12 code writes there)."
+  },
+  {
+   "target": "tools: own tests re-run (t1-t5, t7, t8 noiseless/frames/noisy)",
+   "status": "PASS",
+   "notes": "re-run in a byte-identical scratch mirror: every all_ok true; t8 tamper matrix 17/17 noiseless and 17/17 noisy; honest Aer campaigns success"
+  },
+  {
+   "target": "tools: amendment hook negative paths (gap left by the tools part)",
+   "status": "PASS",
+   "notes": "no-op blocks 8/8 inactive; schema errors 17/17 refused; frame_report units + exhaustive F=2 990/990; apply_amendment drafts (F=2 caps A 90/B 379, sum 469; F=10 refused by budget; KF extra shots ok); no-op block -> same decisions; label-constant key-free device: FRAME_ALARM, no-conclusion, 0 false (without the amendment: failure-false-certification, 9 false); one wrong frame -> alarm; one uniform frame -> partial 9/10; sealed frame map inconsistencies 7/7 refused before a verdict"
+  },
+  {
+   "target": "tools: extra tamper cases (referee, preflight, export, budget input, pinning)",
+   "status": "PASS",
+   "notes": "refused: conflicting commitments, exchanged shot files, decode forgery vs published commitment, FIFO, homoglyph file, hostile PYTHONPATH/STARTUP (no planted code ran), 5-bit register, padded metadata id, inf/NaN/negative/None usage, sha prefix, tampered frozen copy.  Notes: (i) a forgery that also rewrites the commitments file handed to the referee is accepted - the referee must take commitments from the PUBLIC record (the proposed rev-2 procedure does not say so); (ii) referee_hw CLI accepts any path containing a referee_sealed/ component, also inside the git work tree (the repo .gitignore has no referee_sealed rule); (iii) bool/numeric-string usage accepted; (iv) shot_files given as dict -> TypeError (known nit)"
+  },
+  {
+   "target": "tools: budget_hw 'U_A > cap_A + 5 s -> no B' rule",
+   "status": "FAIL",
+   "notes": "FINDING: next_job_cap uses the SUBMITTED cap of A when given (record_usage accepts any value); A submitted with 200 s and U_A = 150 s -> B allowed (cap 325 s), while the registered rule with cap_A = 133 s says no B (control with the registered cap: STOP).  Budget stays <= 475 s; needs a prior operator deviation; chain T only. Fix: refuse submitted caps above the registered cap"
+  },
+  {
+   "target": "audit: own tests re-run (t0, t1, t2 prescreen/targets_a/others, t4, t5)",
+   "status": "PASS",
+   "notes": "decision multisets identical to the originals; t1 in-protocol 447 variants, 13 registered false alarms (all 'id'); t4 357 instances, 0 disagreements; CLI e2e exit codes as expected"
+  },
+  {
+   "target": "audit: independent re-implementation on own backend and own faults",
+   "status": "PASS",
+   "notes": "300 ISA circuits (own heavy-hex d=7 GenericBackendV2, own T5 placement, own text-level faults); own analytic ideal law = delivered circuits to 6.3e-15; benign 102: 0 false alarms (own, registered, hardened); law-changing 132: own 132, hardened 132, registered 110/110 target/KAT but blind on 4/6 KF and on CAL (no CAL check); law-preserving 66: registered 0, hardened 47, own 43; TVD agreement own vs registered 4.6e-15.  Confirms the audit part's claims, incl. the registered audit's KF/CAL/placement blind spots"
+  },
+  {
+   "target": "audit: hardened audit usable for a re-blinded (or v4.1) run",
+   "status": "FAIL",
+   "notes": "FINDING: referee_isa_audit.py reads the rev-1 campaign and the w8 manifest at fixed paths -> 'an ISA file of the job is missing' with fresh IDs; the library isa_audit.audit_job works with fresh IDs (Job A 7/7, Job B 17/17 SUBMIT_ALLOWED).  The guide uses it only as an optional extra; the audit part recommends it as mandatory"
+  },
+  {
+   "target": "secrets: own tests re-run (t1-t4)",
+   "status": "PASS",
+   "notes": "14/14, 8/8, 5/5, 7/7 checks true"
+  },
+  {
+   "target": "secrets: re-blinding in a scratch git repo + autosync copy",
+   "status": "PASS",
+   "notes": "prepare with the real CLI; 0 sealed paths and 0 blobs with sealed values (salt, renamed-QASM hashes, sealed file hashes) in the remote; verify-public ok; open needs --confirm-unblind; verify-opening --deep ok; key exchange and another run's opening rejected"
+  },
+  {
+   "target": "secrets: attacker's view of the public files",
+   "status": "PASS",
+   "notes": "31 digests in the public files, 0 unexplained by the public repository, 0 sealed-file digests, 0 renamed-circuit digests (169 candidates), 0 old IDs, 0 sealed strings; derived registration = rev 1 after role normalisation (jobs identical; only analyst/pins/reblinding differ); role blocks sorted by fresh ID"
+  },
+  {
+   "target": "secrets: extra prepare tampers",
+   "status": "FAIL",
+   "notes": "refused: path-traversal label, symlinked sealed root into a tracked dir, git missing, public root inside sealed root, label reuse; --git-check off and a negated parent .gitignore still push 0 sealed files.  FINDING: the refused symlink/tracked --sealed-root case leaves a '.gitignore' ('*') in the tracked directory (written before the git check, not rolled back)"
+  },
+  {
+   "target": "secrets: public directory git-ignored",
+   "status": "FAIL",
+   "notes": "FINDING: with hw_public ignored (e.g. such a leftover '*'), prepare reports public_dir_ignored but succeeds; autosync pushes 0 of the 5 public files, so the pre-run commitment is silently not published (only the manual GitHub check in secrets COMMANDS 2.1 catches it).  Fix: refuse when the public dir is ignored"
+  },
+  {
+   "target": "integration: re-blinded registration with guide chain R and tools chain T",
+   "status": "PASS",
+   "notes": "guide s0_preflight with the re-blinded config: pins 20/20, circuits 17/17; guide selftest_offline (all guide commands, fake heavy-hex + Aer) with the re-blinded config: ok, success 10/10, 0 false; tools run_analyst --check-only accepts the derived package (campaign file under its derived name)"
+  },
+  {
+   "target": "guide: own rehearsals re-run (offline, stub runtime)",
+   "status": "PASS",
+   "notes": "both ok, success 10/10, 0 false"
+  },
+  {
+   "target": "guide: appendix-A dry run with Aer in place of IBM",
+   "status": "PASS",
+   "notes": "31 steps as expected: IBM-side commands stop cleanly (qiskit-ibm-runtime absent, no traceback); submit without --confirm, B before the gate, outside-sim-region without the flag, gate without the publication flag, second ISA set, second bundle -> refused; Aer stand-ins for the two submission calls; outcome success 10/10; 0 writes outside $WS; publish/ leakscan 0 findings; analyst dirs = allow-listed files only"
+  },
+  {
+   "target": "guide: extra tamper cases",
+   "status": "PASS",
+   "notes": "refused: planted json.py in the analyst dir, shot file changed after its sha was published, decode changed after the commitment, U_A = 140 s (gate STOP, B refused), QPY swapped (with and without manifest rewrite), tampered campaign with the declared sha, second submission of B.  A changed .qasm copy alone is accepted by design (the QPY bound to the audited text is what is submitted)"
+  },
+  {
+   "target": "guide: provenance of the reference scripts",
+   "status": "FAIL",
+   "notes": "FINDING: the guide's ref/*.py scripts (which add the refusals, the ISA preparation and the submission options) are not hashed into preflight.json or the return bundle and the guide does not ask to publish their sha256 before data; the tools part asks a rev-2 registration for its wrappers while the guide states chain R needs none"
+  },
+  {
+   "target": "ID hygiene of all w12 parts",
+   "status": "PASS",
+   "notes": "registered/old IDs (13) and the 52 fresh IDs of the scratch re-blinding runs: 0 hits in tools, audit_tests, secrets, guide and check; pinned leakscan.py on the check part: 0 findings"
+  },
+  {
+   "target": "safety constraints",
+   "status": "PASS",
+   "notes": "no IBM contact, no credentials, qiskit-ibm-runtime not installed or imported (IBM-side guide steps fail locally); git only in scratch repositories (GIT_CEILING_DIRECTORIES); sealed material only under the scratch directory; no file of w8-w11, verification/ or the other w12 parts written"
+  }
+ ],
+ "n_checks": 20,
+ "n_fail": 5,
+ "overall": "HW PACKAGE PREP: NOT READY: (1) small fixes before a run: budget_hw must refuse submitted caps above the registration; reblind must not leave a .gitignore after a refused prepare and must refuse a git-ignored public directory; the hardened ISA-audit CLI must accept the derived registration and renamed circuits (library already does); record and publish sha256 of guide/ref scripts with the registration sha; state that the referee reads commitments from the public record.  (2) open decisions: kf_gap/v4.1 outcome (hooks tested only with synthetic amendments), status of the derived (re-blinded) registration and of a rev-2 for chain T.  The documented chain R path (with or without re-blinding) passed the full Aer dry run with no failing or leaking step.",
+ "campaign_rev1_sha256": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+ "inputs": [
+  "c0_compare_before_after.json",
+  "c0_snapshot_after.json",
+  "c0_snapshot_before.json",
+  "c1_tools_extra.json",
+  "c2_own_audit.json",
+  "c3_secrets_check.json",
+  "c3b_hardened_audit_reblinded.json",
+  "c3c_public_ignored.json",
+  "c4_guide_dryrun.json",
+  "c4b_guide_tampers.json",
+  "c5_id_hygiene.json",
+  "c6_rerun_summary.json"
+ ]
+}
