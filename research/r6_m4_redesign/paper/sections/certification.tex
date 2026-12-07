@@ -110,7 +110,8 @@ default levels check the implementation; they cannot check a probability of this
 wrong constant, or pipeline errors that relabel records. No statistical rule can exclude these
 without an exact noise model; KATs, canaries and reported margins are the only defences.
 (b) Key-free $u$--$v$ dependence (readout crosstalk, drift, leakage) when the key that produced
-the data is not a weak maximiser. (c) Non-identically distributed product laws: part (i) needs
+the data is not a weak maximiser; Section~\ref{sec:limits:keyfree} reports how the campaign gates
+handle simulated cases. (c) Non-identically distributed product laws: part (i) needs
 i.i.d.\ shots and an outcome-independent row order; a sequence of different product laws can be
 certified. (d) Increasing $N$ after looking at target data: $E_I$ is not a supermartingale in
 $N$, so $N$ must be fixed before the target data (fixing it from KAT data is allowed). (e)
@@ -131,6 +132,23 @@ $\E_Q[f_d-f_j]=\sum_x\Delta_Q(x)(f_d-f_j)(x)+\E_{B_Q}[f_d-f_j]$ contains a backg
 can have either sign whatever the key. For a double-centred statistic this term is of second
 order in the deviation of the marginals from uniform. A numerical check of the lemma on random
 product laws agreed to \centringLemmaErr.
+
+\paragraph{Gates that can only stop.} In campaigns v4 and v4.1 (Section~\ref{sec:hardware}),
+\ruleS{} is wrapped by gates and validity rules (KAT and KF gates, canaries, an order guard, Job B
+validity rules) that can only stop a campaign or void a job. Such rules cannot raise the per-key
+false-certification probability: a reported false certification requires that \ruleS{} certify a
+wrong key, and the gates decided from Job A data are fixed before the target data exist. On this
+basis the v4 theory note (\path{r6_m4_redesign/w9_rules3/THEOREM_v4.md}: its proposition on the
+KF gate and its theorem on the whole procedure) shows that the registered v4 procedure, including
+its KAT-only second attempt, keeps the bound \boundPerKey{} per key for
+laws in class (i) or (ii); the proof review V-proof2 found no wrong step. The gate KF-G added in
+v4.1 also only stops, so by the same argument it cannot raise the bound; the verification of v4.1 is
+\lcVFourOnePending. The gates matter for laws outside classes (i) and (ii), where no bound holds and
+they are the only defence (Section~\ref{sec:limits:keyfree}). A gate's own false-stop rate is
+bounded by its level only if the control data follow an exact product law. The noisy law of the
+delivered KF circuit is not exactly a product law (mutual information up to
+\MfourHHFiveKFMutualInfo{} nats per shot in the M4H verifier's computation), so that rate is
+supported by simulation only.
 
 \subsection{Choosing the statistic: a negative result and pre-registration}\label{sec:cert:prereg}
 
@@ -183,6 +201,47 @@ treats keys within a relative \tieTol{} of the best $D_0$ log-likelihood as tied
 smallest; it differed from both other implementations by up to \pdcTieVevalTwoMaxDiff{} nats on
 \pdcTieVevalTwoTables{} tables, with $N=\pdcTieVevalTwoNLo$ and \pdcTieVevalTwoNHi. No
 certification decision changed, and validity is unaffected, because any tie rule is a function of
-$D_0$ alone. Decision H-D4 of milestone M4H plans a pre-registration v3 that adds this tolerance
-rule (relative \tieTol, smallest key) for campaign v4. Pre-registration v3 belongs to the
-running milestone M4H and is not reported here; every result in this paper uses v2.
+$D_0$ alone. Decision H-D4 of milestone M4H added this tolerance rule (relative \tieTol, smallest
+key) as pre-registration v3, which leaves the statistic, the pair tests and the thresholds of v2
+unchanged. The M4R results of Section~\ref{sec:results} use v2; campaign v4 and the M4H results of
+Section~\ref{sec:hardware} use v3.
+
+\subsection{Other prime orders}\label{sec:cert:general}
+
+The follow-up study F1 generalised \ruleS{} to any prime order $r$ (statement and proof in
+\path{r8_followup/frontier_stats/THEOREM_F.md}, implementation \path{rule_sr.py}, numerical tables
+for the primes $\numGroupOrder\le r\le\lcGenRMax$). It is a proposal: no rule for
+$r\neq\numGroupOrder$ is pre-registered, and none has been applied to any data. Keys run over
+$\{1,\dots,r-1\}$, there are $(r-1)(r-2)$ ordered pairs, and each candidate key must pass $r-2$
+pair tests. Each register has $m$ stages, the number of binary digits of $r$, so there are
+$M_aM_b=\lcGenCellsSmall$ cells for $r\le\lcGenRSmallMax$ and \lcGenCellsLarge{} cells for
+$\lcGenRLargeMin\le r\le\lcGenRMax$. The statistic keeps the formula of the frozen parameters with
+$\numCells$ replaced by $M_aM_b$, visibility vectors of length $m$ fixed before the data and
+$M_a\times M_b$ double centring; the $\theta$ grid, the split and the independence numerator are
+unchanged. The levels are
+\[\alpha_1(r)=\frac{\lcGenBeta}{r-2},\qquad\alpha_2=\alphaTwo .\]
+Part (ii) of Theorem~\ref{thm:rules} then reads
+$\Prob(\text{\ruleS{} certifies some } j\neq d)\le(r-2)\,\alpha_1(r)=\lcGenBeta$: the union runs over
+the $r-2$ fixed tests $(j,d)$, not over all ordered pairs, and the proof is otherwise unchanged.
+Part (i) does not involve $r$, and Lemma~\ref{lem:centre} holds for $M_a\times M_b$ grids (numerical
+check \lcGenCentringErr). Hence the per-key bound $\max(\alpha_2,(r-2)\alpha_1(r))=\lcGenBeta\le
+\critFbound$ holds for every prime $r$. At $r=\numGroupOrder$ the rule is the frozen \ruleS: on
+\lcGenEquivTables{} tables of both designs the implementation reproduced every intermediate value of
+the frozen code (largest difference \lcGenEquivMaxDiff, \lcGenEquivMismatch{} decision differences).
+
+Multiplicity costs little. The pair threshold $\log(1/\alpha_1(r))$ rises from \logThreshold{} nats
+at $r=\numGroupOrder$ to \lcGenThrRMax{} nats at $r=\lcGenRMax$ (\lcGenThrRise{} nats more), and the
+largest of these thresholds, used for every $r$, gives one rule for all primes up to \lcGenRMax{}
+with the same per-key bound. In simulated model laws whose stage visibilities and signal fraction
+were fixed at the \Kmedian{} fit, the threshold increase raised $\NNinety$ by at most
+\lcGenAlphaFactorPct{} at $r=\lcGenRMax$; the larger changes of $\NNinety$ with $r$ came from the
+signal (these are power figures, not part of the theorem; Section~\ref{sec:limits}). The swap
+symmetry of the ideal law, $P(v,u\mid d)=P(u,v\mid d^{-1})$ with $d^{-1}$ the inverse modulo $r$,
+holds for every prime $r$ when $m_a=m_b$ (numerical check \lcGenSwapErr), so KAT keys must avoid
+$\{1,r-1\}$. The union bound over a campaign with all $r-1$ keys as targets is
+$(r-1)\,\lcGenBeta$, i.e.\ \lcGenCampaignRMax{} at $r=\lcGenRMax$; a campaign-wide \critFbound{}
+needs re-registration with a pair threshold of \lcGenCampThrRMax{} nats at $r=\lcGenRMax$. At loose
+levels (\lcGenLooseHi{} and \lcGenLooseLo) for $r=\lcGenValidRA$ and $r=\lcGenValidRB$, the study
+probed tilted tie laws, exact two-point laws, laws tied with all $r-2$ wrong keys at once and
+product laws; \lcGenValidViol{} of its \lcGenValidChecks{} loose-level checks exceeded their level.
+The default levels cannot be checked by Monte Carlo, as for $r=\numGroupOrder$.

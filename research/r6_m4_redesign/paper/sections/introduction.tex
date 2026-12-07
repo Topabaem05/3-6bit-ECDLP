@@ -21,9 +21,9 @@ Section~\ref{sec:background} reviews them. As described in Tippeconnic's
 preprint~\citep{Tippeconnic2025}, the group is replaced by arithmetic on discrete-log indices, so
 that the controlled addition of $Q$ carries the key as a constant, and a run counts as successful
 if the key is among the decodings of the most frequent outcomes. A Q-Day Prize submission by Lelli
-runs circuits of several strategies on IBM devices, among them semiclassical circuits with qubit
-recycling and, in several strategies, a similar index encoding, and counts a run as successful if any measured candidate passes the classical check
-$[d]G=Q$~\citep{Lelli2026}. Aoki proposes a permutation test with a pre-registered confirmation
+runs circuits of several kinds on IBM devices, among them semiclassical circuits with qubit
+recycling, many with a similar index encoding, and counts a run as successful if any measured
+candidate passes the classical check $[d]G=Q$~\citep{Lelli2026}. Aoki proposes a permutation test with a pre-registered confirmation
 run to separate genuine signal from such check-based recovery, and reports no significant signal
 on an IBM device~\citep{Aoki2026}. A repository by TEYGU Security Research reports recovering all
 non-zero keys of a smaller prime-order curve on an IBM Heron~r2 device with a key-free table
@@ -39,8 +39,9 @@ is replaced by uniformly random outcomes its \emph{null pass rate}. Our re-compu
 published criteria, as we read them, gives substantial values. The criterion
 of~\citep{Tippeconnic2025} (the key is among the decodings of the \icTippTopK{} most frequent
 invertible outcomes) is met in \icTippPassUniform{} of \icNullTrialsPrior{} simulated runs with
-\icTippShots{} uniformly random shots. The any-candidate criterion, with \icLelliShots{} uniformly
-random candidates, includes the true key with probability \icLelliPassLo{} and \icLelliPassHi{}
+\icTippShots{} uniformly random shots (\icTippPassUniformFOneLo{} to \icTippPassUniformFOneHi{} in
+the re-analysis below, with other orders of tied outcomes and other random seeds). The
+any-candidate criterion, with \icLelliShots{} uniformly random candidates, includes the true key with probability \icLelliPassLo{} and \icLelliPassHi{}
 for the \icLelliBitsLo- and \icLelliBitsHi-bit instances of the Lelli submission. These criteria
 were not proposed as statistical tests, and their null pass rates depend on the shot count and
 the group size; we quote them to motivate calibration against nulls, not to judge the hardware
@@ -88,8 +89,8 @@ We state what the code and data show and mark our interpretations.
   only on emulator data (a noise-model simulation) and only in an index-space analysis chosen after
   seeing those data, not in the analysis fixed beforehand.
 \end{itemize}
-None of the claims yields a certified key under our standard. For Lelli and TEYGU this means that the public
-data cannot show a signal, not that there was none; for the Tippeconnic data, a signal below the
+None of the claims yields a certified key under our standard. For Lelli and TEYGU this means that
+the public data cannot show a signal, not that there was none; for the Tippeconnic data, a signal below the
 stated upper limits is not excluded. Separate verifier sessions recomputed these results with
 their own code: they confirmed the Tippeconnic and Lelli re-evaluations and reproduced every
 summary statement on TEYGU and geoAlpine. In our interpretation, a ``true key in a list'' criterion

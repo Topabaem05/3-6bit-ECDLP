@@ -1,5 +1,5 @@
 {
- "test_campaign_sha256": "857fad5ba9577eec6cdb56235462d987f9da62f6ba5f514b32341c0d2933fd9d",
+ "test_campaign_sha256": "8f6f1fa843ac5321d97b1be7de6c506126cd5abf84b3cb1c606e61d9468dd0ed",
  "scenarios": [
   "honest K-median",
   "honest K-layered",
@@ -99,6 +99,13 @@
    "reasons": [],
    "blocked": false
   },
+  "published_record_missing": {
+   "outcome": "no-conclusion",
+   "reasons": [
+    "KF_G_PUBLISHED_RECORD_MISSING"
+   ],
+   "blocked": true
+  },
   "registered_order_submitted": {
    "outcome": "no-conclusion",
    "reasons": [
@@ -153,6 +160,7 @@
    "outcome": "no-conclusion",
    "reasons": [
     "KF_REPLICA_KF_G_FILE_INCONSISTENT",
+    "KF_REPLICA_KF_G_NOT_THE_PUBLISHED_COMMITMENT",
     "KF_REPLICA_KF_G_RECHECK_MISMATCH",
     "KF_REPLICA_KF_G_SHOT_FILE_MISMATCH"
    ],
@@ -161,6 +169,7 @@
   "kfg_A_logE_altered_recommitted": {
    "outcome": "no-conclusion",
    "reasons": [
+    "KF_G_NOT_THE_PUBLISHED_COMMITMENT",
     "KF_G_RECHECK_MISMATCH"
    ],
    "blocked": true
@@ -173,6 +182,15 @@
    "blocked": true
   },
   "kf_only_noise_alarm_suppressed_in_file": {
+   "outcome": "no-conclusion",
+   "reasons": [
+    "KF_G_ALARM",
+    "KF_G_NOT_THE_PUBLISHED_COMMITMENT",
+    "KF_G_RECHECK_MISMATCH"
+   ],
+   "blocked": true
+  },
+  "kf_only_noise_alarm_suppressed_and_published": {
    "outcome": "no-conclusion",
    "reasons": [
     "KF_G_ALARM",
@@ -364,6 +382,6 @@
   "stderr_tail": "",
   "ok": true
  },
- "sec": 20.0,
+ "sec": 20.9,
  "note": "the Job B submission order of every chain trial is the draft-seed order (single registered commitment); per-campaign random orders are exercised in p3/p4 (order-invariant analyst path)"
 }

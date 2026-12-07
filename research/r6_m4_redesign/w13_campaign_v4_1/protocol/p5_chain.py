@@ -142,7 +142,8 @@ def main():
             dle = abs(leA - float(b["kfgA_logE"][t]))
             max_dle = max(max_dle, dle)
             mism["kfgA_logE"] += int(dle > 1e-9)
-            g = RF41.gate_decision_v41(ctx, decA, SEALED_KEYS, spA, kfgA)
+            g = RF41.gate_decision_v41(ctx, decA, SEALED_KEYS, spA, kfgA,
+                                       dict(decode=decA["commitment_sha256"], kfg=kfgA["commitment_sha256"]))
             mism["gate_v4"] += int((g["frozen_action"] == "RUN_B") != bool(b["run_b_v4"][t]))
             mism["gate_v41"] += int((g["action"] == "RUN_B") != bool(b["run_b_v41"][t]))
             decodes, kfgs, shots = {"A": decA}, {"A": kfgA}, {"A": spA}
@@ -174,7 +175,8 @@ def main():
                     d = tempfile.mkdtemp(prefix="w13p_kf_", dir=TMP)
                     shutil.copyfile(spA, os.path.join(d, "shots_A.json"))
                     keep_example["kfonly"] = dict(decA=decA, kfgA=kfgA, spA=os.path.join(d, "shots_A.json"))
-            res41 = RF41.campaign_referee_v41(ctx, decodes, kfgs, SEALED_KEYS, shots, recB, sealed_order)
+            pub = {j: dict(decode=decodes[j]["commitment_sha256"], kfg=kfgs[j]["commitment_sha256"]) for j in decodes}
+            res41 = RF41.campaign_referee_v41(ctx, decodes, kfgs, SEALED_KEYS, shots, recB, sealed_order, pub)
             mism["outcome_v41"] += int(res41["outcome"] != b["per"]["v41"]["outcome"][t])
             if spec_ is None or spec_.get("b_slots") is None:
                 sf = {k: V.loadj(v) for k, v in shots.items()}
@@ -194,8 +196,13 @@ def main():
     tam = {}
     ex = keep_example["example"]
 
-    def walk(decB=None, kfgB=None, recB=None, so=sealed_order, kfgA=None, decA=None, spA=None):
+    def walk(decB=None, kfgB=None, recB=None, so=sealed_order, kfgA=None, decA=None, spA=None, honest_kfgA=None,
+             published="honest"):
         decodes = {"A": decA or ex["decA"], "B": decB or ex["decB"]}
+        if published == "honest":           # the PUBLIC record holds the honest analyst commitments
+            published = {"A": dict(decode=decodes["A"]["commitment_sha256"],
+                                   kfg=(honest_kfgA or ex["kfgA"])["commitment_sha256"]),
+                         "B": dict(decode=decodes["B"]["commitment_sha256"], kfg=ex["kfgB"]["commitment_sha256"])}
         kf = {"A": ex["kfgA"] if kfgA is None else kfgA, "B": ex["kfgB"] if kfgB is None else kfgB}
         if kfgA == "MISSING":
             kf.pop("A")
@@ -203,8 +210,9 @@ def main():
             kf.pop("B")
         shots = {"A": spA or ex["spA"], "B": ex["spB"]}
         return RF41.campaign_referee_v41(ctx, decodes, kf, SEALED_KEYS, shots, recB if recB != "MISSING" else None,
-                                         so)
+                                         so, published)
     tam["honest"] = walk(recB=ex["recB"])
+    tam["published_record_missing"] = walk(recB=ex["recB"], published={})
     r = copy.deepcopy(ex["recB"])
     r["submitted_ids"] = list(regB)
     r["returned_metadata_ids"] = list(regB)
@@ -236,8 +244,12 @@ def main():
         k4["alarm"], k4["reasons"] = False, []
         core = {kk: vv for kk, vv in k4.items() if kk != "commitment_sha256"}
         k4["commitment_sha256"] = AN.kfg_commitment(core)
-        tam["kf_only_noise_alarm_suppressed_in_file"] = walk(recB=ex["recB"], kfgA=k4, decA=ko["decA"], spA=ko["spA"])
-        tam["kf_only_noise_honest_file"] = walk(recB=ex["recB"], kfgA=ko["kfgA"], decA=ko["decA"], spA=ko["spA"])
+        tam["kf_only_noise_alarm_suppressed_in_file"] = walk(recB=ex["recB"], kfgA=k4, decA=ko["decA"], spA=ko["spA"],
+                                                             honest_kfgA=ko["kfgA"])
+        tam["kf_only_noise_alarm_suppressed_and_published"] = walk(recB=ex["recB"], kfgA=k4, decA=ko["decA"],
+                                                                   spA=ko["spA"], honest_kfgA=k4)
+        tam["kf_only_noise_honest_file"] = walk(recB=ex["recB"], kfgA=ko["kfgA"], decA=ko["decA"], spA=ko["spA"],
+                                                honest_kfgA=ko["kfgA"])
     expect_stop_or_invalid = {k: k != "honest" for k in tam}
     tam_res = {}
     for k, v in tam.items():

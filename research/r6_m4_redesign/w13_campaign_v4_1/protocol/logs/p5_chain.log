@@ -1,17 +1,24 @@
-honest K-median {'success': 30} {'success': 30} {} 4.1
-honest K-layered {'success': 20} {'success': 20} {} 6.9
-honest K-median-x1.5 {'success': 20} {'success': 20} {} 9.5
-honest K-median-x2 {'no-conclusion': 20} {'no-conclusion': 20} {} 10.3
-KF-only copy eps=0.30 (KF-G is the only blocker) {'no-conclusion': 20} {'no-conclusion': 3, 'success': 17} {} 12.8
-copy eps=0.20 all PUBs {'no-conclusion': 15} {'no-conclusion': 15} {} 13.4
-map:2,8 eps=0.45 {'no-conclusion': 15} {'partial': 14, 'no-conclusion': 1} {} 15.5
-slot copy eps=0.20 on Job B slots 0-9 {'no-conclusion': 20} {} {} 18.4
-{"identical": true, "mismatches": {"kfgA_logE": 0, "kfgB_logE": 0, "gate_v4": 0, "gate_v41": 0, "outcome_v4": 0, "outcome_v41": 0, "n_ok": 0, "n_false": 0, "validity_v41": 0, "export_refused": 0, "order_verify_fail": 0}, "max_abs_delta_kfg_logE_A_and_B": 0.0, "tamper_all_blocked_as_expected": true, "operator_refusals_ok": true, "sec": 20.0}
+honest K-median {'success': 30} {'success': 30} {} 4.3
+honest K-layered {'success': 20} {'success': 20} {} 7.1
+honest K-median-x1.5 {'success': 20} {'success': 20} {} 10.0
+honest K-median-x2 {'no-conclusion': 20} {'no-conclusion': 20} {} 10.9
+KF-only copy eps=0.30 (KF-G is the only blocker) {'no-conclusion': 20} {'no-conclusion': 3, 'success': 17} {} 13.4
+copy eps=0.20 all PUBs {'no-conclusion': 15} {'no-conclusion': 15} {} 14.0
+map:2,8 eps=0.45 {'no-conclusion': 15} {'partial': 14, 'no-conclusion': 1} {} 16.2
+slot copy eps=0.20 on Job B slots 0-9 {'no-conclusion': 20} {} {} 19.3
+{"identical": true, "mismatches": {"kfgA_logE": 0, "kfgB_logE": 0, "gate_v4": 0, "gate_v41": 0, "outcome_v4": 0, "outcome_v41": 0, "n_ok": 0, "n_false": 0, "validity_v41": 0, "export_refused": 0, "order_verify_fail": 0}, "max_abs_delta_kfg_logE_A_and_B": 0.0, "tamper_all_blocked_as_expected": true, "operator_refusals_ok": true, "sec": 20.9}
 {
 "honest": {
 "outcome": "success",
 "reasons": [],
 "blocked": false
+},
+"published_record_missing": {
+"outcome": "no-conclusion",
+"reasons": [
+"KF_G_PUBLISHED_RECORD_MISSING"
+],
+"blocked": true
 },
 "registered_order_submitted": {
 "outcome": "no-conclusion",
@@ -67,6 +74,7 @@ slot copy eps=0.20 on Job B slots 0-9 {'no-conclusion': 20} {} {} 18.4
 "outcome": "no-conclusion",
 "reasons": [
 "KF_REPLICA_KF_G_FILE_INCONSISTENT",
+"KF_REPLICA_KF_G_NOT_THE_PUBLISHED_COMMITMENT",
 "KF_REPLICA_KF_G_RECHECK_MISMATCH",
 "KF_REPLICA_KF_G_SHOT_FILE_MISMATCH"
 ],
@@ -75,6 +83,7 @@ slot copy eps=0.20 on Job B slots 0-9 {'no-conclusion': 20} {} {} 18.4
 "kfg_A_logE_altered_recommitted": {
 "outcome": "no-conclusion",
 "reasons": [
+"KF_G_NOT_THE_PUBLISHED_COMMITMENT",
 "KF_G_RECHECK_MISMATCH"
 ],
 "blocked": true
@@ -87,6 +96,15 @@ slot copy eps=0.20 on Job B slots 0-9 {'no-conclusion': 20} {} {} 18.4
 "blocked": true
 },
 "kf_only_noise_alarm_suppressed_in_file": {
+"outcome": "no-conclusion",
+"reasons": [
+"KF_G_ALARM",
+"KF_G_NOT_THE_PUBLISHED_COMMITMENT",
+"KF_G_RECHECK_MISMATCH"
+],
+"blocked": true
+},
+"kf_only_noise_alarm_suppressed_and_published": {
 "outcome": "no-conclusion",
 "reasons": [
 "KF_G_ALARM",
