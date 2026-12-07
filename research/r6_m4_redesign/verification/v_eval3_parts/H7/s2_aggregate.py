@@ -111,6 +111,25 @@ def main():
         producer_rule_decision_mismatch_direct=sum(r["direct"][str(N)]["producer_rule_decision_mismatch"] for r in runs for N in Ns),
         tables_evaluated=dict(paired=2 * len(runs) * len(Ns) * runs[0]["paired"]["8192"]["T"],
                               direct=sum(r["direct"][str(N)]["tables"] for r in runs for N in Ns)))
+    # exact two-sample test (Fisher) of direct Aer tables vs dmsim tables, every (file, N) of targets and KATs
+    from scipy.stats import fisher_exact
+    fp, fp_steep = [], []
+    for r in keyed:
+        for N in Ns:
+            b, a = r["direct"][str(N)], r["paired"][str(N)]
+            k, nt = round(b["P_cert"] * b["tables"]), b["tables"]
+            kd, T = round(a["P_cert_dmsim"] * a["T"]), a["T"]
+            pv = float(fisher_exact([[k, nt - k], [kd, T - kd]])[1])
+            fp.append(pv)
+            if STEEP[0] <= a["P_cert_dmsim"] <= STEEP[1]:
+                fp_steep.append(pv)
+    res["P_cert"]["direct_vs_dmsim_fisher"] = dict(
+        n_tests=len(fp), min_p=min(fp), bonferroni_min_p=min(1.0, min(fp) * len(fp)),
+        n_p_below_0_05=sum(x < 0.05 for x in fp), expected_below_0_05_if_null_at_most=0.05 * len(fp),
+        steep_n=len(fp_steep), steep_min_p=min(fp_steep) if fp_steep else None,
+        steep_bonferroni_min_p=min(1.0, min(fp_steep) * len(fp_steep)) if fp_steep else None,
+        note="Wald z of the direct tables is anti-conservative when P is near 0 or 1 (e.g. 1562/1562 vs 0.9983 gives "
+             "z = 4.1 but Fisher p = 0.15); the exact test is the reference.")
     if kf:
         r = kf[0]
         res["KF"] = dict(
@@ -143,7 +162,7 @@ def main():
               (not kf or (res["KF"]["max_abs_dP_stop_paired"] <= TOL_P and res["KF"]["max_abs_dP_stop_direct"] <= TOL_P)))
     st = res["P_cert"]["steep_region"]
     c_steep = (st["n_points"] > 0 and st["max_abs_dP_paired"] <= TOL_P and
-               (st["max_abs_dP_direct"] <= TOL_P or st["max_abs_z_direct"] <= 3.0))
+               (st["max_abs_dP_direct"] <= TOL_P or res["P_cert"]["direct_vs_dmsim_fisher"]["steep_bonferroni_min_p"] >= 0.01))
     c_false = (res["P_cert"]["false_certifications"]["paired_aer"] == 0 and res["P_cert"]["false_certifications"]["direct"] == 0)
     res["checks"] = dict(coverage=c_cov, tvd_consistent_with_multinomial=c_tvd, eta_within_0_005=c_eta,
                          dP_campaign_N_within_0_05=c_camp, dP_steep_region_within_0_05=c_steep, no_false_certification=c_false)
