@@ -20,7 +20,8 @@ import evlib as ev  # noqa: E402
 import figlib as fl  # noqa: E402
 from matplotlib import transforms  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
-from matplotlib.patches import Patch, Rectangle  # noqa: E402
+from matplotlib.patches import Rectangle  # noqa: E402
+from matplotlib.ticker import NullFormatter  # noqa: E402
 
 NAME = "fig2_resources"
 
@@ -36,16 +37,16 @@ def main():
     czd = w4["noiseless"]["cz_by_design"]
     designs = [  # (label, cz_by_design key, colour, hatch)
         ("L-conj", "L-conj|T5|4,4", fl.ROLE["L-conj"], None),
-        ("L-merged\n(structure-\nexposing)", "L-merged|T5|4,4", fl.ROLE["L-merged"], "//"),
+        ("L-merged\n(exposes d)", "L-merged|T5|4,4", fl.ROLE["L-merged"], "//"),
         ("L-direct\n(judged)", "L-direct|T5|4,4", fl.ROLE["L-direct"], None),
-        ("H-direct\n(recommended\nfor hardware)", "H-direct|T5|4,4", fl.ROLE["H-direct"], None),
+        ("H-direct\n(hardware\nchoice)", "H-direct|T5|4,4", fl.ROLE["H-direct"], None),
     ]
     rng = {lab: (czd[k]["cz_range"][0], czd[k]["cz_range"][1]) for lab, k, _, _ in designs}
     cz_ldirect_ref = czd["L-direct|T5|4,4"]["cz_d7"]  # same key as the package circuit (d* = 7)
 
     fl.apply_publication_style(fl.FigureStyle(font_size=16, axes_linewidth=2))
     fig, axes = fl.create_subplots(1, 2, figsize=(15.5, 5.9),
-                                   gridspec_kw={"width_ratios": [1.0, 1.55], "wspace": 0.28})
+                                   gridspec_kw={"width_ratios": [1.0, 1.5], "wspace": 0.26})
 
     # ---------------- (a) CZ per key circuit -------------------------------
     ax = axes[0]
@@ -56,29 +57,25 @@ def main():
     lo = [cz_pkg] + [rng[d[0]][0] for d in designs]
     x = np.arange(len(labels))
     for i in range(len(labels)):
-        ax.bar(x[i], hi[i], 0.68, color=colors[i], edgecolor="black", linewidth=1.5,
+        ax.bar(x[i], hi[i], 0.66, color=colors[i], edgecolor="black", linewidth=1.5,
                hatch=hatches[i], zorder=2)
-        if lo[i] != hi[i]:
-            # lighter segment marks the spread over the 10 key circuits
-            ax.bar(x[i], hi[i] - lo[i], 0.68, bottom=lo[i], color="white", alpha=0.55,
-                   edgecolor="black", linewidth=1.0, zorder=3)
+        # label: single value, or min-max over the 10 key circuits
         txt = fl.fmt_int(hi[i]) if lo[i] == hi[i] else f"{lo[i]}–{hi[i]}"
         ax.annotate(txt, (x[i], hi[i]), xytext=(0, 4), textcoords="offset points",
                     ha="center", va="bottom", fontsize=13)
     ax.set_xticks(x)
-    ax.set_xticklabels(labels, fontsize=12)
+    ax.set_xticklabels(labels, fontsize=11.5)
     ax.set_ylabel("CZ gates per key circuit")
-    ax.set_ylim(0, cz_pkg * 1.16)
+    ax.set_ylim(0, cz_pkg * 1.12)
+    ax.set_xlim(-0.55, len(labels) - 0.45)
     factor = cz_pkg / cz_ldirect_ref
-    ax.annotate("", xy=(x[3], cz_ldirect_ref * 1.05), xytext=(x[0] + 0.25, cz_pkg * 0.93),
-                arrowprops=dict(arrowstyle="->", color=fl.PALETTE["grey_2"], lw=1.8,
-                                connectionstyle="arc3,rad=-0.25"))
-    ax.text(x[1] + 0.05, cz_pkg * 0.78,
-            f"{factor:.1f}× fewer CZ\n(same key: {fl.fmt_int(cz_pkg)} → {cz_ldirect_ref})",
-            fontsize=12, color=fl.PALETTE["grey_2"], ha="left", va="center")
-    ax.legend(handles=[Patch(facecolor="white", edgecolor="black", alpha=0.55,
-                             label="spread over keys 1–10")],
-              loc="upper right", fontsize=11, handlelength=1.2)
+    ax.annotate("", xy=(x[3] - 0.05, cz_ldirect_ref + 0.06 * cz_pkg),
+                xytext=(x[0] + 0.36, cz_pkg * 0.97),
+                arrowprops=dict(arrowstyle="-|>", color=fl.PALETTE["grey_2"], lw=1.8,
+                                mutation_scale=16))
+    ax.text(x[1] + 0.55, cz_pkg * 0.66,
+            f"{factor:.1f}× fewer CZ\nfor the same key\n({fl.fmt_int(cz_pkg)} → {cz_ldirect_ref})",
+            fontsize=12.5, color=fl.PALETTE["grey_2"], ha="left", va="center")
     fl.panel_label(ax, "(a)", x=-0.2)
     ax.set_title("Exact circuits, T5 layout, (m_a, m_b) = (4, 4)", fontsize=13, pad=8)
 
@@ -87,7 +84,7 @@ def main():
     curves = be["curves"]
     styles = {"K-median": ("-", "o", fl.ROLE["H-direct-line"]),
               "K-good": ("--", "s", fl.PALETTE["teal"])}
-    ymax_plot = 2.0e6
+    ymax_plot = 8.0e6
     base_cz = be["design"]["base_cz_d7"]
     for setting, (ls, mk, col) in styles.items():
         pts = curves[setting]["points"]
@@ -97,8 +94,8 @@ def main():
         ax.plot(czs[fin], n90[fin], ls, marker=mk, color=col, lw=2.4, ms=6.5, zorder=4,
                 label=f"{setting}, padded circuits")
         if (~fin).any():
-            ax.plot(czs[~fin], np.full((~fin).sum(), ymax_plot * 0.62), linestyle="none",
-                    marker=r"$\uparrow$", ms=15, color=col, zorder=4)
+            ax.plot(czs[~fin], np.full((~fin).sum(), ymax_plot * 0.22), linestyle="none",
+                    marker="^", ms=10, color=col, mec="black", mew=0.8, zorder=4)
         em = curves[setting]["emulated_below_base"]
         ecz = np.array([p["cz_effective_d7"] for p in em], dtype=float)
         en = np.array([p["n90_worst"] for p in em], dtype=float)
@@ -106,8 +103,9 @@ def main():
         ax.plot(ecz, en, linestyle="none", marker=mk, mfc="white", mec=col, mew=1.8, ms=6.5,
                 zorder=4)
     ninf = [p["cz_d7"] for p in curves["K-median"]["points"] if not np.isfinite(p["n90_worst"])]
-    ax.text(min(ninf), ymax_plot * 0.98, "K-median: not certifiable\n(N90 = ∞)", fontsize=11,
-            color=fl.ROLE["H-direct-line"], ha="left", va="top")
+    ax.text(2950, ymax_plot * 0.85,
+            f"▲ K-median, ≥ {min(ninf):,} CZ:\nN90 = ∞ (not certifiable)", fontsize=11,
+            color=fl.ROLE["H-direct-line"], ha="right", va="top")
 
     # reference shot budgets and crossings
     cross_keys = sorted(curves["K-median"]["crossings_worst_key"].keys(),
@@ -131,13 +129,13 @@ def main():
              ("L-direct", rng[designs[2][0]], fl.ROLE["L-direct"], None),
              ("L-conj", rng[designs[0][0]], fl.ROLE["L-conj"], None),
              ("package", (cz_pkg, cz_pkg), fl.ROLE["package"], None)]
-    for j, (lab, (a, b), col, hat) in enumerate(bands):
+    label_y = {"H-direct": 0.095, "L-merged": 0.165, "L-direct": 0.095, "L-conj": 0.095,
+               "package": 0.095}
+    for lab, (a, b), col, hat in bands:
         w = max(b - a, cz_pkg * 0.012)
-        y0 = 0.035 if j % 2 == 0 else 0.095
-        ax.add_patch(Rectangle(
-            (a, y0), w, 0.045, transform=trans, facecolor=col, edgecolor="black", lw=1.0,
-            hatch=hat, zorder=6, clip_on=False))
-        ax.text(a + w / 2, y0 + 0.055, lab, transform=trans, ha="center", va="bottom",
+        ax.add_patch(Rectangle((a, 0.03), w, 0.05, transform=trans, facecolor=col,
+                               edgecolor="black", lw=1.0, hatch=hat, zorder=6, clip_on=False))
+        ax.text(a + w / 2, label_y[lab], lab, transform=trans, ha="center", va="bottom",
                 fontsize=10.5, zorder=6)
     ax.set_xscale("log")
     ax.set_yscale("log")
@@ -145,6 +143,7 @@ def main():
     ax.set_ylim(60, ymax_plot)
     ax.set_xticks([150, 200, 300, 500, 700, 1000, 1500, 2000, 3000])
     ax.set_xticklabels(["150", "200", "300", "500", "700", "1000", "1500", "2000", "3000"])
+    ax.xaxis.set_minor_formatter(NullFormatter())
     ax.set_xlabel(f"CZ gates in the circuit (padded H-direct family, reference key {dstar})")
     ax.set_ylabel("Worst-key N90 under rule R (shots per key)")
     handles = [Line2D([], [], color=styles["K-median"][2], ls="-", marker="o", lw=2.4,
@@ -155,7 +154,7 @@ def main():
                       label=f"below {base_cz} CZ: error-scaled emulation"),
                Line2D([], [], color=fl.ROLE["guide"], ls="none", marker="D", mfc="white",
                       mew=2, label="interpolated crossing")]
-    ax.legend(handles=handles, loc="upper left", fontsize=11, ncol=2, columnspacing=1.0)
+    ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.0, 0.83), fontsize=11, ncol=1)
     fl.panel_label(ax, "(b)", x=-0.12)
     ax.set_title("Break-even: identity CZ pairs added to H-direct (W4, rule R)", fontsize=13, pad=8)
 
@@ -168,7 +167,7 @@ def main():
     caption = (
         f"Two-qubit-gate cost and break-even. (a) CZ count per key circuit for the original package "
         f"circuit ({fl.fmt_int(cz_pkg)} CZ, key {dstar} only) and the redesigned (4,4) circuits on the T5 layout; "
-        f"bars span the minimum to maximum over keys 1-10 (L-conj {rng[designs[0][0]][0]}-{rng[designs[0][0]][1]}, "
+        f"labels give the minimum to maximum over keys 1-10 (L-conj {rng[designs[0][0]][0]}-{rng[designs[0][0]][1]}, "
         f"L-merged {rng[designs[1][0]][0]}-{rng[designs[1][0]][1]} [structure-exposing, d readable from the "
         f"circuit, hatched], L-direct {rng[designs[2][0]][0]}-{rng[designs[2][0]][1]}, H-direct "
         f"{rng[designs[3][0]][0]}-{rng[designs[3][0]][1]}). (b) Worst-key N90 under rule R for H-direct circuits "

@@ -83,15 +83,15 @@ def validate():
     cz, strong noise.  Exact law from dmsim; Aer must agree (TVD within the multinomial null); the wrong readout
     semantics must be rejected."""
     import math
-    ops = [("rz", 1, math.pi / 2), ("sx", 1), ("rz", 1, math.pi / 2), ("cz", 1, 0), ("sx", 0), ("cz", 1, 2),
-           ("rz", 1, math.pi / 2), ("sx", 1), ("rz", 1, math.pi / 2), ("measure", 1, ("ca", 0)),
-           ("if", ("ca", 0), [("x", 1)]),
-           ("rz", 1, math.pi / 2), ("sx", 1), ("rz", 1, math.pi / 2), ("cz", 1, 0), ("sx", 2), ("cz", 1, 2),
-           ("if", ("ca", 0), [("rz", 1, -math.pi / 2)]),
-           ("rz", 1, math.pi / 2), ("sx", 1), ("rz", 1, math.pi / 2), ("measure", 1, ("ca", 1)),
-           ("if", ("ca", 1), [("x", 1)]),
-           ("rz", 1, 0.7), ("sx", 1), ("cz", 1, 0), ("rz", 1, math.pi / 2), ("sx", 1), ("measure", 1, ("cb", 0)),
-           ("if", ("cb", 0), [("x", 1)])]
+    H = [("rz", 1, math.pi / 2), ("sx", 1), ("rz", 1, math.pi / 2)]
+    # qubit 0 is prepared in |1> (CZ with it acts as Z on the control, no dephasing), so the control's state at the
+    # start of each stage -- i.e. the readout / conditional-reset semantics -- changes the outcome law.
+    ops = ([("x", 0)] + H + [("cz", 1, 0), ("cz", 1, 2), ("rz", 1, 0.3)] + H +
+           [("measure", 1, ("ca", 0)), ("if", ("ca", 0), [("x", 1)])] +
+           H + [("rz", 1, 0.7), ("cz", 1, 0), ("sx", 2), ("cz", 1, 2), ("if", ("ca", 0), [("rz", 1, -math.pi / 2)])] +
+           H + [("measure", 1, ("ca", 1)), ("if", ("ca", 1), [("x", 1)])] +
+           H + [("rz", 1, 0.4), ("cz", 1, 0)] + H + [("measure", 1, ("cb", 0)), ("if", ("cb", 0), [("x", 1)])] +
+           H + [("rz", 1, -0.9)] + H + [("measure", 1, ("cb", 1)), ("if", ("cb", 1), [("x", 1)])])
     prm = dict(e2=0.03, e1=0.01, e_ro=0.3, T1=20e-6, T2=10e-6, t2q=68e-9, t1q=32e-9, t_meas=0.6e-6, t_ff=0.6e-6)
     nz = dmsim.Noise(**prm)
     P = L.p256_to_uv(dmsim.BranchDM(nz).run_ops(ops).probs256())
