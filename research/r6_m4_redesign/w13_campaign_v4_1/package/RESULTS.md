@@ -25,7 +25,7 @@
 | 7 | 강화 ISA 감사 의무화(체인 R `s4c_audit.py` + `s4d_submit.py`) | PASS | c4, c4b H4, 자체 시험 변조 |
 | 8 | w12 점검 묶음 재실행(tools, audit, secrets, guide 자체 시험 + c1, c2, c3, c5) | PASS | c6, c1, c2, c3, c5 |
 | 9 | 안내서 부록 A(v4.1) Aer 건식 실행, 제출 직전까지 | PASS | c4 |
-| 10 | 안내서 변조 19종(w12 G1–G7 + 새 H1–H12) | PASS | c4b |
+| 10 | 안내서 변조 23개(w12 G 사례 9개 + 새 H 사례 14개) | PASS | c4b |
 | 11 | KF-G: 출처 함수와 같음, 정상 잡음 KF 경보 0, 의존 KF 경보, 끝에서 끝까지 관문 STOP | PASS | c7 K1·K2, 자체 시험 |
 | 12 | 보정 사전 job: 회로·평가기가 protocol 초안과 같음, 무잡음 START, 주입 결함 DO_NOT_START, START 없으면 Job A 거부 | PASS | c7 P1, 자체 시험, c4b H5–H8 |
 | 13 | PUB 순서: 데이터 전 약속, RUN_B 뒤에만 공개, 섞어 제출, 등록 순서로 내보내기, 판정 때 검증(불일치 → Job B 무효) | PASS | c4, c4b H9–H11 |
@@ -42,7 +42,7 @@
 
 - `next_job_cap`: 제출 cap이 등록 cap보다 크면 **STOP**(`SUBMITTED_CAP_ABOVE_REGISTERED:<job>`). "cap을 지키지 않음" 판정은 min(제출 cap, 등록 cap) + 5 s 기준이라 운영자 편차가 등록 문턱(138 s)을 옮기지 못한다. bool·문자열·NaN·0 이하 cap은 거부.
 - `record_usage`와 `record_export`도 등록 cap보다 큰 제출 cap을 받지 않는다(운영자 manifest에 그런 값이 들어가지 않음). manifest를 손으로 고쳐 넣어도 `next_job_cap_from_manifest`가 STOP한다.
-- 결과(c1, c7): w12 사례(제출 200 s, U_A = 150 s) → STOP(이유 둘 다), 제출 134 s·U_A = 30 s → STOP, 133 s·U_A = 137 s → 제출(cap 336), 100 s·106 s → STOP, 100 s·104 s → 제출, CLI 종료 코드 4(위반) / 0(등록 cap). c1의 다른 13개 사례는 w12와 같게 통과.
+- 결과(c1, c7): w12 사례(제출 200 s, U_A = 150 s) → STOP(이유 둘 다), 제출 134 s·U_A = 30 s → STOP, 133 s·U_A = 137 s → 제출(cap 336), 100 s·106 s → STOP, 100 s·104 s → 제출, CLI 종료 코드 4(위반) / 0(등록 cap). c1의 나머지 12개 사례는 w12와 같게 통과.
 
 ### 1.3 수정 2·3 — 재블라인드 (`secrets/reblind.py`)
 
@@ -114,7 +114,7 @@
 | c3 secrets 스크래치 git | 8/8 |
 | c5 ID 위생 | 패키지 148개 파일에서 등록·옛·새 ID 0, 고정 leakscan 0건 |
 | **c4 건식 실행(부록 A, v4.1)** | 44단계 모두 기대대로: IBM 명령 7개는 로컬 검사를 모두 통과한 뒤 qiskit-ibm-runtime import에서 멈춤(제출 직전), 의도한 거부 13개, Aer 대역 제출 A·B. 사전 job START, 감사 A 7/7·B 17/17, 결과 success 10/10·거짓 0, KF-G log E A −100.9·B −98.5, PUB 순서 섞어 제출·되돌림·검증·개봉. `$WS` 밖 쓰기 0, publish 12개 leakscan 0건, ID–키 쌍 0 |
-| c4b 변조 | w12 G1–G7 그대로 거부(G5 사본 변경은 설계대로 허용), H1–H12 모두 기대대로, 트레이스백 0 |
+| c4b 변조 | w12 G 사례 9개 그대로(G5 사본 변경은 설계대로 허용, 나머지 거부), 새 H 사례 14개 모두 기대대로, 트레이스백 0 |
 
 - 작업 도중 안내서 파트 파일 두 개(KF-G 시험 사례, 안내서 문장)를 고쳤다. 고친 뒤 안내서 자체 시험, c3·c3b·c3c·c4·c4b·c5·c7을 바이트 동일 미러에서 다시 돌렸고, 그 뒤 두 번째 스냅숏 쌍에서 패키지 파트가 바뀌지 않았다(c0). 읽기 전용 트리(w7–w12, verification, kf_gap)는 점검 전체 동안 바뀌지 않았다.
 
