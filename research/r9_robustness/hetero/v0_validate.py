@@ -27,13 +27,6 @@ import numpy as np  # noqa: E402
 import hlib as H  # noqa: E402
 
 
-def markov_cal_law(pattern, e01, e10, pre_x=False):
-    """CAL-type circuit on the control only: cycle i: x if p_i (pattern of the circuit), measure, if(rec) x.
-    CALZ / CALZXT: no pattern x (pattern 0..0); CALT: x where p_i = 1; CALA..CALD: x before cycle i iff the
-    pattern bit flips relative to the previous expected record (QASM read from the file instead: see main)."""
-    raise NotImplementedError
-
-
 def chain_law(xs, e01, e10):
     """xs[i] = 1 if an x gate precedes measurement i (unconditional).  Start |0>.  Exact law over 8-bit records."""
     dist = {(0, ()): 1.0}          # (true state, record prefix) -> prob
@@ -148,8 +141,6 @@ def main():
     res["asym_readout_vs_chain_max_abs"] = max(asym.values())
     res["asym_readout_cases"] = asym
     print("4 asym readout", res["asym_readout_vs_chain_max_abs"], flush=True)
-    # 4b. a wrong semantics (state follows the record) must be detected by the same check
-    # (negative control: post-measurement state = recorded bit -> records never form error pairs)
     # 5. per-qubit placement sensitivity
     base = H.setting_noise("K-median")
     sens = {}
