@@ -10,7 +10,7 @@
 
 **`package/guide`를 문자 그대로 따르면 동결 v4.2 등록으로 하드웨어를 실행할 준비가 되지 않았다.** Blocker 4개를 찾았다.
 
-1. **B1 — 잘못된 안내서 사본.** 동결 등록이 고정한 안내서와 체인 R 스크립트는 `integrate/chain/guide/`(OPERATOR_GUIDE_KO.md d00d1021…)에 있다. `package/guide/`는 통합 전 사본이고 코드 파일 11개가 다르다. 패키지의 사전 점검과 재블라인드 검사기는 이 불일치를 잡지 못했다(PREFLIGHT OK, DERIVE CHECK PASS).
+1. **B1 — 잘못된 안내서 사본.** 동결 등록이 고정한 안내서와 체인 R 스크립트는 `integrate/chain/guide/`(OPERATOR_GUIDE_KO.md d00d1021…)에 있다. `package/guide/`는 통합 전 사본이고 안내서 2개, 코드 파일 11개, 재블라인드 규칙 파일 1개의 sha256이 다르다. 패키지의 사전 점검과 재블라인드 검사기는 이 불일치를 잡지 못했다(PREFLIGHT OK, DERIVE CHECK PASS).
 2. **B2 — 블라인드 누설.** 패키지 §2의 재블라인드 도구(v1 규칙 380ca6be…)로 만든 인스턴스는 공개 파일만으로 σ를 복구할 수 있다. 등록된 회귀 시험 `t_sigma_leak_enum.py`가 7,257,600개 배정 중 정확히 1개를 찾았고(16.3 s), 그것이 봉인 대응표와 같았다. 등록 자체가 v1을 "σ 복구 가능"으로 기록하고 있다.
 3. **B3 — 관문 A가 항상 STOP.** 같은 흐름에서 관문 A가 `EXPORT_FIDELITY_NOT_CHECKED`로 멈춘다. 등록 규칙은 심판의 다시 가져오기(`s4g_referee.py refetch`)를 요구하지만 패키지 스크립트와 안내서에 그 단계가 없다. 하드웨어였다면 프로브·PRE·A의 QPU 시간을 쓴 뒤 결론 없음으로 끝난다.
 4. **B4 — 종료 기록과 반환 묶음을 만들 수 없음.** 종료 기록 `s4g_referee.py final`이 `TypeError: unseal() missing 1 required positional argument: 'published'`로 죽고, `s6_package.py`는 그 때문에 거부한다. 안내서의 필수 예행연습(§1.2 (a))은 `"ok": false`도 아닌 처리되지 않은 예외(rc 1)로 끝나고 `rehearsal.json`을 쓰지 않는다.

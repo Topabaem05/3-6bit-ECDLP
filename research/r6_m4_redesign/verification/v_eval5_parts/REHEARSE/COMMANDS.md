@@ -123,7 +123,7 @@ $PY2 -I $G/s6_package.py --ws $WS                                             # 
 ```bash
 grep -rn EXPORT_FIDELITY_NOT_CHECKED $R6 --include='*.py'                      # integrate/chain/protocol42/referee_v42.py export_check
 grep -n "s4g_referee\|OPERATOR_GUIDE\|REBLIND_V4X_RULE\|version_note" $REG     # registration pins integrate/chain/guide, not package/guide
-# sha256 comparison package/{guide,protocol42,secrets} vs integrate/chain/{...}: 11 code/guide files differ (RESULTS.md B1)
+# sha256 comparison package/{guide,protocol42,secrets} vs integrate/chain/{...}: 2 guide files, 11 code files and 1 rule file differ (RESULTS.md B1)
 $PY1 -I -B $R6/w14_campaign_v4_2/integrate/tools/t_sigma_leak_enum.py --instance $INST --workers 6 --check-sealed \
     --extra-public $WS/publish --json $SCR/sealed_leak/leak_v1.json             # 16.3 s: sigma_recoverable true, 1 match / 7,257,600
 # .pyc demonstration on scratch copies of derive_check.py / reblind_v4x.py / hwlib.py / s4p_order.py: __pycache__ written next to them
