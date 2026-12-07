@@ -246,8 +246,11 @@ def main(argv=None):
         rem, raw = H.remaining_usage(svc)
         if rem is None:
             rem = a.remaining_s
+        # campaign reserve + the most this probe can cost (its cap, or its pessimistic model cost if the cap
+        # turned out not to be enforced: P2 tests exactly that)
         need = H.load_pinned(cfg, campaign, "budget").hard_cap_table(campaign)["worst_sum_caps_s"] + \
-            float(campaign["constants"].get("caps_safety_s", 10.0)) + plan["cap_s"]
+            float(campaign["constants"].get("caps_safety_s", 10.0)) + \
+            max(plan["cap_s"], plan["predicted_usage_s"]["pess_per_pub"])
         if rem is None:
             raise SystemExit("REFUSED: remaining usage unknown; read it on the IBM dashboard and pass --remaining-s")
         if rem < need:

@@ -241,10 +241,19 @@ def task(args):
             rows.append(dict(family=fam, params=par, role=e["role"], key=e["key"], applied=False,
                              note=f"not compilable: {ex}"[:120]))
             continue
+        except Exception as ex:           # noqa: BLE001  (recorded as an error row, never silently dropped)
+            rows.append(dict(family=fam, params=par, role=e["role"], key=e["key"], applied=False,
+                             error=f"{type(ex).__name__}: {ex}"[:200]))
+            continue
         if not applied or txt is None:
             rows.append(dict(family=fam, params=par, role=e["role"], key=e["key"], applied=False, note=note))
             continue
-        r = RN.run_audit(txt, name, phys, cfg, reg, e, prog)
+        try:
+            r = RN.run_audit(txt, name, phys, cfg, reg, e, prog)
+        except Exception as ex:           # noqa: BLE001
+            rows.append(dict(family=fam, params=par, role=e["role"], key=e["key"], applied=False,
+                             error=f"audit {type(ex).__name__}: {ex}"[:200]))
+            continue
         r.update(family=fam, params=par, role=e["role"], key=e["key"], applied=True, note=note, transpile_s=dt)
         if e["role"] == "cal":      # what the registered tool would say if the referee passed CAL with key None
             try:

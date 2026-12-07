@@ -172,48 +172,48 @@ def benign(prog, kind, placement, rng):
     """Identity edits (exact same instrument and CZ skeleton): returns (program, applied, note)."""
     p = _copy(prog)
     ctrl = placement[1]
-    top_g = [i for i, o in enumerate(p.ops) if o[0] == "g" and len(o[3]) == 1]
-    rz_i = [i for i, o in enumerate(p.ops) if o[0] == "g" and o[1] == "rz"]
-    x_i = [i for i, o in enumerate(p.ops) if o[0] == "g" and o[1] == "x"]
+
+    def top_g():
+        return [i for i, o in enumerate(p.ops) if o[0] == "g" and len(o[3]) == 1]
+
+    def rz_i():
+        return [i for i, o in enumerate(p.ops) if o[0] == "g" and o[1] == "rz"]
     if kind == "x_pair":
         for _ in range(5):
-            i = int(rng.choice(top_g))
+            i = int(rng.choice(top_g()))
             q = p.ops[i][3][0]
             p.ops[i + 1:i + 1] = [("g", "x", (), (q,)), ("g", "x", (), (q,))]
         return p, True, "5 x;x pairs inserted"
     if kind == "sx4":
-        i = int(rng.choice(top_g))
+        i = int(rng.choice(top_g()))
         q = p.ops[i][3][0]
         p.ops[i + 1:i + 1] = [("g", "sx", (), (q,))] * 4
         return p, True, "sx^4 inserted"
-    if kind in ("rz_split", "rz_plus_4pi", "rz_plus_2pi") and not rz_i:
+    if kind in ("rz_split", "rz_plus_4pi", "rz_plus_2pi") and not rz_i():
         return p, False, "no rz"
     if kind == "rz_split":
-        for i in sorted(rng.choice(rz_i, size=min(10, len(rz_i)), replace=False).tolist(), reverse=True):
+        r = rz_i()
+        for i in sorted(rng.choice(r, size=min(10, len(r)), replace=False).tolist(), reverse=True):
             g = p.ops[i]
             p.ops[i:i + 1] = [("g", "rz", (g[2][0] / 2,), g[3]), ("g", "rz", (g[2][0] / 2,), g[3])]
         return p, True, "10 rz split in two halves"
     if kind == "rz_plus_4pi":
-        for i in rz_i:
+        for i in rz_i():
             g = p.ops[i]
             p.ops[i] = ("g", "rz", (g[2][0] + 4 * math.pi,), g[3])
         return p, True, "all rz + 4 pi"
     if kind == "rz_plus_2pi":
-        for i in rz_i[::3]:
+        for i in rz_i()[::3]:
             g = p.ops[i]
             p.ops[i] = ("g", "rz", (g[2][0] + 2 * math.pi,), g[3])
         return p, True, "every third rz + 2 pi (global phase -1)"
-    if kind == "rz0":
+    if kind in ("rz0", "id"):
         for _ in range(5):
-            i = int(rng.choice(top_g))
-            p.ops.insert(i, ("g", "rz", (0.0,), (ctrl,)))
-        return p, True, "rz(0) inserted"
-    if kind == "id":
-        for _ in range(5):
-            i = int(rng.choice(top_g))
-            p.ops.insert(i, ("g", "id", (), (ctrl,)))
-        return p, True, "id inserted"
+            i = int(rng.choice(top_g()))
+            p.ops.insert(i, ("g", "rz", (0.0,), (ctrl,)) if kind == "rz0" else ("g", "id", (), (ctrl,)))
+        return p, True, f"{kind} inserted"
     if kind == "x_to_sx2":
+        x_i = [i for i, o in enumerate(p.ops) if o[0] == "g" and o[1] == "x"]
         if not x_i:
             return p, False, "no x"
         for i in sorted(x_i[:10], reverse=True):

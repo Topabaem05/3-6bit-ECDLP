@@ -40,7 +40,12 @@ def task(args):
     rows = []
 
     def add(family, variant, txt, level=None, prog=None, extra=None, t_tr=None):
-        r = RN.run_audit(txt, name, phys, cfg, reg, e, prog)
+        try:
+            r = RN.run_audit(txt, name, phys, cfg, reg, e, prog)
+        except Exception as ex:      # noqa: BLE001  (recorded, never silently dropped)
+            rows.append(dict(family=family, variant=variant, role=e["role"], key=e["key"], snapshot=seed,
+                             error=f"{type(ex).__name__}: {ex}"[:200]))
+            return
         r.update(family=family, variant=variant, role=e["role"], key=e["key"], snapshot=seed, level=level,
                  transpile_s=t_tr)
         if extra:
@@ -73,7 +78,12 @@ def task(args):
             extra=dict(object_equals_dumps_text=bool(fid)))
         rng = np.random.default_rng(C.seed_of(f"t1|{name}"))
         for kind in F.BENIGN_IN_PROTOCOL + F.BENIGN_OUT_OF_PROTOCOL:
-            p2, applied, note = F.benign(p_txt, kind, phys, rng)
+            try:
+                p2, applied, note = F.benign(p_txt, kind, phys, rng)
+            except Exception as ex:      # noqa: BLE001
+                rows.append(dict(family="benign_isa_edit", variant=kind, role=e["role"], key=e["key"], snapshot=seed,
+                                 error=f"generator {type(ex).__name__}: {ex}"[:200]))
+                continue
             if not applied:
                 continue
             fam = "benign_isa_edit" if kind in F.BENIGN_IN_PROTOCOL else "out_of_protocol_edit"
@@ -112,7 +122,8 @@ def main():
             res.append(r)
             if (k + 1) % 10 == 0:
                 print(f"{k + 1}/{len(tasks)} tasks, {time.time() - t0:.0f} s", flush=True)
-    rows = [x for r in res for x in r["rows"]]
+    errs = [x for r in res for x in r["rows"] if "error" in x]
+    rows = [x for r in res for x in r["rows"] if "error" not in x]
     snaps = []
     for s in SNAP_SEEDS:
         si = RN.snapshot(s)
@@ -157,6 +168,7 @@ def main():
                                                and r.get("transpile_s") is not None]) for lv in (0, 1, 2, 3)},
             isa_ops_O1={ro: C.stats([sum(r["count_ops"].values()) for r in rows if r["role"] == ro
                                      and r["variant"] == "O1" and "count_ops" in r]) for ro in ("target", "kat", "kf", "cal")}),
+        errors=errs,
         note="no file IDs; rows aggregated by family / variant / role; synthetic backend, not ibm_kingston",
         sec=round(time.time() - t0, 1))
     # per-role CZ change summary of out-of-protocol variants (counts only)

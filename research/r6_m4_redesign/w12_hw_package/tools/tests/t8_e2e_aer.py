@@ -293,14 +293,19 @@ try:
                                     frozen=frozen_ref({"A": dpaths["A"]}, {"A": spaths["A"]}))
     T["T13_shot_files_swapped"] = dict(hardened=referee(shots={"A": spaths["B"], "B": spaths["A"]}))
 
-    # T14 budget: measured U_A above / below cap_A + 5 s
+    # T14 budget: measured U_A above / below cap_A + 5 s (overrun branch), a normal U_A, and a lowered submitted cap
     capA = int(H.jobs_of(fx)["A"]["max_execution_time_s"])
     over = H.BUH.next_job_cap(campaign, "B", {"A": capA + 6.0})
     under = H.BUH.next_job_cap(campaign, "B", {"A": capA + 4.0})
-    T["T14_budget_cap_not_honoured"] = dict(cap_A=capA, over=dict(U_A=capA + 6.0, stop=over["stop"],
-                                                                  reasons=over["reasons"]),
-                                            under=dict(U_A=capA + 4.0, stop=under["stop"], cap_B=under["cap_s"],
-                                                       total_worst=under["worst_total_if_submitted_s"]))
+    normal = H.BUH.next_job_cap(campaign, "B", {"A": 30.0})
+    lowered = H.BUH.next_job_cap(campaign, "B", {"A": 106.0}, submitted_caps={"A": 100})
+    T["T14_budget_cap_not_honoured"] = dict(
+        cap_A=capA,
+        over=dict(U_A=capA + 6.0, stop=over["stop"], reasons=over["reasons"]),
+        under=dict(U_A=capA + 4.0, stop=under["stop"], reasons=under["reasons"], cap_B=under["cap_s"]),
+        normal=dict(U_A=30.0, stop=normal["stop"], cap_B=normal["cap_s"], forecast_B=normal["forecast"]["forecast_s"],
+                    worst_total=normal["worst_total_if_submitted_s"]),
+        lowered_submitted_cap=dict(cap_A_submitted=100, U_A=106.0, stop=lowered["stop"], reasons=lowered["reasons"]))
 
     # T15 preflight record of another allow-list; T16 commitments of another campaign file
     pre15 = [dict(pres[0], allowlist_sha256="2" * 64)] + pres[1:]
@@ -339,7 +344,12 @@ try:
         "T11": hard_refused(T["T11_manifest_altered"]),
         "T12": hard_refused(T["T12_decode_withheld"]),
         "T13": hard_refused(T["T13_shot_files_swapped"]),
-        "T14": T["T14_budget_cap_not_honoured"]["over"]["stop"] and not T["T14_budget_cap_not_honoured"]["under"]["stop"],
+        "T14": (T["T14_budget_cap_not_honoured"]["over"]["stop"] and
+                "CAP_NOT_HONOURED:A" in T["T14_budget_cap_not_honoured"]["over"]["reasons"] and
+                "CAP_NOT_HONOURED:A" not in T["T14_budget_cap_not_honoured"]["under"]["reasons"] and
+                not T["T14_budget_cap_not_honoured"]["normal"]["stop"] and
+                T["T14_budget_cap_not_honoured"]["normal"]["worst_total"] <= 475 and
+                "CAP_NOT_HONOURED:A" in T["T14_budget_cap_not_honoured"]["lowered_submitted_cap"]["reasons"]),
         "T15": hard_refused(T["T15_preflight_record_other_allowlist"]),
         "T16": hard_refused(T["T16_commitments_other_campaign"]),
         "T00_honest_accepted": not hard_refused(T["T00_honest_inputs_referee_again"])}
