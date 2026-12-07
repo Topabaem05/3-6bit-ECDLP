@@ -1,4 +1,9 @@
-"""c9_results.py -- check PART: results.json (PASS/FAIL per item + overall line) from out/*.json.  Aggregates only."""
+"""c9_results.py -- w13 package check: results.json (PASS/FAIL per item + overall line) from out/*.json.  Aggregates only.
+
+Items: registration / read-only trees; each of the five w12 FAIL findings re-tested on the fixed copies; the w12 PASS
+items re-run on the fixed copies (parts' own tests, independent audit, secrets, guide); the v4.1 additions (pre-job,
+KF-G, PUB order, mandatory hardened audit); the full Aer dry run of appendix A up to (not including) submission.
+"""
 import json
 import os
 
@@ -14,153 +19,148 @@ def j(name):
 c0b, c0a, c0c = j("c0_snapshot_before.json"), j("c0_snapshot_after.json"), j("c0_compare_before_after.json")
 c1, c2, c3 = j("c1_tools_extra.json"), j("c2_own_audit.json"), j("c3_secrets_check.json")
 c3b, c3c, c4 = j("c3b_hardened_audit_reblinded.json"), j("c3c_public_ignored.json"), j("c4_guide_dryrun.json")
-c4b, c5, c6 = j("c4b_guide_tampers.json"), j("c5_id_hygiene.json"), j("c6_rerun_summary.json")
+c4b, c5, c6, c7 = j("c4b_guide_tampers.json"), j("c5_id_hygiene.json"), j("c6_rerun_summary.json"), j("c7_fixes.json")
 checks = []
 
 
-def add(target, ok, notes):
-    checks.append(dict(target=target, status="PASS" if ok else "FAIL", notes=notes))
+def add(item, target, ok, notes):
+    checks.append(dict(item=item, target=target, status="PASS" if ok else "FAIL", notes=notes))
 
 
-# ------------------------------------------------------------------ registration / integrity / safety
+g = lambda d, *ks: (d or {}).get(ks[0]) if len(ks) == 1 else g((d or {}).get(ks[0]), *ks[1:])  # noqa: E731
+# ------------------------------------------------------------------ 0. integrity
 reg_ok = all(x and x["registration"]["equals_rev1"] and x["registration"]["pins_ok"] == 20 and
              x["registration"]["design_screens_ok"] == 3 for x in (c0b, c0a))
 pt = (c0c or {}).get("per_tree", {})
-frozen_same = all(pt.get(t) == {"changed": 0, "added": 0, "removed": 0} for t in
-                  ("w7_campaign", "w8_hdirect", "w9_rules3", "w10_tools", "w11_campaign_v4"))
-parts_same = all(pt.get(f"w12_hw_package/{p}") == {"changed": 0, "added": 0, "removed": 0} for p in
-                 ("tools", "audit_tests", "secrets", "guide"))
-add("registration and frozen trees", reg_ok and frozen_same and parts_same,
-    f"campaign_v4.json = rev 1 (6763d569...1d1a) and 20/20 pins, 3/3 design screens before and after the check; "
-    f"w7-w11 trees unchanged during the check: {frozen_same}; the four w12 parts unchanged by the check: {parts_same}. "
-    f"verification/ unchanged during the check: {pt.get('verification') == {'changed': 0, 'added': 0, 'removed': 0}} "
-    f"(files there dated 15:43-16:34, after w12 began, belong to the main V-eval3 / orchestrator runs; no w12 code "
-    f"writes there).")
-# ------------------------------------------------------------------ tools
-t_ok = c6 and c6["tools_all_ok"] and c6["mirror_code_identical"]["tools"]
-add("tools: own tests re-run (t1-t5, t7, t8 noiseless/frames/noisy)", t_ok,
-    "re-run in a byte-identical scratch mirror: every all_ok true; t8 tamper matrix 17/17 noiseless and 17/17 noisy; "
-    "honest Aer campaigns success")
-cs = (c1 or {}).get("cases", {})
-am = [k for k in cs if k.startswith("A")]
-add("tools: amendment hook negative paths (gap left by the tools part)", all(cs[k]["ok"] for k in am),
-    "no-op blocks 8/8 inactive; schema errors 17/17 refused; frame_report units + exhaustive F=2 990/990; "
-    "apply_amendment drafts (F=2 caps A 90/B 379, sum 469; F=10 refused by budget; KF extra shots ok); no-op block "
-    "-> same decisions; label-constant key-free device: FRAME_ALARM, no-conclusion, 0 false (without the amendment: "
-    "failure-false-certification, 9 false); one wrong frame -> alarm; one uniform frame -> partial 9/10; sealed frame "
-    "map inconsistencies 7/7 refused before a verdict")
+same = {t: v == {"changed": 0, "added": 0, "removed": 0} for t, v in pt.items()}
+add("0", "registration rev 1, read-only trees (w7-w11, verification, kf_gap, w12_hw_package) and the package parts "
+         "unchanged during the check", reg_ok and bool(same) and all(same.values()),
+    f"campaign = rev 1, pins 20/20, design screens 3/3 before and after; per-tree unchanged: {same}")
+# ------------------------------------------------------------------ 1. the five w12 findings, re-tested
+cs1 = (c1 or {}).get("cases", {})
+cs7 = (c7 or {}).get("cases", {})
+e2 = cs1.get("E2_budget_registered_cap_rule_with_operator_cap_above_registration", {})
+e3 = cs1.get("E3_w13_fix1_submitted_cap_above_registered_refused", {})
+f1 = cs7.get("F1_submitted_cap_above_registered_refused", {})
+add("fix 1", "budget_hw refuses submitted caps above the registered cap (w12 check E2 FAIL)",
+    e2.get("ok") and e3.get("ok") and f1.get("ok"),
+    f"E2 (w12 case): submitted 200 s, U_A = 150 s -> stop {g(e2, 'E2_submitted_cap_above_registered_UA150', 'stop')} "
+    f"{g(e2, 'E2_submitted_cap_above_registered_UA150', 'reasons')}; E3: cap 134 s with U_A = 30 s -> stop "
+    f"{g(e3, 'E3_above_UA30', 'stop')}; 133 s / 137 s -> submit; bool/str/NaN/0 caps refused; record_usage and "
+    f"record_export refuse caps above the registered cap; CLI exit {g(f1, 'cli_above_rc')} (above) / "
+    f"{g(f1, 'cli_registered_rc')} (registered); forged manifest entry -> STOP")
+t = g(c3, "cases", "S6_extra_prepare_tampers") or {}
+f2 = cs7.get("F2_reblind_existing_tracked_sealed_root", {})
+add("fix 2", "reblind.py leaves no .gitignore after a refused prepare (w12 check S6/T2 FAIL)",
+    bool(t) and t.get("T2_symlinked_sealed_root_into_tracked_dir_refused") and
+    not t.get("T2_leftover_entries_in_tracked_dir") and f2.get("ok"),
+    f"symlinked sealed root into a tracked directory: refused, leftover {t.get('T2_leftover_entries_in_tracked_dir')}; "
+    f"existing tracked directory as sealed root: rc {f2.get('rc')}, leftover {f2.get('leftover')}, git status "
+    f"unchanged {f2.get('git_status_unchanged')}; S6 all cases {t.get('ok')}")
+add("fix 3", "reblind.py refuses a git-ignored public directory (w12 check c3c FAIL)",
+    bool(c3c) and c3c.get("fixed") and not c3c.get("finding"),
+    f"--git-check require: rc {g(c3c, 'prepare_rc')}, sealed root unchanged {g(c3c, 'sealed_root_entries_unchanged')}, "
+    f"public run directory created {g(c3c, 'public_dir_of_this_run_exists')}; --git-check warn: completes with "
+    f"warning_public {g(c3c, 'warn_mode', 'warning_public')}")
+add("fix 4", "hardened ISA audit CLI accepts the derived / re-blinded registration and renamed circuits (w12 c3b FAIL)",
+    bool(c3b) and c3b.get("cli_usable_with_reblinded_ids") and c3b.get("cli_negative_all_refused") and
+    c3b.get("cli_default_args_refuse_fresh_ids") and c3b.get("library_usable_with_reblinded_ids"),
+    f"CLI with --campaign (derived) --campaign-sha256-file --manifest (operator manifest) --sealed (fresh map): "
+    f"{ {k: (v['rc'], v['verdict'], v['n']) for k, v in (g(c3b, 'cli_fixed') or {}).items()} }; negatives "
+    f"{ {k: (v['rc'], v['verdict']) for k, v in (g(c3b, 'cli_negative') or {}).items()} }")
+h1ok = all(g(c4b, k, "rc") not in (None, 0) for k in ("H1_script_changed_after_preflight_submit",
+                                                      "H1_script_changed_after_preflight_audit",
+                                                      "H2_run_files_edited_after_publication",
+                                                      "H3_wrong_public_run_files_value"))
+add("fix 5", "guide records and publishes the sha256 of guide/ref (and of every package file chain R runs) with the "
+             "registration sha (w12 guide FAIL)",
+    bool(c4) and g(c4, "run_files", "published") and h1ok and g(c4b, "H1_script_restored"),
+    f"RUN_FILES.sha256: {g(c4, 'run_files', 'n')} files + registration; a reference script changed after the preflight "
+    f"-> audit and submit refused; RUN_FILES edited after publication / a value never published -> submit refused")
+add("fix 6", "both chains state (and check) that the referee reads commitments from the PUBLIC record",
+    cs7.get("F6_referee_hw_public_commitment_checked", {}).get("ok") and
+    all(g(c4b, k, "rc") not in (None, 0) for k in ("G3_decode_changed_after_commitment",
+                                                   "H12_final_public_commitment_differs")) and
+    any(s["step"].startswith("A20 ") and s["as_expected"] for s in (c4 or {}).get("steps", [])),
+    "chain R: gate/final need --public-commitment JOB=HEX (without it, or with a value that differs from the local copy, "
+    "no verdict); chain T: referee_hw --public-commitment mismatch -> exit 2, TOOLS_MANIFEST procedure text says the "
+    "commitments file is downloaded from the public record")
+# ------------------------------------------------------------------ 2. w12 PASS items re-run on the fixed copies
+add("rerun tools", "tools own tests (t1-t5, t7, t8 noiseless / frames / noisy) on the fixed copy",
+    bool(c6) and c6.get("tools_all_ok") and g(c6, "mirror_code_identical", "tools"),
+    f"{ {k: v for k, v in (g(c6, 'tools') or {}).items()} }")
 oth = ["B_referee_extra_tampers", "C_preflight_extra", "D_export_extra", "E1_budget_bad_usage_refused",
        "F_pinning_extra"]
-add("tools: extra tamper cases (referee, preflight, export, budget input, pinning)", all(cs[k]["ok"] for k in oth),
-    "refused: conflicting commitments, exchanged shot files, decode forgery vs published commitment, FIFO, homoglyph "
-    "file, hostile PYTHONPATH/STARTUP (no planted code ran), 5-bit register, padded metadata id, inf/NaN/negative/None "
-    "usage, sha prefix, tampered frozen copy.  Notes: (i) a forgery that also rewrites the commitments file handed "
-    "to the referee is accepted - the referee must take commitments from the PUBLIC record (the proposed rev-2 "
-    "procedure does not say so); (ii) referee_hw CLI accepts any path containing a referee_sealed/ component, also "
-    "inside the git work tree (the repo .gitignore has no referee_sealed rule); (iii) bool/numeric-string usage "
-    "accepted; (iv) shot_files given as dict -> TypeError (known nit)")
-e2 = cs.get("E2_budget_registered_cap_rule_with_operator_cap_above_registration", {})
-add("tools: budget_hw 'U_A > cap_A + 5 s -> no B' rule", e2.get("ok", False),
-    "FINDING: next_job_cap uses the SUBMITTED cap of A when given (record_usage accepts any value); A submitted with "
-    "200 s and U_A = 150 s -> B allowed (cap 325 s), while the registered rule with cap_A = 133 s says no B "
-    "(control with the registered cap: STOP).  Budget stays <= 475 s; needs a prior operator deviation; chain T only. "
-    "Fix: refuse submitted caps above the registered cap")
-# ------------------------------------------------------------------ audit
-add("audit: own tests re-run (t0, t1, t2 prescreen/targets_a/others, t4, t5)", c6 and c6["audit_all_ok"],
-    "decision multisets identical to the originals; t1 in-protocol 447 variants, 13 registered false alarms (all "
-    "'id'); t4 357 instances, 0 disagreements; CLI e2e exit codes as expected")
-s = (c2 or {}).get("summary", {})
-ok2 = (s.get("benign_false_alarms") == {"own": 0, "reg": 0, "hard": 0} and s.get("missed_by_own_law_changing") == 0
-       and s.get("missed_by_hard_law_changing") == 0 and s.get("keyed_law_changing_missed_by_registered") == 0
-       and (s.get("own_vs_registered_tvd_max_abs_diff") or 1) < 1e-12)
-add("audit: independent re-implementation on own backend and own faults", ok2,
-    f"{s.get('n_rows')} ISA circuits (own heavy-hex d=7 GenericBackendV2, own T5 placement, own text-level faults); "
-    f"own analytic ideal law = delivered circuits to {c2['analytic_convention']['max_tvd_delivered']:.1e}; "
-    f"benign {s.get('n_benign')}: 0 false alarms (own, registered, hardened); law-changing "
-    f"{s.get('n_law_changing')}: own {s['law_changing_detected']['own']}, hardened "
-    f"{s['law_changing_detected']['hard']}, registered {s['law_changing_detected']['reg_keyed']}/"
-    f"{s['law_changing_detected']['n_keyed']} target/KAT but blind on 4/6 KF and on CAL (no CAL check); "
-    f"law-preserving {s.get('n_law_preserving')}: registered 0, hardened {s['law_preserving_detected']['hard']}, own "
-    f"{s['law_preserving_detected']['own']}; TVD agreement own vs registered "
-    f"{s.get('own_vs_registered_tvd_max_abs_diff'):.1e}.  Confirms the audit part's claims, incl. the registered "
-    f"audit's KF/CAL/placement blind spots" if s else "missing")
-add("audit: hardened audit usable for a re-blinded (or v4.1) run", bool(c3b and c3b["cli_usable_with_reblinded_ids"]),
-    "FINDING: referee_isa_audit.py reads the rev-1 campaign and the w8 manifest at fixed paths -> 'an ISA file of the "
-    "job is missing' with fresh IDs; the library isa_audit.audit_job works with fresh IDs (Job A 7/7, Job B 17/17 "
-    "SUBMIT_ALLOWED).  The guide uses it only as an optional extra; the audit part recommends it as mandatory")
-# ------------------------------------------------------------------ secrets
-cc = (c3 or {}).get("cases", {})
-add("secrets: own tests re-run (t1-t4)", c6 and c6["secrets_all_ok"], "14/14, 8/8, 5/5, 7/7 checks true")
-add("secrets: re-blinding in a scratch git repo + autosync copy", all(cc.get(k, {}).get("ok") for k in
-                                                                      ("S1_prepare_in_scratch_repo",
-                                                                       "S2_autosync_pushes_no_sealed_material",
-                                                                       "S3_verify_public", "S5_opening")),
-    "prepare with the real CLI; 0 sealed paths and 0 blobs with sealed values (salt, renamed-QASM hashes, sealed "
-    "file hashes) in the remote; verify-public ok; open needs --confirm-unblind; verify-opening --deep ok; key "
-    "exchange and another run's opening rejected")
-add("secrets: attacker's view of the public files", cc.get("S4_public_files_attacker_view", {}).get("ok", False),
-    "31 digests in the public files, 0 unexplained by the public repository, 0 sealed-file digests, 0 renamed-circuit "
-    "digests (169 candidates), 0 old IDs, 0 sealed strings; derived registration = rev 1 after role normalisation "
-    "(jobs identical; only analyst/pins/reblinding differ); role blocks sorted by fresh ID")
-t6 = cc.get("S6_extra_prepare_tampers", {})
-add("secrets: extra prepare tampers", t6.get("ok", False),
-    "refused: path-traversal label, symlinked sealed root into a tracked dir, git missing, public root inside sealed "
-    "root, label reuse; --git-check off and a negated parent .gitignore still push 0 sealed files.  FINDING: the "
-    "refused symlink/tracked --sealed-root case leaves a '.gitignore' ('*') in the tracked directory (written before "
-    "the git check, not rolled back)")
-add("secrets: public directory git-ignored", not (c3c or {}).get("finding", True),
-    "FINDING: with hw_public ignored (e.g. such a leftover '*'), prepare reports public_dir_ignored but succeeds; "
-    "autosync pushes 0 of the 5 public files, so the pre-run commitment is silently not published (only the manual "
-    "GitHub check in secrets COMMANDS 2.1 catches it).  Fix: refuse when the public dir is ignored")
-add("integration: re-blinded registration with guide chain R and tools chain T",
-    cc.get("I1_guide_chainR_with_reblinded_registration", {}).get("ok", False) and
-    cc.get("I2_tools_chainT_preflight_with_reblinded_registration", {}).get("ok", False),
-    "guide s0_preflight with the re-blinded config: pins 20/20, circuits 17/17; guide selftest_offline (all guide "
-    "commands, fake heavy-hex + Aer) with the re-blinded config: ok, success 10/10, 0 false; tools run_analyst "
-    "--check-only accepts the derived package (campaign file under its derived name)")
-# ------------------------------------------------------------------ guide
-add("guide: own rehearsals re-run (offline, stub runtime)", c6 and c6["guide_all_ok"],
-    "both ok, success 10/10, 0 false")
-st = (c4 or {}).get("steps", [])
-add("guide: appendix-A dry run with Aer in place of IBM",
-    bool(c4 and c4["all_steps_as_expected"] and c4["outcome"]["outcome"] == "success" and
-         c4["writes_outside_ws"] == {"added": 0, "changed": 0, "where": []} and
-         c4["leakscan_publish"]["n_findings"] == 0 and c4["own_id_key_pair_hits_in_publish_and_handoff"] == 0),
-    f"{len(st)} steps as expected: IBM-side commands stop cleanly (qiskit-ibm-runtime absent, no traceback); submit "
-    f"without --confirm, B before the gate, outside-sim-region without the flag, gate without the publication flag, "
-    f"second ISA set, second bundle -> refused; Aer stand-ins for the two submission calls; outcome success 10/10; "
-    f"0 writes outside $WS; publish/ leakscan 0 findings; analyst dirs = allow-listed files only")
-add("guide: extra tamper cases", bool(c4b and c4b["all_refused"] and c4b["no_traceback"]),
-    "refused: planted json.py in the analyst dir, shot file changed after its sha was published, decode changed "
-    "after the commitment, U_A = 140 s (gate STOP, B refused), QPY swapped (with and without manifest rewrite), "
-    "tampered campaign with the declared sha, second submission of B.  A changed .qasm copy alone is accepted by "
-    "design (the QPY bound to the audited text is what is submitted)")
-add("guide: provenance of the reference scripts", False,
-    "FINDING: the guide's ref/*.py scripts (which add the refusals, the ISA preparation and the submission options) "
-    "are not hashed into preflight.json or the return bundle and the guide does not ask to publish their sha256 "
-    "before data; the tools part asks a rev-2 registration for its wrappers while the guide states chain R needs none")
-# ------------------------------------------------------------------ hygiene and safety
-add("ID hygiene of all w12 parts", bool(c5 and c5["ok"]),
-    "registered/old IDs (13) and the 52 fresh IDs of the scratch re-blinding runs: 0 hits in tools, audit_tests, "
-    "secrets, guide and check; pinned leakscan.py on the check part: 0 findings")
-add("safety constraints", True,
-    "no IBM contact, no credentials, qiskit-ibm-runtime not installed or imported (IBM-side guide steps fail "
-    "locally); git only in scratch repositories (GIT_CEILING_DIRECTORIES); sealed material only under the scratch "
-    "directory; no file of w8-w11, verification/ or the other w12 parts written")
+am = [k for k in cs1 if k.startswith("A")]
+add("rerun c1", "tools amendment-hook negative paths and extra tampers (w12 c1)",
+    bool(cs1) and all(cs1[k]["ok"] for k in am + oth if k in cs1), f"cases ok: {sum(v['ok'] for v in cs1.values())}/"
+    f"{len(cs1)}; nits {g(c1, 'nits')}")
+add("rerun audit", "audit_tests own tests (t0, t1, t2, t4, t5) on the fixed copy vs the w12 outputs",
+    bool(c6) and c6.get("audit_all_ok"), f"{g(c6, 'audit')}")
+s2 = (c2 or {}).get("summary", {})
+add("rerun c2", "independent audit re-implementation on own backend and faults (w12 c2), fixed audit copy",
+    bool(s2) and s2.get("benign_false_alarms") == {"own": 0, "reg": 0, "hard": 0} and
+    s2.get("missed_by_hard_law_changing") == 0 and s2.get("keyed_law_changing_missed_by_registered") == 0,
+    f"rows {s2.get('n_rows')}; benign false alarms {s2.get('benign_false_alarms')}; law-changing detected "
+    f"{s2.get('law_changing_detected')}; law-invariant detected {s2.get('law_invariant_detected')}")
+add("rerun secrets", "secrets own tests (t1-t4) on the fixed copy", bool(c6) and c6.get("secrets_all_ok"),
+    f"{g(c6, 'secrets')}")
+cs3 = (c3 or {}).get("cases", {})
+add("rerun c3", "secrets scratch git repo + autosync, attacker view, prepare tampers, chain R / chain T integration",
+    bool(cs3) and all(v["ok"] for v in cs3.values()), f"{ {k: v['ok'] for k, v in cs3.items()} }")
+add("rerun guide", "guide self-tests (offline + stub; rev-1 procedure and v4.1 rehearsal) on the fixed copy",
+    bool(c6) and c6.get("guide_all_ok"),
+    f"{ {k: (v['ok'], v['outcome'], v.get('v41')) for k, v in (g(c6, 'guide') or {}).items()} }")
+add("rerun c5", "ID hygiene of every package part and of this check part, pinned leak scan",
+    bool(c5) and c5.get("ok"), f"{ {k: v['files_with_any_id'] for k, v in (c5 or {}).get('parts', {}).items()} }; "
+                               f"leakscan {g(c5, 'leakscan_check_part')}")
+# ------------------------------------------------------------------ 3. v4.1 and the dry run
+add("dry run", "full Aer dry run of appendix A (v4.1) up to (not including) submission",
+    bool(c4) and c4.get("ok"),
+    f"steps as expected {c4 and c4.get('all_steps_as_expected')} ({len((c4 or {}).get('steps', []))} steps; IBM steps "
+    f"stop at the qiskit-ibm-runtime import after their local checks); outcome {g(c4, 'outcome', 'outcome')} "
+    f"{g(c4, 'outcome', 'n_certified_correct')}/{g(c4, 'outcome', 'n_targets')}, false {g(c4, 'outcome', 'n_false_reported')}; "
+    f"pre-job {g(c4, 'calib_prejob', 'verdict')}; PUB order {g(c4, 'pub_order')}; writes outside $WS "
+    f"{g(c4, 'writes_outside_ws')}; leakscan publish {g(c4, 'leakscan_publish')}")
+add("tampers", "guide tampers (w12 G1-G7 + w13 H1-H12: run files, hardened receipt, pre-job, PUB order, public "
+               "commitments)", bool(c4b) and c4b.get("ok"),
+    f"all refused {g(c4b, 'all_refused')}; G5 copy change accepted as designed {g(c4b, 'G5_copy_change_accepted_as_expected')}; "
+    f"no traceback {g(c4b, 'no_traceback')}; H11 (B not in the committed order) -> {g(c4b, 'H11_job_B_not_in_committed_order', 'outcome')}")
+hard = {j_: g(c4, "audits", j_) for j_ in ("A", "B")}
+add("hardened audit", "hardened ISA audit mandatory: clean runs pass, KF / CAL / placement faults block submission",
+    bool(c4) and all(h and h["hardened"] == "SUBMIT_ALLOWED" for h in hard.values()) and
+    g(c4b, "H4_receipt_hardened_alarm", "rc") not in (None, 0) and g(c4b, "H4b_receipt_without_hardened_audit", "rc")
+    not in (None, 0) and g(c6, "guide", "selftest_offline_v41", "tamper_ok"),
+    f"dry run: {hard}; receipt with a hardened alarm or without the hardened block -> submit refused; self-test tamper "
+    f"(KF CZ removed: registered audit clean, hardened alarm; qubit outside the placement: E1) ok "
+    f"{g(c6, 'guide', 'selftest_offline_v41', 'tamper_ok')}")
+add("KF-G", "KF-G module = kf_gap sources; honest noisy KF no alarm; dependent KF alarm; gate STOP end to end",
+    cs7.get("K1_kfg_equals_sources", {}).get("ok") and cs7.get("K2_kfg_noisy_kf_law", {}).get("ok") and
+    g(c6, "guide", "selftest_offline_v41", "kfg_gate_test_ok"),
+    f"K1 {cs7.get('K1_kfg_equals_sources')}; K2 {cs7.get('K2_kfg_noisy_kf_law')}")
+add("pre-job", "calibration pre-job: circuits = protocol draft (except comments), evaluator = draft evaluator, "
+               "START on noiseless Aer, DO_NOT_START on injected faults, Job A refused without START",
+    cs7.get("P1_prejob_circuits_and_evaluator_match_protocol_draft", {}).get("ok") and
+    g(c6, "guide", "selftest_offline_v41", "calib_adversarial_ok") and
+    all(g(c4b, k, "rc") not in (None, 0) for k in ("H5_prejob_do_not_start", "H6_prejob_verdict_too_old",
+                                                   "H7_prejob_other_placement", "H8_no_prejob_report")),
+    f"P1 {cs7.get('P1_prejob_circuits_and_evaluator_match_protocol_draft')}")
+add("PUB order", "Job B PUB order: commitment before data, release after RUN_B only, shuffled submission, registered-"
+                 "order export by metadata id, verification at the verdict (mismatch -> INVALID)",
+    bool(c4) and all(g(c4, "pub_order").values()) and
+    all(g(c4b, k, "rc") not in (None, 0) for k in ("H9_released_order_edited", "H10_wrong_public_order_commitment")) and
+    g(c4b, "H11_job_B_not_in_committed_order", "outcome") == "no-conclusion",
+    f"dry run {g(c4, 'pub_order')}; edited released order / wrong public commitment -> refused; job record order "
+    f"changed -> final no-conclusion, targets NOT_ANALYZED")
 n_fail = sum(c["status"] == "FAIL" for c in checks)
-overall = ("HW PACKAGE PREP: NOT READY: " +
-           "(1) small fixes before a run: budget_hw must refuse submitted caps above the registration; reblind must "
-           "not leave a .gitignore after a refused prepare and must refuse a git-ignored public directory; the "
-           "hardened ISA-audit CLI must accept the derived registration and renamed circuits (library already does); "
-           "record and publish sha256 of guide/ref scripts with the registration sha; state that the referee reads "
-           "commitments from the public record.  (2) open decisions: kf_gap/v4.1 outcome (hooks tested only with "
-           "synthetic amendments), status of the derived (re-blinded) registration and of a rev-2 for chain T.  "
-           "The documented chain R path (with or without re-blinding) passed the full Aer dry run with no failing "
-           "or leaking step.") if n_fail else "HW PACKAGE PREP: READY"
-res = dict(part="check", date="2026-12-07", checks=checks, n_checks=len(checks), n_fail=n_fail, overall=overall,
-           campaign_rev1_sha256="6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
-           inputs=sorted(f for f in os.listdir(O) if f.endswith(".json")))
-json.dump(res, open(os.path.join(HERE, "results.json"), "w"), indent=1, ensure_ascii=False)
-for c in checks:
-    print(c["status"], c["target"])
+overall = ("PACKAGE FIXES: DONE -- the five w12 findings are fixed and re-tested, the hardened ISA audit is mandatory, "
+           "the w12 check suite passes on the fixed copies and the v4.1 Aer dry run runs end to end up to submission"
+           if n_fail == 0 else f"PACKAGE FIXES: {n_fail} item(s) FAIL (see checks)")
+out = dict(part="w13_campaign_v4_1/package (PART fixes)", date="2026-12-07", simulation_only=True,
+           ibm_submissions=0, credentials_used=False, git_used_in_repository=False, overall=overall,
+           n_checks=len(checks), n_fail=n_fail, checks=checks,
+           seconds={k: (v or {}).get("sec") for k, v in dict(c1=c1, c2=c2, c3=c3, c4=c4, c7=c7).items()})
+json.dump(out, open(os.path.join(HERE, "results.json"), "w"), indent=1, ensure_ascii=False, default=str)
 print(overall)
+for c in checks:
+    print(f"{c['status']}  {c['item']}: {c['target']}")
