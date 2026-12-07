@@ -94,13 +94,29 @@ def main():
     n = sum(map(sum, counts))
     exp = n / 100.0
     chi2 = sum((c - exp) ** 2 / exp for row in counts for c in row)
+    import random as _r
+    rng = _r.Random(7)
+    null = []
+    for _ in range(2000):                          # null law of the same statistic for uniform permutations
+        cc = [[0] * 10 for _ in range(10)]
+        for _i in range(a.repeats):
+            perm = list(range(10))
+            rng.shuffle(perm)
+            for pos, k in enumerate(perm):
+                cc[k][pos] += 1
+        null.append(sum((c - exp) ** 2 / exp for row in cc for c in row))
+    pval = (1 + sum(1 for x in null if x >= chi2)) / (1 + len(null))
     out["sigma_uniformity"] = dict(repeats=a.repeats, cells=100, expected_per_cell=exp, chi2=chi2,
-                                   dof_approx=81, note="key x position counts (no ID stored); chi2 ~ 81 +- 13 if uniform")
+                                   null_mean=sum(null) / len(null), p_value_vs_simulated_null=pval,
+                                   note="key x sorted-position counts over repeated derivations (no ID stored); the "
+                                        "null law of Pearson's statistic for uniform permutations is simulated (2,000 "
+                                        "sets); E = 90 under uniformity")
     shutil.rmtree(base)
     out["throwaway_deleted"] = not os.path.exists(base)
     out["ok"] = (out["prepare_exit"] == 0 and rc1 == 0 and rc2 == 0 and out["inside_repository_refused"] and
                  out["wrong_registration_sha_refused"] and out["tampered_shots_detected"] and out["throwaway_deleted"]
-                 and modes["referee_sealed"] == "0o700" and modes["sealed_files"] == ["0o600"])
+                 and modes["referee_sealed"] == "0o700" and modes["sealed_files"] == ["0o600"]
+                 and out["sigma_uniformity"]["p_value_vs_simulated_null"] > 0.001)
     os.makedirs(os.path.join(HERE, "out"), exist_ok=True)
     json.dump(out, open(os.path.join(HERE, "out", "t2_reblind_frozen_v41.json"), "w"), indent=1)
     print(json.dumps(out, indent=1))
