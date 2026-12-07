@@ -1,24 +1,25 @@
-% sections/backmatter.tex  (v0.3: research/-relative paths; M4H directories with the final verdict
-% records; key-free dependence study, hardware package and follow-up F1 directories; v0.4: campaign
-% v4.1 directories, its verification and final evaluation, the v4.2 theory document (statement level,
-% status file) and the draft v4.2 caps; files that must not reach an analyst or a public archive)
+% sections/backmatter.tex  (v0.5: campaign v4.2 V-eval5, frozen v4.3 V-eval6, THEOREM_v4_3,
+% v_h7plus_check, R9 robustness, Claude Opus 5.5 -> Antigravity / Gemini 4 handoff provenance)
 \section*{Acknowledgments}
-The computations, analysis, figures and drafting of this work were carried out with AI agents
-(Claude) under the author's direction. Producer and verifier roles were separate agent sessions with largely separate code (the final
-M4R verifier reused the producer's signal-fraction estimator and the first verifier's
-density-matrix code), but all used the same underlying model; no human or external party has
-reviewed the certification theorem (\path{r6_m4_redesign/w6_rigorous/THEOREM.md}), its extension
-to campaign v4 (\path{r6_m4_redesign/w9_rules3/THEOREM_v4.md}), the theory document of campaigns
-v4.1 and v4.2 (\path{r6_m4_redesign/w14_campaign_v4_2/theory/THEOREM_v4_2.md}), its generalisation to other prime
-orders (\path{r8_followup/frontier_stats/THEOREM_F.md}) or the verdicts.
-The adversarial audit of draft v0.1 (\path{r6_m4_redesign/paper/AUDIT_v0.1.md}) was also done by an
-agent session of the same model family and is not a human review. The final evaluation of campaign v4.1
-(\path{r6_m4_redesign/verification/fable_egm_v41/}) was done by reviewer sessions run with
-\fblModel{} and is not a human review either. The figure style follows the
-conventions of figures4papers by Chen Liu (CC BY-NC 4.0); the plotting helpers are an independent
-implementation and no upstream code was copied. The re-evaluation of public claims read other
-groups' code as text and never executed it. Nothing was submitted to any quantum-computing
-service.
+The computations, analysis, figures and drafting of this work were carried out with AI agents under
+the author's direction. Through campaign v4.2 and paper draft v0.4, producer and verifier roles
+were separate sessions of \vfrAuthorModel{} with largely separate code (the final M4R verifier
+reused the producer's signal-fraction estimator and the first verifier's density-matrix code), with
+a read-only evaluation of campaign v4.1 (\path{r6_m4_redesign/verification/fable_egm_v41/}) and
+formula review of \path{THEOREM_v4_2.md} run on \fblModel. After a usage-limit handoff on
+\vfrDate{}, \vfrVerifierModel{} completed frozen campaign v4.3, its \vfrParts-part V-eval6
+re-verification and three-lens adversarial audit, high-resolution \texttt{v\_h7plus\_check}, the R9
+robustness synthesis, and paper draft v0.5 (no \fblModel{} re-review was run on v4.3). No human or
+external party has reviewed the certification theorems (\path{r6_m4_redesign/w6_rigorous/THEOREM.md},
+\path{r6_m4_redesign/w9_rules3/THEOREM_v4.md},
+\path{r6_m4_redesign/w14_campaign_v4_2/theory/THEOREM_v4_2.md},
+\path{r6_m4_redesign/w15_campaign_v4_3/theory/THEOREM_v4_3.md},
+\path{r8_followup/frontier_stats/THEOREM_F.md}) or the verdicts. The adversarial audit of draft
+v0.1 (\path{r6_m4_redesign/paper/AUDIT_v0.1.md}) was also done by an agent session and is not a
+human review. The figure style follows the conventions of figures4papers by Chen Liu (CC BY-NC 4.0);
+the plotting helpers are an independent implementation and no upstream code was copied. The
+re-evaluation of public claims read other groups' code as text and never executed it. Nothing was
+submitted to any quantum-computing service.
 
 \section*{Data and code availability}
 All code, evidence files and reports are in the project repository. Every path below is relative
@@ -60,10 +61,21 @@ before submission \todo{archive}.
   criterion verifiers \path{r6_m4_redesign/verification/v_eval4_parts/}; final evaluation
   \path{r6_m4_redesign/verification/fable_egm_v41/} (\path{REPORT_KO.md}, \path{egm_v41_raw.json});
   verdict records in \path{r6_m4_redesign/MILESTONE_H.md}.
-\item Campaign v4.2 (in preparation; only the theory document, at statement level, and the draft
-  caps are used here): \path{r6_m4_redesign/w14_campaign_v4_2/theory/THEOREM_v4_2.md} (its
-  verification status is read from \path{r6_m4_redesign/paper/status/theory_v4_2.json}) and
-  \path{r6_m4_redesign/w14_campaign_v4_2/caps/}.
+\item Campaign v4.2 and V-eval5 (\vftVerdict): \path{r6_m4_redesign/w14_campaign_v4_2/}
+  (\path{campaign_v4_2.json}, \path{theory/THEOREM_v4_2.md} with status file
+  \path{r6_m4_redesign/paper/status/theory_v4_2.json}, \path{caps/}),
+  \path{r6_m4_redesign/verification/v_eval5/} (\path{VERIFICATION.md}, \path{results.json}) and
+  \path{r6_m4_redesign/verification/v_eval5_parts/}.
+\item Frozen campaign v4.3, V-eval6 (\vfrVerdict, \texttt{package\_ready: true}), and
+  high-resolution H7+: \path{r6_m4_redesign/w15_campaign_v4_3/} (\path{campaign_v4_3.json},
+  \path{campaign_v4_3.sha256}, \path{freeze/out/f3_freeze.json}, \path{theory/THEOREM_v4_3.md},
+  \path{USER_PACKAGE/}), \path{r6_m4_redesign/verification/v_eval6/} (\path{VERIFICATION.md},
+  \path{results.json}), \path{r6_m4_redesign/verification/v_eval6_parts/} (\texttt{H1H2},
+  \texttt{H3H5}, \texttt{H4H6}, \texttt{H8}, \texttt{REHEARSE}, \texttt{AUDIT}), and
+  \path{r6_m4_redesign/verification/v_h7plus_check/}.
+\item Out-of-model robustness, \Ldirect{} backup, and hardware-standard frontier (R9):
+  \path{r9_robustness/REPORT_R9.md}, \path{r9_robustness/results.json}, producer and checker
+  tracks \path{r9_robustness/*/}, and \path{r8_followup/frontier_std*/} (checker-verified).
 \item Follow-up F1 (re-evaluation of public claims and frontier prediction):
   \path{r8_followup/REPORT_F1.md}, \path{r8_followup/DATA_SOURCES.md} (pinned commits, URLs,
   sizes and sha256 of the public material), the producer tracks \path{r8_followup/reeval_*/},

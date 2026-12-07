@@ -1,4 +1,4 @@
-% sections/conclusion.tex  (v0.4: campaign v4.1, conditions C1-C7, Fable evaluation, v4.2 pending)
+% sections/conclusion.tex  (v0.5: frozen campaign v4.3 V-eval6, v4.2 V-eval5, R9 robustness)
 \section{Conclusion}\label{sec:conclusion}
 
 Shor-type circuits for small elliptic-curve groups have already been executed on IBM hardware. We
@@ -18,45 +18,49 @@ tests the method in simulation on $E(\mathbb{F}_{\numFieldP})$. The circuit we s
 (\czPackage{} CZ) could not be certified within its shot budget under the assumed Heron~r2-class
 noise model. A key-free table-keyed compiler with verified blocks rebuilt it as \Ldirect{}
 (\czLdirectMin--\czLdirectMax{} CZ), which meets milestone M4R, and as \Hdirect{}
-(\czHdirectMin--\czHdirectMax{} CZ, first-register blocks exact on reachable inputs), which in
-campaign v4.1 meets the criteria of the hardware-readiness milestone M4H in the assumed model,
-conditionally: all \numKeys{} keys were certified correctly with probability at least
-\vfoHThreeWilsonLow{} (Wilson lower limit) in each main noise setting, \vfoHThreeFalse{} of
-\vfoHThreeTrialsAll{} simulated campaigns and \vfoNullFalse{} of \vfoNullTables{} null tables ended
-in a false certification, and the hard QPU caps sum to \vfoCapSum~s of the \critElimitS~s budget
-when the calibration pre-job is counted outside it (\vfoCapSumPre~s with it). The verdict holds only
-under conditions \vfoConds, which the frozen code does not enforce. The earlier revision v4
-rev~\MfourHCampaignRev{} met the same criteria but is superseded, because its rules let
-common-mode key-free noise through (\vfoRevOneFalse{} false certifications in \vfoHEightCamp{}
-simulated campaigns).
+(\czHdirectMin--\czHdirectMax{} CZ, first-register blocks exact on reachable inputs), which
+progressed through four registered M4H campaigns: rev~\MfourHCampaignRev{} (superseded after
+common-mode key-free noise leaks), v4.1 (conditional pass, package judged \fblPackageVerdict{} by
+\fblModel{}), v4.2 (V-eval5: \vftVerdict{}, failing H3 at \Kx{\facOnePtFive} at \vftXP{} and H2 on
+bytecode and stopped-attempt leaks), and frozen v4.3 (Decision H-D8, sha256 prefix
+\texttt{\vfrShaShort}, \vfrPkgFiles{} pinned package files). Independent \vfrParts-part
+re-verification (V-eval6) judged frozen v4.3 \textbf{\vfrVerdict} with \texttt{package\_ready: true}
+inside the assumed noise model: full-procedure success is \vfrHThreeKmedP{} (\Kmedian),
+\vfrHThreeKlayP{} (\Klayered), and \vfrHThreeXP{} (\Kx{\facOnePtFive}) with \vfrHThreeFalse{}
+false certifications across \vfrHThreeTrialsAll{} campaigns; hard QPU caps sum to
+\vfrHFourWorstCap~s within the \critElimitS~s budget with the \vfrHFourPreCap~s calibration pre-job
+counted inside; \vfrHFiveNullTables{} null tables and \vfrHEightCamp{} fault-injection campaigns
+produced \vfrHFiveNullFalse{} false certifications; high-resolution \texttt{v\_h7plus\_check}
+confirmed Aer agreement ($|\Delta\eta|\le\vhpMaxdEta$, steep $|\Delta\Pcert|\le\vhpMaxdP$);
+naive-operator rehearsal returned \vfrRehVerdict{} (\vfrRehGuesses{} guesses); and a three-lens
+adversarial audit returned \vfrAudVerdict{} with \vfrAudBlockers{} blockers.
 
-The same analysis shows where the claim stops. The bound protects only laws of the two classes,
-assumption $(C_\tau)$, which is shown only for simulated laws, and it limits wrong keys without
-showing that a correct key came from a quantum computation. Key-free noise that acts on target
-circuits only is outside these classes: in simulation, constructed noise of this kind passed every
-gate of v4 and of v4.1 (\vfoTgtFc{} of \vfoTgtT{} simulated campaigns), and the frame check that
-stopped it was not adopted. The pipeline result holds only if the transpiled circuits are audited
-before submission. The probability of a fully correct campaign falls from
-\MfourHPallKmedianXOnePtFive{} at \Kx{\facOnePtFive} to \MfourHHThreePKmedianXTwo{} at
-\Kx{\facTwo}; the final evaluation by \fblModel{} reviewers puts the tolerance of the feasibility
-conclusion to noise-model error at about a factor \fblTolerance{} and judged the v4.1 hardware
-package \fblPackageVerdict, because its operator scripts do not match the frozen registration. The seven interpretation
-decisions behind the M4R verdict and the design decisions of M4H await the user's confirmation;
-verification was done by separate sessions of one AI model with largely separate code; blinding
-requires a separation of roles that has not been set up; and the proofs await human review.
+The same evidence defines precisely where the simulation claim stops. The per-key bound requires
+$(C_\tau)$ and (INT), which are not proved for physical devices, and it bounds wrong keys without
+establishing quantum provenance. Target-only key-free noise remains unblocked by single-key gates
+(\vfrHEightTgtMirrorFc/\vfrHEightTgtMirrorT{} false certifications in V-eval6 H8, though
+\vfrHEightTgtMirrorJFc{} with a joint randomisation claim $p\le\thqReadThr$), and independent R9
+out-of-model simulations (\path{r9_robustness/REPORT_R9.md}) show that a localized Job~B
+readout-discriminator failure ($e_{01}\ge\rnrDrfEThr$) leaves
+\rnrDrfESixVFourTwoPct--\rnrDrfESevenVFourTwoPct{} residual false certifications even after
+duplicate-key blocking. While coherent, crosstalk, and heterogeneity failures remain fail-safe,
+they tighten the model-based Heron~r2 first-attempt success estimate to
+\rnrHeronGoodLoNum--\rnrHeronGoodHi{} on screened days (\rnrHeronTypLoNum--\rnrHeronTypHi{}
+typical, $<$\rnrHeronAdvLoNum--\rnrHeronAdvHi{} adverse), and fixed-$N$ \Ldirect{} is ruled out as
+a practical fallback (\rnrLdKlayChk{} at \Klayered, \rnrLdX{} at \xf{\facOnePtFive}). For larger
+prime orders, R9 confirms that under the full M4H hardware standard, optimistic blocks reach at
+most $r=\rnrFrMaxROpt$ (or $r=\rnrFrMaxRCStar$ on \Kmedian{} if $c^*\ge\rnrFrCStarThr$~ms or with
+verified blocks), and $r\ge\rnrFrRInfeas$ is infeasible. Verification crossed from
+\vfrAuthorModel{} to \vfrVerifierModel{} for v4.3 (with no \fblModel{} re-review on v4.3); all
+decisions (H-D1 to H-D8 and the seven M4R interpretation decisions) await user confirmation; and no
+human expert has reviewed the theorems or verdicts.
 
-The next steps are, in order: the user's confirmation or revision of the decisions; revision v4.2,
-which aligns the operator chain with the registration, counts the pre-job inside the hard budget,
-adds the duplicate-key rule and the randomisation test, and must meet conditions \vfoConds{} before
-any target data exist (\VFourTwoPending), with an explicit decision on noise that acts on target
-circuits only; verification of its theory document (\thqStatus) and a repeated final evaluation;
-recomputation of laws and margins with actual device calibration
-data, and a check that IBM enforces the job caps as modelled; an expert review of the proofs; a
-repeated prior-art search, because relevant self-published work appears quickly; and, only then, a
-hardware campaign run by the user with a fresh delivery and a separate analyst who never sees the
-sealed map. Larger groups are a separate question: \ruleS{} extends to prime orders up to
-\icFrRMax{} with the same per-key bound, and our reading of a first, not independently verified
-prediction under the assumed noise model is that block cost and noise, not the statistics, set the
-limit. Until a hardware run exists, the results here should be read as a specification of a
-benchmark and of its statistical safeguards, tested in simulation, not as evidence about any
-device.
+The remaining steps are user-only: confirming or revising decisions H-D1 to H-D8 in light of the R9
+out-of-model risk estimates, arranging an independent human review of the proofs and a fresh
+prior-art search before submission, installing \texttt{qiskit-ibm-runtime} \texttt{\vfrRuntimePin} in
+an isolated operator environment with credentials outside the repository, running
+\texttt{reblind\_v4x.py} outside the repository to create a fresh blinded hardware instance,
+publishing the pre-run commitments to an independent public record (optionally with a separate
+analyst), and executing the pre-job, probes, Job~A, and Job~B on IBM hardware. Until real hardware
+data exist, these results should be read as a simulation-verified specification and software
+package for a blind statistical benchmark, not as evidence about any quantum device.

@@ -1,18 +1,26 @@
-# Paper: pre-registered, finitely certified benchmarking method for semiclassical Shor-ECDLP circuits on E(F_7), blind by design (draft v0.4)
+# Paper: pre-registered, finitely certified benchmarking method for semiclassical Shor-ECDLP circuits on E(F_7), blind by design (draft v0.5)
 
-English LaTeX draft of the R6 / M4 redesign results. **All results are simulation-only under an
-assumed noise model; nothing was run on quantum hardware.** The circuits are hardware benchmarks,
+English LaTeX draft of the R6 / M4 redesign results. **All results are simulation-only under
+assumed noise models; nothing was run on quantum hardware.** The circuits are hardware benchmarks,
 not cryptanalysis (building the oracle enumerates the 11-point group). Computations, analysis and
-drafting were done with AI agents (Claude) under the author's direction; the rule-S theorem has
-not been reviewed by a human expert. Author placeholder: "Anonymous Author(s)".
+drafting were done with AI agents (Claude Opus 5.5 through v0.4; Antigravity / Gemini 4 from the
+2026-12-08 handoff for frozen v4.3, V-eval6, R9 synthesis, and v0.5) under the author's direction;
+no Fable 5.2 Max re-review was run on v4.3, and the certification theorems have not been reviewed
+by a human expert. Author placeholder: "Anonymous Author(s)".
 
-Status of draft v0.4 (2026-12-07): campaign v4.1 met the M4H criteria in the assumed noise model,
-**conditionally** (judge V-eval4; conditions C1-C7 not enforced by the frozen code), and is reported
-as "criteria met in-model, conditionally"; the M4H verdict for campaign v4 revision 1 is kept as a
-record and marked superseded. The Fable 5.2 Max final evaluation of v4.1 (hardware package NOT
-SOUND; being fixed in campaign v4.2) and the theory document of v4.1/v4.2 (statement level, status
-"under verification" read from `status/theory_v4_2.json`) are integrated. Campaign v4.2 results are
-placeholders (`[pending v4.2]`). See `CHANGELOG.md`.
+Status of draft v0.5 (2026-12-08): campaign v4.2 was judged **NOT REACHED** by V-eval5 (failing H3
+at x1.5 due to uncalibrated probe rule F8, H2 on bytecode and stopped-attempt sigma leaks, and
+package readiness). Decision H-D8 closed all defects without relaxing criteria in frozen campaign
+v4.3 (`w15_campaign_v4_3/campaign_v4_3.json`, sha256 `668b8444...935fb48`, 36 pinned
+`USER_PACKAGE` files, `THEOREM_v4_3.md` sha256 `3763be90...`). Independent 6-part re-verification
+V-eval6 judged v4.3 **REACHED (in-model, conditionally)** with `package_ready: true` (REHEARSE
+PASS with 0 guesses; 3-lens adversarial AUDIT SOUND WITH ISSUES with 0 blockers / 9 non-blocking
+majors). Independent high-resolution `v_h7plus_check` is **CONFIRMED** (producer Finding F3 not
+confirmed), and parallel R9 out-of-model robustness (`research/r9_robustness/REPORT_R9.md`)
+quantifies coherent, crosstalk, drift (localized Job B readout-discriminator failure residual
+0.20-0.80% after duplicate-key blocking), heterogeneity, L-direct backup infeasibility, the
+hardware-standard frontier, and model-based Heron r2 success bands. Hardware submission remains
+user-only. See `CHANGELOG.md`.
 
 ## Layout
 
@@ -23,13 +31,13 @@ placeholders (`[pending v4.2]`). See `CHANGELOG.md`.
 | `numbers.tex` | **generated** `\newcommand` macros, one per number, each with its evidence file and key path |
 | `numbers_manifest.json` | **generated** macro -> value, source, evidence sha256 |
 | `references.bib` | **curated** since v0.2: refs.json entries (DOI-verified) with venue strings split into fields, plus the self-published sources of the `r7_literature/PRIOR_ART_CHECK.md` citation table; checked by `make_bib.py` |
-| `figures/` | fig1-fig11 (PDF + PNG), `manifest.json` (figure -> script -> evidence sha256 -> caption draft), `scripts/` |
+| `figures/` | fig1-fig12 (PDF + PNG), `manifest.json` (figure -> script -> evidence sha256 -> caption draft), `scripts/` |
 | `figlib.py`, `evlib.py` | figure style helpers (after figures4papers, CC BY-NC 4.0) and evidence recorder |
 | `scripts/make_numbers.py` | writes `numbers.tex` from evidence files (`build()` figure numbers, `build_paper()` text numbers chained through per-section blocks at the end of the file, `add_m4h()` gated M4H numbers) and stops the build if macros of different sections for the same quantity disagree |
 | `scripts/make_bib.py` | checks `references.bib` (default; never rewrites it): refs.json keys DOI-verified with matching DOI/year, other keys in the PRIOR_ART_CHECK.md citation table with matching DOI/URL, no stale entries. `--regenerate-from-refs` rewrites it from refs.json and refuses if that would drop entries |
 | `scripts/check_outputs.py` | figures exist, evidence hashes unchanged, leak scan, no Type 3 fonts, macro syntax |
 | `scripts/check_tex.py` | static LaTeX checks (see below) |
-| `scripts/build_all.sh` | runs all of the above (defaults `M4H_MODE=require` and, since v0.4, `V41_MODE=require`; the filled M4H verdict must equal `M4H_TEXT_VERDICT`, default REACHED, and the filled v4.1 verdict `V41_TEXT_VERDICT`, default "criteria met in-model, conditionally") |
+| `scripts/build_all.sh` | runs all of the above (defaults `M4H_MODE=require`, `V41_MODE=require`, and since v0.5 `V43_MODE=require`; filled verdicts must match `M4H_TEXT_VERDICT`, `V41_TEXT_VERDICT`, and `V43_TEXT_VERDICT`) |
 | `status/theory_v4_2.json` | verification status of `w14_campaign_v4_2/theory/THEOREM_v4_2.md`, printed by `\thqStatus` (see "Updating" item 4) |
 | `scripts/build_pdf.sh` | compiles the PDF only if an offline engine/cache exists; never downloads |
 
@@ -42,7 +50,7 @@ research/r6_m4_redesign/paper/scripts/build_pdf.sh     # PDF, only if possible o
 
 Python is the project virtual environment (`.venv/bin/python -I` at the repository root, found
 relative to `build_all.sh`; override with `PY=...`), matplotlib backend Agg. Status of the PDF
-build (re-tried for v0.2 and again for v0.3 on 2026-12-07 with tectonic 0.17.0): `tectonic --only-cached main.tex`
+build (re-tried for v0.2, v0.3, v0.4, and v0.5 on 2026-12-08 with tectonic): `tectonic --only-cached main.tex`
 fails because the local tectonic cache has no LaTeX format (`tectonic-format-latex.tex`), and no
 other TeX engine (pdflatex, xelatex, lualatex) is installed, so no PDF was produced. Nothing was downloaded. The sources use only
 standard packages (amsmath, amssymb, amsthm, graphicx, booktabs, xcolor, geometry, natbib with
