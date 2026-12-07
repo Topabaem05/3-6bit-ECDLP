@@ -664,6 +664,7 @@ class Rehearsal:
 
         def b27b():
             ws, st = R.from_ckpt("T4", "b27b")
+            R.pubfiles(ws, ["B"])                  # v4.3: the referee's re-fetch of B precedes final (record only)
             pf = R.pubfiles(ws, ["A"]) + ["--public-hex", "shots_B=" + open(os.path.join(ws, "publish", "shots_B.sha256")).read().split()[0],
                                           "--public-hex", "decode_B=" + "a" * 64, "--public-hex", "kfg_B=" + "b" * 64]
             R.call(st, "s4g_referee.py", "--ws", ws, "final", *pf, tag="final with a wrong public commitment")
@@ -772,6 +773,33 @@ class Rehearsal:
             return dict(ok="HARD_BUDGET" in out and pre["prior_window_counted_s"] > 0,
                         prior_counted_s=pre["prior_window_counted_s"])
         R.B("B34_same_window_retry_refused_by_rule_H", b34)
+
+        def b39():
+            ws, st = R.from_ckpt("T2a", "b39")
+            R.call(st, "s4f_analyst.py", "--ws", ws, "prepare", "--job", "A")
+            R.call(st, "s4f_analyst.py", "--ws", ws, "run", "--job", "A")
+            pf = R.pubfiles(ws, ["A"], refetch=False)
+            _, o1 = R.call(st, "s4g_referee.py", "--ws", ws, "gate", *pf, expect=1, tag="gate before refetch refused")
+            nothing = not os.path.exists(os.path.join(ws, "publish", "gate_A.json")) and not R.stopped(ws)
+            R.pubfiles(ws, ["A"])                                   # refetch A (export fidelity)
+            R.call(st, "s4g_referee.py", "--ws", ws, "gate", *pf, tag="gate after refetch")
+            nx = H.load_json(os.path.join(ws, "operator", "next_cap_B.json"))
+            return dict(ok="refetch" in o1 and "REFUSED" in o1 and nothing and nx["action"] == "SUBMIT",
+                        refused_wrote_nothing=nothing, then=nx["action"])
+        R.B("B39_gate_before_refetch_refused_attempt_continues", b39)
+
+        def b40():
+            ws, st = R.from_ckpt("T4", "b40")
+            pf = R.pubfiles(ws, ["A", "B"], refetch=False)
+            have_A = os.path.exists(os.path.join(ws, "publish", "refetch_A.json"))
+            _, o1 = R.call(st, "s4g_referee.py", "--ws", ws, "final", *pf, expect=1, tag="final before refetch B refused")
+            nothing = R.outcome(ws) is None and not os.path.exists(os.path.join(ws, "publish", "dupblock_B.json"))
+            R.pubfiles(ws, ["B"])                                   # refetch B (export fidelity)
+            R.call(st, "s4g_referee.py", "--ws", ws, "final", *pf, tag="final after refetch")
+            o = R.outcome(ws)
+            return dict(ok=have_A and "refetch" in o1 and nothing and o is not None and o["outcome"] == "success",
+                        refused_wrote_nothing=nothing, then=(o or {}).get("outcome"))
+        R.B("B40_final_before_refetch_refused_then_success", b40)
 
         def b37():
             ws, st = R.from_ckpt("T2", "b37")
