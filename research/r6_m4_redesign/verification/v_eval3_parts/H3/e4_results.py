@@ -147,7 +147,7 @@ def main():
     neg = {}
     for f in sorted(glob.glob(os.path.join(HERE, "out", "negctrl", "*.json"))):
         a = json.load(open(f))
-        neg[a["negative_control"]] = dict(scenario=a["scenario"], trials=a["trials"],
+        neg[a["scenario"] + ":" + a["negative_control"]] = dict(scenario=a["scenario"], trials=a["trials"],
                                           outcome_rev0=a["outcome_rev0"], outcome_rev1=a["outcome_rev1"],
                                           stop_reasons=a["stop_reasons"], invalid_reasons=a["invalid_reasons"],
                                           false_cert_targets_raw=a["false_cert_targets_raw"],
