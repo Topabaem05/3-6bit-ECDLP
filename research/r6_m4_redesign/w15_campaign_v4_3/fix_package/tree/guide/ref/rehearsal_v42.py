@@ -88,6 +88,11 @@ class Rehearsal:
         os.makedirs(self.base, exist_ok=True)
         with open(self.runner, "w") as fh:
             fh.write(RUNNER)
+        # v4.3 (H-D8 item 4, V-eval5 M4 / G7): children never read or write bytecode next to a chain file
+        self.pyc_prefix = os.path.join(self.base, "_empty_pycache")
+        os.makedirs(self.pyc_prefix, exist_ok=True)
+        if self.a.phase == "stubenv":
+            return
         self.reg = os.path.abspath(a.registration)
         self.reg_sha = a.registration_sha256
         self.inst = os.path.abspath(a.instance) if a.instance else None
@@ -121,7 +126,7 @@ class Rehearsal:
 
     def call(self, stub, script, *args, expect=0, tag=None, log=True):
         t0 = time.time()
-        r = subprocess.run([self.py, "-I", "-B", self.runner, stub or "-", os.path.join(HERE, script), *args],
+        r = subprocess.run([*self.pycmd(), self.runner, stub or "-", os.path.join(HERE, script), *args],
                            capture_output=True, text=True, cwd=self.base,
                            env={"PATH": "/usr/bin:/bin", "OMP_NUM_THREADS": "1", "HOME": os.environ.get("HOME", "/tmp")})
         ok = (r.returncode == expect) if expect is not None else True
@@ -135,6 +140,25 @@ class Rehearsal:
             print(f"!! {tag or ''} {script} {' '.join(rec['args'])} exit {r.returncode} expected {expect}\n"
                   + out[-1500:], flush=True)
         return rec, out
+
+    def pycmd(self):
+        """python -I -B -X pycache_prefix=<empty dir> (v4.3: the guide's r6py form)."""
+        return [self.py, "-I", "-B", "-X", f"pycache_prefix={self.pyc_prefix}"]
+
+    def max_reads(self):
+        """The REGISTERED bound of usage re-reads (operator_chain.settings.usage.max_reads)."""
+        return int(H.settings(self.campaign)["usage"]["max_reads"])
+
+    def reread(self, stub, script, args, tag, done):
+        """Re-run a usage read as the guide tells the operator (every read_interval_s; the rehearsal does not sleep)
+        until done(exit code) is true, at most max_reads + 1 times.  Returns (number of calls, last exit code)."""
+        n, last = 0, None
+        while n < self.max_reads() + 1:
+            rec, _ = self.call(stub, script, *args, expect=None, tag=f"{tag} #{n + 1}")
+            n, last = n + 1, rec["exit"]
+            if done(last):
+                break
+        return n, last
 
     def ws(self, name):
         return os.path.join(self.base, "ws", name)
@@ -250,6 +274,14 @@ class Rehearsal:
         self.call(st, "s4f_analyst.py", "--ws", ws, "run", "--job", "A")
         self.call(st, "s4g_referee.py", "--ws", ws, "gate", expect=1, tag="gate without public values refused")
         self.call(st, "s4g_referee.py", "--ws", ws, "gate", *self.pubfiles(ws, ["A"]))
+        nx_p = os.path.join(ws, "operator", "next_cap_B.json")
+        nx = H.load_json(nx_p) if os.path.exists(nx_p) else {}
+        if nx.get("action") != "SUBMIT":                   # V-eval5 REHEARSE m5: a STOP is a failed happy path
+            self.steps.append(dict(tag="gate decision must be SUBMIT", script="s4g_referee.py", args=["gate"],
+                                   exit=None, expected="SUBMIT", ok=False, seconds=0.0,
+                                   last=str(nx.get("reason") or "no next_cap_B.json")[:400]))
+            raise RuntimeError(f"happy path: gate A did not allow Job B ({nx.get('reason') or 'no decision'}); see the "
+                               "guide's gate STOP table (section 6.4)")
         self.call(st, "s4p_order.py", "--ws", ws, "release")
         self.ckpt("T3", ws, st)
         self.call(st, "s4d_submit.py", "--ws", ws, "submit", "--job", "B", "--confirm", "B", "--public-run-files", rfh)
@@ -298,7 +330,7 @@ class Rehearsal:
         R = self
 
         def b01():
-            ws = os.path.join(H.R6_DEFAULT, "w14_campaign_v4_2", "package", "_rehearsal_ws_must_not_exist")
+            ws = os.path.join(H.PKG_DEFAULT, "_rehearsal_ws_must_not_exist")       # inside the repository
             r, _ = R.preflight(None, ws, expect=1, tag="preflight inside repo")
             return dict(ok=not os.path.exists(ws))
         R.B("B01_preflight_inside_repo_refused", b01)
@@ -400,11 +432,14 @@ class Rehearsal:
             ws, st = R.from_ckpt("T1b", "b10", dict(usage_never=["P1"], pending_reads={}, usage_pending_reads={}))
             R.call(st, "s3_probe.py", "--ws", ws, "submit", "--job", "P1", "--backend", "ibm_kingston", "--confirm", "P1",
                    "--public-run-files", R.rf(ws))
-            R.call(st, "s3_probe.py", "--ws", ws, "fetch", "--job", "P1", expect=4, tag="P1 usage pending 1")
-            R.call(st, "s3_probe.py", "--ws", ws, "usage", "--job", "P1", expect=4, tag="P1 usage pending 2")
-            R.call(st, "s3_probe.py", "--ws", ws, "usage", "--job", "P1", expect=1, tag="P1 usage never -> DNS")
+            R.call(st, "s3_probe.py", "--ws", ws, "fetch", "--job", "P1", expect=4, tag="P1 usage pending (read 1)")
+            n, last = R.reread(st, "s3_probe.py", ["--ws", ws, "usage", "--job", "P1"], "P1 usage re-read",
+                               lambda x: x != 4)
             s = R.stopped(ws)
-            return dict(ok=bool(s) and "P1_USAGE_NOT_REPORTED" in s[-1]["reason"], stop=s[-1]["reason"][:160] if s else None)
+            reads = H.load_json(H.record_path(ws, "P1")).get("usage_reads")
+            return dict(ok=last == 1 and bool(s) and "P1_USAGE_NOT_REPORTED" in s[-1]["reason"]
+                        and reads == R.max_reads(), usage_reads=reads, max_reads=R.max_reads(),
+                        stop=s[-1]["reason"][:160] if s else None)
         R.B("B10_P1_usage_never_reported", b10)
 
         def b11():
@@ -447,27 +482,30 @@ class Rehearsal:
             return dict(ok="REMAINING_NOT_GIVEN" in o and H.ledger(ws)["R_start"] == 600.0)
         R.B("B13_remaining_by_name_and_dashboard", b13)
 
-        def prejob_branch(name, ctl, expect_reason, extra_usage_reads=0):
+        def prejob_branch(name, ctl, expect_reason, reread_usage=False):
             ws, st = R.from_ckpt("T1q", name, ctl)
             R.call(st, "s3c_calib.py", "--ws", ws, "submit", "--backend", "ibm_kingston", "--confirm", "PRE",
                    "--public-run-files", R.rf(ws))
-            R.call(st, "s3c_calib.py", "--ws", ws, "fetch", expect=None, tag="PRE fetch")
-            for _ in range(extra_usage_reads):
-                R.call(st, "s3c_calib.py", "--ws", ws, "usage", expect=None, tag="PRE usage re-read")
+            rec_f, _ = R.call(st, "s3c_calib.py", "--ws", ws, "fetch", expect=None, tag="PRE fetch")
+            if reread_usage and rec_f["exit"] == 4:          # registered bound: re-read until no longer pending
+                R.call(st, "s3c_calib.py", "--ws", ws, "evaluate", expect=1, tag="evaluate refused while pending")
+                R.reread(st, "s3c_calib.py", ["--ws", ws, "usage"], "PRE usage re-read", lambda x: x != 4)
             R.call(st, "s3c_calib.py", "--ws", ws, "evaluate", expect=1, tag="PRE -> DNS")
             rep = H.load_json(os.path.join(ws, "publish", "calib_report.json"))
             _, out = R.call(st, "s4d_submit.py", "--ws", ws, "plan", "--job", "A", expect=1, tag="A refused after DNS")
             R.call(st, "s4g_referee.py", "--ws", ws, "final", tag="close-out")
+            reads = H.load_json(H.record_path(ws, "PRE")).get("usage_reads")
             return dict(ok=rep["verdict"] == "DO_NOT_START" and any(expect_reason in r for r in rep["reasons"])
-                        and R.outcome(ws)["outcome"] == "no-conclusion", reasons=rep["reasons"],
-                        evaluators_agree=rep["evaluators_agree"])
+                        and R.outcome(ws)["outcome"] == "no-conclusion"
+                        and (not reread_usage or reads == R.max_reads()), reasons=rep["reasons"],
+                        evaluators_agree=rep["evaluators_agree"], usage_reads=reads)
 
         kf0 = 255
         R.B("B14_prejob_leakage_DNS", lambda: prejob_branch(
             "b14", dict(inject={"PRE": [{"pub": "KF0", "cell": kf0, "frac": 0.08}]}, usage_pending_reads={}),
             "P2_LEAKAGE"))
         R.B("B15_prejob_usage_never_DNS", lambda: prejob_branch(
-            "b15", dict(usage_never=["PRE"], usage_pending_reads={}), "P5_USAGE_NOT_REPORTED", extra_usage_reads=2))
+            "b15", dict(usage_never=["PRE"], usage_pending_reads={}), "P5_USAGE_NOT_REPORTED", reread_usage=True))
         R.B("B16_prejob_usage_nan_DNS", lambda: prejob_branch(
             "b16", dict(usage={"PRE": "nan"}, usage_pending_reads={}), "P5_USAGE"))
 
@@ -554,13 +592,14 @@ class Rehearsal:
             return dict(ok=o["outcome"] == "no-conclusion" and "CUT_BY_CAP" in o["reason"], reason=o["reason"][:160])
         R.B("B23_job_cut_by_cap_closeout", b23)
 
-        def gate_branch(name, ctl, reads=0):
+        def gate_branch(name, ctl, reread_usage=False):
             ws, st = R.from_ckpt("T2", name, ctl)
             R.call(st, "s4d_submit.py", "--ws", ws, "submit", "--job", "A", "--confirm", "A", "--public-run-files",
                    R.rf(ws))
             R.call(st, "s4e_fetch.py", "--ws", ws, "fetch", "--job", "A")
-            for _ in range(reads):
-                R.call(st, "s4e_fetch.py", "--ws", ws, "usage", "--job", "A", expect=None, tag="A usage re-read")
+            if reread_usage:                                 # until the record says final (registered bound)
+                R.reread(st, "s4e_fetch.py", ["--ws", ws, "usage", "--job", "A"], "A usage re-read",
+                         lambda _x: bool(H.load_json(H.record_path(ws, "A")).get("usage_final")))
             R.call(st, "s4f_analyst.py", "--ws", ws, "prepare", "--job", "A")
             R.call(st, "s4f_analyst.py", "--ws", ws, "run", "--job", "A")
             R.call(st, "s4g_referee.py", "--ws", ws, "gate", *R.pubfiles(ws, ["A"]))
@@ -572,10 +611,13 @@ class Rehearsal:
         R.B("B24_UA_above_cap_B_not_submitted", b24)
 
         def b25():
-            ws, nx = gate_branch("b25", dict(usage_never=["A"], pending_reads={}), reads=2)
+            ws, nx = gate_branch("b25", dict(usage_never=["A"], pending_reads={}), reread_usage=True)
             rec = H.load_json(H.record_path(ws, "A"))
-            return dict(ok=nx["action"] == "SUBMIT" and rec["usage_counted_s"] == 116.0,
-                        cap_B=nx.get("cap_s"), counted_A=rec["usage_counted_s"])
+            ja = [j for j in R.campaign["jobs"] if j["name"] == "A"][0]     # rule U1: cap + tolerance (registration)
+            want = float(ja["max_execution_time_s"]) + float(R.campaign["budget"]["tolerance_s"])
+            return dict(ok=nx["action"] == "SUBMIT" and rec.get("usage_counted_s") == want
+                        and rec.get("usage_reads") == R.max_reads(),
+                        cap_B=nx.get("cap_s"), counted_A=rec.get("usage_counted_s"), usage_reads=rec.get("usage_reads"))
         R.B("B25_UA_unreported_counted_cap_plus_tol", b25)
 
         def b26():
@@ -757,7 +799,7 @@ class Rehearsal:
             with open(os.path.join(tmp, "INSTANCE.json"), "w") as fh:
                 json.dump(inst, fh, indent=1)
             dc = os.path.join(H.PKG_DEFAULT, "secrets", "derive_check.py")
-            r1 = subprocess.run([R.py, "-I", "-B", dc, "--instance", tmp], capture_output=True, text=True)
+            r1 = subprocess.run([*R.pycmd(), dc, "--instance", tmp], capture_output=True, text=True)
             tmp2 = os.path.join(R.base, "inst_tampered2")
             R.rm(tmp2)
             shutil.copytree(R.inst, tmp2)
@@ -766,8 +808,8 @@ class Rehearsal:
             os.chmod(os.path.join(cdir, f), 0o600)
             with open(os.path.join(cdir, f), "a") as fh:
                 fh.write("// tampered\n")
-            r2 = subprocess.run([R.py, "-I", "-B", dc, "--instance", tmp2, "--referee"], capture_output=True, text=True)
-            r3 = subprocess.run([R.py, "-I", "-B", dc, "--instance", R.inst, "--referee"], capture_output=True, text=True)
+            r2 = subprocess.run([*R.pycmd(), dc, "--instance", tmp2, "--referee"], capture_output=True, text=True)
+            r3 = subprocess.run([*R.pycmd(), dc, "--instance", R.inst, "--referee"], capture_output=True, text=True)
             for d in (tmp, tmp2):
                 R.rm(d)
             return dict(ok=r1.returncode == 1 and "only_allowed_differences: False" in r1.stdout and r2.returncode == 1
