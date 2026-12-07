@@ -96,7 +96,10 @@ def schedule_phys(ops, prm, extra):
             ev.append(("relax", a, prm["t2q"]))
             ev.append(("relax", b, prm["t2q"]))
             if leak and on_c:
-                ev.append(("dephase_leaked", b if a == c else a))
+                if extra.get("leak_cz", "dephase") == "dephase":
+                    ev.append(("dephase_leaked", b if a == c else a))
+                else:
+                    assert extra["leak_cz"] == "none"      # negative-control option only
                 ev.append(("leak", pL))
             t[a] = t[b] = t0 + prm["t2q"]
         elif k == "measure":
