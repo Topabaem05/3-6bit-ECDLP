@@ -22,7 +22,14 @@ spec = importlib.util.spec_from_file_location("referee_pinned", rp)
 RF = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(RF)
 rng = np.random.default_rng(424242)
-res = {}
+res = {"campaign_sha256": H.sha256_file(H.CAMPAIGN), "strict_replica_in_campaign": bool(camp.get("job_b_validity", {}).get("strict_replica", False))}
+RV = None
+rv_path = os.path.join(H.ROOT, "w11_campaign_v4", "referee_v4.py")
+if "w11_campaign_v4/referee_v4.py" in camp["pins"]:
+    assert H.sha256_file(rv_path) == camp["pins"]["w11_campaign_v4/referee_v4.py"]
+    spec2 = importlib.util.spec_from_file_location("referee_v4_pinned", rv_path)
+    RV = importlib.util.module_from_spec(spec2)
+    spec2.loader.exec_module(RV)
 
 # ------------------------------------------------------------------ synthetic campaign skeleton (same structure)
 syn = json.loads(json.dumps(camp))
@@ -185,7 +192,9 @@ def recheck_obj(st):
 
 
 # own gate must treat a missing KF table (kf analysed False) as alarm; align abstract state: KF analysed always if present
-n = dict(gate=0, gate_dis=0, validity=0, validity_dis=0, outcome=0, outcome_dis=0, nfalse_dis=0)
+n = dict(gate=0, gate_dis=0, validity=0, validity_dis=0, outcome=0, outcome_dis=0, nfalse_dis=0,
+         rev1_validity=0, rev1_validity_dis=0, rev1_outcome=0, rev1_outcome_dis=0, rev1_nfalse_dis=0)
+rev1_hist = {}
 dis_examples = []
 outcome_hist = {}
 for trial in range(30000):
@@ -236,8 +245,24 @@ for trial in range(30000):
             dis_examples.append(dict(kind="outcome", producer=out["outcome"], mine=mo))
     if out["n_false_reported"] != mf:
         n["nfalse_dis"] += 1
+    if RV is not None:
+        v1 = RV.job_b_validity(decB, katB, syn, recheck_obj(stB))
+        mine_v1 = "INVALID" if mine_v == "VALID_WITH_WARNING" else mine_v
+        n["rev1_validity"] += 1
+        n["rev1_validity_dis"] += int(v1["validity"] != mine_v1)
+        out1 = RV.campaign_referee({"A": decA, "B": decB}, sealed, syn, shot_files=None)
+        mo1, mf1 = mo, mf
+        if own_gate(stA2, sealed) == "RUN_B" and own_validity(stB2, sealed) == "VALID_WITH_WARNING":
+            mo1, mf1 = "no-conclusion", 0
+        if stB2["kf_present"] and not stB2["analyzed"].get(kf_id, True):
+            mo1, mf1 = "no-conclusion", 0
+        n["rev1_outcome"] += 1
+        n["rev1_outcome_dis"] += int(out1["outcome"] != mo1)
+        n["rev1_nfalse_dis"] += int(out1["n_false_reported"] != mf1)
+        rev1_hist[out1["outcome"]] = rev1_hist.get(out1["outcome"], 0) + 1
 res["random_states"] = n
 res["outcome_histogram"] = outcome_hist
+res["rev1_outcome_histogram"] = rev1_hist
 res["disagreement_examples"] = dis_examples
 
 # exhaustive kat_verdict
