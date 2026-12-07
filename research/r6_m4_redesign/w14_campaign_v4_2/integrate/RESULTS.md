@@ -13,7 +13,7 @@
 | 항목 | 값 |
 |:--|:--|
 | 파일 | `w14_campaign_v4_2/integrate/campaign_v4_2_DRAFT.json` (판 2) |
-| sha256 | `c91c9e1b7b10189de1556758b5eaa458a1ddb51b2c33db2aba53103ecc86348c` |
+| sha256 | `4c30b57eebc8c80376a05106698fef0e1e552fc5a3cf1fbaa7ddf16db563a001` |
 | 고정 파일 수 | 71 (모두 현재 파일과 같음, `out/i1_build.json` `pins_ok`) |
 | 예산 | 탐침 P1 21 s, P1b 10 s, P2 3 s, PRE 35 s, A 111 s, B 278 s, cap_B' 최소 274 s, 허용 오차 5 s, 창 28일 (PART caps 변형 S) |
 | 규칙 모듈 | `integrate/rule/rule_v42_extras.py` 판 2, sha256 `d955b7a2…9b32a7` |
@@ -22,7 +22,7 @@
 | 재블라인드 | 도구 `chain/secrets/reblind_v4x.py` 판 2 `e3b11324…37e68`, 규칙 `REBLIND_V4X_RULE.json` 형식 2 `38ca4205…bb34e`, 검사기 `derive_check.py` `5d0950dc…2fae` |
 | 이론 보충 | `w14_campaign_v4_2/theory/THEOREM_v4_2.md`, sha256 `68c9b361…ccdb` |
 
-- 1회차 초안(판 1, sha256 `68e6c682…`)과 판 2의 첫 빌드(`e3778b48…`, 예비 실행 1회에만 씀)는 더 이상 쓰지 않는다. 판 2는 마지막에 한 번 다시 만들었다(감사에서 결합이 실패한 표적의 자리표 키 고침과 `item_5.resolution` 설명; §3 F9). 아래 모든 끝에서 끝까지 실행과 검사는 sha256 `c91c9e1b…348c`에 대한 것이다.
+- 판 2의 빌드 기록: `e3778b48…`(예비 실행 1회), `c91c9e1b…`(감사에서 결합이 실패한 표적의 자리표 키 고침과 `item_5.resolution` 설명; 이 빌드로 끝에서 끝까지 전체를 한 번 돌려 고침 F15와 시험 하네스 오류 두 개를 찾았다: `out/i3_discovery_run.json`), 최종 `4c30b57e…a001`(F15). 1회차 초안(판 1) `68e6c682…`은 쓰지 않는다. 아래 끝에서 끝까지 실행과 검사는 모두 최종 sha256 `4c30b57e…a001`에 대한 것이다.
 
 - 입력: v4.1 등록(`ef50bd3b…4a56487`), PART caps 조각, PART rule 조각의 integrate 개정본(`rule/campaign_v4_2_rule_fragment.json`), PART chain 조각, integrate 체인 R 사본(`chain/`), API 사실(`../api/API_FACTS.md`), 정리 문서 `../theory/THEOREM_v4_2.md`.
 - 고정(pins): v4.1 고정값, 규칙 모듈과 NOTE(integrate 사본), 체인 R의 모든 파일(참조 스크립트, 예행연습 도구, `protocol42`의 예산 모듈과 심판 래퍼, 프로브 회로와 매니페스트, 재블라인드 도구·검사기·규칙, 안내서 두 문서). `operator_chain.run_files_pinned = true`: 사전 점검이 실행 파일마다 등록 고정값과 같은지 확인하고, 다르면 아무것도 쓰지 않고 거부한다(F1).
@@ -106,6 +106,7 @@
 | F12 | NOTE, 규칙 조각, 자체 시험, `r3_jdup.py` | NOTE의 거짓 문장, 사영 안 된 귀무, J ∩ DUP 미집계 | 요구 4 | r3, r1 v2 |
 | F13 | `s4g_referee.py`, `referee_v42`, 예행연습, 안내서, 체크리스트 | 샷 파일과 IBM job 결과를 대조하지 않음(INT-E) | 요구 5 | I43, I44, I45 |
 | F14 | 초안 조립, 안내서 | 이론 블록이 THEOREM_v4_2를 고정하지 않음 | 요구 6 | `out/i1_build.json` |
+| F15 | `referee_v42`, `s0_preflight.py` | (a) C1과 내보내기 충실도가 함께 실패한 Job B의 사유가 F13만 적음, (b) 없는 앞선 시도 디렉터리에서 사전 점검이 예외로 멈춤(안전 쪽, 아무것도 안 씀) | 판 2 첫 전체 실행(B27b, B34) | B27b, B34 |
 
 - 사본의 모든 변경은 고침 번호와 함께 `out/i2_fixes.json`에 있다. 설명 없는 변경은 0건이다. 원본(`w14_campaign_v4_2/package/`, `w14_campaign_v4_2/rule/`)은 쓰지 않았다.
 

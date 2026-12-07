@@ -1,0 +1,41 @@
+{
+ "format": "w14-integrate-discovery-run/1",
+ "draft_sha256": "c91c9e1b7b10189de1556758b5eaa458a1ddb51b2c33db2aba53103ecc86348c",
+ "note": "first full run on DRAFT revision 2 before fix F15; superseded by the final run (out/i3_*.json); kept because it found F15 and two harness errors",
+ "honest": {
+  "K-median": {
+   "n_campaigns": 5,
+   "n_success": 5,
+   "n_false_reported_total": 0,
+   "all_steps_ok": true
+  },
+  "K-layered": {
+   "n_campaigns": 5,
+   "n_success": 5,
+   "n_false_reported_total": 0,
+   "all_steps_ok": true
+  },
+  "K-median-x1.5": {
+   "n_campaigns": 5,
+   "n_success": 5,
+   "n_false_reported_total": 0,
+   "all_steps_ok": true
+  }
+ },
+ "suite": {
+  "n_branches": 82,
+  "n_ok": 78,
+  "failed": [
+   "B27b_C1_wrong_public_commitment",
+   "B34_same_window_retry_refused_by_rule_H",
+   "I34_B_one_target_copied_into_all_targets_duplicate_block",
+   "I39_F2_changed_reblind_tool_refuses"
+  ],
+  "failure_causes": {
+   "B27b_C1_wrong_public_commitment": "chain: the INVALID reason named only the export-fidelity failure although C1 also failed -> fix F15 (a)",
+   "B34_same_window_retry_refused_by_rule_H": "harness: B34 needs the workspace of B14, which ran in another chunk; it exposed a FileNotFoundError crash of s0_preflight (fail-closed) -> fix F15 (b); B34 moved into the chunk of B14",
+   "I34_B_one_target_copied_into_all_targets_duplicate_block": "harness: expected p '1', the module writes '1/1' (behaviour correct: 10 blocked, 9 false / 1 correct removed, no-conclusion)",
+   "I39_F2_changed_reblind_tool_refuses": "harness: a tool copy outside the repository stops at 'research/r6_m4_redesign not found' before its sha256 check; the test now runs the changed bytes in process"
+  }
+ }
+}
