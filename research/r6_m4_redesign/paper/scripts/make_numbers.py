@@ -855,6 +855,10 @@ def build_paper(nb: Numbers):
     MS = R + "MILESTONE.md"
     nb.regex(g, "nPackageBudget", SPEC, r"within ([0-9,]+) shots/key", f_int, 1, int)
     nb.regex(g, "budgetDays", SPEC, r"per rolling (\d+) days", f_int, 1, int)
+    nb.regex(g, "tieTol", MSH, r"상대 (1e-\d+) 안이면 작은 키", f_sci(0), 1, float)
+    nb.regex(g, "hThreeTrials", MSH, r"시나리오마다 10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)회 이상", f_sci(0), 1, cast=ev._pow10_sup)
+    nb.regex(g, "steepLo", MSH, r"P가 (\d\.\d)–(\d\.\d)인 구간", lambda v: f"{v:g}", 1)
+    nb.regex(g, "steepHi", MSH, r"P가 (\d\.\d)–(\d\.\d)인 구간", lambda v: f"{v:g}", 2)
     nb.regex(g, "critCtvd", MS, r"TVD ≤ (1e-\d+)", f_sci(0), 1, float)
     nb.regex(g, "critDtrials", MS, r"키당 시행 ([0-9,]+)회 이상", f_int, 1, int)
     nb.regex(g, "critFtrials", MS, r"시행 10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)회 이상", f_sci(0), 1, cast=ev._pow10_sup)

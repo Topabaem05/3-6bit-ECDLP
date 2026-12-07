@@ -69,7 +69,7 @@ F & Analytic per-key false-certification bound $\le\critFbound$; three nulls wit
   \vevalNullOtherkeyFalse/\vevalNullOtherkeyTrials \\
 G & Re-simulation by a non-dmsim path; $|\Delta\Pcert|\le\critGtol$ & Aer: $|\Delta\Pcert|\le
   \aerMaxdPSixK$ at the campaign $N$, at most \aerMaxdPSteepDirect{} where $\Pcert$ is between
-  0.2 and 0.9; $|\Delta\eta|\le\aerMaxdEtaOwn$ (decisions 5, 7) \\
+  \steepLo{} and \steepHi; $|\Delta\eta|\le\aerMaxdEtaOwn$ (decisions 5, 7) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -234,7 +234,7 @@ of the model: if the true cost per shot exceeds \perShotThrOneTwoS~ms (one sub-j
 \perShotThrPubTwoS~ms (per PUB) at \qpuOverheadBase~s overhead, or \perShotThrOneFiveS{} and
 \perShotThrPubFiveS~ms at \qpuOverheadPess~s, the worst path exceeds the limit. Moreover, the
 per-job \texttt{max\_execution\_time} caps registered in v3, which are what actually stops
-spending, were set to one and a half times the pessimistic per-PUB prediction: \maxExecPOne,
+spending, were set with a margin above the pessimistic per-PUB prediction: \maxExecPOne,
 \maxExecPTwo, \maxExecPThree, \maxExecA{} and \maxExecAprime~s for the probes, A and A$'$
 (\maxExecPreBSum~s in total) and \maxExecJobBMin~s to \maxExecJobBFortyK~s for Job B, depending on
 $\NT$. Their sum over an allowed path ranges up to \capSumAtTwentyK~s at
@@ -285,7 +285,7 @@ on \vproofTables{} tables, and the bound was probed at loose levels without viol
 
 \paragraph{Final verifier (V-eval2).} Besides the criteria of Table~\ref{tab:criteria}, V-eval2
 computed exact noisy laws with a density-matrix code other than dmsim and re-simulated all
-\numDelivered{} delivered files with its own Aer circuits ($2\times10^6$ shots per file).
+\numDelivered{} delivered files with its own Aer circuits.
 At the campaign shot counts the certification probabilities from Aer tables and from exact laws
 differ by at most \aerMaxdPSixK{} (paired tables; \aerMaxdPEightK{} at \nGridEightOneNineTwo), and
 in the steep region by at most \aerMaxdPSteepDirect{} (\aerMaxdPSteepPaired{} paired), inside
