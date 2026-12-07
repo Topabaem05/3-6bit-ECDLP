@@ -1,0 +1,116 @@
+% sections/hardware.tex
+% Milestone M4H is RUNNING in parallel.  Its results are placeholders (\MfourHPending) that
+% scripts/make_numbers.py fills only from a FINAL verdict in verification/v_eval3/results.json.
+\section{Toward hardware: campaign v4 and milestone M4H}\label{sec:hardware}
+
+\subsection{Why a second milestone}
+Milestone M4R was reached with \Ldirect, but the design most likely to survive a real device is
+\Hdirect: about a third of the shots, larger class-(ii) margins in every setting, and target-only
+success at \Kx{\facOnePtFive} with a fixed $N$ (Section~\ref{sec:results}). Campaign v3 is also not
+ready for hardware: its registered per-job caps can exceed the budget, the blinding leaked in the
+repository and the analysis tools import modules that can compute keys
+(Section~\ref{sec:limits}), there is no key-free control circuit, the $D_0$ tie rule is not
+registered, and not every file on the decision path is pinned by a hash. Milestone M4H
+(``hardware readiness shown in simulation'') addresses these points for a fixed-$N$ \Hdirect{}
+campaign. Like M4R it is a statement about the assumed noise model only.
+
+\subsection{Decisions and campaign v4 design}
+The orchestrating agent fixed the following decisions under the same standing instruction as
+before; the user can change them and has not yet confirmed them. (H-D1) The primary design is
+\Hdirect~\TFive~\cfg{} with a fixed $\NT=\numHDirectFixedNT$. (H-D2) R-variant blocks are
+explicitly allowed for register $a$; the effect of leaving the reachable domain is simulated with
+the actual full block action. (H-D3) \Ldirect{} with fixed $N$ may be registered as a fallback.
+(H-D4) Pre-registration v3 equals v2 plus an explicit $D_0$ tie rule: keys whose profile
+log-likelihoods lie within a relative \tieTol{} of the best are resolved to the smallest key;
+this is a function of $D_0$ only and leaves the theorem unchanged. (H-D5) These decisions stand in
+provisionally for the two user decisions that the M4R report lists as prerequisites for
+hardware.
+
+\paragraph{Protocol skeleton.} Job A (gate) runs the two KATs with random file IDs, CALA, CALB and
+a key-free control circuit KF, each with \vFourJobAShots{} shots. The campaign stops on a canary
+failure, a SWAP\_ALARM or PIPELINE\_ERROR, a certification by KF or a KF independence e-value of
+at least $1/\alpha_2$, and unless both KATs pass. Job B runs the \numKeys{} targets with
+\vFourTargetShots{} shots each, KAT replicas, and CALA/CALB with \vFourCalBShots{} shots. The
+referee reports CERTIFIED\_CORRECT, FALSE\_CERTIFICATION or NOT\_CERTIFIED per target; the campaign
+succeeds only if all \numKeys{} targets are certified correctly, no false certification occurs and
+Job B is not invalidated, and any false certification makes it a failure. An optional second
+attempt at a larger fixed $N$ is allowed only after a Job-A stop for an uncertified KAT without
+alarms, with $N$ chosen from KAT data by a pre-registered rule. Probes are optional and may only
+lower caps.
+
+\paragraph{Key-free control.} KF has the same template, layout, schedule and timing as an
+\Hdirect{} target, but every oracle block is replaced by a timing-matched identity, so its ideal
+law is a product law. On hardware it measures key-free $u$--$v$ dependence, the main threat to
+class (i) (Remark~\ref{rem:uncovered}b). Because a KF result can only stop the campaign, never
+certify a target, it does not weaken Theorem~\ref{thm:rules}.
+
+\paragraph{Budget and registration.} Each job's \texttt{max\_execution\_time} is chosen so that on
+every allowed path the \emph{sum of the caps} is at most \critElimitS~s; the expected costs in the
+base and pessimistic models must stay below the caps, so that the caps do not cut normal runs. A
+cap hit ends the campaign as ``no conclusion'' without exceeding the budget. The registration file
+pins the sha256 of every code and data file on the decision path, the decision code reads all
+constants from it and checks the hashes on load, and no analyst-visible or public file links file
+IDs to keys (per-key tables sorted by key or aggregated, with an automated leak scan). Every
+certification decision on targets, KATs and KF uses \ruleS{} v3 with
+$\alpha_1=\alpha_2=\alphaOne$.
+
+\subsection{Criteria and status}
+Table~\ref{tab:m4h} lists the M4H criteria and Table~\ref{tab:m4hres} the results, which are
+pending: milestone M4H was still running when this draft was generated, and no partial output
+was used.
+
+\begin{table}[t]
+\centering
+\caption{Milestone M4H criteria (all must hold; abridged). Defined in advance by the
+orchestrating agent; simulation-only under the assumed noise model.}
+\label{tab:m4h}
+\small
+\begin{tabular}{p{0.05\linewidth}p{0.87\linewidth}}
+\toprule
+H1 & Delivery: \Hdirect{} circuits from a coordinate-only, table-keyed compiler with new random IDs;
+  register-$b$ blocks exact on all basis states and register-$a$ blocks exact on reachable inputs
+  (two code paths); noiseless distance $\le\critCtvd$ including OpenQASM~3 re-parsing; KF
+  delivered. \\
+H2 & Registration frozen before target data, every decision-path file pinned by sha256 and
+  checked at load; no file-ID/key linkage in registered, analyst or public files (leak scan). \\
+H3 & End-to-end performance of the whole registered procedure (gate, KF, canaries, KAT replicas),
+  $\ge\hThreeTrials$ simulated campaigns per scenario on exact laws: probability of a fully
+  correct campaign $\ge\hThreeKmedian$ (\Kmedian), $\ge\hThreeKlayered$ (\Klayered),
+  $\ge\hThreeXOnePtFive$ (\Kx{\facOnePtFive}); no false certification in any scenario. \\
+H4 & Hard budget: on every allowed path the sum of per-job caps $\le\critElimitS$~s; base and
+  pessimistic expected costs also $\le\critElimitS$~s. \\
+H5 & Analytic per-key bound $\le\critFbound$ for the whole v4 procedure; four nulls (uniform,
+  product of marginals, other-key circuit, KF law) with $\ge\hFiveTrials$ trials each and no
+  false certification. \\
+H6 & Analyst isolation: the analysis tool runs in an empty directory holding only allow-listed
+  files; an import/open closure audit finds no sealed file, key-computing code or dmsim. \\
+H7 & Non-dmsim re-simulation of the \Hdirect{} v4 and KF circuits: $|\Delta\eta|\le\hSevenEta$,
+  $|\Delta\Pcert|\le\hSevenP$ at the campaign $N$ and where $\Pcert\in[\steepLo,\steepHi]$. \\
+H8 & User tools (row-order-preserving export, row-wise record joining, budget arithmetic, referee)
+  tested by a verifier; KAT pipeline errors and canary detection re-simulated with no false
+  certification for any simulated error type. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Milestone M4H results. Placeholders are filled automatically by
+\texttt{scripts/make\_numbers.py} only from a final verdict of the M4H verifier; until then they
+read \MfourHPending. \simcaveat}
+\label{tab:m4hres}
+\begin{tabular}{ll}
+\toprule
+Quantity & Value \\
+\midrule
+M4H verdict & \MfourHVerdict \\
+H3: $\Prob$(all targets correct), \Kmedian{} / \Klayered{} / \Kx{\facOnePtFive} &
+  \MfourHPallKmedian{} / \MfourHPallKlayered{} / \MfourHPallKmedianXOnePtFive \\
+H3: false certifications, all scenarios & \MfourHFalseCert \\
+H4: largest sum of caps over allowed paths (s) & \MfourHCapSumMax \\
+H5: null trials (four nulls) & \MfourHNullTrials \\
+H7: $\max|\Delta\eta|$ / $\max|\Delta\Pcert|$ (Aer vs.\ exact) & \MfourHAerDeltaEta{} / \MfourHAerDeltaP \\
+KF control circuit & \MfourHKFStatus \\
+\bottomrule
+\end{tabular}
+\end{table}
