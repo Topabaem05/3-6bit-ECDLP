@@ -1,0 +1,98 @@
+{
+ "test": "t2_export_shots",
+ "ok": true,
+ "checks": {
+  "row_order_and_pairing_synthetic": {
+   "ok": true,
+   "exact_row_order": true,
+   "cells_sha256_ok": true,
+   "bit_convention_ok": true,
+   "N": 512
+  },
+  "aer_prb_align_row_pairing": {
+   "ok": true,
+   "frac_u_eq_v_aer": 1.0,
+   "order_guard_flag_aer": false,
+   "frac_u_eq_v_after_cb_shuffle": 0.0546875
+  },
+  "grouped_and_sorted_rows_flagged_by_order_guard": {
+   "ok": true,
+   "from_counts_order_guard_flag": true,
+   "sorted_8192_order_guard_flag": true
+  },
+  "wrong_shot_count_blocked_by_analyst": {
+   "ok": true,
+   "complete": false,
+   "short_ids": [
+    "W8EB4Y"
+   ],
+   "status_first_pub": "INCOMPLETE"
+  }
+ },
+ "refusals": {
+  "diff_ca_cb_shots": {
+   "ok": true,
+   "exc_type": "ValueError",
+   "msg": "PUB 0: registers have different shot counts (rows cannot be joined)"
+  },
+  "wrong_register_name": {
+   "ok": true,
+   "exc_type": "ValueError",
+   "msg": "PUB 0: registers 'ca'/'cb' not found by name"
+  },
+  "wrong_bit_width": {
+   "ok": true,
+   "exc_type": "ValueError",
+   "msg": "register has 5 bits, expected 4"
+  },
+  "non_0d_pub_shape": {
+   "ok": true,
+   "exc_type": "ValueError",
+   "msg": "PUB 0: expected 0-d PUB results"
+  },
+  "bitstring_packing_corruption": {
+   "ok": true,
+   "exc_type": "ValueError",
+   "msg": "BitArray row integers disagree with get_bitstrings(): unknown packing"
+  },
+  "metadata_id_mismatch": {
+   "ok": true,
+   "exc_type": "ValueError",
+   "msg": "PUB 0: circuit metadata id 'OTHER' != expected ID (results mis-paired)"
+  },
+  "metadata_id_missing_required": {
+   "ok": true,
+   "exc_type": "ValueError",
+   "msg": "PUB 0: no circuit metadata id to verify the pairing"
+  },
+  "duplicate_ids": {
+   "ok": true,
+   "exc_type": "ValueError",
+   "msg": "duplicate IDs"
+  },
+  "pub_id_count_mismatch": {
+   "ok": true,
+   "exc_type": "ValueError",
+   "msg": "1 PUB results but 2 IDs"
+  },
+  "registered_pub_order_swapped": {
+   "ok": true,
+   "exc_type": "ValueError",
+   "msg": "IDs are not the registered PUB order of this job"
+  },
+  "operator_v41_returned_order_swapped": {
+   "ok": true,
+   "exc_type": "ValueError",
+   "msg": "returned metadata order differs from the submitted order"
+  },
+  "cells_b64_sha256_corruption_in_analyst": {
+   "ok": true,
+   "exc_type": "ValueError",
+   "msg": "per-shot data sha256 mismatch"
+  }
+ },
+ "n_checks_pass": 4,
+ "n_checks_total": 4,
+ "n_refusals_pass": 12,
+ "n_refusals_total": 12
+}
