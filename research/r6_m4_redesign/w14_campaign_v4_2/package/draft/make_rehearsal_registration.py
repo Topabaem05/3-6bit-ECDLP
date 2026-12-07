@@ -80,6 +80,8 @@ def build(seed_hex):
     # chain fragment
     for k, v in chain["new_blocks"].items():
         c[k] = v
+    c["operator_chain"]["settings"]["usage"] = {"read_interval_s": 1, "max_reads": 3,
+                                                "note": "REHEARSAL value (the registered value is in the chain fragment)"}
     c["hardware_package"]["operator_chain"] = chain["replace_fields"]["hardware_package.operator_chain"]
     c["hardware_package"]["alignment_required"] = []
     pins = dict(c["pins"])
