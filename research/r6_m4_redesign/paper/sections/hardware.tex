@@ -118,8 +118,8 @@ need caps summing to \rhScreenSecondCapSum~s, above the \critElimitS~s limit; it
 registered.
 
 \paragraph{Revision \rhRevZero{} to \rhRevOne{} and why.} Under revision \rhRevZero{} a Job B in
-which a replica KAT was not certified stayed valid with a warning, and the delivery audit was run
-once. The producer's pipeline-error simulation of that revision found a false certification in
+which a replica KAT was not certified stayed valid with a warning, and the delivery audit was not
+required before each job. The producer's pipeline-error simulation of that revision found a false certification in
 \rhRevZeroSwapFalse{} of \rhRevZeroSwapTrials{} campaigns when a compile error that swaps $G$ and
 $Q$ appeared in Job B only (\Klayered): the swapped target was certified as $d^{-1}$ while both
 replica KATs remained uncertified. Revision \rhRevOne{} makes such a Job B invalid (strict
@@ -287,7 +287,7 @@ the export tool requires the circuit metadata only when asked to; transpiling wi
 level \MfourHHEightIsaTopLevel{} removes CZ gates in \MfourHHEightIsaCzChanged{} of
 \MfourHHEightIsaFiles{} circuits without changing the law, so the CZ-count check is essential;
 the audit of transpiled circuits was tested only by the producer, on a synthetic coupling map;
-the KF circuit leaves one physical qubit of the layout and its couplers unused, so it cannot see
+the KF circuit leaves one physical qubit of the layout and the coupler to it unused, so it cannot see
 key-free dependence that arises there; the blinding rests on role separation only, because
 circuits, laws indexed by file ID and the sealed record lie in the same automatically
 synchronised repository; and the behaviour of the cloud runtime (row order of shot records,
@@ -310,7 +310,7 @@ the same key-free record map acts on every PUB, physically motivated maps lead t
 constructed map found (at \Kgood, strength \rhKfWorstEps) led to \rhKfWorstFc{} false
 certifications in \rhKfWorstTrials{} campaigns (\rhKfWorstPct). In those campaigns the KAT gate
 fired in \rhKfWorstKatShare{} and the registered KF gate in only \rhKfWorstKfShare; the KF gate
-fired in \rhKfCopyKfAlarm{} of \rhKfCopyKfTrials{} campaigns with a copy map at \Kmedian{} and
+fired in \rhKfCopyKfAlarm{} of \rhKfCopyKfTrials{} campaigns with a key-free copy map at \Kmedian{} and
 never on the \rhKfPhysLaws{} simulated mechanism laws. (c) Key-free noise that acts on the target
 circuits only is invisible to every gate, because the KAT, KF and calibration circuits do not
 carry it: in the constructed control (copy strength \rhKfTargetsOnlyEps, \Kmedian) all
