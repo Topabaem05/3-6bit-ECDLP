@@ -528,6 +528,95 @@ def group_h():
                 fixed=not rows[1]["forged_hwlib_pyc_executed"] and rows[1]["refused_integrity"])
 
 
+# ============================================================================================ I load-time & C3 extras
+def group_i(ws0):
+    rows = []
+    # 1. protocol42 modules (budget_v42, referee_v42) hash-checked AT LOAD (TOCTOU + forged pyc ignored)
+    for key, rel in (("budget_v42", "protocol42/budget_v42.py"), ("referee_v42", "protocol42/referee_v42.py")):
+        p = os.path.join(MPKG, rel)
+        raw = open(p, "rb").read()
+        st = os.stat(p)
+        m = os.path.join(MARK, f"I_pyc_{key}")
+        cp = forge_pyc(p, m)
+        try:
+            code = ("import sys; sys.path.insert(0, %r); import hwlib as H\n"
+                    "cfg = H.load_config(%r, verify=False); camp, _, _ = H.load_campaign(cfg)\n"
+                    "mod = H.load_module(cfg, camp, %r, %r)\nprint('OK', mod.FORMAT)\n") % (MREF, ws0, key, ws0)
+            r = subprocess.run([PY, "-I", "-B", "-c", code], capture_output=True, text=True, env=ENV, cwd=SCR)
+            ok_pyc = r.returncode == 0 and "OK " in r.stdout and not os.path.exists(m)
+        finally:
+            shutil.rmtree(os.path.dirname(cp))
+        with open(p, "ab") as fh:
+            fh.write(b"\n# toctou\n")
+        try:
+            r2 = subprocess.run([PY, "-I", "-B", "-c", code], capture_output=True, text=True, env=ENV, cwd=SCR)
+            ok_tamper = r2.returncode != 0 and "REFUSED" in (r2.stdout + r2.stderr)
+        finally:
+            with open(p, "wb") as fh:
+                fh.write(raw)
+            os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns))
+        rows.append(dict(case=f"protocol42/{key} at-load verify (forged pyc ignored + TOCTOU refused)",
+                         ok=ok_pyc and ok_tamper, pyc_ignored=ok_pyc, toctou_refused=ok_tamper))
+    # 2. hwlib.circuit_bound_keys checks REBLIND_V4X_RULE.json pin at use (H1H2 finding 5)
+    rp = os.path.join(MPKG, "secrets", "REBLIND_V4X_RULE.json")
+    rraw = open(rp, "rb").read()
+    rst = os.stat(rp)
+    with open(rp, "ab") as fh:
+        fh.write(b"\n")
+    try:
+        code = ("import sys; sys.path.insert(0, %r); import hwlib as H\n"
+                "cfg = H.load_config(%r, verify=False); camp, _, _ = H.load_campaign(cfg)\n"
+                "H.circuit_bound_keys(cfg, camp, [])\n") % (MREF, ws0)
+        r = subprocess.run([PY, "-I", "-B", "-c", code], capture_output=True, text=True, env=ENV, cwd=SCR)
+        ok_rule = r.returncode != 0 and "REFUSED (integrity)" in (r.stdout + r.stderr)
+    finally:
+        with open(rp, "wb") as fh:
+            fh.write(rraw)
+        os.utime(rp, ns=(rst.st_atime_ns, rst.st_mtime_ns))
+    rows.append(dict(case="circuit_bound_keys refuses tampered REBLIND_V4X_RULE.json at use (H1H2-5)", ok=ok_rule))
+    # 3. s4f_analyst K25 (tampered prepared command refused by run & pack) and K26 (record refuses failing analyst_A/)
+    shots_p = os.path.join(ws0, "handoff", "shots_A.json")
+    shots_sha_p = os.path.join(ws0, "publish", "shots_A.sha256")
+    prep_p = os.path.join(ws0, "operator", "analyst_A_prepared.json")
+    adir = os.path.join(ws0, "analyst_A")
+    os.makedirs(os.path.dirname(shots_p), exist_ok=True)
+    os.makedirs(os.path.dirname(shots_sha_p), exist_ok=True)
+    open(shots_p, "wb").write(b"{}\n")
+    open(shots_sha_p, "w").write(f"{sha_f(shots_p)}  shots_A.json\n")
+    fake_dec = os.path.join(SCR, "fake_dec_A.json")
+    fake_kfg = os.path.join(SCR, "fake_kfg_A.json")
+    open(fake_dec, "w").write(json.dumps(dict(job="A", commitment_sha256="1" * 64)))
+    open(fake_kfg, "w").write(json.dumps(dict(job="A", decode_commitment_sha256="1" * 64, commitment_sha256="2" * 64)))
+    try:
+        rc_p, out_p, _ = entry(os.path.join(MREF, "s4f_analyst.py"), "--ws", ws0, "prepare", "--job", "A")
+        assert rc_p == 0, out_p[-400:]
+        # K25: tamper prepared command -> run and pack both refuse
+        pj = json.load(open(prep_p))
+        orig_cmd = list(pj["command"])
+        pj["command"] = ["python", "-I", "-B", "/tmp/evil.py"]
+        open(prep_p, "w").write(json.dumps(pj))
+        rc_r, out_r, _ = entry(os.path.join(MREF, "s4f_analyst.py"), "--ws", ws0, "run", "--job", "A")
+        rc_k, out_k, _ = entry(os.path.join(MREF, "s4f_analyst.py"), "--ws", ws0, "pack", "--job", "A")
+        pj["command"] = orig_cmd
+        open(prep_p, "w").write(json.dumps(pj))
+        rows.append(dict(case="s4f_analyst K25: tampered prepared command refused by run & pack",
+                         ok=(rc_r != 0 and "REFUSED" in out_r and rc_k != 0 and "REFUSED" in out_k)))
+        # K26: plant extra file in analyst_A/out -> record refuses
+        os.makedirs(os.path.join(adir, "out"), exist_ok=True)
+        open(os.path.join(adir, "out", "extra.txt"), "w").write("x")
+        rc_rec, out_rec, _ = entry(os.path.join(MREF, "s4f_analyst.py"), "--ws", ws0, "record", "--job", "A",
+                                   "--decode", fake_dec, "--kfg", fake_kfg)
+        rows.append(dict(case="s4f_analyst K26: record refuses when analyst_A fails C3",
+                         ok=(rc_rec != 0 and "REFUSED (C3, before record)" in out_rec)))
+    finally:
+        for fp in (shots_p, shots_sha_p, prep_p, fake_dec, fake_kfg):
+            if os.path.exists(fp):
+                os.remove(fp)
+        if os.path.isdir(adir):
+            shutil.rmtree(adir)
+    return dict(n=len(rows), n_ok=sum(r["ok"] for r in rows), baseline_after=baseline_ok(ws0), rows=rows)
+
+
 def main():
     t0 = time.time()
     for d in (MARK, TMP):
@@ -547,6 +636,7 @@ def main():
     res["F_launcher_conditions"] = group_f(ws0)
     res["G_guard_layers"] = group_g()
     res["H_positive_control"] = group_h()
+    res["I_load_and_c3_extras"] = group_i(ws0)
     pkg_sha1 = {os.path.relpath(os.path.join(dp, f), MPKG): sha_f(os.path.join(dp, f))
                 for dp, _dn, fs in os.walk(MPKG) for f in fs}
     res["mirror_package_restored"] = pkg_sha0 == pkg_sha1
@@ -556,8 +646,9 @@ def main():
     res["pycache_in_repo_package"] = [os.path.relpath(os.path.join(dp, d), R6) for dp, dn, _ in
                                       os.walk(os.path.join(R6, "w15_campaign_v4_3", "fix_integrity")) for d in dn
                                       if d == "__pycache__"]
-    A, B, C, D, E, F, G = (res[k] for k in ("A_planted_bytecode", "B_modified_files", "C_symlinks", "D_extra_files",
-                                             "E_workspace_instance", "F_launcher_conditions", "G_guard_layers"))
+    A, B, C, D, E, F, G, I = (res[k] for k in ("A_planted_bytecode", "B_modified_files", "C_symlinks", "D_extra_files",
+                                                "E_workspace_instance", "F_launcher_conditions", "G_guard_layers",
+                                                "I_load_and_c3_extras"))
     res["summary"] = dict(
         A=f"{A['n_refused']}/{A['n']} refused, forged executed {A['n_forged_executed']}",
         B=f"{B['n_refused']}/{B['n']} refused; modified script run directly {B['n_direct_refused']}/{B['n_direct']}",
@@ -565,7 +656,8 @@ def main():
         E=f"{E['n_refused']}/{E['n']} refused (launcher), load_config {E['n_load_config_refused']}/{E['n'] - 1}",
         F=f"{F['n_refused']}/{F['n'] - 1} refused + control ok {F['rows'][-1].get('ok')}; temp dirs left "
           f"{F['temp_dirs_left']}",
-        G=f"{G['n_ok']}/{G['n']} as expected", H=res["H_positive_control"])
+        G=f"{G['n_ok']}/{G['n']} as expected", H=res["H_positive_control"],
+        I=f"{I['n_ok']}/{I['n']} as expected")
     res["all_ok"] = bool(
         A["n_refused"] == A["n"] and A["n_forged_executed"] == 0 and A["baseline_after"] and
         B["n_refused"] == B["n"] and B["n_direct_refused"] == B["n_direct"] and B["baseline_after"] and
@@ -573,6 +665,7 @@ def main():
         E["n_refused"] == E["n"] and E["n_load_config_refused"] == E["n"] - 1 and E["baseline_after"] and
         F["n_refused"] == F["n"] - 1 and F["rows"][-1].get("ok") and F["temp_dirs_left"] == 0 and
         G["n_ok"] == G["n"] and res["H_positive_control"]["reproduces_H2_c2"] and res["H_positive_control"]["fixed"]
+        and I["n_ok"] == I["n"] and I["baseline_after"]
         and res["mirror_package_restored"] and res["repository_package_untouched"] and
         res["frozen_v4_2_sha256_end"] == reg_sha0 and not res["pycache_in_repo_package"])
     res["seconds"] = round(time.time() - t0, 1)
