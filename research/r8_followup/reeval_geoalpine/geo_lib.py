@@ -17,6 +17,7 @@ extract, read as text):
 """
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import math
@@ -127,6 +128,7 @@ def hnp_peaks(n, t):
     return np.array(sorted({(s * M + n // 2) // n % M for s in range(n)}))
 
 
+@functools.lru_cache(maxsize=None)
 def s1_residual_tables(n, t):
     """Per-cell residual tables for upstream S1 (scripts/hnp_score_matrix.py:
     _scores_np and _nll_scores_np, read as text). Inputs are j, k REDUCED mod n.
