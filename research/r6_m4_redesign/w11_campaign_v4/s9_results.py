@@ -21,7 +21,7 @@ SEALED = [os.path.join(L.W8, "referee_sealed", "sealed_manifest.json"),
 
 
 def files_to_scan():
-    pats = ["*.py", "*.md", "*.json", "*.sha256", "out/*", "logs/*", "circuits/*"]
+    pats = ["*.py", "*.md", "*.json", "*.sha256", "out/*", "out/rev0/*", "logs/*", "logs/rev0/*", "circuits/*"]
     fs = []
     for p in pats:
         fs += [f for f in glob.glob(os.path.join(HERE, p)) if os.path.isfile(f)]
