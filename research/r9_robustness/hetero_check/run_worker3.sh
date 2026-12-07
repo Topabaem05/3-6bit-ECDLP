@@ -5,7 +5,7 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM
 PY=/Users/topamini/code/양자연구/.venv/bin/python
 cd /Users/topamini/code/양자연구/research/r9_robustness/hetero_check
 w=$1
-if [[ $w == 0 ]]; then $PY -I -B ck_v1_aer.py 200000 > logs/ck_v1_aer.log 2>&1; fi
+if [[ $w == 0 ]]; then $PY -I -B ck_v1_aer.py 30000 > logs/ck_v1_aer.log 2>&1; fi
 for spec in "H9s 200" "H9 200" "H10 150" "H3 150" "H6 100" "H12 100"; do
   set -- ${=spec}
   n=0

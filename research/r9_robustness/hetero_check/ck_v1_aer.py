@@ -132,7 +132,7 @@ def run_aer(ops, d, shots, seed):
     for q in range(5):
         nm.add_readout_error(ReadoutError([[1 - d.e01[q], d.e01[q]], [d.e10[q], 1 - d.e10[q]]]), [q])
     sim = AerSimulator(method="density_matrix", noise_model=nm, seed_simulator=seed, max_parallel_threads=1,
-                       shot_branching_enable=True)
+                       shot_branching_enable=False)   # branching + ReadoutError gave a wrong law (TVD 0.92 on CALT)
     qc = aer_circuit(ops, d)
     res = sim.run(qc, shots=shots).result()
     cnt = np.zeros(256)
