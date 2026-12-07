@@ -34,3 +34,8 @@ mt = [dict(base=f"K-median:e2={v:g}") for v in (3e-3, 3.5e-3, 4e-3, 4.5e-3, 5e-3
 mt += [dict(base=f"K-median:e1={v:g}") for v in (1e-3, 2e-3, 4e-3, 8e-3)]
 mt += [dict(base=f"K-median:e_ro={v:g}") for v in (0.05, 0.07, 0.1, 0.13, 0.16)]
 w("g_matched.json", mt)
+# refinement of the e1-only control (after the first matched run: e1 = 1e-3 -> 1.0, 2e-3 -> 0.0) and e2 / e_ro
+mt2 = [dict(base=f"K-median:e1={v:g}") for v in (1.25e-3, 1.5e-3, 1.75e-3)]
+mt2 += [dict(base=f"K-median:e2={v:g}") for v in (5.5e-3, 7e-3)]
+mt2 += [dict(base=f"K-median:e_ro={v:g}") for v in (0.2, 0.25)]
+w("g_matched2.json", mt2)
