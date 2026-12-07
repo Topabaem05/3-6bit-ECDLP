@@ -144,11 +144,11 @@ uv pip install --python $HOME/r6_hw_venv/bin/python \
 ```bash
 # (a) 예행연습: 동결 등록 + 스텁 런타임으로 안내서 전체와 실패 분기 (저장소 밖 임시 디렉터리)
 export RH=$HOME/r6_rehearsal_tmp            # 저장소 밖; 끝나면 지운다 (§10.3)
-$PY -I -B $PKG/draft/make_rehearsal_registration.py --out $RH/reg     # 동결 전에는 초안 조합으로
-#   동결 뒤: --registration $REG 로 바로 쓰고, --seed-file 은 동결 단계의 봉인 시드 사본(예행연습용)으로
-$PY -I -B $G/rehearsal_v42.py --base $RH/run --registration $RH/reg/campaign_v4_2_REHEARSAL.json \
-    --registration-sha256 <그 sha256> --seed-file $RH/reg/referee_sealed/pub_order_seed_REHEARSAL.json \
-    --phase all --out $RH/rehearsal.json                                # 기대: "ok": true, happy "success"
+# 예행연습 전용 재블라인드 인스턴스 (하드웨어용 $INST와 별개; 자기 시드를 가짐)
+$PY -I -B $PKG/secrets/reblind_v4x.py prepare --registration $REG --registration-sha256 <동결 sha256> --out $RH/inst
+$PY -I -B $G/rehearsal_v42.py --base $RH/run --registration $REG --registration-sha256 <동결 sha256> \
+    --instance $RH/inst --phase all --out $RH/rehearsal.json            # 기대: "ok": true, happy "success"
+# 동결 전 연습: $PKG/draft/make_rehearsal_registration.py --out $RH/reg 가 초안 조각을 합친 등록과 시드를 만든다
 ```
 - 예행연습은 IBM에 접속하지 않는다. 가짜 런타임은 `$RH/run/stubs/`에만 쓰이고, 실제 실행의 import 경로에는 없다. 예행연습 작업 공간은 스텁에만 제출할 수 있다(실제 런타임이면 거부) [스텁 확인].
 - 삭제 보호: 예행연습은 `--base` 안에 있고, 비예행연습 설정이나 실제 IBM job 기록이 없는 디렉터리만 지운다. **실제 `$WS`를 `--base`로 주지 않는다.**

@@ -4,8 +4,9 @@ rehearsal instance, plus every failure branch of guide section 4.11.  Nothing is
 
 Usage:
   $PY -I -B rehearsal_v42.py --base <scratch dir OUTSIDE every git tree> --registration <file> --registration-sha256 HEX
-         --seed-file <sealed rehearsal seed> [--instance <reblind_v4x instance>] [--phase happy|branches|all]
-         [--only B12,B19] --out <json>
+         (--instance <reblind_v4x instance of that registration> | --seed-file <sealed rehearsal seed>)
+         [--phase happy|branches|all] [--only B12,B19] --out <json>
+For the FROZEN registration use a throw-away re-blinded instance (its own seed): reblind_v4x.py prepare --out $RH/inst.
 The base directory holds the workspaces, stub copies and checkpoints.  Deletion guard: a directory is only removed if it
 lies inside --base, is not inside the research repository, and holds no non-rehearsal run configuration and no job
 record whose IBM job id is not a stub / offline id (never point --base at a real run).
@@ -763,13 +764,15 @@ def main(argv=None):
     ap.add_argument("--base", required=True)
     ap.add_argument("--registration", required=True)
     ap.add_argument("--registration-sha256", required=True)
-    ap.add_argument("--seed-file", required=True)
+    ap.add_argument("--seed-file", default=None, help="sealed rehearsal seed (only without --instance)")
     ap.add_argument("--instance", default=None)
     ap.add_argument("--phase", default="all", choices=["happy", "branches", "all"])
     ap.add_argument("--only", default=None)
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     a.only = set(a.only.split(",")) if a.only else None
+    if not a.instance and not a.seed_file:
+        raise SystemExit("REFUSED: --seed-file is required without --instance")
     base = os.path.abspath(os.path.expanduser(a.base))
     probs = H.outside_repo_problems(base, H.REPO_DEFAULT)
     if probs:
