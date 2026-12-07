@@ -65,10 +65,24 @@ S = importlib.util.module_from_spec(spec); spec.loader.exec_module(S)
 import numpy as np
 z = np.load(os.path.join(io_dir, "tables.npz"))
 res = {}
+def by_n(rs, full, d0, d1):
+    Ns = full.sum(1)
+    parts = {}
+    for N in np.unique(Ns):
+        idx = np.where(Ns == N)[0]
+        parts[int(N)] = (idx, rs.decide_batch(full[idx], d0[idx], d1[idx]))
+    keys = list(next(iter(parts.values()))[1].keys())
+    out = {}
+    for k in keys:
+        first = np.asarray(next(iter(parts.values()))[1][k])
+        arr = np.zeros((full.shape[0],) + first.shape[1:], dtype=first.dtype)
+        for idx, r in parts.values():
+            arr[idx] = np.asarray(r[k])
+        out[k] = arr
+    return out
 for des in ["H-direct/T5/(4,4)", "L-direct/T5/(4,4)"]:
     rs = S.RuleS(design=des)
-    r = rs.decide_batch(z["full"], z["d0"], z["d1"])
-    res[des] = r
+    res[des] = by_n(rs, z["full"], z["d0"], z["d1"])
 np.savez(os.path.join(io_dir, "out.npz"),
          **{f"{k}|{des}": np.asarray(v) for des, r in res.items() for k, v in r.items()})
 stdlib = set(sys.stdlib_module_names)
@@ -79,6 +93,23 @@ json.dump(dict(import_attempt_tops=tops, nonstd_import_attempts=nonstd, loaded_n
                opens=sorted(set(events["open"])), cwd=os.getcwd()),
           open(os.path.join(io_dir, "audit.json"), "w"), indent=1)
 '''
+
+
+def by_n_host(rs, full, d0, d1):
+    Ns = full.sum(1)
+    parts = {}
+    for N in np.unique(Ns):
+        idx = np.where(Ns == N)[0]
+        parts[int(N)] = (idx, rs.decide_batch(full[idx], d0[idx], d1[idx]))
+    keys = list(next(iter(parts.values()))[1].keys())
+    out = {}
+    for k in keys:
+        first = np.asarray(next(iter(parts.values()))[1][k])
+        arr = np.zeros((full.shape[0],) + first.shape[1:], dtype=first.dtype)
+        for idx, r in parts.values():
+            arr[idx] = np.asarray(r[k])
+        out[k] = arr
+    return out
 
 
 def main():
@@ -133,7 +164,7 @@ def main():
     strs = [n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)]
     abs_like = [s for s in strs if s.startswith("/") or "/Users" in s or ":\\" in s]
     out["static"] = dict(imports=sorted(imps), nonstd=sorted(i for i in imps if i not in sys.stdlib_module_names),
-                         absolute_path_strings=abs_like, uses_sys_path=("sys.path" in src),
+                         absolute_path_strings=abs_like, imports_sys=("sys" in imps), sys_path_text_occurrences=src.count("sys.path"),
                          open_calls=src.count("open("))
     # ---------------------------------------------------------------- empty-directory run
     rng = V.rng_of("p4|tables")
@@ -190,7 +221,7 @@ def main():
         same = True
         diffs = {}
         for des in [V.DESIGN_H, V.DESIGN_L]:
-            r = S.RuleS(design=des).decide_batch(full, d0, d1)
+            r = by_n_host(S.RuleS(design=des), full, d0, d1)
             for k, v in r.items():
                 a = np.asarray(v)
                 b = z[f"{k}|{des}"]
