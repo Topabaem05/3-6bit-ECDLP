@@ -188,7 +188,7 @@ class Evaluator:
             po_reasons.append("EXPORT_REFUSED_METADATA_ORDER")
         if TB is not None:
             po_reasons += H.po_verify(po["seed"], po["commitment"], self.regB, po["submitted"], po["returned"])
-            rev1B, v41B, rB, kfgB = self.validity(TB, po_reasons)
+            rev1B, v41B, rB = self.validity(TB, po_reasons)
             oc, n_c, n_f = self.outcome(TB)
             out["n_false_raw"] = n_f
         if rev1A == "RUN_B" and TB is not None and rev1B == "VALID":
