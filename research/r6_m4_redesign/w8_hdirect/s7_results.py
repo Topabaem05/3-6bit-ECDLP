@@ -68,7 +68,7 @@ def leak_scan():
         p = os.path.join(HERE, rel)
         if os.path.exists(p):
             for k in np.load(p).files:
-                if not re.fullmatch(r"(W8[A-Z0-9]{4}|CALA|CALB|KF0)\|K-[a-z0-9.\-]+(\|\d+)?", k):
+                if not re.fullmatch(r"(W8[A-Z0-9]{4}|CALA|CALB|KF0|KFsym)\|K-[a-z0-9.\-]+(\|\d+)?", k):
                     npz_bad.append((rel, k))
     return dict(text_files_scanned=scanned, id_findings=findings, listing_file_findings=lst, npz_name_findings=npz_bad,
                 kf_ids_allowed_in_reports=kf_ids, ok=not findings and not lst and not npz_bad)

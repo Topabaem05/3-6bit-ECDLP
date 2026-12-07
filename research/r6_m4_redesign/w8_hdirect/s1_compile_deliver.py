@@ -187,9 +187,10 @@ def main():
     tr_kf = transpile_counts(kf_ops)
     tr_t = {d: transpile_counts(comp[d]["ops"]) for d in comp}
     res["kf"] = dict(
-        design=("same template/layout as the targets; each oracle block -> identity on the register + virtual phase "
-                "kick rz(2 pi 2^(3-s) phi) on the control, phi = 1/32; CZ units V/W with x(1) separators; virtual "
-                "rz(pi) corrections"), phi=K.KF_PHI, cz_per_stage=K.KF_CZ, x_control_per_stage=K.KF_NX,
+        design=("same template/layout as the targets; each oracle block -> identity on the register; b-stage blocks "
+                "add a virtual phase kick rz(2 pi 2^(3-s) phi_b) on the control (phi_b = 1/32), a-stage blocks none "
+                "(phi_a = 0); CZ units V/W with x(1) separators; virtual rz(pi) corrections"),
+        phi_a=K.KF_PHI_A, phi_b=K.KF_PHI_B, cz_per_stage=K.KF_CZ, x_control_per_stage=K.KF_NX,
         cz=L.cz_count(kf_ops), cz_depth=L.cz_depth(kf_ops), n_sx_x=L.n_sx_x(kf_ops),
         blocks=kf_chk, block_max_abs_dev=max(r["max_abs_dev"] for r in kf_chk),
         stage_meas_time_ns_K_median=dict(kf=kf_mt[:-1].round(1).tolist(), target_mean=tgt_mt[:, :-1].mean(0).round(1).tolist(),
@@ -231,7 +232,8 @@ def main():
     for (role, key), cid in id_of.items():
         if role == "kf":
             ops = kf_ops
-            info = dict(role="kf", key=None, phi=K.KF_PHI, cz=L.cz_count(ops), cz_depth=L.cz_depth(ops))
+            info = dict(role="kf", key=None, phi_a=K.KF_PHI_A, phi_b=K.KF_PHI_B, cz=L.cz_count(ops),
+                        cz_depth=L.cz_depth(ops))
         else:
             c = comp[key]
             ops = c["ops"]

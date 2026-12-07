@@ -6,7 +6,8 @@ Outputs
   out/laws_dmsim.npz        keys '<ID>|<setting>' and 'CALA|<setting>', 'CALB|<setting>' -> 16x16 P[u, v]
                             (OPERATOR / REFEREE-SIDE DATA: the key of a file can be computed from its law; never give
                             out/ to the analyst)
-  out/kf0_laws_dmsim.npz    diagnostic only: KF0 (pure identity blocks, no kick) -> 'KF0|<setting>'
+  out/kf0_laws_dmsim.npz    diagnostic only: KF0 (pure identity blocks, no kick) -> 'KF0|<setting>' and
+                            KF-sym (kick 1/32 in both registers) -> 'KFsym|<setting>'
   out/s5_laws.json          key-free aggregates (targets / KATs: min/max over files; per-key rows in KEY order)
   referee_sealed/s5_laws_by_id.json   per-ID diagnostics (with key)
 Diagnostics: W2 projection (eta*, limit decision, margin/shot); frozen rule-S v2 class-(ii) margin
@@ -87,13 +88,20 @@ def main():
         by_id[cid] = dict(role=info["role"], key=info.get("key"), settings=rows)
         print(info["role"], "laws done", flush=True)
     # KF0 diagnostic
-    ops0, _ = K.build_kf(0.0)
-    kf0 = {}
+    ops0, _ = K.build_kf(0.0, 0.0)
+    opss, _ = K.build_kf(1.0 / 32, 1.0 / 32)
+    kf0, kfsym = {}, {}
     for s in L.SETTING_ORDER:
         P, _ = L.dm_law(ops0, s)
         laws0[f"KF0|{s}"] = P
         kf0[s] = dict(mi_nats_per_shot=L.mutual_information(P), tvd_to_product=L.product_tvd(P),
                       n_times_mi_at_8192=N_KF * L.mutual_information(P), p00=float(P[0, 0]))
+        P, _ = L.dm_law(opss, s)
+        laws0[f"KFsym|{s}"] = P
+        Ef = rule.f @ P.ravel()
+        advs = [min(float(Ef[j] - Ef[i]) for i in range(10) if i != j) for j in range(10)]
+        kfsym[s] = dict(mi_nats_per_shot=L.mutual_information(P), tvd_to_product=L.product_tvd(P),
+                        max_key_advantage_pair_stat=max(advs), max_key_advantage_key=int(np.argmax(advs)) + 1)
     # CALA / CALB
     cal = {}
     for nm in ("CALA", "CALB"):
@@ -124,7 +132,7 @@ def main():
             duration_us_min=min(r["duration_us"] for r in tr), duration_us_max=max(r["duration_us"] for r in tr),
             eta_star_by_key_in_key_order=[trt[d]["eta_star"] for d in sorted(trt)],
             rule_s_v2_margin_by_key_in_key_order=[trt[d]["rule_s_v2_margin"] for d in sorted(trt)],
-            kf=kf, kf0=kf0[s],
+            kf=kf, kf0=kf0[s], kfsym=kfsym[s],
             cal={nm: cal[nm][s] for nm in cal})
     out = dict(settings=L.SETTING_ORDER, setting_parameters=L.SETTINGS, n_laws=len(laws), n_kf0_laws=len(laws0),
                per_setting=agg, crosscheck_same_ops_max_tvd=xcheck,

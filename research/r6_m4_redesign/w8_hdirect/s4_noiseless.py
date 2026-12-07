@@ -5,7 +5,7 @@ Path A: qasm/<ID>.qasm -> qiskit.qasm3.loads -> own walker (w8lib.load_qasm_ops)
 Path B: ops/<ID>.json -> R1 dmsim.run_statevector_branches -> P[u, v].
 Path C: ops/<ID>.json -> R1 dmsim.BranchDM with all noise parameters 0 (density-matrix code path) -> P[u, v].
 Reference: targets / KATs: the ideal law of the sealed key, own Fejer formula (w8lib.fejer_joint), cross-checked
-           against W2 decoder.ideal_joint; KF: F_16(phi - u/16) F_16(phi - v/16), phi = 1/32 (product law).
+           against W2 decoder.ideal_joint; KF: delta(u = 0) x F_16(1/32 - v/16) (product of its register marginals).
 Negative controls: nearest other-key ideal law; first CZ removed; ca <-> cb record swap (equals the d^-1 law, so KATs
 with k != k^-1 are needed); KF: KF0 point mass; KF product structure (MI = 0, TVD to the product of its marginals).
 Outputs: out/s4_noiseless.json (aggregates, key-free), referee_sealed/s4_noiseless_by_id.json (per ID, with key)
@@ -59,9 +59,10 @@ def main():
             ref = K.kf_ideal_law()
             row.update(tvd_A_ref=L.tvd(PA, ref), tvd_B_ref=L.tvd(PB, ref), tvd_C_ref=L.tvd(PC, ref),
                        mi_noiseless=L.mutual_information(PA), tvd_to_product_of_marginals=L.product_tvd(PA),
-                       marginal_a_equals_F16=L.tvd(PA.sum(1), L.fejer(16, K.KF_PHI - np.arange(16) / 16)),
-                       marginal_b_equals_F16=L.tvd(PA.sum(0), L.fejer(16, K.KF_PHI - np.arange(16) / 16)),
-                       kf0_point_mass=float(L.p256_to_uv(L.sv_p256(K.build_kf(0.0)[0]))[0, 0]),
+                       marginal_a_tvd_vs_ideal=L.tvd(PA.sum(1), K.kf_marginals()[0]),
+                       marginal_b_tvd_vs_ideal=L.tvd(PA.sum(0), K.kf_marginals()[1]),
+                       ideal_marginal_a=K.kf_marginals()[0], ideal_marginal_b=K.kf_marginals()[1],
+                       kf0_point_mass=float(L.p256_to_uv(L.sv_p256(K.build_kf(0.0, 0.0)[0]))[0, 0]),
                        top_cells=sorted(((float(PA[u, v]), int(u), int(v)) for u in range(16) for v in range(16)),
                                         reverse=True)[:4])
             agg["kf"] = row
@@ -103,7 +104,8 @@ def main():
                                                                       if r["key"] not in (1, 10)),
                                swap_vs_inverse_key_max=max(r["swap_vs_inverse_key"] for r in rows)),
         kf={k: agg["kf"][k] for k in ("tvd_A_ref", "tvd_B_ref", "tvd_C_ref", "mi_noiseless",
-                                      "tvd_to_product_of_marginals", "marginal_a_equals_F16", "marginal_b_equals_F16",
+                                      "tvd_to_product_of_marginals", "marginal_a_tvd_vs_ideal", "marginal_b_tvd_vs_ideal",
+                                      "ideal_marginal_a", "ideal_marginal_b",
                                       "kf0_point_mass", "top_cells")},
         seconds=time.time() - t0)
     L.dumpj(out, os.path.join(HERE, "out", "s4_noiseless.json"))

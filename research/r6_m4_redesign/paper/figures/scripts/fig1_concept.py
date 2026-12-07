@@ -119,7 +119,8 @@ def main():
         ax.plot([xx, xx], [yc + 0.85, yc + 1.55], color=P["grey_1"], lw=1.0, zorder=2)
         if marks:
             callout(xd + 3.3, yr + 2.6, 1)
-            callout(xr, yc - 2.6, 2) if corr else None
+            if corr:
+                callout(xr + 2.6, yc - 2.0, 2)
             callout(xm - 1.6, yc + 2.0, 3)
             callout(xx + 1.6, yc + 2.0, 4)
 
@@ -143,13 +144,16 @@ def main():
         ax.plot([xa, xa, xb_, xb_], [28.0, 28.6, 28.6, 28.0], color=P["grey_2"], lw=1.4)
         ax.text((xa + xb_) / 2, 29.0, lab, ha="center", va="bottom", fontsize=12.5,
                 color=P["grey_3"])
-    key = ("①".replace("①", "1") + " controlled point addition (5-qubit block)    "
-           "2 feed-forward phase correction from earlier bits of the same register    "
-           "3 mid-circuit measurement    4 conditional reset of c")
-    ax.text(50, 1.6, key, ha="center", va="center", fontsize=12, color=P["grey_2"])
-    ax.text(50, -0.6, f"one shot → 8-bit record (u, v),  u = Σ ca[i]·2$^i$,  v = Σ cb[i]·2$^i$;  "
-            "the key d enters only the joint law of (u, v), never a single register",
-            ha="center", va="center", fontsize=12.5, color=P["grey_3"])
+    items = [(11.0, 1.9, "controlled point addition (5-qubit block)"),
+             (11.0, -0.3, "feed-forward phase correction (earlier bits, same register)"),
+             (50.0, 1.9, "mid-circuit measurement"),
+             (50.0, -0.3, "conditional reset of c")]
+    for i, (xk, yk, txt) in enumerate(items, start=1):
+        callout(xk, yk, i)
+        ax.text(xk + 1.0, yk, txt, ha="left", va="center", fontsize=11.5, color=P["grey_2"])
+    ax.text(98.5, 0.8, "one shot → 8-bit record (u, v),  u = Σ ca[i]·2$^i$,  v = Σ cb[i]·2$^i$;\n"
+            "the key d enters only the joint law of (u, v), never one register alone",
+            ha="right", va="center", fontsize=12, color=P["grey_3"], linespacing=1.4)
     fl.panel_label(ax, "(a)", x=0.0, y=0.98)
 
     # ======================= (b) certification pipeline =======================
