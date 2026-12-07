@@ -251,8 +251,24 @@ def main(out):
     chk("vp.x6", VM, ["H-direct/T5/(4,4)", "K-median-x6", "min_margin"], 5.9e-5, 1e-6)
     chk("vp.x6.neg", VM, ["H-direct/T5/(4,4)", "K-median-x6", "negative_keys"], 0, 0)
     chk("vp.kf.top.slow", VM, ["KF_laws_H_statistic", "KF|K-slow", "f_top_margin"], 1.65e-5, 5e-8)
+    S5B = "w6_rigorous/out/s5b_margins.json"
+    s5b = {r["f"]: r for r in load(P(*S5B.split("/")))["designs"]["L-direct/T5/(4,4)"]}
+    arith("s5b.x4.neg", "s5b L-direct f=4 frozen.n_keys_negative", s5b[4.0]["frozen"]["n_keys_negative"], 5, 0)
+    arith("s5b.x4.mi.lo", "s5b L-direct f=4 MI_min", s5b[4.0]["MI_min"], 3.6e-6, 5e-8)
+    arith("s5b.x4.mi.hi", "s5b L-direct f=4 MI_max", s5b[4.0]["MI_max"], 1.32e-4, 5e-7)
+    arith("s5b.x6.neg", "s5b L-direct f=6 frozen.n_keys_negative", s5b[6.0]["frozen"]["n_keys_negative"], 8, 0)
+    arith("s5b.x6.mi.lo", "s5b L-direct f=6 MI_min", s5b[6.0]["MI_min"], 6.7e-8, 5e-10)
+    arith("s5b.x6.mi.hi", "s5b L-direct f=6 MI_max", s5b[6.0]["MI_max"], 4.9e-6, 5e-8)
+    shas_extra0 = [S5B]
     h5s2 = "verification/v_eval4_parts/H5/out/s2_compare.json"
-    shas_extra = [VM]
+    inv = load(P(*h5s2.split("/")))["invariants"]
+    arith("h5.qhat.sumdev", "s2_compare invariants.Qhat_sum_max_dev", inv["Qhat_sum_max_dev"], 4.4e-16, 1e-17)
+    arith("h5.qhat.factor", "(1 + 4.44e-16)^6144 - 1", (1 + inv["Qhat_sum_max_dev"]) ** 6144 - 1, 2.7e-12, 1e-13)
+    h5s3 = load(P(*"verification/v_eval4_parts/H5/out/s3_chain.json".split("/")))["checks"]
+    arith("h5.chain.n", "s3_chain checks.n_campaigns", h5s3["n_campaigns"], 112, 0)
+    arith("h5.chain.viol", "s3_chain checks mono_* violations (sum)",
+          sum(h5s3[k] for k in h5s3 if k.startswith("mono_")), 0, 0)
+    shas_extra = [VM] + shas_extra0
     res_extra = load(P(*h5s2.split("/")))
     CHECKS.append(dict(id="h5.s2.keys", file=h5s2, key="top-level keys", stored=list(res_extra.keys())[:12],
                        text="(listed only)", tol=0, ok=True))
