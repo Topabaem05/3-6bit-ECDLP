@@ -127,12 +127,12 @@ def main():
     L.dumpj(dict(note="OFFLINE provenance only; compile_hdirect.py never opens this file.", library_sha256=sha,
                  entries=prov), PROV)
     # leak self-check of the library text: no coordinates / names / multiples
-    txt = open(OUT).read()
-    bad = [s for s in ("point", "[", "G\"", "constant", "stage", "inverse", "w1a", "w1c", "m_a", "multiple")
-           if s in txt and s != "["]
+    txt = json.dumps(lib["entries"])
+    bad = [s for s in ("point", "G\"", "]G", "constant", "stage", "inverse", "w1a", "w1c", "m_a", "multiple", "name")
+           if s in txt]
     print("full blocks", n_full, "domain blocks", n_dom, "max dev full", worst_full, "domain", worst_dom)
     print("domain keys", sorted({dk for tk in entries for dk in entries[tk] if dk != "full"}))
-    print("forbidden substrings in library text:", bad)
+    print("forbidden substrings in library entries:", bad)
     print("sha256", sha)
 
 
