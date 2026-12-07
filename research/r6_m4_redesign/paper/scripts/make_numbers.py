@@ -892,6 +892,9 @@ def build_paper(nb: Numbers):
                                                   "K-median-x2.5"):
             nb.num(g, mname("pAllTenFixedLdirect", rr["scenario"], "N", rr["N"]), OC,
                    ("fixed_rows", i, "p_all10"), f_fix(4), "targets only, no KAT gate")
+    fb = nb.rec.regex(MS, r"분석적 상한이 ([0-9.e\-]+) 이하", 1, cast=float)
+    nb.derived(g, "alphaWide", 10 ** math.floor(math.log10(fb / (nk * (nk - 1)))), f_sci(0),
+               "10^floor(log10(critFbound / (numKeys x (numKeys - 1)))): alpha for a campaign-wide bound")
     nb.num(g, "ruleRDiagPAllKmedian", W7, ("oc_protocol", "K-median", "ruleR_diag_p_all10"), f_fix(4))
     nb.num(g, "ruleRLdirectMinPFourK", W4, ("design_eval", "L-direct|T5|4|4|K-median", "min_p_cert", "4096"),
            f_fix(3), "rule R, W4")
