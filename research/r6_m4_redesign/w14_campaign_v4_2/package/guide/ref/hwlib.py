@@ -771,6 +771,7 @@ def submit_job(ws, cfg, campaign, job, sampler, pubs, tags, plan_record):
     intent = dict(job=job, state="submitting", time_utc=now_utc(), tags=list(tags), nonce=nonce,
                   campaign_sha256=cfg["campaign_sha256"], attempt_id=cfg["attempt_id"],
                   n_pubs=len(pubs), shots=[int(p[2]) for p in pubs], cap_s=plan_record.get("cap_s"),
+                  plan_record=plan_record,
                   previous_void_intents=(prev or {}).get("previous_void_intents", []) + ([prev] if prev else []))
     dump_json(intent, ip)
     event(ws, "submit_intent", job=job, nonce=nonce)
@@ -830,7 +831,8 @@ def reconcile_job(ws, cfg, campaign, job, service, dashboard_shows_none=False, c
         return out
     reg = rows[0]                                       # registered rule: earliest creation = the registered job
     dups = rows[1:]
-    rec = dict(plan_record or {}, step="submit", job=job, job_id=reg["job_id"], submitted=True,
+    plan_record = dict(intent.get("plan_record") or {}, **(plan_record or {}))
+    rec = dict(plan_record, step="submit", job=job, job_id=reg["job_id"], submitted=True,
                submit_time_utc=reg["creation_utc"] or intent["time_utc"], tags=tags, adopted=True,
                duplicates=[d["job_id"] for d in dups], cap_s=(plan_record or {}).get("cap_s", intent.get("cap_s")))
     dump_json(rec, record_path(ws, job))
