@@ -64,7 +64,7 @@ def prejob(laws, c, rng):
         np.add.at(pmf, h, laws[cid])
         p_ex, mean = conv_power_tail(pmf, N_PRE, int(rule["count_threshold"]))
         out["rules"][r] = dict(circuit=cid, threshold=int(rule["count_threshold"]), expected_count=mean,
-                               p_exceed=p_ex, p_exceed_below_fft_floor_1e-12=bool(p_ex < 1e-12))
+                               p_exceed=p_ex, p_exceed_below_fft_floor=bool(p_ex < 1e-12))
     # Monte Carlo of the joint verdict (P0 / P5 assumed fine): P1 modal cells + P2..P4 counts
     exp_cell = {p["id"]: int(p["expected_cell"]) for p in blk["pubs"]}
     dns = np.zeros(MC_PRE, bool)
