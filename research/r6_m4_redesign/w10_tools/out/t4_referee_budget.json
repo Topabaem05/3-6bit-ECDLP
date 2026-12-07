@@ -1,0 +1,438 @@
+{
+ "kat_verdict_exhaustive_ok": true,
+ "kat_verdict_table_k2_k3": {
+  "k=2": {
+   "0": "NOT_CERTIFIED",
+   "1": "PIPELINE_ERROR",
+   "2": "PASS",
+   "3": "PIPELINE_ERROR",
+   "4": "PIPELINE_ERROR",
+   "5": "PIPELINE_ERROR",
+   "6": "SWAP_ALARM",
+   "7": "PIPELINE_ERROR",
+   "8": "PIPELINE_ERROR",
+   "9": "PIPELINE_ERROR",
+   "10": "PIPELINE_ERROR"
+  },
+  "k=3": {
+   "0": "NOT_CERTIFIED",
+   "1": "PIPELINE_ERROR",
+   "2": "PIPELINE_ERROR",
+   "3": "PASS",
+   "4": "SWAP_ALARM",
+   "5": "PIPELINE_ERROR",
+   "6": "PIPELINE_ERROR",
+   "7": "PIPELINE_ERROR",
+   "8": "PIPELINE_ERROR",
+   "9": "PIPELINE_ERROR",
+   "10": "PIPELINE_ERROR"
+  }
+ },
+ "gate_truth_table": {
+  "got": {
+   "both_pass": "RUN_B",
+   "one_not_certified": "RUN_SECOND_ATTEMPT",
+   "one_not_certified_attempt2": "STOP",
+   "swap_alarm": "STOP",
+   "pipeline_error": "STOP",
+   "canary_fail": "STOP",
+   "kf_alarm": "STOP",
+   "kf_missing": "STOP",
+   "guard_flag_on_kat": "STOP",
+   "incomplete": "STOP",
+   "swap_alarm_and_not_cert": "STOP"
+  },
+  "ok": true
+ },
+ "validity_truth_table": {
+  "got": {
+   "clean": "VALID",
+   "replica_not_cert": "VALID_WITH_WARNING",
+   "replica_swap": "INVALID",
+   "replica_other": "INVALID",
+   "canary_fail": "INVALID",
+   "incomplete": "INVALID",
+   "guard_on_target_only": "VALID",
+   "guard_on_cal": "INVALID"
+  },
+  "ok": true
+ },
+ "outcome_truth_table": {
+  "got": {
+   "all_correct": [
+    "success",
+    0,
+    0,
+    10
+   ],
+   "one_false": [
+    "failure-false-certification",
+    1,
+    1,
+    9
+   ],
+   "five_correct": [
+    "partial",
+    0,
+    0,
+    5
+   ],
+   "none": [
+    "no-conclusion",
+    0,
+    0,
+    0
+   ],
+   "invalid_with_false": [
+    "no-conclusion",
+    0,
+    1,
+    9
+   ],
+   "false_and_rest_not_cert": [
+    "failure-false-certification",
+    1,
+    1,
+    0
+   ]
+  },
+  "ok": true
+ },
+ "campaign_walk": {
+  "got": {
+   "stop_at_A": "no-conclusion",
+   "A_B_success": "success",
+   "second_attempt_success": [
+    "success",
+    [
+     "A",
+     "A2",
+     "B2"
+    ]
+   ],
+   "B_missing": "no-conclusion",
+   "B_used_instead_of_B2_ignored": "no-conclusion"
+  },
+  "ok": true
+ },
+ "referee_rechecks": {
+  "canary_recheck_ok_on_clean": true,
+  "canary_recheck_detects_transpose": true,
+  "decision_recheck_clean_diffs": 0,
+  "decision_recheck_tampered_diffs": 1
+ },
+ "budget_toy": {
+  "hand": {
+   "J1_base_per_job": 4.1,
+   "J1_base_per_pub": 5.1,
+   "J1_pess_per_pub": 10.2,
+   "J2_pess_per_job": 10.8
+  },
+  "got": {
+   "J1_base_per_job": 4.1,
+   "J1_base_per_pub": 5.1,
+   "J1_pess_per_pub": 10.2,
+   "J2_pess_per_job": 10.8
+  },
+  "hard_cap_worst": 30.0,
+  "hard_cap_ok": false,
+  "next_cap_J1": 4,
+  "next_cap_J2_after_9s": 15,
+  "ok": true
+ },
+ "v4_skeleton_budget": {
+  "variants": {
+   "primary_kfB_second16384": {
+    "caps": {
+     "A": 73,
+     "B": 210,
+     "A2": 87,
+     "B2": 296
+    },
+    "hard_cap_worst_path": [
+     "A",
+     "A2",
+     "B2"
+    ],
+    "hard_cap_worst_sum_s": 456.0,
+    "hard_cap_ok": true,
+    "paths": {
+     "A": 73.0,
+     "A->A2": 160.0,
+     "A->B": 283.0,
+     "A->A2->B2": 456.0
+    },
+    "expected_worst_path_cost_s": {
+     "base_per_job": 94.71,
+     "base_per_pub": 138.71,
+     "pess_per_job": 192.98,
+     "pess_per_pub": 302.98
+    },
+    "expected_A_B_cost_s": {
+     "base_per_job": 47.69,
+     "base_per_pub": 83.69,
+     "pess_per_job": 97.67,
+     "pess_per_pub": 187.67
+    },
+    "caps_cover_all_variants": true,
+    "shots": {
+     "A": 40960,
+     "B": 110592,
+     "A2": 57344,
+     "B2": 208896
+    },
+    "break_even_ms_worst_path": {
+     "c_star_ms_base_overhead_per_job": 1.543,
+     "c_star_ms_base_overhead_per_pub": 1.3997,
+     "c_star_ms_pess_overhead_per_job": 1.5137,
+     "c_star_ms_pess_overhead_per_pub": 1.1556
+    },
+    "break_even_ms_per_job_cap": {
+     "A": 1.1719,
+     "B": 1.2207,
+     "A2": 1.0812,
+     "B2": 1.0579
+    },
+    "rolling_caps_examples": [
+     {
+      "spent_after_A_s": 12.0,
+      "cap_B": 210,
+      "cap_A2": 87,
+      "stop_B": false
+     },
+     {
+      "spent_after_A_s": 25.0,
+      "cap_B": 210,
+      "cap_A2": 87,
+      "stop_B": false
+     },
+     {
+      "spent_after_A_s": 48.0,
+      "cap_B": 210,
+      "cap_A2": 87,
+      "stop_B": false
+     },
+     {
+      "spent_after_A_s": 73.0,
+      "cap_B": 210,
+      "cap_A2": 87,
+      "stop_B": false
+     }
+    ]
+   },
+   "no_kf_replica_second16384": {
+    "caps": {
+     "A": 73,
+     "B": 195,
+     "A2": 87,
+     "B2": 282
+    },
+    "hard_cap_worst_path": [
+     "A",
+     "A2",
+     "B2"
+    ],
+    "hard_cap_worst_sum_s": 442.0,
+    "hard_cap_ok": true,
+    "paths": {
+     "A": 73.0,
+     "A->A2": 160.0,
+     "A->B": 268.0,
+     "A->A2->B2": 442.0
+    },
+    "expected_worst_path_cost_s": {
+     "base_per_job": 92.31,
+     "base_per_pub": 134.31,
+     "pess_per_job": 188.18,
+     "pess_per_pub": 293.18
+    },
+    "expected_A_B_cost_s": {
+     "base_per_job": 45.29,
+     "base_per_pub": 79.29,
+     "pess_per_job": 92.87,
+     "pess_per_pub": 177.87
+    },
+    "caps_cover_all_variants": true,
+    "shots": {
+     "A": 40960,
+     "B": 102400,
+     "A2": 57344,
+     "B2": 200704
+    },
+    "break_even_ms_worst_path": {
+     "c_star_ms_base_overhead_per_job": 1.5852,
+     "c_star_ms_base_overhead_per_pub": 1.4448,
+     "c_star_ms_pess_overhead_per_job": 1.5551,
+     "c_star_ms_pess_overhead_per_pub": 1.204
+    },
+    "break_even_ms_per_job_cap": {
+     "A": 1.1719,
+     "B": 1.2207,
+     "A2": 1.0812,
+     "B2": 1.0563
+    }
+   },
+   "no_second_attempt": {
+    "caps": {
+     "A": 73,
+     "B": 210
+    },
+    "hard_cap_worst_path": [
+     "A",
+     "B"
+    ],
+    "hard_cap_worst_sum_s": 283.0,
+    "hard_cap_ok": true,
+    "paths": {
+     "A": 73.0,
+     "A->B": 283.0
+    },
+    "expected_worst_path_cost_s": {
+     "base_per_job": 47.69,
+     "base_per_pub": 83.69,
+     "pess_per_job": 97.67,
+     "pess_per_pub": 187.67
+    },
+    "expected_A_B_cost_s": {
+     "base_per_job": 47.69,
+     "base_per_pub": 83.69,
+     "pess_per_job": 97.67,
+     "pess_per_pub": 187.67
+    },
+    "caps_cover_all_variants": true,
+    "shots": {
+     "A": 40960,
+     "B": 110592
+    },
+    "break_even_ms_worst_path": {
+     "c_star_ms_base_overhead_per_job": 3.1408,
+     "c_star_ms_base_overhead_per_pub": 2.9033,
+     "c_star_ms_pess_overhead_per_job": 3.1012,
+     "c_star_ms_pess_overhead_per_pub": 2.5074
+    },
+    "break_even_ms_per_job_cap": {
+     "A": 1.1719,
+     "B": 1.2207
+    }
+   },
+   "second_24576": {
+    "caps": {
+     "A": 73,
+     "B": 210,
+     "A2": 101,
+     "B2": 383
+    },
+    "hard_cap_worst_path": [
+     "A",
+     "A2",
+     "B2"
+    ],
+    "hard_cap_worst_sum_s": 557.0,
+    "hard_cap_ok": false,
+    "paths": {
+     "A": 73.0,
+     "A->A2": 174.0,
+     "A->B": 283.0,
+     "A->A2->B2": 557.0
+    },
+    "expected_worst_path_cost_s": {
+     "base_per_job": 128.28,
+     "base_per_pub": 172.28,
+     "pess_per_job": 260.21,
+     "pess_per_pub": 370.21
+    },
+    "expected_A_B_cost_s": {
+     "base_per_job": 47.69,
+     "base_per_pub": 83.69,
+     "pess_per_job": 97.67,
+     "pess_per_pub": 187.67
+    },
+    "caps_cover_all_variants": true,
+    "shots": {
+     "A": 40960,
+     "B": 110592,
+     "A2": 73728,
+     "B2": 307200
+    },
+    "break_even_ms_worst_path": {
+     "c_star_ms_base_overhead_per_job": 1.1235,
+     "c_star_ms_base_overhead_per_pub": 1.0192,
+     "c_star_ms_pess_overhead_per_job": 1.1022,
+     "c_star_ms_pess_overhead_per_pub": 0.8415
+    },
+    "break_even_ms_per_job_cap": {
+     "A": 1.1719,
+     "B": 1.2207,
+     "A2": 1.0308,
+     "B2": 1.0026
+    }
+   },
+   "second_32768": {
+    "caps": {
+     "A": 73,
+     "B": 210,
+     "A2": 116,
+     "B2": 469
+    },
+    "hard_cap_worst_path": [
+     "A",
+     "A2",
+     "B2"
+    ],
+    "hard_cap_worst_sum_s": 658.0,
+    "hard_cap_ok": false,
+    "paths": {
+     "A": 73.0,
+     "A->A2": 189.0,
+     "A->B": 283.0,
+     "A->A2->B2": 658.0
+    },
+    "expected_worst_path_cost_s": {
+     "base_per_job": 161.85,
+     "base_per_pub": 205.85,
+     "pess_per_job": 327.44,
+     "pess_per_pub": 437.44
+    },
+    "expected_A_B_cost_s": {
+     "base_per_job": 47.69,
+     "base_per_pub": 83.69,
+     "pess_per_job": 97.67,
+     "pess_per_pub": 187.67
+    },
+    "caps_cover_all_variants": true,
+    "shots": {
+     "A": 40960,
+     "B": 110592,
+     "A2": 90112,
+     "B2": 405504
+    },
+    "break_even_ms_worst_path": {
+     "c_star_ms_base_overhead_per_job": 0.8834,
+     "c_star_ms_base_overhead_per_pub": 0.8014,
+     "c_star_ms_pess_overhead_per_job": 0.8666,
+     "c_star_ms_pess_overhead_per_pub": 0.6616
+    },
+    "break_even_ms_per_job_cap": {
+     "A": 1.1719,
+     "B": 1.2207,
+     "A2": 1.0099,
+     "B2": 0.9716
+    }
+   }
+  },
+  "second_attempt_grid": [
+   16384,
+   20480,
+   24576,
+   28672,
+   32768,
+   40960
+  ],
+  "second_attempt_N_fitting_hard_cap": [
+   16384
+  ],
+  "assumptions": "R5 model (SPEC section 6); H-direct duration 42.7 / 86.2 us (W7 s5_hdirect) for targets, KATs and KF (KF timing-matched by design); CAL 10.0 / 29.2 us; caps = ceil(1.5 x pessimistic per-PUB cost); IBM integer-second / minimum-cap rules not verified"
+ },
+ "all_ok": true,
+ "sec": 0.2
+}
