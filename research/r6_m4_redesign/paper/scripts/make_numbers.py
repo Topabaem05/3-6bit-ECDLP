@@ -2800,12 +2800,25 @@ def build_intro_v03(nb: Numbers):
     nb.derived(g, "icTippClaimedIdealProb", int(max(zero_probs)), f_int,
                f"max over {RT} :: verdict > * > ideal_prob_* (noiseless probability of the claimed key under the "
                f"authors' decoding; V-F1 {VF1} :: RE-T > ideal_law > * > P_decode_to_claimed < 1e-20)")
+    eta_key = "eta_up95_compiled"
     for b, nm in ((bits[0], "Lo"), (bits[1], "Hi")):
         k = f"{b}bit"
         nb.num(g, f"icTippIndepP{nm}", VF1, ("RE-T", "tests", k, "perm_p"), f_fix(3),
                f"V-F1 permutation independence p-value of the recorded data, Tippeconnic {b}-bit")
-        nb.num(g, f"icTippEtaUp{nm}", VF1, ("RE-T", "tests", k, "eta_up95_compiled"), f_fix(4),
-               f"V-F1 95% upper limit of the signal fraction, Tippeconnic {b}-bit")
+        nb.num(g, f"icTippEtaUp{nm}", VF1, ("RE-T", "tests", k, eta_key), f_fix(4),
+               f"V-F1 upper confidence limit of the signal fraction, Tippeconnic {b}-bit")
+        # the authors' list criterion evaluated for every candidate key on the recorded data
+        ck = [x for x in nb.node(RT)["verdict"][k].keys()
+              if re.fullmatch(r"authors_criterion_passes_for_n_of_(\d+)_keys_on_observed_data", x)]
+        need(len(ck) == 1, f"{k}: one authors-criterion field")
+        nk = int(re.search(r"_of_(\d+)_keys", ck[0]).group(1))
+        need(nk == 2 ** b, f"{k}: candidate keys = group order")
+        npass = nb.num(g, f"icTippCritPass{nm}", RT, ("verdict", k, ck[0]), f_int,
+                       f"candidate keys meeting the authors' list criterion on the recorded {b}-bit data")
+        need(0 < npass <= nk, f"{k}: pass count in range")
+        nb.derived(g, f"icTippCritKeys{nm}", nk, f_int, f"parsed from key name {RT} :: verdict > {k} > {ck[0]}")
+    nb.derived(g, "icTippEtaUpLevel", int(re.search(r"up(\d+)_", eta_key).group(1)) / 100, f_pct(0),
+               f"confidence level parsed from key name {VF1} :: RE-T > tests > * > {eta_key}")
 
     # -- Lelli: index-encoded constants (circuit constant = index of Q = d), no shot data --
     need(nb.get(RL, ("data_availability", "per_shot_data_published")) is False, "Lelli: no per-shot data")
