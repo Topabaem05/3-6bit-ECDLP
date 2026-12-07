@@ -1,0 +1,55 @@
+{
+ "title": "R6 campaign v4 analyst allow-list (track X3)",
+ "rule": "The analyst receives ONLY these files (copied into an empty directory) and runs analyst.analyze() with python -I -B.  Nothing else from the repository; no sealed map; no circuit file; no noise model.",
+ "fixed_members": [
+  {
+   "file": "analyst.py",
+   "sha256": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+   "kind": "code"
+  },
+  {
+   "file": "rule_s_v3.py",
+   "sha256": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+   "kind": "code"
+  },
+  {
+   "file": "prereg_rule_s_v3.json",
+   "sha256": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+   "kind": "pre-registration"
+  }
+ ],
+ "per_campaign_members": [
+  {
+   "file": "campaign_v4.json",
+   "sha256": "pinned by the registration (published before data)"
+  },
+  {
+   "file": "analyst_view.json",
+   "sha256": "pinned inside campaign_v4.json (analyst.analyst_view_sha256)"
+  },
+  {
+   "file": "shots_<job>.json",
+   "sha256": "per-PUB cells_sha256 inside; file sha256 published by the operator"
+  }
+ ],
+ "outputs": "out_dir/decode_<job>.json (commitment_sha256 published before the referee opens the sealed map)",
+ "runtime": {
+  "python": ">= 3.11 standard library",
+  "third_party": [
+   "numpy (tested 2.4.6)"
+  ],
+  "not_needed": [
+   "scipy",
+   "qiskit",
+   "qiskit-aer",
+   "W2 decoder",
+   "dmsim"
+  ]
+ },
+ "rule_module_pins": {
+  "rule_s_v3_py": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+  "prereg_rule_s_v3_json": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+  "equal_to_w9_rules3_originals": true
+ },
+ "closure_audit": "tests/t2_closure_audit.py -> out/t2_closure_audit.json"
+}
