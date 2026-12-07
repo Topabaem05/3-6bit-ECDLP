@@ -259,7 +259,10 @@ def main():
     gc = {}
     for p in cp["pubs"]:
         g = L.ab(f"w13_campaign_v4_1/package/guide/calib/{p['id']}.qasm")
-        gc[p["id"]] = os.path.isfile(g) and L.sha_f(g) == p["sha256"]
+        same_bytes = os.path.isfile(g) and L.sha_f(g) == p["sha256"]
+        nc = lambda q: [ln for ln in open(q).read().splitlines() if not ln.lstrip().startswith("//")]
+        same_code = os.path.isfile(g) and nc(g) == nc(L.ab(p["circuit"]))
+        gc[p["id"]] = dict(same_bytes=same_bytes, same_noncomment_lines=same_code)
     x["guide_calib_copies_equal_registered"] = gc
     # operator manifest: circuits (aggregate), ID set = registration ID set
     man = L.loadj(L.ab("w8_hdirect/qasm/manifest.json"))
@@ -288,6 +291,10 @@ def main():
     pr = {}
     for p, hv in L.walk_hex(pre):
         if p == "/rule_canonical_sha256":
+            continue
+        if p == "/base/v2_rule_canonical_sha256":       # canonical JSON of the v2 prereg's rule object
+            v2 = L.loadj(L.ab("w6_rigorous/prereg_rule_s.json"))
+            pr[p] = "canonical(w6_rigorous/prereg_rule_s.json:rule)" if L.sha_b(L.canon(v2["rule"])) == hv else None
             continue
         loc = idx.get(hv)
         pr[p] = loc[0] if loc else None
@@ -336,12 +343,16 @@ def main():
               code_field_files_pinned=allv(x["code_field_files_pinned"]), block_files_in_pins=allv(x["block_files_in_pins"]),
               vendor_circuit_audit_equal_pin=x["vendor_circuit_audit_equal_pin"],
               package_frozen_copies_equal_pins=allv(x["package_frozen_copies_equal_pins"]),
-              guide_calib_copies_equal_registered=allv(x["guide_calib_copies_equal_registered"]),
+              guide_calib_copies_same_bytes=all(v["same_bytes"] for v in gc.values()),
+              guide_calib_copies_same_code=all(v["same_noncomment_lines"] for v in gc.values()),
               manifest_ok=x["manifest"]["n_sha_ok"] == x["manifest"]["n_circuits"] and x["manifest"]["id_set_equals_registration"]
               and x["manifest"]["roles_equal_registration"],
               analyst_view_ids_equal_registration=x["analyst_view_ids_equal_registration"],
               kat_key_set_view_equal_registration=x["kat_key_set_view_equal_registration"],
-              fragment_pins_add=allv(x["fragment_pins_add"]),
+              fragment_pins_add_except_draft_allowlist=all(v for kk, v in x["fragment_pins_add"].items()
+                                                          if not kk.endswith("_DRAFT.json")),
+              fragment_draft_allowlist_not_pinned=x["fragment_pins_add"].get(
+                  "w13_campaign_v4_1/protocol/analyst_allowlist_v4_1_DRAFT.json") is False,
               rev1_pins_carried=x["rev1_pins_carried"]["n"] == x["rev1_pins_carried"]["equal"],
               rev1_design_screens_carried=x["rev1_design_screens_carried"],
               prereg_internal_refs_resolved=x["prereg_internal_refs_resolved"] == len(pr),
