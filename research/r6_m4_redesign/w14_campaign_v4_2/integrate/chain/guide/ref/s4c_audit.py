@@ -146,7 +146,7 @@ def main(argv=None):
     good = "ALL_CIRCUITS_MATCH" if a.job == "PRE" else "ALL_CIRCUITS_MATCH_SEALED_KEYS"
     verdict = good if ok else "CIRCUIT_KEY_MISMATCH"
     def strip(res):                                  # target rows: no key before the final verdict (fix F9)
-        return dict(res, rows={c: ({k: v for k, v in r.items() if k not in ("key", "d", "expected", "k")}
+        return dict(res, rows={c: ({k: v for k, v in r.items() if k not in ("key", "d", "expected", "k", "key_nearest")}
                                    if roles.get(c) == "target" else r) for c, r in res["rows"].items()})
     H.dump_json(dict(side="REFEREE ONLY (KAT rows pair IDs with keys; target rows carry no key)", time_utc=H.now_utc(),
                      job=a.job, campaign_sha256=csha, target_binding_alarm=binding_alarm,
