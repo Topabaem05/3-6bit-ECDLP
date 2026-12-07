@@ -37,6 +37,8 @@ def main():
     res["s5_check"] = json.load(open(s5)) if os.path.exists(s5) else None
     pp = os.path.join(L.OUT, "p0_pilot.json")
     res["p0_pilot"] = json.load(open(pp)) if os.path.exists(pp) else None
+    pl = os.path.join(L.HERE, "logs", "p0_pilot.log")
+    res["p0_pilot_log"] = open(pl).read().splitlines() if os.path.exists(pl) else None
 
     # ---------------- configs
     cfg = loadall(os.path.join(L.OUT, "s2", "config", "*.json"))
