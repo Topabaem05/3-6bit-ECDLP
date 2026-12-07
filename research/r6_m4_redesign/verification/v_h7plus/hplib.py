@@ -326,3 +326,11 @@ def expand_perm(cells_counts, rng):
     arr = np.repeat(np.arange(256, dtype=np.uint8), np.asarray(cells_counts, np.int64))
     rng.shuffle(arr)
     return arr
+
+
+def delta_bias2(law, A, B, T, M, N, P):
+    """Second-order finite-M bias E[P(empirical law of M shots)] - P(law) =
+    (sum_x E[ok n_x (n_x - 1)] / L_x - N (N - 1) P) / (2 M); E[ok n_x (n_x - 1)] estimated by (B_x - A_x) / T."""
+    L_ = np.asarray(law, float)
+    m = L_ > 0
+    return float((((B[m] - A[m]) / T) / L_[m]).sum() - N * (N - 1) * P) / (2 * M)

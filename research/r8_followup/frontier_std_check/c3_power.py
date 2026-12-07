@@ -126,7 +126,7 @@ def run_point(pool, design, f, N, T, tag="main"):
 
 def main():
     specs = sys.argv[1:]
-    with Pool(2) as pool:
+    with Pool(int(os.environ.get("CK_WORKERS", "2"))) as pool:
         for s in specs:
             parts = s.split("|")
             design, f, N, T = parts[0], float(parts[1]), int(parts[2]), int(parts[3])

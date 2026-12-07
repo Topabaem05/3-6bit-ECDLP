@@ -10,8 +10,10 @@ Job kinds (each writes one JSON under out/s2/, skipped when present -> resumable
   point   (setting, label, N): P(certify true key) at N with
           (a) resampled/CRN: T = 20,000 tables from the dmsim law and from the Aer empirical law (same uniforms);
               Delta_rs = P(Aer emp) - P(dmsim); shot-noise SD of the Aer empirical law by the delta method
-              (influence function g_x = E[ok n_x] / L_x from the dmsim tables, estimation noise subtracted);
-              95 % CI = Delta_rs +- 1.96 sqrt(SD_delta^2 + paired table SE^2);
+              (influence function g_x = E[ok n_x] / L_x from the dmsim tables, estimation noise subtracted) and the
+              second-order finite-M bias b2 = (sum_x E[ok n_x (n_x - 1)] / L_x - N (N - 1) P) / (2 M);
+              95 % CI = Delta_rs +- (1.96 sqrt(SD_delta^2 + paired table SE^2) + |b2|)  (by the law of total
+              variance the two variance terms add exactly);
           (b) calibration points only (CALIB): R pseudo-Aer laws = multinomial(M, dmsim law) / M with the same uniforms
               (finite-M bias and spread; checks the delta-method SD);
           (c) direct: min(20,000, M // N) non-overlapping tables from a random permutation of the M Aer shots
@@ -171,8 +173,10 @@ def _mi(P):
 
 
 # ------------------------------------------------------------------ point job
-CALIB = {("K-median", "kat_k2", 768), ("K-median", "target_k8", 768), ("K-layered", "target_k8", 1024),
-         ("K-layered", "kat_k2", 1536), ("K-median-x1.5", "target_k10", 3072), ("K-median-x1.5", "target_k2", 3072)}
+# CRN pseudo draws (same uniforms for every pseudo law) are NOT a valid check of the shot-noise SD: conditional on
+# the uniforms, P_T(law) is piecewise constant in the law, so their spread underestimates the SD (first K-median run,
+# kept in out/s2/point_v1_crn_pseudo/).  The delta-method SD is checked with independent uniforms in s5_check.py.
+CALIB = set()
 PROD_T = 2000
 
 
@@ -196,13 +200,16 @@ def job_point(arg):
     okL, okE = dec[0]["ok"], dec[1]["ok"]
     PL, PE = float(okL.mean()), float(okE.mean())
     sd_delta, vraw, vnoise = L.delta_sd(law, dec[0]["infl_A"], dec[0]["infl_B"], T, M, N, PL)
+    bias2 = L.delta_bias2(law, dec[0]["infl_A"], dec[0]["infl_B"], T, M, N, PL)
     se_tab = L.paired_se(okE, okL)
     from scipy.stats import fisher_exact, norm
     se_tot = math.sqrt(sd_delta ** 2 + se_tab ** 2)
     drs = PE - PL
+    ab = abs(bias2)
     rs = dict(P_aer=PE, dP=drs, paired_table_se=se_tab, discordant_tables=int((okE != okL).sum()),
               shot_sd_delta=sd_delta, delta_var_raw=vraw, delta_var_noise=vnoise, se_total=se_tot,
-              ci95=[drs - 1.96 * se_tot, drs + 1.96 * se_tot],
+              finite_M_bias_2nd_order=bias2,
+              ci95=[drs - 1.96 * se_tot - ab, drs + 1.96 * se_tot + ab],
               z_vs_null=drs / se_tot if se_tot > 0 else 0.0,
               p_vs_null=float(2 * norm.sf(abs(drs) / se_tot)) if se_tot > 0 else 1.0)
     if calib:

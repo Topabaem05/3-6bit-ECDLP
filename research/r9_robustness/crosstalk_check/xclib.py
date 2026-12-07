@@ -158,7 +158,7 @@ def u1(op):
 
 
 # ------------------------------------------------------------------------------------------------ schedule
-def schedule(ops, nz):
+def schedule(ops, nz, md_pos=0.5):
     """dmsim-semantics ASAP schedule.  Returns (instants, idle, czint, T_end):
     instants: list of (time, seq, kind, payload); idle[q]: list of (t0, t1) idle-relaxation intervals;
     czint[edge]: list of (t0, t1) intervals of that edge's cz (ZZ of that edge switched off)."""
@@ -188,6 +188,7 @@ def schedule(ops, nz):
         elif kd == "measure":
             q, b = op[1], bitpos(op[2])
             inst.append((t[q] + 0.5 * nz["t_meas"], k, "meas", (q, b)))
+            inst.append((t[q] + md_pos * nz["t_meas"], k + 0.5, "md", q))
             t[q] += nz["t_meas"]
             bit_time[b] = t[q]
         elif kd == "if":
@@ -256,7 +257,9 @@ def simulate(ops, nz, xt=None, max_slice=MAX_SLICE):
     T1, T2 = nz.get("T1"), nz.get("T2")
     p1, p2 = 1.5 * nz["e1"], 1.25 * nz["e2"]
     e_ro = nz["e_ro"]
-    inst, idle, czint, T_end = schedule(ops, nz)
+    md_pos = float(xt.get("md_pos", 0.5))
+    nb_cond = bool(xt.get("nb_cond", True))
+    inst, idle, czint, T_end = schedule(ops, nz, md_pos)
     idle_c = {q: _Cursor(idle[q]) for q in range(NQ)}
     cz_c = {e: _Cursor(czint[e]) for e in zz}
     rho = np.zeros((1, 32, 32), dtype=complex)
@@ -324,7 +327,8 @@ def simulate(ops, nz, xt=None, max_slice=MAX_SLICE):
             R1 = rho * m1[None]
             rho = np.concatenate([(1 - e_ro) * R0 + e_ro * R1, e_ro * R0 + (1 - e_ro) * R1], axis=0)
             rec = np.concatenate([rec, rec | (1 << bpos)])
-            if p_md and q == CTRL:
+        elif kind == "md":
+            if p_md and pl == CTRL:
                 for n in md_q:
                     ch_phaseflip(rho, n, p_md)
         elif kind == "if":
@@ -336,7 +340,8 @@ def simulate(ops, nz, xt=None, max_slice=MAX_SLICE):
                     ch_unitary1(sub, q, u1(o))
                     if o[0] != "rz":
                         ch_dep1(sub, q, p1)
-                        neighbour_effects(sub, [q], o[0])
+                        if nb_cond:
+                            neighbour_effects(sub, [q], o[0])
                         ch_relax(sub, q, nz["t1q"], T1, T2)
                 rho[m] = sub
             if (~m).any() and dur > 0:
@@ -385,7 +390,7 @@ def law(ops, nz, sc):
     if sc.get("zz_edges"):
         zz = {tuple(e): z * 1e3 for e, z in sc["zz_edges"].items()}
     base = dict(zz=zz, p_md=sc.get("p_md", 0.0), md_q=sc.get("md_q", [0, 2, 3]), spill=sc.get("spill", 0.0),
-                drive=sc.get("drive", 0.0))
+                drive=sc.get("drive", 0.0), md_pos=sc.get("md_pos", 0.5), nb_cond=sc.get("nb_cond", True))
     if sc.get("spec_khz") and sc.get("p_th"):
         tot = np.zeros(256)
         for w, cfg in spectator_configs(sc["p_th"]):
