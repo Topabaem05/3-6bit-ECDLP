@@ -1,0 +1,98 @@
+{
+ "thresholds": {
+  "S_leak": {
+   "circuit": "KF0",
+   "count_threshold": 92,
+   "denominator": 2048,
+   "rate_threshold": 0.044921875,
+   "rule": "pL_cz <= 1e-3",
+   "definition": "count of shots with u in {8,12,14,15} and v = 15"
+  },
+  "S_q0": {
+   "circuit": "CALZ",
+   "count_threshold": 193,
+   "denominator": 12288,
+   "rate_threshold": 0.015706380208333332,
+   "rule": "q0 <= 1 %",
+   "definition": "count of isolated record errors (err_i = 1, err_{i-1} = err_{i+1} = 0) at cycles i = 1..6 (pattern 00000000)"
+  },
+  "S_q1": {
+   "circuit": "CALT",
+   "count_threshold": 192,
+   "denominator": 6144,
+   "rate_threshold": 0.03125,
+   "rule": "q1 <= 2 %",
+   "definition": "count of isolated record errors at cycles i = 1, 3, 5 (the 0-positions of pattern 10101010)"
+  }
+ },
+ "circuits": {
+  "KF0": {
+   "file": "circuits/KF0.qasm",
+   "sha256": "f7249580f8330e9380267aad2c32c7f6871c05567e095587826d4aeab4444670",
+   "shots": 2048,
+   "expected_cell": 0
+  },
+  "CALZ": {
+   "file": "circuits/CALZ.qasm",
+   "sha256": "3d92ebffd26174add3a323e06a60f9bdcb24b8a92e3979360d77b69d8bded0a3",
+   "shots": 2048,
+   "expected_cell": 0
+  },
+  "CALT": {
+   "file": "circuits/CALT.qasm",
+   "sha256": "cc67fc256fce2c7c8a4ce0fba3c471392c541910ec4c13727fe12e3d8b5c3dd4",
+   "shots": 2048,
+   "expected_cell": 85
+  },
+  "CALZXT": {
+   "file": "circuits/CALZXT.qasm",
+   "sha256": "06512821a17daa5e83cac49b5e3e58a022981c7b5c06de550eb4bfc6903b41a0",
+   "shots": 2048,
+   "expected_cell": 0
+  }
+ },
+ "budget": {
+  "model": "R5 (SPEC section 6, ASSUMPTION): usage = sub-jobs x overhead + shots x (rep_delay + duration)",
+  "durations_us": {
+   "KF0": {
+    "base": 42.7,
+    "pess": 86.2
+   },
+   "CAL": {
+    "base": 10.0,
+    "pess": 29.2
+   }
+  },
+  "cost_s": {
+   "base": {
+    "per_pub": {
+     "KF0": 2.5994496,
+     "CALZ": 2.53248,
+     "CALT": 2.53248,
+     "CALZXT": 2.53248
+    },
+    "per_pub_total": 10.196889599999999,
+    "per_job_total": 4.1968896
+   },
+   "pess": {
+    "per_pub": {
+     "KF0": 6.2005376000000005,
+     "CALZ": 6.0838016,
+     "CALT": 6.0838016,
+     "CALZXT": 6.0838016
+    },
+    "per_pub_total": 24.451942400000004,
+    "per_job_total": 9.4519424
+   }
+  },
+  "cap_s": 30,
+  "cap_rule": "cap_PRE = 30 s >= 1.2 x pessimistic per-PUB cost (24.45 s); counted against the 600 s allowance SEPARATELY from the campaign's 480 s hard budget",
+  "cap_covers_pess": true
+ },
+ "alpha_pre": 0.005,
+ "corner": {
+  "pL_cz": 0.001,
+  "q0": 0.01,
+  "q1": 0.02
+ }
+}
