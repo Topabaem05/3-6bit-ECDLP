@@ -4,7 +4,7 @@
 - 근거 결정: `MILESTONE_H.md` H-D6(자동승인). 입력은 동결 v4 rev 1, PART protocol의 조각, PART fixes(package)의 수정 사본, PART theory의 결과다.
 - **시뮬레이션만 했다.** IBM에 아무것도 제출하지 않았다. 자격 증명, 네트워크, git을 쓰지 않았다.
 - w8–w12, verification/*, kf_gap/, 그리고 같은 회차의 다른 세 파트(protocol, package, theory)는 바꾸지 않았다. 작업 전후 집계 해시가 같다(`out/f0_snapshot_before.json`, `out/f0_snapshot_after.json`, 10개 트리).
-- 파일 ID와 키를 잇는 정보를 봉인 디렉터리 밖에 쓰지 않았다. 고정 leakscan으로 공개·분석자 파일 360개를 검사해 0건이다(`out/f5_leakscan.json`).
+- 파일 ID와 키를 잇는 정보를 봉인 디렉터리 밖에 쓰지 않았다. 고정 leakscan으로 공개·분석자 파일 370개(마지막 실행)를 검사해 0건이다(`out/f5_leakscan.json`).
 - 지식 저장소: llm-wiki는 과제 지시로 쓰지 않았고, Hindsight 끝점은 연결 거부였다. 저장소 파일만 근거로 썼다.
 
 ## 0. 결론
@@ -90,7 +90,7 @@ protocol의 벡터 시뮬레이터(`v41sim`, 읽기 전용 import)가 뽑은 샷
 
 ### 4.3 누설 검사 (`out/f5_leakscan.json`)
 
-- 고정 `w10_tools/leakscan.py`(sha256 = 등록 pin)로 w13 전체 트리(봉인 디렉터리는 검사기가 건너뜀)와 분석자 허용 목록 원본 4개를 검사했다. 파일 360개, 발견 0건. 봉인 대응표는 검사기 입력으로만 읽었다.
+- 고정 `w10_tools/leakscan.py`(sha256 = 등록 pin)로 w13 전체 트리(봉인 디렉터리는 검사기가 건너뜀)와 분석자 허용 목록 원본 4개를 검사했다. 파일 370개(마지막 실행), 발견 0건. 봉인 대응표는 검사기 입력으로만 읽었다.
 - `results.json`은 쓴 뒤 따로 검사했다(`logs/f9_results.log`).
 
 ## 5. 항목 (5)가 빠진 이유

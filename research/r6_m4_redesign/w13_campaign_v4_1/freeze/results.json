@@ -1,0 +1,311 @@
+{
+ "part": "w13_campaign_v4_1/freeze (PART freeze)",
+ "date": "2026-12-07",
+ "simulation_only": true,
+ "ibm_submissions": 0,
+ "credentials_used": false,
+ "git_used": false,
+ "llm_wiki_hindsight_used": false,
+ "verdict": "FROZEN with H-D6 items (1)-(4); item (5) NOT DONE (theory document missing; the write was stopped by a safety classifier and was not retried).  v4.1 re-verification (H1-H6, H8) not done.",
+ "registration": {
+  "file": "w13_campaign_v4_1/campaign_v4_1.json",
+  "sha256": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487",
+  "revision": "v4.1",
+  "amendment_revision": 0,
+  "n_pins": 38,
+  "base": {
+   "file": "w11_campaign_v4/campaign_v4.json",
+   "sha256": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a"
+  },
+  "fragment": {
+   "file": "w13_campaign_v4_1/protocol/campaign_v4_1_protocol_fragment.json",
+   "sha256": "801113b45903f53c6a9d03a0752cf9bfc7af997e319266e26eb0bbe86645fc82"
+  },
+  "items": {
+   "1": "included (kf_g)",
+   "2": "included (job_b_pub_order)",
+   "3": "included (calibration_prejob)",
+   "4": "included (hardware_package)",
+   "5": "NOT included (theory.item_5)"
+  }
+ },
+ "allowlist": {
+  "file": "w13_campaign_v4_1/analyst_allowlist_v4_1.json",
+  "sha256": "cdfc457efc8299c9adeee9c3bc87ddb5a69d1d656d0bcb177f53b88bcfc3965e"
+ },
+ "pub_order_commitment": {
+  "sha256": "77e48611c073d538fafb82ed8217d9d606964ce7f025aace663d339407e92972",
+  "registered_ids_sha256": "3213462c5f191bea4b0357906c1fc93dc81ed6c93bdce766eb58c0e4654d5533",
+  "sealed_file_location": "~/r6_sealed_campaign_v4_1/referee_sealed/pub_order_seed_v4_1.json",
+  "differs_from_draft": true
+ },
+ "checks": {
+  "registration sha256 file matches": true,
+  "revision log ends at the registration": true,
+  "base registration rev 1 unchanged": true,
+  "read-only trees unchanged (w8-w12, verification, kf_gap, other w13 parts)": true,
+  "caps A/B 133/336, sum 469 <= 480": true,
+  "pinned budget tool: every path within 480 s, caps cover base/pess costs": true,
+  "allowance: pre-job + caps + safety 509 s, with probes 552.7 s <= 600 s": true,
+  "every pin re-hashed (38)": true,
+  "analyst verify_inputs from an isolated allow-list copy": true,
+  "referee_v41 loads every pinned module": true,
+  "sealed seed opens the registered commitment (boolean only)": true,
+  "seed file outside the repository, 0600 / 0700": true,
+  "TESTCOPY chain identical to the simulator (86 campaigns, 77 Job B)": true,
+  "FROZEN: Job B in a non-committed order is always INVALID": true,
+  "tamper cases blocked, honest passes": true,
+  "pre-job evaluator on the frozen block as expected": true,
+  "leak scan of every public / analyst file: 0 findings": true
+ },
+ "n_checks": 17,
+ "n_fail": 0,
+ "caps": {
+  "caps": {
+   "A": 133,
+   "B": 336
+  },
+  "c_star_ms": 2.191005608974359,
+  "sum": 469
+ },
+ "allowance": {
+  "before_prejob_s": 509.0,
+  "worst_with_probes_s": 552.7,
+  "limit_s": 600.0
+ },
+ "budget_tool": {
+  "worst_path": [
+   "A",
+   "B"
+  ],
+  "worst_sum_caps_s": 469.0,
+  "ok": true,
+  "own_costs_s": {
+   "A_base_per_job": 14.5182,
+   "A_base_per_pub": 26.5182,
+   "A_pess_per_job": 30.2445,
+   "A_pess_per_pub": 60.2445,
+   "B_base_per_job": 35.3013,
+   "B_base_per_pub": 67.3013,
+   "B_pess_per_job": 71.7632,
+   "B_pess_per_pub": 151.7632
+  }
+ },
+ "chain": {
+  "n_trials": 86,
+  "n_trials_with_B": 77,
+  "outcomes": {
+   "FROZEN": {
+    "honest K-median": {
+     "no-conclusion": 24
+    },
+    "honest K-layered": {
+     "no-conclusion": 12
+    },
+    "honest K-median-x1.5": {
+     "no-conclusion": 12
+    },
+    "honest K-median-x2": {
+     "no-conclusion": 8
+    },
+    "KF-only copy eps=0.30 (KF-G is the only blocker)": {
+     "no-conclusion": 10
+    },
+    "map:2,8 eps=0.45": {
+     "no-conclusion": 10
+    },
+    "slot copy eps=0.20 on Job B slots 0-9": {
+     "no-conclusion": 10
+    }
+   },
+   "TESTCOPY": {
+    "honest K-median": {
+     "success": 24
+    },
+    "honest K-layered": {
+     "success": 12
+    },
+    "honest K-median-x1.5": {
+     "success": 12
+    },
+    "honest K-median-x2": {
+     "no-conclusion": 8
+    },
+    "KF-only copy eps=0.30 (KF-G is the only blocker)": {
+     "no-conclusion": 10
+    },
+    "map:2,8 eps=0.45": {
+     "no-conclusion": 10
+    },
+    "slot copy eps=0.20 on Job B slots 0-9": {
+     "no-conclusion": 10
+    }
+   }
+  },
+  "frozen_invalid_reasons": {
+   "PUB_ORDER_COMMITMENT_MISMATCH": 58,
+   "REPLICA_KAT_WRONG_KEY": 10,
+   "REPLICA_KAT_NOT_CERTIFIED_STRICT": 5
+  },
+  "max_abs_delta_kfg_logE": 0.0,
+  "mismatches": {
+   "FROZEN": {
+    "kfgA_logE": 0,
+    "kfgB_logE": 0,
+    "gate_v41": 0,
+    "gate_frozen_rules": 0,
+    "outcome": 0,
+    "n_ok": 0,
+    "n_false": 0,
+    "validity": 0,
+    "frozen_rules_validity": 0,
+    "order_check": 0
+   },
+   "TESTCOPY": {
+    "kfgA_logE": 0,
+    "kfgB_logE": 0,
+    "gate_v41": 0,
+    "gate_frozen_rules": 0,
+    "outcome": 0,
+    "n_ok": 0,
+    "n_false": 0,
+    "validity": 0,
+    "frozen_rules_validity": 0,
+    "order_check": 0
+   }
+  },
+  "tamper": {
+   "honest": {
+    "outcome": "success",
+    "blocked": false,
+    "reasons": []
+   },
+   "registered_order_submitted": {
+    "outcome": "no-conclusion",
+    "blocked": true,
+    "reasons": [
+     "PUB_ORDER_MISMATCH"
+    ]
+   },
+   "submission_record_missing": {
+    "outcome": "no-conclusion",
+    "blocked": true,
+    "reasons": [
+     "PUB_ORDER_RECORD_MISSING"
+    ]
+   },
+   "testcopy_files_replayed_to_frozen_referee": {
+    "outcome": "no-conclusion",
+    "blocked": true,
+    "reasons": [
+     "KF_G_FILE_INCONSISTENT"
+    ]
+   },
+   "seal_missing": {
+    "outcome": "no-conclusion",
+    "blocked": true,
+    "reasons": [
+     "PUB_ORDER_SEAL_MISSING"
+    ]
+   },
+   "kfg_A_missing": {
+    "outcome": "no-conclusion",
+    "blocked": true,
+    "reasons": [
+     "KF_G_FILE_MISSING"
+    ]
+   },
+   "kfg_B_missing": {
+    "outcome": "no-conclusion",
+    "blocked": true,
+    "reasons": [
+     "KF_REPLICA_KF_G_FILE_MISSING"
+    ]
+   },
+   "published_record_missing": {
+    "outcome": "no-conclusion",
+    "blocked": true,
+    "reasons": [
+     "KF_G_PUBLISHED_RECORD_MISSING"
+    ]
+   }
+  },
+  "sec": 21.9
+ },
+ "prejob": {
+  "nominal K-median": {
+   "n": 20,
+   "start": 20,
+   "expected": "START"
+  },
+  "corner C* K-median": {
+   "n": 20,
+   "start": 20,
+   "expected": "START"
+  },
+  "leak_cz 1e-2": {
+   "n": 10,
+   "start": 0,
+   "expected": "DO_NOT_START"
+  },
+  "nonQND 3.3%/6.3%": {
+   "n": 10,
+   "start": 0,
+   "expected": "DO_NOT_START"
+  },
+  "record bits reversed": {
+   "n": 3,
+   "start": 0,
+   "expected": "DO_NOT_START"
+  },
+  "one PUB missing": {
+   "n": 3,
+   "start": 0,
+   "expected": "DO_NOT_START"
+  },
+  "usage 40 s > cap 30 + 5": {
+   "n": 3,
+   "start": 0,
+   "expected": "DO_NOT_START"
+  },
+  "remaining after pre-job 470 s < 479": {
+   "n": 3,
+   "start": 0,
+   "expected": "DO_NOT_START"
+  }
+ },
+ "leak_scan": {
+  "n_files_scanned": 370,
+  "n_findings": 0,
+  "by_type": {},
+  "files_flagged": [],
+  "skipped_sealed_or_large": 0,
+  "n_ids_in_sealed": 13,
+  "n_keyed": 12
+ },
+ "read_only_trees_unchanged": {
+  "w8_hdirect": true,
+  "w9_rules3": true,
+  "w10_tools": true,
+  "w11_campaign_v4": true,
+  "w12_hw_package": true,
+  "verification": true,
+  "kf_gap": true,
+  "w13_campaign_v4_1/protocol": true,
+  "w13_campaign_v4_1/package": true,
+  "w13_campaign_v4_1/theory": true
+ },
+ "snapshots": {
+  "before": "2026-12-07T18:41:55+0900",
+  "after": "2026-12-07T18:53:31+0900"
+ },
+ "limitations": [
+  "H-D6 item (5) is not in the registration: THEOREM_v4_1.md does not exist (theory.item_5); a revision before any data is needed to add it",
+  "the v4.1 re-verification (H1-H6, H8) on the frozen file has not been done (this part ran its own checks)",
+  "the operator chain R is not yet aligned to the frozen registration (hardware_package.alignment_required); secrets/reblind.py is not v4.1-aware",
+  "the Job B order seed exists only in one sealed file outside the repository on this machine; losing it makes Job B unverifiable (INVALID) and needs a re-freeze before any data",
+  "the w8 sealed ID -> key map lies inside the repository (no .gitignore rule; autosync) and is treated as exposed (guide U-6); a blinded hardware run needs re-blinding",
+  "end-to-end checks are simulations under the assumed noise model; FROZEN Job B could only be exercised as a negative control because the real order must stay sealed until RUN_B",
+  "same-model agents, no human review"
+ ]
+}
