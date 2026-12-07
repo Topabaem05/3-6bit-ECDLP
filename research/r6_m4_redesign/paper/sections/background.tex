@@ -1,0 +1,68 @@
+% sections/background.tex
+% Only references whose DOI (or arXiv DOI) is marked verified in research/r7_literature/refs.json
+% are cited; scripts/make_bib.py enforces this when it writes references.bib.
+\section{Background and related work}\label{sec:background}
+
+\paragraph{Semiclassical QFT and qubit recycling.}
+Griffiths and Niu showed that a QFT followed by measurement can be replaced by sequential
+single-qubit measurements whose bases depend on earlier outcomes~\citep{GriffithsNiu1996}.
+Mosca and Ekert cast order finding and discrete logarithms as eigenvalue estimation and noted
+that one control qubit, measured and re-prepared, suffices~\citep{MoscaEkert1999}; Kitaev's
+phase estimation and its iterative variants are the same idea~\citep{Kitaev1995,Dobsicek2007}.
+Parker and Plenio showed that Shor's algorithm works with a single pure qubit and a mixed work
+register~\citep{ParkerPlenio2000}, and Beauregard's ``one controlling-qubit trick'' is the
+standard H--controlled-$U$--rotations--H--measure--reset pattern~\citep{Beauregard2003} that our
+stages follow. Experiments include photonic qubit recycling for a small order-finding instance, with post-selection and a
+work register labelled with knowledge of the answer~\citep{MartinLopez2012}, a small ion-trap
+factoring demonstration with semiclassical QFT and feed-forward, whose first multiplication was
+simplified because its input is a single known state~\citep{Monz2016}, iterative phase
+estimation of simple known unitaries with IBM dynamic circuits~\citep{Corcoles2021}, and
+dynamic-circuit QFT and long-range entanglement on IBM devices~\citep{Baumer2024QFT,Baumer2024LRE}.
+None of these reports a blind, finitely certified recovery of a discrete logarithm.
+
+\paragraph{ECDLP resource estimates.}
+Shor's algorithm solves discrete logarithms in polynomial time~\citep{Shor1997}. Proos and
+Zalka gave the first detailed ECDLP circuits~\citep{ProosZalka2003}; Roetteler et al.\ and
+H\"aner et al.\ produced fault-tolerant resource estimates for controlled point
+addition~\citep{RNSL2017,HJNRS2020}; Litinski, Chevignard et al., Luo et al.\ and Babbush et al.\
+revisited cost, qubit count and space--time trade-offs~\citep{Litinski2023,CFS2026,Luo2026,Babbush2026}.
+Eker\aa{} analysed the success probability and post-processing of semiclassical variants and of
+short and general discrete logarithms~\citep{Ekera2019Revisit,EkeraHastad2017,Ekera2020DCC,Ekera2021JMC}.
+Our circuits sit at the opposite extreme: a group of order \numGroupOrder, where the oracle is a
+table lookup and the interesting quantity is the noise a dynamic circuit can tolerate.
+
+\paragraph{Compiled Shor and its critique.}
+Smolin, Smith and Vargo showed that, with knowledge of the factors, ``Shor'' circuits can be
+reduced to almost nothing, so such demonstrations say little about the
+algorithm~\citep{Smolin2013}; compiled demonstrations include~\citep{Lanyon2007,Amico2019,SkosanaTame2021}.
+Recent preprints report small elliptic-curve or Shor experiments on IBM hardware and discuss
+practical obstacles~\citep{Tippeconnic2025,Bagourd2025}. We adopt the critique as a design rule:
+the compiler never computes or compares the key, the structure-exposing \Lmerged{} variant is
+excluded from every verdict, and we state that any lookup oracle at this size requires group
+enumeration.
+
+\paragraph{Mid-circuit measurement errors and dynamical decoupling.}
+Mid-circuit measurements disturb spectator qubits~\citep{Govia2023,Rudinger2022}, and error
+rates measured inside circuits can exceed calibration values by large
+factors~\citep{Hothem2025}; readout correction and mitigation for mid-circuit measurements with
+feed-forward are active topics~\citep{Hashim2025,Koh2026}. Dynamical decoupling matters for
+dynamic circuits, and on IBM devices it must be inserted by hand there~\citep{Baumer2024QFT}.
+Our noise model includes elevated mid-circuit readout errors as sensitivity settings but omits
+measurement-induced phases, crosstalk, leakage and decoupling (Section~\ref{sec:methods}).
+
+\paragraph{E-values, test martingales and universal inference.}
+A nonnegative supermartingale with initial value one (a test martingale) exceeds $1/\alpha$ with
+probability at most $\alpha$ at any time, by Ville's maximal inequality; betting e-processes
+built from such martingales give anytime-valid tests~\citep{Shafer2011,Ramdas2023}. Likelihood
+ratios bound the probability of misleading evidence~\citep{Royall2000}. Universal inference
+gives finite-sample tests for composite and irregular nulls by fitting the alternative on one
+part of the data and maximising the null likelihood on the other~\citep{Wasserman2020}. The
+classical large-sample route (Wilks' $\chi^2$ limit) is not valid when a nuisance parameter sits
+on the boundary~\citep{Wilks1938,Chernoff1954,SelfLiang1987}, which is the case for a signal
+fraction $\eta\to0$; this is why our first certification rule (\ruleR, an asymptotic bound) was
+replaced by \ruleS.
+
+\paragraph{Reversible synthesis.}
+Our blocks are controlled permutations of \numRegBits-bit labels, synthesised with methods from
+reversible logic synthesis~\citep{Shende2003,MMD2003,GolubitskyMaslov2012,SaeediMarkov2013} and
+with relative-phase Toffoli gates whose phases are cancelled exactly~\citep{Maslov2016,Barenco1995,ShendeMarkov2009}.
