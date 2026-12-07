@@ -201,3 +201,30 @@ def next_job_cap(campaign, job_name, spent_s, margin_s=5.0):
     return dict(job=job_name, registered_cap_s=J[job_name]["max_execution_time_s"], spent_s=spent_s, margin_s=margin_s,
                 worst_remaining_caps_after_s=after, cap_s=max(cap, 0), pess_per_pub_cost_s=need,
                 stop=bool(cap < need))
+
+
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description="hard-cap / expected-cost / break-even table of a campaign JSON")
+    ap.add_argument("campaign")
+    ap.add_argument("--propose-caps", type=float, default=None, help="factor x pessimistic per-PUB cost")
+    ap.add_argument("--next-job", default=None)
+    ap.add_argument("--spent", type=float, default=0.0)
+    ap.add_argument("--margin", type=float, default=5.0)
+    a = ap.parse_args(argv)
+    c = _load(a.campaign)
+    if a.propose_caps:
+        p = propose_caps(c, factor=a.propose_caps)
+        print(json.dumps(dict(caps=p["caps"], worst_sum_caps_s=p["hard_cap"]["worst_sum_caps_s"], ok=p["hard_cap"]["ok"]),
+                         indent=1))
+        return
+    if a.next_job:
+        print(json.dumps(next_job_cap(c, a.next_job, a.spent, a.margin), indent=1))
+        return
+    hc = hard_cap_table(c)
+    print(json.dumps(dict(hard_cap=hc, expected=expected_costs(c), paths=path_costs(c), break_even=break_even(c)),
+                     indent=1))
+
+
+if __name__ == "__main__":
+    main()

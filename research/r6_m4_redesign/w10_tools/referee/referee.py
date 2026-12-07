@@ -314,3 +314,27 @@ def recheck_decisions(decode, shot_file, rule_obj):
         if int(r["d_hat"]) != int(t["d_hat"]) or bool(r["certified"]) != bool(t["rule_s_certified_before_guard"]):
             diff.append(rec["id"])
     return diff
+
+
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description="referee verdict of a campaign (REFEREE ONLY; output pairs IDs with keys: "
+                                             "redirect it into a referee_sealed/ directory)")
+    ap.add_argument("--campaign", required=True)
+    ap.add_argument("--sealed", required=True)
+    ap.add_argument("--decode", nargs="+", required=True, help="decode_<job>.json files of the analyst")
+    ap.add_argument("--shots", nargs="*", default=[], help="export files (independent canary recheck)")
+    a = ap.parse_args(argv)
+    decs = {}
+    for p in a.decode:
+        d = _load(p)
+        decs[d["job"]] = d
+    shots = {}
+    for p in a.shots:
+        s = _load(p)
+        shots[s["job"]] = s
+    print(json.dumps(campaign_referee(decs, a.sealed, a.campaign, shot_files=shots or None), indent=1))
+
+
+if __name__ == "__main__":
+    main()
