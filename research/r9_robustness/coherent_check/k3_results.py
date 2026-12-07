@@ -82,7 +82,15 @@ def main():
     anchors = {"OR+": (0.0, 1.0), "OR-": (0.0, 1.0), "CP+": (0.0, 1.0), "CP-": (0.0, 1.0), "RB": (0.0, 1.0),
                "ALL": (0.0, 1.0), "pure OR+": (0.0, 1.0), "pure OR-": (0.0, 1.0), "pure CP+": (0.0, 1.0),
                "pure CP-": (0.0, 1.0), "pure RB": (0.0, 1.0)}
+    exact_ctl = []
     for g, L in groups.items():
+        if g == "control exact":
+            for p in L:
+                c = p["campaign"]
+                exact_ctl.append(dict(tag=p["spec"]["tag"], p_success=c["p_success"],
+                                      p_success_product=c["p_success_product"], og_target_flags=c["og_target_flags"],
+                                      stop_flags_A=c["stop_flags_A"], invalid_flags_B=c["invalid_flags_B_counterfactual"]))
+            continue
         x = [xval(p["spec"]) for p in L]
         pc = [p["campaign"]["p_success"] for p in L]
         pp = [p["campaign"]["p_success_product"] for p in L]
@@ -215,7 +223,7 @@ def main():
     if "ALL" in curves:
         add("combined s99", curves["ALL"]["thr_campaign"]["x99"], 0.512, 0.03)
         add("combined s50", curves["ALL"]["thr_campaign"]["x50"], 0.645, 0.03)
-    out = dict(curves=curves, prejob=pre_out, matched_controls=ctl, damage_ratio=damage, pooled=pooled,
+    out = dict(exact_mode_controls=exact_ctl, curves=curves, prejob=pre_out, matched_controls=ctl, damage_ratio=damage, pooled=pooled,
                attribution_exclusive_total=attr, flags_total=flags, kfg_logE_max_all=kfg_max,
                producer_comparison=cmp_rows,
                note="x99/x90/x50: producer rule (last grid value with P >= level, linear interpolation to the next grid "

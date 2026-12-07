@@ -93,6 +93,10 @@ def phase(name):
         L.append(P("ORCP", eps=0.7 * E50, phi=0.7 * P50, grp="OR+CP"))
         for th in (1.3, 1.6):
             L.append(P("RBx", theta=th, axis="x", grp="RBx"))
+    if name in ("p3", "all"):
+        # refinement added after p1 / p2: mixed-sign combined scale between the producer's grid values 0.5 and 0.7
+        for s in (0.55, 0.6, 0.65):
+            L.append(P("ALL", eps=-s * E50, phi=-s * P50, theta=s * T50, grp="ALL mixed"))
     if name in ("pre", "all"):
         for th in (0.1, 0.125, 0.15, 0.175, 0.2, 0.3):
             L.append(P("RB", theta=th, pre_only=True, grp="pre RB"))
