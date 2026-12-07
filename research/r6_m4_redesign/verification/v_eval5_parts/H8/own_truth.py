@@ -52,14 +52,22 @@ def dup_block(cert):
     return out, blocked
 
 
+_KEY_CACHE = {}          # in memory only: sha256(ISA text) -> identified key (never written)
+
+
 def true_keys(ws, ids):
+    import hashlib
     import qiskit.qasm3 as Q3
     ideal = {d: S.ideal_law(d) for d in range(1, 11)}
     out = {}
     for cid in ids:
-        P = S.law_of(Q3.loads(open(os.path.join(ws, "operator", "isa", f"{cid}.qasm")).read()))
-        best = min(ideal, key=lambda d: S.tvd(P, ideal[d]))
-        out[cid] = best if S.tvd(P, ideal[best]) < 1e-6 else None
+        txt = open(os.path.join(ws, "operator", "isa", f"{cid}.qasm")).read()
+        h = hashlib.sha256(txt.encode()).hexdigest()
+        if h not in _KEY_CACHE:
+            P = S.law_of(Q3.loads(txt))
+            best = min(ideal, key=lambda d: S.tvd(P, ideal[d]))
+            _KEY_CACHE[h] = best if S.tvd(P, ideal[best]) < 1e-6 else None
+        out[cid] = _KEY_CACHE[h]
     return out
 
 
