@@ -60,7 +60,8 @@ def main():
     jobs = []
     for (r, m, st, f, B) in groups():
         name = CL.group_name(r, m, st, f, B)
-        if name in done or flt not in name:
+        excl = [e for e in os.environ.get("CK_EXCLUDE", "").split(",") if e]
+        if name in done or flt not in name or any(e in name for e in excl):
             continue
         jobs.append((r, m, st, f, B, kap[st]))
     jobs.sort(key=lambda j: (j[1], j[0], j[4]))
