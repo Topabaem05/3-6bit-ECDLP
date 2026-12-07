@@ -12,7 +12,7 @@
 | 문서 | sha256 | v4.1/v4.2에서의 지위 |
 |:--|:--|:--|
 | `w6_rigorous/THEOREM.md` | `44a1393c…a53c64` | 규칙 S **v2**를 기준으로 쓴 정리 1–6. v4.1 등록의 `theory.base_document`. 아래 §1–§6의 안내와 함께 읽는다. |
-| `w9_rules3/THEOREM_v4.md` | `7d8ba066…c8e077` | v3 동률 규칙과 F_0 조건부 클래스 가정 (C_τ)의 보충. v4.1 등록의 `theory.document`. 명제 2 보충의 KF 법칙 서술 문제(등록 `theory.item_5.known_issue`)는 이 안내가 다루지 않는다. |
+| `w9_rules3/THEOREM_v4.md` | `7d8ba066…8ac077` | v3 동률 규칙과 F_0 조건부 클래스 가정 (C_τ)의 보충. v4.1 등록의 `theory.document`. 명제 2 보충의 KF 법칙 서술 문제(등록 `theory.item_5.known_issue`)는 이 안내가 다루지 않는다. |
 | `kf_gap/mitigation/THEOREM_FRAME.md` (F-C, 프레임 일관성) | `f38d9424…2e1079` | **v4.1에서 채택하지 않았다**(등록 `amendment.frames.enabled = false`, 결정 H-D6). **v4.2에서도 채택하지 않는다**(결정 H-D7 "넣지 않음"). 그래서 이 문서의 보조정리 A, 정리 F, 따름정리 F1–F3, 명제 J, 정리 7F는 등록된 판정 경로의 상한에 들어가지 않는다. F-C가 덮으려던 키 무관 의존은 v4.1/v4.2의 정리로 덮이지 않는다. 알려진 한계는 `verification/v_eval4/VERIFICATION.md` §5에 있다. Fable 검토는 이 문서의 충분조건 서술(45, 52, 80, 95행)에 빈틈을 지적했다(R0-01). F-C를 나중에 켜려면 그 지적을 먼저 고쳐야 한다. |
 
 ## 1. D0 키 동률 규칙 (R0-02 (a))
@@ -24,11 +24,11 @@ THEOREM.md 31행은 "각 성분은 D0에서 프로파일 최대우도로 키 d0�
 - 동률 집합 T = { j : L_j ≥ L_max − tol }. **d0 = T에서 가장 작은 키.** Q̂_c에는 그 키의 η̂_{d0}를 쓴다.
 - 이 규칙은 두 독립성 성분(배경 균일, 배경 D0 주변분포 곱)에 모두 적용한다.
 
-근거: `prereg_rule_s_v3.json` `independence.d0_key_selection`(113–121행), `rule_s_v3.py` `tie_select`(176–185행)와 `d0_fit`(402행). 등록 문서의 기록으로는, 등록되지 않은 v2 동작 때문에 정확 동률 표(N ≤ 16)에서 구현 사이 log E_I가 최대 8.4 nats 달랐다(`prereg_rule_s_v3.json` 214행).
+근거: `prereg_rule_s_v3.json` `rule.independence.d0_key_selection`(113–121행), `rule_s_v3.py` `tie_select`(176–185행)와 `d0_fit`(402행). 등록 문서의 기록으로는, 등록되지 않은 v2 동작 때문에 정확 동률 표(N ≤ 16)에서 구현 사이 log E_I가 최대 8.4 nats 달랐다(`prereg_rule_s_v3.json` 214행).
 
 타당성: D0만의 함수인 선택 규칙이면 THEOREM.md 정리 3이 그대로 성립한다. 그 논증은 이미 `THEOREM_v4.md` §1 명제 1에 있다. v3의 이점은 타당성이 아니라 재현성이다.
 
-이 밖의 v3 상수(η 풀이기, H-direct 가시도 Va·Vb, 허용되는 독립성 성분의 종류)는 THEOREM.md가 아니라 등록 파일이 규범이다: `prereg_rule_s_v3.json`의 `eta_solver`(122–126행)와 `designs`(42–56행), `rule_s_v3.py`의 `profile_eta`(366–392행)와 성분 검사(284–288행). 특히 THEOREM.md 20, 24, 33행의 "D0가 비어 있는 경우"와 "사전 고정 혼합 성분"은 정리의 일반적인 범위를 말한다. 동결 v3 코드는 이 두 경우를 거부한다(`fitted_single` 성분과 비어 있지 않은 D0만 허용).
+이 밖의 v3 상수(η 풀이기, H-direct 가시도 Va·Vb, 허용되는 독립성 성분의 종류)는 THEOREM.md가 아니라 등록 파일이 규범이다: `prereg_rule_s_v3.json`의 `rule.independence.eta_solver`(122–126행)와 `rule.designs`(42–56행), `rule_s_v3.py`의 `profile_eta`(366–392행)와 성분 검사(284–288행). 특히 THEOREM.md 20, 24, 33행의 "D0가 비어 있는 경우"와 "사전 고정 혼합 성분"은 정리의 일반적인 범위를 말한다. 동결 v3 코드는 이 두 경우를 거부한다(`fitted_single` 성분과 비어 있지 않은 D0만 허용).
 
 ## 2. 분할의 행 색인은 0부터 센다 (R0-03)
 
