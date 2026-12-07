@@ -12,11 +12,9 @@ Inputs (read only):
   research/r6_m4_redesign/w6_rigorous/out/s6_nulls_N*.json (aggregate null-test counts)
   the evidence file named in a macro's source path, for one aggregate sibling field
       (the trial count next to a probability), never for per-key fields
-    The M4H status is read from numbers_manifest.json (block 'm4h'), not from the verifier files:
-      paper/scripts/make_numbers.py fills the M4H macros only if the single verifier
-      (verification/v_eval3/results.json), the parallel judge (results_parallel.json) and the
-      final-verdict record of MILESTONE_H.md agree (v0.3 gate m4h_crosscheck); partial outputs
-      are never used.  Campaign v4.1 results (w13_campaign_v4_1, verification/v_eval4) are not read.
+  research/r6_m4_redesign/verification/v_eval3/results.json  only if it carries an explicit
+      status "final" and an exact verdict that MILESTONE_H.md's verdict record repeats;
+      partial outputs are never used.
 
 Rules:
   * Every number in the block comes from a macro value or an evidence file read here.
@@ -26,12 +24,9 @@ Rules:
     shows missing values as "—".
   * A missing or incomplete figures manifest (for example during build_all.sh, which
     rebuilds it figure by figure) is an error: README is left unchanged, exit code 2.
-    * An M4H verdict is shown only if numbers_manifest.json says the M4H macros were filled
-    (m4h.used) from one verdict agreed by all three records, the MfourHVerdict macro equals it,
-    and the latest '### 최종 판정' record of MILESTONE_H.md that names V-eval3 holds the same
-    verdict.  Any contradiction leaves README unchanged (exit code 2).  (Until v0.2 the verdict
-    was read from v_eval3/results.json with an explicit final 'status'; the final file has no
-    'status', so that rule could never show the verdict.)
+  * An M4H verdict is shown only if v_eval3 says status "final", its verdict is exactly
+    REACHED / NOT REACHED / 도달 / 미도달, and MILESTONE_H.md's 판정 기록 holds the same
+    verdict.  If the two disagree, README is left unchanged and the exit code is 2.
   * Without --date, the "마지막 갱신" date changes only when the rest of the block changes.
   * No file-ID -> key mapping and no per-key data are written.
   * All results are simulation-only under an assumed noise model.
@@ -397,18 +392,8 @@ def milestone_info() -> dict:
     if head is None:
         warn("section '판정 기록' not found in MILESTONE_H.md")
     out["m4h_record_empty"] = (not rec_s) or bool(re.fullmatch(r"\(?\s*아직 없음\s*\)?", rec_s))
-        # Verdict records: '### N차 판정 — 도달 ...' (older form) and '### 최종 판정 — 도달 (date,
-    # V-eval3, ...)'.  A final record that names another verifier (e.g. V-eval4 for campaign v4.1)
-    # is not about campaign v4 and is ignored; provisional records ('병렬 판정 — 도달(잠정 ...')
-    # never count.
-    heads = re.findall(r"^###\s*(최종 판정|\d+차 판정)\s*[—–-]+\s*" + VERDICT_WORD + r"(?![가-힣])([^\n]*)$",
-                       rec, re.M | re.I)
-    rv = [m4h_label(v) for kind, v, rest in heads if kind != "최종 판정" or "V-eval3" in rest]
-    out["m4h_record_verdict"] = rv[-1] if rv else None
-    out["m4h_record_conflict"] = len(set(rv)) > 1
-    # User-requested further evaluation of the final verdict still open?  ('... 평가를 거친다(아직 안 함)')
-    out["m4h_review_pending"] = bool(re.search(r"평가를 거친다\s*\(아직 안 함\)", rec))
-    out["m4h_hd6"] = bool(re.search(r"^###\s*결정 H-D6", rec, re.M))
+    rv = re.findall(r"^###\s*\d+차 판정\s*[—-]\s*" + VERDICT_WORD, rec, re.M | re.I)
+    out["m4h_record_verdict"] = m4h_label(rv[-1]) if rv else None
 
     rp = read_text(REPORT)
     mo = re.search(r"^###\s+((\d+\.\d+)\s+한계[^\n]*)$", rp, re.M)
@@ -443,28 +428,63 @@ def milestone_info() -> dict:
     return out
 
 
-def m4h_from_manifest(nums: dict, macros: dict):
-    """('도달' | '미도달', crosscheck dict) if make_numbers.py filled the M4H macros, else (None, None).
+M4H_VERDICT_PATHS = [("verdict", "overall"), ("verdict", "milestone"), ("overall_verdict",), ("verdict",)]
+# Same candidate key paths as paper/scripts/make_numbers.py (not imported on purpose).
+M4H_FIELDS = {
+    "MfourHPallKmedian": ([("verdict", "H3", "p_all10", "K-median"), ("H3", "p_all10", "K-median")], "p"),
+    "MfourHPallKlayered": ([("verdict", "H3", "p_all10", "K-layered"), ("H3", "p_all10", "K-layered")], "p"),
+    "MfourHPallKmedianXOnePtFive": ([("verdict", "H3", "p_all10", "K-median-x1.5"),
+                                     ("H3", "p_all10", "K-median-x1.5")], "p"),
+    "MfourHFalseCert": ([("verdict", "H3", "false_cert_total"), ("H3", "false_cert_total")], "int"),
+    "MfourHCapSumMax": ([("verdict", "H4", "cap_sum_max_s"), ("H4", "cap_sum_max_s")], "s1"),
+}
 
-    numbers_manifest.json records in its 'm4h' block whether the M4H macros were filled ('used')
-    and the cross-check of paper/scripts/make_numbers.py (single verifier, parallel judge,
-    MILESTONE_H.md final record).  Filled means: used is true, the three verdicts and the agreed
-    verdict are one exact REACHED / NOT REACHED, and the MfourHVerdict macro prints the same.
-    Contradictions raise InputError (README unchanged).
+
+def _dig(data, path):
+    cur = data
+    for k in path:
+        cur = cur[k]
+    return cur
+
+
+def m4h_final(path: Path):
+    """(label '도달'/'미도달', data) if v_eval3 results carry a FINAL verdict, else (None, None).
+
+    Final means: top-level status is exactly "final" (allow-list), and every verdict string
+    found at the candidate paths is exactly one of REACHED / NOT REACHED / 도달 / 미도달.
+    Conflicting verdict strings raise InputError.
     """
-    m = nums.get("m4h")
-    if not isinstance(m, dict) or not m.get("used"):
+    if not path.exists():
         return None, None
-    cc = m.get("crosscheck")
-    if not isinstance(cc, dict):
-        raise InputError("numbers_manifest.json: m4h.used is true but there is no crosscheck record")
-    vals = [cc.get(k) for k in ("verdict", "single", "parallel", "milestone_record")]
-    if not all(isinstance(v, str) and re.fullmatch(r"NOT REACHED|REACHED", v) for v in vals) or len(set(vals)) != 1:
-        raise InputError(f"numbers_manifest.json: M4H verdicts do not agree or are not final: {vals}")
-    mv = (macros.get("MfourHVerdict") or {}).get("value")
-    if mv != vals[0]:
-        raise InputError(f"numbers_manifest.json: macro MfourHVerdict is {mv!r}, cross-check says {vals[0]!r}")
-    return m4h_label(vals[0]), cc
+    try:
+        data = read_json(path)
+    except ValueError as exc:
+        warn(f"{exc}; M4H treated as in progress")
+        return None, None
+    if not isinstance(data, dict):
+        warn(f"{path}: not a JSON object; M4H treated as in progress")
+        return None, None
+    status = data.get("status")
+    if not (isinstance(status, str) and status.strip().lower() == "final"):
+        return None, None
+    labels = set()
+    for p in M4H_VERDICT_PATHS:
+        try:
+            cur = _dig(data, p)
+        except (KeyError, TypeError, IndexError):
+            continue
+        cands = [cur] if isinstance(cur, str) else (
+            [cur.get(k) for k in ("overall", "milestone", "M4H", "final")] if isinstance(cur, dict) else [])
+        for c in cands:
+            if isinstance(c, str) and re.fullmatch(VERDICT_WORD, c.strip(), re.I):
+                labels.add(m4h_label(c))
+    if len(labels) > 1:
+        raise InputError(f"{path}: conflicting M4H verdict strings {sorted(labels)}")
+    if not labels:
+        warn(f"{path}: status 'final' but no exact verdict (REACHED / NOT REACHED / 도달 / 미도달); "
+             "M4H treated as in progress")
+        return None, None
+    return labels.pop(), data
 
 
 # ---------------------------------------------------------------------------
@@ -530,38 +550,7 @@ FIG_KO = {
         "세 귀무(균일, 주변분포 곱, 다른 키 회로)에서 두 검정의 최대 로그 e-값을 문턱 {logThreshold} "
         "nats와 비교했습니다. 원은 독립성 검정이고, 네모는 최선의 틀린 키 쌍 검정입니다. 모든 행에서 둘 "
         "중 하나는 늘 문턱 아래였습니다. 거짓 인증은 V-eval2 {vevalNullTrialsTotal}회 중 "
-                "{ev_vevalFalse}회, W6a {nullTrialsWSixA}회 중 {ev_w6aFalse}회입니다.",
-    ),
-    "fig8_reeval": (
-        "공개 소형 키 주장 재평가 (후속 연구 F1)",
-        "다른 연구의 공개 데이터와 코드를 다시 분석한 결과입니다(그들의 코드는 텍스트로만 읽고 실행하지 "
-        "않았습니다). (a) 키 정보가 없는 데이터(균일 결과, 관측 주변분포 안의 치환, 키 무작위화 귀무, 키와 "
-        "무관한 공통 복사 잡음)에서 각 주장의 성공 기준이 통과할 확률입니다. 음영은 우리 기준(주장당 "
-        "{critFbound} 이하)이고, 실선은 규칙 S의 키당 상한 {boundPerKey}입니다(클래스 (i)/(ii)에서만 "
-        "성립). 균일 결과에서 Tippeconnic의 상위 {apxTippTopK}개 기준은 {apxTippFivePassUnif}, Lelli의 "
-        "{icLelliBitsHi}비트 실행 기준은 {apxLelliPassSeventeen}의 확률로 통과합니다. TEYGU의 전체 정답은 "
-        "균일 결과에서 나오지 않지만, 공개 요약으로 얻을 수 있는 가장 작은 p 값은 {apxTeyguRandP}입니다. "
-        "마지막 행은 KAT 관문이 없는 규칙 S형 검정도 같은 복사 잡음에서 틀린 키를 {apxGeoRuleSCopy}의 "
-        "확률로 인증함을 보입니다(생산자 값 {apxGeoRuleSCopyProd}). (b) 공개 데이터에서 키 정보를 찾는 "
-        "검정의 순열 p 값입니다. Tippeconnic은 {apxTippBitsLo}비트 {apxTippFivePerm}, {apxTippBitsHi}비트 "
-        "{apxTippSixPerm}입니다. IBM 하드웨어 데이터에서는 참 키 방향의 신호를 찾지 못했습니다. ibm_fez "
-        "실행 하나는 두 레지스터가 의존하지만 가장 잘 맞는 키가 참 키가 아닙니다. Quantinuum H2-1E 자료는 "
-        "에뮬레이터 출력입니다. Lelli와 TEYGU는 샷 단위 데이터를 공개하지 않아 신호 유무를 판단할 수 "
-        "없습니다. 채운 표시는 검증자(V-F1, V-F1b), 빈 표시는 생산자 값입니다.",
-    ),
-    "fig9_kfgap": (
-        "키 무관 의존 스트레스 (캠페인 v4)",
-        "동결한 캠페인 v4 개정 {rhRevOne}(H-direct, N_T = {vFourTargetShots})에 키와 무관한 잡음을 넣고, "
-        "캠페인이 거짓 인증을 보고할 확률을 그렸습니다. (a) 모든 PUB에 걸리는 공통 복사 잡음(K-median)입니다. "
-        "KAT 관문이 없으면 이 확률이 최대 {apxKfNoKatMax}까지 오릅니다. 동결 v4와 v4 + KF-G "
-        "(α_KF = {apxKfAlphaKF})는 거짓 인증을 보고하지 않았습니다. (b) 모든 PUB에 걸리는 구성한 기록 "
-        "사상입니다. 찾은 최악 칸(K-good, 세기 {apxKfWorstEps})에서 동결 v4는 캠페인 {apxKfWorstTrials}회 "
-        "중 {apxKfWorstFc}회({apxKfWorstPct}) 거짓 인증을 보고했고, KF-G를 더하면 보고하지 않았습니다. "
-        "(c) 표적 회로에만 걸리는 잡음입니다. 세기 {apxKfTgtEps}에서 이미 v4와 v4 + KF-G 모두 캠페인 "
-        "{apxKfTgtTrials}회 중 {apxKfTgtFc}회 거짓 인증을 보고했습니다. 프레임 검사(채택하지 않음)는 이를 "
-        "막지만, 회로에 묶인 반례를 캠페인의 최대 {apxKfCTwoFramePct}에서 통과시킵니다. 점선은 V-proof2의 "
-        "캠페인 상한 {apxKfCampBound}이며 클래스 (i)/(ii)에만 해당합니다. 잡음 형태는 가정이고 일부는 "
-        "관문을 피하도록 구성했습니다. 하드웨어 근거는 없습니다. v4.1 자체는 그리지 않았습니다.",
+        "{ev_vevalFalse}회, W6a {nullTrialsWSixA}회 중 {ev_w6aFalse}회입니다.",
     ),
 }
 
@@ -570,7 +559,7 @@ FIG_KO = {
 # Block assembly
 # ---------------------------------------------------------------------------
 
-def evidence_extras(macros: dict, info: dict, m4h_verdict, figs: dict) -> dict:
+def evidence_extras(macros: dict, info: dict, m4h_verdict, v3_data, figs: dict) -> dict:
     ex: dict = {}
 
     def src_n(name: str, pattern: str):
@@ -625,10 +614,23 @@ def evidence_extras(macros: dict, info: dict, m4h_verdict, figs: dict) -> dict:
     fig_no = {name: i for i, name in enumerate(sorted(figs), start=1)}
     ex["fig_campaign"] = fmt_int(fig_no.get("fig5_campaign"))
 
-        # M4H values come only from the gated MfourH* macros (filled by make_numbers.py from the
-    # agreed final verdict); nothing is read from the verifier files here.
+    # M4H values: only with a confirmed FINAL verdict; macros first, else the file itself.
     if m4h_verdict:
         ex["m4h_verdict"] = m4h_verdict
+        for name, (paths, kind) in M4H_FIELDS.items():
+            mm = macros.get(name)
+            val = tex_to_md(mm.get("tex")) if mm else None
+            if val is None:
+                for p in paths:
+                    try:
+                        raw = _dig(v3_data, p)
+                    except (KeyError, TypeError, IndexError):
+                        continue
+                    if isinstance(raw, (int, float)) and not isinstance(raw, bool):
+                        val = (f"{raw:.4f}" if kind == "p" else fmt_int(raw) if kind == "int"
+                               else f"{raw:.1f}")
+                        break
+            ex[name] = val
     return ex
 
 
@@ -669,49 +671,21 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
     else:
         warn("could not confirm how the M4H criteria were approved")
         m4h_auto = "기준과 결정의 승인 상태는 MILESTONE_H.md를 보십시오."
-        if final:
-        met = ("기준을 모두 충족했습니다" if ex.get("m4h_verdict") == "도달"
-               else "충족하지 못한 기준이 있습니다(MILESTONE_H.md 참조)")
-        L.append(t("- **M4H 최종 판정: {m4h_verdict} (시뮬레이션).** M4H는 하드웨어 실행 준비가 "
-                   "시뮬레이션에서 증명되었는지를 판정합니다. 판정 대상은 캠페인 v4 개정 {MfourHCampaignRev}"
-                   "(등록 파일 sha256 `{MfourHCampaignShaShort}…`)이고, 주 설계는 {m4h_design}, 고정 N_T = "
-                   "{m4h_nt}입니다. 기준 {m4h_crit} {m4h_crit_n}개 가운데 {met}. 단일 검증자(V-eval3)와 병렬 "
-                   "판정(기준별 검증자와 판정자)이 같은 결론을 냈고, MILESTONE_H.md의 최종 판정 기록도 "
-                   "같습니다. 수치는 세 기록이 일치할 때만 채워지는 논문 매크로에서 가져옵니다. {m4h_auto}",
-                   m4h_auto=m4h_auto, met=met))
-        cond = ("- **M4H의 조건과 남은 일.** H5(키당 거짓 인증 상한)는 가정 (C_τ) 아래에서만 성립하고, "
-                "하드웨어 법칙이 이 가정을 따르는지는 보이지 않았습니다. H8은 제출 전에 변환(ISA) 회로 감사와 "
-                "CZ 수 확인을 실제로 할 때만 성립합니다. 표적 회로에만 걸리는 키 무관 잡음(구성한 시뮬레이션 "
-                "법칙)은 v4와 v4.1의 어느 관문도 막지 못합니다.")
-        if ex.get("m4h_review_pending"):
-            cond += " 사용자가 요청한 최종 판정과 수식의 추가 평가는 아직 하지 않았습니다."
-        L.append(cond)
-        if ex.get("m4h_hd6"):
-            L.append("- **캠페인 v4.1 (결정 H-D6).** 키 무관 의존 위험 조사 뒤에 KF-G 관문, Job B의 PUB 순서 "
-                     "무작위화, 캠페인 전 보정 job, 하드웨어 패키지 수정을 채택했고, 프레임 검사는 채택하지 "
-                     "않았습니다. v4.1의 검증 결과는 여기에 싣지 않습니다(논문에서는 자리표시입니다).")
-        L.append(t("- **H-direct의 위치.** H-direct는 M4R 판정 대상이 아닙니다. M4H에서 치환표 열쇠 "
-                   "컴파일러로 다시 컴파일했고(기준 H1), 규칙 S 아래의 Aer 재시뮬레이션(H7)과 등록 절차 전체의 "
-                   "끝에서 끝까지 성능(H3)을 판정했습니다. 결과는 위 M4H 최종 판정입니다."))
+    if final:
+        L.append(t("- **M4H 최종 판정: {m4h_verdict}.** M4H는 하드웨어 실행 준비가 시뮬레이션에서 "
+                   "증명되었는지를 판정합니다. 주 설계는 {m4h_design}, 고정 N_T = {m4h_nt}입니다. 기준은 "
+                   "{m4h_crit} {m4h_crit_n}개입니다. {m4h_auto} 근거는 `verification/v_eval3/results.json`과 "
+                   "MILESTONE_H.md의 판정 기록입니다.", m4h_auto=m4h_auto))
+        L.append(t("- **H-direct의 위치.** H-direct는 M4R 판정 대상이 아닙니다. 규칙 S 아래의 독립 검증은 "
+                   "M4H에서 했습니다. 결과는 위 M4H 최종 판정입니다."))
     else:
         L.append(t("- **M4H 진행 중.** M4H는 하드웨어 실행 준비가 시뮬레이션에서 증명되었는지를 판정합니다. "
                    "주 설계는 {m4h_design}, 고정 N_T = {m4h_nt}입니다. 기준은 {m4h_crit} {m4h_crit_n}개입니다. "
                    "{m4h_auto} 아직 최종 판정이 없습니다. 진행 중인 중간 결과는 여기에 싣지 않습니다.",
                    m4h_auto=m4h_auto))
-                L.append(t("- **H-direct의 위치.** H-direct는 M4R 판정 대상이 아닙니다. 규칙 S 기준의 Aer "
+        L.append(t("- **H-direct의 위치.** H-direct는 M4R 판정 대상이 아닙니다. 규칙 S 기준의 Aer "
                    "재시뮬레이션이 없습니다(해석 결정 {dec_hd}). 기준 {m4r_crit}의 독립 검증도 없습니다. "
                    "규칙 S 아래의 독립 검증은 M4H에서 진행 중입니다."))
-    L.append(t("- **공개 소형 키 주장 재평가 (후속 연구 F1).** 공개 코드와 데이터로 주장 {icReevalClaims}개"
-               "(출처 {icReevalSources}곳)를 다시 평가했습니다. 우리 기준(미리 정한 검정, 주장당 거짓 인증 확률 "
-               "{icReevalTarget} 이하)으로 인증되는 키는 없습니다. 주장 {icReevalConstD}개에서는 회로 상수가 "
-               "키(이산로그)에서 계산됩니다. 공개된 하드웨어 샷 데이터에서는 키 정보를 찾지 못했고, Lelli와 "
-               "TEYGU는 샷 단위 데이터를 공개하지 않았습니다. 이것은 공개 코드와 데이터에 대한 사실이며, "
-               "하드웨어 실행이 실패했다는 뜻은 아닙니다. 해석은 논문에서 우리 해석으로 표시했습니다."))
-    if final:
-        blind_v4 = ("캠페인 v4는 표적 데이터 전에 동결했고, 분석 도구는 허용 목록 파일만 있는 빈 디렉터리에서 "
-                    "돌았습니다(기준 H6). 역할 분리는 아직 없습니다.")
-    else:
-        blind_v4 = "실제 블라인드는 분석자 격리가 필요하며 캠페인 v4에서 구현합니다."
     L += [
         "- **원본 패키지 대비 핵심 변화.**",
         t("  - 같은 키(d\\* = {numPackageKey}) 회로의 CZ 수: 원본 {czPackage}개 → L-direct "
@@ -721,8 +695,7 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
         t("  - 재설계 회로(L-direct)를 K-median 잡음, 키당 {nD}샷으로 시뮬레이션했습니다. 키별 인증 확률 "
           "추정값의 최솟값은 {vevalMinPSixK}입니다(키 {numKeys}개, 키당 {vevalTrialsPerKey}회 몬테카를로)."),
         "  - 거짓 인증 상한을 대표본 근사(규칙 R)에서 유한표본 증명(규칙 S)으로 바꿨습니다.",
-                "  - 블라인드로 설계한 절차(KAT 관문, 카나리아, 봉인 대응표를 가진 심판)를 캠페인 v3로 사전 "
-        "등록했습니다. " + blind_v4,
+        "  - 블라인드로 설계한 절차(KAT 관문, 카나리아, 봉인 대응표를 가진 심판)를 캠페인 v3로 사전 등록했습니다. 실제 블라인드는 분석자 격리가 필요하며 캠페인 v4에서 구현합니다.",
         "",
     ]
 
@@ -751,14 +724,8 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
         "- **PUB, sub-job**: PUB은 한 job 안의 (회로, 샷 수) 묶음입니다. sub-job은 IBM이 과금 오버헤드를 "
         "매기는 실행 단위입니다. 예산은 \"job당 sub-job 하나\"와 \"PUB마다 sub-job 하나\" 두 가정으로 "
         "계산합니다.",
-                "- **W6a, W6b, W7, V-eval2**: 작업 트랙 이름입니다. W6a는 규칙 S의 검정력, W6b는 L-direct 납품, "
+        "- **W6a, W6b, W7, V-eval2**: 작업 트랙 이름입니다. W6a는 규칙 S의 검정력, W6b는 L-direct 납품, "
         "W7은 캠페인 v3, V-eval2는 M4R 독립 판정을 맡았습니다.",
-        "- **KF, KF-G**: KF는 표적과 배치가 같지만 키가 없는 대조 회로입니다. KF-G는 KF 데이터에 대한 일반 "
-        "대립가설 독립성 e-값 관문으로, 캠페인 v4.1에서 더했습니다. 둘 다 캠페인을 멈추게만 할 수 있습니다.",
-        "- **(C_τ)**: 표적 데이터 전의 정보가 주어졌을 때 표적 데이터가 클래스 (i) 또는 (ii)의 법칙을 따른다는 "
-        "가정입니다. 캠페인 v4 전체의 키당 상한은 이 가정 아래에서 성립합니다.",
-        "- **V-eval3, 병렬 판정, V-proof2, V-F1, V-F1b**: M4H의 단일 독립 검증자, 기준별 검증자와 판정자로 "
-        "이루어진 병렬 판정, v4 증명 검토, 공개 주장 재평가의 검증자입니다. 모두 같은 모델의 별도 세션입니다.",
         t("- 전체 용어는 [보고서 §{rep_term_sec}]({term_link})에 있습니다.", term_link=term_link),
         "",
     ]
@@ -775,7 +742,7 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
         r5 = ""
     if final:
         hd_row_tail = "KAT 관문을 포함한 끝에서 끝까지 값은 아래 M4H 행에 있습니다."
-                aer_hd = "H-direct의 Aer 비교(M4H 기준 H7)는 아래 M4H 행에 있습니다."
+        aer_hd = "H-direct의 Aer 비교 결과는 M4H 판정 기록에 있습니다."
     else:
         hd_row_tail = "KAT 관문을 포함한 끝에서 끝까지 성능은 M4H에서 검증합니다."
         aer_hd = "H-direct는 아직 규칙 S 기준으로 Aer와 비교하지 않았습니다."
@@ -825,27 +792,12 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
           "다시 구현했습니다. 두 경로는 같은 잡음 모형 정의를 씁니다. 그래서 구현만 확인합니다. {aer_hd} |",
           aer_hd=aer_hd),
     ]
-        if final:
-        L.append(t("| M4H 끝에서 끝까지 (캠페인 v4 개정 {MfourHCampaignRev}, H3) | K-median {MfourHPallKmedian}, "
-                   "K-layered {MfourHPallKlayered}, ×{facOnePtFive} {MfourHPallKmedianXOnePtFive} (Wilson 하한의 "
-                   "최솟값 {MfourHHThreeWilsonLow}); ×{facTwo} {MfourHHThreePKmedianXTwo}. 모든 설정의 캠페인 "
-                   "{MfourHHThreeTrialsAll}회 중 거짓 인증 {MfourHFalseCert}회 | 등록 절차 전체(관문, KF, "
-                   "카나리아, 복제 KAT)를 시나리오당 {MfourHHThreeTrials}회 시뮬레이션했습니다(V-eval3). 기준은 "
-                   "각각 {hThreeKmedian}, {hThreeKlayered}, {hThreeXOnePtFive} 이상입니다. ×{facTwo}에서는 인증 "
-                   "없이 끝나며 거짓 인증도 없습니다. |"))
-        L.append(t("| M4H 거짓 인증 통제 (H5) | 키당 상한 {MfourHHFiveBound}; 귀무 표 {MfourHNullTrials}개 중 "
-                   "거짓 인증 {MfourHHFiveNullFalseCert}회(병렬 판정은 {MfourHParHFiveTables}개 중 "
-                   "{MfourHParHFiveFalseCert}회) | 상한은 가정 (C_τ) 아래의 증명입니다(V-proof2 검토). 귀무는 "
-                   "균일, 주변분포 곱, 다른 키 회로, KF 법칙입니다. 두 검증은 코드와 표본 수가 달라 값이 "
-                   "다릅니다. |"))
-        L.append(t("| M4H 예산 (H4) | job 상한 합 최대 {MfourHCapSumMax} s (한도 {critElimitS} s) | 허용 경로 "
-                   "{MfourHHFourPaths}개의 max_execution_time 합입니다. 샷당 비용이 {MfourHHFourBreakEven} ms를 "
-                   "넘으면 job이 상한에서 끊기고 결론 없음으로 끝납니다. IBM이 상한을 모형대로 지키는지는 "
-                   "확인하지 않았습니다. |"))
-        L.append(t("| M4H Aer 대 dmsim (H-direct, H7) | \\|Δη\\| 최대 {MfourHAerDeltaEta}; 가파른 구간 "
-                   "\\|ΔP(인증)\\| 첫 계산 최대 {MfourHAerDeltaP}, 표를 늘린 재계산 {MfourHHSevenRecheckDP} "
-                   "(허용 {hSevenP}) | 여유가 작습니다. 두 경로는 같은 잡음 모형 정의를 쓰므로 구현만 "
-                   "확인합니다. |"))
+    if final:
+        L.append(t("| M4H 끝에서 끝까지 (캠페인 v4) | K-median {MfourHPallKmedian}, K-layered "
+                   "{MfourHPallKlayered}, ×{facOnePtFive} {MfourHPallKmedianXOnePtFive}; 거짓 인증 "
+                   "{MfourHFalseCert}회; job 상한 합 최대 {MfourHCapSumMax} s | V-eval3 최종 판정"
+                   "({m4h_verdict})의 값입니다. 기준은 각각 {hThreeKmedian}, {hThreeKlayered}, "
+                   "{hThreeXOnePtFive} 이상입니다. |"))
     else:
         L.append(f"| M4H 끝에서 끝까지 (캠페인 v4) | {DASH} (진행 중) | 최종 판정 전에는 중간 결과를 "
                  "싣지 않습니다. |")
@@ -1021,10 +973,7 @@ def main(argv=None) -> int:
     ap.add_argument("--readme", type=Path, default=DEFAULT_README)
     ap.add_argument("--numbers", type=Path, default=DEFAULT_NUMBERS)
     ap.add_argument("--figures", type=Path, default=DEFAULT_FIGURES)
-        ap.add_argument("--v-eval3", type=Path, default=DEFAULT_V_EVAL3, dest="v_eval3",
-                    help="ignored since v0.3 (kept for compatibility): the M4H status comes from "
-                         "numbers_manifest.json, whose M4H macros make_numbers.py fills only from "
-                         "an agreed final verdict")
+    ap.add_argument("--v-eval3", type=Path, default=DEFAULT_V_EVAL3, dest="v_eval3")
     ap.add_argument("--dry-run", action="store_true", help="print the block; do not write README")
     ap.add_argument("--allow-warnings", action="store_true",
                     help="write README even if there are warnings (missing values shown as '—')")
@@ -1053,35 +1002,33 @@ def main(argv=None) -> int:
               "README left unchanged", file=sys.stderr)
         return 2
 
-        # M4H verdict: the paper's gated macros (three agreeing records, see m4h_from_manifest) AND
-    # the same verdict in the latest V-eval3 final record of MILESTONE_H.md, read here again.
+    # M4H verdict: v_eval3 final AND the same verdict in MILESTONE_H.md's record.
     info = milestone_info()
     try:
-        mf_label, _cc = m4h_from_manifest(nums, macros)
+        v3_label, v3_data = m4h_final(args.v_eval3)
     except InputError as exc:
         print(f"ERROR: {exc}; README left unchanged", file=sys.stderr)
         return 2
     rec_empty, rec_label = info.get("m4h_record_empty", True), info.get("m4h_record_verdict")
     m4h_verdict = None
-    if info.get("m4h_record_conflict"):
-        print("ERROR: MILESTONE_H.md holds V-eval3 final records with different verdicts; "
-              "README left unchanged", file=sys.stderr)
-        return 2
-    if mf_label:
-        if rec_empty or rec_label is None:
-            print("ERROR: the M4H macros are filled but MILESTONE_H.md's 판정 기록 has no final V-eval3 "
-                  "verdict heading to confirm it; README left unchanged", file=sys.stderr)
+    if v3_label:
+        if rec_empty:
+            warn("v_eval3 has a final verdict but the 판정 기록 of MILESTONE_H.md is empty; "
+                 "M4H shown as in progress")
+        elif rec_label is None:
+            print("ERROR: v_eval3 has a final verdict but MILESTONE_H.md's 판정 기록 has no verdict "
+                  "heading to confirm it; README left unchanged", file=sys.stderr)
             return 2
-        if rec_label != mf_label:
-            print(f"ERROR: M4H verdict conflict: paper macros '{mf_label}' vs MILESTONE_H.md '{rec_label}'; "
+        elif rec_label != v3_label:
+            print(f"ERROR: M4H verdict conflict: v_eval3 '{v3_label}' vs MILESTONE_H.md '{rec_label}'; "
                   "README left unchanged", file=sys.stderr)
             return 2
-        m4h_verdict = mf_label
-    elif rec_label is not None:
-        warn("MILESTONE_H.md has a final verdict record but the paper's M4H macros are placeholders "
-             "(run paper/scripts/build_all.sh); M4H shown as in progress")
+        else:
+            m4h_verdict = v3_label
+    elif not rec_empty:
+        warn("MILESTONE_H.md has a verdict record but v_eval3 has no final verdict; M4H shown as in progress")
 
-    extras = evidence_extras(macros, info, m4h_verdict, figs)
+    extras = evidence_extras(macros, info, m4h_verdict, v3_data, figs)
     date = args.date or _dt.date.today().isoformat()
     ctx = Ctx(macros, extras)
     block = build_block(ctx, figs, args.figures, args.numbers, date, args.v_eval3, len(macros))
