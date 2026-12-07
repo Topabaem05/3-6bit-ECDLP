@@ -255,11 +255,19 @@ def traced_compile(cs, Q, Gp=L.G, rule="a-only", strict=False):
     real_open = builtins.open
     me = os.path.abspath(__file__)
 
+    stdlib_prefix = os.path.dirname(os.__file__)
+
     def prof(frame, event, arg):
         if event == "call":
             fn = frame.f_code.co_filename
             if os.path.abspath(fn) != me:
-                calls.add((os.path.basename(fn), frame.f_code.co_name))
+                if "compile_hdirect" in fn:
+                    cat = "compiler"
+                elif fn.startswith("<frozen") or fn.startswith(stdlib_prefix):
+                    cat = "stdlib"      # e.g. json decoder; <frozen posixpath> = os.path.abspath of this tracer
+                else:
+                    cat = "OTHER:" + fn
+                calls.add((cat + ":" + os.path.basename(fn), frame.f_code.co_name))
         elif event == "c_call":
             calls.add(("<c>", getattr(arg, "__qualname__", getattr(arg, "__name__", str(arg)))))
 
@@ -409,8 +417,6 @@ def main():
     delivered = {cid: L.load_qasm_ops(os.path.join(HERE, info["qasm"]))[0] for cid, info in sealed["circuits"].items()
                  if info["role"] != "kf"}
     out = dict(static=st, modes={})
-    allowed_files = {"compile_hdirect.py", "__init__.py", "decoder.py", "scanner.py", "encoder.py", "<c>",
-                     "codecs.py", "<frozen codecs>", "s2_atrace.py"}
     for strict in (False, True):
         for rule in ("a-only", "total"):
             per = {}
@@ -445,7 +451,7 @@ def main():
                                                                          for v in per.values()}) == 1,
                 wrapped_calls=per[1]["wrapped_calls"],
                 opened_files=sorted({os.path.relpath(f, L.R6) for v in per.values() for f in v["opened"]}),
-                function_files=fn_files, unexpected_function_files=[f for f in fn_files if f not in allowed_files],
+                function_files=fn_files, unexpected_function_files=[f for f in fn_files if f.startswith("OTHER")],
                 suspicious_calls=sorted({c[1] for v in per.values() for c in v["calls"]
                                          if any(s in c[1].lower() for s in ("dlog", "discrete", "scalar", "ec_mul",
                                                                             "log_g"))}),

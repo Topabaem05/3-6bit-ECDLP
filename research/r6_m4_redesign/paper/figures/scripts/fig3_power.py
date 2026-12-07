@@ -109,19 +109,19 @@ def main():
         prow = [r for r in oc["protocol_rows"] if r["scenario"] == scen and r["tag"] == "main"][0]
         hist = {int(k): v for k, v in prow["N_T_hist"].items()}
         total = prow["trials"]
-        parts = []
+        lines = []
         for n_t, cnt in sorted(hist.items()):
             frac = cnt / total
+            share = f"{100 * frac:.0f}%" if frac >= 0.005 else "<1%"
             if n_t > 0:
                 ax.plot([n_t], [1.07], marker="v", ms=4 + 14 * np.sqrt(frac),
                         color=fl.ROLE["L-direct"], zorder=6, clip_on=False)
-                parts.append(f"{n_t:,} ({100 * frac:.0f}%)" if frac >= 0.005 else
-                             f"{n_t:,} (<1%)")
+                lines.append(f"{n_t:>6,}: {share}")
             else:
-                parts.append(f"STOP ({100 * frac:.1f}%)")
-        txt = "L-direct v3 N_T: " + ", ".join(parts)
-        ax.text(0.02, 1.115, txt, transform=ax.get_yaxis_transform(), fontsize=10.5,
-                color=fl.ROLE["L-direct"], va="bottom", ha="left", wrap=False)
+                lines.append(f"STOP: {100 * frac:.1f}%")
+        txt = (f"L-direct campaign v3,\nN_T chosen in {total:,} runs\n" + "\n".join(lines))
+        ax.text(12500, 0.68, txt, fontsize=10.5, color=fl.ROLE["L-direct"], va="top",
+                ha="left", linespacing=1.25)
         ax.set_xscale("log", base=2)
         ax.set_xlim(230, 52000)
         ax.xaxis.set_major_locator(FixedLocator([256, 1024, 4096, 16384]))
@@ -131,7 +131,7 @@ def main():
         ax.set_ylim(-0.02, 1.17)
         ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 0.9, 1.0])
         ax.set_xlabel("Shots per key N")
-        ax.set_title(f"{scen} noise", fontsize=15, pad=30)
+        ax.set_title(f"{scen} noise", fontsize=15, pad=16)
 
     # independent V-eval2 checks (L-direct, K-median, worst key, 10^4 trials per key)
     vx, vy = [], []
