@@ -1,0 +1,178 @@
+{
+ "status": "final",
+ "verdict": "REACHED",
+ "registration_sha256": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487",
+ "registration_file": "w13_campaign_v4_1/campaign_v4_1.json",
+ "base_registration_sha256": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+ "milestone": "M4H (campaign v4.1)",
+ "judge": "V-eval4 (judge)",
+ "time_utc": "2026-12-07T10:54:11Z",
+ "simulation_only": true,
+ "criteria": {
+  "H1": {
+   "verdict": "MET",
+   "source": "v_eval4_parts/H1",
+   "part_verdict": "MET",
+   "deciding": "rev-1 pins 20/20 unchanged, v4.1 pins 38/38 on disk, manifest 13/13; noiseless TVD max 1.76e-15 (13 files x 3 paths, bound 1e-12), next-key TVD >= 0.714; blocks 13/13 two unitary paths (b: 32 basis states, a: reachable columns); KF law = delta(u=0) x F16(1/32 - v/16) (TVD 5.9e-16); pre-job circuits KF0/CALZ/CALT/CALZXT correct 4/4"
+  },
+  "H2": {
+   "verdict": "MET (conditions C2, C4, C7)",
+   "source": "v_eval4_parts/H2",
+   "part_verdict": "MET (from RESULTS.md table)",
+   "deciding": "90/90 hash checks (88 fields, 0 unresolved), constants 44/44, load-time tamper 45/45 as expected, leak search 6,796 files: 0 findings in 6,144 producer public + 11 analyst files; no target data bound to the registration"
+  },
+  "H3": {
+   "verdict": "MET",
+   "source": "v_eval4_parts/H3",
+   "part_verdict": "MET",
+   "deciding": "K-median 20,000/20,000 [0.9998, 1]; K-layered 20,000/20,000 [0.9998, 1]; x1.5 19,999/20,000 [0.9997, 1]; 9 scenarios 72,000 trials 0 false certifications; KF-G honest 0/4.2e6 tables; rev-1 vs v4.1 same data: 0 trials differ"
+  },
+  "H4": {
+   "verdict": "MET",
+   "source": "v_eval4_parts/H4",
+   "part_verdict": "MET",
+   "deciding": "cap sums A 133 s, A->B 469 s <= 480 s; R5 max 212.008 s (A->B pessimistic per PUB); cut job -> STOP / INVALID (no conclusion); 31/31 independent checks; pre-job outside the 480 s (H-D6), 509 s <= 600 s allowance"
+  },
+  "H5": {
+   "verdict": "MET (under assumption C_tau)",
+   "source": "v_eval4_parts/H5",
+   "part_verdict": "MET",
+   "deciding": "per-key bound max(alpha2, 9 alpha1) = 9.0e-7 <= 1e-6 (re-derived for v4.1 from THEOREM_v4 + registration; THEOREM_v4_1.md does not exist); nulls U/P/O/K 900,000 tables each, 0 false certifications (rule-S level and reported); pinned chain monotone vs rev 1 (112 campaigns, 0 violations)"
+  },
+  "H6": {
+   "verdict": "MET (condition C3)",
+   "source": "v_eval4_parts/H6",
+   "part_verdict": "MET",
+   "deciding": "16/16 clean runs rc 0, 0 violations in 13 audited runs, 0 forbidden imports, 0 repo / sealed paths; sandbox 4/4 same commitments; KF-G in closure (|d log E| <= 2.2e-11); 17/17 in-code tamper failures; 10/10 precondition attacks caught by the pre-run check"
+  },
+  "H7": {
+   "verdict": "MET (carried over from v4 rev 1)",
+   "source": "v_eval3 + v_eval3_parts/H7; judge J2, J3",
+   "deciding": "circuits and H7 inputs unchanged (J2: rev-1 pins 20/20, manifest pin equal, 13/13 files, rule/N_T/jobs blocks identical); rev-1 H7: |d eta| <= 0.0012 (<= 0.005), |dP| N=8192 0, steep region max 0.036 on recheck (<= 0.05); J3: pinned KF-G on the rev-1 Aer KF law 0/300,000 alarms (max log E -14.5) and on the exact law 0/300,000"
+  },
+  "H8": {
+   "verdict": "MET (conditions C1, C2, C3; non-common-mode key-free noise outside scope)",
+   "source": "v_eval4_parts/H8",
+   "part_verdict": "MET",
+   "deciding": "103 scenarios, 83,590 campaigns, 0 reported false certifications (rev-1 rules on the same samples: 85); hardened ISA audit 427/427 harmful faults caught, 0/224 benign alarms; chain identity 496/496; referee states 20,000/20,000; export row coupling 8,192/8,192"
+  }
+ },
+ "parts_registration_sha256_equal_disk": true,
+ "parts_present": [
+  "H1",
+  "H2",
+  "H3",
+  "H4",
+  "H5",
+  "H6",
+  "H8"
+ ],
+ "h7_carry_over": {
+  "condition_holds": true,
+  "j2": {
+   "time_utc": "2026-12-07T10:49:00Z",
+   "rev1_sha256": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+   "v41_sha256": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487",
+   "pins": {
+    "rev1": 20,
+    "v41": 38,
+    "rev1_kept": 20,
+    "v41_match_disk": 38
+   },
+   "manifest": {
+    "pin_equal_rev1": true,
+    "pin_equal_disk": true,
+    "rev1_H7_report_names_same_manifest_prefix": true
+   },
+   "delivered": {
+    "n": 13,
+    "roles": {
+     "target": 10,
+     "kat": 2,
+     "kf": 1
+    },
+    "sha_match_manifest": 13,
+    "manifest_ids_equal_job_ids": true
+   },
+   "blocks_identical": {
+    "rule": true,
+    "N_T": true,
+    "design": true,
+    "registers": true,
+    "calibration": true,
+    "kat_key_set": true,
+    "jobs": true,
+    "order_guard": true,
+    "paths": true,
+    "second_attempt": true,
+    "probes": true
+   },
+   "qasm_mtime_before_rev1_file_mtime": 13,
+   "carry_over_condition_holds": true
+  },
+  "j3_total": {
+   "tables": 600000,
+   "alarms": 0,
+   "wilson95_upper_per_table": 6.402390376958564e-06
+  }
+ },
+ "h_d6_items": {
+  "1_KF-G": "included, verified (H3, H5, H6, H8)",
+  "2_JobB_PUB_order": "included, verified (H2, H3, H5, H8)",
+  "3_calibration_prejob": "included, verified (H1, H3, H4, H8)",
+  "4_hw_fixes_and_hardened_audit": "included, verified (H2, H8); integrity gap C2; budget_hw.py refuses v4.1",
+  "5_theory_correction": "NOT included (theory.item_5 NOT DONE; THEOREM_v4_1.md does not exist)",
+  "F-C": "not adopted, hook disabled (amendment.frames.enabled = false)"
+ },
+ "h_d6_complete": false,
+ "conditions_before_hardware": {
+  "C1": "Referee integrity: run chain R s4g_referee.committed() (recompute every decode and KF-G commitment from the file) and compare decode.inputs (campaign, analyst, prereg, rule sha256) with the registration BEFORE referee_v41 (H8 t5b, H2 R16).  referee_v41 alone accepts a decode changed after publication.",
+  "C2": "Hardened ISA audit integrity: chain R must refuse when the preflight pin check is not ok (isa_audit.py, referee_isa_audit.py, common.py, audit_config.json are pinned but not hash-checked at load; a changed isa_audit.py gave SUBMIT_ALLOWED).  Registered + hardened audits on the exact ISA circuits before PRE, A and B; referee_v41 does not check audit receipts or the pre-job START (chain R s4d_submit must).",
+  "C3": "Analyst directory: immediately before the run, exactly the 9 allowed files, regular files only, no __pycache__, sha256 = allow-list and public registration sha256; run as python -I -B analyst_v41.py (analyst_v41._load can execute a planted .pyc after the source hash check).",
+  "C4": "Blinding: sealed ID -> key maps are inside the repository (w8_hdirect/referee_sealed/, no .gitignore rule) and the repository is auto-pushed; re-blind before hardware (reblind.py extended to v4.1: new IDs, new Job B order seed and commitment published before any data) and keep sealed maps outside the repository, as the registration's own operator procedure requires.",
+  "C5": "Chain R alignment items of the registration (registered pub_order_v41, analyst_v41, prejob_v41, v41 config) and re-run of the offline, stub-runtime and Aer rehearsals with the registration that will be used.  Use the registered pre-job circuit files (protocol/circuits), not package guide/calib copies.  Refuse a NaN remaining-usage value before prejob_v41.evaluate.  Do not use budget_hw.py / chain T with v4.1 (it refuses the frozen file: AmendmentError).  Record Job A usage so the 'U_A > 138 s -> no B' rule can be checked.",
+  "C6": "H-D6 item (5): write the corrected theory document (Prop. 2: delivered KF law delta(u=0) x F16(1/32 - v/16), the point mass is KF0's law; V-proof2 wording items; the v4.1 extension argument) and pin it by a registration revision BEFORE any data; then re-run at least the H2 pin/hash checks on the new sha256.",
+  "C7": "Any code fix in a pinned file (isa_audit loaders, referee_v41, analyst_v41._load, prejob_v41 NaN, budget_hw amendment schema) or a change of the pre-job cap (H4: pessimistic break-even 1.22 ms/shot is inside the R5 recorded 1.03-1.28 ms/shot; 35 s suggested) needs a registration revision before any data and re-verification of the affected criteria."
+ },
+ "known_limitations": [
+  "non-common-mode key-free noise (targets only, circuit-bound C2, slot-bound) is not blocked by v4.1 (H5 section 5: 100 % false certification at eps 0.2-0.3 targets only; H8 5.3: C2 82 %, slots 0-9 5.4 %); outside C_tau and outside the assumed noise model; F-C not adopted (H-D6)",
+  "KF-G detects only strong dependence (H3: ca3-cb3 crosstalk alarm 0.75 % at eps 0.05, 98.6 % at 0.1)",
+  "x1.5 minimum true-key pair margin -0.20 nats (1 partial in 20,000); x2 and x2.5: 0 success (no conclusion)",
+  "KF and KF0 do not use physical qubit $23 (carried over from rev 1)",
+  "all numbers are in the assumed SPEC sections 6 and 8 noise model and the R5 billing model"
+ ],
+ "judge_checks": {
+  "J1_sha": {
+   "all_recorded_equal_disk": true,
+   "published_equal_disk": true,
+   "revisions_latest_equal_disk": true
+  },
+  "J2_h7_carry": true,
+  "J3_kfg_aer": {
+   "tables": 600000,
+   "alarms": 0,
+   "wilson95_upper_per_table": 6.402390376958564e-06
+  },
+  "J4_leak": {
+   "h8_snapshot_file_exists": false,
+   "files_with_full_hash": 0,
+   "files_with_8hex_prefix": 0,
+   "text_files_scanned": 590,
+   "own_dir_file_id_hits": 0
+  }
+ },
+ "scripts_sha256": {
+  "j1_sha.py": "05b93bf204cf2acf977f071d2e8f40aeebb443f3b4e48414a52fc13d9ea627fd",
+  "j2_h7_carry.py": "705ae992e08fac5eaf31d71336d43354bf6aeb6ea1ef89fd8ae86187da4634b0",
+  "j3_kfg_aer.py": "dc93939e4641de4e8023ac979c294317f2abf2b90c28b60534ce81b4a6c4963e",
+  "j4_leak.py": "48f16a2f16493c86efe6feecbc99f10885786cd4ac871086aa3670f633839715",
+  "j9_results.py": "e8e349251dec64cce41c66bfd56038b758a535429e1e7383e0f3a40272157bd5"
+ },
+ "outputs_sha256": {
+  "j1_sha.json": "4ccd28afe63d1fe1bb846106203d393d8c8851b4b0e627e8102fda0f89782f90",
+  "j2_h7_carry.json": "58b18ae20f3e755cc0cdd0b5340e673a2a2587cedcf1a13232ac8144f74145ef",
+  "j3_kfg_aer.json": "8d51f4c631c4c722a55ebe033b144f85614ebaf7552dca8d5a6ca0e55c04f5c7",
+  "j4_leak.json": "858c8c942ad1e8eb6b0d5e4133627a1823768d6819cabd91ec286ebbd95ee2c8"
+ },
+ "final_line": "MILESTONE M4H (v4.1) REACHED"
+}
