@@ -50,15 +50,18 @@ def tree(root, skip=("__pycache__",)):
     return out
 
 
-def step(label, args, expect, note=""):
+def step(label, args, expect, note="", msg=None, ws_arg=None):
     """expect: 'ok' (rc 0), 'refuse' (rc != 0, by design), 'needs_ibm' (rc != 0 because IBM is unavailable; the
-    script must have passed every local check first, i.e. its message names qiskit-ibm-runtime)."""
+    script must have passed every local check first, i.e. its message names qiskit-ibm-runtime).  msg: a substring
+    the output must contain (the expected refusal reason)."""
     t = time.time()
     r = subprocess.run([PY, "-I", *args], cwd=G, env=ENV, capture_output=True, text=True, timeout=1500)
     out = r.stdout + r.stderr
     tail = out.strip().splitlines()[-3:]
     imp = "qiskit-ibm-runtime is not installed" in out
     good = (r.returncode == 0) if expect == "ok" else (r.returncode != 0 and (expect != "needs_ibm" or imp))
+    if msg is not None:
+        good = good and msg in out
     steps.append(dict(step=label, rc=r.returncode, expect=expect, as_expected=bool(good), traceback="Traceback" in r.stderr,
                       stopped_at_ibm_import=imp, sec=round(time.time() - t, 1), note=note,
                       tail=[re.sub(r"[A-Z0-9]{6,8}", "<TOKEN>", x)[:180] for x in tail]))
@@ -125,10 +128,30 @@ step("A15 s4d_submit --job A (plan only)", ["s4d_submit.py", "--ws", WS, "--job"
 step("A16 s4d_submit --job B before the gate (refuse)",
      ["s4d_submit.py", "--ws", WS, "--job", "B", "--offline", "--accept-outside-sim-region", "--public-run-files", RF,
       "--public-order-commitment", OC], "refuse")
-step("A17 s4d_submit --job A --submit --confirm A --public-run-files (IBM; all local checks first)",
+step("A17 s4d_submit --job A --submit with only an OFFLINE pre-job report (refuse before IBM)",
      ["s4d_submit.py", "--ws", WS, "--job", "A", "--submit", "--confirm", "A", "--public-run-files", RF,
-      "--accept-outside-sim-region"], "needs_ibm", "the offline pre-job report is accepted by the dry path only up to the "
-     "IBM call; a real --submit needs a real pre-job report (refused otherwise, see c4b)")
+      "--accept-outside-sim-region"], "refuse", msg="OFFLINE rehearsal report")
+# A17b: on a copy whose pre-job report is marked as a real (non-offline) report, the real submission path passes every
+# local check and stops at the IBM import (qiskit-ibm-runtime absent): the dry run stops just before submission.
+WS2 = WS + "_ibmpath"
+if os.path.exists(WS2):
+    shutil.rmtree(WS2)
+shutil.copytree(WS, WS2)
+for dp, dn, fn in os.walk(WS2):
+    for f in fn:
+        if f.endswith(".json"):
+            p = os.path.join(dp, f)
+            t = open(p, encoding="utf-8", errors="replace").read()
+            if WS in t:
+                open(p, "w").write(t.replace(WS, WS2))
+crp = os.path.join(WS2, "operator", "calib", "calib_report.json")
+cr2 = json.load(open(crp))
+cr2["offline"] = False
+json.dump(cr2, open(crp, "w"), indent=1)
+step("A17b s4d_submit --job A --submit --confirm A (copy with a non-offline pre-job report; IBM)",
+     ["s4d_submit.py", "--ws", WS2, "--job", "A", "--submit", "--confirm", "A", "--public-run-files", RF,
+      "--accept-outside-sim-region"], "needs_ibm")
+shutil.rmtree(WS2)
 step("A17a s4d_submit --job A --offline WITHOUT --accept-outside-sim-region (fake device is outside the region)",
      ["s4d_submit.py", "--ws", WS, "--job", "A", "--offline", "--public-run-files", RF], "refuse")
 step("A17' s4d_submit --job A --offline --accept-outside-sim-region --public-run-files (Aer stand-in)",
