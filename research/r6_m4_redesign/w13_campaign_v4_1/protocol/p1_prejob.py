@@ -65,6 +65,7 @@ MECHS = [
                                       p_init_c=0.01, p_init_r=0.01)),
     ("physics pessimistic bundle", dict(q0=0.01, q1=0.02, pL_cz=1e-3, pL_meas=3e-3, kappa=3e-3, stark=0.1,
                                         p_init_c=0.02, p_init_r=0.02)),
+    ("leak_cz 1e-3 worst", dict(pL_cz=1e-3, p21=1.0, T_L=INF)),
     ("leak_cz 2e-3", dict(pL_cz=2e-3)),
     ("leak_cz 3e-3", dict(pL_cz=3e-3)),
     ("leak_cz 3e-3 worst", dict(pL_cz=3e-3, p21=1.0, T_L=INF)),
