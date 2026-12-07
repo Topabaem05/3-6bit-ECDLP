@@ -1,0 +1,95 @@
+% main.tex -- paper draft v0.1 (R6 / M4 redesign, E(F_7), r = 11).
+% Build: see README.md.  Every number in the text is a macro from numbers.tex, which is
+% generated from evidence files by scripts/make_numbers.py (never typed by hand).
+% All results are simulation-only under an assumed noise model; nothing was run on hardware.
+% Source is ASCII-only on purpose (accents via LaTeX commands) so that pdfLaTeX, XeLaTeX
+% and tectonic all accept it without inputenc/fontenc settings.
+\documentclass[11pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\input{numbers}
+
+% ---------------------------------------------------------------- notation (text only, no numbers)
+\newcommand{\Ldirect}{\textsf{L-direct}}
+\newcommand{\Lconj}{\textsf{L-conj}}
+\newcommand{\Lmerged}{\textsf{L-merged}}
+\newcommand{\Hdirect}{\textsf{H-direct}}
+\newcommand{\Kmedian}{\textsf{K-median}}
+\newcommand{\Klayered}{\textsf{K-layered}}
+\newcommand{\Kgood}{\textsf{K-good}}
+\newcommand{\Kslow}{\textsf{K-slow}}
+\newcommand{\Kmcm}[1]{\textsf{K-mcm#1}}
+\newcommand{\Kx}[1]{\textsf{K-median}\ensuremath{\times}#1}
+\newcommand{\xf}[1]{\ensuremath{\times}#1}
+\newcommand{\TFive}{\textsf{T5}}
+\newcommand{\PathFive}{\textsf{path5}}
+\newcommand{\cfg}{(\numMa,\numMb)}
+\newcommand{\ruleS}{rule~S}
+\newcommand{\ruleR}{rule~R}
+\newcommand{\Pcert}{P_{\mathrm{cert}}}
+\newcommand{\NNinety}{N_{90}}
+\newcommand{\NNinetyNine}{N_{99}}
+\newcommand{\NT}{N_{\mathrm{T}}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\simcaveat}{Simulation only; assumed noise model; nothing was run on hardware.}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\title{A blind, finitely certified semiclassical Shor-ECDLP benchmark for dynamic circuits:
+redesign and simulation verification on $E(\mathbb{F}_{\numFieldP})$\\[0.5em]
+\large Draft v0.1 --- simulation-only results under an assumed noise model}
+\author{Anonymous Author(s)}
+\date{Draft, research in progress}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\fbox{\parbox{0.92\linewidth}{\small\textbf{Status of this draft.}
+Every result below comes from classical simulation under an \emph{assumed} noise model
+for an IBM Heron~r2-class device (exact branch density-matrix laws, with an independent
+Aer cross-check). Nothing was run on quantum hardware. The circuits are hardware
+benchmarks, not cryptanalysis: building the oracle enumerates the
+\numGroupOrder-point group. ``Independent'' verification means separate AI-agent
+sessions with separate code, using the same underlying model. The certification
+theorem has not been reviewed by a human expert. Results of the running
+hardware-readiness milestone (M4H) are shown as \MfourHPending.}}
+\end{center}
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/problem}
+\input{sections/design}
+\input{sections/certification}
+\input{sections/methods}
+\input{sections/results}
+\input{sections/hardware}
+\input{sections/limitations}
+\input{sections/conclusion}
+\input{sections/backmatter}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\input{sections/appendix}
+
+\end{document}
