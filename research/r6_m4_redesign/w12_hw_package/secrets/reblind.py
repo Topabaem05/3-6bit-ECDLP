@@ -716,6 +716,9 @@ def prepare(args):
     ps_path = os.path.join(HERE, "public_scan.py")
     if os.path.exists(ps_path):
         tool_shas["public_scan.py"] = sha256_file(ps_path)
+    vl_path = os.path.join(HERE, "vendor", "leakscan.py")
+    if os.path.exists(vl_path):
+        tool_shas["vendor/leakscan.py"] = sha256_file(vl_path)
 
     inp = load_inputs(cfg, r6_dir)                                  # all input checks before anything is written
     forbidden = set(inp["exposed"]) | set(inp["pub_ids"])

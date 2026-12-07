@@ -77,18 +77,8 @@ def _obj(x):
 
 
 # ============================================================================================ commitments
-def canonical(obj):
-    return json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()
-
-
-def recompute_commitment(decode):
-    """The analyst's commitment formula (frozen analyst.py analyze_job) recomputed from the decode content."""
-    core = {c: {k: t.get(k) for k in ("role", "status", "N", "certified", "cert_key", "d_hat", "log_EI",
-                                      "pair_margin", "indep_margin")} for c, t in decode["tables"].items()}
-    return hashlib.sha256(canonical(dict(job=decode["job"], campaign_sha256=decode["inputs"]["campaign_sha256"],
-                                         tables=core,
-                                         canary={c: v["canary_ok"] for c, v in decode.get("calibration", {}).items()},
-                                         flags=decode["job_flags"]))).hexdigest()
+CM = _common("commitment")
+recompute_commitment = CM.recompute_commitment
 
 
 # ============================================================================================ (2) input check
