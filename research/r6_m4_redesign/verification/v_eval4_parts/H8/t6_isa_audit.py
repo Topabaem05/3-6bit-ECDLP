@@ -399,6 +399,20 @@ def main():
             wrong.append(dict(kind=kind, role=role, law_changed=(P is not None and L.tvd(P, pinned_law[cid]) > 1e-9),
                               placement_violation=st["viol"], alarm=not r["ok_required"],
                               failed=[k for k, v in r["checks"].items() if not v]))
+    # forbidden optimisation levels 2 / 3 (registration: level 0 or 1 only, CZ count unchanged)
+    for cid in (circuits_all if PART == "wrong" else []):
+        src = texts[cid] if cid not in pre else pre[cid]["text"]
+        role = "prejob" if cid in pre else roles[cid]
+        n_cz_pin = own_structure(transpile5(logical5(src), bk, DELIV_PLACE, 0, 1), DELIV_PLACE)["n_cz"]
+        for lvl in (2, 3):
+            t = transpile5(logical5(src), bk, DELIV_PLACE, lvl, 1)
+            st = own_structure(t, DELIV_PLACE)
+            P = L.law_of_qc(t)
+            r = audit(cid, Q3.dumps(t), DELIV_PLACE)
+            lc = L.tvd(P, pinned_law[cid]) > 1e-9
+            wrong.append(dict(kind=f"opt_level_{lvl}", role=role, law_changed=lc,
+                              placement_violation=st["viol"] or st["n_cz"] != n_cz_pin, alarm=not r["ok_required"],
+                              cz_changed=st["n_cz"] != n_cz_pin, failed=[k for k, v in r["checks"].items() if not v]))
     # ---------------- (4) CLI end-to-end on whole faulty jobs + registration refusal (fix 4)
     e2e = {}
     for jn, fault in ((("A", "kf_del_cz"), ("B", "two_targets_swapped"), ("A", "cal_pattern_swap"), ("B", "honest"))
