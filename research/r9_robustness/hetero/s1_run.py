@@ -105,6 +105,17 @@ def fixed_noise(sc):
     if "setting" in sc:
         return H.setting_noise(sc["setting"])
     nz = H.setting_noise("K-median")
+    if "defect" in sc:
+        df = sc["defect"]
+        if df["kind"] == "tls":
+            nz.T1[df["q"]] = df["T1"]
+            nz.T2[df["q"]] = df["T2"]
+        elif df["kind"] == "cz":
+            nz.e2[tuple(df["edge"])] = df["e2"]
+        elif df["kind"] == "ro":
+            nz.e01[df["q"]] = df["e01"]
+            nz.e10[df["q"]] = df["e10"]
+        return nz
     e01, e10 = sc["asym_fixed"]
     nz.e01 = [e01] * 5
     nz.e10 = [e10] * 5

@@ -24,6 +24,12 @@ FIXED = {
     "A_ro5_r1/3": dict(type="fixed", asym_fixed=(0.075, 0.025), T=2000),
     "A_ro5_sym": dict(type="fixed", asym_fixed=(0.05, 0.05), T=2000),
 }
+# single defects on an otherwise K-median device (which position matters, and who would see it)
+for _q in range(5):
+    FIXED[f"D_tls_q{_q}"] = dict(type="fixed", defect=dict(kind="tls", q=_q, T1=30e-6, T2=60e-6), T=2000)
+for _e in ((0, 1), (1, 2), (1, 3), (3, 4)):
+    FIXED[f"D_cz_{_e[0]}{_e[1]}"] = dict(type="fixed", defect=dict(kind="cz", edge=_e, e2=1.0e-2), T=2000)
+FIXED["D_ro_ctrl10_r3"] = dict(type="fixed", defect=dict(kind="ro", q=1, e01=0.05, e10=0.15), T=2000)
 
 RANDOM = {
     "H1_ln0.2": dict(type="random", sigma=SIG(0.2)),

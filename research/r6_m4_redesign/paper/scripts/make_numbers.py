@@ -4981,7 +4981,12 @@ def build_theory_v42(nb: Numbers):
                      (r"\*\*전제 \(INT\) \(결정 경로 무결성\)\.\*\*", "assumption (INT)")):
         need(re.search(pat, txt), msg)
     # (2) corrected KF law (Proposition A1): L_KF(u, v) = 1[u = 0] F_16(1/32 - v/16)
-    need(re.search(r"L_KF\(u, v\) = 1\[u = 0\]·F_16\(1/32 − v/16\)", txt), "corrected KF law (A1.1)")
+    kfm = re.search(r"L_KF\(u, v\) = 1\[u = 0\]·F_(\d+)\(1/(\d+) − v/(\d+)\)", txt)
+    need(kfm and kfm.group(1) == kfm.group(3), "corrected KF law (A1.1)")
+    mM, phi_inv = int(kfm.group(1)), int(kfm.group(2))
+    need(mM == 2 ** 4 and phi_inv == 2 * mM, "KF law parameters: M = 2^(b-register bits), phase 1/(2M)")
+    nb.derived(g, "thqKfM", mM, f_int, f"{T} :: regex (A1.1) F_M index (= v denominator)")
+    nb.derived(g, "thqKfPhiInv", phi_inv, f_int, f"{T} :: regex (A1.1) phase 1/x of the KF kick")
     p0 = nb.rec.regex(T, r"P\(v = 0\) = P\(v = 1\) = F_16\(1/32\) = 1/\(256·sin²\(π/32\)\) = ([0-9.]+)\s+\*\*\(A1\.2\)\*\*",
                       1, cast=float)
     exact = 1.0 / (256.0 * math.sin(math.pi / 32) ** 2)
