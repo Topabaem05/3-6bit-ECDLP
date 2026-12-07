@@ -1,0 +1,346 @@
+{
+ "all_steps_ok": true,
+ "backend_check": {
+  "client_side": {
+   "A": {
+    "cap_s": 133,
+    "client_side_ok": true
+   },
+   "B": {
+    "cap_s": 336,
+    "client_side_ok": true
+   },
+   "probe_P1": {
+    "cap_s": 20,
+    "client_side_ok": true
+   },
+   "probe_P1b": {
+    "cap_s": 10,
+    "client_side_ok": true
+   },
+   "probe_P2": {
+    "cap_s": 3,
+    "client_side_ok": true
+   }
+  },
+  "registered_caps_settable": true
+ },
+ "cannot_show": "that the real qiskit-ibm-runtime has these names/semantics, IBM row order, metadata echo, usage, sub-jobs, max_execution_time minimum and enforcement",
+ "gate": {
+  "action": "SUBMIT",
+  "cap_B": 336,
+  "reason": "gate RUN_B; cap_B = min(336, floor(480.0 - 21.0 - 5.0)) = 336 s"
+ },
+ "gate_overrun": {
+  "action": "STOP",
+  "reason": "U_A = 140 s > cap + margin = 138.0 s: the platform did not honour max_execution_time; registered rule: do not submit B (no conclusion)"
+ },
+ "instance_crn_written_anywhere": [],
+ "job_A": {
+  "cap_s": 133,
+  "options": 133,
+  "status": "DONE",
+  "usage_s": 21
+ },
+ "ok": true,
+ "outcome": {
+  "n_certified_correct": 10,
+  "n_false_reported": 0,
+  "outcome": "success"
+ },
+ "probe_P1": {
+  "cap_accepted": true,
+  "usage": 4,
+  "usage_ok": true,
+  "verdict": "PASS"
+ },
+ "probe_P2": {
+  "submit_error": "ValueError: max_execution_time must be at least 5 s (STUB server rule)",
+  "submitted": false
+ },
+ "seconds": 231.4,
+ "steps": [
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "PREFLIGHT OK  ->  /private/tmp/claude-501/s/460337186513/scratchpad/ws_stub/operator/preflight.json  sha256 106818008f5b6f2ce6c1f2ef9f0f5a6da8c39ed6394eb53692660bc38478e7a3",
+   "name": "preflight",
+   "ok": true,
+   "script": "s0_preflight.py",
+   "seconds": 0.9,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "-> backends_2026-12-07T072934Z.json sha256 a17b0b5cf83170f5b0918e4a4497adf628814dfdc2f03edb9d9668f3b84d294d",
+   "name": "backend_list",
+   "ok": true,
+   "script": "s2_backend.py",
+   "seconds": 0.7,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "BACKEND CHECK OK -> backend_generic_2026-12-07T072935Z.json sha256 97d9a0f24e4b421a4e7c92b355e047b079e95dee7f8db366be346c250cd5e2ad",
+   "name": "backend_check",
+   "ok": true,
+   "script": "s2_backend.py",
+   "seconds": 0.7,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "-> /private/tmp/claude-501/s/460337186513/scratchpad/ws_stub/operator/layout_choice.json sha256 a69170ced35cb4dcb164b66e84aa2646f3687051165b614091ab28067ac34930",
+   "name": "layout",
+   "ok": true,
+   "script": "s4a_layout.py",
+   "seconds": 49.2,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "probe P1 built on generic qubit 40: [{'id': 'PRB_ALIGN', 'shots': 2048}, {'id': 'PRB_PAT', 'shots': 512}, {'id': 'PRB_PATC', 'shots': 1024}] cap 20 s; predicted usage {'base_per_job': 2.96768, 'base_per_pub': 6.96768, 'pess_per_job': 6.89952, 'pess_per_pub': 16.89952}",
+   "name": "probe_build_P1",
+   "ok": true,
+   "script": "s3_probe.py",
+   "seconds": 0.8,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 1,
+   "expected_exit": 1,
+   "last_line": "",
+   "name": "probe_submit_P1_without_confirm_refused",
+   "ok": true,
+   "script": "s3_probe.py",
+   "seconds": 0.1,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "probe P1 submitted: job id stub-P1-0 (record /private/tmp/claude-501/s/460337186513/scratchpad/ws_stub/operator/probe/P1_record.json)",
+   "name": "probe_submit_P1",
+   "ok": true,
+   "script": "s3_probe.py",
+   "seconds": 0.9,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "  F11_cap_accepted: True",
+   "name": "probe_fetch_P1",
+   "ok": true,
+   "script": "s3_probe.py",
+   "seconds": 0.7,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "probe P2 built on generic qubit 40: [{'id': 'PRB_ALIGN', 'shots': 16384}] cap 3 s; predicted usage {'base_per_job': 6.42368, 'base_per_pub': 6.42368, 'pess_per_job': 13.68352, 'pess_per_pub': 13.68352}",
+   "name": "probe_build_P2",
+   "ok": true,
+   "script": "s3_probe.py",
+   "seconds": 0.8,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 1,
+   "expected_exit": 1,
+   "last_line": "probe P2 NOT submitted: ValueError: max_execution_time must be at least 5 s (STUB server rule)  (record /private/tmp/claude-501/s/460337186513/scratchpad/ws_stub/operator/probe/P2_record.json; no usage expected)",
+   "name": "probe_submit_P2_cap_below_stub_minimum",
+   "ok": true,
+   "script": "s3_probe.py",
+   "seconds": 0.8,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "PREPARE OK (next: referee audit s4c_audit.py --job <first job>)",
+   "name": "prepare",
+   "ok": true,
+   "script": "s4b_prepare.py",
+   "seconds": 42.8,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "receipt -> audit_receipt_A.json sha256 91b71964214c4f529f63a12070311792fbb8ac30394658e9607087402f85945b  (full rows only in referee_sealed/)",
+   "name": "audit_A",
+   "ok": true,
+   "script": "s4c_audit.py",
+   "seconds": 18.4,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "receipt -> audit_receipt_B.json sha256 3a9b340b0faf669ca676506914bbd4430c785f579d2a88cd1bf4de72c07b9425  (full rows only in referee_sealed/)",
+   "name": "audit_B_early",
+   "ok": true,
+   "script": "s4c_audit.py",
+   "seconds": 83.4,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "DRY RUN only. To submit: add --submit --confirm A",
+   "name": "submit_A_dry",
+   "ok": true,
+   "script": "s4d_submit.py",
+   "seconds": 0.6,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 1,
+   "expected_exit": 1,
+   "last_line": "job A: 7 PUBs, 45056 shots, cap 133 s (registered 133), backend generic_backend_57q placement [27, 40, 4, 3, 39]",
+   "name": "submit_A_without_confirm_refused",
+   "ok": true,
+   "script": "s4d_submit.py",
+   "seconds": 0.6,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "Next: s4e_fetch.py --job A",
+   "name": "submit_A",
+   "ok": true,
+   "script": "s4d_submit.py",
+   "seconds": 4.7,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "shot counts equal the registration: True",
+   "name": "fetch_A",
+   "ok": true,
+   "script": "s4e_fetch.py",
+   "seconds": 0.5,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "  cd /private/tmp/claude-501/s/460337186513/scratchpad/ws_stub/analyst_A && python -I -B analyst.py --shots shots_A.json --view analyst_view.json --campaign campaign_v4.json --prereg prereg_rule_s_v3.json --out out --campaign-sha256 6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+   "name": "analyst_prepare_A",
+   "ok": true,
+   "script": "s4f_analyst.py",
+   "seconds": 0.1,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "job flags: complete=True canary_ok=True kf_alarm=False order_guard_flags=0",
+   "name": "analyst_run_A",
+   "ok": true,
+   "script": "s4f_analyst.py",
+   "seconds": 0.2,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "-> next_cap_B.json sha256 73f63f897c49855116f121a6ed567e5651014d5f84ef0b4e191b960fa4764e60",
+   "name": "gate",
+   "ok": true,
+   "script": "s4g_referee.py",
+   "seconds": 0.1,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "-> next_cap_B.json sha256 e50702a2934d9c7e699f0e04b8958ef854721469d3ff1b0e5e1dc345e4e81d83",
+   "name": "gate_overrun",
+   "ok": true,
+   "script": "s4g_referee.py",
+   "seconds": 0.1,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 1,
+   "expected_exit": 1,
+   "last_line": "",
+   "name": "submit_B_after_overrun_refused",
+   "ok": true,
+   "script": "s4d_submit.py",
+   "seconds": 1.0,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "Next: s4e_fetch.py --job B",
+   "name": "submit_B",
+   "ok": true,
+   "script": "s4d_submit.py",
+   "seconds": 22.1,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "shot counts equal the registration: True",
+   "name": "fetch_B",
+   "ok": true,
+   "script": "s4e_fetch.py",
+   "seconds": 0.6,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "  cd /private/tmp/claude-501/s/460337186513/scratchpad/ws_stub/analyst_B && python -I -B analyst.py --shots shots_B.json --view analyst_view.json --campaign campaign_v4.json --prereg prereg_rule_s_v3.json --out out --campaign-sha256 6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+   "name": "analyst_prepare_B",
+   "ok": true,
+   "script": "s4f_analyst.py",
+   "seconds": 0.1,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "job flags: complete=True canary_ok=True kf_alarm=False order_guard_flags=0",
+   "name": "analyst_run_B",
+   "ok": true,
+   "script": "s4f_analyst.py",
+   "seconds": 0.2,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "certified correct 10/10, false certifications reported 0  -> publish/outcome.json sha256 1273c276ee3044332dd872932d2f2bed1d6d436c0c260af47f4cf533d2395c02",
+   "name": "final",
+   "ok": true,
+   "script": "s4g_referee.py",
+   "seconds": 0.1,
+   "stderr_tail": ""
+  },
+  {
+   "exit": 0,
+   "expected_exit": 0,
+   "last_line": "package /private/tmp/claude-501/s/460337186513/scratchpad/ws_stub/return: public 2 dirs, files total 78; leakscan exit 0 (clean)",
+   "name": "package",
+   "ok": true,
+   "script": "s6_package.py",
+   "seconds": 0.2,
+   "stderr_tail": ""
+  }
+ ],
+ "time_utc": "2026-12-07T07:33:24Z",
+ "title": "guide reference scripts: IBM-facing code paths against a FAKE qiskit_ibm_runtime (stub)"
+}
