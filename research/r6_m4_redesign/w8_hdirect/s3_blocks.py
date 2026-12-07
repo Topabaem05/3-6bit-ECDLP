@@ -18,7 +18,8 @@ Path 2: mqt.qcec 3.12 (construction and alternating checkers run separately; sim
                    2^j ancilla-free inputs onto the domain labels, so qcec checks exactly the domain columns, with one
                    global phase (qcec semantics verified in this script on small cases: relative phases on the
                    ancilla-free subspace are detected, changes outside it are ignored).
-Mutations (each must be rejected by BOTH paths): delete first CZ; rz(0.3) on a register qubit (relative phase);
+Mutations (each must be rejected by BOTH paths): delete first CZ; rz(0.3) on a register qubit whose bit varies among
+the expected outputs (relative phase);
 rz(0.3) on the control; x on a register qubit appended (wrong label); checked against the WRONG constant
 (C + G for a-stages, C + Q... i.e. the next point for b-stages); CZ on a non-edge pair (layout check, path 1).
 Positive controls (must PASS): append cz;cz on an edge; prepend cz(3,4) to an a-stage block (acts only on labels
@@ -311,9 +312,13 @@ def main():
                 wrong_C = L.v_add(consts[s], L.G if s < 4 else Q)
                 wtab = L.v_table(wrong_C)
                 first_cz = next(i for i, o in enumerate(blk) if o[0] == "cz")
+                # register bit whose value differs among the expected output labels (a register-qubit rz is a
+                # relative phase only then; e.g. for a0 both outputs, labels 0 and 10, have bit 0 = 0)
+                outs = sorted({table[l] if c else l for c in (0, 1) for l in (dom if dom else range(11))})
+                jvar = next(j for j in range(4) if len({(l >> j) & 1 for l in outs}) == 2)
                 muts = {
                     "delete_first_cz": blk[:first_cz] + blk[first_cz + 1:],
-                    "rz0.3_register_qubit": blk + [("rz", rq[0], 0.3)],
+                    "rz0.3_register_qubit": blk + [("rz", rq[jvar], 0.3)],
                     "rz0.3_control": blk + [("rz", L.CONTROL, 0.3)],
                     "x_register_qubit_appended": blk + [("x", rq[1])],
                     "wrong_constant": blk,
