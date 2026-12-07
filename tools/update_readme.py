@@ -12,9 +12,11 @@ Inputs (read only):
   research/r6_m4_redesign/w6_rigorous/out/s6_nulls_N*.json (aggregate null-test counts)
   the evidence file named in a macro's source path, for one aggregate sibling field
       (the trial count next to a probability), never for per-key fields
-  research/r6_m4_redesign/verification/v_eval3/results.json  only if it carries an explicit
-      status "final" and an exact verdict that MILESTONE_H.md's verdict record repeats;
-      partial outputs are never used.
+  The M4H status is read from numbers_manifest.json (block 'm4h'), not from the verifier files:
+      paper/scripts/make_numbers.py fills the M4H macros only if the single verifier
+      (verification/v_eval3/results.json), the parallel judge (results_parallel.json) and the
+      final-verdict record of MILESTONE_H.md agree (v0.3 gate m4h_crosscheck); partial outputs
+      are never used.  Campaign v4.1 results (w13_campaign_v4_1, verification/v_eval4) are not read.
 
 Rules:
   * Every number in the block comes from a macro value or an evidence file read here.
@@ -24,9 +26,12 @@ Rules:
     shows missing values as "—".
   * A missing or incomplete figures manifest (for example during build_all.sh, which
     rebuilds it figure by figure) is an error: README is left unchanged, exit code 2.
-  * An M4H verdict is shown only if v_eval3 says status "final", its verdict is exactly
-    REACHED / NOT REACHED / 도달 / 미도달, and MILESTONE_H.md's 판정 기록 holds the same
-    verdict.  If the two disagree, README is left unchanged and the exit code is 2.
+  * An M4H verdict is shown only if numbers_manifest.json says the M4H macros were filled
+    (m4h.used) from one verdict agreed by all three records, the MfourHVerdict macro equals it,
+    and the latest '### 최종 판정' record of MILESTONE_H.md that names V-eval3 holds the same
+    verdict.  Any contradiction leaves README unchanged (exit code 2).  (Until v0.2 the verdict
+    was read from v_eval3/results.json with an explicit final 'status'; the final file has no
+    'status', so that rule could never show the verdict.)
   * Without --date, the "마지막 갱신" date changes only when the rest of the block changes.
   * No file-ID -> key mapping and no per-key data are written.
   * All results are simulation-only under an assumed noise model.
@@ -392,8 +397,18 @@ def milestone_info() -> dict:
     if head is None:
         warn("section '판정 기록' not found in MILESTONE_H.md")
     out["m4h_record_empty"] = (not rec_s) or bool(re.fullmatch(r"\(?\s*아직 없음\s*\)?", rec_s))
-    rv = re.findall(r"^###\s*\d+차 판정\s*[—-]\s*" + VERDICT_WORD, rec, re.M | re.I)
-    out["m4h_record_verdict"] = m4h_label(rv[-1]) if rv else None
+    # Verdict records: '### N차 판정 — 도달 ...' (older form) and '### 최종 판정 — 도달 (date,
+    # V-eval3, ...)'.  A final record that names another verifier (e.g. V-eval4 for campaign v4.1)
+    # is not about campaign v4 and is ignored; provisional records ('병렬 판정 — 도달(잠정 ...')
+    # never count.
+    heads = re.findall(r"^###\s*(최종 판정|\d+차 판정)\s*[—–-]+\s*" + VERDICT_WORD + r"(?![가-힣])([^\n]*)$",
+                       rec, re.M | re.I)
+    rv = [m4h_label(v) for kind, v, rest in heads if kind != "최종 판정" or "V-eval3" in rest]
+    out["m4h_record_verdict"] = rv[-1] if rv else None
+    out["m4h_record_conflict"] = len(set(rv)) > 1
+    # User-requested further evaluation of the final verdict still open?  ('... 평가를 거친다(아직 안 함)')
+    out["m4h_review_pending"] = bool(re.search(r"평가를 거친다\s*\(아직 안 함\)", rec))
+    out["m4h_hd6"] = bool(re.search(r"^###\s*결정 H-D6", rec, re.M))
 
     rp = read_text(REPORT)
     mo = re.search(r"^###\s+((\d+\.\d+)\s+한계[^\n]*)$", rp, re.M)
@@ -428,63 +443,29 @@ def milestone_info() -> dict:
     return out
 
 
-M4H_VERDICT_PATHS = [("verdict", "overall"), ("verdict", "milestone"), ("overall_verdict",), ("verdict",)]
-# Same candidate key paths as paper/scripts/make_numbers.py (not imported on purpose).
-M4H_FIELDS = {
-    "MfourHPallKmedian": ([("verdict", "H3", "p_all10", "K-median"), ("H3", "p_all10", "K-median")], "p"),
-    "MfourHPallKlayered": ([("verdict", "H3", "p_all10", "K-layered"), ("H3", "p_all10", "K-layered")], "p"),
-    "MfourHPallKmedianXOnePtFive": ([("verdict", "H3", "p_all10", "K-median-x1.5"),
-                                     ("H3", "p_all10", "K-median-x1.5")], "p"),
-    "MfourHFalseCert": ([("verdict", "H3", "false_cert_total"), ("H3", "false_cert_total")], "int"),
-    "MfourHCapSumMax": ([("verdict", "H4", "cap_sum_max_s"), ("H4", "cap_sum_max_s")], "s1"),
-}
+def m4h_from_manifest(nums: dict, macros: dict):
+    """('도달' | '미도달', crosscheck dict) if make_numbers.py filled the M4H macros, else (None, None).
 
-
-def _dig(data, path):
-    cur = data
-    for k in path:
-        cur = cur[k]
-    return cur
-
-
-def m4h_final(path: Path):
-    """(label '도달'/'미도달', data) if v_eval3 results carry a FINAL verdict, else (None, None).
-
-    Final means: top-level status is exactly "final" (allow-list), and every verdict string
-    found at the candidate paths is exactly one of REACHED / NOT REACHED / 도달 / 미도달.
-    Conflicting verdict strings raise InputError.
+    numbers_manifest.json records in its 'm4h' block whether the M4H macros were filled ('used')
+    and the cross-check of paper/scripts/make_numbers.py (single verifier, parallel judge,
+    MILESTONE_H.md final record).  Filled means: used is true, the three verdicts and the agreed
+    verdict are one exact REACHED / NOT REACHED, and the MfourHVerdict macro prints the same.
+    Contradictions raise InputError (README unchanged).
     """
-    if not path.exists():
+    m = nums.get("m4h")
+    if not isinstance(m, dict) or not m.get("used"):
         return None, None
-    try:
-        data = read_json(path)
-    except ValueError as exc:
-        warn(f"{exc}; M4H treated as in progress")
-        return None, None
-    if not isinstance(data, dict):
-        warn(f"{path}: not a JSON object; M4H treated as in progress")
-        return None, None
-    status = data.get("status")
-    if not (isinstance(status, str) and status.strip().lower() == "final"):
-        return None, None
-    labels = set()
-    for p in M4H_VERDICT_PATHS:
-        try:
-            cur = _dig(data, p)
-        except (KeyError, TypeError, IndexError):
-            continue
-        cands = [cur] if isinstance(cur, str) else (
-            [cur.get(k) for k in ("overall", "milestone", "M4H", "final")] if isinstance(cur, dict) else [])
-        for c in cands:
-            if isinstance(c, str) and re.fullmatch(VERDICT_WORD, c.strip(), re.I):
-                labels.add(m4h_label(c))
-    if len(labels) > 1:
-        raise InputError(f"{path}: conflicting M4H verdict strings {sorted(labels)}")
-    if not labels:
-        warn(f"{path}: status 'final' but no exact verdict (REACHED / NOT REACHED / 도달 / 미도달); "
-             "M4H treated as in progress")
-        return None, None
-    return labels.pop(), data
+    cc = m.get("crosscheck")
+    if not isinstance(cc, dict):
+        raise InputError("numbers_manifest.json: m4h.used is true but there is no crosscheck record")
+    vals = [cc.get(k) for k in ("verdict", "single", "parallel", "milestone_record")]
+    if (not all(isinstance(v, str) and re.fullmatch(r"NOT REACHED|REACHED", v) for v in vals)
+            or len(set(vals)) != 1):
+        raise InputError(f"numbers_manifest.json: M4H verdicts do not agree or are not final: {vals}")
+    mv = (macros.get("MfourHVerdict") or {}).get("value")
+    if mv != vals[0]:
+        raise InputError(f"numbers_manifest.json: macro MfourHVerdict is {mv!r}, cross-check says {vals[0]!r}")
+    return m4h_label(vals[0]), cc
 
 
 # ---------------------------------------------------------------------------
@@ -559,7 +540,7 @@ FIG_KO = {
 # Block assembly
 # ---------------------------------------------------------------------------
 
-def evidence_extras(macros: dict, info: dict, m4h_verdict, v3_data, figs: dict) -> dict:
+def evidence_extras(macros: dict, info: dict, m4h_verdict, figs: dict) -> dict:
     ex: dict = {}
 
     def src_n(name: str, pattern: str):
@@ -614,23 +595,10 @@ def evidence_extras(macros: dict, info: dict, m4h_verdict, v3_data, figs: dict) 
     fig_no = {name: i for i, name in enumerate(sorted(figs), start=1)}
     ex["fig_campaign"] = fmt_int(fig_no.get("fig5_campaign"))
 
-    # M4H values: only with a confirmed FINAL verdict; macros first, else the file itself.
+    # M4H values come only from the gated MfourH* macros (filled by make_numbers.py from the
+    # agreed final verdict); nothing is read from the verifier files here.
     if m4h_verdict:
         ex["m4h_verdict"] = m4h_verdict
-        for name, (paths, kind) in M4H_FIELDS.items():
-            mm = macros.get(name)
-            val = tex_to_md(mm.get("tex")) if mm else None
-            if val is None:
-                for p in paths:
-                    try:
-                        raw = _dig(v3_data, p)
-                    except (KeyError, TypeError, IndexError):
-                        continue
-                    if isinstance(raw, (int, float)) and not isinstance(raw, bool):
-                        val = (f"{raw:.4f}" if kind == "p" else fmt_int(raw) if kind == "int"
-                               else f"{raw:.1f}")
-                        break
-            ex[name] = val
     return ex
 
 
@@ -973,7 +941,10 @@ def main(argv=None) -> int:
     ap.add_argument("--readme", type=Path, default=DEFAULT_README)
     ap.add_argument("--numbers", type=Path, default=DEFAULT_NUMBERS)
     ap.add_argument("--figures", type=Path, default=DEFAULT_FIGURES)
-    ap.add_argument("--v-eval3", type=Path, default=DEFAULT_V_EVAL3, dest="v_eval3")
+    ap.add_argument("--v-eval3", type=Path, default=DEFAULT_V_EVAL3, dest="v_eval3",
+                    help="ignored since v0.3 (kept for compatibility): the M4H status comes from "
+                         "numbers_manifest.json, whose M4H macros make_numbers.py fills only from "
+                         "an agreed final verdict")
     ap.add_argument("--dry-run", action="store_true", help="print the block; do not write README")
     ap.add_argument("--allow-warnings", action="store_true",
                     help="write README even if there are warnings (missing values shown as '—')")
@@ -1002,33 +973,35 @@ def main(argv=None) -> int:
               "README left unchanged", file=sys.stderr)
         return 2
 
-    # M4H verdict: v_eval3 final AND the same verdict in MILESTONE_H.md's record.
+    # M4H verdict: the paper's gated macros (three agreeing records, see m4h_from_manifest) AND
+    # the same verdict in the latest V-eval3 final record of MILESTONE_H.md, read here again.
     info = milestone_info()
     try:
-        v3_label, v3_data = m4h_final(args.v_eval3)
+        mf_label, _cc = m4h_from_manifest(nums, macros)
     except InputError as exc:
         print(f"ERROR: {exc}; README left unchanged", file=sys.stderr)
         return 2
     rec_empty, rec_label = info.get("m4h_record_empty", True), info.get("m4h_record_verdict")
     m4h_verdict = None
-    if v3_label:
-        if rec_empty:
-            warn("v_eval3 has a final verdict but the 판정 기록 of MILESTONE_H.md is empty; "
-                 "M4H shown as in progress")
-        elif rec_label is None:
-            print("ERROR: v_eval3 has a final verdict but MILESTONE_H.md's 판정 기록 has no verdict "
-                  "heading to confirm it; README left unchanged", file=sys.stderr)
+    if info.get("m4h_record_conflict"):
+        print("ERROR: MILESTONE_H.md holds V-eval3 final records with different verdicts; "
+              "README left unchanged", file=sys.stderr)
+        return 2
+    if mf_label:
+        if rec_empty or rec_label is None:
+            print("ERROR: the M4H macros are filled but MILESTONE_H.md's 판정 기록 has no final V-eval3 "
+                  "verdict heading to confirm it; README left unchanged", file=sys.stderr)
             return 2
-        elif rec_label != v3_label:
-            print(f"ERROR: M4H verdict conflict: v_eval3 '{v3_label}' vs MILESTONE_H.md '{rec_label}'; "
+        if rec_label != mf_label:
+            print(f"ERROR: M4H verdict conflict: paper macros '{mf_label}' vs MILESTONE_H.md '{rec_label}'; "
                   "README left unchanged", file=sys.stderr)
             return 2
-        else:
-            m4h_verdict = v3_label
-    elif not rec_empty:
-        warn("MILESTONE_H.md has a verdict record but v_eval3 has no final verdict; M4H shown as in progress")
+        m4h_verdict = mf_label
+    elif rec_label is not None:
+        warn("MILESTONE_H.md has a final verdict record but the paper's M4H macros are placeholders "
+             "(run paper/scripts/build_all.sh); M4H shown as in progress")
 
-    extras = evidence_extras(macros, info, m4h_verdict, v3_data, figs)
+    extras = evidence_extras(macros, info, m4h_verdict, figs)
     date = args.date or _dt.date.today().isoformat()
     ctx = Ctx(macros, extras)
     block = build_block(ctx, figs, args.figures, args.numbers, date, args.v_eval3, len(macros))
