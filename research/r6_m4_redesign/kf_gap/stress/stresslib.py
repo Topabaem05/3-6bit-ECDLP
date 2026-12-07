@@ -306,6 +306,10 @@ def spec_by_variant(variant, extra=None):
     for s in family_specs() + list(extra or []):
         if s["variant"] == variant:
             return s
+    if variant.endswith("_targets_only"):                       # positive control: noise on targets only
+        sp = dict(spec_by_variant(variant[: -len("_targets_only")]))
+        sp.update(variant=variant, roles=["target"], family=sp["family"] + "-ctl")
+        return sp
     if variant.startswith("copy_mul"):
         return dict(family="N1", variant=variant, kind="n1", map=variant[5:])
     if variant.startswith("mix_"):
@@ -356,7 +360,9 @@ class NoisyLaws:
         if k in self._c:
             return self._c[k]
         s = self.spec
-        if s["kind"] == "exact":
+        if "roles" in s and role not in s["roles"]:
+            P = self._base(role, ident)
+        elif s["kind"] == "exact":
             z = exact_npz(s["exact"])
             if self.eps == 0:
                 P = self._base(role, ident)

@@ -240,6 +240,11 @@ class PhysBranchDM(dmsim.BranchDM):
         self.pend[q] = ID1.copy()
         t0 = self.time[q]
         self._decay(t0)
+        if x.kappa != 0:
+            # the crosstalk POVM is diagonal in the neighbours' Z basis: apply their pending (earlier) ops first.
+            # (ASAP approximation: a neighbour whose pending ops end after t0 gets the POVM after them.)
+            for r in NEIGHBOURS:
+                self.flush(r)
         R0 = np.zeros_like(self.R)
         R1 = np.zeros_like(self.R)
         s00 = self._cslice(0, 0)
