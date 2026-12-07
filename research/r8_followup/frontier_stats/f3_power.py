@@ -12,7 +12,7 @@ Stage 1 (all keys, T1 tables per key, nested N grid -- counts at N2 = counts at 
   C_round  rule C pair part (indicator of the rounding candidate map), thr1(r), with uniqueness
   C_map    rule C pair part (indicator of the MAP candidate map)
   U_round, U_map   randomisation criterion: d is the strict top candidate (p-value 1/|K|, e-value |K|)
-Stage 2 (2 worst keys of S_r, T2 tables, grid around the stage-1 N90): FULL rule S (pairs + independence e-value,
+Stage 2 (2 worst keys of S_r, plus 2 lowest-I(u;v) keys, T2 tables, grid around the stage-1 N90): FULL rule S (pairs + independence e-value,
   index split t mod 8 < 2) at thr1(r) and at log(1e7); independence-only rate.
 N90 = smallest N with P >= 0.9 (log-linear interpolation on the grid).  Every wrong-key pass is counted.
 Output: out/f3_stage1.json (mode s1), out/f3_power.json (mode s2; contains stage 1 and stage 2)
@@ -226,6 +226,27 @@ def main():
             jobs.append((res["design"], res["variant"], res["r"], d, res["per_key"][d]["N90"]["S_r"][0]))
     jobs.sort(key=lambda j: -j[2])
     run_jobs(stage2, jobs)
+    # phase B: the independence part can bind (m = 5, 1,024 cells).  Add the 2 keys with the smallest mutual
+    # information I(u; v) (exact, f2_family per_key) that are not yet covered; their grid is centred on
+    # max(own pair N90, largest full-rule N90 of phase A for the same configuration).
+    done = {}
+    for j in jobs:
+        sj = json.load(open(part_path(f"s2|{j[0]}|{j[1]}|{j[2]}|{j[3]}")))
+        key = (j[0], j[1], j[2])
+        done.setdefault(key, []).append(sj["res"]["N90"]["cert_r"][0])
+    jobsB = []
+    for res in s1["stage1"]:
+        key = (res["design"], res["variant"], res["r"])
+        pk = F2["design_laws"][f"{key[0]}|{key[1]}|{key[2]}"]["per_key"]
+        covered = set(res["worst_keys_S_r"])
+        mi_keys = [x["d"] for x in sorted(pk, key=lambda x: x["MI"]) if x["d"] not in covered][:2]
+        res["low_MI_keys"] = mi_keys
+        base_full = max(v for v in done[key] if math.isfinite(v))
+        for d in mi_keys:
+            jobsB.append((key[0], key[1], key[2], d, max(base_full, res["per_key"][d]["N90"]["S_r"][0])))
+    jobsB.sort(key=lambda j: -j[2])
+    run_jobs(stage2, jobsB)
+    jobs = jobs + jobsB
     s2 = [json.load(open(part_path(f"s2|{j[0]}|{j[1]}|{j[2]}|{j[3]}"))) for j in jobs]
     out = dict(T1=s1["T1"], T2=T2, stage1=s1["stage1"], stage2=s2, seconds_stage1=s1["seconds"],
                seconds_stage2=time.time() - t0)
