@@ -301,8 +301,9 @@ def main(argv=None):
         H.ledger_add(ws, a.job, None, R["jobs"][a.job]["cap_s"], H.now_utc())
         H.ledger_set_usage(ws, a.job, 0.0, "skipped")
         H.event(ws, "probe_skipped", job=a.job)
-        H.dump_json(dict(job=a.job, verdict="SKIPPED", time_utc=H.now_utc()), os.path.join(P["publish"], f"probe_{a.job}.json"))
-        H.say(f"probe {a.job} skipped (0 s; recorded and published)")
+        psha = H.dump_json(dict(job=a.job, verdict="SKIPPED", time_utc=H.now_utc()),
+                           os.path.join(P["publish"], f"probe_{a.job}.json"))
+        H.say(f"probe {a.job} skipped (0 s; recorded).  PUBLISH NOW: publish/probe_{a.job}.json (sha256 {psha})")
         return 0
     if a.cmd == "reconcile":
         H.runtime_check(cfg, campaign, submitting=False)
@@ -399,8 +400,9 @@ def main(argv=None):
             aft = "P1_USAGE_NOT_REPORTED"
         rep["budget_after"] = aft
         sha = H.dump_json(dict(record=rec, report=rep), os.path.join(P["probe"], f"{a.job}_report.json"))
-        H.dump_json(dict(job=a.job, verdict=rep["verdict"], failed=rep["failed"], budget_after=aft,
-                         usage_s=rec["usage_s"], time_utc=H.now_utc()), os.path.join(P["publish"], f"probe_{a.job}.json"))
+        psha = H.dump_json(dict(job=a.job, verdict=rep["verdict"], failed=rep["failed"], budget_after=aft,
+                                usage_s=rec["usage_s"], time_utc=H.now_utc()),
+                           os.path.join(P["publish"], f"probe_{a.job}.json"))
         us = H.settings(campaign)["usage"]
         final_usage = rec["usage_s"] is not None or str(rec["usage_status"]).lower() == "complete" or \
             rec["usage_reads"] >= int(us["max_reads"])
@@ -411,7 +413,10 @@ def main(argv=None):
             return 4
         if rep["verdict"] != "PASS" or aft != "continue":
             H.event(ws, "attempt_stop", job=a.job, reason=f"probe {a.job}: {rep['verdict']} {rep['failed']} {aft}")
-        H.say(f"PROBE {a.job}: {rep['verdict']}  failed={rep['failed']}  budget after: {aft}  (report sha256 {sha})")
+        H.say(f"PROBE {a.job}: {rep['verdict']}  failed={rep['failed']}  budget after: {aft}  (operator report "
+              f"operator/probe/{a.job}_report.json sha256 {sha})")
+        H.say(f"PUBLISH NOW: publish/probe_{a.job}.json (sha256 {psha}); compare the download with this value "
+              "(v4.3, V-eval5 G8)")
         return 0 if (rep["verdict"] == "PASS" and aft == "continue") else 1
 
 

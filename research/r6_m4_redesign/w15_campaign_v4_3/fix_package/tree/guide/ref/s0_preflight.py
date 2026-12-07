@@ -4,8 +4,10 @@ run file into $WS/publish/RUN_FILES.sha256 (publish it before any data).
 Usage (hardware: a RE-BLINDED instance made by secrets/reblind_v4x.py right before the run; V-eval4 C4):
   $PY -I s0_preflight.py --ws $WS --instance $INST --campaign-sha256 <sha256 of the derived registration, read back
         from the PUBLIC record> [--account-name r6-open] [--prior-attempt-ws <earlier $WS> ...]
-Rehearsal only (registration without re-blinding; sealed map may sit in the repository; submits only to the stub):
-  $PY -I s0_preflight.py --ws $WS --rehearsal --campaign F --campaign-sha256 HEX --seed-file F [--sealed-map F]
+Rehearsal only (submits only to the stub runtime; guide 1.2; the stub is put on sys.path by rehearsal_v42.py or by
+the `r6stub` function that `rehearsal_v42.py --phase stubenv` prints):
+  $PY -I -B s0_preflight.py --ws $WS --rehearsal --instance $RH/inst --campaign-sha256 HEX      # re-blinded rehearsal
+  $PY -I -B s0_preflight.py --ws $WS --rehearsal --campaign F --campaign-sha256 HEX --seed-file F [--sealed-map F]
 Re-check an existing workspace (no change):
   $PY -I s0_preflight.py --ws $WS --recheck
 
@@ -188,8 +190,16 @@ def validate(cfg, campaign, ws, a):
     v = versions()
     if not cfg["rehearsal"]:
         rt = st["runtime"]
-        if v["qiskit_ibm_runtime"] != rt["pin"]:
-            P.append(f"qiskit-ibm-runtime {v['qiskit_ibm_runtime']} != registered pin {rt['pin']}")
+        got = v["qiskit_ibm_runtime"]                      # v4.3 (V-eval5 G4): say what is wrong and what to do
+        if isinstance(got, str) and got.startswith("STUB "):
+            P.append(f"the imported qiskit_ibm_runtime is the rehearsal STUB (it reports {got[5:]}), not the real "
+                     f"package: a hardware workspace needs the real qiskit-ibm-runtime {rt['pin']} (guide 1.1); a "
+                     "stub walk needs --rehearsal (guide 1.2 (d))")
+        elif got is None:
+            P.append(f"qiskit-ibm-runtime is not installed in this Python ({sys.executable}): install the registered "
+                     f"pin {rt['pin']} in the operating venv (guide 1.1)")
+        elif got != rt["pin"]:
+            P.append(f"qiskit-ibm-runtime {got} installed != registered pin {rt['pin']} (guide 1.1)")
         if v["qiskit"] != rt["qiskit"]:
             P.append(f"qiskit {v['qiskit']} != registered {rt['qiskit']}")
     pj = R["jobs"]
