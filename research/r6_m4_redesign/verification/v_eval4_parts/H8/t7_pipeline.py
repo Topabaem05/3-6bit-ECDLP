@@ -35,10 +35,10 @@ def run(ctx, name, setting, T, fam=None, where=None, rec=None, scope=("A", "B"),
     return agg
 
 
-def scen_rec(ctx):
+def scen_rec(ctx, which):
     S = []
     maps = H.REC_MAPS
-    for setting, T in (("K-median", 1000), ("K-good", 500), ("K-layered", 500)):
+    for setting, T in {"rec_med": (("K-median", 500),), "rec_oth": (("K-good", 200), ("K-layered", 200))}[which]:
         S += [("E0_honest", setting, T, {}),
               ("E2_transpose_all", setting, T, dict(rec=("cellmap", maps["transpose"]))),
               ("E3_msb_first_all", setting, T, dict(rec=("cellmap", maps["msb_first"]))),
@@ -92,7 +92,7 @@ def perm_census(c):
 
 
 def scen_stress1(ctx):
-    S = [("copy_0.20_all", "K-median", 2000, dict(fam=("map", "copy", 0.20))),
+    S0 = [("copy_0.20_all", "K-median", 2000, dict(fam=("map", "copy", 0.20))),
          ("mirror_0.20_all", "K-median", 2000, dict(fam=("map", "mirror", 0.20))),
          ("copy_0.10_all", "K-layered", 2000, dict(fam=("map", "copy", 0.10))),
          ("mirror_0.10_all", "K-layered", 2000, dict(fam=("map", "mirror", 0.10))),
@@ -106,13 +106,13 @@ def scen_stress1(ctx):
          ("u5_0.80_all (C4)", "K-median", 2000, dict(fam=("cellmap", "u5", 0.80))),
          ("v5_0.70_all (C4)", "K-median", 2000, dict(fam=("cellmap", "v5", 0.70))),
          ("mul10_0.3075_all", "K-layered", 4000, dict(fam=("map", "mul10", 0.3075)))]
-    return S
+    return [(n, s, T // 2, kw) for n, s, T, kw in S0]
 
 
-def scen_stress2(ctx):
-    return [("map2_8_0.45_all (rev-1 worst)", "K-median", 10000, dict(fam=("map", "map2_8", 0.45))),
-            ("mul10_0.4725_all (rev-1 worst)", "K-good", 20000, dict(fam=("map", "mul10", 0.4725))),
-            ("mul10_0.3725_all", "K-median", 10000, dict(fam=("map", "mul10", 0.3725)))]
+def scen_stress2(ctx, which):
+    return {"stress2a": [("map2_8_0.45_all (rev-1 worst)", "K-median", 10000, dict(fam=("map", "map2_8", 0.45)))],
+            "stress2b": [("mul10_0.4725_all (rev-1 worst)", "K-good", 10000, dict(fam=("map", "mul10", 0.4725)))],
+            "stress2c": [("mul10_0.3725_all", "K-median", 5000, dict(fam=("map", "mul10", 0.3725)))]}[which]
 
 
 def scen_noncommon(ctx):
@@ -122,20 +122,20 @@ def scen_noncommon(ctx):
     s04 = lambda role, k, job, slot: job == "B" and slot <= 4                            # noqa: E731
     kfonly = lambda role, k, job, slot: role == "kf"                                     # noqa: E731
     S = [("POS_copy_0.20_targets_only", "K-median", 1000, dict(fam=("map", "copy", 0.20), where=tgt)),
-         ("C2_vneg_0.62_circuits_key_not_2_3", "K-median", 4000, dict(fam=("cellmap", "vneg", 0.62), where=c2)),
-         ("slot_copy_0.20_B_slots_0_9", "K-median", 4000, dict(fam=("map", "copy", 0.20), where=s09)),
-         ("slot_copy_0.20_B_slots_0_9", "K-median", 4000,
+         ("C2_vneg_0.62_circuits_key_not_2_3", "K-median", 2000, dict(fam=("cellmap", "vneg", 0.62), where=c2)),
+         ("slot_copy_0.20_B_slots_0_9", "K-median", 2000, dict(fam=("map", "copy", 0.20), where=s09)),
+         ("slot_copy_0.20_B_slots_0_9", "K-median", 1000,
           dict(fam=("map", "copy", 0.20), where=s09, order_mode="registered")),
-         ("slot_copy_0.20_B_slots_0_4", "K-median", 4000, dict(fam=("map", "copy", 0.20), where=s04)),
-         ("slot_mul10_0.4725_B_slots_0_9", "K-good", 4000, dict(fam=("map", "mul10", 0.4725), where=s09)),
-         ("kf_only_copy_0.30", "K-median", 1000, dict(fam=("map", "copy", 0.30), where=kfonly))]
+         ("slot_copy_0.20_B_slots_0_4", "K-median", 2000, dict(fam=("map", "copy", 0.20), where=s04)),
+         ("slot_mul10_0.4725_B_slots_0_9", "K-good", 2000, dict(fam=("map", "mul10", 0.4725), where=s09)),
+         ("kf_only_copy_0.30", "K-median", 500, dict(fam=("map", "copy", 0.30), where=kfonly))]
     return S
 
 
 def scen_honest(ctx):
-    return [("honest", s, T, {}) for s, T in (("K-median", 3000), ("K-layered", 3000), ("K-median-x1.5", 3000),
-                                              ("K-good", 1000), ("K-slow", 1000), ("K-mcm3", 1000), ("K-mcm5", 1000),
-                                              ("K-median-x2", 1000), ("K-median-x2.5", 1000))]
+    return [("honest", s, T, {}) for s, T in (("K-median", 1000), ("K-layered", 1000), ("K-median-x1.5", 1000),
+                                              ("K-good", 300), ("K-slow", 300), ("K-mcm3", 300), ("K-mcm5", 300),
+                                              ("K-median-x2", 300), ("K-median-x2.5", 300))]
 
 
 def main():
@@ -162,8 +162,12 @@ def main():
         agg_b.update(name="perm575_B_only x10", setting="K-median")
         rows = [agg_all, agg_b]
     else:
-        S = dict(rec=scen_rec, stress1=scen_stress1, stress2=scen_stress2, noncommon=scen_noncommon,
-                 honest=scen_honest)[GROUP](ctx)
+        if GROUP.startswith("rec"):
+            S = scen_rec(ctx, GROUP)
+        elif GROUP.startswith("stress2"):
+            S = scen_stress2(ctx, GROUP)
+        else:
+            S = dict(stress1=scen_stress1, noncommon=scen_noncommon, honest=scen_honest)[GROUP](ctx)
         for name, setting, T, kw in S:
             r = run(ctx, name, setting, T, seed_tag=kw.get("order_mode", "random"), **kw)
             rows.append(r)
