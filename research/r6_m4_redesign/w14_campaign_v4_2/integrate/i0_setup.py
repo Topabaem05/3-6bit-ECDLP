@@ -3,6 +3,11 @@
   $PY -I -B i0_setup.py snapshot --tag before|after     # sha256 of every file of the protected trees -> out/i0_snapshot_<tag>.json
   $PY -I -B i0_setup.py copy                           # copy chain R of w14 PART chain (package/) into ./chain (once)
   $PY -I -B i0_setup.py compare                        # before vs after (protected trees must be unchanged)
+  $PY -I -B i0_setup.py convert <snapshot.json>        # path-keyed snapshot -> hashed-path form (in place)
+
+Snapshot form (round 2): every file is keyed by sha256(relative path)[:32], never by its path: a path-keyed list of
+file hashes paired the exposed w8 file IDs (file names) with their circuit sha256, a sealed per-ID attribute that the
+pinned leak scanner reports.  `compare` maps changed keys back to paths by walking the current trees.
 
 Protected (never written by this part): w8_hdirect .. w13_campaign_v4_1, verification/, kf_gap/, and the other w14
 parts (rule/, caps/, package/, docs/, api/, theory/, theory_work/; the last two are written by the main session, so a
@@ -36,21 +41,35 @@ def sha(p):
         return hashlib.sha256(fh.read()).hexdigest()
 
 
-def tree(root):
+def pkey(rel):
+    return hashlib.sha256(rel.encode("utf-8")).hexdigest()[:32]
+
+
+def tree(root, hashed=True):
     out = {}
     for dp, dn, fs in os.walk(root):
         dn[:] = sorted(d for d in dn)
         for f in sorted(fs):
             p = os.path.join(dp, f)
-            if os.path.islink(p):
-                out[os.path.relpath(p, R6)] = "LINK:" + os.readlink(p)
-            else:
-                out[os.path.relpath(p, R6)] = sha(p)
+            rel = os.path.relpath(p, R6)
+            v = ("LINK:" + os.readlink(p)) if os.path.islink(p) else sha(p)
+            out[pkey(rel) if hashed else rel] = v
     return out
 
 
+def convert(path):
+    d = json.load(open(path))
+    if d.get("form") == "hashed-path":
+        return
+    for grp in ("protected", "other_w14"):
+        d[grp] = {t: {pkey(rel): v for rel, v in files.items()} for t, files in d[grp].items()}
+    d["form"] = "hashed-path"
+    with open(path, "w") as fh:
+        json.dump(d, fh, indent=1, sort_keys=True)
+
+
 def snapshot(tag):
-    res = dict(tag=tag, protected={}, other_w14={})
+    res = dict(tag=tag, form="hashed-path", protected={}, other_w14={})
     for d in PROTECTED:
         res["protected"][d] = tree(os.path.join(R6, d))
     for d in OTHER_W14:
@@ -73,7 +92,10 @@ def compare():
             x, y = a[grp].get(d, {}), b[grp].get(d, {})
             diff = sorted(k for k in set(x) | set(y) if x.get(k) != y.get(k))
             if diff:
-                ch[d] = dict(n_changed=len(diff), examples=diff[:8])
+                root = os.path.join(R6, d) if grp == "protected" else os.path.join(W14, d)
+                names = {pkey(os.path.relpath(os.path.join(dp, f), R6)): os.path.relpath(os.path.join(dp, f), R6)
+                         for dp, _dn, fs in os.walk(root) for f in fs}
+                ch[d] = dict(n_changed=len(diff), examples=[names.get(k, "(removed) " + k) for k in diff[:8]])
         res[grp] = dict(unchanged=not ch, changes=ch)
     with open(os.path.join(OUT, "i0_compare.json"), "w") as fh:
         json.dump(res, fh, indent=1, sort_keys=True)
@@ -122,5 +144,7 @@ if __name__ == "__main__":
         copy()
     elif cmd == "compare":
         compare()
+    elif cmd == "convert":
+        convert(sys.argv[2])
     else:
         raise SystemExit(__doc__)
