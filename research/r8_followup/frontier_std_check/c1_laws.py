@@ -38,10 +38,26 @@ def groups():
 
 
 def job(args):
+    """per-key resumable: each key's law is cached in out/laws/partial/ before the group file is written."""
     r, m, st, f, B, kap = args
     t0 = time.time()
-    laws, durs, bud = CL.sim_group(r, m, st, f, B, kap)
     name = CL.group_name(r, m, st, f, B)
+    pdir = os.path.join(LAWDIR, "partial")
+    os.makedirs(pdir, exist_ok=True)
+    laws, durs = {}, {}
+    bud = None
+    for k in list(range(1, r)) + ["KF"]:
+        fn = os.path.join(pdir, f"{name}__{k}.npz")
+        if os.path.exists(fn):
+            z = np.load(fn)
+            laws[k], durs[k], bud = np.asarray(z["Q"]), float(z["dur"]), float(z["bud"])
+            continue
+        if k == "KF":
+            L1, D1, bud = CL.sim_group(r, m, st, f, B, kap, keys=[])
+        else:
+            L1, D1, bud = CL.sim_group(r, m, st, f, B, kap, keys=[k], skip_kf=True)
+        laws[k], durs[k] = L1[k], D1[k]
+        np.savez(fn, Q=laws[k], dur=durs[k], bud=bud)
     np.savez(os.path.join(LAWDIR, name + ".npz"), **{("KF" if k == "KF" else f"d{k}"): v for k, v in laws.items()})
     return name, dict(r=r, m=m, setting=st, factor=f, B=B, kappa=kap, budget_cz=bud,
                       dur_us={str(k): v * 1e6 for k, v in durs.items()},

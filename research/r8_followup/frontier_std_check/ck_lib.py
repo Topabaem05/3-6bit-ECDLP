@@ -120,7 +120,7 @@ def kf_proxy_circuit(r, ma, mb, stage_cz, stage_1q, layout):
     return ops
 
 
-def sim_group(r, m, st, f, B, kap, keys=None, noiseless=False):
+def sim_group(r, m, st, f, B, kap, keys=None, noiseless=False, skip_kf=False):
     """proxy laws {d: Q (Ma*Mb,)} for the target keys and 'KF', plus durations (s)."""
     C = Curve(r)
     L = (r - 1).bit_length()
@@ -138,10 +138,11 @@ def sim_group(r, m, st, f, B, kap, keys=None, noiseless=False):
         Q, dur = S.simulate(ops, s, L + 1, m, m)
         laws[d] = Q.ravel()
         durs[d] = dur
-    ops = kf_proxy_circuit(r, m, m, cz, oq, lay)
-    Q, dur = S.simulate(ops, s, L + 1, m, m)
-    laws["KF"] = Q.ravel()
-    durs["KF"] = dur
+    if not skip_kf:
+        ops = kf_proxy_circuit(r, m, m, cz, oq, lay)
+        Q, dur = S.simulate(ops, s, L + 1, m, m)
+        laws["KF"] = Q.ravel()
+        durs["KF"] = dur
     return laws, durs, float(sum(bud))
 
 
