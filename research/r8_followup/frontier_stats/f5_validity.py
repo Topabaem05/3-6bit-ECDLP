@@ -68,10 +68,10 @@ def tilt_one(Q, Y):
     def m(t):
         w = Q * np.exp(t * Y - (t * Y).max())
         return float((w * Y).sum() / w.sum())
-    a, b = -1.0, 1.0
-    while m(a) < 0:
+    a, b = -1.0, 1.0                                       # m(t) = E_t[Y] is increasing in t
+    while m(a) > 0:
         a *= 2
-    while m(b) > 0:
+    while m(b) < 0:
         b *= 2
     t = brentq(m, a, b, xtol=1e-14)
     w = Q * np.exp(t * Y - (t * Y).max())

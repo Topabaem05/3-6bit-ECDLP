@@ -102,23 +102,27 @@ def main():
     tg = [i for i in ids if roles[i] == "target"]
     kt = [i for i in ids if roles[i] == "kat"]
     tk = [keys[i] for i in tg]
-    contains = sum(1 for i in tg if str(keys[i]) in i[2:])          # 4-char random suffix only ("W8" prefix excluded)
-    from math import comb
-    ALPH_N = 32                                                         # alphabet size stated by the producer (no 0/1)
-    p1 = 1 - (1 - 1 / ALPH_N) ** 4
-    n_poss = sum(1 for i in tg if 2 <= keys[i] <= 9)                    # keys 1, 10 cannot appear (no '0'/'1')
-    p_tail = sum(comb(n_poss, k_) * p1 ** k_ * (1 - p1) ** (n_poss - k_) for k_ in range(contains, n_poss + 1))
-    # chance level: probability an ID of 4 chars from the alphabet contains a given digit string
-    rho_sorted = spearman(np.argsort(tg), tk) if False else spearman(list(range(len(tg))),
-                                                                    [keys[i] for i in sorted(tg)])
+    # digit coincidence: does the 4-char random suffix contain the file's own key?  Null = key assignment
+    # independent of the realised ID strings -> exact permutation test over all 10! assignments (conditions on the
+    # actual digit content of the IDs; an unconditional binomial null is anti-conservative here)
+    Mx = np.array([[int(str(d_) in i[2:]) for d_ in range(1, 11)] for i in tg])
+    obs = int(sum(Mx[n_, keys[i] - 1] for n_, i in enumerate(tg)))
+    ge = 0
+    tot = 0
+    ar = np.arange(10)
+    for perm in itertools.permutations(range(10)):
+        tot += 1
+        ge += int(Mx[ar, perm].sum() >= obs)
+    p_perm = ge / tot
+    rho_sorted = spearman(list(range(len(tg))), [keys[i] for i in sorted(tg)])
     # permutation p-value of |rho| (exact enumeration over 10! is large; use 200k random permutations)
     rng = np.random.default_rng(7)
     ref = np.array(sorted(tk))
     null = np.array([abs(spearman(list(range(10)), rng.permutation(ref))) for _ in range(20000)])
     p_rho = float((null >= abs(rho_sorted) - 1e-12).mean())
     out["id_key_independence"] = dict(
-        id_suffix_contains_own_key_digit_consistent_with_chance=bool(p_tail > 0.01),
-        expected_matches_by_chance=round(n_poss * p1, 3),
+        id_suffix_digit_equals_own_key_consistent_with_independence=bool(p_perm > 0.01),
+        digit_test="exact permutation test over 10! key assignments, threshold 0.01 (count withheld)",
         alphabet_has_digits_0_1=any(ch in "01" for i in ids for ch in i[2:]),
         id_order_vs_key_rank_correlation_not_significant=bool(p_rho > 0.01),
 
