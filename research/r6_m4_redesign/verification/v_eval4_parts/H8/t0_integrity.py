@@ -66,9 +66,12 @@ def main():
                jobB_registered_ids_sha256=ids_digest,
                jobB_ids_digest_matches=ids_digest == c["job_b_pub_order"]["registered_ids_sha256"],
                snapshot_n_files=len(snap))
-    L.dumpj(snap, os.path.join(L.HERE, "out", f"t0_snapshot_{MODE}.json"))
+    # per-file hashes stay OUTSIDE the repository (some paths carry circuit IDs next to their file sha256)
+    L.dumpj(snap, os.path.join(L.SCRATCH, f"t0_snapshot_{MODE}.json"))
+    import hashlib
+    out["snapshot_digest"] = hashlib.sha256(json.dumps(snap, sort_keys=True).encode()).hexdigest()
     if MODE == "after":
-        before = L.loadj(os.path.join(L.HERE, "out", "t0_snapshot_before.json"))
+        before = L.loadj(os.path.join(L.SCRATCH, "t0_snapshot_before.json"))
         changed = sorted(k for k in before if k in snap and before[k] != snap[k])
         removed = sorted(k for k in before if k not in snap)
         added = sorted(k for k in snap if k not in before)
