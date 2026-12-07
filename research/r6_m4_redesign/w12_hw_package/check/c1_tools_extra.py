@@ -518,9 +518,19 @@ try:
     e["E2_control_registered_cap_UA150"] = dict(stop=r["stop"], cap=r["cap_s"], reasons=r["reasons"])
     rf = H.FB.next_job_cap(real, "B", 150.0, 5.0)
     e["E2_frozen_budget_UA150"] = dict(cap=rf.get("cap_s"), stop=rf.get("stop"))
-    ok_e = (all(e[f"E1_usage_{k}"]["refused"] for k in ("inf", "none", "bool"))
-            and e["E2_control_registered_cap_UA150"]["stop"])
-    case("E_budget_extra", ok_e, **e)
+    for lab, val in (("nan", float("nan")), ("negative", -1.0)):
+        try:
+            BUH.next_job_cap(real, "B", {"A": val})
+            e[f"E1_usage_{lab}"] = dict(refused=False)
+        except (ValueError, TypeError) as ex:
+            e[f"E1_usage_{lab}"] = dict(refused=True, msg=str(ex)[:80])
+    case("E1_budget_bad_usage_refused", all(e[f"E1_usage_{k}"]["refused"] for k in ("inf", "none", "nan", "negative")),
+         **{k: v for k, v in e.items() if k.startswith("E1_")})
+    case("E2_budget_registered_cap_rule_with_operator_cap_above_registration",
+         e["E2_control_registered_cap_UA150"]["stop"] and e["E2_submitted_cap_above_registered_UA150"]["stop"],
+         **{k: v for k, v in e.items() if k.startswith("E2_")})
+    res["nits"] = dict(E1_bool_or_numeric_string_usage_accepted=not (e["E1_usage_bool"]["refused"]
+                                                                       and e["E1_usage_string"]["refused"]))
     res["e_notes"] = dict(E2="FINDING if E2_submitted_cap_above_registered_UA150.stop is False: a job submitted with "
                              "a cap ABOVE the registered cap moves the 'cap not honoured' threshold; the registered "
                              "rule (U_A > cap_A + 5 s -> no B) uses the registered cap_A = 133 s",
