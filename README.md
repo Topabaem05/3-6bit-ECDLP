@@ -109,7 +109,7 @@
 - [`goldfish_review_report.md`](research/r6_m4_redesign/goldfish_review_report.md): 보고서 검토 기록.
 - [`REPORT_v5_재검증과_연구진행.md`](REPORT_v5_재검증과_연구진행.md): 원본 패키지 재검증 종합 보고서.
 
-마지막 갱신: 2026-12-07. 생성: `tools/update_readme.py`. 근거: `research/r6_m4_redesign/paper/numbers_manifest.json`(매크로 444개), `research/r6_m4_redesign/paper/figures/manifest.json`(그림 7개). M4H 최종 판정: 없음(진행 중).
+마지막 갱신: 2026-12-07. 생성: `tools/update_readme.py`. 근거: `research/r6_m4_redesign/paper/numbers_manifest.json`(매크로 445개), `research/r6_m4_redesign/paper/figures/manifest.json`(그림 7개). M4H 최종 판정: 없음(진행 중).
 <!-- RESULTS:END -->
 
 ## 구조
