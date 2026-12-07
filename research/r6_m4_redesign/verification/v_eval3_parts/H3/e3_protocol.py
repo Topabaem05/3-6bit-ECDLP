@@ -66,21 +66,6 @@ def modal_ok(cells, pat):
     return np.argmax(c, axis=1) == pat, c[:, pat] / cells.shape[1]
 
 
-def run_job(job, laws, rs, rng, T, z, frac, pats, batch):
-    """Simulate one registered job for T trials.  -> dict role-entry -> arrays."""
-    out = []
-    for pub in job["pubs"]:
-        out.append(dict(pub=pub))
-    # sample + table statistics
-    rs_tables = []          # (index in out, full, d0)
-    for i, e in enumerate(out):
-        pub = e["pub"]
-        role, N = pub["role"], int(pub["shots"])
-        p = laws[e["sim"]] if "sim" in e else None
-        e["N"] = N
-    return out
-
-
 def main():
     scen = sys.argv[1]
     chunk = int(sys.argv[2])
@@ -170,7 +155,7 @@ def main():
             del cells
         F = np.concatenate(fulls, 0)
         D = np.concatenate(d0s, 0)
-        dec = {k: [] for k in ("cert", "key", "dhat", "LI", "indep", "pmin", "npass")}
+        dec = {k: [] for k in ("cert", "key", "dhat", "LI", "indep", "pmin", "npass", "Lm")}
         for b0 in range(0, F.shape[0], 2000):
             d = rs.decide(F[b0:b0 + 2000], D[b0:b0 + 2000])
             for k in dec:
@@ -181,7 +166,7 @@ def main():
             sl = slice(n * T, (n + 1) * T)
             res[i].update({k: v[sl] for k, v in dec.items()})
             if slots[i]["role"] == "target":
-                Lm = rs.pair_min(F[sl].astype(float))
+                Lm = res[i]["Lm"]
                 d = slots[i]["key"]
                 wrong = np.delete(Lm, d - 1, axis=1).max(1)
                 res[i]["wrong_pairmin_max"] = float(wrong.max())

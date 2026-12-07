@@ -228,6 +228,8 @@ def job_b_arrays(c, job, res, laws, T):
             per_key_ok[d] = ok
             per_key_false[d] = fl
     invalid = ~canary_ok | inval_kat | kf_alarm | og_nontarget
+    if c.get("job_b_validity", {}).get("strict_replica", False):      # revision 1 (referee_v4.py)
+        invalid = invalid | warn_kat
     return dict(invalid=invalid, canary_fail=~canary_ok, replica_wrong=inval_kat, replica_not_cert=warn_kat,
                 kf_alarm=kf_alarm, og_nontarget=og_nontarget, n_ok=n_ok, n_false=n_false, n_targets=n_t,
                 per_key_ok=per_key_ok, per_key_false=per_key_false, kat_v=kat_v)

@@ -605,7 +605,7 @@ class RuleS3:
         indep = LI >= self.thr2
         cert = (npass == 1) & passes[np.arange(len(dhat)), dhat - 1] & indep
         return dict(dhat=dhat, cert=cert, key=np.where(cert, dhat, 0), npass=npass, LI=LI, indep=indep,
-                    pmin=Lm[np.arange(len(dhat)), dhat - 1])
+                    pmin=Lm[np.arange(len(dhat)), dhat - 1], Lm=Lm)
 
     def margins(self, Q, d):
         """class (ii) margin min_j E_Q[f_d - f_j] (unnormalised and normalised by b_jd)."""

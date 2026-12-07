@@ -1128,5 +1128,133 @@ def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (see block commen
     build_appendix_v02(nb)
 
 
+# ===========================================================================
+# v0.2 block -- owner: sections/problem.tex, sections/design.tex,
+# sections/certification.tex, sections/methods.tex.  Added 2026-12-07.
+# Macro names start with "pdc" to avoid collisions with other blocks.  Audit v0.1 items:
+# M4 (register-a saving split into its two causes, with the L-direct register-a cost of the
+# assembled package-key circuit), M5 (largest Aer-vs-dmsim signal-fraction difference over ALL
+# comparisons in e9_G, not only W6b's 120 pairs), m2 (validity checks labelled by law family),
+# m3 (effect of the unregistered D0 tie rule in V-proof and V-eval2), m11 (rule-R margin behind
+# the infinity in Table 1).  No file-ID-keyed object is read (e5 'largest_logEI_diffs' and
+# 'logEI_diffs_N_ge_64' carry file IDs in their 'table' strings and are NOT touched).
+# Chained onto build_paper() like the blocks above; must stay above the __main__ guard.
+# ===========================================================================
+
+def build_pdc_v02(nb: Numbers):
+    g = "pdc-v0.2"
+    have = {it["name"]: it["value"] for it in nb.items}
+    R = "r6_m4_redesign/"
+    W1A = R + "w1a_direct/results.json"
+    W4 = R + "w4_eval/results.json"
+    W6A = R + "w6_rigorous/results.json"
+    VP = R + "verification/v_proof/results.json"
+    VP1 = R + "verification/v_proof/out/vp1_compare.json"
+    VPMD = R + "verification/v_proof/RESULTS.md"
+    E5 = R + "verification/v_eval2/out/e5_rule_crosscheck.json"
+    VE2MD = R + "verification/v_eval2/VERIFICATION.md"
+    E9 = R + "verification/v_eval2/out/e9_G.json"
+    ma = int(have["numMa"])
+
+    # -- audit M4: register a of the assembled L-direct circuit for the package key ----------
+    pc = ("package_comparison_d7_44",)
+    ks = list(nb.get(W1A, pc + ("stages_k",)))
+    if ks[:ma] != [2 ** (ma - 1 - s) for s in range(ma)]:
+        raise ValueError("first numMa stages of the W1a package comparison are not [2^(m_a-1)]G..G")
+    st = list(nb.get(W1A, pc + ("W1a_T5_common_assignment",)))
+    if sum(st) != have["czLdirectRefKey"]:
+        raise ValueError("W1a common-assignment stage counts do not sum to czLdirectRefKey")
+    pk = list(nb.get(W1A, pc + ("package_T5",)))
+    if sum(pk[:ma]) != have["aRegPackageTFive"]:
+        raise ValueError("package register-a stages in W1a and W1c disagree")
+    areg = nb.derived(g, "pdcARegLdirectRefKey", sum(st[:ma]), f_int,
+                      f"sum of the first numMa entries of {W1A} :: package_comparison_d7_44 > "
+                      f"W1a_T5_common_assignment (register a of the L-direct T5 circuit for the package key; "
+                      f"all entries sum to czLdirectRefKey)")
+    nb.derived(g, "pdcARegSynthFactor", have["aRegPackageTFive"] / areg, f_fix(1),
+               "aRegPackageTFive / pdcARegLdirectRefKey (full domain: package synthesis -> L-direct synthesis)")
+    nb.derived(g, "pdcARegReachFactor", areg / have["aRegTotalTFive"], f_fix(1),
+               "pdcARegLdirectRefKey / aRegTotalTFive (L-direct full domain -> R-variant reachable domain)")
+
+    # -- audit m11: why rule R never certifies L-conj at K-layered -----------------------------
+    mrg = nb.num(g, "pdcMarginRuleRLconjKlayered", W4, ("design_eval", "L-conj|T5|4|4|K-layered", "margin_min"),
+                 f_margin, "smallest per-shot rule-R margin over keys")
+    if not (mrg < have["ruleRGmin"] and math.isinf(have["nNinetyRuleRLconjKlayered"])):
+        raise ValueError("L-conj K-layered: margin/infinity explanation no longer holds")
+
+    # -- audit m2: producer's validity checks at alpha = 0.1, by law family ---------------------
+    a2 = nb.node(W6A)["validity"]["0.1"]["a2_max_exact"]
+    nfix = max(a2.keys(), key=lambda k: a2[k])
+    if a2[nfix] != have["validityWSixAFixed"]:
+        raise ValueError("validityWSixAFixed is not the largest exact two-point fixed-N rate")
+    nb.derived(g, "pdcValidityFixedN", int(nfix), f_int,
+               f"argmax key of {W6A} :: validity > 0.1 > a2_max_exact (N of validityWSixAFixed)")
+    nb.num(g, "pdcValidityTwoPointAnytime", W6A, ("validity", "0.1", "a2_anytime_max"), f_fix(4),
+           "two-point laws, exact DP, anytime, alpha = 0.1")
+    cal = nb.node(VP)["calibration"]
+    best = (-1.0, None)
+    for grid in ("A1_two_point_continuous_grid_fixedN", "A1r_two_point_realisable_fixedN"):
+        for k in cal[grid].keys():
+            if k.endswith("alpha=0.1") and cal[grid][k] > best[0]:
+                best = (cal[grid][k], k)
+    if best[0] != have["validityFixedMaxAlphaPtOne"]:
+        raise ValueError("V-proof fixed-N maximum moved")
+    nb.derived(g, "pdcValidityVproofFixedN", int(re.match(r"N=(\d+)\|", best[1]).group(1)), f_int,
+               f"N parsed from the argmax key of {VP} :: calibration > A1*_fixedN > *alpha=0.1")
+
+    # -- audit m3: effect of the unregistered D0 tie rule -----------------------------------------
+    nb.num(g, "pdcTieVproofMaxDiff", VP1, ("max_dEI",), f_fix(1),
+           "largest |log E_I| difference between V-proof and rule_s.py (exact key ties in the D0 fit)")
+    nb.num(g, "pdcTieVproofTables", VP, ("compare", "tables_dEI_gt_1e6"), f_int,
+           "tables with |d log E_I| > 1e-6 (all exact key ties)")
+    if nb.get(VP, ("compare", "tables_dEI_gt_1e6_not_exact_key_tie")) != 0:
+        raise ValueError("V-proof: log E_I differences outside exact key ties")
+    nb.num(g, "pdcTieVproofMaxLogEI", VP, ("compare", "max_logEI_where_dEI_gt_1e6"), f_fixs(1),
+           "largest log E_I on those tables")
+    nmax = nb.regex(g, "pdcTieVproofMaxN", VPMD, r"최대 ([0-9.]+) nats 다릅니다\(N ≤ (\d+)\)", f_int, 2, int)
+    vmax = nb.rec.regex(VPMD, r"최대 ([0-9.]+) nats 다릅니다\(N ≤ (\d+)\)", 1, float)
+    if abs(vmax - round(nb.get(VP1, ("max_dEI",)), 1)) > 1e-9:
+        raise ValueError("V-proof RESULTS.md and vp1_compare.json disagree on the tie effect")
+    _ = nmax
+    nb.num(g, "pdcTieVevalTwoMaxDiff", E5, ("logEI_diff_vs_vproof", "max"), f_fix(3),
+           "V-eval2 (relative-tolerance tie rule) vs V-proof, largest |d log E_I|")
+    nb.num(g, "pdcTieVevalTwoTables", E5, ("logEI_diff_vs_vproof", "n_gt_1e6"), f_int)
+    ntab = list(nb.get(E5, ("logEI_diff_vs_vproof", "N_of_tables_gt_1e6")))
+    nb.derived(g, "pdcTieVevalTwoNLo", min(ntab), f_int,
+               f"min {E5} :: logEI_diff_vs_vproof > N_of_tables_gt_1e6")
+    nb.derived(g, "pdcTieVevalTwoNHi", max(ntab), f_int,
+               f"max {E5} :: logEI_diff_vs_vproof > N_of_tables_gt_1e6")
+    for k in ("cert_key_disagree_w6a", "cert_key_disagree_vproof", "n_pass_disagree_w6a"):
+        if nb.get(E5, ("frozen_alpha", k)) != 0:
+            raise ValueError(f"V-eval2 frozen-level decision disagreement: {k}")
+    tol2 = nb.rec.regex(VE2MD, r"D0 로그우도가 상대 (1e-\d+) 안인 키를 동률로", 1, float)
+    if tol2 != have["tieTol"]:
+        raise ValueError("V-eval2's tie tolerance differs from the planned prereg-v3 tolerance (H-D4)")
+
+    # -- audit M5: Aer vs dmsim signal fractions over ALL e9_G comparisons ------------------------
+    summ = nb.node(E9)["summary"]
+    vals = {}
+    for k in summ.keys():
+        ent = summ[k]
+        if isinstance(ent, ev.Node) and not ent.is_list and "max_abs_d_eta" in ent:
+            vals[k] = ent["max_abs_d_eta"]
+    kbest = max(vals, key=vals.get)
+    if kbest != "own|K-layered":
+        raise ValueError(f"largest |d eta| now in {kbest}; update methods.tex wording")
+    nb.derived(g, "pdcAerMaxdEtaAny", vals[kbest], f_fix(4),
+               f"max over {E9} :: summary > * > max_abs_d_eta (entries: {', '.join(sorted(vals))})")
+    nb.num(g, "pdcAerOwnKlayeredTables", E9, ("summary", "own|K-layered", "n_tables"), f_int,
+           "files in the verifier's own Aer runs at K-layered")
+    nb.num(g, "pdcAerWSixBPairs", E9, ("summary", "w6b_all120", "n"), f_int, "W6b Aer file-setting pairs")
+
+
+_build_paper_before_pdc_v02 = build_paper
+
+
+def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (see block comment above)
+    _build_paper_before_pdc_v02(nb)
+    build_pdc_v02(nb)
+
+
 if __name__ == "__main__":
     main()

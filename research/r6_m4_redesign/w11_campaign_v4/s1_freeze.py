@@ -43,6 +43,7 @@ PIN_FILES = [
     "w7_campaign/circuits/CALA.qasm", "w7_campaign/circuits/CALB.qasm",
     "w11_campaign_v4/circuits/CALC.qasm", "w11_campaign_v4/circuits/CALD.qasm",
     "w11_campaign_v4/analyst_view.json", "w11_campaign_v4/analyst_allowlist_v4.json",
+    "w11_campaign_v4/referee_v4.py",
 ]
 
 
@@ -135,6 +136,13 @@ def main():
                                 f"{capA + capB} s (sum of caps) + {SAFETY_S:.0f} s, else do not start"))
     campaign = dict(
         format="r6-campaign-v4/1",
+        revision=1,
+        revision_note=("rev 1 (2026-12-07, simulation only, no target data exist): strict replica rule (Job B invalid if a "
+                       "replica KAT is not certified) and the delivery audit before EACH job on exactly the submitted "
+                       "ISA circuits.  Reason: the rev-0 pipeline-error simulation (out/rev0/s5_pipeline_errors_rev0.json) "
+                       "found 9/400 false-certification campaigns for a G<->Q compile swap appearing only in Job B "
+                       "(K-layered).  Rev-0 sha256 a3252589b412947c14eb1d624a4f99db7285000b29f1a44564991358e27a18d2; "
+                       "see campaign_v4_revisions.json."),
         title="R6 campaign v4: H-direct / T5 / (4,4), fixed N_T = 8,192, rule S v3, blind analyst, hard caps",
         status=("FROZEN before any target data.  Simulation only: nothing was submitted to IBM.  All noise and billing "
                 "numbers are assumptions (SPEC sections 6 and 8, R5 model)."),
@@ -174,13 +182,15 @@ def main():
                          "STOP on any order-guard flag in the gate job",
                          "RUN_B iff both KATs PASS; otherwise STOP (no second attempt is registered)"],
                   code="w10_tools/referee/referee.py: gate_decision (pinned)"),
-        job_b_validity=dict(rules=["INVALID if the job is incomplete or malformed",
+        job_b_validity=dict(strict_replica=True,
+                            rules=["INVALID if the job is incomplete or malformed",
                                    "INVALID on canary failure (analyst or referee recheck)",
                                    "INVALID if a replica KAT certifies a wrong key (k^-1 or other)",
+                                   "INVALID if a replica KAT is not certified (strict replica rule, revision 1)",
                                    "INVALID on a KF replica alarm (certification, independence reject, order guard)",
-                                   "INVALID on an order-guard flag of a non-target PUB",
-                                   "VALID_WITH_WARNING if a replica KAT is not certified"],
-                            code="w10_tools/referee/referee.py: job_b_validity (pinned)"),
+                                   "INVALID on an order-guard flag of a non-target PUB"],
+                            code=("w11_campaign_v4/referee_v4.py: job_b_validity / campaign_referee (pinned; wraps the "
+                                  "pinned w10_tools/referee/referee.py and adds the strict replica rule)")),
         outcome_table=dict(
             per_target=["CERTIFIED_CORRECT (certified key = sealed key)", "FALSE_CERTIFICATION (certified key != sealed "
                         "key)", "NOT_CERTIFIED", "NOT_ANALYZED (job not run, cut or invalid)"],
@@ -190,7 +200,7 @@ def main():
                       "partial": "Job B valid, 1-9 CERTIFIED_CORRECT, none false (per-key results only)",
                       "no-conclusion": "pre-submission audit alarm, gate STOP, Job B invalid, job cut by "
                                        "max_execution_time, export refused, or valid job with no certification"},
-            code="w10_tools/referee/referee.py: referee_targets / campaign_referee (pinned)"),
+            code="w11_campaign_v4/referee_v4.py: campaign_referee (wraps X3's referee_targets / campaign_referee)"),
         second_attempt=dict(registered=False,
                             reason=("pre-freeze screen out/s0c_second_attempt.json: the three H3 scenarios pass the gate "
                                     "in ~all trials at 8,192, so a post-STOP attempt cannot raise P(success); where it "
@@ -204,9 +214,11 @@ def main():
             "check every file's sha256 against it) + CALA..CALD.  Never give circuits, laws or manifests to the analyst.",
             "Transpile for the chosen T5 subgraph with optimization_level 0 or 1 and qubits_initially_zero=False; the CZ "
             "count of every circuit must equal the delivered count; record every ISA circuit's sha256 (operator side).",
-            "MANDATORY pre-submission delivery audit by the referee: w10_tools/referee/circuit_audit.referee_circuit_audit "
-            "on the delivered QASM files AND on the transpiled ISA circuits (exported as OpenQASM 3).  Any "
-            "CIRCUIT_KEY_MISMATCH -> do not submit (no conclusion; fix and re-register).",
+            "MANDATORY delivery audit by the referee before EACH job is submitted: "
+            "w10_tools/referee/circuit_audit.referee_circuit_audit on the delivered QASM files AND on exactly the "
+            "transpiled ISA circuits of that job (exported as OpenQASM 3; same sha256 as submitted).  Any "
+            "CIRCUIT_KEY_MISMATCH -> do not submit (no conclusion; fix and re-register).  Job B reuses the audited ISA "
+            "circuits of Job A unchanged (same sha256); re-transpiling between jobs requires a new audit.",
             "Sampler options: no twirling, no dynamical decoupling, no other error mitigation; init_qubits=True; default "
             "rep_delay recorded; shots per PUB exactly as registered; one IBM job per registered job; "
             "max_execution_time = the registered cap (or the lower rolling cap).",

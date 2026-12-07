@@ -6,8 +6,8 @@ executed) and adds the one rule that revision 1 of campaign_v4.json registers:
   STRICT REPLICA RULE: Job B is INVALID if any replica KAT is not certified (verdict NOT_CERTIFIED or NOT_ANALYZED).
   (X3's job_b_validity only warns in that case.)
 
-Why (out/s5_pipeline_errors.json, revision-0 run): a G<->Q compile swap that appears only in Job B gave 9 false-
-certification campaigns out of 400 in K-light-layered noise: both replica KATs failed to certify (warning only) while
+Why (out/rev0/s5_pipeline_errors_rev0.json, revision-0 run): a G<->Q compile swap that appears only in Job B gave 9 false-
+certification campaigns out of 400 in K-layered noise: both replica KATs failed to certify (warning only) while
 swapped targets were certified as d^-1.  With the strict rule such a Job B is invalid.  In every honest scenario of the
 H3 set no replica KAT was ever uncertified (out/s2_oc.json), so the rule costs nothing there.  The rule only blocks,
 so the THEOREM_v4 bound is unchanged (proposition 2).

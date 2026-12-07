@@ -15,8 +15,8 @@ Stage 1 (all keys, T1 tables per key, nested N grid -- counts at N2 = counts at 
 Stage 2 (3 worst keys of S_r, T2 tables, grid around the stage-1 N90): FULL rule S (pairs + independence e-value,
   index split t mod 8 < 2) at thr1(r) and at log(1e7); independence-only rate.
 N90 = smallest N with P >= 0.9 (log-linear interpolation on the grid).  Every wrong-key pass is counted.
-Output: out/f3_power.json
-Run: /Users/topamini/code/양자연구/.venv/bin/python -I f3_power.py <f2_family.json> [workers] [T1] [T2]
+Output: out/f3_stage1.json (mode s1), out/f3_power.json (mode s2; contains stage 1 and stage 2)
+Run: /Users/topamini/code/양자연구/.venv/bin/python -I f3_power.py <f2_family.json> s1|s2 [workers] [T1] [T2]
 """
 import os
 
@@ -37,9 +37,10 @@ sys.path.insert(0, HERE)
 import rule_sr as R  # noqa: E402
 
 F2 = json.load(open(sys.argv[1]))
-WORKERS = int(sys.argv[2]) if len(sys.argv) > 2 else 6
-T1 = int(sys.argv[3]) if len(sys.argv) > 3 else 1000
-T2 = int(sys.argv[4]) if len(sys.argv) > 4 else 600
+MODE = sys.argv[2] if len(sys.argv) > 2 else "s1"
+WORKERS = int(sys.argv[3]) if len(sys.argv) > 3 else 6
+T1 = int(sys.argv[4]) if len(sys.argv) > 4 else 1000
+T2 = int(sys.argv[5]) if len(sys.argv) > 5 else 500
 THR11 = math.log(1e7)
 CRIT1 = ["S_r", "S_11", "S_weak", "C_round", "C_map", "U_round", "U_map"]
 
@@ -84,7 +85,7 @@ def stage1(args):
     Fr = R.stat_candidate(R.cand_round(r, m, m), r)
     Fm = R.stat_candidate(R.cand_map(R.vis_laws(r, Va, Vb)), r)
     base = e["summary"]["N90_an_r"]
-    grid = nested_grid(base, 0.3, 14.0, 30)
+    grid = nested_grid(base, 0.05, 14.0, 40)
     per_key = {}
     for d in range(1, r):
         rng = np.random.default_rng(seed(f"f3s1|{design}|{variant}|{r}|{d}"))
@@ -150,29 +151,37 @@ def stage2(args):
 
 def main():
     t0 = time.time()
-    configs = [(dz, v, r) for dz in ["H", "L"] for v in ["profile", "uniform"] for r in R.PRIMES]
-    with Pool(WORKERS) as pool:
-        s1 = pool.map(stage1, configs, chunksize=1)
-    print(f"stage 1 done {time.time() - t0:.0f}s")
+    if MODE == "s1":
+        configs = [(dz, v, r) for r in sorted(R.PRIMES, reverse=True) for dz in ["H", "L"] for v in ["profile", "uniform"]]
+        with Pool(WORKERS) as pool:
+            s1 = pool.map(stage1, configs, chunksize=1)
+        json.dump(dict(T1=T1, stage1=s1, seconds=time.time() - t0), open(os.path.join(HERE, "out", "f3_stage1.json"), "w"),
+                  default=float)
+        for res in s1:
+            w = {c: max(res["per_key"][d]["N90"][c][0] for d in res["per_key"]) for c in CRIT1}
+            print(res["design"], res["variant"], res["r"], {c: round(v) if math.isfinite(v) else v for c, v in w.items()},
+                  f"{res['seconds']:.0f}s")
+        print(f"stage 1 done {time.time() - t0:.0f}s")
+        return
+    s1 = json.load(open(os.path.join(HERE, "out", "f3_stage1.json")))
     jobs = []
-    for res in s1:
+    for res in s1["stage1"]:
+        res["per_key"] = {int(k): v for k, v in res["per_key"].items()}
         keys = sorted(res["per_key"], key=lambda d: -res["per_key"][d]["N90"]["S_r"][0])[:3]
         res["worst_keys_S_r"] = keys
         for d in keys:
             jobs.append((res["design"], res["variant"], res["r"], d, res["per_key"][d]["N90"]["S_r"][0]))
+    jobs.sort(key=lambda j: -j[2])
     with Pool(WORKERS) as pool:
         s2 = pool.map(stage2, jobs, chunksize=1)
-    print(f"stage 2 done {time.time() - t0:.0f}s")
-    out = dict(T1=T1, T2=T2, stage1=s1, stage2=s2, seconds=time.time() - t0)
-    json.dump(out, open(os.path.join(HERE, "out", "f3_power.json"), "w"), indent=0, default=float)
-    for res in s1:
-        w = {c: max(res["per_key"][d]["N90"][c][0] for d in res["per_key"]) for c in CRIT1}
-        print(res["design"], res["variant"], res["r"], {c: round(v) if math.isfinite(v) else v for c, v in w.items()},
-              f"{res['seconds']:.0f}s")
+    out = dict(T1=s1["T1"], T2=T2, stage1=s1["stage1"], stage2=s2, seconds_stage1=s1["seconds"],
+               seconds_stage2=time.time() - t0)
+    json.dump(out, open(os.path.join(HERE, "out", "f3_power.json"), "w"), default=float)
     for s in s2:
         print(s["design"], s["variant"], s["r"], s["d"], {k: (round(v[0]) if math.isfinite(v[0]) else v[0]) for k, v in
                                                           s["res"]["N90"].items()}, "wrong", s["res"]["wrong_cert"],
               f"{s['seconds']:.0f}s")
+    print(f"stage 2 done {time.time() - t0:.0f}s")
 
 
 if __name__ == "__main__":

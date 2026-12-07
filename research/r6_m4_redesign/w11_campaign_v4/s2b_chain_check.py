@@ -5,7 +5,7 @@ Simulation only.  For sample trials the SAME per-shot records that w11sim drew a
   -> operator export_shots(..., require_metadata_id=True)                   [w10_tools/operator/export_shots.py, pinned]
   -> analyst.analyze() loaded from an ISOLATED directory that holds only the allow-list files
                                                                              [w10_tools/analyst/analyst.py, pinned]
-  -> referee gate_decision (+ referee canary recheck) and campaign_referee  [w10_tools/referee/referee.py, pinned]
+  -> referee gate_decision (+ referee canary recheck) and campaign_referee  [w10_tools/referee/referee.py + w11_campaign_v4/referee_v4.py, pinned]
 and every decision is compared with w11sim's: gate action, outcome, per-table certified key, d_hat, log E_I, KAT
 verdicts, KF alarm, canary, order guard, validity.  Mismatch counts only are written (no IDs, no keys).
 Also: a closure audit of one analyst run in a subprocess (python -I -B, audit hook on open/import) from the isolated
@@ -56,6 +56,7 @@ def main():
     EX = L.load_mod(os.path.join(L.W10, "operator", "export_shots.py"), "export_shots_x4")
     RF = L.load_mod(os.path.join(L.W10, "referee", "referee.py"), "referee_x4")
     sealed = os.path.join(L.W8, "referee_sealed", "sealed_manifest.json")
+    RV4 = L.load_mod(os.path.join(HERE, "referee_v4.py"), "referee_v4_x4")
     iso = isolated_dir(c)
     AN = L.load_mod(os.path.join(iso, "analyst.py"), "analyst_isolated_x4")
     cpath = os.path.join(iso, "campaign_v4.json")
@@ -125,7 +126,7 @@ def main():
                     mism["canary"] += int((not dec["job_flags"]["canary_ok"]) != bool(b["gate"]["canary_fail"][t]))
             if mism["export_refused"]:
                 continue
-            res = RF.campaign_referee(decodes, sealed, c, shot_files=shots)
+            res = RV4.campaign_referee(decodes, sealed, c, shot_files=shots)
             outcomes[res["outcome"]] = outcomes.get(res["outcome"], 0) + 1
             mism["outcome"] += int(res["outcome"] != b["outcome"][t])
             mism["n_ok"] += int(int(res.get("n_certified_correct", 0)) != int(b["n_ok"][t] if t in bpos else 0))

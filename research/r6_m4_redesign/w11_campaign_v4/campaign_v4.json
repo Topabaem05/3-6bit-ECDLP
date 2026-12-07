@@ -1,5 +1,7 @@
 {
  "format": "r6-campaign-v4/1",
+ "revision": 1,
+ "revision_note": "rev 1 (2026-12-07, simulation only, no target data exist): strict replica rule (Job B invalid if a replica KAT is not certified) and the delivery audit before EACH job on exactly the submitted ISA circuits.  Reason: the rev-0 pipeline-error simulation (out/rev0/s5_pipeline_errors_rev0.json) found 9/400 false-certification campaigns for a G<->Q compile swap appearing only in Job B (K-layered).  Rev-0 sha256 a3252589b412947c14eb1d624a4f99db7285000b29f1a44564991358e27a18d2; see campaign_v4_revisions.json.",
  "title": "R6 campaign v4: H-direct / T5 / (4,4), fixed N_T = 8,192, rule S v3, blind analyst, hard caps",
  "status": "FROZEN before any target data.  Simulation only: nothing was submitted to IBM.  All noise and billing numbers are assumptions (SPEC sections 6 and 8, R5 model).",
  "created": "2026-12-07",
@@ -78,15 +80,16 @@
   "code": "w10_tools/referee/referee.py: gate_decision (pinned)"
  },
  "job_b_validity": {
+  "strict_replica": true,
   "rules": [
    "INVALID if the job is incomplete or malformed",
    "INVALID on canary failure (analyst or referee recheck)",
    "INVALID if a replica KAT certifies a wrong key (k^-1 or other)",
+   "INVALID if a replica KAT is not certified (strict replica rule, revision 1)",
    "INVALID on a KF replica alarm (certification, independence reject, order guard)",
-   "INVALID on an order-guard flag of a non-target PUB",
-   "VALID_WITH_WARNING if a replica KAT is not certified"
+   "INVALID on an order-guard flag of a non-target PUB"
   ],
-  "code": "w10_tools/referee/referee.py: job_b_validity (pinned)"
+  "code": "w11_campaign_v4/referee_v4.py: job_b_validity / campaign_referee (pinned; wraps the pinned w10_tools/referee/referee.py and adds the strict replica rule)"
  },
  "outcome_table": {
   "per_target": [
@@ -101,7 +104,7 @@
    "partial": "Job B valid, 1-9 CERTIFIED_CORRECT, none false (per-key results only)",
    "no-conclusion": "pre-submission audit alarm, gate STOP, Job B invalid, job cut by max_execution_time, export refused, or valid job with no certification"
   },
-  "code": "w10_tools/referee/referee.py: referee_targets / campaign_referee (pinned)"
+  "code": "w11_campaign_v4/referee_v4.py: campaign_referee (wraps X3's referee_targets / campaign_referee)"
  },
  "second_attempt": {
   "registered": false,
@@ -306,7 +309,7 @@
  "operator_procedure": [
   "Circuits: X1's w8_hdirect/qasm/<ID>.qasm (bundle pinned by w8_hdirect/qasm/manifest.json, operator side; check every file's sha256 against it) + CALA..CALD.  Never give circuits, laws or manifests to the analyst.",
   "Transpile for the chosen T5 subgraph with optimization_level 0 or 1 and qubits_initially_zero=False; the CZ count of every circuit must equal the delivered count; record every ISA circuit's sha256 (operator side).",
-  "MANDATORY pre-submission delivery audit by the referee: w10_tools/referee/circuit_audit.referee_circuit_audit on the delivered QASM files AND on the transpiled ISA circuits (exported as OpenQASM 3).  Any CIRCUIT_KEY_MISMATCH -> do not submit (no conclusion; fix and re-register).",
+  "MANDATORY delivery audit by the referee before EACH job is submitted: w10_tools/referee/circuit_audit.referee_circuit_audit on the delivered QASM files AND on exactly the transpiled ISA circuits of that job (exported as OpenQASM 3; same sha256 as submitted).  Any CIRCUIT_KEY_MISMATCH -> do not submit (no conclusion; fix and re-register).  Job B reuses the audited ISA circuits of Job A unchanged (same sha256); re-transpiling between jobs requires a new audit.",
   "Sampler options: no twirling, no dynamical decoupling, no other error mitigation; init_qubits=True; default rep_delay recorded; shots per PUB exactly as registered; one IBM job per registered job; max_execution_time = the registered cap (or the lower rolling cap).",
   "PUBs via w10_tools/operator/export_shots.prepare_pubs (circuit metadata {id}); export with export_shots(..., require_metadata_id=True); a refused export ends the campaign with no conclusion.",
   "Analyst: empty directory with the allow-list files only; python -I -B; analyst.analyze(); publish every commitment_sha256 before the referee opens the sealed map.",
@@ -349,7 +352,8 @@
   "w11_campaign_v4/circuits/CALC.qasm": "c67f45d719c075c0f040a5738782130b8fa1684e979b1633447b3b389bb258a8",
   "w11_campaign_v4/circuits/CALD.qasm": "fa68b67bc6baaad35fc7c0c255640d253919e873ce22cb4845e4be3ec67ab21a",
   "w11_campaign_v4/analyst_view.json": "b9c31ea2ad30e9673778e9db13d4559f3386d9aa0e8225b6fbc03981b8bd859f",
-  "w11_campaign_v4/analyst_allowlist_v4.json": "4705238a1af9a1ed904161ce307cda47fc8ce621083e639927743cce6056249f"
+  "w11_campaign_v4/analyst_allowlist_v4.json": "4705238a1af9a1ed904161ce307cda47fc8ce621083e639927743cce6056249f",
+  "w11_campaign_v4/referee_v4.py": "42bd3f6e87ddb5d598e6a30179b49776712ab2c152d14964f9edec5112f88c1f"
  },
  "pins_note": "sha256 of every code / data file the decision path reads (paths relative to research/r6_m4_redesign).  Per-ID circuit hashes are NOT written here (analyst-visible file); the circuit bundle is pinned through the operator-side manifest.",
  "design_screens": {

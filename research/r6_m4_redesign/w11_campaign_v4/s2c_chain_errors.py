@@ -6,7 +6,8 @@ records (with the error injected by s5's hooks) go through export_shots -> analy
 referee, and every decision is compared with w11sim's.  Cases (K-median):
   E2 transposition in A and B (canary + SWAP_ALARM STOP), E5+E7 in B only (Job B invalid),
   E6 sign error (PIPELINE_ERROR STOP), one-stage-wrong single-target circuit with the largest count-level false-cert
-  rate (FALSE_CERTIFICATION without the audit), and an invisible-to-CALA/CALB record permutation (CALC/CALD STOP).
+  rate (FALSE_CERTIFICATION without the audit), an invisible-to-CALA/CALB record permutation (CALC/CALD STOP), and
+  (K-layered) a G<->Q swap in Job B only (strict replica rule of revision 1 -> Job B invalid).
 Mismatch counts only (no IDs, no keys).  Output: out/s2c_chain_errors.json
 Run: OMP_NUM_THREADS=1 TMPDIR=<scratch> /Users/topamini/code/양자연구/.venv/bin/python -I s2c_chain_errors.py [T]
 """
@@ -55,6 +56,7 @@ def main():
     EX = L.load_mod(os.path.join(L.W10, "operator", "export_shots.py"), "export_shots_x4c")
     RF = L.load_mod(os.path.join(L.W10, "referee", "referee.py"), "referee_x4c")
     sealed = os.path.join(L.W8, "referee_sealed", "sealed_manifest.json")
+    RV4 = L.load_mod(os.path.join(HERE, "referee_v4.py"), "referee_v4_x4c")
     iso = B2.isolated_dir(c)
     AN = L.load_mod(os.path.join(iso, "analyst.py"), "analyst_isolated_x4c")
     cpath = os.path.join(iso, "campaign_v4.json")
@@ -63,12 +65,14 @@ def main():
     inv_ab = P5.perm_exact()[1]
     cases = [dict(kind="E2_transpose_ca_cb", jobs=["A", "B"]), dict(kind="E5+E7_separate_and_grouped", jobs=["B"]),
              dict(kind="E6_b_phase_sign_error", jobs=["A", "B"]), stage_case,
-             dict(kind="perm", sigma=list(inv_ab[0]), jobs=["A", "B"])]
+             dict(kind="perm", sigma=list(inv_ab[0]), jobs=["A", "B"]),
+             dict(kind="E1_compile_GQ_swap", jobs=["B"], setting="K-layered")]
     work = tempfile.mkdtemp(prefix="x4_chainerr_", dir=os.environ.get("TMPDIR", "/tmp"))
     res_cases = []
     for spec in cases:
         lf, cf = P5.make_hooks(spec, laws)
-        b = WS.run_batch(c, laws, "K-median", T, f"s2c|{csha[:16]}|{spec['kind']}", rs, law_fn=lf, cell_fn=cf,
+        st = spec.get("setting", "K-median")
+        b = WS.run_batch(c, laws, st, T, f"s2c|{csha[:16]}|{spec['kind']}|{st}", rs, law_fn=lf, cell_fn=cf,
                          keep_cells=True)
         bpos = {int(t): i for i, t in enumerate(b["b_idx"])}
         mism = dict(gate_action=0, outcome=0, n_ok=0, n_false=0, invalid=0)
@@ -93,7 +97,7 @@ def main():
                 if jn == "A":
                     g = RF.gate_decision(dec, RF.referee_kat(dec, sealed, c), c, RF.referee_canary(ex, c))
                     mism["gate_action"] += int((g["action"] == "RUN_B") != bool(b["run_b"][t]))
-            r = RF.campaign_referee(decodes, sealed, c, shot_files=shots)
+            r = RV4.campaign_referee(decodes, sealed, c, shot_files=shots)
             outc[r["outcome"]] = outc.get(r["outcome"], 0) + 1
             mism["outcome"] += int(r["outcome"] != b["outcome"][t])
             mism["n_ok"] += int(int(r.get("n_certified_correct", 0)) != int(b["n_ok"][t]))
