@@ -685,6 +685,7 @@ def remaining_usage(service):
     except Exception as exc:
         return None, f"{type(exc).__name__}: {exc}"[:300]
     rem = None
+    clean = None
     if isinstance(u, dict):
         for k, v in u.items():
             if "remaining" in str(k).lower() and isinstance(v, (int, float)):
@@ -692,7 +693,12 @@ def remaining_usage(service):
         if rem is None and isinstance(u.get("usage_limit_seconds"), (int, float)) and \
                 isinstance(u.get("usage_consumed_seconds"), (int, float)):
             rem = float(u["usage_limit_seconds"]) - float(u["usage_consumed_seconds"])
-    return rem, u
+        # keep only numbers and booleans: account identifiers (instance CRN etc.) are never stored
+        clean = {str(k): v for k, v in u.items() if isinstance(v, (int, float, bool))}
+        clean["_other_keys"] = sorted(str(k) for k, v in u.items() if not isinstance(v, (int, float, bool)))
+    else:
+        clean = dict(_type=type(u).__name__)
+    return rem, clean
 
 
 # ============================================================================================ offline fake backend

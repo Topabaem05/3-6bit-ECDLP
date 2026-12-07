@@ -109,10 +109,23 @@ def kf_alarm(kfrec, spec):
     raise ValueError(spec)
 
 
-def evaluate(cfg, circ, kf, inv, fam, eps, setting):
-    """returns dict of probabilities (None if inputs missing)."""
+def conservative(rec):
+    """honest lower-bound version of a circ record: P(correct label) -> Wilson 95 % lower bound, the rest unchanged."""
+    out = dict(T=rec["T"], P={})
+    for e, P in rec["P"].items():
+        Q = P.copy()
+        Q[e] = M.wilson(int(round(P[e] * rec["T"])), rec["T"])[0]
+        out["P"][e] = Q
+    return out
+
+
+def evaluate(cfg, circ, kf, inv, fam, eps, setting, lower=False):
+    """returns dict of probabilities (None if inputs missing).  lower=True: honest success lower bound (Wilson lower
+    bound for every PUB's correct-label probability and Wilson upper bound for KF alarms)."""
     N8 = circ.get((fam, eps, setting, 8192))
     Nf = circ.get((fam, eps, setting, cfg["Nf"]))
+    if lower and N8 is not None and Nf is not None:
+        N8, Nf = conservative(N8), conservative(Nf)
     kfA = kf.get((fam, eps, setting, cfg["NkfA"]))
     kfB = kf.get((fam, eps, setting, 8192))
     if N8 is None or Nf is None or (cfg["kf"] != "none" and (kfA is None or kfB is None)):
@@ -121,6 +134,10 @@ def evaluate(cfg, circ, kf, inv, fam, eps, setting):
     kat_pass = float(np.prod([P8[k][k] for k in cfg["kats"]])) if cfg["kats"] else 1.0
     aA = kf_alarm(kfA, cfg["kf"]) if cfg["kf"] != "none" else 0.0
     aB = kf_alarm(kfB, cfg["kf"]) if cfg["kf"] != "none" else 0.0
+    if lower:
+        if cfg["kf"] != "none":
+            aA = M.wilson(int(round(aA * kfA["T"])), kfA["T"])[1]
+            aB = M.wilson(int(round(aB * kfB["T"])), kfB["T"])[1]
     gate = kat_pass * (1 - aA)
     valid_base = kat_pass * (1 - aB)               # strict replica rule + KF replica (same law, new draws)
     fc, ok, alarm = {}, {}, {}
@@ -198,6 +215,10 @@ def main(out):
         honest[name] = {}
         for setting in ("K-median", "K-layered", "K-median-x1.5"):
             r = evaluate(cfg, circ, kf, inv, "none", 0.0, setting)
+            if r is not None:
+                lo = evaluate(cfg, circ, kf, inv, "none", 0.0, setting, lower=True)
+                r["success_lower95_conservative"] = lo["success"]
+                r["T_per_pub"] = circ[("none", 0.0, setting, 8192)]["T"]
             honest[name][setting] = r
     M.dumpj(dict(configs=CONFIGS, worst=worst, honest=honest, budget=budgets(), table=table), out)
     print(f"{'config':24s} {'worstFC':>10s} {'family':>10s} {'P(succ) Kmed':>13s} {'Klay':>8s} {'x1.5':>8s} {'caps':>6s} {'pess AB':>8s} ok")
