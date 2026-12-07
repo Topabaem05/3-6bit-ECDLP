@@ -130,6 +130,13 @@
       ]
     },
     {
+      "path": "r6_m4_redesign/verification/v_eval2/VERIFICATION.md",
+      "sha256": "45e79047a007e433915e99631b2ba315885282a7124fd65e729be734d730f79c",
+      "keys": [
+        "regex:D0 로그우도가 상대 (1e-\\d+) 안인 키를 동률로#g1"
+      ]
+    },
+    {
       "path": "r6_m4_redesign/verification/v_eval2/out/e1_A.json",
       "sha256": "75651e37b73df6b8f6adecf3c46b9eeec94158281a03c97c3dee9af735bf9309",
       "keys": [
@@ -158,6 +165,18 @@
       "sha256": "53de9e4bf510141b22d9da06ee865bdd319da5b99d92b4b31cec4a7bff093a01",
       "keys": [
         "summary/max_tvd_own"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/verification/v_eval2/out/e5_rule_crosscheck.json",
+      "sha256": "db14e7af82173ea378820ee78dca1e0d78c7ac15ce40b1f6c44cd91bbcb56b99",
+      "keys": [
+        "frozen_alpha/cert_key_disagree_vproof",
+        "frozen_alpha/cert_key_disagree_w6a",
+        "frozen_alpha/n_pass_disagree_w6a",
+        "logEI_diff_vs_vproof/N_of_tables_gt_1e6/[]",
+        "logEI_diff_vs_vproof/max",
+        "logEI_diff_vs_vproof/n_gt_1e6"
       ]
     },
     {
@@ -195,11 +214,32 @@
       "sha256": "2fa442e010d42b7ddf6b44bc52e151cc6033feb342470b06c95d1b119f3abacb",
       "keys": [
         "summary/own_direct_K-median/3072/max_abs_delta",
+        "summary/own|K-layered/max_abs_d_eta",
+        "summary/own|K-layered/n_tables",
         "summary/own|K-median/max_abs_dP/2048",
         "summary/own|K-median/max_abs_dP/6144",
         "summary/own|K-median/max_abs_dP/8192",
         "summary/own|K-median/max_abs_d_eta",
-        "summary/w6b_all120/max_abs_d_eta"
+        "summary/w6b_1e7|K-median/max_abs_d_eta",
+        "summary/w6b_all120/max_abs_d_eta",
+        "summary/w6b_all120/n",
+        "summary/w6b|K-layered/max_abs_d_eta",
+        "summary/w6b|K-median/max_abs_d_eta"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/verification/v_proof/RESULTS.md",
+      "sha256": "af3e3f38679e785d4f789283a4f37da90b41b1c810243381603af3880185fd7c",
+      "keys": [
+        "regex:최대 ([0-9.]+) nats 다릅니다\\(N ≤ (\\d+)\\)#g1",
+        "regex:최대 ([0-9.]+) nats 다릅니다\\(N ≤ (\\d+)\\)#g2"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/verification/v_proof/out/vp1_compare.json",
+      "sha256": "8b0274d96d090a3e39b5601b25d90ae111bbc54498efc919135f2f9d0da3dd31",
+      "keys": [
+        "max_dEI"
       ]
     },
     {
@@ -228,13 +268,19 @@
         "calibration/A1r_two_point_realisable_fixedN/N=8|alpha=0.1",
         "calibration/A2_anytime_exact_DP/alpha=0.1/max_rate",
         "compare/frozen_decision_disagreements/certified",
-        "compare/tables"
+        "compare/max_logEI_where_dEI_gt_1e6",
+        "compare/tables",
+        "compare/tables_dEI_gt_1e6",
+        "compare/tables_dEI_gt_1e6_not_exact_key_tie"
       ]
     },
     {
       "path": "r6_m4_redesign/w1a_direct/results.json",
       "sha256": "0f66e4c3dfc423492bda940c6346f05d46ef0682934a55586930da9d5f9cab2a",
       "keys": [
+        "package_comparison_d7_44/W1a_T5_common_assignment/[]",
+        "package_comparison_d7_44/package_T5/[]",
+        "package_comparison_d7_44/stages_k/[]",
         "per_constant_best/k10|T5/cz",
         "per_constant_best/k10|path5/cz",
         "per_constant_best/k1|T5/cz",
@@ -373,6 +419,7 @@
         "design_eval/H-direct|T5|4|4|K-median/eta_min",
         "design_eval/H-direct|T5|4|4|K-median/eta_star_min",
         "design_eval/H-direct|T5|4|4|K-median/n90_worst",
+        "design_eval/L-conj|T5|4|4|K-layered/margin_min",
         "design_eval/L-conj|T5|4|4|K-layered/n90_worst",
         "design_eval/L-conj|T5|4|4|K-median/duration_us/[]",
         "design_eval/L-conj|T5|4|4|K-median/eta_min",
@@ -547,7 +594,10 @@
         "theorem/bound_per_key",
         "theorem/bound_product_laws",
         "validity/0.1/a1_max_anytime",
+        "validity/0.1/a2_anytime_max",
         "validity/0.1/a2_max_exact/1024",
+        "validity/0.1/a2_max_exact/32768",
+        "validity/0.1/a2_max_exact/8192",
         "visibility_fit/H-direct/T5/(4,4)/Va/[]",
         "visibility_fit/H-direct/T5/(4,4)/Vb/[]",
         "visibility_fit/L-direct/T5/(4,4)/Va/[]",
@@ -4389,6 +4439,150 @@
       "tex": "4{,}096",
       "source": "derived: key name argmax_k |r6_m4_redesign/verification/v_eval/results.json :: v9_summary > other_designs > LD_4.npz > dp > k| (the key vevalOneLdirectFirstRunDP and vevalOneLdirectRerunDP are read from)",
       "note": ""
+    },
+    {
+      "name": "pdcARegLdirectRefKey",
+      "group": "pdc-v0.2",
+      "value": 266,
+      "tex": "266",
+      "source": "derived: sum of the first numMa entries of r6_m4_redesign/w1a_direct/results.json :: package_comparison_d7_44 > W1a_T5_common_assignment (register a of the L-direct T5 circuit for the package key; all entries sum to czLdirectRefKey)",
+      "note": ""
+    },
+    {
+      "name": "pdcARegSynthFactor",
+      "group": "pdc-v0.2",
+      "value": 4.578947368421052,
+      "tex": "4.6",
+      "source": "derived: aRegPackageTFive / pdcARegLdirectRefKey (full domain: package synthesis -> L-direct synthesis)",
+      "note": ""
+    },
+    {
+      "name": "pdcARegReachFactor",
+      "group": "pdc-v0.2",
+      "value": 4.03030303030303,
+      "tex": "4.0",
+      "source": "derived: pdcARegLdirectRefKey / aRegTotalTFive (L-direct full domain -> R-variant reachable domain)",
+      "note": ""
+    },
+    {
+      "name": "pdcMarginRuleRLconjKlayered",
+      "group": "pdc-v0.2",
+      "value": 0.0003859111277684235,
+      "tex": "0.00039",
+      "source": "r6_m4_redesign/w4_eval/results.json :: design_eval > L-conj|T5|4|4|K-layered > margin_min",
+      "note": "smallest per-shot rule-R margin over keys"
+    },
+    {
+      "name": "pdcValidityFixedN",
+      "group": "pdc-v0.2",
+      "value": 1024,
+      "tex": "1{,}024",
+      "source": "derived: argmax key of r6_m4_redesign/w6_rigorous/results.json :: validity > 0.1 > a2_max_exact (N of validityWSixAFixed)",
+      "note": ""
+    },
+    {
+      "name": "pdcValidityTwoPointAnytime",
+      "group": "pdc-v0.2",
+      "value": 0.023453208117413388,
+      "tex": "0.0235",
+      "source": "r6_m4_redesign/w6_rigorous/results.json :: validity > 0.1 > a2_anytime_max",
+      "note": "two-point laws, exact DP, anytime, alpha = 0.1"
+    },
+    {
+      "name": "pdcValidityVproofFixedN",
+      "group": "pdc-v0.2",
+      "value": 5,
+      "tex": "5",
+      "source": "derived: N parsed from the argmax key of r6_m4_redesign/verification/v_proof/results.json :: calibration > A1*_fixedN > *alpha=0.1",
+      "note": ""
+    },
+    {
+      "name": "pdcTieVproofMaxDiff",
+      "group": "pdc-v0.2",
+      "value": 8.441706937185906,
+      "tex": "8.4",
+      "source": "r6_m4_redesign/verification/v_proof/out/vp1_compare.json :: max_dEI",
+      "note": "largest |log E_I| difference between V-proof and rule_s.py (exact key ties in the D0 fit)"
+    },
+    {
+      "name": "pdcTieVproofTables",
+      "group": "pdc-v0.2",
+      "value": 329,
+      "tex": "329",
+      "source": "r6_m4_redesign/verification/v_proof/results.json :: compare > tables_dEI_gt_1e6",
+      "note": "tables with |d log E_I| > 1e-6 (all exact key ties)"
+    },
+    {
+      "name": "pdcTieVproofMaxLogEI",
+      "group": "pdc-v0.2",
+      "value": -4.241694742123248,
+      "tex": "\\ensuremath{-}4.2",
+      "source": "r6_m4_redesign/verification/v_proof/results.json :: compare > max_logEI_where_dEI_gt_1e6",
+      "note": "largest log E_I on those tables"
+    },
+    {
+      "name": "pdcTieVproofMaxN",
+      "group": "pdc-v0.2",
+      "value": 16,
+      "tex": "16",
+      "source": "r6_m4_redesign/verification/v_proof/RESULTS.md :: regex /최대 ([0-9.]+) nats 다릅니다\\(N ≤ (\\d+)\\)/ group 2",
+      "note": ""
+    },
+    {
+      "name": "pdcTieVevalTwoMaxDiff",
+      "group": "pdc-v0.2",
+      "value": 0.015455576038220897,
+      "tex": "0.015",
+      "source": "r6_m4_redesign/verification/v_eval2/out/e5_rule_crosscheck.json :: logEI_diff_vs_vproof > max",
+      "note": "V-eval2 (relative-tolerance tie rule) vs V-proof, largest |d log E_I|"
+    },
+    {
+      "name": "pdcTieVevalTwoTables",
+      "group": "pdc-v0.2",
+      "value": 2,
+      "tex": "2",
+      "source": "r6_m4_redesign/verification/v_eval2/out/e5_rule_crosscheck.json :: logEI_diff_vs_vproof > n_gt_1e6",
+      "note": ""
+    },
+    {
+      "name": "pdcTieVevalTwoNLo",
+      "group": "pdc-v0.2",
+      "value": 256,
+      "tex": "256",
+      "source": "derived: min r6_m4_redesign/verification/v_eval2/out/e5_rule_crosscheck.json :: logEI_diff_vs_vproof > N_of_tables_gt_1e6",
+      "note": ""
+    },
+    {
+      "name": "pdcTieVevalTwoNHi",
+      "group": "pdc-v0.2",
+      "value": 6144,
+      "tex": "6{,}144",
+      "source": "derived: max r6_m4_redesign/verification/v_eval2/out/e5_rule_crosscheck.json :: logEI_diff_vs_vproof > N_of_tables_gt_1e6",
+      "note": ""
+    },
+    {
+      "name": "pdcAerMaxdEtaAny",
+      "group": "pdc-v0.2",
+      "value": 0.001334102114073421,
+      "tex": "0.0013",
+      "source": "derived: max over r6_m4_redesign/verification/v_eval2/out/e9_G.json :: summary > * > max_abs_d_eta (entries: own|K-layered, own|K-median, w6b_1e7|K-median, w6b_all120, w6b|K-layered, w6b|K-median)",
+      "note": ""
+    },
+    {
+      "name": "pdcAerOwnKlayeredTables",
+      "group": "pdc-v0.2",
+      "value": 3,
+      "tex": "3",
+      "source": "r6_m4_redesign/verification/v_eval2/out/e9_G.json :: summary > own|K-layered > n_tables",
+      "note": "files in the verifier's own Aer runs at K-layered"
+    },
+    {
+      "name": "pdcAerWSixBPairs",
+      "group": "pdc-v0.2",
+      "value": 120,
+      "tex": "120",
+      "source": "r6_m4_redesign/verification/v_eval2/out/e9_G.json :: summary > w6b_all120 > n",
+      "note": "W6b Aer file-setting pairs"
     },
     {
       "name": "MfourHVerdict",

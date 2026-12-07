@@ -66,12 +66,13 @@ def main():
     cases = [dict(kind="E2_transpose_ca_cb", jobs=["A", "B"]), dict(kind="E5+E7_separate_and_grouped", jobs=["B"]),
              dict(kind="E6_b_phase_sign_error", jobs=["A", "B"]), stage_case,
              dict(kind="perm", sigma=list(inv_ab[0]), jobs=["A", "B"]),
-             dict(kind="E1_compile_GQ_swap", jobs=["B"], setting="K-layered")]
+             dict(kind="E1_compile_GQ_swap", jobs=["B"], setting="K-layered", T=300)]
     work = tempfile.mkdtemp(prefix="x4_chainerr_", dir=os.environ.get("TMPDIR", "/tmp"))
     res_cases = []
     for spec in cases:
         lf, cf = P5.make_hooks(spec, laws)
         st = spec.get("setting", "K-median")
+        T0, T = T, spec.get("T", T)
         b = WS.run_batch(c, laws, st, T, f"s2c|{csha[:16]}|{spec['kind']}|{st}", rs, law_fn=lf, cell_fn=cf,
                          keep_cells=True)
         bpos = {int(t): i for i, t in enumerate(b["b_idx"])}
@@ -105,7 +106,10 @@ def main():
             if t in bpos:
                 mism["invalid"] += int((r["trail"][-1].get("validity") == "INVALID") != bool(b["invalid"][t]))
         res_cases.append(dict(case={k: v for k, v in spec.items() if k != "d"}, trials=T, referee_outcomes=outc,
+                              b_runs_with_replica_not_certified=(int(b["jobB"]["replica_not_cert"].sum())
+                                                                 if b["jobB"] is not None else 0),
                               mismatches=mism))
+        T = T0
         print(spec["kind"], outc, mism, round(time.time() - t0, 1), flush=True)
     shutil.rmtree(work, ignore_errors=True)
     shutil.rmtree(iso, ignore_errors=True)

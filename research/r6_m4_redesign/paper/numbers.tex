@@ -971,6 +971,44 @@
 % derived: key name argmax_k |r6_m4_redesign/verification/v_eval/results.json :: v9_summary > other_designs > LD_4.npz > dp > k| (the key vevalOneLdirectFirstRunDP and vevalOneLdirectRerunDP are read from)
 \newcommand{\appVevalOneLdirectN}{4{,}096}
 
+% ---- pdc-v0.2 ----------------------------------------------------
+% derived: sum of the first numMa entries of r6_m4_redesign/w1a_direct/results.json :: package_comparison_d7_44 > W1a_T5_common_assignment (register a of the L-direct T5 circuit for the package key; all entries sum to czLdirectRefKey)
+\newcommand{\pdcARegLdirectRefKey}{266}
+% derived: aRegPackageTFive / pdcARegLdirectRefKey (full domain: package synthesis -> L-direct synthesis)
+\newcommand{\pdcARegSynthFactor}{4.6}
+% derived: pdcARegLdirectRefKey / aRegTotalTFive (L-direct full domain -> R-variant reachable domain)
+\newcommand{\pdcARegReachFactor}{4.0}
+% r6_m4_redesign/w4_eval/results.json :: design_eval > L-conj|T5|4|4|K-layered > margin_min  [smallest per-shot rule-R margin over keys]
+\newcommand{\pdcMarginRuleRLconjKlayered}{0.00039}
+% derived: argmax key of r6_m4_redesign/w6_rigorous/results.json :: validity > 0.1 > a2_max_exact (N of validityWSixAFixed)
+\newcommand{\pdcValidityFixedN}{1{,}024}
+% r6_m4_redesign/w6_rigorous/results.json :: validity > 0.1 > a2_anytime_max  [two-point laws, exact DP, anytime, alpha = 0.1]
+\newcommand{\pdcValidityTwoPointAnytime}{0.0235}
+% derived: N parsed from the argmax key of r6_m4_redesign/verification/v_proof/results.json :: calibration > A1*_fixedN > *alpha=0.1
+\newcommand{\pdcValidityVproofFixedN}{5}
+% r6_m4_redesign/verification/v_proof/out/vp1_compare.json :: max_dEI  [largest |log E_I| difference between V-proof and rule_s.py (exact key ties in the D0 fit)]
+\newcommand{\pdcTieVproofMaxDiff}{8.4}
+% r6_m4_redesign/verification/v_proof/results.json :: compare > tables_dEI_gt_1e6  [tables with |d log E_I| > 1e-6 (all exact key ties)]
+\newcommand{\pdcTieVproofTables}{329}
+% r6_m4_redesign/verification/v_proof/results.json :: compare > max_logEI_where_dEI_gt_1e6  [largest log E_I on those tables]
+\newcommand{\pdcTieVproofMaxLogEI}{\ensuremath{-}4.2}
+% r6_m4_redesign/verification/v_proof/RESULTS.md :: regex /최대 ([0-9.]+) nats 다릅니다\(N ≤ (\d+)\)/ group 2
+\newcommand{\pdcTieVproofMaxN}{16}
+% r6_m4_redesign/verification/v_eval2/out/e5_rule_crosscheck.json :: logEI_diff_vs_vproof > max  [V-eval2 (relative-tolerance tie rule) vs V-proof, largest |d log E_I|]
+\newcommand{\pdcTieVevalTwoMaxDiff}{0.015}
+% r6_m4_redesign/verification/v_eval2/out/e5_rule_crosscheck.json :: logEI_diff_vs_vproof > n_gt_1e6
+\newcommand{\pdcTieVevalTwoTables}{2}
+% derived: min r6_m4_redesign/verification/v_eval2/out/e5_rule_crosscheck.json :: logEI_diff_vs_vproof > N_of_tables_gt_1e6
+\newcommand{\pdcTieVevalTwoNLo}{256}
+% derived: max r6_m4_redesign/verification/v_eval2/out/e5_rule_crosscheck.json :: logEI_diff_vs_vproof > N_of_tables_gt_1e6
+\newcommand{\pdcTieVevalTwoNHi}{6{,}144}
+% derived: max over r6_m4_redesign/verification/v_eval2/out/e9_G.json :: summary > * > max_abs_d_eta (entries: own|K-layered, own|K-median, w6b_1e7|K-median, w6b_all120, w6b|K-layered, w6b|K-median)
+\newcommand{\pdcAerMaxdEtaAny}{0.0013}
+% r6_m4_redesign/verification/v_eval2/out/e9_G.json :: summary > own|K-layered > n_tables  [files in the verifier's own Aer runs at K-layered]
+\newcommand{\pdcAerOwnKlayeredTables}{3}
+% r6_m4_redesign/verification/v_eval2/out/e9_G.json :: summary > w6b_all120 > n  [W6b Aer file-setting pairs]
+\newcommand{\pdcAerWSixBPairs}{120}
+
 % ---- M4H ---------------------------------------------------------
 % placeholder (M4H running)  [final M4H verdict]
 \newcommand{\MfourHVerdict}{\MfourHPending}

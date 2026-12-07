@@ -9,6 +9,8 @@
 import sys, os, json, math, time
 import numpy as np
 import scipy.fft as sfft
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lib_lelli import success_from_shots
 
 CONFIGS = {
     # name: (structure, n, d, t, shots list)
@@ -131,15 +133,13 @@ def run_config(name, structure, n, d, t, shots, seed=20261207):
     for S in shots:
         e = dict(expected_direct_hits=S * p_dir, P_success_direct_only=-math.expm1(S * math.log1p(-p_dir)))
         if n <= 600:
-            e["expected_pair_hits_all_pairs"] = S * (S - 1) / 2 * pair_sq   # includes pairs with dk = 0? no: see note
+            e["expected_pair_hits_all_pairs"] = S * (S - 1) / 2 * pair_sq   # pairs with equal (r, s) and different k mod n
         if keep_full and S <= 64:
             flat = full.reshape(-1) / full.sum()
             T = 400_000
             draws = rng.choice(flat.size, size=(T, S), p=flat)
             rr, rem = np.divmod(draws, M * M)
             jj, kk = np.divmod(rem, M)
-            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-            from lib_lelli import success_from_shots
             succ, nd = success_from_shots(jj % n, kk % n, rr, n, d, "direct+pairs")
             e["P_success_code_MC"] = float(succ.mean())
             e["MC_trials"] = T

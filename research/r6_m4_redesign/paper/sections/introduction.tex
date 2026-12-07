@@ -17,10 +17,10 @@ statistically certified answer to a question whose answer the analyst does not k
 \paragraph{Small elliptic-curve runs already exist.}
 Several recent preprints and public repositories report Shor-type circuits for small
 elliptic-curve discrete-logarithm (ECDLP) instances executed on IBM hardware; we review them in
-Section~\ref{sec:background} and summarise here what their papers, code and data show. In
-Tippeconnic's experiments the group is replaced by arithmetic on discrete-log indices, so that the
-controlled addition of $Q$ carries the key as a constant, and a run counts as successful if the
-key is among the decodings of the most frequent outcomes~\citep{Tippeconnic2025}. A Q-Day Prize
+Section~\ref{sec:background} and summarise here what their papers, code and data show. As
+described in Tippeconnic's preprint~\citep{Tippeconnic2025}, the group is replaced by arithmetic on
+discrete-log indices, so that the controlled addition of $Q$ carries the key as a constant, and a
+run counts as successful if the key is among the decodings of the most frequent outcomes. A Q-Day Prize
 submission by Lelli runs semiclassical dynamic circuits on IBM devices, by our reading of its code
 with a similar index encoding, and counts a run as successful if any measured candidate passes the
 classical check $[d]G=Q$. Aoki proposes a permutation test with a pre-registered confirmation run
@@ -29,8 +29,9 @@ IBM device. A repository by TEYGU Security Research, first committed the day bef
 reports recovering all non-zero keys of a smaller prime-order curve on an IBM Heron~r2 device with
 a key-free table oracle and a full (not semiclassical) inverse QFT; each key is decided by a
 likelihood maximum in a script that also holds the keys, and no false-certification bound or null
-control is reported. Gidney and Adam argued that such a pipeline must be shown to fail when the
-device output is replaced by random numbers.
+control is reported. Gidney argued that a method must be shown to fail when it should,
+and Adam showed that one such pipeline still recovers keys when the device output is replaced by
+operating-system random numbers.
 \todo{cite Lelli, Aoki, TEYGU, Gidney and Adam here once bibliography entries for these
 web-only sources exist (keys proposed in r7\_literature/PRIOR\_ART\_CHECK.md, Section six)}
 
@@ -38,7 +39,7 @@ web-only sources exist (keys proposed in r7\_literature/PRIOR\_ART\_CHECK.md, Se
 A success criterion is informative only if it is rarely met when the device output carries no
 information about the key. We call the probability that a criterion is met when the device output
 is replaced by uniformly random outcomes its \emph{null pass rate}. Our re-computation for two
-published criteria, as we read them, gives large values. The criterion of~\citep{Tippeconnic2025}
+published criteria, as we read them, gives substantial values. The criterion of~\citep{Tippeconnic2025}
 (the key is among the decodings of the \icTippTopK{} most frequent invertible outcomes) is met in
 \icTippPassUniform{} of \icNullTrialsPrior{} simulated runs with \icTippShots{} uniformly random
 shots. The any-candidate criterion, with \icLelliShots{} uniformly random candidates, includes the
@@ -54,7 +55,7 @@ most \boundClassI{} per target under any i.i.d.\ product law, which includes uni
 \paragraph{Question and scope.}
 This paper therefore does not ask whether a small ECDLP circuit can be executed on current
 hardware, but whether such a run can be judged by a method whose probability of certifying a wrong
-key is proved small, whose analyst can be kept blind, and whose cost fits a free-tier budget. We
+key is proved small, whose analyst can by design be kept blind, and whose cost fits a free-tier budget. We
 develop such a method and test it, only in classical simulation under an assumed noise model, on
 the group of order $r=\numGroupOrder$ of $E(\mathbb{F}_{\numFieldP})\colon
 y^2=x^3+\numCurveA x+\numCurveB$ for all keys $d=1,\dots,\numKeys$. The target is an IBM
@@ -93,13 +94,14 @@ below, a statement limited by the scope of that search. The contributions are:
   result: the statistic first proposed in the specification leaves the protected class under a
   twofold noise increase, and a double-centred statistic repairs this (Section~\ref{sec:cert}).
 \item \textbf{A campaign protocol that is blind by design.} Known-answer tests (KATs) gate the run
-  and set the target shot count from KAT data only, bit-pattern canaries detect record-mapping
-  errors, a referee holds the sealed file-to-key map, and \ruleS{} is applied mechanically. Blinding
+  and, in campaign v3, set the target shot count from KAT data only; bit-pattern canaries detect
+  record-mapping errors, a referee holds the sealed file-to-key map, and \ruleS{} is applied
+  mechanically. Blinding
   holds only if an isolated analyst receives nothing but allow-listed files. In our repository the
   current file IDs are exposed and the v3 analysis tools cannot run on allow-listed files alone;
   analyst isolation is criterion H6 of the running milestone M4H (Section~\ref{sec:limits}).
-\item \textbf{A null-pass-rate lens.} Following the random-substitution controls advocated by
-  Gidney and Adam, we propose to report with every success criterion its null pass rate, compute it
+\item \textbf{A null-pass-rate lens.} Following the random-substitution controls argued for by
+  Gidney and demonstrated by Adam, we propose to report with every success criterion its null pass rate, compute it
   for two published criteria, and bound it for \ruleS{} by the theorem and by uniform,
   product-of-marginals and other-key null simulations.
 \item \textbf{Key-free, table-keyed compilation.} Each controlled point addition
@@ -131,8 +133,9 @@ below, a statement limited by the scope of that search. The contributions are:
   probability of certifying a wrong key but cannot show that a correct key came from a quantum
   computation, a limit that Aoki also argues; the verdict uses seven interpretation decisions taken
   without user confirmation; blinding is not implemented; the budget margin depends on a per-shot
-  cost that was never measured, and the only recorded value (\icShotCostRFiveLo--%
-  \icShotCostRFiveHi~ms, from unsourced job times of the original package) exceeds the
+  cost that was never measured, and the only recorded value,
+  \icShotCostRFiveLo--\icShotCostRFiveHi~ms from unsourced job times of the original package,
+  exceeds the
   \perShotThrOneTwoS~ms break-even of the worst allowed path; campaign v4 is not yet registered;
   and all verifiers are agents of the same model (Section~\ref{sec:limits}).
 \end{enumerate}
