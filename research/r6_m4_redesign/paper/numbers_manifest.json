@@ -2,7 +2,7 @@
   "generated_by": "paper/scripts/make_numbers.py",
   "caveat": "Simulation-only, assumed noise model; nothing was run on hardware.",
   "m4h": {
-    "mode": "off",
+    "mode": "auto",
     "file": "r6_m4_redesign/verification/v_eval3/results.json",
     "used": false,
     "unresolved": []
@@ -122,6 +122,9 @@
       "keys": [
         "v9_summary/hdirect_max_abs_deta_uniform",
         "v9_summary/hdirect_max_abs_dp",
+        "v9_summary/other_designs/LD_4.npz/dp/1024",
+        "v9_summary/other_designs/LD_4.npz/dp/1369",
+        "v9_summary/other_designs/LD_4.npz/dp/2048",
         "v9_summary/other_designs/LD_4.npz/dp/4096",
         "v9_summary/other_designs/LD_4_r2.npz/dp/4096"
       ]
@@ -146,6 +149,7 @@
         "summary/max_dev",
         "summary/mutations",
         "summary/mutations_rejected_both",
+        "summary/pass_path1",
         "summary/pass_path2"
       ]
     },
@@ -396,6 +400,13 @@
       "sha256": "5264803c2cc4d33c8a6e52443910c6e5280513afcea3b6f9681cad3f29f9dad8",
       "keys": [
         "<full text>"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/w5_campaign/w5lib.py",
+      "sha256": "067c8c52ea575f1dda4e78c60c0efabd30f8ea06b146355440d633f67b868a3b",
+      "keys": [
+        "regex:e_ro=min\\(([0-9.]+), s\\[\"e_ro\"\\] \\* f\\)#g1"
       ]
     },
     {
@@ -2076,6 +2087,14 @@
       "note": ""
     },
     {
+      "name": "nDeval",
+      "group": "verification_v_eval2",
+      "value": 6144,
+      "tex": "6{,}144",
+      "source": "derived: key name r6_m4_redesign/verification/v_eval2/out/e6_D.json :: fixed > 6144 (the key vevalMinPSixK and vevalTrialsPerKey are read from; asserted equal to the smallest K-median N_T in w7_campaign/out/s3_oc.json)",
+      "note": ""
+    },
+    {
       "name": "vevalMinPFiveK",
       "group": "verification_v_eval2",
       "value": 0.9979,
@@ -2978,6 +2997,14 @@
       "tex": "96",
       "source": "r6_m4_redesign/verification/v_eval2/out/e2_B.json :: summary > blocks",
       "note": ""
+    },
+    {
+      "name": "vevalTwoBlocksPathOne",
+      "group": "design_extra",
+      "value": 96,
+      "tex": "96",
+      "source": "r6_m4_redesign/verification/v_eval2/out/e2_B.json :: summary > pass_path1",
+      "note": "blocks passing the verifier's own unitary path"
     },
     {
       "name": "vevalTwoBlocksPathTwo",
@@ -3980,14 +4007,6 @@
       "note": ""
     },
     {
-      "name": "nDeval",
-      "group": "paper_extra",
-      "value": 6144,
-      "tex": "6{,}144",
-      "source": "derived: min key of r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol_rows > 0 > N_T_hist (smallest N_T chosen at K-median)",
-      "note": ""
-    },
-    {
       "name": "nGridFourZeroNineSix",
       "group": "paper_extra",
       "value": 4096,
@@ -4321,6 +4340,54 @@
       "value": "2026-12-07",
       "tex": "2026-12-07",
       "source": "r7_literature/PRIOR_ART_CHECK.md :: regex /작성일: (\\d{4}-\\d{2}-\\d{2})/ group 1",
+      "note": ""
+    },
+    {
+      "name": "appROneNAdditive",
+      "group": "appendix-v0.2",
+      "value": 64,
+      "tex": "64",
+      "source": "r1_qasm_audit/results.json :: goal6_noise_actual > additive > n_settings",
+      "note": "R1 settings, additive variant"
+    },
+    {
+      "name": "appROneEtaMaxAdditive",
+      "group": "appendix-v0.2",
+      "value": 0.007462296487703953,
+      "tex": "0.0075",
+      "source": "r1_qasm_audit/results.json :: goal6_noise_actual > additive > eta_range > 1",
+      "note": "largest fitted signal fraction of the package circuit, additive variant"
+    },
+    {
+      "name": "appROneNBudgeted",
+      "group": "appendix-v0.2",
+      "value": 32,
+      "tex": "32",
+      "source": "r1_qasm_audit/results.json :: goal6_noise_actual > budgeted > n_settings",
+      "note": "R1 settings, budgeted variant"
+    },
+    {
+      "name": "appROneEtaMaxBudgeted",
+      "group": "appendix-v0.2",
+      "value": 0.014391269717282109,
+      "tex": "0.0144",
+      "source": "r1_qasm_audit/results.json :: goal6_noise_actual > budgeted > eta_range > 1",
+      "note": "largest fitted signal fraction of the package circuit, budgeted variant"
+    },
+    {
+      "name": "appEroCap",
+      "group": "appendix-v0.2",
+      "value": 0.5,
+      "tex": "0.5",
+      "source": "r6_m4_redesign/w5_campaign/w5lib.py :: regex /e_ro=min\\(([0-9.]+), s\\[\"e_ro\"\\] \\* f\\)/ group 1",
+      "note": ""
+    },
+    {
+      "name": "appVevalOneLdirectN",
+      "group": "appendix-v0.2",
+      "value": 4096,
+      "tex": "4{,}096",
+      "source": "derived: key name argmax_k |r6_m4_redesign/verification/v_eval/results.json :: v9_summary > other_designs > LD_4.npz > dp > k| (the key vevalOneLdirectFirstRunDP and vevalOneLdirectRerunDP are read from)",
       "note": ""
     },
     {

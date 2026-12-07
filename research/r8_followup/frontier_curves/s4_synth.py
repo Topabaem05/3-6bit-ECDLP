@@ -376,9 +376,12 @@ def job(args):
                     continue
                 phys, nsw = res
                 ncz = phys.count_ops().get("cz", 0)
-                lows.append(dict(cand=ci, placement=pl, seed=s, cz=ncz, restore_swaps=nsw))
-                if best is None or ncz < best[0]:
+                dv = verify(phys, lay, pl, pi_used, r, L)
+                lows.append(dict(cand=ci, placement=pl, seed=s, cz=ncz, restore_swaps=nsw, dev=dv))
+                if dv < 1e-9 and (best is None or ncz < best[0]):
                     best = (ncz, phys, pl, ci)
+    n_bad = sum(1 for x in lows if x["dev"] >= 1e-9)
+    lows = [x for x in lows if x["dev"] < 1e-9]
     dev = verify(best[1], lay, best[2], pi_used, r, L)
     czs = sorted(x["cz"] for x in lows)
     ops = best[1].count_ops()
@@ -386,7 +389,7 @@ def job(args):
                 layout=layout, best_cz=best[0], best_cz_depth=cz_depth(best[1]), best_sx=int(ops.get("sx", 0)),
                 best_x=int(ops.get("x", 0)), verify_max_dev=dev, verified=bool(dev < 1e-9),
                 lowered_cz_quartiles=[czs[0], czs[len(czs) // 4], czs[len(czs) // 2], czs[3 * len(czs) // 4], czs[-1]],
-                n_lowered=len(lows),
+                n_lowered=len(lows), n_lowered_failed_verify=n_bad,
                 proxy_best=hl[0]["proxy"], proxy_median=hl[len(hl) // 2]["proxy"],
                 proxy_fullcontrol_best=min(h["proxy_fullcontrol"] for h in hl),
                 ngates_best=hl[0]["ngates"], ngates_median=sorted(h["ngates"] for h in hl)[len(hl) // 2],

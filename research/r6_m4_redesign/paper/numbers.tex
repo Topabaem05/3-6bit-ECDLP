@@ -3,7 +3,7 @@
 % derived from such values by the stated formula.  Simulation-only results under an assumed
 % noise model; nothing was run on quantum hardware.
 % No file-ID -> key mapping and no per-key data in file-ID order appear here.
-% M4H placeholders: mode=off, final verdict used=False
+% M4H placeholders: mode=auto, final verdict used=False
 %
 \newcommand{\MfourHPending}{\textbf{[pending M4H]}}
 
@@ -370,6 +370,8 @@
 % ---- verification_v_eval2 ----------------------------------------
 % r6_m4_redesign/verification/v_eval2/out/e6_D.json :: fixed > 6144 > min_p
 \newcommand{\vevalMinPSixK}{1.0000}
+% derived: key name r6_m4_redesign/verification/v_eval2/out/e6_D.json :: fixed > 6144 (the key vevalMinPSixK and vevalTrialsPerKey are read from; asserted equal to the smallest K-median N_T in w7_campaign/out/s3_oc.json)
+\newcommand{\nDeval}{6{,}144}
 % r6_m4_redesign/verification/v_eval2/out/e6_D.json :: fixed > 5120 > min_p
 \newcommand{\vevalMinPFiveK}{0.9979}
 % r6_m4_redesign/verification/v_eval2/out/e6_D.json :: fixed > 6144 > trials_per_key
@@ -604,6 +606,8 @@
 \newcommand{\vevalTwoViolPlanted}{40}
 % r6_m4_redesign/verification/v_eval2/out/e2_B.json :: summary > blocks
 \newcommand{\vevalTwoBlocks}{96}
+% r6_m4_redesign/verification/v_eval2/out/e2_B.json :: summary > pass_path1  [blocks passing the verifier's own unitary path]
+\newcommand{\vevalTwoBlocksPathOne}{96}
 % r6_m4_redesign/verification/v_eval2/out/e2_B.json :: summary > pass_path2
 \newcommand{\vevalTwoBlocksPathTwo}{96}
 % r6_m4_redesign/verification/v_eval2/out/e2_B.json :: summary > max_dev
@@ -866,8 +870,6 @@
 \newcommand{\aerBugTvd}{0.205}
 % derived: parsed from key name r6_m4_redesign/w6_rigorous/out/s5_power.json :: summary > * > N99_by_key
 \newcommand{\pNNinetyNine}{0.99}
-% derived: min key of r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol_rows > 0 > N_T_hist (smallest N_T chosen at K-median)
-\newcommand{\nDeval}{6{,}144}
 % derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol > NT_grid contains 4096
 \newcommand{\nGridFourZeroNineSix}{4{,}096}
 % derived: r6_m4_redesign/w7_campaign/out/s3_oc.json :: protocol > NT_grid contains 6144
@@ -954,6 +956,20 @@
 \newcommand{\icARegLdirectFullTFive}{256}
 % r7_literature/PRIOR_ART_CHECK.md :: regex /작성일: (\d{4}-\d{2}-\d{2})/ group 1
 \newcommand{\icPriorArtDate}{2026-12-07}
+
+% ---- appendix-v0.2 -----------------------------------------------
+% r1_qasm_audit/results.json :: goal6_noise_actual > additive > n_settings  [R1 settings, additive variant]
+\newcommand{\appROneNAdditive}{64}
+% r1_qasm_audit/results.json :: goal6_noise_actual > additive > eta_range > 1  [largest fitted signal fraction of the package circuit, additive variant]
+\newcommand{\appROneEtaMaxAdditive}{0.0075}
+% r1_qasm_audit/results.json :: goal6_noise_actual > budgeted > n_settings  [R1 settings, budgeted variant]
+\newcommand{\appROneNBudgeted}{32}
+% r1_qasm_audit/results.json :: goal6_noise_actual > budgeted > eta_range > 1  [largest fitted signal fraction of the package circuit, budgeted variant]
+\newcommand{\appROneEtaMaxBudgeted}{0.0144}
+% r6_m4_redesign/w5_campaign/w5lib.py :: regex /e_ro=min\(([0-9.]+), s\["e_ro"\] \* f\)/ group 1
+\newcommand{\appEroCap}{0.5}
+% derived: key name argmax_k |r6_m4_redesign/verification/v_eval/results.json :: v9_summary > other_designs > LD_4.npz > dp > k| (the key vevalOneLdirectFirstRunDP and vevalOneLdirectRerunDP are read from)
+\newcommand{\appVevalOneLdirectN}{4{,}096}
 
 % ---- M4H ---------------------------------------------------------
 % placeholder (M4H running)  [final M4H verdict]

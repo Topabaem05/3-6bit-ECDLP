@@ -969,7 +969,6 @@ def main():
     nb = Numbers()
     build(nb)
     build_paper(nb)
-    build_appendix_v02(nb)  # appendix / back-matter block at the end of this file (v0.2)
     m4h = add_m4h(nb, args.m4h)
     write(nb, m4h)
     print(f"wrote {OUT_TEX} ({len(nb.items)} macros; M4H used={m4h['used']})")
@@ -1071,6 +1070,62 @@ _build_paper_before_intro_v02 = build_paper
 def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (see block comment above)
     _build_paper_before_intro_v02(nb)
     build_intro_v02(nb)
+
+
+# ===========================================================================
+# v0.2 block -- owner: sections/appendix.tex and sections/backmatter.tex.  Added 2026-12-07.
+# Macro names start with "app" to avoid collisions with other blocks.  Audit v0.1 items:
+# m1 (the R1 settings span two noise-model variants), m10 (the N label of interpretation
+# decision 5 is bound to its own evidence key), plus the readout-error cap of the
+# K-median x f scenarios.  Chained onto build_paper() like the block above; must stay above
+# the __main__ guard.
+# ===========================================================================
+
+def build_appendix_v02(nb: Numbers):
+    R = "r6_m4_redesign/"
+    R1R = "r1_qasm_audit/results.json"
+    VE1 = R + "verification/v_eval/results.json"
+    W5LIB = R + "w5_campaign/w5lib.py"
+    W4LIB = R + "w4_eval/w4lib.py"
+    MG = R + "w6_rigorous/out/s5b_margins.json"
+    g = "appendix-v0.2"
+
+    # m1: the R1 audit grid of the original package circuit uses two noise-model variants.
+    for var, lab in (("additive", "Additive"), ("budgeted", "Budgeted")):
+        nb.num(g, f"appROneN{lab}", R1R, ("goal6_noise_actual", var, "n_settings"), f_int,
+               f"R1 settings, {var} variant")
+        nb.num(g, f"appROneEtaMax{lab}", R1R, ("goal6_noise_actual", var, "eta_range", 1), f_fix(4),
+               f"largest fitted signal fraction of the package circuit, {var} variant")
+
+    # K-median x f: e_ro is multiplied by f with a cap; check that no factor used reaches the cap.
+    cap = nb.regex(g, "appEroCap", W5LIB, r'e_ro=min\(([0-9.]+), s\["e_ro"\] \* f\)', lambda v: f"{v:g}")
+    ero_km = float(re.search(r"^_KM = dict\(.*?e_ro=([0-9.e\-]+)", nb.rec.text(W4LIB), re.M).group(1))
+    fmax = max(float(f) for f in nb.get(MG, ("factors",)))
+    if fmax * ero_km >= cap:
+        raise SystemExit(f"readout cap {cap} reached at factor {fmax}: revise the appendix wording")
+
+    # m10: N of the first-iteration rule-R Aer comparison of L-direct (decision 5) is the key of the
+    # quoted deviation in the same evidence object, not a campaign-v3 grid literal.
+    od = nb.node(VE1)["v9_summary"]["other_designs"]
+    dp1 = od["LD_4.npz"]["dp"]
+    kmax = max(dp1.keys(), key=lambda k: abs(dp1[k]))
+    items = {it["name"]: it for it in nb.items}
+    if dp1[kmax] != items["vevalOneLdirectFirstRunDP"]["value"]:
+        raise SystemExit("vevalOneLdirectFirstRunDP is not the largest first-run deviation; re-read decision 5")
+    for nm in ("vevalOneLdirectFirstRunDP", "vevalOneLdirectRerunDP"):
+        if not items[nm]["source"].endswith(f"dp > {kmax}"):
+            raise SystemExit(f"{nm} is not read at N = {kmax}; decision 5 would pair values at different N")
+    nb.derived(g, "appVevalOneLdirectN", int(kmax), f_int,
+               f"key name argmax_k |{VE1} :: v9_summary > other_designs > LD_4.npz > dp > k| (the key "
+               f"vevalOneLdirectFirstRunDP and vevalOneLdirectRerunDP are read from)")
+
+
+_build_paper_before_appendix_v02 = build_paper
+
+
+def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (see block comment above)
+    _build_paper_before_appendix_v02(nb)
+    build_appendix_v02(nb)
 
 
 if __name__ == "__main__":

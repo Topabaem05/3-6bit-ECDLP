@@ -114,9 +114,17 @@ def cand_round(r, ma, mb):
     return np.broadcast_to(d, (Ma, Mb)).ravel().copy()
 
 
-def cand_map(laws):
-    """key-blind MAP candidate map: argmax_j laws[j-1, x] (ties -> smallest key)."""
-    return np.argmax(laws, axis=0) + 1
+def cand_map(laws, ties="none", rtol=1e-9):
+    """key-blind MAP candidate map: argmax_j laws[j-1, x].  ties = "none": a cell whose maximum is not unique (within
+    rtol) gives no candidate (0); ties = "smallest": smallest maximising key (biased: f4_candidate.py shows that the
+    cells where every key ties, e.g. u = 0, then push the noise mass onto key 1)."""
+    laws = np.asarray(laws, float)
+    c = np.argmax(laws, axis=0) + 1
+    if ties == "smallest":
+        return c
+    mx = laws.max(0)
+    nmax = (laws >= mx[None, :] * (1 - rtol)).sum(0)
+    return np.where(nmax > 1, 0, c)
 
 
 def stat_candidate(cmap, r):

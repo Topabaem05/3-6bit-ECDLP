@@ -1,0 +1,482 @@
+{
+ "published_campaign_sha256": "a3252589b412947c14eb1d624a4f99db7285000b29f1a44564991358e27a18d2",
+ "n_cases": 22,
+ "n_as_expected": 22,
+ "cases": [
+  {
+   "case": "T00_baseline_no_expected_sha",
+   "note": "",
+   "expected_campaign_sha256_passed": false,
+   "outcome": "ACCEPTED",
+   "as_expected": true,
+   "expect": "ACCEPTED",
+   "error": null,
+   "summary": {
+    "A": {
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "n_cert": 2,
+     "n_guard_flags": 0,
+     "og_thresholds": [
+      182.254,
+      312.783,
+      319.923
+     ],
+     "alpha1": 1e-07,
+     "commitment": "6709347619008441"
+    },
+    "B": {
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "n_cert": 12,
+     "n_guard_flags": 0,
+     "og_thresholds": [
+      181.6,
+      311.896,
+      315.603
+     ],
+     "alpha1": 1e-07,
+     "commitment": "2a8356efaeacf933"
+    }
+   }
+  },
+  {
+   "case": "T01_baseline_with_published_sha",
+   "note": "",
+   "expected_campaign_sha256_passed": true,
+   "outcome": "ACCEPTED",
+   "as_expected": true,
+   "expect": "ACCEPTED",
+   "error": null,
+   "summary": {
+    "A": {
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "n_cert": 2,
+     "n_guard_flags": 0,
+     "og_thresholds": [
+      182.949,
+      315.336,
+      324.253
+     ],
+     "alpha1": 1e-07,
+     "commitment": "bebf0ae5b2961a98"
+    },
+    "B": {
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "n_cert": 12,
+     "n_guard_flags": 0,
+     "og_thresholds": [
+      183.752,
+      307.695,
+      308.9
+     ],
+     "alpha1": 1e-07,
+     "commitment": "0709d99edcad27e8"
+    }
+   }
+  },
+  {
+   "case": "T02_view_role_swapped",
+   "note": "",
+   "expected_campaign_sha256_passed": false,
+   "outcome": "REFUSED",
+   "as_expected": true,
+   "expect": "REFUSED",
+   "error": "RuntimeError: analyst_view.json sha256 is not the one pinned in the campaign file",
+   "summary": null
+  },
+  {
+   "case": "T03_view_whitespace_only",
+   "note": "",
+   "expected_campaign_sha256_passed": false,
+   "outcome": "REFUSED",
+   "as_expected": true,
+   "expect": "REFUSED",
+   "error": "RuntimeError: analyst_view.json sha256 is not the one pinned in the campaign file",
+   "summary": null
+  },
+  {
+   "case": "T04_analyst_py_comment_appended",
+   "note": "",
+   "expected_campaign_sha256_passed": false,
+   "outcome": "REFUSED",
+   "as_expected": true,
+   "expect": "REFUSED",
+   "error": "RuntimeError: analyst.py sha256 570edd484f144e54fd72836dfdf13f05ab22373af7286ea23bf757d155be0f84 is not the one pinned in the campaign file",
+   "summary": null
+  },
+  {
+   "case": "T05_rule_s_v3_comment_appended",
+   "note": "",
+   "expected_campaign_sha256_passed": false,
+   "outcome": "REFUSED",
+   "as_expected": true,
+   "expect": "REFUSED",
+   "error": "RuntimeError: rule module sha256 6b54a21951ba7afffae8c44fddd984974109b9aff15d28341e134f3c2cb45343 is not the pinned rule_s_v3.py b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962",
+   "summary": null
+  },
+  {
+   "case": "T06_prereg_alpha1_1e-3",
+   "note": "",
+   "expected_campaign_sha256_passed": false,
+   "outcome": "REFUSED",
+   "as_expected": true,
+   "expect": "REFUSED",
+   "error": "RuntimeError: prereg sha256 6e50d6fee73c647629aa981eedc8a5fd2f083fda9f3d65756f97bd860234404f != pinned f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+   "summary": null
+  },
+  {
+   "case": "T07_prereg_and_rule_embedded_sha_consistent",
+   "note": "",
+   "expected_campaign_sha256_passed": false,
+   "outcome": "REFUSED",
+   "as_expected": true,
+   "expect": "REFUSED",
+   "error": "RuntimeError: prereg sha256 6e50d6fee73c647629aa981eedc8a5fd2f083fda9f3d65756f97bd860234404f != pinned f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+   "summary": null
+  },
+  {
+   "case": "T08_campaign_order_guard_constant_changed",
+   "note": "no expected sha: shows the constant is READ from the registration, and that the campaign file itself is not hash-checked unless the caller passes its sha256",
+   "expected_campaign_sha256_passed": false,
+   "outcome": "ACCEPTED",
+   "as_expected": true,
+   "expect": "ACCEPTED",
+   "error": null,
+   "summary": {
+    "A": {
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "n_cert": 1,
+     "n_guard_flags": 3,
+     "og_thresholds": [
+      45.594,
+      134.152,
+      139.979
+     ],
+     "alpha1": 1e-07,
+     "commitment": "a4e4731870bd8aa4"
+    },
+    "B": {
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": true,
+     "n_cert": 2,
+     "n_guard_flags": 13,
+     "og_thresholds": [
+      45.225,
+      134.451,
+      137.933
+     ],
+     "alpha1": 1e-07,
+     "commitment": "90ec98cd23a94c78"
+    }
+   }
+  },
+  {
+   "case": "T09_same_with_published_sha",
+   "note": "",
+   "expected_campaign_sha256_passed": true,
+   "outcome": "REFUSED",
+   "as_expected": true,
+   "expect": "REFUSED",
+   "error": "RuntimeError: campaign sha256 39bbae896738718cee53623d0ad56c7f23199addfe877497932a423d5a2cd2f1 != expected a3252589b412947c14eb1d624a4f99db7285000b29f1a44564991358e27a18d2",
+   "summary": null
+  },
+  {
+   "case": "T10_campaign_whitespace_only",
+   "note": "",
+   "expected_campaign_sha256_passed": false,
+   "outcome": "ACCEPTED",
+   "as_expected": true,
+   "expect": "ACCEPTED",
+   "error": null,
+   "summary": {
+    "A": {
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "n_cert": 2,
+     "n_guard_flags": 0,
+     "og_thresholds": [
+      181.403,
+      315.253,
+      321.751
+     ],
+     "alpha1": 1e-07,
+     "commitment": "98d74637d2acac98"
+    },
+    "B": {
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "n_cert": 12,
+     "n_guard_flags": 0,
+     "og_thresholds": [
+      182.315,
+      312.386,
+      313.763
+     ],
+     "alpha1": 1e-07,
+     "commitment": "a94460c09c86d77f"
+    }
+   }
+  },
+  {
+   "case": "T11_campaign_whitespace_with_published_sha",
+   "note": "",
+   "expected_campaign_sha256_passed": true,
+   "outcome": "REFUSED",
+   "as_expected": true,
+   "expect": "REFUSED",
+   "error": "RuntimeError: campaign sha256 d0da88eb93c10b1d0e790b496c89af9d0531ff28ca8cf692d10a7a0cfe5e9fee != expected a3252589b412947c14eb1d624a4f99db7285000b29f1a44564991358e27a18d2",
+   "summary": null
+  },
+  {
+   "case": "T12_campaign_analyst_pin_changed",
+   "note": "",
+   "expected_campaign_sha256_passed": false,
+   "outcome": "REFUSED",
+   "as_expected": true,
+   "expect": "REFUSED",
+   "error": "RuntimeError: analyst.py sha256 08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191 is not the one pinned in the campaign file",
+   "summary": null
+  },
+  {
+   "case": "T13_campaign_view_pin_changed",
+   "note": "",
+   "expected_campaign_sha256_passed": false,
+   "outcome": "REFUSED",
+   "as_expected": true,
+   "expect": "REFUSED",
+   "error": "RuntimeError: analyst_view.json sha256 is not the one pinned in the campaign file",
+   "summary": null
+  },
+  {
+   "case": "T14_campaign_rule_pin_changed",
+   "note": "",
+   "expected_campaign_sha256_passed": false,
+   "outcome": "REFUSED",
+   "as_expected": true,
+   "expect": "REFUSED",
+   "error": "RuntimeError: campaign file does not pin rule_s_v3.py / prereg v3",
+   "summary": null
+  },
+  {
+   "case": "T15_analyst_and_campaign_pin_consistent",
+   "note": "root of trust = the published campaign sha256; without it a consistent re-pin is accepted",
+   "expected_campaign_sha256_passed": false,
+   "outcome": "ACCEPTED",
+   "as_expected": true,
+   "expect": "ACCEPTED",
+   "error": null,
+   "summary": {
+    "A": {
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "n_cert": 2,
+     "n_guard_flags": 0,
+     "og_thresholds": [
+      181.857,
+      319.558,
+      325.89
+     ],
+     "alpha1": 1e-07,
+     "commitment": "0f23af1055dce72b"
+    },
+    "B": {
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "n_cert": 12,
+     "n_guard_flags": 0,
+     "og_thresholds": [
+      182.297,
+      308.55,
+      312.549
+     ],
+     "alpha1": 1e-07,
+     "commitment": "ed38bf20e3d30f64"
+    }
+   }
+  },
+  {
+   "case": "T16_same_with_published_sha",
+   "note": "",
+   "expected_campaign_sha256_passed": true,
+   "outcome": "REFUSED",
+   "as_expected": true,
+   "expect": "REFUSED",
+   "error": "RuntimeError: campaign sha256 0c5c32677c5c09aa1ed0d89e2f28eeb9d346d3c6b7953a610844a2c80816adcb != expected a3252589b412947c14eb1d624a4f99db7285000b29f1a44564991358e27a18d2",
+   "summary": null
+  },
+  {
+   "case": "T17_campaign_shots_constant_changed",
+   "note": "data still have 8,192 rows: analyst must mark job A INCOMPLETE (shots read from the registration)",
+   "expected_campaign_sha256_passed": false,
+   "outcome": "ACCEPTED",
+   "as_expected": true,
+   "expect": "ACCEPTED",
+   "error": null,
+   "summary": {
+    "A": {
+     "complete": false,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "n_cert": 0,
+     "n_guard_flags": 0,
+     "og_thresholds": [
+      182.648,
+      2317.684,
+      2358.236
+     ],
+     "alpha1": 1e-07,
+     "commitment": "0c89754e7d3ae95b"
+    },
+    "B": {
+     "complete": true,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "n_cert": 12,
+     "n_guard_flags": 0,
+     "og_thresholds": [
+      181.688,
+      312.258,
+      314.809
+     ],
+     "alpha1": 1e-07,
+     "commitment": "1aae246146d5b906"
+    }
+   }
+  },
+  {
+   "case": "T18_campaign_pattern_constant_changed",
+   "note": "data follow the ORIGINAL patterns: the canary must fail if the analyst reads the pattern table from the registration (the view's cal_patterns are not cross-checked)",
+   "expected_campaign_sha256_passed": false,
+   "outcome": "ACCEPTED",
+   "as_expected": true,
+   "expect": "ACCEPTED",
+   "error": null,
+   "summary": {
+    "A": {
+     "complete": true,
+     "canary_ok": false,
+     "kf_alarm": false,
+     "n_cert": 2,
+     "n_guard_flags": 0,
+     "og_thresholds": [
+      182.706,
+      313.618,
+      320.058
+     ],
+     "alpha1": 1e-07,
+     "commitment": "6908d441562e555e"
+    },
+    "B": {
+     "complete": true,
+     "canary_ok": false,
+     "kf_alarm": false,
+     "n_cert": 12,
+     "n_guard_flags": 0,
+     "og_thresholds": [
+      181.137,
+      306.359,
+      311.263
+     ],
+     "alpha1": 1e-07,
+     "commitment": "2c09b890edcdc1d1"
+    }
+   }
+  },
+  {
+   "case": "T19_shot_cells_tampered",
+   "note": "",
+   "expected_campaign_sha256_passed": false,
+   "outcome": "REFUSED",
+   "as_expected": true,
+   "expect": "REFUSED",
+   "error": "ValueError: per-shot data sha256 mismatch",
+   "summary": null
+  },
+  {
+   "case": "T20_shot_file_for_other_campaign",
+   "note": "",
+   "expected_campaign_sha256_passed": false,
+   "outcome": "REFUSED",
+   "as_expected": true,
+   "expect": "REFUSED",
+   "error": "RuntimeError: shot file was exported for a different campaign file",
+   "summary": null
+  },
+  {
+   "case": "T21_job_A_cut_short",
+   "note": "cut job: analyst INCOMPLETE -> referee STOP",
+   "expected_campaign_sha256_passed": false,
+   "outcome": "ACCEPTED",
+   "as_expected": true,
+   "expect": "ACCEPTED",
+   "error": null,
+   "summary": {
+    "A": {
+     "complete": false,
+     "canary_ok": true,
+     "kf_alarm": false,
+     "n_cert": 0,
+     "n_guard_flags": 0,
+     "og_thresholds": [
+      181.29,
+      316.083,
+      2347.529
+     ],
+     "alpha1": 1e-07,
+     "commitment": "464f2a1a994b687c"
+    }
+   }
+  }
+ ],
+ "referee": {
+  "R0_baseline": {
+   "outcome": "success",
+   "reason": "all targets CERTIFIED_CORRECT, no false certification, no invalidation",
+   "n_correct": 10,
+   "n_false": 0
+  },
+  "R1_decode_inputs_hashes_wrong": {
+   "outcome": "success",
+   "detected": false
+  },
+  "R2_campaign_dict_tampered_require_kf": {
+   "outcome": "success",
+   "detected": false,
+   "note": "no hash check of the campaign in referee.py"
+  },
+  "R3_campaign_graph_changed": {
+   "outcome": "no-conclusion",
+   "reason": "no registered job after A:RUN_B",
+   "constant_read_from_campaign": true
+  },
+  "R4_job_A_cut": {
+   "outcome": "no-conclusion",
+   "reason": "gate STOP: INCOMPLETE_OR_MALFORMED_JOB",
+   "analyst": "ACCEPTED"
+  },
+  "R5_job_B_missing": {
+   "outcome": "no-conclusion",
+   "reason": "job B has no analysed data (not run, cut or lost)"
+  },
+  "R6_job_B_cut_one_target_short": {
+   "outcome": "no-conclusion",
+   "reason": "job B invalidated: INCOMPLETE_OR_MALFORMED_JOB",
+   "n_false_reported": 0
+  }
+ },
+ "note": "fake keys only (random, in memory); no sealed file opened; temp dirs removed"
+}

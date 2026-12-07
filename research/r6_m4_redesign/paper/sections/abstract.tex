@@ -1,29 +1,39 @@
-% sections/abstract.tex
+% sections/abstract.tex  (v0.2)
 \begin{abstract}
-We redesign, and verify in classical simulation only, a small semiclassical Shor
-elliptic-curve discrete-logarithm (ECDLP) dynamic circuit for the group of order
-$r=\numGroupOrder$ of $E(\mathbb{F}_{\numFieldP})\colon y^2=x^3+\numCurveA x+\numCurveB$,
-as a benchmark of coherent mid-circuit measurement and feed-forward on an IBM Heron~r2-class
-device. The original circuit of the package we started from has \czPackage{} CZ gates; under
-\numROneSettings{} assumed noise settings its fitted signal fraction is at most
-\etaPackageMax{}, and it cannot be certified within the shot budget. With a key-free,
-permutation-table-keyed compilation of controlled point-addition blocks we obtain circuits for
-all \numKeys{} keys with \czLdirectMin--\czLdirectMax{} CZ (\Ldirect, every block exact on all
-\numBlockBasis{} basis states) and \czHdirectMin--\czHdirectMax{} CZ (\Hdirect, first-register
-blocks exact only on reachable inputs). We introduce \ruleS, a pre-registered certification rule
-built from betting e-processes and a split universal-inference independence test, and prove a
-finite-sample per-key false-certification bound of \boundPerKey{} for two stated classes of data
-laws: i.i.d.\ product laws, and laws whose true key weakly maximises the pre-registered
-statistic. Under an assumed noise model (exact branch density-matrix simulation) the \Ldirect{}
-design meets, in a second design iteration, all seven criteria of a simulation milestone defined before the first verdict:
-worst-key probability of certification \vevalMinPSixK{} at \nDeval{} shots per key, no false
-certification in \vevalNullTrialsTotal{} null trials, a modelled worst-case QPU time of
-\qpuWorstBase{}~s against a \critElimitS{}~s limit, and agreement with an independent Aer
-re-simulation within \aerMaxdPSixK{} at the campaign shot counts. The verdict relies on seven
-interpretation decisions that were taken without the user's confirmation, and ``independent''
-verification means separate AI-agent sessions with separate code but the same model. Nothing
-was run on hardware, the theorem has not had human expert review, and building the oracle
-requires enumerating the group, so the circuits are hardware benchmarks, not cryptanalysis. A
-follow-up milestone on the hardware readiness of a fixed-$N$ \Hdirect{} campaign is running;
-its results are placeholders (\MfourHPending) in this draft.
+Shor-type circuits for small elliptic-curve discrete-logarithm (ECDLP) instances have already
+been run on IBM processors in several preprints and public repositories, and some of their
+success criteria are often met by data that carry no key information: by our re-computation, a
+``true key among the \icTippTopK{} most frequent outcomes'' criterion is met by uniformly random
+outcomes with probability \icTippPassUniform, and an ``any candidate passes $[d]G=Q$'' criterion
+with probability \icLelliPassLo{} or \icLelliPassHi, depending on the setting. We describe a
+benchmarking method that bounds this null pass rate, and we test it in classical simulation
+only. The method combines a key-free compiler, which keys a library of verified point-addition
+blocks by permutation tables computed from the coordinates of $G$ and $Q$; \ruleS, a
+pre-registered rule built from betting e-processes and a split universal-inference independence
+test, with a proved finite-sample per-key false-certification bound of \boundPerKey{} for two
+stated classes of data laws (i.i.d.\ product laws, which include uniform noise, and laws whose
+true key weakly maximises the statistic); and a campaign with known-answer tests and canaries
+that is blind by design but needs an isolated analyst, which is not yet implemented. For the
+group of order $r=\numGroupOrder$ of $E(\mathbb{F}_{\numFieldP})\colon
+y^2=x^3+\numCurveA x+\numCurveB$, all \numKeys{} keys and one recycled control qubit, the circuit
+of the package we started from (\czPackage{} CZ) cannot be certified within its shot budget under
+any of \numROneSettings{} assumed noise settings (two model variants). The compiler gives
+\Ldirect{} circuits with \czLdirectMin--\czLdirectMax{} CZ, every block exact on all
+\numBlockBasis{} basis states. Under an assumed Heron~r2-class noise model, \Ldirect{} meets all
+seven criteria of a simulation milestone fixed before the first verdict: worst-key certification
+probability \vevalMinPSixK{} at \nDeval{} shots per key, no false certification in
+\vevalNullTrialsTotal{} null trials, a modelled worst-case QPU time of \qpuWorstBase~s against a
+\critElimitS~s limit, and agreement within \aerMaxdPSixK{} at the campaign shot counts with an
+Aer re-simulation of the same noise model (an implementation check). The budget margin is fragile: a pessimistic variant
+leaves \icPessPubMargin~s, and the only recorded per-shot cost
+(\icShotCostRFiveLo--\icShotCostRFiveHi~ms, from unsourced job times) exceeds the
+\perShotThrOneTwoS~ms break-even. The verdict uses seven interpretation decisions not confirmed by
+the user; the verifiers were separate sessions of the same AI model with largely separate code;
+the theorem has had no human expert review; and the bound limits the probability of certifying a
+wrong key without showing that a correct key came from a quantum computation. The circuits are
+hardware benchmarks, not cryptanalysis. A smaller \Hdirect{} design
+(\czHdirectMin--\czHdirectMax{} CZ; first-register blocks exact only on reachable inputs) was
+assembled by an earlier, point-keyed compiler and is not part of the verdict; its table-keyed
+compilation and a fixed-$N$ campaign v4, which is not yet registered, are the subject of a
+running milestone (\MfourHPending).
 \end{abstract}
