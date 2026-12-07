@@ -27,9 +27,40 @@ RESEARCH = R6.parent                                  # .../research
 FIGDIR = PAPER / "figures"
 MANIFEST = FIGDIR / "manifest.json"
 
-# Field names that carry file-ID <-> key linkage in verifier outputs.
+# Field names that carry file-ID <-> key linkage (or per-key data in file-ID order) in verifier
+# and producer outputs.  The list is not exhaustive: it covers the fields found by the v0.1 audit
+# (item m18: e6_D min_file/min_key, e2_B noiseless_keys/cz_per_file, e1_A delivered_match_per_key,
+# W7 p_by_key) plus the original names.  e3_C's 'kat_keys' dict cannot be listed because
+# w6_ldirect/results.json uses the same name for a plain list of the two KAT keys; no script reads
+# e3_C's field (checked by review, not by this list).
 FORBIDDEN_FIELDS = frozenset({"fid", "file_id", "kat_keys_by_file", "map", "mapping",
-                              "sealed_map", "id_to_key"})
+                              "sealed_map", "id_to_key", "min_file", "min_key", "noiseless_keys",
+                              "cz_per_file", "delivered_match_per_key", "p_by_key"})
+
+
+def delivered_file_ids() -> set[str]:
+    """Blind file IDs of every delivery, for the leak scanners (audit v0.1 item m18).
+
+    Returns the stems of the delivered circuit files in directories named 'qasm' under
+    r6_m4_redesign/ (M4R deliveries and the running M4H deliveries), so that a new ID format is
+    covered without writing any ID into a scanner.  Only directory listings are read: never a
+    file's content, a manifest or a map, so the result carries no file-ID -> key linkage.
+    Stems without a digit (public names) are skipped.
+    """
+    ids: set[str] = set()
+    for p in R6.glob("**/qasm/**/*.qasm"):
+        if PAPER in p.parents:
+            continue
+        s = p.stem
+        if 3 <= len(s) <= 8 and re.fullmatch(r"[A-Za-z0-9]+", s) and re.search(r"\d", s):
+            ids.add(s)
+    return ids
+
+
+def id_token_regex(static: str) -> "re.Pattern[str]":
+    """Leak-scan regex: the static token families `static` plus every delivered file ID."""
+    alts = [static] + [re.escape(s) for s in sorted(delivered_file_ids())]
+    return re.compile(r"\b(" + "|".join(alts) + r")\b")
 
 
 def sha256_file(path: Path) -> str:

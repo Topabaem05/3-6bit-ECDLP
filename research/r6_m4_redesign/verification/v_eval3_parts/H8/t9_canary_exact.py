@@ -57,7 +57,7 @@ for s in SC:
         pc = H.pattern_cell(PATS[c])
         Nmin = min(int(p["shots"]) for j in camp["jobs"] for p in j["pubs"] if p["id"] == c)
         # Chernoff bound for P(count_y >= count_pc) for each y != pc, union over y
-        bound = 0.0
+        logs = []
         for y in range(256):
             if y == pc or P[y] == 0:
                 continue
@@ -65,7 +65,9 @@ for s in SC:
             a, b = P[pc], P[y]
             t = 0.5 * np.log(a / b)
             m = a * np.exp(-t) + b * np.exp(t) + (1 - a - b)
-            bound += m ** Nmin
+            logs.append(Nmin * np.log(m))
+        lb = np.max(logs) + np.log(np.sum(np.exp(np.array(logs) - np.max(logs))))
+        bound = float(lb / np.log(10))
         mc = 0
         if s == "K-mcm5":
             c_ = np.cumsum(P)
@@ -73,10 +75,10 @@ for s in SC:
                 rows = np.searchsorted(c_ / c_[-1], rng.random((10000, Nmin)), side="right").clip(0, 255)
                 mc += int((~H.canary_ok_rows(rows, PATS[c])).sum())
         fa[f"{c}|{s}"] = dict(shots=Nmin, p_pattern=float(P[pc]), p_runner_up=float(np.sort(P)[-2]),
-                              chernoff_union_bound=float(bound), mc_false_alarms=(mc if s == "K-mcm5" else None),
+                              log10_chernoff_union_bound=bound, mc_false_alarms=(mc if s == "K-mcm5" else None),
                               mc_trials=(100000 if s == "K-mcm5" else 0))
 res["c_false_alarm_no_error"] = fa
-res["c_max_chernoff_bound"] = max(v["chernoff_union_bound"] for v in fa.values())
+res["c_max_log10_chernoff_bound"] = max(v["log10_chernoff_union_bound"] for v in fa.values())
 # (d) structural list
 struct = dict(transpose=H.SIG_TRANSPOSE, msb_first=H.SIG_MSB_FIRST, string_reversed=H.SIG_STRING_REV,
               ca_reversed=H.SIG_REV_A_ONLY, cb_reversed=H.SIG_REV_B_ONLY, rot_plus1=H.SIG_ROT_P1, rot_minus1=H.SIG_ROT_M1)
@@ -86,4 +88,4 @@ for nm, sig in struct.items():
 res["d_structural_pattern_changed_per_canary"] = d
 json.dump(res, open(os.path.join(H.HERE, "out", "t9_canary_exact.json"), "w"), indent=1)
 print(json.dumps({k: v for k, v in res.items() if k != "c_false_alarm_no_error"}, indent=1))
-print("max chernoff", res["c_max_chernoff_bound"], "mc", {k: v["mc_false_alarms"] for k, v in fa.items() if v["mc_trials"]})
+print("max log10 chernoff", res["c_max_log10_chernoff_bound"], "mc", {k: v["mc_false_alarms"] for k, v in fa.items() if v["mc_trials"]})

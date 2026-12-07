@@ -421,12 +421,14 @@ class DM:
         self.rho *= s[None, :, None] * s[None, None, :]
 
     # --- ops
-    def gate1(self, op, mask=None):
+    def gate1(self, op, mask=None, advance=True):
         q = op[1]
         self.unitary1(gate2x2(op), q, mask)
         if op[0] != "rz":
             self.dep1(q, self.p1, mask)
             self.relax(q, self.s["t1q"], mask)
+            if advance:
+                self.t[q] += self.s["t1q"]
 
     def cz(self, a, b):
         t0 = max(self.t[a], self.t[b])
@@ -464,7 +466,7 @@ class DM:
         dur = sum(self.s["t1q"] for o in body if o[0] != "rz")
         if m.any():
             for o in body:
-                self.gate1(o, mask=m)
+                self.gate1(o, mask=m, advance=False)
         if (~m).any() and dur > 0:
             self.relax(q, dur, mask=~m)
         self.t[q] = t0 + dur

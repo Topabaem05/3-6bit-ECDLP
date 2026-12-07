@@ -24,7 +24,8 @@ PAPER = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PAPER))
 import evlib as ev  # noqa: E402
 
-ID_TOKEN = re.compile(r"\b(L0[1-9]|L10|LK[12])\b")
+# Static M4R families plus every delivered file ID (M4R and running M4H deliveries; audit m18).
+ID_TOKEN = ev.id_token_regex(r"L0[1-9]|L10|LK[12]|T0[1-9]|T10")
 
 
 def main() -> int:

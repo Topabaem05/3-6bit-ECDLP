@@ -8,7 +8,8 @@ Checks main.tex, sections/*.tex and references.bib:
   5. every control sequence used is defined in numbers.tex or main.tex, is a theorem
      environment name, or is a standard LaTeX/package command (allow-list below).
   6. every \\input and \\includegraphics file exists.
-  7. leak scan: no delivered file-ID tokens anywhere in the paper sources or docs.
+  7. leak scan: no delivered file-ID tokens anywhere in the paper sources or docs (static
+     M4R families plus every ID listed in the delivery directories, evlib.delivered_file_ids).
   8. hand-typed-number lint: numbers in running text must come from numbers.tex macros.
      Digits are allowed only in identifiers (M4R, v3, H1, Heron r2, ...), in structural
      mathematics (small integers inside math, sub/superscripts), in paths/verbatim/labels,
@@ -25,7 +26,12 @@ from pathlib import Path
 PAPER = Path(__file__).resolve().parents[1]
 TEX = [PAPER / "main.tex"] + sorted((PAPER / "sections").glob("*.tex"))
 DOCS = [PAPER / "README.md", PAPER / "CHANGELOG.md"]
-ID_TOKEN = re.compile(r"\b(L0[1-9]|L1[0]|LK[12]|T0[1-9]|T1[0])\b")  # written so this file does not match itself
+sys.path.insert(0, str(PAPER))
+import evlib as ev  # noqa: E402
+
+# Static M4R token families (written so this file does not match itself) plus every delivered
+# file ID found in the delivery directories, including the running M4H deliveries (audit m18).
+ID_TOKEN = ev.id_token_regex(r"L0[1-9]|L1[0]|LK[12]|T0[1-9]|T1[0]")
 
 STANDARD = set("""
 documentclass usepackage input begin end newcommand renewcommand providecommand newtheorem theoremstyle
