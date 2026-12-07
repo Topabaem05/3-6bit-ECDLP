@@ -18,7 +18,7 @@
 | 4 | 오프라인 리허설 `ref/selftest_offline.py` | 가짜 heavy-hex 백엔드(qiskit GenericBackendV2, 57큐비트, if_else) + qiskit-aer 무잡음으로 안내서 명령 전체를 하위 프로세스로 실행. 27단계(그중 거부가 기대인 음성 단계 8개) 모두 기대대로, 프로브 판정 대조 7/7, 변조 대조 5/5. 캠페인 결과 success(10/10, 거짓 인증 0), 181.9초(기계가 한가할 때; 다른 작업과 겹치면 8–15분) | 실행 |
 | 5 | 스텁 시험 `ref/selftest_stub_runtime.py` | IBM 쪽 코드 경로를 가짜 `qiskit_ibm_runtime`(스크래치에 쓴 흉내 모듈)로 실행. 28단계(음성 4개) 모두 기대대로, 결과 success, 인스턴스 식별자가 어떤 파일에도 남지 않음, 174.9초. 이 시험이 버그 1개를 찾아 고쳤다(§5의 5) | 실행(흉내) |
 | 6 | 예산 표 | 고정 budget.py로 등록 파일에서 다시 계산: A cap 133 s, B cap 336 s, 합 469 s ≤ 480 s, 경로 A→B 예측 49.8 / 93.8 / 102.0 / 212.0 s. 프로브 최악 약 45 s, 전체 최악 약 523 s ≤ 600 s | 산술+가정 |
-| 7 | 누설 검사 | 고정 leakscan.py, 봉인 대응표 입력, 이 디렉터리 파일 23개(results.json 제외, 따로 검사): 발견 0 | 실행 |
+| 7 | 누설 검사 | 고정 leakscan.py, 봉인 대응표 입력, 이 디렉터리 파일 24개(results.json 제외, 따로 검사해 0): 발견 0 | 실행 |
 
 ## 1. 안내서의 주요 설계
 
@@ -111,7 +111,7 @@
 
 ## 4. 누설 검사
 
-- 고정 `w10_tools/leakscan.py`(sha256 = 등록 고정값 `19c98152…c1a9`), 입력 `w8_hdirect/referee_sealed/sealed_manifest.json`(ID 13개, 키 12개), 대상: 이 디렉터리의 파일 23개(문서, 스크립트, out/, logs/). 발견 0(`out/leakscan_guide.json`). results.json은 쓴 뒤 따로 검사했다(§7).
+- 고정 `w10_tools/leakscan.py`(sha256 = 등록 고정값 `19c98152…c1a9`), 입력 `w8_hdirect/referee_sealed/sealed_manifest.json`(ID 13개, 키 12개), 대상: 이 디렉터리의 파일 24개(문서, 스크립트, out/, logs/). 발견 0(`out/leakscan_guide.json`). results.json은 쓴 뒤 따로 검사했다(§7).
 - 반환 묶음 public 부분(오프라인 74개 파일, 스텁 묶음)도 같은 검사기로 0건이었다(decode 파일은 설계상 ID–인증 키 쌍이라 제외).
 - 이 디렉터리의 문서와 out/에는 파일 ID가 하나도 없다. 키별 수치를 적지 않았다.
 

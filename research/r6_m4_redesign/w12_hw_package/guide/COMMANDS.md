@@ -13,10 +13,10 @@ export OMP_NUM_THREADS=1
 $P -I $R6/w10_tools/budget/budget.py $R6/w11_campaign_v4/campaign_v4.json
 for U in 14.5 60.2 133 138 150; do $P -I $R6/w10_tools/budget/budget.py $R6/w11_campaign_v4/campaign_v4.json --next-job B --spent $U; done
 
-# 2) 오프라인 리허설: 안내서의 모든 명령 (가짜 heavy-hex 백엔드 + qiskit-aer 무잡음), 음성 대조 포함 (~9분)
+# 2) 오프라인 리허설: 안내서의 모든 명령 (가짜 heavy-hex 백엔드 + qiskit-aer 무잡음), 음성 대조 포함 (3–15분)
 cd $G/ref && $P -I selftest_offline.py --ws $S/ws_selftest --out $G/out/selftest_offline.json > $G/logs/selftest_offline.log 2>&1
 
-# 3) IBM 쪽 코드 경로를 가짜 qiskit_ibm_runtime(스크래치에 쓴 흉내 모듈)로 실행 (~9분)
+# 3) IBM 쪽 코드 경로를 가짜 qiskit_ibm_runtime(스크래치에 쓴 흉내 모듈)로 실행 (3–14분)
 cd $G/ref && $P -I selftest_stub_runtime.py --ws $S/ws_stub --stub $S/stub_runtime --out $G/out/selftest_stub_runtime.json > $G/logs/selftest_stub_runtime.log 2>&1
 
 # 4) 결과 요약과 누설 검사 (고정 leakscan.py, 봉인 대응표는 입력으로만)

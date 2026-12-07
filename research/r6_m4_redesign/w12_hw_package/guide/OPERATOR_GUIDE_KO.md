@@ -166,7 +166,7 @@ uv pip install --python $HOME/r6_hw_venv/bin/python \
 ### 1.2 운영 venv에서 오프라인 리허설 (필수, QPU 없음)
 
 ```bash
-$PY -I $G/selftest_offline.py --ws /tmp/r6_rehearsal --out /tmp/r6_rehearsal.json      # 약 9분
+$PY -I $G/selftest_offline.py --ws /tmp/r6_rehearsal --out /tmp/r6_rehearsal.json      # 3–15분(기계 부하에 따라)
 ```
 
 - 기대 결과: 마지막 출력의 `"ok": true`, `"outcome": "success"`(무잡음 가짜 장치이므로 성공이 정상). 하나라도 실패하면 실행하지 않는다.
