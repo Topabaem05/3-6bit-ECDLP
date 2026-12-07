@@ -170,10 +170,14 @@ def gmat(name, th):
     raise ValueError(name)
 
 
-def simulate(prog, psi0=None):
+def simulate(prog, psi0=None, qubits=None):
     """Exact law over the 256 record cells (x = 16u + v, u from ca, v from cb).  Branches are never recombined
-    coherently (they carry distinct records or a hidden reset label), so summing branch norms is exact."""
-    qs = sorted({q for o in flat(prog["ops"]) for q in ((o[3] if o[0] == "g" else [o[1]]) if o[0] != "if" else [])})
+    coherently (they carry distinct records or a hidden reset label), so summing branch norms is exact.
+    qubits: explicit ordered qubit list (bit i of the state index = qubits[i]); default = the used qubits, sorted."""
+    used = sorted({q for o in flat(prog["ops"]) for q in ((o[3] if o[0] == "g" else [o[1]]) if o[0] != "if" else [])})
+    if qubits is not None and not set(used) <= set(qubits):
+        raise ValueError("circuit uses qubits outside the given list")
+    qs = list(qubits) if qubits is not None else used
     loc = {q: i for i, q in enumerate(qs)}
     n = len(qs)
     dim = 1 << n
@@ -489,7 +493,7 @@ def own_ref(name):
         for _ in range(4):
             v = rng.normal(size=32) + 1j * rng.normal(size=32)
             states.append(v / np.linalg.norm(v))
-        laws = [simulate(prog, s)[0] for s in states]
+        laws = [simulate(prog, s, PINNED_PHYS)[0] for s in states]
         _W[key] = dict(P=P, states=states, laws=laws, struct=structure(prog, PINNED_PHYS))
     return _W[key]
 
@@ -521,21 +525,11 @@ def own_audit(isa_text, name, placement, conv):
     if e["role"] == "kf":
         res["kf_product_tvd"] = product_tvd(P)
         res["L0_law"] = res["L0_law"] and res["kf_product_tvd"] <= TOL
-    # instrument-lite: laws from 4 random input states on the 5 placed qubits (local order = placement order)
+    # instrument-lite: laws from 4 random input states of the 5 placed qubits (bit i = local i in both circuits)
     ok_in, maxd = True, 0.0
-    if set(qs) <= set(placement) and len(qs) == 5:
-        perm = [placement.index(q) for q in qs]           # own index i <-> local perm[i]
-        for s, Lref in zip(ref["states"], ref["laws"]):
-            # reorder the reference input state (local order 0..4 = pinned order) to the ISA qubit order
-            T = np.asarray(s).reshape([2] * 5)                 # axes: local 4..0 (big endian over bit index)
-            # bit i of an index = local i; ISA index bit j = qs[j] = placement[perm[j]] -> local perm[j]
-            idx = np.arange(32)
-            src = np.zeros(32, np.int64)
-            for j in range(5):
-                src |= ((idx >> j) & 1) << perm[j]
-            s2 = np.asarray(s)[src]
-            Lisa = simulate(prog, s2)[0]
-            d = tvd(Lisa, Lref)
+    if res.get("E1_qubits"):
+        for st0, Lref in zip(ref["states"], ref["laws"]):
+            d = tvd(simulate(prog, st0, list(placement))[0], Lref)
             maxd = max(maxd, d)
             ok_in &= d <= TOL
     else:
@@ -603,7 +597,9 @@ def main():
         fits[str(conv)] = max(tvd(own_ref(n)["P"], ideal_law(e["key"], conv)) for n, e in keyed.items())
     conv = min(CONVS, key=lambda c: fits[str(c)])
     res["analytic_convention"] = dict(conv=list(conv), max_tvd_delivered=fits[str(conv)],
-                                      unique=sorted(fits.values())[1] > 1e-6)
+                                      n_conventions_fitting=sum(v < 1e-12 for v in fits.values()),
+                                      note="conventions related by k -> -k give identical laws; 4 of 8 fit, "
+                                           "the other 4 are at TVD ~0.75")
     # delivered-file checks with the registered audit (consistency of own simulator vs registered)
     dl = {}
     for n, e in circ.items():
