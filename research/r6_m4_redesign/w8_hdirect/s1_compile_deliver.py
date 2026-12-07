@@ -155,7 +155,7 @@ def main():
         n_keys=10, placement_rule="a-only (a-stage tables only)",
         placements_all=sorted({tuple(c["register_qubits"]) for c in comp.values()}),
         a_stage_cost=sorted({tuple(c["placement_cost"]) for c in comp.values()}),
-        a_stage_domains=comp[1]["stages"][0]["domain"] and [s["domain"] for s in comp[1]["stages"][:4]],
+        a_stage_domains=[s["domain"] for s in comp[1]["stages"][:4]],
         a_stage_domains_identical_over_Q=len({tuple(s["domain"] for s in c["stages"][:4]) for c in comp.values()}) == 1,
         a_stage_tables_identical_over_Q=len({tuple(tuple(s["table"]) for s in c["stages"][:4])
                                              for c in comp.values()}) == 1,
@@ -215,8 +215,7 @@ def main():
     if os.path.exists(SEALED):
         sealed = json.load(open(SEALED))
         id_of = {(v["role"], v.get("key")): cid for cid, v in sealed["circuits"].items()}
-        assert sorted(id_of) == sorted(files, key=lambda x: (x[0], -1 if x[1] is None else x[1])) or \
-            set(id_of) == set(files)
+        assert set(id_of) == set(files)
         reused = True
     else:
         used = set()
