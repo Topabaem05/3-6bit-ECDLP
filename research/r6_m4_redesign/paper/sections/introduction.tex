@@ -15,21 +15,21 @@ is usually reported as a fidelity or as the probability of a correct output, not
 statistically certified answer to a question whose answer the analyst does not know.
 
 \paragraph{Small elliptic-curve runs already exist.}
-Several recent preprints and public repositories report Shor-type circuits for small
-elliptic-curve discrete-logarithm (ECDLP) instances executed on IBM hardware;
-Section~\ref{sec:background} reviews them. As described in Tippeconnic's
-preprint~\citep{Tippeconnic2025}, the group is replaced by arithmetic on discrete-log indices, so
-that the controlled addition of $Q$ carries the key as a constant, and a run counts as successful
-if the key is among the decodings of the most frequent outcomes. A Q-Day Prize submission by Lelli
-runs circuits of several kinds on IBM devices, among them semiclassical circuits with qubit
-recycling, many with a similar index encoding, and counts a run as successful if any measured
-candidate passes the classical check $[d]G=Q$~\citep{Lelli2026}. Aoki proposes a permutation test with a pre-registered confirmation
-run to separate genuine signal from such check-based recovery, and reports no significant signal
-on an IBM device~\citep{Aoki2026}. A repository by TEYGU Security Research reports recovering all
-non-zero keys of a smaller prime-order curve on an IBM Heron~r2 device with a key-free table
-oracle and a full (not semiclassical) inverse QFT~\citep{TEYGU2026}. Gidney argued that a method
-must be shown to fail when it should~\citep{Gidney2026QDay}, and Adam showed that one such
-pipeline still recovers keys when the device output is replaced by operating-system random
+Several recent preprints and public repositories report Shor-type circuits for small elliptic-curve
+discrete-logarithm (ECDLP) instances executed on IBM hardware; Section~\ref{sec:background} reviews
+them. As described in Tippeconnic's preprint~\citep{Tippeconnic2025}, the group is replaced by
+arithmetic on discrete-log indices, so that the controlled addition of $Q$ carries the key as a
+constant, and a run counts as successful if the key is among the decodings of the most frequent
+outcomes. A Q-Day Prize submission by Lelli runs circuits of several kinds on IBM devices, among
+them semiclassical circuits with qubit recycling, many with a similar index encoding, and counts a
+run as successful if any measured candidate passes the classical check $[d]G=Q$~\citep{Lelli2026}.
+Aoki proposes a permutation test with a pre-registered confirmation run to separate genuine signal
+from such check-based recovery, and reports no significant signal on an IBM
+device~\citep{Aoki2026}. A repository by TEYGU Security Research reports recovering all non-zero
+keys of a smaller prime-order curve on an IBM Heron~r2 device with a key-free table oracle and a
+full (not semiclassical) inverse QFT~\citep{TEYGU2026}. Gidney argued that a method must be shown
+to fail when it should~\citep{Gidney2026QDay}, and Adam showed that one such pipeline still
+recovers keys when the device output is replaced by operating-system random
 numbers~\citep{Adam2026urandom}. These sources are self-published and not peer reviewed.
 
 \paragraph{Null pass rates.}
@@ -41,14 +41,15 @@ of~\citep{Tippeconnic2025} (the key is among the decodings of the \icTippTopK{} 
 invertible outcomes) is met in \icTippPassUniform{} of \icNullTrialsPrior{} simulated runs with
 \icTippShots{} uniformly random shots (\icTippPassUniformFOneLo{} to \icTippPassUniformFOneHi{} in
 the re-analysis below, with other orders of tied outcomes and other random seeds). The
-any-candidate criterion, with \icLelliShots{} uniformly random candidates, includes the true key with probability \icLelliPassLo{} and \icLelliPassHi{}
-for the \icLelliBitsLo- and \icLelliBitsHi-bit instances of the Lelli submission. These criteria
-were not proposed as statistical tests, and their null pass rates depend on the shot count and
-the group size; we quote them to motivate calibration against nulls, not to judge the hardware
-runs. For comparison, when the shot count is fixed before the target data, \ruleS{} certifies
-some key with probability at most \boundClassI{} per target under any i.i.d.\ product law, which
-includes uniform noise (Theorem~\ref{thm:rules}(i)), and our final M4R verifier observed no
-certification in \vevalNullUniformTrials{} uniform-noise trials.
+any-candidate criterion, with \icLelliShots{} uniformly random candidates, includes the true key
+with probability \icLelliPassLo{} and \icLelliPassHi{} for the \icLelliBitsLo- and
+\icLelliBitsHi-bit instances of the Lelli submission. These criteria were not proposed as
+statistical tests, and their null pass rates depend on the shot count and the group size; we quote
+them to motivate calibration against nulls, not to judge the hardware runs. For comparison, when
+the shot count is fixed before the target data, \ruleS{} certifies some key with probability at
+most \boundClassI{} per target under any i.i.d.\ product law, which includes uniform noise
+(Theorem~\ref{thm:rules}(i)), and our final M4R verifier observed no certification in
+\vevalNullUniformTrials{} uniform-noise trials.
 
 \paragraph{What the public data show.}
 In a follow-up study (F1, Section~\ref{sec:results:prior}) we re-evaluated \icReevalClaims{} of
@@ -90,13 +91,13 @@ We state what the code and data show and mark our interpretations.
   seeing those data, not in the analysis fixed beforehand.
 \end{itemize}
 None of the claims yields a certified key under our standard. For Lelli and TEYGU this means that
-the public data cannot show a signal, not that there was none; for the Tippeconnic data, a signal below the
-stated upper limits is not excluded. Separate verifier sessions recomputed these results with
-their own code: they confirmed the Tippeconnic and Lelli re-evaluations and reproduced every
+the public data cannot show a signal, not that there was none; for the Tippeconnic data, a signal
+below the stated upper limits is not excluded. Separate verifier sessions recomputed these results
+with their own code: they confirmed the Tippeconnic and Lelli re-evaluations and reproduced every
 summary statement on TEYGU and geoAlpine. In our interpretation, a ``true key in a list'' criterion
 is evidence only together with its null pass rate, and a small-key claim can be checked only if
-row-ordered shot data, a statement whether circuit constants depend on $d$, and a test fixed
-before the data are published.
+row-ordered shot data, a statement whether circuit constants depend on $d$, and a test fixed before
+the data are published.
 
 \paragraph{Question and scope.}
 This paper therefore does not ask whether a small ECDLP circuit can be executed on current

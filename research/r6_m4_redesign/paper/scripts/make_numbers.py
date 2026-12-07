@@ -3469,6 +3469,9 @@ def build_results_hw_v03(nb: Numbers):
     need(reg["second_attempt"]["registered"] is False and reg["probes"]["registered"] is False,
          "no second attempt and no probes registered")
     need(reg["N_T"] == have["numHDirectFixedNT"], "N_T = numHDirectFixedNT")
+    cn = reg["constants"]
+    need(cn["N_T"] == have["vFourTargetShots"] and cn["N_KAT"] == cn["N_KF"] == have["vFourJobAShots"]
+         and cn["N_CAL_canary"] == have["vFourCalBShots"], "registered shots = SPEC_v4 macros (vFour*Shots)")
     kk = reg["kat_key_set"]
     need(sorted(kk[i] for i in range(len(kk))) == [have["katKeyA"], have["katKeyB"]], "KAT keys = katKeyA/B")
     need(reg["order_guard"]["z"] == have["orderGuardK"] and reg["order_guard"]["frac"] == have["orderGuardFrac"],
@@ -3552,6 +3555,9 @@ def build_results_hw_v03(nb: Numbers):
          "targets-only noise: every campaign false-certified under v4 and v4 + KF-G")
     for dname in ("KAT_A", "KF_A", "KFG_A", "CAN_A"):
         need(nb.get(KFC, ("c1_protocol", tk, "defence_fire", dname)) == 0, f"{dname} never fires (targets only)")
+    need(nb.get(KFC, ("c1_protocol", tk, "configs", "recommended", "fc")) == 0
+         and nb.get(KFC, ("c1_protocol", tk, "defence_fire", "FRAME_ALARM")) > 0,
+         "targets-only noise: the (not adopted) frame check blocks it (text says so)")
     nb.derived(g, "rhKfTargetsOnlyEps", float(tk.split("|")[2]), lambda v: f"{v:g}",
                f"parsed from key name {KFC} :: c1_protocol > {tk}")
     pv4 = kfadd("rhKfPessVFour", "check.budget_v4", f_fix(1), 1)
