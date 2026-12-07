@@ -14,9 +14,23 @@ import subprocess
 import sys
 import tempfile
 
+def _find_r6(start):
+    """research/r6_m4_redesign = the nearest ancestor holding w11_campaign_v4/campaign_v4.json and w10_tools/
+    (w13 package layout: three levels above a part; the old w12 layout: two).  Added in w13 PART fixes."""
+    p = os.path.abspath(start)
+    while True:
+        if os.path.isfile(os.path.join(p, "w11_campaign_v4", "campaign_v4.json")) and \
+                os.path.isdir(os.path.join(p, "w10_tools")):
+            return p
+        q = os.path.dirname(p)
+        if q == p:
+            raise RuntimeError(f"research/r6_m4_redesign not found above {start}")
+        p = q
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 SECRETS = os.path.dirname(HERE)
-R6 = os.path.dirname(os.path.dirname(SECRETS))
+R6 = _find_r6(SECRETS)
 REPO = os.path.dirname(os.path.dirname(R6))
 PY = sys.executable
 OUT = os.path.join(SECRETS, "out")

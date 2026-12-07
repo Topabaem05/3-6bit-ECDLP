@@ -56,8 +56,22 @@ FORMAT_OPMAN = "r6-hw-reblind-operator-manifest/1"
 FORMAT_SECRET = "r6-hw-reblind-commitment-secret/1"
 COMMIT_TAG = b"r6-hw-reblind-commit/1\n"
 SALT_BYTES = 32
+def _find_r6(start):
+    """research/r6_m4_redesign = the nearest ancestor holding w11_campaign_v4/campaign_v4.json and w10_tools/
+    (w13 package layout: three levels above a part; the old w12 layout: two).  Added in w13 PART fixes."""
+    p = os.path.abspath(start)
+    while True:
+        if os.path.isfile(os.path.join(p, "w11_campaign_v4", "campaign_v4.json")) and \
+                os.path.isdir(os.path.join(p, "w10_tools")):
+            return p
+        q = os.path.dirname(p)
+        if q == p:
+            raise RuntimeError(f"research/r6_m4_redesign not found above {start}")
+        p = q
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-R6_DEFAULT = os.path.dirname(os.path.dirname(HERE))
+R6_DEFAULT = _find_r6(HERE)
 CONFIG_DEFAULT = os.path.join(HERE, "reblind_config.json")
 LABEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 TOKEN_RE = re.compile(r"[A-Za-z0-9]+")
@@ -397,7 +411,7 @@ def derive_public(cfg, inp, mapping, public_rel, run_label, commitment, tool_sha
     """-> {name: bytes} of analyst_view, allow-list, derived registration (commitment embedded)."""
     bv, ba, dr = cfg["base_analyst_view"], cfg["base_allowlist"], cfg["derived_registration"]
     view = substitute(inp["view"], mapping)
-    view["reblinding"] = (f"IDs re-drawn at submission time by w12_hw_package/secrets/reblind.py (run {run_label}); "
+    view["reblinding"] = (f"IDs re-drawn at submission time by w13_campaign_v4_1/package/secrets/reblind.py (run {run_label}); "
                           f"same roles and design as the registered view; IDs sorted inside every role")
     view_b = dump_bytes(view)
     view_sha = sha256_bytes(view_b)

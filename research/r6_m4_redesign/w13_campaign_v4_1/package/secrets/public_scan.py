@@ -29,8 +29,22 @@ import os
 import re
 import sys
 
+def _find_r6(start):
+    """research/r6_m4_redesign = the nearest ancestor holding w11_campaign_v4/campaign_v4.json and w10_tools/
+    (w13 package layout: three levels above a part; the old w12 layout: two).  Added in w13 PART fixes."""
+    p = os.path.abspath(start)
+    while True:
+        if os.path.isfile(os.path.join(p, "w11_campaign_v4", "campaign_v4.json")) and \
+                os.path.isdir(os.path.join(p, "w10_tools")):
+            return p
+        q = os.path.dirname(p)
+        if q == p:
+            raise RuntimeError(f"research/r6_m4_redesign not found above {start}")
+        p = q
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-R6_DEFAULT = os.path.dirname(os.path.dirname(HERE))
+R6_DEFAULT = _find_r6(HERE)
 VENDOR_LEAKSCAN = os.path.join(HERE, "vendor", "leakscan.py")
 LEAKSCAN_PIN_KEY = "w10_tools/leakscan.py"
 LEAKSCAN_SHA256 = "19c9815234ca4419a661ed7f617ae09d15e2de16ccdf3bd017955dec4f07a1c9"
