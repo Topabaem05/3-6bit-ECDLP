@@ -77,7 +77,7 @@ def main():
                     rel = (Lmax - ll[t]) / max(1.0, abs(Lmax))
                     tied = [int(j + 1) for j in np.where(rel <= rs3.tie_rel_tol)[0]]
                     nat.append(dict(N=int(N), law_group=names[t // R], component=ci, tie_set=tied,
-                                    rel_gap_v2choice=float(rel[k2[t]]), eta_tied=[float(fit["eta"][t, j - 1]) for j in tied],
+                                    rel_gap_v3choice=float(rel[fit["key0"][t]]), v2_choice=int(k2[t] + 1), v3_choice=int(fit["key0"][t] + 1), eta_tied=[float(fit["eta"][t, j - 1]) for j in tied],
                                     log_EI_v2=float(a2["log_EI"][t]), log_EI_v3=float(a3["log_EI"][t]),
                                     certified_v2=bool(a2["certified"][t]), certified_v3=bool(a3["certified"][t])))
         # ---- constructed exact ties (same generator and seeds as e1)
@@ -151,7 +151,7 @@ def main():
                           constructed_cert_rate_signal_laws=rate)
         print(which, "natural choice-differs N>=256:", len(nat), "max |dLI|", out[which]["natural_max_abs_dLI_N_ge_256"])
         for r in nat:
-            print("   ", r["N"], r["law_group"], "comp", r["component"], "tie", r["tie_set"], "relgap", f"{r['rel_gap_v2choice']:.2e}",
+            print("   ", r["N"], r["law_group"], "comp", r["component"], "tie", r["tie_set"], "v2/v3", r["v2_choice"], r["v3_choice"], "relgap(v3 choice)", f"{r['rel_gap_v3choice']:.2e}",
                   "LI", f"{r['log_EI_v2']:.4f}", f"{r['log_EI_v3']:.4f}")
         print(which, "constructed mismatches", len(mism), "v2 noise-dependent", out[which]["constructed_mismatch_v2_noise_dependent"],
               "false certs among them", out[which]["constructed_mismatch_all_false_certifications"], "rates", rate)
