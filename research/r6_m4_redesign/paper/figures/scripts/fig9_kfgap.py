@@ -128,7 +128,7 @@ def main():
     def ref_line(ax, text=True):
         ax.axhline(camp_bound, color=fl.PALETTE["grey_3"], lw=1.4, ls="--", zorder=1)
         if text:
-            ax.text(0.27, camp_bound / 1.6, f"analytic campaign bound {camp_bound:.0e} (classes (i)/(ii)\n"
+            ax.text(0.35, camp_bound / 1.6, f"analytic campaign bound {camp_bound:.0e} (classes (i)/(ii)\n"
                     "only; does not apply to these key-free laws)".replace("e-06", "×10$^{-6}$"),
                     transform=ax.get_yaxis_transform(), fontsize=10.5, color=fl.PALETTE["grey_3"], va="top",
                     linespacing=1.05)
@@ -229,7 +229,7 @@ def main():
 
     fl.add_caveat(fig, fl.SIM_CAVEAT + "\nThe key-free noise families are assumptions (some constructed to defeat the "
                   "gates); there is no hardware evidence for them. Campaign v4.1 itself is being re-verified and is "
-                  "not shown.", y=-0.37, x=0.07)
+                  "not shown.", y=-0.3, x=0.07)
     outs = fl.finalize_figure(fig, PAPER / "figures" / NAME, formats=["png", "pdf"], dpi=300)
 
     tgt = leak["copy_tgt_only|K-median|"][0]

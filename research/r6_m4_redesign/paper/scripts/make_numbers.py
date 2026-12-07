@@ -2817,6 +2817,17 @@ def build_intro_v03(nb: Numbers):
                        f"candidate keys meeting the authors' list criterion on the recorded {b}-bit data")
         need(0 < npass <= nk, f"{k}: pass count in range")
         nb.derived(g, f"icTippCritKeys{nm}", nk, f_int, f"parsed from key name {RT} :: verdict > {k} > {ck[0]}")
+    # the r7 null pass rate (icTippPassUniform) beside the F1 values for other tie orders and seeds
+    k5 = f"{bits[0]}bit"
+    vals = [nb.get(RT, (k5, "top100_null_uniform_ab_ties", "pass_rate_claimed")),
+            nb.get(VF1, ("RE-T", "tests", k5, "null_uniform_pass_claimed"))]
+    for i in range(len(nb.node(RT)["top100_uniform_tie_sensitivity"][k5])):
+        vals.append(nb.get(RT, ("top100_uniform_tie_sensitivity", k5, i, "pass_rate_claimed")))
+    need(abs(have["icTippPassUniform"] - max(vals)) < 0.005, "r7 and F1 null pass rates agree within MC error")
+    src5 = (f"{RT} :: {k5} > top100_null_uniform_ab_ties > pass_rate_claimed, top100_uniform_tie_sensitivity > "
+            f"{k5} > [] > pass_rate_claimed; {VF1} :: RE-T > tests > {k5} > null_uniform_pass_claimed")
+    nb.derived(g, "icTippPassUniformFOneLo", min(vals), f_pct(1), f"min over {src5}")
+    nb.derived(g, "icTippPassUniformFOneHi", max(vals), f_pct(1), f"max over {src5}")
     nb.derived(g, "icTippEtaUpLevel", int(re.search(r"up(\d+)_", eta_key).group(1)) / 100, f_pct(0),
                f"confidence level parsed from key name {VF1} :: RE-T > tests > * > {eta_key}")
 

@@ -336,7 +336,7 @@ def main():
             ax.plot([v], [yi - 0.14], ls="none", marker="o" if kind == "ind" else "^", ms=9.5, mfc="white",
                     mec=col, mew=1.8, zorder=4)
         if note:
-            xn = 1.6e-4 if vv else 2.2e-5
+            xn = 1.6e-4
             ax.text(xn, yi, note, ha="left", va="center", fontsize=11, color=fl.PALETTE["grey_2"],
                     linespacing=1.1, zorder=3)
         if vv:

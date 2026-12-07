@@ -12,7 +12,7 @@ campaign_path=None, job="PRE", require_metadata_id=True), the registration (bloc
 usage numbers (U_PRE reported by the platform, remaining allowance after the pre-job, in seconds).
 Rules (all registered in the block; any failure -> DO_NOT_START):
   P0 integrity   exactly the registered PUB IDs in the registered order, registered shots, metadata IDs verified,
-                 per-PUB cells sha256 correct
+                 per-PUB cells sha256 correct, written by the pinned exporter
   P1 sanity      the modal cell of every pre-job PUB equals its expected cell (bit order / compile sanity)
   P2 leakage     S_leak (KF0 count of u in {8,12,14,15}, v = 15)                      > count threshold -> DNS
   P3 non-QND q0  S_q0 (CALZ isolated errors at cycles 1..6)                           > count threshold -> DNS
@@ -101,6 +101,8 @@ def evaluate(export, campaign, usage_s=None, remaining_after_s=None):
     recs = export.get("pubs", [])
     if export.get("job") != blk["job_name"]:
         reasons.append("P0_WRONG_JOB_NAME")
+    if export.get("exporter_sha256") != campaign["pins"].get("w10_tools/operator/export_shots.py"):
+        reasons.append("P0_EXPORTER_NOT_PINNED")
     if [str(r["id"]) for r in recs] != [i for i, _ in reg]:
         reasons.append("P0_PUB_LIST_OR_ORDER_MISMATCH")
     counts = {}

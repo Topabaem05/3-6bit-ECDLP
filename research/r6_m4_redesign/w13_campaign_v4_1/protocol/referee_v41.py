@@ -3,8 +3,9 @@
 Wraps the PINNED rev-1 referee chain (w11_campaign_v4/referee_v4.py -> w10_tools/referee/referee.py; both sha256-checked
 against the registration pins before they are executed) and adds ONLY blocking rules:
 
-  KF-G (item 1)     Job A: STOP if the KF-G file of Job A is missing / inconsistent / does not match the referee's own
-                    recomputation from the shot file, or if KF-G alarms (log E >= ln(1/alpha_KF)).
+  KF-G (item 1)     Job A: STOP if the KF-G file of Job A is missing / inconsistent / not the commitment published in the
+                    PUBLIC record / does not match the referee's own recomputation from the shot file, or if KF-G
+                    alarms (log E >= ln(1/alpha_KF)).
                     Job B: INVALID on the same conditions for the KF replica ("KF_REPLICA_KF_G_*").
   PUB order (item 2) Job B: INVALID unless the sealed seed opens the registered commitment, the operator's submitted
                     order equals pub_order_v41.derive_order(seed, registered Job B IDs) and the returned metadata order
@@ -71,13 +72,19 @@ def _canonical(obj):
     return json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()
 
 
-def kfg_check(ctx, decode, kfg_file, shot_path):
-    """Referee check of one job's KF-G file.  Returns dict(alarm, reasons, log_E)."""
+def kfg_check(ctx, decode, kfg_file, shot_path, published=None):
+    """Referee check of one job's KF-G file.  published: the PUBLIC record {"decode": sha, "kfg": sha} of this job's
+    commitments (read from the public record, not from the analyst's files); None -> PUBLISHED_RECORD_MISSING.
+    Returns dict(alarm, reasons, log_E)."""
     cfg = ctx.c["kf_g"]
     if kfg_file is None:
         return dict(alarm=True, reasons=["KF_G_FILE_MISSING"], log_E={})
     k = _load_json(kfg_file)
     reasons = []
+    if published is None:
+        reasons.append("KF_G_PUBLISHED_RECORD_MISSING")
+    elif published.get("kfg") != k.get("commitment_sha256") or published.get("decode") != decode["commitment_sha256"]:
+        reasons.append("KF_G_NOT_THE_PUBLISHED_COMMITMENT")
     core = {kk: vv for kk, vv in k.items() if kk != "commitment_sha256"}
     if hashlib.sha256(_canonical(core)).hexdigest() != k.get("commitment_sha256"):
         reasons.append("KF_G_COMMITMENT_MISMATCH")
@@ -138,12 +145,12 @@ def order_check(ctx, submission_record, sealed_order):
     return dict(ok=not reasons, reasons=sorted(set(reasons)))
 
 
-def gate_decision_v41(ctx, decode_A, sealed, shot_A_path, kfg_A, canary_recheck=None):
+def gate_decision_v41(ctx, decode_A, sealed, shot_A_path, kfg_A, published_A=None, canary_recheck=None):
     RF = ctx.RF
     kat = RF.referee_kat(decode_A, sealed, ctx.c)
     rc = canary_recheck if canary_recheck is not None else RF.referee_canary(_load_json(shot_A_path), ctx.c)
     g = RF.gate_decision(decode_A, kat, ctx.c, rc)
-    kc = kfg_check(ctx, decode_A, kfg_A, shot_A_path)
+    kc = kfg_check(ctx, decode_A, kfg_A, shot_A_path, published_A)
     out = dict(g, frozen_action=g["action"], kfg=kc)
     if kc["alarm"]:
         out.update(action="STOP", alarm=True, reasons=sorted(set(g["reasons"] + kc["reasons"])))
@@ -151,12 +158,12 @@ def gate_decision_v41(ctx, decode_A, sealed, shot_A_path, kfg_A, canary_recheck=
 
 
 def job_b_validity_v41(ctx, decode_B, sealed, shot_B_path, kfg_B, submission_record, sealed_order,
-                       canary_recheck=None):
+                       published_B=None, canary_recheck=None):
     RF = ctx.RF
     kat = RF.referee_kat(decode_B, sealed, ctx.c)
     rc = canary_recheck if canary_recheck is not None else RF.referee_canary(_load_json(shot_B_path), ctx.c)
     v = ctx.RV4.job_b_validity(decode_B, kat, ctx.c, rc)
-    kc = kfg_check(ctx, decode_B, kfg_B, shot_B_path)
+    kc = kfg_check(ctx, decode_B, kfg_B, shot_B_path, published_B)
     oc = order_check(ctx, submission_record, sealed_order)
     reasons = list(v["reasons"])
     if kc["alarm"]:
@@ -169,9 +176,12 @@ def job_b_validity_v41(ctx, decode_B, sealed, shot_B_path, kfg_B, submission_rec
     return out, kat
 
 
-def campaign_referee_v41(ctx, decodes, kfgs, sealed, shot_paths, submission_record_B=None, sealed_order=None):
+def campaign_referee_v41(ctx, decodes, kfgs, sealed, shot_paths, submission_record_B=None, sealed_order=None,
+                         published=None):
     """Walk A -> (RUN_B) -> B with the v4.1 blocking rules.  sealed_order: the sealed map's "pub_order" block
-    (if None, read from the sealed map file itself)."""
+    (if None, read from the sealed map file itself).  published: {job: {"decode": sha, "kfg": sha}} read from the
+    PUBLIC commitment record (required: a missing record blocks)."""
+    published = published or {}
     RF = ctx.RF
     if sealed_order is None:
         s = _load_json(sealed)
@@ -185,7 +195,7 @@ def campaign_referee_v41(ctx, decodes, kfgs, sealed, shot_paths, submission_reco
             return dict(format=V41_FORMAT, outcome="no-conclusion", reason=f"job {name} has no analysed data",
                         trail=trail, n_false_reported=0, n_false_raw=0, n_certified_correct=0)
         if job.get("kind") == "gate":
-            g = gate_decision_v41(ctx, dec, sealed, shot_paths[name], kfgs.get(name))
+            g = gate_decision_v41(ctx, dec, sealed, shot_paths[name], kfgs.get(name), published.get(name))
             trail.append(dict(job=name, kind="gate", action=g["action"], frozen_action=g["frozen_action"],
                               reasons=g["reasons"], kat=g["kat"]))
             if g["action"] != "RUN_B":
@@ -195,7 +205,7 @@ def campaign_referee_v41(ctx, decodes, kfgs, sealed, shot_paths, submission_reco
             continue
         if job.get("kind") == "targets":
             v, kat = job_b_validity_v41(ctx, dec, sealed, shot_paths[name], kfgs.get(name), submission_record_B,
-                                        sealed_order)
+                                        sealed_order, published.get(name))
             t = RF.referee_targets(dec, sealed, ctx.c, v)
             trail.append(dict(job=name, kind="targets", validity=v["validity"], frozen_validity=v["frozen_validity"],
                               reasons=v["reasons"], warnings=v["warnings"], kat={c: r["verdict"] for c, r in kat.items()}))
