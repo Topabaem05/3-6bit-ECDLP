@@ -19,9 +19,9 @@ import sys
 import unicodedata
 
 FORBIDDEN_TOKENS = ("dmsim", "qiskit", "scipy", "referee", "sealed", "compile_hdirect", "reblind", "derive_check",
-                    "kf_gap", "w8_hdirect", "decoder", "mqt", "manifest", "secret", "sigma", "psi_map", "pub_order",
+                    "kf_gap", "w8_hdirect", "decoder", "mqt", "manifest", "/secrets/", "sigma", "psi_map", "pub_order",
                     "prejob", "operator_v41", "leakscan", "isa_audit", "circuit_audit", "export_shots", ".qasm",
-                    ".npz", "hwlib", "stub_runtime", "budget", "aer")
+                    ".npz", "hwlib", "stub_runtime", "budget", "qiskit_aer")
 KNOWN_STDLIB_PROBES = {"org", "org.python", "org.python.core"}       # copy/pickle Jython probe (stdlib behaviour)
 STD_TOP = set(sys.stdlib_module_names)
 PRIVATE_ANALYST_MODULE_NAMES = {"analyst_pinned_v41", "kfg_pinned_v41", "rule_s_v3_pinned"}
@@ -104,14 +104,20 @@ def classify(log, cl, cwd=None):
 
     tok_hits = []
     for ev, args in log["events"]:
-        for a in args:
-            s = a if isinstance(a, str) else (" ".join(x for x in a if isinstance(x, str)) if isinstance(a, list) else "")
-            sl = s.lower()
-            # module names of the pinned loaders and stdlib/numpy paths never contain these tokens; check everything
-            for t in FORBIDDEN_TOKENS:
-                if t in sl and not (t == "secret" and "secrets.py" not in sl and "/secrets" not in sl and
-                                    "secret" not in sl.replace("secrets", "")):
-                    tok_hits.append((ev, t, s[:200]))
+        for a in (args[1:2] if ev == "compile" else args):      # compile arg 0 = source text (docstrings), not a path
+            for s in ([a] if isinstance(a, str) else [x for x in a if isinstance(x, str)] if isinstance(a, list) else []):
+                if s.startswith("code:"):
+                    s = s[5:]
+                rp = _real(s, cwd) if (s.startswith("/") or s.endswith((".py", ".json", ".pyc"))) else None
+                if rp is not None and cl.path_class(rp) in ("STDLIB", "NUMPY", "SITE_UV"):
+                    continue                                 # runtime files (e.g. json/decoder.py) are not targets
+                if rp is None and ev == "import" and str(s).split(".")[0] in STD_TOP:
+                    continue
+                sl = s.lower()
+                for t in FORBIDDEN_TOKENS:
+                    if t in sl:
+                        tok_hits.append((ev, t, s[:200]))
+    for ev, args in log["events"]:
         if ev == "open":
             p = args[0] if args else None
             rp = _real(p, cwd)
