@@ -104,6 +104,7 @@ curl -fsSL https://raw.githubusercontent.com/<user>/<repo>/$(git -C <clone> rev-
 ```
 **다시 내려받기 확인 (두 선택지 공통):**
 ```bash
+shasum -a 256 $WS/readback/<파일> $WS/publish/<파일>       # 두 값이 같아야 한다 (눈으로 확인)
 $PY -I $G/s5_publish.py --ws $WS readback --downloaded $WS/readback/<파일>
 #   -> READ-BACK OK ... 다음 단계가 받을 값(--public-run-files <hex> 또는 --public-file <경로>)을 출력
 $PY -I $G/s5_publish.py --ws $WS list       # 지금 공개할 파일과 순서
