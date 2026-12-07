@@ -48,6 +48,7 @@ STRONG_SEP = re.compile(r"(→|->|=>|키|key|\bk\s*=|\bd\s*=|\bk\s*:|\bd\s*:|tru
 INT_TOKEN = re.compile(r"(?<![\w.])(\d{1,4})(?![\w.])")
 POINT_TOKEN = re.compile(r"[\(\[]\s*(\d)\s*,\s*(\d)\s*[\)\]]")
 KG_TOKEN = re.compile(r"\[(\d{1,2})\]\s*G")
+LOOSE_AFTER = re.compile(r"[\s_\-|:]*(?:d|k|key|키|kat|true)[\s_=:\-]*(\d{1,2})(?!\d)", re.I)   # "ID_d7", "ID k7", "ID key=7"
 HEX64 = re.compile(r"\b[0-9a-f]{64}\b")
 SKIP_DIRS = {"__pycache__", ".git", ".venv", "node_modules"}
 SKIP_EXT = {".pyc", ".png", ".jpg", ".pdf", ".so", ".dylib", ".zip", ".gz"}
@@ -359,8 +360,6 @@ def scan_text(text, S, where, findings):
         return
     lines = text.split("\n")
     occ = list(S.id_re.finditer(text))
-    if not occ:
-        return
     groups = {}
     attr_groups = {}
     pts = {}
@@ -376,6 +375,10 @@ def scan_text(text, S, where, findings):
         if t and t.start() <= 24:
             gap = tail[:t.start()]
             groups.setdefault(("after", mask(gap)), []).append((cid, int(t.group(1)), gap))
+        lo = LOOSE_AFTER.match(tail[:lim])
+        if lo and not (t and t.start() == lo.start(1)):
+            gap = tail[:lo.start(1)]
+            groups.setdefault(("after", mask(gap)), []).append((cid, int(lo.group(1)), gap + " key"))
         p = POINT_TOKEN.search(tail[:lim])
         if p:
             pts.setdefault(("point_after", mask(tail[:p.start()])), []).append((cid, (int(p.group(1)), int(p.group(2)))))
