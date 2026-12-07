@@ -42,6 +42,20 @@ def setup_symlog(ax, lo, hi):
     ax.yaxis.set_minor_formatter(NullFormatter())
 
 
+def plot_signed(ax, xi, y, ls, **kw):
+    """Join only consecutive points of the same sign (audit v0.1 m12).  The margins exist only at the
+    listed factors on a categorical axis; a segment through 0 inside the linear part of the symlog
+    axis would suggest a crossing factor that was never computed."""
+    lab = kw.pop("label", None)
+    runs, start = [], 0
+    for i in range(1, len(y) + 1):
+        if i == len(y) or (y[i] >= 0) != (y[start] >= 0):
+            runs.append((start, i))
+            start = i
+    for j, (a, b) in enumerate(runs):
+        ax.plot(xi[a:b], y[a:b], ls, label=lab if j == 0 else None, **kw)
+
+
 def main():
     rec = ev.Recorder()
     mg = rec.json("r6_m4_redesign/w6_rigorous/out/s5b_margins.json")
@@ -62,7 +76,7 @@ def main():
             y = np.array([r[skey]["margin_min_normalised"] for r in rows], dtype=float)
             nneg = [r[skey]["n_keys_negative"] for r in rows]
             extracted[(dlab, skey)] = (f, y, nneg)
-            ax.plot(xi, y, ls, marker=mk, color=col, lw=2.6, ms=7.5, label=slab, zorder=4)
+            plot_signed(ax, xi, y, ls, marker=mk, color=col, lw=2.6, ms=7.5, label=slab, zorder=4)
             off = (8, 5) if skey == "SPEC_default_g" else (0, -12)
             for xv, yv, nv in zip(xi, y, nneg):
                 if nv > 0:
@@ -93,7 +107,7 @@ def main():
         xi = np.arange(len(f))
         y = np.array([r["frozen"]["margin_min"] for r in rows], dtype=float)
         nneg = [r["frozen"]["n_keys_negative"] for r in rows]
-        ax.plot(xi, y, "-", marker=mk, color=col, lw=2.6, ms=7.5, label=dlab, zorder=4)
+        plot_signed(ax, xi, y, "-", marker=mk, color=col, lw=2.6, ms=7.5, label=dlab, zorder=4)
         for xv, yv, nv in zip(xi, y, nneg):
             if nv > 0:
                 ax.annotate(f"{nv}", (xv, yv), xytext=(0, -12), textcoords="offset points",
@@ -113,10 +127,11 @@ def main():
     ax.legend(loc="upper right", fontsize=11.5)
     for a, t in zip(axes, ("(a)", "(b)", "(c)")):
         fl.panel_label(a, t, x=-0.22, y=1.03)
-    fig.text(0.5, -0.045, "Bold numbers: keys (of 10) with negative margin.  Factor axis is categorical.  "
-             f"Symmetric-log y axis, linear within ±{LINTHRESH:g}.", ha="center", fontsize=12,
-             color=fl.PALETTE["grey_2"])
-    fl.add_caveat(fig, fl.SIM_CAVEAT, y=-0.1)
+    fig.text(0.5, -0.045, "Bold numbers: keys (of 10) with negative margin.  Factor axis is categorical; "
+             "no line is drawn across a sign change (margins exist only at the listed factors).\n"
+             f"Symmetric-log y axis, linear within ±{LINTHRESH:g}.", ha="center", va="top", fontsize=12,
+             color=fl.PALETTE["grey_2"], linespacing=1.3)
+    fl.add_caveat(fig, fl.SIM_CAVEAT, y=-0.15)
     outs = fl.finalize_figure(fig, PAPER / "figures" / NAME, formats=["png", "pdf"], dpi=300)
 
     fL, yL, nL = extracted[("L-direct", "frozen")]
@@ -131,7 +146,9 @@ def main():
         f"({nG[list(fL).index(first_neg_g)]} keys), whereas the frozen statistic stays positive up to the last "
         f"factor before x{first_neg_frozen:g}. (c) Raw (unnormalised) margin of the frozen statistic, the value "
         "quoted in the text. A negative margin means the data law leaves class (ii) and the false-certification "
-        "bound no longer applies. Symmetric-log axes. Simulation only, assumed noise model; hardware laws are not "
+        f"bound no longer applies. Symmetric-log y axes, linear within +-{LINTHRESH:g}; the factor axis is categorical and "
+        "no line is drawn across a sign change, because margins were computed only at the listed factors (no crossing "
+        "factor is estimated). Simulation only, assumed noise model; hardware laws are not "
         "shown to lie in class (i) or (ii)."
     )
     ev.update_manifest(NAME, Path(__file__), outs, rec, caption,

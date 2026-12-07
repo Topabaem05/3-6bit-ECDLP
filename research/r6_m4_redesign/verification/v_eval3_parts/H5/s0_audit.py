@@ -40,6 +40,11 @@ def main():
     second = [n for n, a in after.items() if a and a.get("decision") == "RUN_SECOND_ATTEMPT"]
     ref_src = open(os.path.join(H.ROOT, "w10_tools", "referee", "referee.py")).read()
     an_src = open(os.path.join(H.ROOT, "w10_tools", "analyst", "analyst.py")).read()
+    rv_src = open(os.path.join(H.ROOT, "w11_campaign_v4", "referee_v4.py")).read()
+    rev_file = os.path.join(H.ROOT, "w11_campaign_v4", "campaign_v4_revisions.json")
+    revisions = json.load(open(rev_file)) if os.path.exists(rev_file) else []
+    # referee_v4 (rev 1) may only turn a VALID Job B into INVALID / no-conclusion: list every assignment it makes
+    rv_assign = sorted(set(re.findall(r'(validity="[A-Z_]+"|outcome="[a-z-]+"|n_false_reported=0)', rv_src)))
     facts = dict(
         analyst_cert_requires_rule_and_no_guard="cert = bool(cert_s and not og[\"flag\"])" in an_src,
         analyst_blocks_incomplete_jobs="t[\"certified\"], t[\"cert_key\"] = False, 0" in an_src,
@@ -48,8 +53,15 @@ def main():
         referee_second_attempt_via_next_job="next_job(campaign, decode[\"job\"], \"RUN_SECOND_ATTEMPT\")" in ref_src,
         referee_false_cert_def="elif t[\"certified\"]:\n            out = \"FALSE_CERTIFICATION\"" in ref_src,
         referee_targets_only_in_kind_targets="if job.get(\"kind\") == \"targets\":" in ref_src,
+        referee_v4_assignments=rv_assign,
+        referee_v4_no_certified_or_cert_key_assignment=(
+            re.search(r"\[\s*['\"](certified|cert_key)['\"]\s*\]\s*=", rv_src) is None and "cert_key" not in rv_src),
+        referee_v4_outcomes_assigned=sorted(set(re.findall(r'outcome="([a-z-]+)"', rv_src))),
     )
     res = dict(
+        campaign_sha256_at_start_of_H5="a3252589b412947c14eb1d624a4f99db7285000b29f1a44564991358e27a18d2",
+        campaign_revision=c.get("revision", 0), campaign_revision_note=c.get("revision_note"),
+        campaign_revisions_file=revisions,
         campaign_sha256_now=c_sha, campaign_sha256_frozen_file=frozen, campaign_matches_frozen=(c_sha == frozen),
         pins_all_ok=all(v["ok"] for v in pins.values()), pins=pins,
         rule_pins=dict(module=c["rule"]["module_sha256"], prereg=c["rule"]["prereg_sha256"],

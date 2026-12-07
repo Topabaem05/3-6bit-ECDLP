@@ -5,41 +5,74 @@
 criterion A is met formally (Section~\ref{sec:design:compile}). The work benchmarks dynamic
 circuits and certification, nothing more.
 
+\paragraph{No hardware data.} Several public small-curve Shor-type experiments report runs on IBM
+devices (Section~\ref{sec:background}). This work has no hardware data at all: every result is a
+simulation under the assumed model, and the hardware campaign has not been run.
+
+\paragraph{Correct key, not quantum provenance.} Theorem~\ref{thm:rules} bounds the probability
+that a certified key is wrong when the data law lies in class (i) or (ii). It does not show that
+a quantum computation produced the data. At this size the noisy law of every circuit can be
+computed classically (Section~\ref{sec:methods}), so anyone who knows the key can generate data
+that pass \ruleS; a test on output statistics alone cannot exclude this. Pre-registration, KATs
+and blinding by role separation reduce this risk only procedurally.
+
 \paragraph{Assumed noise.} All noisy results rest on the assumed settings of
 Table~\ref{tab:settings}. Crosstalk, leakage, coherent errors, drift, measurement-induced phases
 and dynamical decoupling are absent, so hardware is likely to perform worse. The R-variant blocks
 of \Hdirect{} act arbitrarily outside the reachable domain, which leakage could populate.
 
+\paragraph{The recommended design was not judged in M4R.} The design we recommend for hardware,
+\Hdirect, is not the design that reached M4R. Its current circuits come from the first-iteration
+compiler, which selects blocks by constant point from a library that names multiples of $G$, so
+the narrow reading of criterion A is not shown for them; its register-$a$ blocks are exact only on
+reachable inputs, so criterion B as worded does not hold (decision H-D2 allows this for M4H); and
+its Aer comparison under \ruleS{} has not been done. Its shot counts, margins and fixed-$N$
+success rates (Section~\ref{sec:results}) are therefore results for circuits without an M4R
+verdict. Table-keyed compilation, re-simulation and the end-to-end campaign are M4H criteria H1,
+H7 and H3, whose results are pending (Section~\ref{sec:hardware}).
+
 \paragraph{Class membership on hardware.} Theorem~\ref{thm:rules} holds only for data laws in
 class (i) or (ii). We showed membership only for simulated laws, through their margins. On
 hardware, a passing KAT is partial evidence of class (ii) for the KAT circuits only; the targets
-remain unchecked. Campaign v3 has no key-free control circuit; v4 adds one (KF). Recomputing
-margins with device calibration data is a check within the model and cannot settle membership.
+remain unchecked. Campaign v3 has no key-free control circuit; the v4 design adds one (KF), whose
+simulated behaviour is part of the pending M4H results. Recomputing margins with device
+calibration data is a check within the model and cannot settle membership.
 
-\paragraph{Small margins.} The class-(ii) margin of \Ldirect{} stays positive up to
-\Kx{\facThree} but is already tiny at \xf{\facTwo} (\marginFrozenLdirectXTwo), and at \xf{\facFour}
-\negKeysFrozenLdirectXFour{} keys are outside class (ii), where no bound holds. The registered
-adaptive procedure stops from \Kx{\facOnePtFive} on, and no plan after a stop was registered in
-v3.
+\paragraph{Small margins and a conservative procedure.} The class-(ii) margin of \Ldirect{} stays
+positive up to \Kx{\facThree} but is already tiny at \xf{\facTwo} (\marginFrozenLdirectXTwo), and
+at \xf{\facFour} \negKeysFrozenLdirectXFour{} keys are outside class (ii), where no bound holds.
+The registered adaptive procedure stops from \Kx{\facOnePtFive} on, and no plan after a stop was
+registered in v3.
 
 \paragraph{Pipeline errors that KATs and canaries miss.} Of the \canaryPerms{} non-identity
 permutations of the \numStages-bit record, \canaryMissed{} (those exchanging equal bits of the
 canary patterns) evade the canaries. Errors that leave the results of the \numKats{} KAT keys intact but
 change other keys, such as a single wrong stage constant, are neither detected nor in the
 simulated error list. Such errors can make another key the $f$-maximiser, and \ruleS{} would then
-certify a wrong key with confidence (Remark~\ref{rem:uncovered}a).
+certify a wrong key with confidence (Remark~\ref{rem:uncovered}a). The detection results for the
+simulated error types come from the campaign producer alone (see below).
 
-\paragraph{Shot order.} The independence test assumes i.i.d.\ shots and an outcome-independent
-row order. Aer's shot branching returns outcome-grouped rows, which we had to shuffle before
-splitting; the row order of IBM Runtime results was not checked. The order guard catches sorted or
-grouped orders but not subtle order dependence. Drift within a job also breaks the i.i.d.\
-assumption of part (i), and, in the adaptive campaign, the target job may run long after the KAT
-job that fixed $\NT$.
+\paragraph{Shot order and drift.} The independence test assumes i.i.d.\ shots and an
+outcome-independent row order. Aer's shot branching returns outcome-grouped rows, which we had to
+shuffle before splitting; the row order of IBM Runtime results was not checked. The order guard
+catches sorted or grouped orders but not subtle order dependence. Drift within a job also breaks
+the i.i.d.\ assumption of part (i). In the adaptive campaign the target job may run long after the
+KAT job that fixed $\NT$, under another calibration, and v3 registers no maximum delay between
+Jobs A and B.
 
-\paragraph{Budget model.} Criterion E is a statement about an assumed usage model. If the true cost
-per shot exceeds \perShotThrOneTwoS~ms the worst allowed v3 path exceeds the limit; the v3 budget
-guard extrapolates from small probe jobs, and the registered per-job caps of v3 can sum to more
-than the budget (Section~\ref{sec:results:campaign}). Actual billing was not observed.
+\paragraph{Budget model and hard caps.} Criterion E is a statement about an assumed usage model,
+and actual billing was not observed. If the true cost per shot exceeds \perShotThrOneTwoS~ms the
+worst allowed v3 path exceeds the limit, and even within the model its pessimistic per-PUB margin
+is only \rlPessPubMargin~s. The only per-shot cost on record, \rlShotCostRFiveLo--\rlShotCostRFiveHi~ms,
+is above that threshold; it is implied by the per-job seconds of the original package's job plan,
+whose origin is unknown (Section~\ref{sec:results:campaign}). At such a cost the registered budget
+guard would cap $\NT$ at \rlGuardCap{} or less (its table at \rlGuardCms~ms per shot), whereas at
+\Klayered{} the shot table asks for more in \rlShareKlayeredAboveGuardCap{} of the simulated
+campaigns, which would then stop. The guard extrapolates from small probe jobs; what actually
+stops spending are the per-job caps, and the registered v3 caps sum to \capSumAtTwentyK~s at
+$\NT=\nGridTwoZeroFourEightZero$ (above the \critElimitS~s limit) and to \capSumAtCap~s at the cap
+(above the whole \critEtotalS~s budget). Campaign v4 is designed so that the caps themselves
+respect the limit (criterion H4, pending).
 
 \paragraph{In-sample power.} Visibilities, the $\theta$ grid and the shot table were fitted to the
 simulated laws used for judging. On hardware only validity carries over; power must be re-estimated
@@ -62,7 +95,8 @@ mapping and no per-key data in file-ID order.
 
 \paragraph{Campaign-wide bound.} Criterion F is per key. The bound for any false certification
 among the \numKeys{} targets is \boundCampaign; a campaign-wide \critFbound{} would need
-re-registration at $\alpha_1=\alpha_2=\alphaWide$ and somewhat more shots (estimated, not run).
+re-registration at $\alpha_1=\alpha_2=\rlAlphaWide$ and about \rlShotFactorWide{} times as many
+shots (estimated in the internal report, not run).
 
 \paragraph{No minimality.} We do not claim that \czLdirectMin--\czLdirectMax{} CZ is minimal; the
 proved lower bounds are far below.
@@ -76,11 +110,21 @@ instruction was not tested. Milestone criterion H8 targets these items.
 
 \paragraph{Same-model verification and no human review.} All producer and verifier sessions, and
 the agents that reviewed the internal report, are agents of the same model launched by the same
-orchestrating agent. They are separated by context, code and data, not by model, organisation or
-person, and may share misconceptions. Criterion F rests entirely on the analytic proof, because
-the $\alphaOne$ level cannot be checked by Monte Carlo, and that proof has not been reviewed by a
-human expert or an external body.
+orchestrating agent. They are separated by context and partly by code and data, not by model,
+organisation or person, and may share misconceptions; the final verifier also reused the
+producer's signal-fraction estimator and the first verifier's density-matrix code
+(Section~\ref{sec:results:verdict}). This draft was written by such agents, and its adversarial
+audit was done by another agent session of the same model family. Criterion F rests entirely on
+the analytic proof, because the $\alphaOne$ level cannot be checked by Monte Carlo, and that
+proof has not been reviewed by a human expert or an external body.
 
-\paragraph{Unconfirmed decisions.} The M4R verdict uses seven interpretation decisions, and M4H
-five design decisions, that were taken under a standing instruction to proceed without approval
-and have not been confirmed by the user (Appendix~\ref{app:decisions}).
+\paragraph{Scope of the literature search.} The prior-art search ended on \icPriorArtDate. It did
+not cover full-text scholarly databases, all self-published repositories or non-English venues,
+and several sources were read only as abstracts or code. Related self-published work appears
+quickly, so the search must be repeated before submission.
+
+\paragraph{Unconfirmed decisions and pending results.} The M4R verdict uses seven interpretation
+decisions, and M4H five design decisions, that were taken under a standing instruction to
+proceed without approval and have not been confirmed by the user
+(Appendix~\ref{app:decisions}). The results of milestone M4H and of the follow-up re-evaluation
+F1 are placeholders in this draft (Sections~\ref{sec:hardware} and~\ref{sec:results:prior}).

@@ -1074,8 +1074,12 @@
 \newcommand{\rlFixedTrialsHdirect}{2{,}000}
 % r6_m4_redesign/w7_campaign/s5_hdirect.py :: regex /\((\d+) if \(j\["name"\]\.startswith\("A "\) and c in ids_k\)/ group 1
 \newcommand{\rlKatShotsHdirPlan}{4{,}096}
-% r6_m4_redesign/w7_campaign/out/s5_hdirect.json :: rows > 26 > min_p_key  [smallest per-key P(certified), H-direct, x1.5, N = KAT shots of the W7 plan, targets only]
-\newcommand{\rlHdirMinPXOnePtFiveKatN}{0.866}
+% r6_m4_redesign/REPORT_M4_재설계.md :: regex /KAT를 ([0-9,]+)샷으로 돌리면 ×1\.5에서 KAT 키 (\d+)의 인증 확률이 ([0-9.]+)이라/ group 2
+\newcommand{\rlKatWeakKey}{2}
+% r6_m4_redesign/REPORT_M4_재설계.md :: regex /KAT를 ([0-9,]+)샷으로 돌리면 ×1\.5에서 KAT 키 (\d+)의 인증 확률이 ([0-9.]+)이라/ group 3
+\newcommand{\rlKatWeakP}{0.867}
+% r6_m4_redesign/REPORT_M4_재설계.md :: regex /관문으로는 약 (\d+) %만 통과/ group 1
+\newcommand{\rlKatGatePassPct}{86\%}
 % r6_m4_redesign/w7_campaign/out/s5_hdirect.json :: tables_total  [H-direct fixed-N tables (W7)]
 \newcommand{\rlHdTables}{720{,}000}
 % r6_m4_redesign/w7_campaign/out/s5_hdirect.json :: false_cert_total
@@ -1096,6 +1100,120 @@
 \newcommand{\rlEtaPackageMaxBudgeted}{0.0144}
 % placeholder (follow-up F1 running; to be filled only from a final F1 result; no partial output used)
 \newcommand{\FOnePending}{\textbf{[pending F1]}}
+
+% ---- background-v0.2 ---------------------------------------------
+% r7_literature/PRIOR_ART_CHECK.md :: regex /작성일: (\d{4}-\d{2}-\d{2}) \(검색과 확인도 이날 했습니다\)/ group 1
+\newcommand{\bgAccessDate}{2026-12-07}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /\(F([₀-₉]+)\), 위수 (\d+), 키 1\.\.(\d+) 전부/ group 1
+\newcommand{\bgTeyguField}{13}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /\(F([₀-₉]+)\), 위수 (\d+), 키 1\.\.(\d+) 전부/ group 2
+\newcommand{\bgTeyguOrder}{7}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /\(F([₀-₉]+)\), 위수 (\d+), 키 1\.\.(\d+) 전부/ group 3
+\newcommand{\bgTeyguKeys}{6}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /(\d+)큐비트\(a (\d+), b (\d+), 점 (\d+)\)/ group 1
+\newcommand{\bgTeyguQubits}{7}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /(\d+)큐비트\(a (\d+), b (\d+), 점 (\d+)\)/ group 2
+\newcommand{\bgTeyguRegBits}{2}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /(\d+)/(\d+) 복원/ group 1
+\newcommand{\bgTeyguRecovered}{6}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /1위–2위 여유 ([0-9]+\.[0-9]+)–([0-9]+\.[0-9]+)/ group 1
+\newcommand{\bgTeyguMarginLo}{0.004}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /1위–2위 여유 ([0-9]+\.[0-9]+)–([0-9]+\.[0-9]+)/ group 2
+\newcommand{\bgTeyguMarginHi}{0.044}
+% derived: bgTeyguKeys^(-bgTeyguKeys) = max over distributions p on the keys of prod_k p(k): all argmax decisions correct if the runs are independent and the output does not depend on the circuit (our calculation)
+\newcommand{\bgTeyguNullBound}{\ensuremath{2.1\times10^{-5}}}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /m = (\d+)\(n = (\d+)\) 회로, (\d+)큐비트, 2Q ([0-9]{1,3}(?:,[0-9]{3})*)개/ group 2
+\newcommand{\bgAokiN}{7}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /m = (\d+)\(n = (\d+)\) 회로, (\d+)큐비트, 2Q ([0-9]{1,3}(?:,[0-9]{3})*)개/ group 3
+\newcommand{\bgAokiQubits}{15}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /m = (\d+)\(n = (\d+)\) 회로, (\d+)큐비트, 2Q ([0-9]{1,3}(?:,[0-9]{3})*)개/ group 4
+\newcommand{\bgAokiTwoQ}{1{,}243}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /k 열을 섞음, ([0-9]{1,3}(?:,[0-9]{3})*)회/ group 1
+\newcommand{\bgAokiPerms}{3{,}000}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /ibm_kingston p ≈ ([0-9]+\.[0-9]+)/ group 1
+\newcommand{\bgAokiPKingston}{0.61}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /H2-1 에뮬레이터 p ≈ ([0-9]+\.[0-9]+)/ group 1
+\newcommand{\bgAokiPEmu}{0.0003}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /반고전 실행: (\d+)비트\(n = (\d+)\), (\d+)비트\(n = (\d+)\), (\d+)비트\(n = (\d+)\), 각 (\d+)샷/ group 2
+\newcommand{\bgLelliOrderA}{7}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /반고전 실행: (\d+)비트\(n = (\d+)\), (\d+)비트\(n = (\d+)\), (\d+)비트\(n = (\d+)\), 각 (\d+)샷/ group 4
+\newcommand{\bgLelliOrderB}{31}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /반고전 실행: (\d+)비트\(n = (\d+)\), (\d+)비트\(n = (\d+)\), (\d+)비트\(n = (\d+)\), 각 (\d+)샷/ group 6
+\newcommand{\bgLelliOrderC}{79}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /(\d+)·(\d+)·(\d+)비트 반고전 설정에서 성공 확률 ≈ ([0-9]+\.[0-9]+), ([0-9]+\.[0-9]+), ([0-9]+\.[0-9]+)/ group 4
+\newcommand{\bgLelliUnifA}{1.000}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /(\d+)·(\d+)·(\d+)비트 반고전 설정에서 성공 확률 ≈ ([0-9]+\.[0-9]+), ([0-9]+\.[0-9]+), ([0-9]+\.[0-9]+)/ group 5
+\newcommand{\bgLelliUnifB}{1.000}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /(\d+)·(\d+)·(\d+)비트 반고전 설정에서 성공 확률 ≈ ([0-9]+\.[0-9]+), ([0-9]+\.[0-9]+), ([0-9]+\.[0-9]+)/ group 6
+\newcommand{\bgLelliUnifC}{0.9998}
+% derived: parsed from key name r7_literature/prior_art/noise_baselines.json :: lelli_16bit_row
+\newcommand{\bgLelliRippleBitsLo}{16}
+% derived: parsed from key name r7_literature/prior_art/noise_baselines.json :: lelli_17bit_row
+\newcommand{\bgLelliRippleBitsHi}{17}
+% r7_literature/prior_art/noise_baselines.json :: lelli_16bit_row > P_true_d_among_random_candidates  [1-(1-1/n)^S: S uniform candidates include the true key (any-candidate-passes criterion)]
+\newcommand{\bgLelliRipplePassLo}{46\%}
+% r7_literature/prior_art/noise_baselines.json :: lelli_17bit_row > P_true_d_among_random_candidates  [1-(1-1/n)^S, as above]
+\newcommand{\bgLelliRipplePassHi}{26\%}
+% r7_literature/prior_art/noise_baselines.json :: lelli_16bit_row > shots
+\newcommand{\bgLelliRippleShots}{20{,}000}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /(\d+)–(\d+)비트 첫 시도에 모두 복원\./ group 1
+\newcommand{\bgAdamBitsLo}{4}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /(\d+)–(\d+)비트 첫 시도에 모두 복원\./ group 2
+\newcommand{\bgAdamBitsHi}{10}
+% r7_literature/prior_art/noise_baselines.json :: tippeconnic_top100_pass_rate_uniform_noise  [P(true key among the top-K invertible outcomes | uniform outcomes) (our re-computation)]
+\newcommand{\bgTippFivePassUniform}{97.2\%}
+% derived: parsed from key name r7_literature/prior_art/noise_baselines.json :: tippeconnic_top100_pass_rate_uniform_noise
+\newcommand{\bgTippTopK}{100}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /위수 (\d+) 군\(곡선 식 없음\), k = (\d+), (\d+)큐비트, CZ ([0-9]{1,3}(?:,[0-9]{3})*)/ group 1
+\newcommand{\bgTippFiveOrder}{32}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /위수 (\d+) 군\(곡선 식 없음\), k = (\d+), (\d+)큐비트, CZ ([0-9]{1,3}(?:,[0-9]{3})*)/ group 2
+\newcommand{\bgTippFiveKey}{7}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /위수 (\d+) 군\(곡선 식 없음\), k = (\d+), (\d+)큐비트, CZ ([0-9]{1,3}(?:,[0-9]{3})*)/ group 3
+\newcommand{\bgTippFiveQubits}{15}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /위수 (\d+) 군\(곡선 식 없음\), k = (\d+), (\d+)큐비트, CZ ([0-9]{1,3}(?:,[0-9]{3})*)/ group 4
+\newcommand{\bgTippFiveCZ}{34{,}319}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /무잡음 재시뮬레이션은 k = (\d+)를 냄/ group 1
+\newcommand{\bgTippFiveResimKey}{25}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /위수 (\d+) 군\(Z[₀-₉]+ 지수 산술\), k = (\d+), (\d+)큐비트, CZ ([0-9]{1,3}(?:,[0-9]{3})*)/ group 1
+\newcommand{\bgTippSixOrder}{64}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /균일 잡음 통과율 ≈ ([0-9]+\.[0-9]+)\. k = (\d+) 비율 ([0-9]+\.[0-9]+)%는 우연 수준\(1/(\d+) = ([0-9]+\.[0-9]+)%\)/ group 1
+\newcommand{\bgTippSixPassUniform}{80\%}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /ibm_torino, ([0-9]{1,3}(?:,[0-9]{3})*)샷 \| E\(F([₀-₉]+)\), 위수 (\d+), k = (\d+), (\d+)큐비트, CZ ([0-9]{1,3}(?:,[0-9]{3})*)/ group 3
+\newcommand{\bgTippThreeOrder}{8}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /\| F([₀-₉]+): y² = x³ \+ 5x \+ 4, G = \(3,2\), 위수 (\d+)\(합성수\)\. (\d+)큐비트, T ([0-9]{1,3}(?:,[0-9]{3})*), CX ([0-9]{1,3}(?:,[0-9]{3})*)/ group 1
+\newcommand{\bgQrispField}{7}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /\| F([₀-₉]+): y² = x³ \+ 5x \+ 4, G = \(3,2\), 위수 (\d+)\(합성수\)\. (\d+)큐비트, T ([0-9]{1,3}(?:,[0-9]{3})*), CX ([0-9]{1,3}(?:,[0-9]{3})*)/ group 2
+\newcommand{\bgQrispOrder}{10}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /\| F([₀-₉]+): y² = x³ \+ 5x \+ 4, G = \(3,2\), 위수 (\d+)\(합성수\)\. (\d+)큐비트, T ([0-9]{1,3}(?:,[0-9]{3})*), CX ([0-9]{1,3}(?:,[0-9]{3})*)/ group 3
+\newcommand{\bgQrispQubits}{69}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /\| F([₀-₉]+): y² = x³ \+ 5x \+ 4, G = \(3,2\), 위수 (\d+)\(합성수\)\. (\d+)큐비트, T ([0-9]{1,3}(?:,[0-9]{3})*), CX ([0-9]{1,3}(?:,[0-9]{3})*)/ group 4
+\newcommand{\bgQrispT}{93{,}942}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /(\d+)–(\d+)비트 소수체 곡선 (\d+)개, (\d+)–(\d+)큐비트, 곡선당 (\d+)회/ group 1
+\newcommand{\bgJHBitsLo}{5}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /(\d+)–(\d+)비트 소수체 곡선 (\d+)개, (\d+)–(\d+)큐비트, 곡선당 (\d+)회/ group 2
+\newcommand{\bgJHBitsHi}{10}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /(\d+)–(\d+)비트 소수체 곡선 (\d+)개, (\d+)–(\d+)큐비트, 곡선당 (\d+)회/ group 3
+\newcommand{\bgJHCurves}{6}
+% r7_literature/PRIOR_ART_CHECK.md :: regex /정수 (\d+)비트 DLP\(타원곡선 아님\), 가장 단순한 회로 (\d+)큐비트/ group 1
+\newcommand{\bgAonoBits}{2}
+% r7_literature/LITERATURE.md :: regex /N = (\d+), x = (\d+)의 순서 찾기를 광자 (\d+)개로/ group 1
+\newcommand{\bgMLN}{21}
+% r7_literature/LITERATURE.md :: regex /N = (\d+), x = (\d+)의 순서 찾기를 광자 (\d+)개로/ group 2
+\newcommand{\bgMLx}{4}
+% r7_literature/LITERATURE.md :: regex /이온트랩에서 (\d+)를 인수분해했다\((\d+)비트 해상도, 밑 a ∈ \{([0-9, ]+)\}\)/ group 1
+\newcommand{\bgMonzN}{15}
+% derived: number of bases listed in r7_literature/LITERATURE.md :: regex /이온트랩에서 (\d+)를 인수분해했다\((\d+)비트 해상도, 밑 a ∈ \{([0-9, ]+)\}\)/ group 3
+\newcommand{\bgMonzBases}{5}
+% derived: min of the percentages in r7_literature/LITERATURE.md :: regex /정답 주기를 주는 출력의 확률은 ([0-9()%, ]+?)였고/ group 1
+\newcommand{\bgMonzPLo}{47}
+% derived: max of the percentages in r7_literature/LITERATURE.md :: regex /정답 주기를 주는 출력의 확률은 ([0-9()%, ]+?)였고/ group 1
+\newcommand{\bgMonzPHi}{56}
+% r7_literature/LITERATURE.md :: regex /트랜스몬 (\d+)개로 .*?최대 (\d+)비트, 무작위 위상 (\d+)개/ group 1
+\newcommand{\bgCorcolesQubits}{2}
+% r7_literature/LITERATURE.md :: regex /트랜스몬 (\d+)개로 .*?최대 (\d+)비트, 무작위 위상 (\d+)개/ group 2
+\newcommand{\bgCorcolesBits}{10}
+% derived: numRegBits + 1 (point register plus one recycled control qubit)
+\newcommand{\bgOurQubits}{5}
 
 % ---- M4H ---------------------------------------------------------
 % placeholder (M4H running)  [final M4H verdict]

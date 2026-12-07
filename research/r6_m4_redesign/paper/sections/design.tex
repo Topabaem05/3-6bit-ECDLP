@@ -54,7 +54,7 @@ first-iteration compiler, which selects each block by its stage-constant point i
 entries are named by multiples $[k]G$. Looking up a $Q$-derived point in that library compares it
 with $G$-multiples, which the narrow reading of criterion A (Appendix~\ref{app:decisions})
 excludes. Compiling \Hdirect{} with the table-keyed compiler is criterion H1 of milestone M4H
-(Section~\ref{sec:hardware}); it is pending.
+(Section~\ref{sec:hardware}); its verdict is pending, and no M4H output is used here.
 
 The final verifier session (V-eval2) re-ran the \Ldirect{} compiler under instrumentation for all
 \numKeys{} keys and
@@ -125,7 +125,7 @@ $\eta_{\mathrm{unif}}$ is the smallest fitted signal fraction (uniform backgroun
 $\NNinety$ is the worst-key shots per key for $\Pcert\ge\critDpcert$ under the first-iteration
 \ruleR; $\infty$ (\Lconj, \Klayered) means that the smallest per-shot \ruleR{} margin over keys,
 \pdcMarginRuleRLconjKlayered{} nats, is below the rule's floor $G_{\min}=\ruleRGmin$ nats, so
-\ruleR{} certifies the worst key at no shot number. \Hdirect{} rows: point-keyed compilation
+\ruleR{} certifies the worst key at no shot number. \Hdirect{} row: point-keyed compilation
 (Section~\ref{sec:design:compile}). Durations at \Kmedian{} timings. \simcaveat}
 \label{tab:designs}
 \small
@@ -154,8 +154,8 @@ $[2^{m_a-1}]G,\dots,G$ and register $b$ adds $[2^{m_b-1}]Q,\dots,Q$ with $Q=[d]G
 applies H, the controlled point addition, feed-forward phase corrections conditioned on earlier
 bits of the same register, H, a mid-circuit measurement and a conditional reset; gate positions
 are illustrative and middle stages are elided. (b) Certification pipeline designed for blinding:
-a known-answer gate with canary calibration circuits, a shot number fixed from KAT data only,
-target circuits under new random file IDs, \ruleS{} applied mechanically by an analyst, and a
+a known-answer gate with canary calibration circuits, a shot number fixed before any target data
+(from KAT data by a rule in v3, in advance in v4), target circuits under new random file IDs, \ruleS{} applied mechanically by an analyst, and a
 referee holding the sealed file-to-key map. New IDs alone do not blind the analyst; blinding also
 needs an analyst who receives only allow-listed files, which the v3 tools cannot provide
 (Section~\ref{sec:limits}). The STOP branch is simplified: in campaign v3 a KAT that is not

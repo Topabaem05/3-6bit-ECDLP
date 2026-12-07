@@ -1473,5 +1473,187 @@ def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (see block commen
     build_results_hw_limits_v02(nb)
 
 
+# ===========================================================================
+# v0.2 block -- owner: sections/background.tex (related work, Table tab:related) and
+# references.bib.  Added 2026-12-07.  Macro names start with "bg".
+# Numbers about other groups' work are read from the project's prior-art records, never
+# typed: r7_literature/PRIOR_ART_CHECK.md (comparison-table rows, each checked against the
+# primary source on the date in its header), r7_literature/LITERATURE.md (Sec. 1 entries) and
+# r7_literature/prior_art/noise_baselines.json (our re-computation of null pass rates).
+# Partial outputs of follow-up F1 (r8_followup/) are NOT read.  Chained onto build_paper()
+# like the blocks above; must stay above the __main__ guard.
+# ===========================================================================
+
+_BG_SUBDIGITS = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
+
+
+def _bg_subint(s: str) -> int:
+    """Subscript digits as written in PRIOR_ART_CHECK.md (e.g. the 13 of F_13) -> int."""
+    return int(s.translate(_BG_SUBDIGITS))
+
+
+def build_background_v02(nb: Numbers):
+    g = "background-v0.2"
+    PAC = "r7_literature/PRIOR_ART_CHECK.md"
+    LIT = "r7_literature/LITERATURE.md"
+    NB = "r7_literature/prior_art/noise_baselines.json"
+    INT = r"([0-9]{1,3}(?:,[0-9]{3})*)"      # integer, optional thousands separators
+    DEC = r"([0-9]+\.[0-9]+)"
+    SUB = "([₀-₉]+)"               # subscript digits
+    keep = lambda v: tex_escape(str(v))      # noqa: E731 -- digits exactly as written in the record
+    have = {it["name"]: it["value"] for it in nb.items}
+
+    def rx(name, src, pat, gi, fmt=f_int, cast=int):
+        return nb.regex(g, name, src, pat, fmt, gi, cast)
+
+    def val(src, pat, gi, cast=int):
+        return nb.rec.regex(src, pat, gi, cast=cast)
+
+    # -- access date of the self-published sources = date of the prior-art check --
+    rx("bgAccessDate", PAC, r"작성일: (\d{4}-\d{2}-\d{2}) \(검색과 확인도 이날 했습니다\)", 1, keep, str)
+
+    # -- TEYGU repository (PRIOR_ART_CHECK table row 1) --
+    p = r"\(F" + SUB + r"\), 위수 (\d+), 키 1\.\.(\d+) 전부"
+    rx("bgTeyguField", PAC, p, 1, f_int, _bg_subint)
+    order = rx("bgTeyguOrder", PAC, p, 2)
+    keys = rx("bgTeyguKeys", PAC, p, 3)
+    if keys != order - 1:
+        raise ValueError("TEYGU: 'all keys' should be the order minus one")
+    p = r"(\d+)큐비트\(a (\d+), b (\d+), 점 (\d+)\)"
+    rx("bgTeyguQubits", PAC, p, 1)
+    ra = rx("bgTeyguRegBits", PAC, p, 2)
+    if val(PAC, p, 3) != ra:
+        raise ValueError("TEYGU control registers differ in size; the text says 'each'")
+    p = r"(\d+)/(\d+) 복원"
+    rx("bgTeyguRecovered", PAC, p, 1)
+    if val(PAC, p, 2) != keys:
+        raise ValueError("TEYGU recovery count is not out of all keys")
+    p = r"1위–2위 여유 " + DEC + "–" + DEC
+    rx("bgTeyguMarginLo", PAC, p, 1, keep, str)
+    rx("bgTeyguMarginHi", PAC, p, 2, keep, str)
+    nb.derived(g, "bgTeyguNullBound", float(keys) ** (-keys), f_sci(1),
+               "bgTeyguKeys^(-bgTeyguKeys) = max over distributions p on the keys of prod_k p(k): "
+               "all argmax decisions correct if the runs are independent and the output does not "
+               "depend on the circuit (our calculation)")
+
+    # -- Aoki / geoAlpine repository (row 2) --
+    p = r"m = (\d+)\(n = (\d+)\) 회로, (\d+)큐비트, 2Q " + INT + "개"
+    rx("bgAokiN", PAC, p, 2)
+    rx("bgAokiQubits", PAC, p, 3)
+    rx("bgAokiTwoQ", PAC, p, 4)
+    rx("bgAokiPerms", PAC, r"k 열을 섞음, " + INT + "회", 1)
+    rx("bgAokiPKingston", PAC, r"ibm_kingston p ≈ " + DEC, 1, keep, str)
+    rx("bgAokiPEmu", PAC, r"H2-1 에뮬레이터 p ≈ " + DEC, 1, keep, str)
+
+    # -- Lelli, Q-Day Prize submission (row 3) and noise_baselines.json --
+    p = (r"반고전 실행: (\d+)비트\(n = (\d+)\), (\d+)비트\(n = (\d+)\), (\d+)비트\(n = (\d+)\), "
+         r"각 (\d+)샷")
+    rx("bgLelliOrderA", PAC, p, 2)
+    rx("bgLelliOrderB", PAC, p, 4)
+    rx("bgLelliOrderC", PAC, p, 6)
+    bits = [val(PAC, p, i) for i in (1, 3, 5)]
+    p2 = r"(\d+)·(\d+)·(\d+)비트 반고전 설정에서 성공 확률 ≈ " + DEC + ", " + DEC + ", " + DEC
+    if [val(PAC, p2, i) for i in (1, 2, 3)] != bits:
+        raise ValueError("Lelli null-pass sizes do not match the semiclassical runs")
+    rx("bgLelliUnifA", PAC, p2, 4, keep, str)
+    rx("bgLelliUnifB", PAC, p2, 5, keep, str)
+    rx("bgLelliUnifC", PAC, p2, 6, keep, str)
+    nbk = list(nb.node(NB).keys())
+    rows = sorted((int(re.match(r"lelli_(\d+)bit_row$", k).group(1)), k) for k in nbk
+                  if re.match(r"lelli_(\d+)bit_row$", k))
+    if len(rows) != 2:
+        raise ValueError(f"expected two Lelli rows in {NB}, found {rows}")
+    (blo, klo), (bhi, khi) = rows
+    nb.derived(g, "bgLelliRippleBitsLo", blo, f_int, f"parsed from key name {NB} :: {klo}")
+    nb.derived(g, "bgLelliRippleBitsHi", bhi, f_int, f"parsed from key name {NB} :: {khi}")
+    nb.num(g, "bgLelliRipplePassLo", NB, (klo, "P_true_d_among_random_candidates"), f_pct(0),
+           "1-(1-1/n)^S: S uniform candidates include the true key (any-candidate-passes criterion)")
+    nb.num(g, "bgLelliRipplePassHi", NB, (khi, "P_true_d_among_random_candidates"), f_pct(0),
+           "1-(1-1/n)^S, as above")
+    shots = nb.num(g, "bgLelliRippleShots", NB, (klo, "shots"), f_int)
+    if nb.get(NB, (khi, "shots")) != shots:
+        raise ValueError("Lelli ripple rows differ in shots; the text quotes one shot count")
+    p = r"(\d+)·(\d+)비트 ripple 실행\(" + INT + r"샷\)"
+    if (val(PAC, p, 1), val(PAC, p, 2), val(PAC, p, 3)) != (blo, bhi, shots):
+        raise ValueError("PRIOR_ART_CHECK row 3 and noise_baselines.json disagree on the ripple runs")
+
+    # -- yuvadm /dev/urandom null experiment (row 4) --
+    p = r"(\d+)–(\d+)비트 첫 시도에 모두 복원\."
+    rx("bgAdamBitsLo", PAC, p, 1)
+    rx("bgAdamBitsHi", PAC, p, 2)
+
+    # -- Tippeconnic: arXiv:2507.10592 (row 6), Qwork Exp. 76 (row 7), Exp. 66 (row 8) --
+    tk = _first(nbk, lambda k: k.startswith("tippeconnic_top") and k.endswith("_pass_rate_uniform_noise"))
+    nb.num(g, "bgTippFivePassUniform", NB, (tk,), f_pct(1),
+           "P(true key among the top-K invertible outcomes | uniform outcomes) (our re-computation)")
+    top = nb.derived(g, "bgTippTopK", int(re.match(r"tippeconnic_top(\d+)_", tk).group(1)), f_int,
+                     f"parsed from key name {NB} :: {tk}")
+    if val(PAC, r"상위 (\d+)개 안에", 1) != top:
+        raise ValueError("PRIOR_ART_CHECK and noise_baselines.json disagree on the top-K criterion")
+    p = r"위수 (\d+) 군\(곡선 식 없음\), k = (\d+), (\d+)큐비트, CZ " + INT
+    rx("bgTippFiveOrder", PAC, p, 1)
+    rx("bgTippFiveKey", PAC, p, 2)
+    rx("bgTippFiveQubits", PAC, p, 3)
+    rx("bgTippFiveCZ", PAC, p, 4)
+    rx("bgTippFiveResimKey", PAC, r"무잡음 재시뮬레이션은 k = (\d+)를 냄", 1)
+    p = r"위수 (\d+) 군\(Z[₀-₉]+ 지수 산술\), k = (\d+), (\d+)큐비트, CZ " + INT
+    six = rx("bgTippSixOrder", PAC, p, 1)
+    p = (r"균일 잡음 통과율 ≈ " + DEC + r"\. k = (\d+) 비율 " + DEC + r"%는 우연 수준\(1/(\d+) = "
+         + DEC + r"%\)")
+    rx("bgTippSixPassUniform", PAC, p, 1, f_pct(0), float)
+    if val(PAC, p, 4) != six:
+        raise ValueError("Exp. 76 chance level is not 1/order")
+    p = r"ibm_torino, " + INT + r"샷 \| E\(F" + SUB + r"\), 위수 (\d+), k = (\d+), (\d+)큐비트, CZ " + INT
+    rx("bgTippThreeOrder", PAC, p, 3)
+
+    # -- Qrisp, Polimeni and Seidel (row 9) --
+    p = (r"\| F" + SUB + r": y² = x³ \+ 5x \+ 4, G = \(3,2\), 위수 (\d+)\(합성수\)\. (\d+)큐비트, T "
+         + INT + ", CX " + INT)
+    rx("bgQrispField", PAC, p, 1, f_int, _bg_subint)
+    rx("bgQrispOrder", PAC, p, 2)
+    rx("bgQrispQubits", PAC, p, 3)
+    rx("bgQrispT", PAC, p, 4)
+
+    # -- Jaques and Haener (row 10) --
+    p = r"(\d+)–(\d+)비트 소수체 곡선 (\d+)개, (\d+)–(\d+)큐비트, 곡선당 (\d+)회"
+    rx("bgJHBitsLo", PAC, p, 1)
+    rx("bgJHBitsHi", PAC, p, 2)
+    rx("bgJHCurves", PAC, p, 3)
+
+    # -- Aono et al. (row 11; abstract only) --
+    p = r"정수 (\d+)비트 DLP\(타원곡선 아님\), 가장 단순한 회로 (\d+)큐비트"
+    rx("bgAonoBits", PAC, p, 1)
+
+    # -- earlier recycling / dynamic-circuit experiments (LITERATURE.md Sec. 1.5-1.7) --
+    p = r"N = (\d+), x = (\d+)의 순서 찾기를 광자 (\d+)개로"
+    rx("bgMLN", LIT, p, 1)
+    rx("bgMLx", LIT, p, 2)
+    p = r"이온트랩에서 (\d+)를 인수분해했다\((\d+)비트 해상도, 밑 a ∈ \{([0-9, ]+)\}\)"
+    rx("bgMonzN", LIT, p, 1)
+    bases = [b for b in val(LIT, p, 3, str).split(",") if b.strip()]
+    nb.derived(g, "bgMonzBases", len(bases), f_int, f"number of bases listed in {LIT} :: regex /{p}/ group 3")
+    p = r"정답 주기를 주는 출력의 확률은 ([0-9()%, ]+?)였고"
+    pr = [int(x) for x in re.findall(r"(\d+)\(\d+\)", val(LIT, p, 1, str))]
+    if len(pr) != len(bases):
+        raise ValueError("Monz: one correct-period probability per base expected")
+    nb.derived(g, "bgMonzPLo", min(pr), f_int, f"min of the percentages in {LIT} :: regex /{p}/ group 1")
+    nb.derived(g, "bgMonzPHi", max(pr), f_int, f"max of the percentages in {LIT} :: regex /{p}/ group 1")
+    p = r"트랜스몬 (\d+)개로 .*?최대 (\d+)비트, 무작위 위상 (\d+)개"
+    rx("bgCorcolesQubits", LIT, p, 1)
+    rx("bgCorcolesBits", LIT, p, 2)
+
+    # -- this work, for the last table row --
+    nb.derived(g, "bgOurQubits", have["numRegBits"] + 1, f_int,
+               "numRegBits + 1 (point register plus one recycled control qubit)")
+
+
+_build_paper_before_background_v02 = build_paper
+
+
+def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (see block comment above)
+    _build_paper_before_background_v02(nb)
+    build_background_v02(nb)
+
+
 if __name__ == "__main__":
     main()

@@ -106,10 +106,10 @@ def main():
     ax.axhline(1.0, color=fl.ROLE["guide"], lw=0.8, ls=":", zorder=0)
     ax.legend(loc="upper center", ncol=2, fontsize=11.5, bbox_to_anchor=(0.5, 1.02),
               columnspacing=1.5)
-    ax.text(0.995, 0.6, f"False certifications (W7 simulated tables):\nL-direct {falseL} in {tablesL:,}; "
-            f"H-direct fixed N {falseH} in {tablesH:,}", transform=ax.transAxes, ha="right", va="center",
-            fontsize=11.5, color=fl.PALETTE["grey_2"])
-    ax.text(0.995, 0.42, "Bars without a printed value are ≥ 0.9995.\nError bars: Wilson 95 %.",
+    ax.text(0.995, 0.62, f"False certifications (W7 tables):\nL-direct: {falseL} in {tablesL:,}\n"
+            f"H-direct fixed N: {falseH} in {tablesH:,}", transform=ax.transAxes, ha="right", va="center",
+            fontsize=11.5, color=fl.PALETTE["grey_2"], linespacing=1.3)
+    ax.text(0.995, 0.36, "Bars without a printed value are ≥ 0.9995.\nError bars: Wilson 95 %.",
             transform=ax.transAxes, ha="right", va="center", fontsize=11, color=fl.PALETTE["grey_2"])
     ax.set_xlabel("Noise scenario (×f: K-median degraded by factor f)", labelpad=8)
     fl.panel_label(ax, "(a)", x=-0.07, y=1.0)
@@ -147,10 +147,10 @@ def main():
     ax.text(15, crit["E_total_s"] + 8, f"{crit['E_total_s']:.0f} s Open Plan allowance",
             fontsize=11.5, va="bottom", color=fl.ROLE["guide"])
     worst = bud["worst_allowed"]
-    ax.annotate(f"worst allowed path: probes → {worst['path'].replace('->', '→')}, {worst['jobs']} jobs\n"
+    ax.annotate(f"worst allowed path ({worst['jobs']} jobs):\nprobes → {worst['path'].replace('->', '→')}\n"
                 f"{worst['base_one']:.1f} s (base) … {worst['pess_per_pub']:.1f} s "
                 f"(pessimistic, per PUB)",
-                (worst["shots"] / 1e3, worst["pess_per_pub"]), xytext=(620, 405),
+                (worst["shots"] / 1e3, worst["pess_per_pub"]), xytext=(600, 400),
                 textcoords="data", ha="left", va="center", fontsize=11.5,
                 arrowprops=dict(arrowstyle="->", color=fl.PALETTE["grey_2"], lw=1.4))
     hb = hd["budget_fixed_N"]
