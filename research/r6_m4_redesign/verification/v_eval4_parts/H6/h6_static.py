@@ -190,10 +190,9 @@ def main(out_path):
     emb["kfg_v41.ALPHA_KF == campaign alpha_KF"] = const(k_src, "ALPHA_KF") == camp["kf_g"]["alpha_KF"]
     emb["campaign threshold_log_E == ln(1/alpha_KF)"] = abs(camp["kf_g"]["threshold_log_E"] -
                                                             __import__("math").log(1 / camp["kf_g"]["alpha_KF"])) < 1e-12
-    emb["kf_g.split == prereg split"] = None
     prereg = L.load_json(os.path.join(L.R6, "w10_tools/analyst/prereg_rule_s_v3.json"))
-    sp = prereg.get("split") or prereg.get("sample_split")
-    emb["kf_g.split == prereg split"] = dict(prereg_split_field=sp, kf_g_split=camp["kf_g"]["split"])
+    sp = prereg["rule"]["independence"]["split"]
+    emb["kf_g.split == prereg rule.independence.split"] = [int(sp["num"]), int(sp["den"])] == list(camp["kf_g"]["split"])
     res["pins"] = dict(campaign_sha256=L.sha256_file(L.CAMPAIGN), published_sha256=L.registered_sha(),
                        allowlist_sha256=al_sha,
                        allowlist_eq_registration=(al_sha == camp["analyst"]["allowlist_sha256"] ==

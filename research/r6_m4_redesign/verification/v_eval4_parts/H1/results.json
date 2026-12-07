@@ -1,0 +1,519 @@
+{
+ "part": "H1",
+ "verifier": "V-eval4 part H1 (independent; own code; producer code only as objects of comparison)",
+ "time": "2026-12-07T19:09:03+0900",
+ "registration": "w13_campaign_v4_1/campaign_v4_1.json",
+ "campaign_sha": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487",
+ "reg_sha256_start": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487",
+ "reg_sha256_end": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487",
+ "reg_unchanged_during_run": true,
+ "base_registration_sha256": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+ "verdict": "MET",
+ "verdicts": [
+  {
+   "criterion": "H1-a delivery bytes = v4 rev 1 (circuits, compiler, library, KF, CALA-D, jobs)",
+   "verdict": "MET",
+   "deciding_numbers": "rev-1 pins 20/20 unchanged in v4.1, v4.1 pins on disk 38/38, manifest bundle 13/13 sha256 ok, 11/11 delivery sections equal"
+  },
+  {
+   "criterion": "H1-b independent re-run on the unchanged bundle (parse x2, law x3, blocks x2, compiler)",
+   "verdict": "MET",
+   "deciding_numbers": "noiseless TVD max 1.76e-15 (<= 1e-12, 13 files, 3 paths), nearest other key TVD >= 0.714, blocks 13/13 (a dev 3.6e-15, b dev 9.4e-15, KF 3.7e-16), keys 3-way agree 12/12, targets = {1..10}, KATs = [2, 3], KF TVD 5.9e-16, mutations rejected 8/8"
+  },
+  {
+   "criterion": "H1-c calibration pre-job circuits KF0 / CALZ / CALT / CALZXT correct",
+   "verdict": "MET",
+   "deciding_numbers": "sha256 4/4 = block = pin; KF0 = KF minus 4 kicks (alpha/2pi [0.25, 0.125, 0.0625, 0.03125]), blocks identity dev 3.7e-16, 330 CZ; noiseless point masses at cells 0/0/85/0 (TVD max 4.4e-16); CAL = own construction 3/3 (+ CALA-D 4/4); rule vectors = own 3/3; fault injection ok; evaluator START/DO_NOT_START at threshold/threshold+1 3/3; transpile L0/L1 CZ kept 8/8"
+  }
+ ],
+ "issues": [
+  "H-D6 item (5) is NOT in the v4.1 registration (theory.item_5 status 'NOT DONE'; THEOREM_v4_1.md does not exist): THEOREM_v4 proposition 2 still describes the delivered KF law as a point mass.  This verifier's simulation gives the delivered KF law delta(u=0) x F16(1/32 - v/16) (TVD 5.9e-16) and the point mass only for KF0.  Not an H1 delivery defect, but the H-D6 amendment is incomplete until a revision pins the corrected theory before any data.",
+  "Package rehearsal copies w13_campaign_v4_1/package/guide/calib/{KF0,CALZ,CALT,CALZXT}.qasm have different sha256 from the registered protocol/circuits files (comment lines only; gate bodies identical).  The operator script s3c_calib.block() reads the registration's calibration_prejob block when present and refuses on a sha256 difference, so the registered files are the ones submitted; the rehearsal block/manifest must not be used for the run.",
+  "Wording: the registration says KF0 is audited 'as a KF-type circuit'; the operator script s3c_calib.build audits every pre-job PUB with role 'cal' (expected law = point mass at the expected cell, CZ count / sequence vs the pinned KF0).  For KF0 this is the correct expected law (point mass at 0) and keeps the 330-CZ check; no H1 consequence.",
+  "Unchanged from rev 1 (not new): the delivered KF and KF0 use only $2 $3 $4 $16 of the five T5 qubits ($23 idle); the hardened audit's placement checks (E1-E3) are the registered guard.",
+  "The pre-job thresholds (92 / 193 / 192 counts) are model values from kf_gap/physics; this part checked only their arithmetic and that the circuits the thresholds were computed for are op-identical to the registered files (C7), not the leakage / non-QND model itself."
+ ],
+ "leak_check": {
+  "per_file_row_fields_allowed": true,
+  "id_key_proximity_hits": [],
+  "keys_reported_only_sorted_by_role": true,
+  "ok": true
+ },
+ "prejob_rule_arithmetic": {
+  "S_leak": {
+   "denominator_ok": true,
+   "rate_ok": true
+  },
+  "S_q0": {
+   "denominator_ok": true,
+   "rate_ok": true
+  },
+  "S_q1": {
+   "denominator_ok": true,
+   "rate_ok": true
+  }
+ },
+ "parts": {
+  "A": "out/h1_a_pins.json",
+  "B": "out/h1_b_delivery.json",
+  "C": "out/h1_c_prejob.json"
+ },
+ "summary": {
+  "A": {
+   "delivery_bytes_unchanged": true,
+   "A2": {
+    "n_rev1_pins": 20,
+    "n_v41_pins": 38,
+    "n_rev1_pins_equal": 20,
+    "rev1_pins_changed": [],
+    "rev1_pins_dropped": [],
+    "added": [
+     "w13_campaign_v4_1/analyst_allowlist_v4_1.json",
+     "w13_campaign_v4_1/package/audit_tests/audit_config.json",
+     "w13_campaign_v4_1/package/audit_tests/common.py",
+     "w13_campaign_v4_1/package/audit_tests/isa_audit.py",
+     "w13_campaign_v4_1/package/audit_tests/referee_isa_audit.py",
+     "w13_campaign_v4_1/package/audit_tests/vendor/PROVENANCE.json",
+     "w13_campaign_v4_1/package/audit_tests/vendor/circuit_audit_w10.py",
+     "w13_campaign_v4_1/protocol/analyst_v41.py",
+     "w13_campaign_v4_1/protocol/circuits/CALT.qasm",
+     "w13_campaign_v4_1/protocol/circuits/CALZ.qasm",
+     "w13_campaign_v4_1/protocol/circuits/CALZXT.qasm",
+     "w13_campaign_v4_1/protocol/circuits/KF0.qasm",
+     "w13_campaign_v4_1/protocol/kfg_v41.py",
+     "w13_campaign_v4_1/protocol/operator_v41.py",
+     "w13_campaign_v4_1/protocol/prejob_v41.py",
+     "w13_campaign_v4_1/protocol/pub_order_v41.py",
+     "w13_campaign_v4_1/protocol/referee_v41.py",
+     "w8_hdirect/kf_build.py"
+    ],
+    "n_disk_ok": 38,
+    "disk_mismatch": []
+   },
+   "A3": {
+    "design": true,
+    "registers": true,
+    "kat_key_set": true,
+    "N_T": true,
+    "calibration": true,
+    "jobs": true,
+    "probes": true,
+    "paths": true,
+    "order_guard": true,
+    "second_attempt": true,
+    "rule": true
+   },
+   "A4": {
+    "n_circuits": 13,
+    "n_sha_ok": 13,
+    "roles": {
+     "target": 10,
+     "kat": 2,
+     "kf": 1
+    },
+    "manifest_pin_ok": true
+   },
+   "A5": {
+    "compiler_pin_equal_rev1": true,
+    "lib_consistent": true,
+    "kf_build_disk_ok": true,
+    "latest_qasm_mtime": "2026-12-07T12:17:49"
+   },
+   "A6": {
+    "n_ids": 17,
+    "registered_ids_sha256": "3213462c5f191bea4b0357906c1fc93dc81ed6c93bdce766eb58c0e4654d5533",
+    "recomputed_match": {
+     "json.dumps(ids)": false,
+     "json.dumps(ids, separators=(',',':'))": true,
+     "json.dumps(ids, sort_keys=True)": false
+    },
+    "any_match": true,
+    "job_B_equal_rev1": true
+   }
+  },
+  "B": {
+   "aggregate": {
+    "parse_equal": 13,
+    "struct_ok": 13,
+    "law_tvd_max": 1.763675062113959e-15,
+    "law_paths_diff_max": 2.914335439641036e-16,
+    "total_prob_dev": 1.9984014443252818e-15,
+    "second_tvd_min": 0.7144325918697054,
+    "blocks_ok": 13,
+    "a_dev_max": 3.6163288974272086e-15,
+    "b_dev_max": 9.437916079723832e-15,
+    "path_diff_max": 2.0518486441330165e-15,
+    "compile_unique": 12
+   },
+   "keys": {
+    "target_keys_sorted": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "kat_keys_sorted": [
+     2,
+     3
+    ],
+    "targets_cover_1_to_10_once": true,
+    "kats_equal_registered_set": true,
+    "three_way_agreement": 12,
+    "n_keyed_files": 12
+   },
+   "kf": {
+    "id": "W8Z6UM",
+    "tvd_to_delta_u0_x_F16": 5.863365348801609e-16,
+    "tvd_to_product": 4.735795089416683e-16,
+    "p_u0": 0.9999999999999991,
+    "compile_equal_kf_build": true,
+    "n_cz": 330,
+    "used_phys": [
+     2,
+     3,
+     4,
+     16
+    ],
+    "structure": {
+     "n_cz": 330,
+     "bad_edge": 0,
+     "n_meas": 8,
+     "bad_meas": 0,
+     "record_order_ok": true,
+     "cond_ops_on_control_only": true
+    }
+   },
+   "negative_controls": [
+    {
+     "mutation": "delete first CZ of stage 0",
+     "law_min_tvd": 0.4795091585023176,
+     "law_rejected": true,
+     "blocks_rejected": true,
+     "rejected": true
+    },
+    {
+     "mutation": "delete first CZ of stage 3",
+     "law_min_tvd": 0.5470793959409859,
+     "law_rejected": true,
+     "blocks_rejected": true,
+     "rejected": true
+    },
+    {
+     "mutation": "delete first CZ of stage 4",
+     "law_min_tvd": 0.5253132934080986,
+     "law_rejected": true,
+     "blocks_rejected": true,
+     "rejected": true
+    },
+    {
+     "mutation": "delete first CZ of stage 7",
+     "law_min_tvd": 0.44081452627746354,
+     "law_rejected": true,
+     "blocks_rejected": true,
+     "rejected": true
+    },
+    {
+     "mutation": "halve last phase-correction angle",
+     "law_min_tvd": 0.06781000456201017,
+     "law_rejected": true,
+     "blocks_rejected": true,
+     "rejected": true
+    },
+    {
+     "mutation": "rz(0.3) on register local 0 in stage 6",
+     "law_min_tvd": 0.02273450894098648,
+     "law_rejected": true,
+     "blocks_rejected": true,
+     "rejected": true
+    },
+    {
+     "mutation": "record bits ca[1] <-> ca[2] permuted in the law",
+     "law_min_tvd": 0.4268374013968383,
+     "rejected": true
+    },
+    {
+     "mutation": "compile output uniqueness: each delivered body matches at most one key",
+     "rejected": true
+    }
+   ],
+   "ideal_fejer_vs_direct": 2.42861286636753e-16
+  },
+  "C": {
+   "C1": {
+    "ids": [
+     "KF0",
+     "CALZ",
+     "CALT",
+     "CALZXT"
+    ],
+    "ids_ok": true,
+    "shots": [
+     2048,
+     2048,
+     2048,
+     2048
+    ],
+    "shots_ok": true,
+    "job_name": "PRE",
+    "outside_campaign": true,
+    "files": {
+     "KF0": {
+      "file": "w13_campaign_v4_1/protocol/circuits/KF0.qasm",
+      "sha_ok": true,
+      "pin_ok": true,
+      "expected_cell": 0,
+      "package_copy_sha_equal": false,
+      "package_copy_body_equal": true
+     },
+     "CALZ": {
+      "file": "w13_campaign_v4_1/protocol/circuits/CALZ.qasm",
+      "sha_ok": true,
+      "pin_ok": true,
+      "expected_cell": 0,
+      "package_copy_sha_equal": false,
+      "package_copy_body_equal": true
+     },
+     "CALT": {
+      "file": "w13_campaign_v4_1/protocol/circuits/CALT.qasm",
+      "sha_ok": true,
+      "pin_ok": true,
+      "expected_cell": 85,
+      "package_copy_sha_equal": false,
+      "package_copy_body_equal": true
+     },
+     "CALZXT": {
+      "file": "w13_campaign_v4_1/protocol/circuits/CALZXT.qasm",
+      "sha_ok": true,
+      "pin_ok": true,
+      "expected_cell": 0,
+      "package_copy_sha_equal": false,
+      "package_copy_body_equal": true
+     }
+    },
+    "module_pin_ok": true,
+    "expected_cells_own": {
+     "KF0": 0,
+     "CALZ": 0,
+     "CALT": 85,
+     "CALZXT": 0
+    },
+    "expected_cells_ok": true
+   },
+   "C3": {
+    "own_construction_equal": {
+     "CALZ": true,
+     "CALT": true,
+     "CALZXT": true
+    },
+    "rev1_CALA_D_reproduced_by_same_construction": {
+     "CALA": true,
+     "CALB": true,
+     "CALC": true,
+     "CALD": true
+    },
+    "calzxt_x_qubits_phys": [
+     2,
+     4,
+     16
+    ],
+    "calzxt_x_before_first_measure": true
+   },
+   "C4": {
+    "kick_over_2pi_removed": [
+     0.25,
+     0.125,
+     0.0625,
+     0.03125
+    ],
+    "n_removed": 4,
+    "blocks_equal_after_kick_removal": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "full_ops_equal_after_kick_removal": true,
+    "len_kf": 717,
+    "len_kf0": 713,
+    "template_problems_kf0": 0,
+    "kf0_block_identity_max_dev": 3.6739403974420594e-16,
+    "per_stage_cz": [
+     4,
+     8,
+     20,
+     34,
+     66,
+     66,
+     66,
+     66
+    ],
+    "per_stage_x_control": [
+     2,
+     2,
+     16,
+     34,
+     62,
+     60,
+     60,
+     62
+    ],
+    "per_stage_cz_kf": [
+     4,
+     8,
+     20,
+     34,
+     66,
+     66,
+     66,
+     66
+    ],
+    "per_stage_x_kf": [
+     2,
+     2,
+     16,
+     34,
+     62,
+     60,
+     60,
+     62
+    ],
+    "skeleton_equal": true
+   },
+   "C5": {
+    "KF0": {
+     "expected_cell": 0,
+     "tvd_paths": [
+      2.220446049250313e-16,
+      2.220446049250313e-16,
+      4.440892098500627e-16
+     ],
+     "modal": 0,
+     "ok": true
+    },
+    "CALZ": {
+     "expected_cell": 0,
+     "tvd_paths": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "modal": 0,
+     "ok": true
+    },
+    "CALT": {
+     "expected_cell": 85,
+     "tvd_paths": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "modal": 85,
+     "ok": true
+    },
+    "CALZXT": {
+     "expected_cell": 0,
+     "tvd_paths": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "modal": 0,
+     "ok": true
+    }
+   },
+   "C7": {
+    "KF0": true,
+    "CALZ": true,
+    "CALT": true,
+    "CALZXT": true,
+    "vendored_physlib_equals_kf_gap": true
+   },
+   "C6_ok": {
+    "stats": {
+     "S_leak": true,
+     "S_q0": true,
+     "S_q1": true
+    },
+    "injection": true,
+    "evaluator": true,
+    "cases": {
+     "noiseless": {
+      "verdict": "START",
+      "reasons": []
+     },
+     "S_leak_92": {
+      "circuit": "KF0",
+      "n_fault": 92,
+      "threshold": 92,
+      "verdict": "START",
+      "reasons": [],
+      "count": 92
+     },
+     "S_leak_93": {
+      "circuit": "KF0",
+      "n_fault": 93,
+      "threshold": 92,
+      "verdict": "DO_NOT_START",
+      "reasons": [
+       "P2_LEAKAGE"
+      ],
+      "count": 93
+     },
+     "S_q0_193": {
+      "circuit": "CALZ",
+      "n_fault": 193,
+      "threshold": 193,
+      "verdict": "START",
+      "reasons": [],
+      "count": 193
+     },
+     "S_q0_194": {
+      "circuit": "CALZ",
+      "n_fault": 194,
+      "threshold": 193,
+      "verdict": "DO_NOT_START",
+      "reasons": [
+       "P3_NONQND_Q0"
+      ],
+      "count": 194
+     },
+     "S_q1_192": {
+      "circuit": "CALT",
+      "n_fault": 192,
+      "threshold": 192,
+      "verdict": "START",
+      "reasons": [],
+      "count": 192
+     },
+     "S_q1_193": {
+      "circuit": "CALT",
+      "n_fault": 193,
+      "threshold": 192,
+      "verdict": "DO_NOT_START",
+      "reasons": [
+       "P4_NONQND_Q1"
+      ],
+      "count": 193
+     },
+     "CALZ_all_wrong_cell": {
+      "verdict": "DO_NOT_START",
+      "reasons": [
+       "P1_MODAL_CELL_MISMATCH"
+      ]
+     }
+    }
+   },
+   "C8_all_ok": true
+  }
+ }
+}

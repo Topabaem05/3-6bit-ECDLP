@@ -192,7 +192,7 @@ class Chain:
         for jn in ("A", "B"):
             kfrow = [r for r in cells_by_job[jn] if r["role"] == "kf"][0]
             info["kfg_own"][jn] = L.own_kfg_log_e(kfrow["cells"][0])
-        info["kfg_pinned_file"] = {jn: list(v["kf"].values())[0].get("log_E") for jn, v in an.items()
+        info["kfg_pinned_file"] = {jn: list(v["kfg"]["kf"].values())[0].get("log_E") for jn, v in an.items()
                                    for _ in [0]}
         info["sealed_path"] = sp
         shutil.rmtree(wd)
