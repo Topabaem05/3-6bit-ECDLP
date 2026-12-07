@@ -46,6 +46,8 @@ def main():
                                   p_two_sided=float(2 * min(_C2.cdf(st, df), _C2.sf(st, df))))
     s6 = os.path.join(L.OUT, "s6_replicate.json")
     res["s6_replicate"] = json.load(open(s6)) if os.path.exists(s6) else None
+    s8 = os.path.join(L.OUT, "s8_prejob_replicate.json")
+    res["s8_prejob_replicate"] = json.load(open(s8)) if os.path.exists(s8) else None
     pp = os.path.join(L.OUT, "p0_pilot.json")
     res["p0_pilot"] = json.load(open(pp)) if os.path.exists(pp) else None
     pl = os.path.join(L.HERE, "logs", "p0_pilot.log")

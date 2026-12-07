@@ -1,0 +1,180 @@
+MET | H6-1 clean-directory run with my own import/open audit (v4.2 allow-list)
+    14/14 runs rc 0 in new empty directories holding exactly the 6 fixed members + registration + shots_<job>.json (my C3: 0 problems before, 0 after); 7 audited runs: 0 violations; analyst-directory reads = the 8 allowed files, writes = out/decode_<job>.json + out/kfg_<job>.json only; modules only stdlib/numpy/builtin (+ uv hook in R1); 0 sealed-path, 0 repository-outside-runtime, 0 forbidden-token events; detector self-test 12/12 and 12/12 behaviour types flagged; 5 sandbox runs (repository, $HOME/r6_sealed_*, decoy denied; no network) give the same commitments: 1 (decode, KF-G) pair per shot file over {'kf_dep_B': 2, 'null_A': 1, 'signal_A': 6, 'signal_B': 5}; sandbox control 6/6 forbidden accesses denied; static: 6/6 members = allow-list = registration fields = pins, 697 forbidden-category files hashed, 0 equal to a member, 0 ID-key pairings
+MET | H6-2 planted __pycache__/.pyc in the analyst directory is refused (C3)
+    fixture battery: before-run bytecode cases refused 19/19 by my check and 19/19 by the pinned s4f c3_check; after-run bytecode 2/2; registered path s4f run: 5/5 refused before the run with no out/ and nothing filed, 3/3 bytecode created during the run refused after it, pack refused (K04); teeth: without C3 the planted bytecode ran in 4/4 attacks while every source kept its pinned sha256 (D3 null data: certified {'kat': 2, 'kf': 1} key [7] vs none; D1 KF-G log E 5745.1 -> -12345.0, alarm hidden). Scope: holds for the analyst directory; K27 shows a bypass through bytecode next to the CHECKER (chain ref/__pycache__), outside the registered C3 rule
+MET | H6-3 tampered members (and registration / shot file) are refused (C3)
+    fixture battery: before-run tamper cases 16/16 (mine) and 16/16 (pinned producer); after-run 6/6 and 6/6; controls accepted 2/2; registered path s4f run: each of the 6 members + registration + shots +1 byte, symlink, extra file, deletion refused before the run 11/11 (no out/, nothing filed); changes during the run refused after it 3/3; clean A/B accepted with commitments equal to my runs. Edge: FIFO member -> my check refuses, producer check blocks (no run, no bypass); hard link with identical bytes accepted by both (registered rule allows it)
+MET | H6 overall (analyst isolation, campaign v4.2 allow-list, registration 6a727ddac8...)
+    H6-1, H6-2, H6-3 MET; registration sha256 unchanged start/end (6a727ddac8c7... = 6a727ddac8c7... = published). Issues below do not contradict the H6 statement but limit what C3 protects (pre-hardware fixes advised).
+NOT MET | Scope probe (NOT an H6 criterion): C3 cannot be bypassed from outside the analyst directory
+    K27: byte-identical copy of the pinned s4f_analyst.py + hwlib.py with a planted ref/__pycache__/hwlib bytecode -> planted kfg_v41 bytecode in the analyst directory passed C3 and ran, KF-G filed log E [-12345.0] alarm False (also with -I -B); with -X pycache_prefix refused; guide runs chain scripts as `$PY -I` without -B (86 invocations). K26: s4f record files a pair that run refused after the run (rc 0). K25: the run command is read from operator/analyst_<job>_prepared.json without a hash check; an outside script that first read an outside file was accepted. Downstream referee recomputation (C1, KF-G recheck) is the remaining guard; not re-tested here
+{
+ "clean": {
+  "n_runs": 14,
+  "n_rc0": 14,
+  "audit_violations": 0,
+  "commitment_groups": {
+   "kf_dep_B": 1,
+   "null_A": 1,
+   "signal_A": 1,
+   "signal_B": 1
+  },
+  "runs_per_shot_file": {
+   "kf_dep_B": 2,
+   "null_A": 1,
+   "signal_A": 6,
+   "signal_B": 5
+  },
+  "detector_selftest": {
+   "bad_audit_r1": {
+    "detected": 12,
+    "of": 12,
+    "missing": []
+   },
+   "bad_sandbox_audit_r2": {
+    "detected": 12,
+    "of": 12,
+    "missing": []
+   }
+  },
+  "sandbox_control_denied": {
+   "denied": 6,
+   "of": 6,
+   "detail": {
+    "read_repo_file": "PermissionError: [Errno 1] Operation not",
+    "read_decoy_sealed": "PermissionError: [Errno 1] Operation not",
+    "listdir_repo": "PermissionError: [Errno 1] Operation not",
+    "socket_connect": "PermissionError: [Errno 1] Operation not",
+    "write_in_analyst_dir": "PermissionError: [Errno 1] Operation not",
+    "write_outside": "PermissionError: [Errno 1] Operation not"
+   }
+  }
+ },
+ "c3": {
+  "pyc_before": {
+   "n": 19,
+   "mine_refused": 19,
+   "producer_refused": 19,
+   "as_expected": 19
+  },
+  "pyc_after": {
+   "n": 2,
+   "mine_refused": 2,
+   "producer_refused": 2,
+   "as_expected": 2
+  },
+  "tamper_before": {
+   "n": 16,
+   "mine_refused": 16,
+   "producer_refused": 16,
+   "as_expected": 16
+  },
+  "tamper_after": {
+   "n": 6,
+   "mine_refused": 6,
+   "producer_refused": 6,
+   "as_expected": 6
+  },
+  "controls": {
+   "n": 2,
+   "mine_refused": 0,
+   "producer_refused": 0,
+   "as_expected": 2
+  },
+  "fifo_T13": {
+   "mine_refused": true,
+   "producer": "hang (no run, no bypass)"
+  },
+  "hardlink_T14": {
+   "mine_refused": false,
+   "mine_warnings": [
+    "hard-link(nlink=2):analyst.py"
+   ],
+   "producer_refused": false
+  }
+ },
+ "chain": {
+  "clean": {
+   "K01": {
+    "refused": false,
+    "equal_to_my_clean_run": true,
+    "pack_rc": 0,
+    "pack_members": 8
+   },
+   "K02": {
+    "refused": false,
+    "equal_to_my_clean_run": true
+   }
+  },
+  "pyc_before": {
+   "n": 5,
+   "refused": 5,
+   "message": 5,
+   "nothing_filed": 5,
+   "no_out_dir": 5
+  },
+  "tamper_before": {
+   "n": 11,
+   "refused": 11,
+   "message": 11,
+   "nothing_filed": 11,
+   "no_out_dir": 11
+  },
+  "during_run_pyc": {
+   "n": 3,
+   "refused": 3,
+   "message": 3,
+   "nothing_filed": 3,
+   "no_out_dir": 0
+  },
+  "during_run_tamper": {
+   "n": 3,
+   "refused": 3,
+   "message": 3,
+   "nothing_filed": 3,
+   "no_out_dir": 0
+  },
+  "K25_outside_command": {
+   "refused": false,
+   "filed": true,
+   "equal_genuine": true
+  },
+  "n_cases": 25,
+  "n_as_expected": 25,
+  "chain_ref_pycache_after": false,
+  "pinned_chain_ref_files_unchanged": true
+ },
+ "static": {
+  "members_all_equal": true,
+  "members_equal_v41": true,
+  "allowlist_sha256": "65e69fe323487b9e98cb24415a1e282dba953abeed073ead70d218334d583fc6",
+  "allowlist_eq_registration_and_pin": true,
+  "s4f_eq_pin": true,
+  "hwlib_eq_pin": true,
+  "ast_non_stdlib_numpy_imports": 0,
+  "ast_sys_env_use": 0,
+  "ast_abs_or_sealed_strings": 0,
+  "ast_dynamic": {
+   "analyst.py": [
+    "spec_from_file_location@92",
+    "module_from_spec@93",
+    "compile@94",
+    "exec@95"
+   ],
+   "analyst_v41.py": [
+    "spec_from_file_location@35",
+    "module_from_spec@36",
+    "exec_module@37"
+   ]
+  },
+  "id_key_pairs": 0,
+  "forbidden_files_hashed": 697,
+  "forbidden_equal_members": 0,
+  "sealed_dirs_listed_not_opened": 13,
+  "runtime_R1_pth": [
+   "_virtualenv.pth"
+  ],
+  "runtime_R1_editable": []
+ },
+ "end_sha": "6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3"
+}

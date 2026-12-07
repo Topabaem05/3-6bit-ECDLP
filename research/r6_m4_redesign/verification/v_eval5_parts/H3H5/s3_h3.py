@@ -96,7 +96,7 @@ def main():
                registration_sha256_start=reg_sha0, registration_sha256_end=L.sha256_file(L.REG),
                P_success=agg["n_success"] / n, P_success_wilson95=wilson(agg["n_success"], n),
                aggregate=agg, n_valid_jobB_reported=len(pv), p_value_counts_at_or_below=pdist, r_M_counts=rm,
-               budget_r5=budget_check(scen) if fam == "honest" else None)
+               budget_r5=budget_check(scen) if fam.startswith("honest") else None)
     os.makedirs(os.path.join(HERE, "out"), exist_ok=True)
     json.dump(res, open(os.path.join(HERE, "out", f"s3_{fam}_{scen}.json"), "w"), indent=1)
     short = {k: res[k] for k in ("scenario", "family", "n_trials", "seconds", "P_success", "P_success_wilson95")}

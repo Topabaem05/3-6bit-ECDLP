@@ -19,6 +19,8 @@ Families (law of target slot t; sigma = sealed key of slot t):
   product  product of the marginals of key sigma(t)'s law
   kf       KF law                             otherkey key pi(t), pi uniform and independent of sigma (H0-perm):
                                                        'false' at the rule-S stage = certified key != pi(t)
+Suffix '-noprobe' on the family: the P1 probe verdict is treated as PASS (diagnostic variant, not the registered
+procedure).
 """
 import math
 import os
@@ -83,6 +85,8 @@ def cal_errors(x, bits):
 def run_chunk(setting, family, T, seed):
     W = _init()
     rng = np.random.default_rng(seed)
+    noprobe = family.endswith("-noprobe")
+    family = family.replace("-noprobe", "")
     Lw, rs = W["laws"], W["rs"]
     z, fr = W["og"]
     g = lambda name: Lw[f"{name}|{setting}"]  # noqa: E731
@@ -104,6 +108,8 @@ def run_chunk(setting, family, T, seed):
         a, b0, b1 = cal_errors(x, W["probe_pat"][cid])
         f8w = np.maximum(f8w, np.maximum(a, np.maximum(b0, b1)))
     probe_ok = (frac_eq >= W["F5"]) & ~ogA & f7 & ~ogP & (f8w <= W["F8"])
+    if noprobe:                     # variant: P1 probe verdict treated as PASS (diagnostic only)
+        probe_ok = np.ones(T, bool)
     out["probe_fail_F5"] = int((frac_eq < W["F5"]).sum())
     out["probe_fail_F6"] = int(ogA.sum() + ogP.sum())
     out["probe_fail_F7"] = int((~f7).sum())

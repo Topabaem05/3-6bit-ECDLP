@@ -13,6 +13,13 @@ import h6lib as L  # noqa: E402
 O = os.path.join(L.H6, "out")
 
 
+def guide_counts():
+    import re
+    g = open(os.path.join(L.R6, "w14_campaign_v4_2/integrate/chain/guide/OPERATOR_GUIDE_KO.md")).read()
+    return dict(without_B=len(re.findall(r"\$PY -I \$G/", g)), with_B=len(re.findall(r"\$PY -I -B \$G/", g)),
+                s4f_without_B=len(re.findall(r"\$PY -I \$G/s4f", g)), source="OPERATOR_GUIDE_KO.md (pinned)")
+
+
 def main():
     st = L.load(os.path.join(O, "static.json"))
     cl = L.load(os.path.join(O, "clean.json"))
@@ -137,8 +144,7 @@ def main():
                                                filed_kfg_logE=p2[k].get("filed_kfg_logE"),
                                                filed_kfg_alarm=p2[k].get("filed_kfg_alarm"))
                                        for k in ("K27", "K27_B", "K27m")},
-                 guide_chain_invocations=dict(without_B=77, with_B=1, s4f_without_B=5,
-                                              source="grep of OPERATOR_GUIDE_KO.md (COMMANDS.md)"),
+                 guide_chain_invocations=guide_counts(),
                  s4f_record_has_no_c3=st["c3_rule"]["s4f_record_has_no_c3"],
                  s4f_run_command_from_prepared_json=st["c3_rule"]["s4f_run_command_from_prepared_json"],
                  s4f_imports_hwlib_by_normal_import=st["c3_rule"]["s4f_imports_hwlib_by_normal_import"])
@@ -214,7 +220,7 @@ def main():
                  f"ref/__pycache__/hwlib bytecode -> planted kfg_v41 bytecode in the analyst directory passed C3 and "
                  f"ran, KF-G filed log E {scope['K27_checker_bytecode']['K27']['filed_kfg_logE']} alarm "
                  f"{scope['K27_checker_bytecode']['K27']['filed_kfg_alarm']} (also with -I -B); with -X pycache_prefix "
-                 f"refused; guide runs chain scripts as `$PY -I` without -B (77 invocations). K26: s4f record files a "
+                 f"refused; guide runs chain scripts as `$PY -I` without -B ({scope['guide_chain_invocations']['without_B']} invocations). K26: s4f record files a "
                  f"pair that run refused after the run (rc {scope['K26_record_after_refusal']['record_rc']}). K25: the "
                  f"run command is read from operator/analyst_<job>_prepared.json without a hash check; an outside "
                  f"script that first read an outside file was accepted. Downstream referee recomputation (C1, KF-G "
@@ -225,7 +231,7 @@ def main():
         "bytecode file in chain guide/ref/__pycache__ replaces the hash-checked hwlib.py (RUN_FILES.sha256 and C2 hash "
         "only .py files). Demonstrated on a byte-identical copy (h6_chain2.py K27): hidden __pycache__, planted kfg_v41 "
         "bytecode passed C3 and ran (KF-G log E -12345, alarm False filed), with -I and with -I -B. The guide runs every "
-        "chain script as `$PY -I` without -B (77 lines), and REHEARSE observed hwlib.cpython-311.pyc written into "
+        "chain script as `$PY -I` without -B (77 guide lines, 86 invocations; 1 with -B), and REHEARSE observed hwlib.cpython-311.pyc written into "
         "package/guide/ref/__pycache__, so bytecode next to the chain is the normal state. The same mechanism reaches "
         "every hwlib-mediated hash check (s4g referee step included). Fix: run chain scripts and the analyst with "
         "`-X pycache_prefix=<fresh empty dir>` (K27m and D6/D7 show it neutralises planted bytecode) and/or load hwlib "
