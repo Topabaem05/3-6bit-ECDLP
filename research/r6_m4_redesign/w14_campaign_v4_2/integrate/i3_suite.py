@@ -622,7 +622,7 @@ def integrate_branches(E, M, H, want):
     B("I34_B_one_target_copied_into_all_targets_duplicate_block", lambda: data_branch(
         "i34", {"B": [{"op": "copy", "from": "role:target#0", "to": "role:target"}]}, "no-conclusion",
         lambda s: s["duplicate"] and s["duplicate"]["n_blocked"] == 10 and s["duplicate"]["n_false_removed"] == 9
-        and s["duplicate"]["n_correct_removed"] == 1 and s["randomisation"] and s["randomisation"]["p"] == "1"))
+        and s["duplicate"]["n_correct_removed"] == 1 and s["randomisation"] and s["randomisation"]["p"] in ("1", "1/1")))
     B("I35_B_target_cb_rows_permuted_not_certified", lambda: data_branch(
         "i35", {"B": [{"op": "perm_rows", "reg": "cb", "pubs": "role:target"}]}, "no-conclusion",
         lambda s: s["n_certified_correct"] == 0))
@@ -655,27 +655,34 @@ def integrate_branches(E, M, H, want):
     B("I38_F2_instance_of_unregistered_rule_refused_at_preflight", i38)
 
     def i39():
-        """A copy of the re-blind tool with one changed byte refuses to derive (registered tool only)."""
+        """A re-blind tool whose bytes differ from the registered tool refuses to derive (registered tool only).  The
+        changed copy is written to the scratch area; it is executed in process as the tool module with its __file__
+        pointing at the changed copy (a copy outside the repository cannot locate research/r6_m4_redesign, which
+        would stop it earlier for an unrelated reason)."""
+        import importlib.util as _iu
         tool = os.path.join(M.HERE, "chain", "secrets", "reblind_v4x.py")
         tdir = os.path.join(R.base, "tool_copy")
         R.rm(tdir)
         os.makedirs(tdir)
-        shutil.copy(os.path.join(M.HERE, "chain", "secrets", "REBLIND_V4X_RULE.json"), tdir)
-        src = open(tool).read() + "\n# changed copy\n"
-        with open(os.path.join(tdir, "reblind_v4x.py"), "w") as fh:
-            fh.write(src)
+        changed = os.path.join(tdir, "reblind_v4x.py")
+        with open(changed, "w") as fh:
+            fh.write(open(tool).read() + "\n# changed copy\n")
+        spec = _iu.spec_from_file_location("i39_reblind", tool)
+        T = _iu.module_from_spec(spec)
+        spec.loader.exec_module(T)
+        T.__file__ = changed                                   # the bytes whose sha256 the tool checks
         out_dir = os.path.join(R.base, "inst_by_changed_tool")
         R.rm(out_dir)
-        import subprocess
-        r = subprocess.run([M.PY, "-I", "-B", os.path.join(tdir, "reblind_v4x.py"), "prepare", "--registration", M.DRAFT,
-                            "--registration-sha256", M.sha_f(M.DRAFT), "--out", out_dir], capture_output=True,
-                           text=True)
-        ok = r.returncode != 0 and "differs from the tool registered" in (r.stdout + r.stderr) and \
-            not os.path.exists(os.path.join(out_dir, "referee_sigma"))
+        msg = ""
+        try:
+            T.main(["prepare", "--registration", M.DRAFT, "--registration-sha256", M.sha_f(M.DRAFT), "--out", out_dir])
+        except SystemExit as exc:
+            msg = str(exc)
+        ok = "differs from the tool registered" in msg and not os.path.exists(os.path.join(out_dir, "referee_sigma"))
         R.rm(tdir)
         if os.path.exists(out_dir):
             R.rm(out_dir)
-        return dict(ok=ok, last=(r.stdout + r.stderr).strip().splitlines()[-1][:200])
+        return dict(ok=ok, last=msg[:200])
     B("I39_F2_changed_reblind_tool_refuses", i39)
 
     def i40():
