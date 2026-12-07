@@ -33,8 +33,19 @@ def main():
         glob.glob(os.path.join(L.HERE, "*.py")) + [os.path.join(L.HERE, "vendor", "h7lib.py")])}
     s0p = os.path.join(L.OUT, "s0_validate.json")
     res["s0_validate"] = json.load(open(s0p)) if os.path.exists(s0p) else None
-    s5 = os.path.join(L.OUT, "s5_check.json")
-    res["s5_check"] = json.load(open(s5)) if os.path.exists(s5) else None
+    s5 = sorted(glob.glob(os.path.join(L.OUT, "s5_check*.json")))
+    res["s5_check"] = {os.path.basename(f): json.load(open(f)) for f in s5} or None
+    if s5:
+        pts5 = [p for f in s5 for p in json.load(open(f))["points"]]
+        st = sum(p["chi2_stat"] for p in pts5)
+        df = sum(p["chi2_df"] for p in pts5)
+        from scipy.stats import chi2 as _C2
+        res["s5_combined"] = dict(n_points=len(pts5), draws=int(sum(p["R"] for p in pts5)), chi2=st, df=df,
+                                  ratio_obs_to_pred_pooled=math.sqrt(st / df),
+                                  ratio_ci95=[math.sqrt(st / _C2.ppf(0.975, df)), math.sqrt(st / _C2.ppf(0.025, df))],
+                                  p_two_sided=float(2 * min(_C2.cdf(st, df), _C2.sf(st, df))))
+    s6 = os.path.join(L.OUT, "s6_replicate.json")
+    res["s6_replicate"] = json.load(open(s6)) if os.path.exists(s6) else None
     pp = os.path.join(L.OUT, "p0_pilot.json")
     res["p0_pilot"] = json.load(open(pp)) if os.path.exists(pp) else None
     pl = os.path.join(L.HERE, "logs", "p0_pilot.log")
