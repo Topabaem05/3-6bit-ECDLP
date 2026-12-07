@@ -26,7 +26,8 @@ def main():
                  ("laws", "e3_laws.json"), ("H2", "e2_h2_registration.json"), ("H3", "e4_h3_protocol.json"),
                  ("H4", "e5_h4_budget.json"), ("H5_nulls", "e6_h5_nulls.json"), ("H5_margins", "e11_margins.json"),
                  ("H6", "e7_h6_isolation.json"), ("H8_tools", "e9_h8_tools.json"), ("H8_pipeline", "e10_h8_pipeline.json"),
-                 ("H8_isa", "e13_isa.json"), ("referee_final", "e12_referee_final.json")):
+                 ("H8_isa", "e13_isa.json"), ("referee_final", "e12_referee_final.json"),
+                 ("H7_recheck", "e8b_h7_recheck.json")):
         res[k] = j(f)
     h7 = j("e8_h7_aer.json")
     res["H7"] = h7["summary"] if h7 else None
