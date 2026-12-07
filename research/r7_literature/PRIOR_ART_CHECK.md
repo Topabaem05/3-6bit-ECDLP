@@ -89,7 +89,7 @@
 5. **독립 재시뮬레이션.** L-direct의 규칙 S 인증 확률을 Aer와 별도 구현(dmsim 정확 법칙)으로 다시 계산했습니다. 두 경로는 같은 잡음 모형 정의를 쓰므로 구현만 확인합니다. H-direct는 아직 규칙 S 기준으로 Aer와 비교하지 않았습니다(README).
 
 ### 4.2 더하지 못하는 점 (정직하게 적어야 할 것)
-1. **하드웨어 결과가 없습니다.** 다른 사람들은 Heron r2에서 실제로 돌렸습니다(TEYGU 6/6, Lelli, geoAlpine의 null). 우리 주장은 모두 가정한 잡음 모형의 시뮬레이션입니다.
+1. **하드웨어 결과가 없습니다.** 다른 사람들은 IBM Heron급 장비에서 실제로 돌렸습니다(TEYGU 6/6 주장, Lelli, geoAlpine의 신호 없음 결과). 우리 주장은 모두 가정한 잡음 모형의 시뮬레이션입니다.
 2. **작은 사례의 시연 자체는 새롭지 않습니다.** 작은 곡선 Shor-ECDLP의 IBM 실행, d를 쓰지 않는 소형 회로, 키 전부를 돌린 실행은 형태는 다르지만 이미 있습니다. 특히 TEYGU는 설계 축 여러 개가 겹칩니다(Q만 사용, 표 오라클, 키 전부, Heron r2).
 3. **제어 큐비트 1개 반고전 QFT 자체는 표준입니다.** Griffiths–Niu, Mosca–Ekert, Beauregard 이후의 기법이고, IBM 동적 회로 QFT도 이미 있습니다(Bäumer 2024b, Córcoles 2021; `LITERATURE.md` §1).
 4. **d를 쓰지 않는 성질은 우리만의 것이 아닙니다.** Qrisp는 군 열거 없이 실제 산술로 했습니다. 우리 표 오라클은 11점 군을 열거해야 하므로 고전 해법과 같은 일을 합니다. 그래서 암호 해독이 아니라 하드웨어 벤치마크입니다.
@@ -147,8 +147,8 @@ discrete-log index, so the controlled "add Q" gate carries the key as a constant
 (a key among the top-100 outcomes, or any candidate passing [d]G = Q) are met by uniform noise
 with high probability [Adam2026urandom, Gidney2026QDay]. Aoki proposed a permutation test and a
 pre-registered confirmation run to separate genuine signal from such verification-filter
-recovery [Aoki2026]. A key-free table oracle on a 7-element curve recovered all six keys on an
-IBM Heron r2 device, without a formal error bound [TEYGU2026]. Key-free circuits with genuine
+recovery [Aoki2026]. A self-published key-free table oracle on a 7-element curve is reported to
+recover all six keys on an IBM Heron r2 device, without a formal error bound [TEYGU2026]. Key-free circuits with genuine
 curve arithmetic exist for toy curves in simulation [PolimeniSeidel2025, JaquesHaner2022].
 Our contribution is not a first demonstration: it is a blind, KAT-gated protocol with a per-key
 finite-sample false-certification bound for a one-control-qubit semiclassical circuit, verified
