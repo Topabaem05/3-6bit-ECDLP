@@ -73,7 +73,7 @@ def main():
                 xytext=(x[0] + 0.36, cz_pkg * 0.97),
                 arrowprops=dict(arrowstyle="-|>", color=fl.PALETTE["grey_2"], lw=1.8,
                                 mutation_scale=16))
-    ax.text(x[1] + 0.55, cz_pkg * 0.66,
+    ax.text(x[2] - 0.1, cz_pkg * 0.66,
             f"{factor:.1f}× fewer CZ\nfor the same key\n({fl.fmt_int(cz_pkg)} → {cz_ldirect_ref})",
             fontsize=12.5, color=fl.PALETTE["grey_2"], ha="left", va="center")
     fl.panel_label(ax, "(a)", x=-0.2)
@@ -140,7 +140,7 @@ def main():
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xlim(120, 3000)
-    ax.set_ylim(60, ymax_plot)
+    ax.set_ylim(20, ymax_plot)
     ax.set_xticks([150, 200, 300, 500, 700, 1000, 1500, 2000, 3000])
     ax.set_xticklabels(["150", "200", "300", "500", "700", "1000", "1500", "2000", "3000"])
     ax.xaxis.set_minor_formatter(NullFormatter())
