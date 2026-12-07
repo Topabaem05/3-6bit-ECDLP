@@ -1,0 +1,105 @@
+{
+ "status": "final",
+ "verdict": "REACHED",
+ "milestone": "M4H (MILESTONE_H.md)",
+ "role": "V3-JUDGE (parallel aggregation)",
+ "date": "2026-12-07",
+ "simulation_only": true,
+ "assumed_noise_model": "SPEC sections 6 and 8 (ibm_kingston approximation); no crosstalk, leakage, coherent errors, drift",
+ "campaign_sha256_start_of_judge": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+ "campaign_sha256_end_of_judge": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+ "campaign_sha256_published": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+ "campaign_revision": "rev 1 (rev 0 a3252589 re-frozen at 2026-12-07 13:45:08 KST)",
+ "parts_all_started_on_rev0_and_ended_on_rev1": true,
+ "stale_parts": [],
+ "criteria": {
+  "H1": {
+   "verdict": "MET",
+   "decided_by_part": "H1",
+   "campaign_sha256_end_of_part": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+   "stale": false,
+   "deciding_numbers": "compiler G-Q comparisons 0 and mixed ops 0 (base and strict); canaries strict 100/100; compile output = delivered QASM3 12/12; 96 blocks (48 a, 48 b) pass 3 paths incl. mqt.qcec, max dev a 2.6e-15 (domain columns), b 8.8e-15 (32 basis states); mutations 576/576 rejected; noiseless max TVD 6.9e-15 <= 1e-12 incl. QASM3 re-parse; KF noiseless |P-PaPb| <= 4.4e-16; 13 new IDs, 0 reused, leak 0; sealed count-only comparison roles 13/13, keys 13/13"
+  },
+  "H2": {
+   "verdict": "MET",
+   "decided_by_part": "H2_H4",
+   "campaign_sha256_end_of_part": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+   "stale": false,
+   "deciding_numbers": "pins rev1 53/53 (decision path 36/36), prereg internal 12/12, embedded constants 3/3; tamper 22/22 as expected; leak search 3,089 files: 0 LEAK / 0 REVIEW in 8 analyst-visible and 2,461 public files; scanner controls 15/15 positive, 6/6 negative; judge re-check: campaign pins 20/20, design_screens 3/3, circuits = manifest 13/13, CAL 4/4",
+   "caveat": "campaign file's own sha256 is enforced only if expected_campaign_sha256 is passed; referee does not compare decode inputs (found independently by H2 and H6)"
+  },
+  "H3": {
+   "verdict": "MET",
+   "decided_by_part": "H3",
+   "campaign_sha256_end_of_part": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+   "stale": false,
+   "deciding_numbers": "10,000 trials per main scenario; P(success) K-median 1.0000 [0.9996,1], K-layered 1.0000 [0.9996,1], K-median x1.5 1.0000 [0.9996,1] (rev0 = rev1); report-only (2,000 each): K-good, K-slow, K-mcm3, K-mcm5 1.0000, x2 0.0000, x2.5 0.0000, x1.75 0.2775 (rev1); false certifications 0 / 44,000 campaigns; producer X4 agrees (x1.5 0.9998)"
+  },
+  "H4": {
+   "verdict": "MET",
+   "decided_by_part": "H2_H4",
+   "campaign_sha256_end_of_part": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+   "stale": false,
+   "deciding_numbers": "paths [A],[A,B]; cap sums 133 s, 469 s <= 480 s; expected cost A 14.52/26.52/30.24/60.24 s <= cap 133, B 35.30/67.30/71.76/151.76 s <= cap 336, worst path 212.0 s; rolling cap worst 474 s; cut job -> no conclusion 3/3; identical in H8 t2, H3 sanity check and judge recompute (c* 2.19100561 ms, caps 133/336 reproduced)"
+  },
+  "H5": {
+   "verdict": "MET",
+   "decided_by_part": "H5",
+   "campaign_sha256_end_of_part": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+   "stale": false,
+   "deciding_numbers": "per-key bound max(alpha2, 9 alpha1) = 9.0e-7 <= 1e-6 under (C_tau) (V-proof2 PROVED independently); null MC at N_T = 8,192: 2,100,000 tables, 0 false certifications (uniform 0/1e5, product 0/2e5, other-key noisy 0/9e5, KF noisy law 0/9e5)",
+   "caveat": "KF null rests on Monte Carlo only (KF noisy law not exactly product, MI <= 2.2e-6 nats/shot); campaign union bound 9.0e-6"
+  },
+  "H6": {
+   "verdict": "MET",
+   "decided_by_part": "H6",
+   "campaign_sha256_end_of_part": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+   "stale": false,
+   "deciding_numbers": "9/9 audited runs in empty dirs with 0 violations; only the 7 allow-list/per-campaign files read in the analyst dir; other opens stdlib/numpy only; 0 import attempts of qiskit/scipy/dmsim/decoder/referee/compiler; sandbox-exec 2/2 same commitments, rogue blocked; tamper 14/14; detector self-test 7/7; 0 staged files equal to 126 forbidden files"
+  },
+  "H7": {
+   "verdict": "MET",
+   "decided_by_part": "H7",
+   "campaign_sha256_end_of_part": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+   "stale": false,
+   "deciding_numbers": "own Aer density-matrix circuits, K-median, 13 files x 2e6 shots; max |eta_hat - eta*| 0.00045 <= 0.005; N=8192 |dP| = 0 (both 1.0000); steep region (27 points, 12/12 keyed files) max |dP| 0.019 paired / 0.020 direct <= 0.05; KF P(STOP) 0 both; TVD consistent with multinomial (Fisher p 0.20); 0 false certifications",
+   "caveat": "K-median only; implementation check, not a noise-model check"
+  },
+  "H8": {
+   "verdict": "MET",
+   "decided_by_part": "H8",
+   "campaign_sha256_end_of_part": "6763d569c79bbfc72678d102eec6465304a1d7f13d51843f3609706c6b241d1a",
+   "stale": false,
+   "deciding_numbers": "tools: export_shots row-wise join 8,192/8,192, row order 20/20, get_counts calls 0, refusals 7/7; budget diff 0.0; referee 0/30,000 disagreements (rev0, rev1), kat_verdict 0/110, canary 0/800; audit tool = own audit 190/190; pipeline errors under rev1 registered procedure: 0 false certifications / 378,900 campaigns; canary: 0 of 40,319 permutations invisible to CALA-CALD; single-target dangerous compile errors 15/15 caught by audit; positive controls detected (rev0 246/55,200; CALA/CALB-only K-good 2; audit-less single target 1,198 tables)",
+   "condition": "rev 1 registered procedure (4 canaries, strict replica rule, delivery audit before each job); single-target compile errors are stopped only by the audit; ISA-level audit tested only by producer X4",
+   "verdict_source": "H8 RESULTS.md section 0 and results.json verdict_numbers (results.json has no verdict field)"
+  }
+ },
+ "disagreements": [
+  "H3 x1.5: own 1.0000 vs producer X4 0.9998 (within sampling noise)",
+  "H3 could not reproduce X4 rev0 9/400 with a record-level swap; H8 reproduced it with a compile-level swap (64/2,000); 0 under rev1 for both",
+  "H8: rev0 gap also caused false certifications for Job-B-only stage-constant errors (246/55,200 total incl. swap); X4 revision reason lists only the swap",
+  "H2 and H6 (independently): campaign sha256 not enforced by default; referee does not check decode inputs; not reported by X4",
+  "H1: producer text 'KF 330 CZ = target median' slightly wrong (median 332, mean 330.8)",
+  "H5/V-proof2: THEOREM_v4 Prop. 2 describes the KF noiseless law as a point mass (that is KF0)",
+  "H8: export_shots default require_metadata_id=False; budget.next_job_cap lacks the 'U_A > cap_A + 5 s' branch; referee.py writes raw per-target verdicts in invalid jobs (labelling only)",
+  "H7 vs X4 Aer: consistent for K-median; X4 x1.5 steep |dP| 0.0375 not independently re-simulated"
+ ],
+ "open_issues": [
+  "registration changed during verification (rev0 -> rev1, selected after simulation); record rev1 6763d569 as frozen; any new revision requires re-checking H2, H3, H4, H5 static facts, H6, H8",
+  "H8 relies on the mandatory delivery audit for single-target compile errors; ISA-level audit and CZ-count check tested only by producer X4 on a synthetic coupling map",
+  "target-only record-level a/b swap is not caught (H3 negative control; THEOREM_v4 section 6 item 6); with the registered export it can arise only via circuits, where the audit is expected to alarm (not directly tested)",
+  "make expected_campaign_sha256 mandatory and let referee_v4 compare decode inputs with the registration",
+  "tools/autosync.sh pushes referee_sealed/, qasm/, ops/ to the GitHub origin; remote visibility unchecked; blinding for hardware depends on it",
+  "performance cliff: x1.5 1.0000, x1.75 0.2775 (rev1), x2 0; min correct-key pair margin at x1.5 1.74 nats",
+  "KF null is Monte Carlo only; KF gate power for real key-free dependence untested; kf_gap/ investigation was running and is not included",
+  "IBM Runtime row order, circuit_metadata return and max_execution_time behaviour unverified (Aer shot branching groups rows; shuffle in simulation)",
+  "H7 covered K-median only",
+  "IDs contain digits 2-9; letters-only recommended for future deliveries",
+  "some computations exceeded ~15 min wall time due to machine load (results unaffected)",
+  "H8 results.json lacks a verdict field"
+ ],
+ "judge_checks": "../v_eval3_parts/JUDGE/judge_checks.json",
+ "report": "VERIFICATION_PARALLEL.md",
+ "note": "no file-ID -> key mapping written; sealed files not opened by the judge"
+}
