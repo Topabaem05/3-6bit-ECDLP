@@ -185,7 +185,7 @@ def main():
         emp = np.bincount(y, minlength=256) / len(y)
         tv = {cid: L.tvd(emp, laws[cid]) for cid in regB}
         best = min(tv, key=tv.get)
-        pair_ok += int(best == r["id"])
+        pair_ok += int(L.tvd(laws[best], laws[r["id"]]) < 1e-9)      # identical laws (KAT = target circuit) tie
         tv_self_max = max(tv_self_max, tv[r["id"]])
         tv_other_min = min(tv_other_min, min(val for cid, val in tv.items() if cid != r["id"] and
                                              L.tvd(laws[cid], laws[r["id"]]) > 1e-9))
@@ -199,7 +199,7 @@ def main():
     out["v41_jobB_aer"] = dict(n_pubs=len(exB["pubs"]), submitted_order_is_registered=sub_ids == regB,
                                returned_metadata_equals_submitted=ret == sub_ids,
                                exported_in_registered_order=[r["id"] for r in exB["pubs"]] == regB,
-                               shots_as_registered=n_ok, pairing_by_law_correct=pair_ok,
+                               shots_as_registered=n_ok, pairing_by_law_correct_up_to_identical_laws=pair_ok,
                                max_tvd_empirical_vs_own_law_same_id=tv_self_max,
                                min_tvd_empirical_vs_other_law=tv_other_min, verify=v, aer_seconds=aer_s, **extra)
     # reorder / export refusals
