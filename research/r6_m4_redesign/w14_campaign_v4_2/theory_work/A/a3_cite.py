@@ -241,7 +241,23 @@ def main(out):
     arith("vp.dhat.tables", "p1b_dhat H + L tables", vp["H-direct/T5/(4,4)"]["tables"] + vp["L-direct/T5/(4,4)"]["tables"], 212080, 0)
     arith("vp.dhat.cert", "p1b_dhat H + L cert_mismatch", vp["H-direct/T5/(4,4)"]["cert_mismatch"] + vp["L-direct/T5/(4,4)"]["cert_mismatch"], 0, 0)
 
-    shas = {f: sha(P(*f.split("/"))) for f in [T1, T2, T3, H5N, H5C, H8N, KC, VP, REG, PRE, A1, A2]}
+    # ---- pre-job thresholds (registration) and margins (V-proof2)
+    chk("pre.leak", REG, ["calibration_prejob", "rules", "S_leak", "count_threshold"], 92, 0)
+    chk("pre.q0", REG, ["calibration_prejob", "rules", "S_q0", "count_threshold"], 193, 0)
+    chk("pre.q1", REG, ["calibration_prejob", "rules", "S_q1", "count_threshold"], 192, 0)
+    chk("pre.alpha", REG, ["calibration_prejob", "calibration_point", "alpha_pre_per_rule"], 0.005, 0)
+    chk("pre.pL", REG, ["calibration_prejob", "calibration_point", "corner", "pL_cz"], 1e-3, 0)
+    VM = "verification/v_proof2/out/p5_margins.json"
+    chk("vp.x6", VM, ["H-direct/T5/(4,4)", "K-median-x6", "min_margin"], 5.9e-5, 1e-6)
+    chk("vp.x6.neg", VM, ["H-direct/T5/(4,4)", "K-median-x6", "negative_keys"], 0, 0)
+    chk("vp.kf.top.slow", VM, ["KF_laws_H_statistic", "KF|K-slow", "f_top_margin"], 1.65e-5, 5e-8)
+    h5s2 = "verification/v_eval4_parts/H5/out/s2_compare.json"
+    shas_extra = [VM]
+    res_extra = load(P(*h5s2.split("/")))
+    CHECKS.append(dict(id="h5.s2.keys", file=h5s2, key="top-level keys", stored=list(res_extra.keys())[:12],
+                       text="(listed only)", tol=0, ok=True))
+
+    shas = {f: sha(P(*f.split("/"))) for f in [T1, T2, T3, H5N, H5C, H8N, KC, VP, REG, PRE, A1, A2] + shas_extra}
     res = dict(n_checks=len(CHECKS), n_failed=sum(not c["ok"] for c in CHECKS), checks=CHECKS, input_sha256=shas)
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, "w") as f:
