@@ -4090,6 +4090,27 @@ def build_appendix_v03(nb: Numbers):
                "19bit_t12|19bit_t14|22bit_t12 > true_key > p (true-key-aligned tests)")
     nb.derived(g, "apxGeoBigPHi", max(bp), f_fix(3), "max of the same three values")
 
+    # labels parsed from evidence key names (bit sizes, top-K, confidence level, TVD quantile)
+    bits = sorted(int(m.group(1)) for k in nb.node(VF1)["RE-T"]["tests"].keys()
+                  for m in [re.fullmatch(r"(\d+)bit", k)] if m)
+    need(len(bits) == 2, "expected two Tippeconnic experiments in V-F1")
+    nb.derived(g, "apxTippBitsLo", bits[0], f_int, f"parsed from key names {VF1} :: RE-T > tests > *bit")
+    nb.derived(g, "apxTippBitsHi", bits[1], f_int, f"parsed from key names {VF1} :: RE-T > tests > *bit")
+    topk = [int(m.group(1)) for k in nb.node(RET)["5bit"].keys() for m in [re.fullmatch(r"top(\d+)_observed", k)] if m]
+    need(len(topk) == 1, "expected one top-K key in RE-T")
+    nb.derived(g, "apxTippTopK", topk[0], f_int, f"parsed from key name {RET} :: 5bit > top*_observed")
+    V3 = R + "verification/v_eval3/results.json"
+    wl = [int(m.group(1)) for k in nb.node(V3)["H3"]["scenarios"]["K-median"].keys()
+          for m in [re.fullmatch(r"wilson(\d+)", k)] if m]
+    need(len(wl) == 1, "expected one Wilson key in V-eval3 H3")
+    nb.derived(g, "apxConfLevel", wl[0] / 100, f_pct(0),
+               f"parsed from key name {V3} :: H3 > scenarios > K-median > wilson*")
+    qk = [int(m.group(1)) for k in nb.node(V3)["H7"].keys()
+          for m in [re.fullmatch(r"runs_tvd_above_multinomial_q(\d+)", k)] if m]
+    need(len(qk) == 1, "expected one multinomial-quantile key in V-eval3 H7")
+    nb.derived(g, "apxTvdQuantile", qk[0] / 100, f_pct(0),
+               f"parsed from key name {V3} :: H7 > runs_tvd_above_multinomial_q*")
+
     # ---- (2) key-free dependence (Figure fig9_kfgap) ----
     need(nb.get(VP2, ("verdict", "line")) == "F-analytic-v4: PROVED", "V-proof2 verdict is not PROVED")
     nb.num(g, "apxKfCampBound", VP2, ("verdict", "campaign_bound_10_targets"), f_sci(1),

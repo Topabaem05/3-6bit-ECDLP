@@ -1,10 +1,17 @@
-% sections/results.tex
-\section{Results: milestone M4R}\label{sec:results}
+% sections/results.tex  (draft v0.3)
+% M4R results (unchanged numbers), plus follow-up F1: part F-A (re-evaluation of public small-key
+% claims; verified by V-F1 / V-F1b) and part F-B (an initial frontier prediction; NOT independently
+% verified).  Numbers about other groups' work come from r8_followup/ evidence via \rh... macros;
+% statements about other work are data and code facts, interpretations are labelled.
+\section{Results: milestone M4R and follow-up F1}\label{sec:results}
 
 All results in this section are simulation-only under the assumed noise model of
-Section~\ref{sec:methods}. They say nothing yet about hardware. The last subsection
-(Section~\ref{sec:results:prior}) is a placeholder for a follow-up re-analysis of published
-claims, outside milestone M4R.
+Section~\ref{sec:methods}, or re-analyses of published data; nothing was run on hardware.
+Sections~\ref{sec:results:package}--\ref{sec:results:verify} report milestone M4R. The last two
+subsections report follow-up F1, outside milestone M4R: a re-evaluation of published small-key
+claims (Section~\ref{sec:results:prior}) and an initial, not independently verified prediction of
+how far the method could scale (Section~\ref{sec:results:frontier}). Milestone M4H for campaign
+v4 is reported in Section~\ref{sec:hardware}.
 
 \subsection{Why the original circuit cannot be certified}\label{sec:results:package}
 
@@ -149,7 +156,7 @@ these interpolated curves over keys, without extrapolation beyond the simulated 
 mark the worst-key $\NNinety$ (\Ldirect{} \nNinetyLdirectKmedian{} and \nNinetyLdirectKlayered;
 \Hdirect{} \nNinetyHdirectKmedian{} and \nNinetyHdirectKlayered). Dashed line: criterion D
 ($\Pcert\ge\critDpcert$); dotted line: the fixed $\NT=\numHDirectFixedNT$ that decision H-D1
-chose for an \Hdirect{} campaign v4 (not registered in this draft); triangles: $\NT$ values
+chose for the \Hdirect{} campaign v4 (registered; Section~\ref{sec:hardware:protocol}); triangles: $\NT$ values
 chosen by the \Ldirect{} campaign-v3 rule in \campaignTrials{} simulated campaigns; stars: the
 verifier's independent worst-key estimates for \Ldirect{} at \Kmedian. In-sample power.
 \simcaveat}
@@ -226,9 +233,9 @@ adaptive \Ldirect{} campaign including the KAT gate, shot rule and cap (\campaig
 campaigns per scenario). ``Fixed'' columns simulate the targets only, without a KAT gate, at a
 fixed $N$ per key, with \rlFixedTrialsLdirect{} (\Ldirect) and \rlFixedTrialsHdirect{}
 (\Hdirect) simulated runs per scenario, so the four printed decimals overstate their
-resolution. The \Hdirect{} column uses the fixed $\NT$ that decision H-D1 chose for campaign v4
-(not registered in this draft) and the first-iteration \Hdirect{} circuits; its end-to-end value with the gate is milestone criterion H3
-(Section~\ref{sec:hardware}). \simcaveat}
+resolution. The \Hdirect{} column uses the fixed $\NT$ of campaign v4 and the first-iteration
+\Hdirect{} circuits; the end-to-end value of the registered v4 procedure with the newly compiled
+circuits is milestone criterion H3 (Section~\ref{sec:hardware:results}). \simcaveat}
 \label{tab:oc}
 \small
 \begin{tabular}{lccc}
@@ -268,8 +275,8 @@ set with a margin above the pessimistic per-PUB prediction: \maxExecPOne, \maxEx
 total) and \maxExecJobBMin~s to \maxExecJobBFortyK~s for Job B, depending on $\NT$. Summed over
 the probes, A, A$'$ and B, the caps reach \capSumAtTwentyK~s at $\NT=\nGridTwoZeroFourEightZero$,
 above the \critElimitS~s limit, and \capSumAtCap~s at the cap, above the whole \critEtotalS~s
-budget. Campaign v4 is designed to make these caps the binding budget (milestone criterion H4,
-pending).
+budget. Campaign v4 makes the caps the binding budget: its two caps sum to \rhCapSum~s
+(criterion H4, judged \MfourHHFourVerdict; Section~\ref{sec:hardware:protocol}).
 
 \paragraph{Fixed-$N$ alternatives.}
 A fixed $N$ removes the escalation job A$'$, the shot table, the budget guard's cap on $\NT$ and
@@ -286,10 +293,11 @@ certify all keys, without any false certification. A W7 cost plan for it needs
 per PUB, with \durHdirectMax~$\mu$s and \durHdirectPess~$\mu$s circuits). That plan runs the KATs
 with \rlKatShotsHdirPlan{} shots; at \xf{\facOnePtFive} KAT key \rlKatWeakKey{} is then
 certified with probability \rlKatWeakP, so a gate that requires both KATs to pass would let only
-about \rlKatGatePassPct{} of such campaigns through (estimate in the internal report). The v4
-design runs the KATs with \vFourJobAShots{} shots (Section~\ref{sec:hardware}). These
+about \rlKatGatePassPct{} of such campaigns through (estimate in the internal report). Campaign
+v4 runs the KATs with \vFourJobAShots{} shots (Section~\ref{sec:hardware:protocol}). These
 \Hdirect{} rows simulate the targets only and use the first-iteration \Hdirect{} circuits; the
-end-to-end behaviour with the KAT gate is what milestone M4H tests.
+end-to-end behaviour with the KAT gate is criterion H3 of milestone M4H
+(Section~\ref{sec:hardware:results}).
 
 \begin{figure}[t]
 \centering
@@ -297,8 +305,8 @@ end-to-end behaviour with the KAT gate is what milestone M4H tests.
 \caption{Campaign operating characteristic and budget (simulated on exact laws). (a) Probability
 that all \numKeys{} targets are certified per scenario for the registered \Ldirect{} adaptive
 campaign v3 (\campaignTrials{} campaigns per scenario), for \Ldirect{} with fixed $N$, and for
-\Hdirect{} with the fixed $\NT=\numHDirectFixedNT$ that decision H-D1 chose for campaign v4 (not
-registered in this draft); fixed-$N$ rows simulate the targets only (\rlFixedTrialsLdirect{} runs
+\Hdirect{} with the fixed $\NT=\numHDirectFixedNT$ that decision H-D1 chose and campaign v4
+registered; fixed-$N$ rows simulate the targets only (\rlFixedTrialsLdirect{} runs
 per scenario for \Ldirect, \rlFixedTrialsHdirect{} for \Hdirect). The adaptive campaign stops
 without certifying (no false certification) from \xf{\facOnePtFive} on, mainly because the KAT
 escalation does not certify. The false-certification
