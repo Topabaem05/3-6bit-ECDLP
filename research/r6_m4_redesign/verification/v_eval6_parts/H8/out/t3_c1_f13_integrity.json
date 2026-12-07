@@ -1,0 +1,193 @@
+{
+ "test": "t3_c1_f13_integrity",
+ "ok": true,
+ "f13_cli": {
+  "gate_refused_before_refetch_A": {
+   "ok": true,
+   "exit": 1,
+   "events_unchanged": true,
+   "gate_A_written": false,
+   "next_cap_B_written": false,
+   "msg": "REFUSED (nothing written; the attempt continues): the referee's re-fetch (export fidelity, guide 6.3) of job(s) A has not been run.  Run first: r6py $G/s4g_referee.py --ws $WS refetch --job A --public-file $WS/readback/shots_A.sha256"
+  },
+  "refetch_A_match_passes_gate": {
+   "ok": true,
+   "refetch_match": true,
+   "gate_action": "RUN_B",
+   "next": "SUBMIT",
+   "export_fidelity_ok": true
+  },
+  "one_bit_shot_diff_job_A": {
+   "ok": true,
+   "refetch_exit": 1,
+   "refetch_match": false,
+   "gate_action": "STOP",
+   "gate_reasons": [
+    "EXPORT_FIDELITY_MISMATCH"
+   ],
+   "export_fidelity_ok": false
+  },
+  "final_refused_before_refetch_B": {
+   "ok": true,
+   "exit": 1,
+   "events_unchanged": true,
+   "outcome_written": false,
+   "opened_map_written": false,
+   "msg": "REFUSED (nothing written; the attempt continues): the referee's re-fetch (export fidelity, guide 6.3) of job(s) B has not been run.  Run first: r6py $G/s4g_referee.py --ws $WS refetch --job B --public-file $WS/readback/shots_B.sha256"
+  },
+  "refetch_B_match_passes_final": {
+   "ok": true,
+   "refetch_match": true,
+   "outcome": "success",
+   "n_certified_correct": 10,
+   "n_false_reported": 0,
+   "p": "1/3628800"
+  },
+  "one_bit_shot_diff_job_B": {
+   "ok": true,
+   "refetch_exit": 1,
+   "refetch_match": false,
+   "outcome": "no-conclusion",
+   "n_false_reported": 0,
+   "export_B": {
+    "ok": false,
+    "reasons": [
+     "EXPORT_FIDELITY_MISMATCH"
+    ]
+   },
+   "trail_last_validity": "INVALID"
+  }
+ },
+ "f13_api": {
+  "valid_match": {
+   "ok": true,
+   "res": {
+    "ok": true,
+    "reasons": [],
+    "ibm_job_id": "stub-A-2",
+    "reexport_sha256": "e4ac3af18857954395b0e66f44777b9f74ee43075ca24a35a1aba3b1489c6a44",
+    "published_sha256": "e4ac3af18857954395b0e66f44777b9f74ee43075ca24a35a1aba3b1489c6a44"
+   }
+  },
+  "missing_refetch": {
+   "ok": true,
+   "reasons": [
+    "EXPORT_FIDELITY_NOT_CHECKED"
+   ]
+  },
+  "wrong_job": {
+   "ok": true,
+   "reasons": [
+    "EXPORT_FIDELITY_RECORD_OF_ANOTHER_JOB"
+   ]
+  },
+  "state_not_done": {
+   "ok": true,
+   "reasons": [
+    "EXPORT_FIDELITY_REFETCH_FAILED"
+   ]
+  },
+  "job_id_mismatch": {
+   "ok": true,
+   "reasons": [
+    "EXPORT_FIDELITY_JOB_ID"
+   ]
+  },
+  "sha256_mismatch": {
+   "ok": true,
+   "reasons": [
+    "EXPORT_FIDELITY_MISMATCH"
+   ]
+  }
+ },
+ "c1_tests": {
+  "valid_A_and_B_pass": {
+   "ok": true,
+   "A_ok": true,
+   "B_ok": true
+  },
+  "modified_decode_commitment": {
+   "ok": true,
+   "reasons": [
+    "DECODE_INTEGRITY_COMMITMENT_RECOMPUTE"
+   ]
+  },
+  "modified_d_hat_after_publish": {
+   "ok": true,
+   "reasons": [
+    "DECODE_INTEGRITY_COMMITMENT_RECOMPUTE",
+    "DECODE_INTEGRITY_NOT_THE_PUBLIC_COMMITMENT"
+   ]
+  },
+  "forged_d_hat_republished_caught_by_reproduction": {
+   "ok": true,
+   "reasons": [
+    "DECODE_INTEGRITY_NOT_REPRODUCED"
+   ],
+   "unseal_outcome": "no-conclusion",
+   "n_false_reported": 0
+  },
+  "mismatched_shots_hash": {
+   "ok": true,
+   "pub_mismatch_reasons": [
+    "DECODE_INTEGRITY_SHOT_FILE"
+   ],
+   "disk_mismatch_reasons": [
+    "DECODE_INTEGRITY_SHOT_FILE"
+   ]
+  },
+  "mismatched_registration_hash": {
+   "ok": true,
+   "reasons": [
+    "DECODE_INTEGRITY_INPUTS:campaign_sha256"
+   ]
+  },
+  "mismatched_rule_module_hash": {
+   "ok": true,
+   "reasons": [
+    "DECODE_INTEGRITY_INPUTS:rule_module_sha256"
+   ]
+  },
+  "missing_public_commitment": {
+   "ok": true,
+   "reasons": [
+    "DECODE_INTEGRITY_NO_PUBLIC_COMMITMENT"
+   ]
+  },
+  "forged_kfg_file_logE_republished": {
+   "ok": true,
+   "gate_action": "STOP",
+   "gate_reasons": [
+    "KF_G_RECHECK_MISMATCH"
+   ]
+  },
+  "forged_kfg_commitment": {
+   "ok": true,
+   "gate_action": "STOP",
+   "gate_reasons": [
+    "KF_G_COMMITMENT_MISMATCH",
+    "KF_G_NOT_THE_PUBLISHED_COMMITMENT"
+   ]
+  },
+  "forged_kfg_B_inconsistent_invalidates_B": {
+   "ok": true,
+   "outcome": "no-conclusion",
+   "validity": "INVALID",
+   "reasons": [
+    "KF_REPLICA_KF_G_FILE_INCONSISTENT"
+   ]
+  },
+  "missing_kfg_file_A": {
+   "ok": true,
+   "gate_action": "STOP",
+   "gate_reasons": [
+    "KF_G_FILE_MISSING"
+   ]
+  }
+ },
+ "counts": {
+  "f13_cli": "6/6",
+  "f13_api": "6/6",
+  "c1": "12/12"
+ }
+}
