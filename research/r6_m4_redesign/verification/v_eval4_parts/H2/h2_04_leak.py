@@ -103,7 +103,7 @@ def main():
         lman = L.loadj(L.ab("w8_hdirect/ldirect/manifest.json"))
         lroles = {m["id"]: m["role"] for m in lman["circuits"]}
         lorder = sorted(lroles, key=lambda i: (0 if lroles[i] == "target" else 1, i))
-        ltruth, ldiag = build_truth("w8_hdirect/ldirect/manifest.json", lroles, lorder, L.ab("w8_hdirect/ldirect"))
+        ltruth, ldiag = build_truth("w8_hdirect/ldirect/manifest.json", lroles, lorder, L.ab("w8_hdirect"))
         sl = L.loadj(L.ab("w8_hdirect/referee_sealed/ldirect_sealed_manifest.json"))
         circ = sl.get("circuits", sl)
         lagree = sum(1 for i in ltruth.ids if i in circ and (circ[i].get("key") if isinstance(circ[i], dict) else circ[i])
@@ -119,6 +119,7 @@ def main():
     lfindings = []
     seqs, lseqs = [], []
     nfiles = 0
+    id_files = {}
     for dp, dns, fns in os.walk(L.REPO):
         dns[:] = sorted(d for d in dns if d not in SKIP_DIRS)
         for f in sorted(fns):
@@ -133,15 +134,18 @@ def main():
                 continue
             raw = open(p, "rb").read()
             fnd, sq = [], []
+            D.CURRENT[0] = (cls, rel)
             info = D.scan_bytes(truth, rel, raw, fnd, sq)
             if info["n_ids"]:
                 counts[cls]["files_with_registered_ids"] += 1
+                id_files.setdefault(cls, []).append(rel)
             for x in fnd:
                 x["class"] = cls
             findings += fnd
             seqs += [(a, b, s) for a, b, s in sq] if cls in ("public", "analyst", "own", "in-progress") else []
             if ltruth is not None:
                 lf, lsq = [], []
+                D.CURRENT[0] = (cls, rel, "ldirect")
                 li = D.scan_bytes(ltruth, rel, raw, lf, lsq)
                 if li["n_ids"]:
                     counts[cls]["files_with_ldirect_ids"] += 1
@@ -185,6 +189,9 @@ def main():
     res = dict(script="h2_04_leak.py", registration_sha256=sha, files_scanned=nfiles,
                classes={k: dict(v) for k, v in counts.items()}, truth_diagnostics=diag, ldirect_diagnostics=ldiag,
                n_sequences=len(seqs), n_sequences_ldirect=len(lseqs), order_stats=dict(D.ORDER_STATS),
+               order_events_not_short=D.ORDER_EVENTS,
+               files_with_registered_ids={k: v for k, v in id_files.items() if k not in ("operator",)},
+               n_operator_files_with_registered_ids=len(id_files.get("operator", [])),
                severity_by_class=sev, severity_by_class_ldirect=lsev,
                public_analyst_own_findings=bad, public_analyst_own_findings_ldirect=lbad,
                other_findings=[x for x in findings if x not in bad],

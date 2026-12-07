@@ -179,11 +179,16 @@ def _order_check(truth, ids_seq):
 
 
 ORDER_STATS = collections.Counter()
+ORDER_EVENTS = []
+CURRENT = [None]
 
 
 def order_check(truth, ids_seq):
     st, det = _order_check(truth, ids_seq)
     ORDER_STATS[st if st != "clean" else f"clean:{det}"] += 1
+    if st != "short":
+        ORDER_EVENTS.append(dict(where=CURRENT[0], status=st, detail=det,
+                                 n_keyed=len([i for i in dict.fromkeys(ids_seq) if truth.keys.get(i)])))
     return st, det
 
 
