@@ -165,8 +165,23 @@ def main():
                 producer_rule_mismatch=int(sum(r["producer_mismatch"] for r in rr)),
                 n_in_steep_at_20000=int(sum(r["in_steep"] for r in rr)))
         cal = [r for r in rows if r["calibration"]]
+        # KAT k and target k are the same circuit (s0 B): two independent Aer runs of one law at the same (setting, N)
+        rk = {(r["setting"], r["label"], r["N"]): r for r in rows}
+        pairs = []
+        for (s_, l_, n_), a in rk.items():
+            if l_.startswith("kat_"):
+                b = rk.get((s_, "target_" + l_.split("_")[1], n_))
+                if b:
+                    d_ = a["dP_rs"] - b["dP_rs"]
+                    se_ = math.sqrt(a["se_total"] ** 2 + b["se_total"] ** 2)
+                    pairs.append(dict(setting=s_, key=int(l_.split("_k")[1]), N=n_, dP_kat=a["dP_rs"], dP_target=b["dP_rs"],
+                                      diff=d_, z=d_ / se_))
+        zp = np.array([q["z"] for q in pairs]) if pairs else np.zeros(0)
         res["points"] = dict(T=pts[0]["T"], steep57=summ(st), boundary_in=summ(bi), all=summ(allp), rows=rows)
         res["points"]["by_setting"] = {s: summ([r for r in allp if r["setting"] == s]) for s in L.H7_SETTINGS}
+        res["points"]["kat_target_same_circuit_pairs"] = dict(
+            n=len(pairs), sum_z2=float((zp ** 2).sum()), p=float(C2.sf((zp ** 2).sum(), len(zp))) if len(zp) else None,
+            max_abs_z=float(np.abs(zp).max()) if len(zp) else None, pairs=pairs)
         res["points"]["calibration"] = [dict(
             setting=r["setting"], label=r["label"], N=r["N"], R=r["pseudo_R"], pseudo_bias=r["pseudo_bias"],
             pseudo_bias_se=r["pseudo_sd"] / math.sqrt(r["pseudo_R"]), pseudo_sd=r["pseudo_sd"],
