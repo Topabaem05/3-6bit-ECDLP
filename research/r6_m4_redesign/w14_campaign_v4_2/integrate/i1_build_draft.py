@@ -18,7 +18,11 @@ What the DRAFT adds to the fragments:
   * reblind_derivation: the registered derivation rule (what may differ in a derived registration), tool and checker
     (fix F2);
   * duplicate_key_block + randomisation_statistic (PART rule) as pre-registered blocks, outcome_table replaced;
-  * theory.item_5 (H-D6 item 5): "pending user decision (safety classifier refused the write twice)".
+  * theory.supplement = w14_campaign_v4_2/theory/THEOREM_v4_2.md pinned with its sha256 (orchestrator item 6; H-D6
+    item 5 no longer pending), theory.assumption in the (A0.19)-(A0.23) form, rule note = integrate copy (fix F12);
+  * revision 2 (fixes F6-F14): PART rule fragment and module read from the integrate copies (integrate/rule/, fixes
+    F10-F12), budget.allowance_window_days (F6), re-blind rule v2 without any unkeyed sigma-dependent public value
+    (F8), two seals PSI / SIGMA (F9), export fidelity (F13).
 Deterministic: the same inputs give the same bytes.  No ID -> key information is read or written.
 """
 import copy
@@ -33,18 +37,22 @@ W14 = os.path.dirname(HERE)
 R6 = os.path.dirname(W14)
 OUT = os.path.join(HERE, "out")
 DRAFT = os.path.join(HERE, "campaign_v4_2_DRAFT.json")
-DRAFT_REVISION = 1            # bumped whenever the DRAFT is rebuilt after a change of an input or a fix
+DRAFT_REVISION = 2            # bumped whenever the DRAFT is rebuilt after a change of an input or a fix
 
 BASE = "w13_campaign_v4_1/campaign_v4_1.json"
 BASE_SHA = "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487"
 CAPS = "w14_campaign_v4_2/caps/out/campaign_v4_2_budget_fragment_DRAFT.json"
-RULE = "w14_campaign_v4_2/rule/campaign_v4_2_rule_fragment.json"
+RULE = "w14_campaign_v4_2/integrate/rule/campaign_v4_2_rule_fragment.json"     # integrate copy (fixes F10-F12)
+RULE_ORIG = "w14_campaign_v4_2/rule/campaign_v4_2_rule_fragment.json"
+THEORY = "w14_campaign_v4_2/theory/THEOREM_v4_2.md"
 CHAIN = "w14_campaign_v4_2/package/draft/campaign_v4_2_chain_fragment.json"
 CHAIN_COPY = "w14_campaign_v4_2/integrate/chain"
 PKG_ORIG = "w14_campaign_v4_2/package"
 CAPS_META = {"format", "status", "created", "decision", "base_registration", "replaces", "verification",
              "v41_comparison", "sensitivities", "open_items", "variant"}
-ITEM5_STATUS = "pending user decision (safety classifier refused the write twice)"
+ITEM5_STATUS = ("written: w14_campaign_v4_2/theory/THEOREM_v4_2.md (theory.supplement), written in the main session "
+                "with the user's authorisation; verified by v_theory42 round 1 (4 lenses) and a Fable 5.2 Max formula "
+                "check (SOUND WITH ISSUES); no human review")
 
 
 def sha_b(b):
@@ -120,7 +128,9 @@ def build():
     c["base_registration"] = {"file": BASE, "revision": "v4.1", "sha256": BASE_SHA}
     c["fragments"] = {
         "caps": {"file": CAPS, "sha256": caps_sha, "part": "H-D7 item 2"},
-        "rule": {"file": RULE, "sha256": rule_sha, "part": "H-D7 item 3"},
+        "rule": {"file": RULE, "sha256": rule_sha, "part": "H-D7 item 3",
+                 "note": "integrate revision (fixes F10-F12, theory alignment) of " + RULE_ORIG + " sha256 " +
+                         sha_f(os.path.join(R6, RULE_ORIG))},
         "chain": {"file": CHAIN, "sha256": chain_sha, "part": "H-D7 items 1, 4, 5",
                   "note": "paths re-pointed from w14_campaign_v4_2/package to the integrate copy " + CHAIN_COPY +
                           " (provenance integrate/PROVENANCE_COPY_INTEGRATE.json; fixes integrate/out/i2_fixes.json)"},
@@ -128,7 +138,7 @@ def build():
                       "sha256": sha_f(os.path.join(R6, "w14_campaign_v4_2/api/API_FACTS.md")),
                       "part": "H-D7 item 5 (official documentation, read 2026-12-07)"}}
     h_d6 = dict(base["amendment"]["items"])
-    h_d6["5"] = "NOT included (theory.item_5): " + ITEM5_STATUS
+    h_d6["5"] = "included (theory.supplement = THEOREM_v4_2.md): " + ITEM5_STATUS
     c["amendment"] = {
         "format": "r6-campaign-v4-amendment/1", "id": "v4.2", "frames": {"enabled": False},
         "note": "frame consistency F-C NOT adopted (H-D6, H-D7); hook kept, disabled",
@@ -143,6 +153,7 @@ def build():
     # ---------------------------------------------------------------- PART caps (H-D7 item 2)
     c["budget"] = {k: v for k, v in caps.items() if k not in CAPS_META}
     c["budget"]["variant"] = {k: caps["variant"][k] for k in ("chosen", "definition", "selection_rule", "reason")}
+    c["budget"]["allowance_window_days"] = 28        # integrate fix F6: numeric form of budget.allowance_window (rule H)
     for j in c["jobs"]:
         j["max_execution_time_s"] = int(caps["caps"][j["name"]])
     jb = caps["jobs"]
@@ -198,6 +209,34 @@ def build():
     oc["probe_rules"]["constants_note"] = ("F5 / F13 thresholds and the PAT / PATC patterns are read from here by "
                                           "s3_probe.py (integrate fix F3); F6 uses order_guard, F8 operator_chain."
                                           "settings.layout, F9 / F12 the budget block")
+    oc["seals"] = {
+        "decision": "orchestrator item 2; THEOREM_v4_2 section B4 requirement 12 (i) (integrate fix F9)",
+        "psi": "referee_psi/: psi_map.json (KAT IDs -> key, KF ID -> none), psi_secret.json (salt), pub_order_seed.json "
+               "= S0; the ONLY sealed input of the gate, the Job B validity, the audits and s4p_order (hwlib."
+               "load_psi_checked opens psi_commitment_sha256)",
+        "sigma": "referee_sigma/: sigma_map.json (target IDs -> key), sigma_secret.json (salt); opened ONLY by "
+                 "s4g_referee.py final (hwlib.load_sigma_checked refuses before the decode commitments are public); "
+                 "referee_v42.unseal fixes Rep (gate RUN_B, Job B VALID) from the PSI seal BEFORE opening it and "
+                 "requires the merged-map v4.1 walk to agree",
+        "audits_targets": "the audits read no target key: label-invariant binding (the exposed base circuit of the same "
+                          "role equal to the delivered circuit except its ID line; bijection onto the key set); the "
+                          "final verdict requires binding = SIGMA (else no conclusion, AUDIT_BINDING_NOT_SIGMA)",
+        "residual": "who holds the operator circuits can compute sigma (r = 11; KAT circuits equal the key-2 / key-3 "
+                    "target circuits): the operator and the audit are sigma-aware by construction (THEOREM_v4_2 B4 "
+                    "requirement 10); their discretion is limited by the registered rules (procedural)"}
+    oc["export_fidelity"] = {
+        "required": True,
+        "decision": "orchestrator item 5; THEOREM_v4_2 (INT-E), section A6 item 15 (integrate fix F13)",
+        "rule": "before the gate (Job A) and before the final verdict (Job B) the REFEREE re-fetches the IBM job by the "
+                "ibm_job_id recorded at submission (status first), re-exports it with the pinned exporter (Job B: "
+                "re-ordered by circuit-metadata ID through pinned operator_v41 against the PUBLIC submission record) "
+                "and compares its sha256 with the PUBLISHED shot-file sha256; publish/refetch_<job>.json (ID-free)",
+        "on_failure": "missing record, failed re-fetch, other job id or sha256 mismatch: Job A -> gate STOP (no "
+                      "conclusion); Job B -> INVALID (no conclusion); blocking only",
+        "code": "guide/ref/s4g_referee.py refetch; protocol42/referee_v42.export_check / gate / preseal",
+        "rehearsal": "the stub runtime returns the stored result of the recorded job id",
+        "one_person_mode": "the referee's re-fetch uses the same IBM account; it removes the operator's local shot file "
+                           "from the trust path, not the account holder (reported)"}
     oc["run_files_pinned"] = True
     oc["run_files_rule_v42"] = ("every file chain R executes or reads (RUN_FILES.sha256 inventory, instance files "
                                 "excepted) must be pinned by this registration and equal its pin; s0_preflight refuses "
@@ -218,19 +257,27 @@ def build():
         "check_sha256": sha_f(os.path.join(R6, CHAIN_COPY, "secrets/derive_check.py")),
         "who_and_when": "run by the USER on their machine right before the hardware run (after the freeze, before "
                         "s0_preflight); output directory outside every git work tree; sealed files mode 0600 in 0700 "
-                        "directories; nothing of it enters the repository",
+                        "directories (PSI seal, SIGMA seal, operator side); nothing of it enters the repository",
         "draws": rr["draws"],
         "may_differ_in_a_derived_registration": rr["derived_registration"]["rule"],
         "reblinding_block_keys": rr["derived_registration"]["reblinding_block_keys"],
         "everything_else": "identical bytes-relevant values (caps, shots, roles, rules, pins, thresholds, text); "
-                           "derive_check.py (public mode) proves it and s0_preflight runs it before configuring",
+                           "derive_check.py (mode public) proves it; s0_preflight runs modes public + psi + operator "
+                           "(never sigma) before configuring",
         "enforced_by": ["reblind_v4x.py refuses a rule / tool that differs from this block",
-                        "derive_check.py checks reblinding.rule_sha256 / tool_sha256 against this block",
+                        "reblind_v4x.py refuses to write an instance whose public part fails its leak scan (forbidden "
+                        "digests + variation test: no unkeyed sigma-dependent public value; fix F8)",
+                        "derive_check.py checks reblinding.rule_sha256 / tool_sha256 against this block, the exact "
+                        "reblinding key list and the public digest policy (unclassified 64-hex value -> FAIL)",
                         "s0_preflight.py --instance refuses an instance of another rule / tool or a failing "
-                        "derive_check (integrate fix F2)"],
+                        "derive_check (integrate fixes F2, F9)",
+                        "regression test integrate/tools/t_sigma_leak_enum.py (all 10! x 2! assignments)"],
         "randomisation_dependency": "randomisation_statistic.design_assumption (R) (sigma uniform, independent of the "
                                     "non-target sealed information) holds only for an instance derived by this rule",
-        "commitment_scheme": rr["commitment_scheme"]}
+        "commitment_scheme": rr["commitment_scheme"],
+        "public_digest_policy": rr["derived_registration"]["public_digest_policy"],
+        "checks": rr["checks"],
+        "version_note": rr["version_note"]}
     po = c["job_b_pub_order"]
     po["reblinded_instance"] = ("every hardware run uses a re-blinded instance (reblind_derivation): it replaces the Job "
                                 "B IDs and draws its own order seed and commitment (reblinding.job_b_pub_order_"
@@ -254,8 +301,9 @@ def build():
     c["operator_procedure"] = [
         "GUIDE: integrate/chain/guide/OPERATOR_GUIDE_KO.md (pinned in operator_chain.documents); every number is read "
         "from this registration by the pinned chain R scripts.",
-        "RE-BLIND (user, right before hardware): reblind_v4x.py prepare -> derive_check.py public + referee -> publish "
-        "the four public files and read them back (reblind_derivation).",
+        "RE-BLIND (user, right before hardware): reblind_v4x.py prepare (leak scan) -> derive_check.py --mode public, "
+        "then --mode psi --mode operator (never sigma) -> publish the four public files and read them back "
+        "(reblind_derivation; seals PSI / SIGMA: operator_chain.seals).",
         "PRE-FLIGHT: s0_preflight.py --instance: validates everything BEFORE writing (run files = registration pins, "
         "derive_check public, sealed files outside the repository, versions) -> RUN_FILES.sha256 published and read "
         "back; api_smoke.py offline + account (no QPU job).",
@@ -267,15 +315,19 @@ def build():
         "PRE-JOB: build + audit (KF0 kf-type, CAL types) -> submit (cap 35 s) -> fetch -> usage -> evaluate with the "
         "pinned prejob_v41 (package evaluator only cross-checks) -> START valid 2 h.",
         "JOB A: submit with the registered cap -> fetch (status first) -> usage final -> analyst (C3 directory check, "
-        "python -I -B analyst_v41.py) -> publish commitments + shot sha256 -> gate (C1, rev-1 gate + KF-G, U2, rule H "
-        "rolled cap_B' >= capB_min) -> release the sealed order.",
+        "python -I -B analyst_v41.py) -> publish commitments + shot sha256 -> referee re-fetch + re-export of A "
+        "(export fidelity, operator_chain.export_fidelity) -> gate (PSI seal only; F13, C1, rev-1 gate + KF-G, U2, rule "
+        "H rolled cap_B' >= capB_min) -> release the sealed order.",
         "JOB B: within 2 h of A's results; PUBs in the sealed order (operator_v41), results re-ordered by metadata id; "
-        "analyst; publish; order verify; final (C1 -> duplicate-key block published -> unseal -> referee_v41 -> v4.2 "
-        "statuses + randomisation p-value); s6 package; account clean-up.",
+        "analyst; publish; order verify; referee re-fetch + re-export of B (export fidelity); final (F13 + C1 -> "
+        "duplicate-key block published -> Rep from the PSI seal -> SIGMA seal opened -> referee_v41 on the merged map "
+        "-> audit binding = SIGMA -> v4.2 statuses, then the randomisation p-value or NOT COMPUTED); s6 package; "
+        "account clean-up.",
         "IDEMPOTENT SUBMISSION: intent record before sampler.run; any error -> reconcile (adopt / void after the "
         "dashboard check / earliest of duplicates); no-data close-out: s4g final without commitments.",
-        "SEALED MATERIAL: only in referee_sealed/ directories outside the repository; no file pairs an ID with a key "
-        "elsewhere."]
+        "SEALED MATERIAL: PSI seal (referee_psi/) and SIGMA seal (referee_sigma/) outside the repository; the SIGMA "
+        "seal is opened only by the final verdict; no public or analyst file holds an ID -> key pairing or an unkeyed "
+        "function of sigma (RUN_FILES.sha256 lists the operator manifest by its salted commitment)."]
     # ---------------------------------------------------------------- pins
     pins = dict(c["pins"])
     pins.update(rule["pins_add"])
@@ -299,14 +351,39 @@ def build():
                                  "verification of H3, H4, H5, H8 on the frozen files)")
     # ---------------------------------------------------------------- theory (H-D6 item 5)
     th = c["theory"]
+    th["supplement"] = {
+        "file": THEORY, "sha256": sha_f(os.path.join(R6, THEORY)),
+        "role": "theory supplement of campaign v4.1 / v4.2 (H-D6 item 5 and the theory part of H-D7 items 3, 4): "
+                "corrected proposition 2, blocking lemma, v4.1 / v4.2 per-key bounds (Theorems A3.3, B0), KF-G, PUB "
+                "order, duplicate-key block, randomisation theorem B2, reporting rules, re-blind requirements",
+        "status": "written in the main session with the user's authorisation; verified by v_theory42 round 1 (4 "
+                  "lenses) and a Fable 5.2 Max formula check (SOUND WITH ISSUES); no human review",
+        "pinned_at": "this DRAFT pins the current bytes; the freeze step re-hashes them (a later edit by the "
+                     "orchestrator needs a new DRAFT revision)",
+        "precedence": "where the PART rule note or fragment and THEOREM_v4_2 differ, THEOREM_v4_2 governs (its section "
+                      "0.3)"}
     th["item_5"]["status"] = ITEM5_STATUS
-    th["item_5"]["v4_2_note"] = ("H-D7 does not include it; the DRAFT does not pin any theory document for item 5 and "
-                                 "does not restate its planned content; the user decides (MILESTONE_H.md)")
+    th["item_5"]["pending"] = False
+    th["item_5"]["v4_2_note"] = ("resolved by theory.supplement (THEOREM_v4_2.md) for v4.2; v4.1 itself stays frozen "
+                                 "with item_5 NOT DONE (ef50bd3b...)")
+    th["assumption_v4_1_text"] = th["assumption"]
+    th["assumption"] = (
+        "(C_tau) in the form of THEOREM_v4_2 (A0.19)-(A0.23): F_0 = sigma(R, Sigma, s, H_PRE, H_AUD, H_A, O_B, xi) "
+        "(registration and pinned files, sealed assignment, Job B order seed, pre-job records, audit receipts, Job A "
+        "and earlier records, the Job B submission record, external randomness); there are F_0-measurable events "
+        "E_i, E_ii with Sub_B (Job B actually submitted) contained in their union; on E_i the analysed rows of target "
+        "tau are i.i.d. from a product law given a sigma-field G_i containing F_0 (A0.22); on E_ii the true key is a "
+        "weak f-maximiser in the sense of (A0.23) given G_ii containing F_0.  The bounds 9e-7 per key and 9e-6 per "
+        "campaign hold under (C_tau) and decision-path integrity (INT) (Theorems A3.3, B0); (INT) splits into (INT-E) "
+        "export fidelity (operator_chain.export_fidelity) and (INT-D) decode integrity (C1)")
     th["v4_2_rule_note"] = rule["theory_note"]
+    th["randomisation_null"] = ("(H_sigma) on the projected decision inputs Z_dec (THEOREM_v4_2 (B2.15)); the p-value "
+                                "is a statement under (U_sigma) and (H_C), separate from the per-key bound (section B3)")
     th["v4_2_statement"] = ("H-D7 items 1-5 only block or report (gate, validity, duplicate-key block, budget refusals, "
-                            "C1-C3); the per-key bound 9e-7 and the campaign bound 9e-6 (THEOREM_v4, under C_tau) are "
-                            "unchanged (rule note section 2); the randomisation p-value is a design-based statement "
-                            "under (R) and (P) and decides nothing")
+                            "C1-C3, export fidelity, audit binding = SIGMA); the per-key bound 9e-7 and the campaign "
+                            "bound 9e-6 (THEOREM_v4 and THEOREM_v4_2 Theorem B0, under C_tau and INT) are unchanged; the "
+                            "randomisation p-value is a design-based statement under (U_sigma) and (H_C) "
+                            "(THEOREM_v4_2 Theorem B2) and decides nothing")
     return c, dict(base=BASE_SHA, caps=caps_sha, rule=rule_sha, chain=chain_sha, n_chain_files=len(files),
                    chain_digest=digest)
 
