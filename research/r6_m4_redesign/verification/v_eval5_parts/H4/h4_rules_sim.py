@@ -144,36 +144,72 @@ def usage_grid(n, honour_only):
     return sorted(vals)
 
 
+def job_options(n, honour_only):
+    opts = []
+    for u in usage_grid(n, honour_only):
+        for rep in (True, False):
+            for cut in ((True, False) if n == "P2" else (u >= CAP[n],)):
+                if n == "P2" and honour_only and not cut and u > CAP[n] + TOL:
+                    continue
+                for other in ((False, True) if n != "B" else (False,)):
+                    opts.append((u, rep, cut, other))
+    return opts
+
+
 def exhaustive_single(variant, honour_only, S_L0=0):
-    worst = dict(true=Fr(-1))
-    worst_counted = Fr(-1)
-    n_runs = 0
-    viol = []
+    """DFS over every job behaviour of one attempt (branches end where the attempt stops)."""
+    state = dict(worst=dict(true=Fr(-1)), worst_counted=Fr(-1), n_leaves=0, viol=[])
+
+    def dfs(dname, seq, i, S_L, R, true_tot, counted_tot, caps_sub, beh):
+        def leaf(reason):
+            state["n_leaves"] += 1
+            if true_tot > state["worst"]["true"]:
+                state["worst"] = dict(true=true_tot, declared=dname, ran=[c[0] for c in caps_sub], caps=list(caps_sub),
+                                      reason=reason, behaviour={k: [float(v[0]), v[1], v[2], v[3]] for k, v in beh.items()})
+            state["worst_counted"] = max(state["worst_counted"], counted_tot)
+            if true_tot > LIMIT:
+                state["viol"].append(dict(declared=dname, true=float(true_tot), ran=[c[0] for c in caps_sub], reason=reason))
+        if i == len(seq):
+            leaf("COMPLETE")
+            return
+        n = seq[i]
+        ok, cap = h_before(n, seq, i, S_L)
+        if not ok:
+            leaf(f"H_REFUSE_{n}")
+            return
+        if not w_before(n, seq, i, R, cap if n == "B" else None):
+            leaf(f"W_REFUSE_{n}")
+            return
+        for (u, rep, cut, other) in job_options(n, honour_only):
+            if n == "B":
+                u = min(F(u), Fr(cap) + TOL)        # HONOUR for B: <= rolled cap + 5
+            u_rep = u if rep else None
+            c, _ = u1_counted(n, cap, u_rep, variant)
+            a = u_after(n, cap, u_rep, cut)
+            nb = dict(beh)
+            nb[n] = (u, rep, cut, other)
+            args = (dname, seq, i + 1, S_L + c, R - F(u), true_tot + F(u), counted_tot + c, caps_sub + [(n, cap)], nb)
+            if a != "continue" or other:
+                # attempt ends after this job
+                state["n_leaves"] += 1
+                tt, ct = true_tot + F(u), counted_tot + c
+                if tt > state["worst"]["true"]:
+                    state["worst"] = dict(true=tt, declared=dname, ran=[x[0] for x in caps_sub] + [n],
+                                          caps=caps_sub + [(n, cap)], reason=a if a != "continue" else f"OTHER_STOP_{n}",
+                                          behaviour={k: [float(v[0]), v[1], v[2], v[3]] for k, v in nb.items()})
+                state["worst_counted"] = max(state["worst_counted"], ct)
+                if tt > LIMIT:
+                    state["viol"].append(dict(declared=dname, true=float(tt), ran=[x[0] for x in caps_sub] + [n], reason=a))
+                continue
+            dfs(*args)
+
     for dname, seq in declared_seqs():
-        grids = []
-        for n in seq:
-            opts = []
-            for u in usage_grid(n, honour_only):
-                for rep in (True, False):
-                    for cut in ((True, False) if n == "P2" else (u >= CAP[n],)):
-                        if n == "P2" and honour_only and not cut and u > CAP[n] + TOL:
-                            continue
-                        for other in ((False, True) if n != "B" else (False,)):
-                            opts.append((u, rep, cut, other))
-            grids.append(opts)
-        for combo in itertools.product(*grids):
-            beh = dict(zip(seq, combo))
-            r = run_attempt(seq, S_L0, 600, beh, variant)
-            n_runs += 1
-            if r["true"] > worst["true"]:
-                worst = dict(r, declared=dname, behaviour={k: [float(v[0]), v[1], v[2], v[3]] for k, v in beh.items()})
-            worst_counted = max(worst_counted, r["counted"])
-            if r["true"] > LIMIT:
-                viol.append(dict(declared=dname, true=float(r["true"]), ran=r["ran"], reason=r["reason"]))
-    return dict(variant=variant, honour_only=honour_only, n_runs=n_runs, worst_true=float(worst["true"]),
-                worst_counted=float(worst_counted), worst_case=dict(declared=worst["declared"], ran=worst["ran"],
-                caps=[(n, int(c)) for n, c in worst["caps"]], reason=worst["reason"], behaviour=worst["behaviour"]),
-                n_true_over_480=len(viol), examples=viol[:5])
+        dfs(dname, seq, 0, Fr(S_L0), Fr(600), Fr(0), Fr(0), [], {})
+    w = state["worst"]
+    return dict(variant=variant, honour_only=honour_only, n_runs=state["n_leaves"], worst_true=float(w["true"]),
+                worst_counted=float(state["worst_counted"]), worst_case=dict(declared=w["declared"], ran=w["ran"],
+                caps=[(n, int(c)) for n, c in w["caps"]], reason=w["reason"], behaviour=w["behaviour"]),
+                n_true_over_480=len(state["viol"]), examples=state["viol"][:5])
 
 
 def random_window(variant, p2_over, rng, n_windows, max_attempts=6):
