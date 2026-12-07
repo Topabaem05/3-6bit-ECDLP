@@ -4,7 +4,7 @@
 - 대상: `w13_campaign_v4_1/campaign_v4_1.json`(v4.1, 결정 H-D6). sha256 작업 시작 `ef50bd3b…4a56487`, 작업 끝 `ef50bd3b…4a56487`(같음, `sha256_start.txt`, `sha256_end.txt`). 공개 파일 `campaign_v4_1.sha256`과 같습니다.
 - 코드는 모두 이 디렉터리에서 새로 썼습니다(QASM 해석기·분기 시뮬레이터 `h2truth.py`, 누설 검출기 `h2leak.py`, 해시·상수·변조·누설 스크립트). 생산자 모듈은 변조 시험의 **시험 대상**으로만 실행했고, 공개 컴파일러 `compile_hdirect.py`는 해시 복원 시험(h2_06)의 도구로만 썼습니다(sha256 확인 뒤).
 - 시뮬레이션만 했습니다. IBM에는 아무것도 보내지 않았고 자격 증명, 네트워크, git을 쓰지 않았습니다. w8–w12, 앞 회차 verification, kf_gap, w13은 읽기만 했습니다. 임시 사본은 스크래치 패드와 이 디렉터리의 임시 폴더에 두고 지웠습니다.
-- 파일 ID와 키의 관계는 메모리 안에서만 만들었습니다(자체 시뮬레이션). 봉인 manifest는 메모리 안에서 한 번 비교해 **개수만** 적었습니다(13/13). 봉인 순서 시드도 메모리 안에서 약속값 확인에만 썼고, 시드와 순서는 어디에도 적지 않았습니다. 이 디렉터리의 파일 24개를 자체 검출기로 다시 검사해 발견 0건입니다.
+- 파일 ID와 키의 관계는 메모리 안에서만 만들었습니다(자체 시뮬레이션). 봉인 manifest는 메모리 안에서 한 번 비교해 **개수만** 적었습니다(13/13). 강화 감사 변조 시험에서도 고정 CLI가 봉인 manifest를 메모리로 읽었고, ID와 키를 잇는 출력은 버렸습니다. 봉인 순서 시드도 메모리 안에서 약속값 확인에만 썼고, 시드와 순서는 어디에도 적지 않았습니다. 이 디렉터리의 파일 27개(results.json 제외)를 자체 검출기로 다시 검사해 발견 0건입니다.
 - llm-wiki와 Hindsight는 쓰지 않았습니다(과제 지시, Hindsight 끝점 연결 거부).
 
 ## 0. 판정
@@ -71,7 +71,7 @@
 |:--|:--|:--|
 | analyst_v41.analyze_v41 | 21/21 기대대로 | 등록 sha 없음·틀림 거부(A01, A02, A10). analyst_v41.py, kfg_v41.py, analyst.py, rule_s_v3.py, prereg, analyst_view 변조 거부(A03–A08). 등록의 고정값 변경(모듈, 래퍼, analyst, view) 거부(A13, A14, A16, A17). 샷 셀 1비트 변조, 다른 등록용 샷 파일 거부(A20, A21). 기준선: A에서 KAT 2개, B에서 12개 인증, KF-G log E −106.6 / −102.6(문턱 6.91), 경보 없음. 분석자가 자기 디렉터리 밖에서 연 파일 0개 |
 | referee_v41.Ctx | 6/6 | 등록 sha 틀림 거부(R01). referee_v4.py, referee.py, kfg_v41.py, pub_order_v41.py 변조 거부(R02–R05). 변조 없는 사본 적재(R06). Ctx가 연 저장소 파일 5개(등록 + 고정 모듈 4개) 모두 고정 |
-| 심판 경로 | 11/11 | TESTCOPY 정직 실행 success(정답 10, 거짓 0)(R07). 등록 순서로 제출(PUB_ORDER_MISMATCH), 제출 기록 없음, 봉인 없음, 다른 등록에 묶인 기록, 공개 기록 없음 → 모두 결론 없음(R08–R12). 동결 등록 + 시험 순서 → PUB_ORDER_COMMITMENT_MISMATCH(R13, 음성 대조). 다른 등록의 KF-G 파일, 바꾼 등록에서 정직하게 만든 decode·KF-G → KF_G_FILE_INCONSISTENT(R14, R15). log E 변조 + 약속값 재계산 → KF_G_RECHECK_MISMATCH(R17) |
+| 심판 경로 | 10/10 | TESTCOPY 정직 실행 success(정답 10, 거짓 0)(R07). 등록 순서로 제출(PUB_ORDER_MISMATCH), 제출 기록 없음, 봉인 없음, 다른 등록에 묶인 기록, 공개 기록 없음 → 모두 결론 없음(R08–R12). 동결 등록 + 시험 순서 → PUB_ORDER_COMMITMENT_MISMATCH(R13, 음성 대조). 다른 등록의 KF-G 파일, 바꾼 등록에서 정직하게 만든 decode·KF-G → KF_G_FILE_INCONSISTENT(R14, R15). log E 변조 + 약속값 재계산 → KF_G_RECHECK_MISMATCH(R17) |
 | prejob_v41.evaluate | 7/7 | 정직 데이터 START(P01). 등록 상수 변경이 판정을 바꿈(P02–P05). 고정되지 않은 내보내기 → P0_EXPORTER_NOT_PINNED(P06). evaluate()는 등록 dict를 그대로 믿습니다(P07, 호출자가 해시를 확인해야 함) |
 | 강화 ISA 감사 CLI | 일부만 | 등록 sha 틀림·없음 거부. 벤더 사본 변조 거부. **isa_audit.py를 바꿔(audit_job이 늘 통과) 쓰레기 ISA 파일로 job A를 실행하면 SUBMIT_ALLOWED.** 공개 영수증의 isa_audit sha256은 고정값과 다르게 기록됨 |
 | 체인 R hwlib.load_hardened | 검사 없음 | 같은 변조 사본을 거부 없이 적재. 체인 R은 사전 점검(s0_preflight)에서 pins 38개를 모두 대조하지만, 그 결과(ok)는 뒤 단계가 확인하지 않습니다. 뒤 단계는 "사전 점검 이후 파일이 그대로인지"(RUN_FILES)만 확인합니다 |
@@ -90,7 +90,7 @@
 | 운영자 쪽(qasm, ops, ID 이름 npz, aer, manifest) | 96 | 29 | 허용 항목만: manifest의 ID별 회로 해시, ID 이름 npz 2개 |
 | 봉인(경로에 sealed) | 13 | 내용 읽지 않음 | — |
 | 진행 중 다른 검증자(v_eval4_parts/H1, H4, H8 …) | 509 | 9 | **회로 해시 연결 1개 파일**(H8 `out/t0_snapshot_before.json`) |
-| 이 디렉터리 | 24 | 0 | 0 |
+| 이 디렉터리 | 27 | 0 | 0 |
 
 검사 종류: 명시적 쌍(f ∈ {d, −d, d⁻¹, −d⁻¹}), 경로·파일 이름에 ID가 든 열쇠, 병렬 목록, 역방향(키 → ID), ID별 256칸 법칙의 최대우도 키, ID별 CZ, ID별 회로·ops 파일 해시(텍스트 어디에서든), 점 [d]G, 줄 단위 쌍(포아송-이항 p ≤ 1e-3), 키 구문 한 줄, 마크다운 표 열, **삽입 순서**(JSON 목록, dict 열쇠 순서, 텍스트 첫 등장 순서: 정준/정렬/역할 블록이면 깨끗함, 키 정렬·CZ 정렬이면 LEAK, |τ| ≥ 0.8이면 REVIEW), ID 없는 수열(길이 10/12/13)이 정준 ID 순서의 키·CZ와 같은지, 파일 간 순열 일치(한 파일의 ID 순서 목록을 키 순서로 바꾸면 다른 파일의 목록과 같은지), npz 멤버 이름.
 
