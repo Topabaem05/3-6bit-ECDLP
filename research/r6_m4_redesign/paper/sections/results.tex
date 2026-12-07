@@ -604,6 +604,22 @@ $r=\rhFrMaxKmedianCons$ at \Kmedian{} and $r=\rhFrMaxKgoodCons$ at \Kgood. The \
 has little room (\rhFrKmedianOptB{} against \rhFrKmedianOptBStar{} CZ per block), and the
 \Kgood{} limit fits only the base, not the pessimistic, usage model. The visibilities behind the
 power estimates are fitted in-sample, and the noise model omits crosstalk, leakage, coherent
-errors and drift, so the prediction is more likely optimistic than pessimistic. Even a
-certification at larger $r$ would remain a hardware benchmark, because building the oracle
+errors and drift, so the prediction is more likely optimistic than pessimistic. Even a certification at larger $r$ would remain a hardware benchmark, because building the oracle
 enumerates the group. Testing the prediction on hardware (part F-C) requires runs by the user.
+
+\paragraph{Independently verified hardware-standard frontier and \Ldirect{} backup (R9).}
+A subsequent producer-and-checker study (\path{r9_robustness/REPORT_R9.md},
+\texttt{frontier\_std} and \texttt{ldirect\_backup}, both independently \vhpVerdict) re-evaluated
+the frontier under the full M4H hardware standard---requiring \Kx{\facOnePtFive} campaign success at
+least \hThreeXOnePtFive{} and full hard-cap budget compliance---instead of base-budget \Kmedian{}
+alone. Under that stricter standard, optimistic blocks ($B_{\mathrm{opt}}$) reach at most
+$r=\rnrFrMaxROpt$ (\Kmedian: $N=\rnrFrROptN$, break-even $c^*=\rnrFrROptCStarS$~ms per shot;
+\Kgood: $N=\rnrFrROptKgoodN$, $c^*=\rnrFrROptKgoodCStar$~ms), dropping to $r=\rnrFrMaxRCStar$ on
+\Kmedian{} if $c^*\ge\rnrFrCStarThr$~ms is required; verified blocks ($B_{\mathrm{cons}}$) are
+infeasible even at $r=\rnrFrMaxROpt$ (limiting to $r=\rnrFrMaxRCStar$), and $r\ge\rnrFrRInfeas$ is
+infeasible across all designs. The same R9 study also ruled out fixed-$N$ \Ldirect{} (Decision H-D3)
+as a practical fallback: at $N=\numHDirectFixedNT$ it fails two of three H3 thresholds (\Klayered{}
+\rnrLdKlayChk{} checker / \rnrLdKlayProd{} producer; \Kx{\facOnePtFive} \rnrLdX), and the first
+shot count meeting \Kx{\facOnePtFive} ($N=\rnrLdFirstN$, success \rnrLdFirstPChk) yields a
+break-even of \rnrLdFirstCStar~ms per shot and a pessimistic per-PUB cost of \rnrLdFirstPessPub~s
+above the \rnrLdCapSum~s cap sum.
