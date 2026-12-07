@@ -94,8 +94,10 @@ def main():
                                 capsize=2, return_all=True)
     for c in conts:
         vals = [r.get_height() for r in c]
-        lab = ["" if v >= 0.9995 else ("0" if v == 0 else f"{v:.3f}") for v in vals]
+        lab = ["" if v >= 0.9995 or v == 0 else f"{v:.3f}" for v in vals]
         fl.annotate_bars(ax, c, labels=lab, fontsize=10.5, rotation=90, padding=4)
+        lab0 = ["0" if v == 0 else "" for v in vals]
+        fl.annotate_bars(ax, c, labels=lab0, fontsize=11, rotation=0, padding=2)
     ax.set_ylim(0, 1.32)
     ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
     ax.axhline(1.0, color=fl.ROLE["guide"], lw=0.8, ls=":", zorder=0)
@@ -104,13 +106,16 @@ def main():
     ax.text(0.995, 0.6, f"False certifications: {false_total} in {tables_total:,}\nsimulated "
             "target/KAT tables (W7)", transform=ax.transAxes, ha="right", va="center",
             fontsize=11.5, color=fl.PALETTE["grey_2"])
-    ax.text(0.0, -0.17, "Bars without a printed value are ≥ 0.9995.  Error bars: Wilson 95 %.",
-            transform=ax.transAxes, fontsize=11, color=fl.PALETTE["grey_2"])
+    ax.text(0.995, 0.42, "Bars without a printed value are ≥ 0.9995.\nError bars: Wilson 95 %.",
+            transform=ax.transAxes, ha="right", va="center", fontsize=11, color=fl.PALETTE["grey_2"])
     ax.set_xlabel("Noise scenario (×f: K-median degraded by factor f)", labelpad=8)
     fl.panel_label(ax, "(a)", x=-0.07, y=1.0)
 
     # ---------------- (b) QPU usage of campaign paths ------------------------
-    ax = fig.add_subplot(gs[1])
+    gsb = gs[1].subgridspec(1, 2, width_ratios=[3.1, 1.0], wspace=0.03)
+    ax = fig.add_subplot(gsb[0])
+    lax = fig.add_subplot(gsb[1])
+    lax.set_axis_off()
     variants = [("base_one", "base model, 1 sub-job per job", "o", True),
                 ("base_per_pub", "base model, 1 sub-job per PUB", "o", False),
                 ("pess_one", "pessimistic, 1 sub-job per job", "^", True),
@@ -142,15 +147,15 @@ def main():
     ax.annotate(f"worst allowed path {worst['path'].replace('->', '→')}\n"
                 f"{worst['base_one']:.1f} s (base) … {worst['pess_per_pub']:.1f} s "
                 f"(pessimistic, per PUB)",
-                (worst["shots"] / 1e3, worst["pess_per_pub"]), xytext=(-30, 46),
-                textcoords="offset points", ha="right", fontsize=11.5,
+                (worst["shots"] / 1e3, worst["pess_per_pub"]), xytext=(620, 405),
+                textcoords="data", ha="left", va="center", fontsize=11.5,
                 arrowprops=dict(arrowstyle="->", color=fl.PALETTE["grey_2"], lw=1.4))
     hb = hd["budget_fixed_N"]
     hk = str(hd1) if str(hd1) in hb else hd1
     ax.annotate(f"H-direct fixed N = {hd1:,}:\n{hb[hk]['base_one']:.1f} s … "
                 f"{hb[hk]['pess_per_pub']:.1f} s",
-                (hb[hk]["shots"] / 1e3, hb[hk]["pess_per_pub"]), xytext=(20, 70),
-                textcoords="offset points", ha="left", fontsize=11.5,
+                (hb[hk]["shots"] / 1e3, hb[hk]["pess_per_pub"]), xytext=(15, 340),
+                textcoords="data", ha="left", va="bottom", fontsize=11.5,
                 color=fl.ROLE["H-direct-line"],
                 arrowprops=dict(arrowstyle="->", color=fl.ROLE["H-direct-line"], lw=1.4))
     thr = bud["per_shot_cost_threshold"]["rows"]["worst allowed (A, A', B at cap)"]
@@ -170,11 +175,13 @@ def main():
           Line2D([], [], ls="none", marker="s", ms=10, color=fl.ROLE["package"],
                  label="paths not allowed by the v3 rules"),
           Line2D([], [], ls="none", marker="D", ms=9, color=fl.ROLE["H-direct-line"],
-                 label="H-direct fixed-N plans (◆ base, ▼ pessimistic)")]
-    leg1 = ax.legend(handles=gh, loc="upper left", fontsize=11.5, bbox_to_anchor=(0.0, 0.86))
-    ax.add_artist(leg1)
-    ax.legend(handles=vh, loc="upper left", fontsize=11.5, bbox_to_anchor=(0.36, 0.86),
-              title="cost variant (shape/fill)", title_fontsize=11.5)
+                 label="H-direct fixed-N plans\n(N = " + " / ".join(f"{int(k):,}" for k in sorted(hd["budget_fixed_N"].keys(), key=int)) + ";\ndiamond = base,\n"
+                       "down-triangle = pessimistic)")]
+    leg1 = lax.legend(handles=gh, loc="upper left", fontsize=11.5, bbox_to_anchor=(0.0, 1.0),
+                      title="paths (colour)", title_fontsize=12, alignment="left")
+    lax.add_artist(leg1)
+    lax.legend(handles=vh, loc="upper left", fontsize=11.5, bbox_to_anchor=(0.0, 0.42),
+               title="R5 cost variant (shape / fill)", title_fontsize=12, alignment="left")
     fl.panel_label(ax, "(b)", x=-0.07, y=1.0)
 
     fl.add_caveat(fig, fl.SIM_CAVEAT + "  QPU time uses the R5 usage model (assumed overheads).",
