@@ -86,7 +86,7 @@ def analyse(rs, KG, cells, role, pat, z, frac):
     r = rs.decide_batch(full, d0, full - d0, return_pairs=False)
     cert_s = r["certified"].astype(bool)
     out = dict(og=og, cert_s=cert_s, cert_key=np.where(cert_s & ~og, r["d_hat"], 0).astype(int),
-               indep=r["indep_reject"].astype(bool), pm=r["pair_margin"])
+               indep=r["indep_reject"].astype(bool), pm=r["pair_margin"], d_hat=r["d_hat"].astype(int))
     if role == "kf":
         out["kfg"] = KG.kfg_log_e(d0, full - d0)
     return out

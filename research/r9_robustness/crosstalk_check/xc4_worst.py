@@ -38,7 +38,7 @@ def main():
                 w += int(((ck != 0) & (ck != d)).sum())
                 res["true_cert"] += int((ck == d).sum())
                 # before the order guard: certified by rule S alone (d_hat is the certified key when cert_s)
-                res["wrong_cert_before_og"] += int((a["cert_s"] & (ck != d) & (ck != 0)).sum() + 0)
+                res["wrong_cert_before_og"] += int((a["cert_s"] & (a["d_hat"] != d)).sum())
                 res["tables"] += n
             res["per_key_wrong"].append(w)
             res["wrong_cert"] += w
