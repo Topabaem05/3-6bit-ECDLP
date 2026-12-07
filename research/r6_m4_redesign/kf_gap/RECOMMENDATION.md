@@ -3,7 +3,7 @@
 - 작성일: 2026-12-07 · PART recommend · 위치 `research/r6_m4_redesign/kf_gap/`
 - 대상: 동결 캠페인 v4 rev 1(sha256 `6763d569…241d1a`), 규칙 S v3, M4H 설계 H-direct / T5 / (4,4), N_T = 8,192.
 - 근거: 네 파트의 결과만 썼다. stress [S], mitigation [M], physics [P], 독립 점검 check [C]. 새 시뮬레이션은 하지 않았다.
-- 파트 결과에서 가져온 수치는 `recommend/r1_cite.py`가 각 파트의 `results.json`에서 다시 읽어 대조했다(83개, 불일치 0, `recommend/results.json`). 차이·배수 같은 산술값, 등록 상수(α, H3 기준), 운영 안내서의 상수는 대조 대상이 아니다.
+- 파트 결과에서 가져온 수치는 `recommend/r1_cite.py`가 각 파트의 `results.json`에서 다시 읽어 대조했다(84개, 불일치 0, `recommend/results.json`). 차이·배수 같은 산술값, 등록 상수(α, H3 기준), 운영 안내서의 상수는 대조 대상이 아니다.
 - **시뮬레이션만 했다.** 잡음 계열과 물리 크기는 가정이다. IBM에 제출한 것은 없다.
 - w8–w11, verification/*, 다른 파트의 파일은 바꾸지 않았다. 파일 ID와 키를 잇는 정보는 쓰지 않았다.
 - llm-wiki CLI와 Hindsight 끝점을 쓸 수 없었다. 프로젝트 문서만 근거로 썼다.
@@ -133,6 +133,7 @@
   - 역원 프레임: 복사·거울(N1/N2)에 효과 0.
   - 프레임 2개 결합 통계량: 보호하지 않음.
   - 동결 통계량의 문턱만 느슨하게: 검출력이 거의 늘지 않음.
+- physics의 KF 경보 A1·A2는 판정 규칙으로 넣지 않는다 [P]. A2(누설 비율, τ = 0.12)는 정상 누설에서도 울린다. 개연 묶음 3.8 %, 비관 묶음 100 %(K-median)다. A1은 KF-G와 같은 복사형 의존을 노린다. 두 경보를 같은 법칙에서 비교한 결과는 없다. A2는 §3.1에서 보고용으로 쓴다.
 
 ## 3. 하드웨어 보정 job에 더할 것
 
@@ -202,7 +203,7 @@
 
 ```
 cd /Users/topamini/code/양자연구/research/r6_m4_redesign/kf_gap/recommend
-/Users/topamini/code/양자연구/.venv/bin/python -I -B r1_cite.py results.json   # 인용 수치 83개 대조, 불일치 0
+/Users/topamini/code/양자연구/.venv/bin/python -I -B r1_cite.py results.json   # 인용 수치 84개 대조, 불일치 0
 ```
 
 - 이 권고는 새 시뮬레이션을 하지 않았다. 파트 결과의 한계를 그대로 물려받는다.

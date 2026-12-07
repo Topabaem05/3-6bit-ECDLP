@@ -190,6 +190,8 @@ cite("physics.cost_CAL_2048", [co["CALZx2048"]["base_s"], co["CALZx2048"]["pess_
 a6 = {r["name"]: r for r in P["p6_proposed_kf_alarms"]["laws"]}
 cite("physics.A2_r_q99_pessimistic_Kmedian", a6["combo_pessimistic|K-median"]["r_q99"], "physics",
      "p6_proposed_kf_alarms.laws['combo_pessimistic|K-median'].r_q99", 0.20, rel=0.02)
+cite("physics.A2_alarm_tau0.12_plausible_pessimistic_Kmedian", [a6["combo_plausible|K-median"]["P_A2"], a6["combo_pessimistic|K-median"]["P_A2"]],
+     "physics", "p6_proposed_kf_alarms.laws[combo_{plausible,pessimistic}|K-median].P_A2", [0.038, 1.0], rel=0.01)
 cite("physics.A2_r_expected_leak_def_0.015", a6["leak_cz_def|pL=0.015"]["r_expected"], "physics",
      "p6_proposed_kf_alarms.laws['leak_cz_def|pL=0.015'].r_expected", 0.55, rel=0.01)
 
