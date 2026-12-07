@@ -38,20 +38,20 @@ mathbb mathcal mathrm mathsf colon mid langle rangle left right bigl bigr Bigl B
 equiv to mapsto infty ensuremath quad qquad hspace vspace noindent newline cos sin exp ell otimes oplus
 hat bar tilde sigma Prob E sharp textbackslash textasciitilde rho tau omega Omega Gamma delta epsilon
 varepsilon kappa nu xi zeta psi chi partial nabla cup cap subset subseteq supset setminus emptyset
-let def relax ifx else fi expandafter csname endcsname textbar mathbf boldsymbol operatorname
+let def relax ifx else fi expandafter csname endcsname textbar mathbf boldsymbol operatorname text ast
 """.split())
 ACCENT_CMDS = set("' ` \" ^ ~ = . u v H t c d b r aa AA ss i j o O l L ae AE".split())
 
-# Each allowed literal snippet with the reason it is not an evidence number.
-ALLOWED_SNIPPETS = {
-    r"decisions 1--4": "row numbers of Table tab:decisions",
-    r"Decision~3": "row number of Table tab:decisions",
-    r"Decision~2": "row number of Table tab:decisions",
-    r"Decision~7": "row number of Table tab:decisions",
-    r"decisions 5, 7": "row numbers of Table tab:decisions",
-    r"(decision 2)": "row number of Table tab:decisions",
-    r"(decision 3)": "row number of Table tab:decisions",
-    r"decision 5 proposed": "row number of Table tab:decisions",
+# Each allowed literal pattern (regex) with the reason it is not an evidence number.
+ALLOWED_PATTERNS = {
+    r"[Dd]ecisions?~?\s?\d(--\d)?(,\s?\d)*": "row numbers of Table tab:decisions",
+    r"(?m)^\d & ": "row index column of Table tab:decisions",
+    r"CC BY-NC 4\.0": "licence name",
+    r"OpenQASM~3": "language name",
+    r"\\multicolumn\{\d\}\{[lcr]\}": "table layout",
+    r"\\\\\[[0-9.]+em\]": "line-break spacing",
+    r"\\tfrac\d\d": "math constant written as \\tfrac12, \\tfrac43",
+    r"[0-9.]+\\(linewidth|textwidth)": "layout length",
 }
 
 
@@ -95,28 +95,25 @@ def mask_math(t: str) -> list[tuple[str, bool]]:
 
 def number_lint(path: Path, raw: str) -> list[str]:
     t = strip_verbatim(strip_comments(raw))
-    for snip in ALLOWED_SNIPPETS:
-        t = t.replace(snip, " ")
-    # arguments that are not prose
-    t = re.sub(r"\\(label|ref|eqref|cite|citep|citet|input|includegraphics|path|url|texttt|begin|end|"
-               r"usepackage|documentclass|bibliographystyle|bibliography|newtheorem|theoremstyle|Kmcm)"
-               r"(\[[^\]]*\])?\{[^{}]*\}(\{[^{}]*\})?", " ", t)
-    t = re.sub(r"\\[A-Za-z]+", " ", t)            # control sequences (macro names are letters only)
-    t = re.sub(r"\[[^\]]*(width|margin|numbers|hidelinks)[^\]]*\]", " ", t)
-    t = re.sub(r"\b\d*\.?\d+\\?(linewidth|textwidth|em|pt|cm)\b", " ", t)
-    t = re.sub(r"p\{0?\.\d+\s*\}", " ", t)
+    if "\\begin{document}" in t:
+        t = t.split("\\begin{document}", 1)[1]
+    for pat in ALLOWED_PATTERNS:
+        t = re.sub(pat, " ", t)
     errs = []
     for seg, is_math in mask_math(t):
+        # arguments that are not prose
+        seg = re.sub(r"\\(label|ref|eqref|cite|citep|citet|input|includegraphics|path|url|texttt|begin|end|"
+                     r"Kmcm|textcolor)(\[[^\]]*\])?\{[^{}]*\}(\{[^{}]*\})?", " ", seg)
+        seg = re.sub(r"\\[A-Za-z]+", " ", seg)        # control sequences (macro names are letters only)
         if is_math:
             s = re.sub(r"[_^]\{[^{}]*\}", " ", seg)   # sub/superscripts are structural
             s = re.sub(r"[_^]\w", " ", s)
             for m in re.finditer(r"(?<![A-Za-z])\d+(\.\d+)?", s):
-                if m.group(0) not in {"0", "1", "2", "3", "4"}:
-                    errs.append(f"{path.name}: number in math: ...{seg.strip()[:70]}...")
+                if m.group(0) not in {"0", "1", "2"}:
+                    errs.append(f"{path.name}: number '{m.group(0)}' in math: ...{seg.strip()[:70]}...")
             continue
-        s = re.sub(r"\b[A-Za-z]+[-']?\d+[A-Za-z]*\b", " ", seg)   # identifiers: M4R, v3, H1, r2, E1, P1
-        s = re.sub(r"\b\d+[A-Za-z]+\b", " ", s)                 # e.g. 2Q
-        s = re.sub(r"\b[A-H]--[A-H]\b", " ", s)
+        s = re.sub(r"\b[A-Za-z]+[-']?\d+(\.\d+)*[A-Za-z]*\b", " ", seg)   # identifiers: M4R, v0.1, H1, r2
+        s = re.sub(r"\b\d+[A-Za-z]+\b", " ", s)                          # e.g. 2Q
         for m in re.finditer(r"(?<![A-Za-z])\d+([.,]\d+)?", s):
             a, b = max(0, m.start() - 40), m.end() + 40
             errs.append(f"{path.name}: hand-typed number '{m.group(0)}' near: {s[a:b].strip()!r}")

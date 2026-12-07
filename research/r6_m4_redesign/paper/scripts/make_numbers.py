@@ -712,6 +712,9 @@ def build_paper(nb: Numbers):
             v = nb.node(W6A)["visibility_fit"][d][reg]
             vals = [v[i] for i in range(len(v))]
             nb.derived(g, f"vis{lab}{reg}", vals, f_tuple(4), f"{W6A} :: visibility_fit > {d} > {reg}")
+    vk = nb.node(W6A)["validity"].keys()
+    nb.derived(g, "alphaLoose", max(float(k) for k in vk), lambda v: f"{v:g}",
+               f"max key of {W6A} :: validity (loosest level at which validity was checked)")
     nb.num(g, "validityWSixAFixed", W6A, ("validity", "0.1", "a2_max_exact", "1024"), f_fix(4),
            "two-point exact, alpha = 0.1, N = 1024")
     nb.num(g, "validityWSixAAnytime", W6A, ("validity", "0.1", "a1_max_anytime"), f_fix(4), "alpha = 0.1")

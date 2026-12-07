@@ -675,7 +675,12 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
 # ---------------------------------------------------------------------------
 
 def splice(readme: str, block: str) -> str:
-    b, e = readme.find(BEGIN), readme.find(END)
+    # Markers count only when they stand alone on a line, so quoting them elsewhere is harmless.
+    bs = [m.start() for m in re.finditer(r"^" + re.escape(BEGIN) + r"[ \t]*$", readme, re.M)]
+    es = [m.start() for m in re.finditer(r"^" + re.escape(END) + r"[ \t]*$", readme, re.M)]
+    if len(bs) > 1 or len(es) > 1:
+        raise ValueError("README has more than one RESULTS marker pair; fix it by hand")
+    b, e = (bs[0] if bs else -1), (es[0] if es else -1)
     if b >= 0 and e > b:
         return readme[:b] + block + readme[e + len(END):]
     if (b >= 0) != (e >= 0) or (b >= 0 and e < b):

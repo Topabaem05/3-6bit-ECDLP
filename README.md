@@ -148,7 +148,7 @@ uv venv --python 3.11 .venv && uv pip install --python .venv/bin/python numpy sc
 "연구 결과" 블록은 근거 파일에서 만듭니다. 순서는 다음과 같습니다.
 
 1. 수치 매크로와 그림을 만듭니다. `build_all.sh`는 `make_numbers.py`, 그림 스크립트, 출력 검사를 차례로 실행합니다.
-2. README의 "연구 결과" 블록을 다시 씁니다. 표시 `<!-- RESULTS:BEGIN -->`와 `<!-- RESULTS:END -->` 사이만 바뀝니다.
+2. README의 "연구 결과" 블록을 다시 씁니다. HTML 주석 표시 `RESULTS:BEGIN`과 `RESULTS:END` 사이만 바뀝니다.
 
 ```bash
 research/r6_m4_redesign/paper/scripts/build_all.sh
