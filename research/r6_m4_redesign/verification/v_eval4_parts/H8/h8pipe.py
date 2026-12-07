@@ -245,16 +245,10 @@ def kat_verdicts(keys_cert, k):
                 notcert=keys_cert == 0)
 
 
-def simulate(ctx, world, T, rng, rec_fault=None, rec_scope=("A", "B"), order_mode="random", incomplete=None,
-             order_fail=None, kf_fault=None, jobs=("A", "B")):
-    """T campaigns.  Returns dict of per-trial arrays.
-    rec_fault: record fault applied to every PUB of the jobs in rec_scope.
-    order_mode: 'random' (v4.1: uniformly random Job B submission order; slots matter only for slot noise) or
-    'registered' (rev 1 order; under v4.1 the order check fails unless the registered order is the derived one).
-    incomplete: {job: bool array (T,)} job truncated / malformed.  order_fail: (T,) bool PUB-order verification fails.
-    kf_fault: optional record fault applied only to KF PUBs."""
-    out = {}
-    res = {}
+def gen_cells(ctx, world, T, rng, rec_fault=None, rec_scope=("A", "B"), order_mode="random", kf_fault=None,
+              jobs=("A", "B")):
+    """Per-PUB cells (registered order) of T campaigns.  Returns {job: [dict(role, ident, id, cells)]}, slots."""
+    res, slots_out = {}, {}
     for jn in jobs:
         J = ctx.jobs[jn]
         n = len(J["pubs"])
@@ -262,20 +256,21 @@ def simulate(ctx, world, T, rng, rec_fault=None, rec_scope=("A", "B"), order_mod
             slots = np.argsort(np.argsort(rng.random((T, n)), axis=1), axis=1)    # slot of PUB i in trial t
         else:
             slots = np.tile(np.arange(n), (T, 1))
+        slots_out[jn] = slots
         tgt_i = 0
         rows = []
+        kat_ids = [q["id"] for q in J["pubs"] if q["role"] == "kat"]
         for i, p in enumerate(J["pubs"]):
             role, N = p["role"], int(p["shots"])
             if role == "target":
                 tgt_i += 1
                 ident = tgt_i
             elif role == "kat":
-                ident = ctx.kat_keys[[q["id"] for q in J["pubs"] if q["role"] == "kat"].index(p["id"])]
+                ident = ctx.kat_keys[kat_ids.index(p["id"])]
             elif role == "kf":
                 ident = None
             else:
                 ident = p["id"]
-            # per-trial law: slot-dependent noise may differ between trials
             noisy_flags = np.array([world.where(role, ident, jn, int(s)) for s in slots[:, i]]) \
                 if world.family is not None else np.zeros(T, bool)
             cells = np.empty((T, N), np.int16)
@@ -289,10 +284,28 @@ def simulate(ctx, world, T, rng, rec_fault=None, rec_scope=("A", "B"), order_mod
                 cells = apply_record_fault(cells, rec_fault, rng)
             if kf_fault is not None and role == "kf":
                 cells = apply_record_fault(cells, kf_fault, rng)
-            a = analyse(ctx, cells, role, p["id"])
-            a.update(role=role, ident=ident)
-            rows.append(a)
+            rows.append(dict(role=role, ident=ident, id=p["id"], cells=cells))
         res[jn] = rows
+    return res, slots_out
+
+
+def simulate(ctx, world, T, rng, rec_fault=None, rec_scope=("A", "B"), order_mode="random", incomplete=None,
+             order_fail=None, kf_fault=None, jobs=("A", "B")):
+    """T campaigns (see gen_cells / evaluate)."""
+    res, _ = gen_cells(ctx, world, T, rng, rec_fault, rec_scope, order_mode, kf_fault, jobs)
+    return evaluate(ctx, res, T, incomplete, order_fail)
+
+
+def evaluate(ctx, cells_by_job, T, incomplete=None, order_fail=None):
+    """Own analysis + registered rules on given per-PUB cells.  incomplete: {job: (T,) bool}; order_fail: (T,) bool."""
+    out = {}
+    res = {}
+    for jn, rows in cells_by_job.items():
+        res[jn] = []
+        for r in rows:
+            a = analyse(ctx, r["cells"], r["role"], r["id"])
+            a.update(role=r["role"], ident=r["ident"])
+            res[jn].append(a)
     # ---------------- Job A gate (registration gate.rules [0]-[6])
     A = res["A"]
     incA = incomplete.get("A", np.zeros(T, bool)) if incomplete else np.zeros(T, bool)

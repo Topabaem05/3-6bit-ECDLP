@@ -63,7 +63,7 @@ def main():
         ents = [k for k in zd.files if k.endswith("|" + s) and not k.startswith("CAL")]
         names = list(mine)
         M = np.array([mine[n] for n in names])
-        best_diff, hits = 0.0, {}
+        best_diff, hits, min_second = 0.0, {}, np.inf
         for e in ents:
             q = np.asarray(zd[e], float).ravel()
             q = q / q.sum()
@@ -72,9 +72,11 @@ def main():
             best_diff = max(best_diff, float(dif[i]))
             hits[names[i]] = hits.get(names[i], 0) + 1
             second = float(np.sort(dif)[1])
-            if second < 1e-3:
+            min_second = min(min_second, second)
+            if second < 1e3 * max(float(dif[i]), 1e-15):
                 raise RuntimeError("ambiguous nearest law")
         cross[s] = dict(n_producer_laws=len(ents), max_abs_diff_to_nearest=best_diff,
+                        min_abs_diff_to_second_nearest=min_second,
                         n_distinct_matched=len(hits), multiplicity_sorted=sorted(hits.values()),
                         keys_2_3_matched_twice=bool(hits.get("key2") == 2 and hits.get("key3") == 2),
                         kf_matched_once=bool(hits.get("KF") == 1))
