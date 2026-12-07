@@ -91,7 +91,7 @@ cat $R6/w11_campaign_v4/campaign_v4_revisions.json     # rev 0 a3252589…18d2 -
 | U-3 | 공개 장소(등록 sha, 샷 파일 sha, 약속값): 시각이 남는 공개 기록 | 예: 공개 저장소 커밋, OSF 사전 등록. 저장소가 비공개이면 공개가 아니다 |
 | U-4 | 역할: 운영자, 분석자, 심판 | 1인 겸임 가능(비블라인드 표기). 심판은 봉인 대응표를 연다 |
 | U-5 | 도구 체인: R(이 안내서 참조 스크립트) 또는 T(w12 강화 도구, 부록 B) | 한 캠페인 안에서 섞지 않는다 |
-| U-6 | 저장소 공개 여부와 봉인 파일 노출(열린 문제 5), secrets 파트의 재블라인드 채택 | 재블라인드를 채택하면 ID가 바뀌므로 등록 개정(§0.4) |
+| U-6 | 저장소 공개 여부와 봉인 파일 노출(열린 문제 5), secrets 파트의 재블라인드 채택 | secrets 파트(`w12_hw_package/secrets/RESULTS.md`)는 옛 봉인 대응표가 이미 원격에 올라갔으므로 **기존 ID를 노출된 것으로 본다.** 별도 분석자의 블라인드를 주장하려면 재블라인드(`secrets/reblind.py prepare`)가 필요하다. 재블라인드는 campaign sha256이 바뀌는 파생 등록을 만든다 → 등록 개정으로 볼지 "등록의 인스턴스"로 볼지 결정, 설정은 §0.4 |
 | U-7 | Job B cap: 등록 순차 cap 규칙만 쓸지, w12 budget_hw.py의 예측 기반 추가 하향을 쓸지 | 등록 규칙만이 기본. 추가 하향은 등록 밖(막기만 함)이므로 쓰면 편차로 기록 |
 | U-8 | 당일 보정값이 시뮬레이션 영역 밖이면(§4.1) 실행하지 않고 보고서 §7.3 4단계 재계산을 먼저 할지 | 권장: 영역 밖이면 실행하지 않는다 |
 | U-9 | kf_gap 결론을 기다릴지, v4.1을 채택할지(§0.4) | 권장: kf_gap 결론을 받은 뒤 실행 여부를 정한다 |
@@ -143,7 +143,7 @@ $PY -I $G/selftest_offline.py --ws /tmp/r6_rehearsal_v41 --config-template /path
 ```
 
 - 참조 스크립트는 job 이름, PUB 목록, 역할, cap을 모두 등록 파일에서 읽고, 감사는 봉인 대응표의 키(프레임이면 c·d mod 11)로 한다. 프레임 일치 판정은 설정의 `modules.referee`가 가리키는 고정 심판이 한다. 개정판에서 이 스크립트들이 그대로 맞는지는 개정판 리허설로 다시 확인해야 한다 **[미확인: 개정이 아직 없음]**.
-- 재블라인드(secrets 파트)를 채택해 ID가 바뀌는 경우도 같은 방식이다(새 분석자 보기 → 새 고정 해시 → 등록 개정).
+- 재블라인드(secrets 파트)를 채택해 ID가 바뀌는 경우도 같은 방식이다. secrets/RESULTS.md(작성 시점)에 따르면 `reblind.py prepare`가 `research/r6_m4_redesign/hw_public/<RUN>/`(공개: `campaign_v4_reblinded.json`, `analyst_view.json`, `analyst_allowlist_reblinded.json`, `public_manifest.json`, `COMMITMENT.txt`)와 `research/r6_m4_redesign/hw_sealed/<RUN>/`(`.gitignore` = `*`; `operator/operator_manifest.json`과 새 이름 회로, `referee/sealed_map.json`과 salt)를 만든다. 설정 틀은 `campaign`·`campaign_sha256`에 파생 등록과 그 sha256, `allowlist`에 파생 허용 목록, `sealed`에 `hw_sealed/<RUN>/referee/sealed_map.json`, `manifest`·`manifest_base`에 운영자 manifest와 그 기준 디렉터리, `revisions`에 `null`을 넣는다. 그 운영자 manifest의 형식이 이 스크립트의 읽기 방식(`circuits` 목록의 `id`, `file`, `sha256`)과 맞는지는 **확인하지 못했다.** 맞지 않으면 `s0_preflight.py`가 멈춘다(안전한 실패). 재블라인드 설정으로 리허설을 다시 통과시킨 뒤에만 쓴다. 저장소 루트 `.gitignore`에 `/research/r6_m4_redesign/hw_sealed/`를 더하는 일은 사용자가 한다(secrets §2.2).
 
 ---
 
@@ -390,6 +390,7 @@ $PY -I $G/s4e_fetch.py --ws $WS --job A [--timeout-s 86400]
 - 결과(또는 최종 상태), `job.metrics()['usage']['quantum_seconds']`(U_A), 실행 구간, 원시 결과(`$WS/operator/raw_A.json`, RuntimeEncoder)를 저장하고, 고정 `export_shots(..., campaign_path=등록, require_metadata_id=True)`로 `$WS/handoff/shots_A.json`을 쓴다. `get_counts()`는 쓰지 않는다.
 - 내보내기가 거부되거나 job이 끝나지 않았으면(취소, cap 초과 중단, 오류) **결론 없음**으로 끝난다. 다시 돌리지 않는다.
 - `$WS/publish/shots_A.sha256`의 값을 공개한다.
+- 분석자에게는 `shots_A.json`만 간다. job 기록(`job_A.json`: 실행 구간, 사용량), 원시 결과, IBM job ID, job 메타데이터는 최종 판정 전까지 분석자에게 주지 않고 공개하지도 않는다. PUB별 실행 정보는 회로 길이를 통해 키를 드러낼 수 있다(secrets 파트 §4). 개봉 전 공개는 job 단위 합계만.
 
 ### 4.6 분석 A → 약속값 공개 → 관문 → cap_B
 
@@ -541,7 +542,7 @@ $PY -I $G/s6_package.py --ws $WS
 ### 6.2 절대 커밋하지 않을 것
 
 - IBM Cloud API 키·토큰, `~/.qiskit/qiskit-ibm.json`, 인스턴스 CRN, 계정 이메일, 대시보드 화면 캡처(계정 정보가 보이는 것), `.env` 같은 환경 파일, 셸 기록.
-- 캠페인 **도중**의 `$WS` 어느 부분도(특히 `operator/isa/`, `referee_sealed/`, 원시 결과). 약속값 공개 전의 분석자 디렉터리와 decode 파일.
+- 캠페인 **도중**의 `$WS` 어느 부분도(특히 `operator/isa/`, `referee_sealed/`, 원시 결과, job 기록의 PUB별 실행 정보). 약속값 공개 전의 분석자 디렉터리와 decode 파일. 재블라인드를 쓰면 `hw_sealed/` 전체(개봉 전).
 - 파일 ID와 키를 잇는 정보를 `referee_sealed/` 밖의 어떤 파일에도.
 - 등록 밖 재분석의 결과(만들지 않는 것이 원칙).
 
@@ -594,7 +595,7 @@ $PY -I $G/s6_package.py --ws $WS
 | 예산 | `s4g_referee.py`(등록 규칙) + 고정 budget.py | `tools/budget/budget_hw.py <campaign> --next-job B --measured A=<U> --submitted-cap A=133 [--usage-window R]` | 예측 기반 추가 하향(등록 밖, U-7) |
 | ISA 감사 | `s4c_audit.py`(등록 감사 + CZ 수) | `audit_tests/isa_audit.py`(+ `audit_config.json`) | 네이티브 게이트, 엣지, 제어에서만 측정, CZ 순서, 계기(Kraus) 동일성 |
 | 개정 | `run_config.json` 교체(§0.4) | `tools/common/amendment.py`(등록 파일 안의 "amendment" 블록) | 등록 sha가 개정 내용까지 덮음 |
-| 비밀·공개 점검 | `s6_package.py` 비밀 패턴 + leakscan | `secrets/public_scan.py`, `secrets/reblind.py` | 재블라인드(채택하면 등록 개정) |
+| 비밀·공개 점검, 재블라인드 | `s6_package.py` 비밀 패턴 + leakscan | `secrets/reblind.py prepare / verify-public / open --confirm-unblind / verify-opening --deep`, `secrets/public_scan.py` (secrets/RESULTS.md 있음) | 새 ID와 salt 공약, gitignore된 봉인 디렉터리, 추가 누설 검사. 재블라인드는 체인 R·T 어느 쪽과도 설정(§0.4)으로 연결 |
 
 - 두 체인은 파일 형식이 일부 다르다(예: 체인 T 심판은 체인 T 내보내기의 운영자 manifest를 요구). **한 캠페인 안에서 섞지 않는다**(U-5).
 - 백엔드 점검, 프로브, 배치, ISA 준비, 제출은 체인 T에 대응 도구가 없다(작성 시점). 체인 T를 쓰더라도 §2–§4.4의 해당 스크립트를 쓴다. 그때 `s4e_fetch.py`의 내보내기 대신 export_hw를 쓰려면 같은 결과 객체를 넘기는 짧은 연결 코드가 필요하다(이 파트는 만들지 않았다).
