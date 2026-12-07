@@ -738,7 +738,7 @@ def make_sampler(backend, campaign, cap_s, overrides=None, offline=False, tags=N
 def job_tags(cfg, campaign, job_name):
     """Registered tags of one job of this registration (environment.job_tags: <= 8 tags of <= 86 characters)."""
     pre = settings(campaign)["job_tags"]["prefix"]
-    return [pre, f"reg-{cfg['campaign_sha256'][:16]}", f"job-{job_name}"]
+    return [pre, f"reg-{cfg['campaign_sha256'][:16]}", f"job-{job_name}", f"att-{cfg['attempt_id']}"]
 
 
 # ============================================================================================ idempotent submission

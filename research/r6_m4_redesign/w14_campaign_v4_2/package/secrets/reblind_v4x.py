@@ -26,7 +26,6 @@ import json
 import os
 import re
 import secrets
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -111,13 +110,6 @@ def outside_git(path):
     g = git_root(probe)
     if g is not None:
         return f"{path} is inside a git work tree ({g})"
-    try:
-        r = subprocess.run(["git", "-C", probe, "rev-parse", "--show-toplevel"], capture_output=True, text=True,
-                           timeout=10)
-        if r.returncode == 0 and r.stdout.strip():
-            return f"{path} is inside a git work tree ({r.stdout.strip()})"
-    except Exception:
-        pass
     return None
 
 
