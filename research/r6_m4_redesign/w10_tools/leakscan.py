@@ -394,7 +394,7 @@ def scan_text(text, S, where, findings):
             break
         t2 = INT_TOKEN.match(text, j + len(re.match(r"[\s:=(|·,]*", text[j:]).group(0)))
         if t2:
-            attr_groups.setdefault(mask(text[e:t2.start()].replace(cid, "")), []).append((cid, int(t2.group(1))))
+            attr_groups.setdefault(mask(S.id_re.sub("<ID>", text[e:t2.start()])), []).append((cid, int(t2.group(1))))
         # ---------- before the ID
         ls = text.rfind("\n", 0, s) + 1
         head = text[max(ls, s - 40): s]
@@ -566,6 +566,7 @@ def scan(sealed_paths, paths, include_sealed=False, rel_to=None):
     file_records = {}
     n_files = 0
     skipped = []
+    names = []
     for fp in iter_files(paths, include_sealed):
         parts = set(os.path.normpath(fp).split(os.sep))
         where = os.path.relpath(fp, rel_to) if rel_to else fp
@@ -583,8 +584,7 @@ def scan(sealed_paths, paths, include_sealed=False, rel_to=None):
             skipped.append(where)
             continue
         n_files += 1
-        # the file name itself
-        scan_text(os.path.basename(fp), S, where + " [file name]", findings)
+        names.append(where)
         if ext == ".npz":
             scan_npz(fp, S, where, findings)
             continue
@@ -607,6 +607,7 @@ def scan(sealed_paths, paths, include_sealed=False, rel_to=None):
                 if len(ids) == 1 and isinstance(obj, (dict, list)):
                     tmpl = os.path.basename(fp).replace(ids[0], "<ID>")
                     file_records.setdefault((os.path.dirname(where), tmpl, "filename"), {}).setdefault(ids[0], obj)
+    scan_text("\n".join(names), S, "<file and directory names of the scanned set>", findings)
     for (d, f, kind), recs in file_records.items():
         if len(recs) >= 2:
             test_records(recs, S, os.path.join(d, f"<files: {mask(f)}>") if kind == "filename" else

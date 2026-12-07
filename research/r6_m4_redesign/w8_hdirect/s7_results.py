@@ -116,7 +116,8 @@ def main():
         noiseless={k: s4[k] for k in ("max_tvd_vs_reference", "max_tvd_between_paths", "all_le_1e_12",
                                       "structure_all_ok", "targets_cover_keys_1_to_10", "kat_keys",
                                       "negative_controls", "kf")},
-        kf=dict(design=s1["kf"]["design"], phi=s1["kf"]["phi"], cz=s1["kf"]["cz"], cz_per_stage=s1["kf"]["cz_per_stage"],
+        kf=dict(design=s1["kf"]["design"], phi_a=s1["kf"]["phi_a"], phi_b=s1["kf"]["phi_b"], cz=s1["kf"]["cz"],
+                cz_per_stage=s1["kf"]["cz_per_stage"], x_control_per_stage=s1["kf"]["x_control_per_stage"],
                 duration_us_K_median=s1["kf"]["duration_us_K_median"], duration_us_K_slow=s1["kf"]["duration_us_K_slow"],
                 stage_meas_time_max_abs_diff_ns=s1["kf"]["stage_meas_time_ns_K_median"]["max_abs_diff_vs_target_mean"],
                 transpile=s1["kf"]["transpile_T5_cz_sxx_by_level"],
@@ -125,7 +126,13 @@ def main():
                 n_times_mi_8192_by_setting={s: s5["per_setting"][s]["kf"]["n_times_mi_at_8192"] for s in s5["settings"]},
                 kf0_mi_per_shot_by_setting={s: s5["per_setting"][s]["kf0"]["mi_nats_per_shot"] for s in s5["settings"]},
                 kf0_n_times_mi_8192_by_setting={s: s5["per_setting"][s]["kf0"]["n_times_mi_at_8192"]
-                                                for s in s5["settings"]}),
+                                                for s in s5["settings"]},
+                max_key_pair_advantage_by_setting={s: s5["per_setting"][s]["kf"]["max_key_advantage_pair_stat"]
+                                                   for s in s5["settings"]},
+                kfsym_max_key_pair_advantage_by_setting={s: s5["per_setting"][s]["kfsym"]["max_key_advantage_pair_stat"]
+                                                         for s in s5["settings"]},
+                gate_rule_s_v2_N8192=(load("out/s9_kf_gate.json") if os.path.exists(os.path.join(
+                    HERE, "out", "s9_kf_gate.json")) else None)),
         laws=dict(file="out/laws_dmsim.npz", sha256=s5["laws_file_sha256"], n_laws=s5["n_laws"],
                   per_setting={s: {k: v for k, v in s5["per_setting"][s].items() if k not in ("kf", "kf0", "cal")}
                                for s in s5["settings"]},
@@ -154,6 +161,7 @@ def main():
             "for s in K-median K-layered K-median-x1.5; do /Users/topamini/code/양자연구/.venv/bin/python -I s6_aer.py run $s 1000000; done",
             "/Users/topamini/code/양자연구/.venv/bin/python -I s6_aer.py summarize",
             "/Users/topamini/code/양자연구/.venv/bin/python -I s8_ldirect_redeliver.py",
+            "/Users/topamini/code/양자연구/.venv/bin/python -I s9_kf_gate.py 2000",
             "/Users/topamini/code/양자연구/.venv/bin/python -I s7_results.py",
             "/Users/topamini/code/양자연구/.venv/bin/python -I compile_hdirect.py QX QY out.qasm"])
     L.dumpj(res, os.path.join(HERE, "results.json"))

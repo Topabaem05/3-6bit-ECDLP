@@ -47,7 +47,7 @@ def mname(*parts: str) -> str:
             buf = ""
             for ch in tok:
                 buf += _DIG[int(ch)] if ch.isdigit() else ch
-            out.append(buf[:1].upper() + buf[1:])
+            out.append(buf if not out else buf[:1].upper() + buf[1:])
     name = "".join(out)
     if not re.fullmatch(r"[A-Za-z]+", name):
         raise ValueError(f"bad macro name {name!r}")
@@ -70,12 +70,28 @@ def f_sci(d=1):
     def f(v):
         if v == 0:
             return "0"
+        sign = "-" if v < 0 else ""
         e = int(math.floor(math.log10(abs(v))))
-        m = v / 10 ** e
-        if abs(m - 1) < 1e-12 and d == 0:
-            return rf"\ensuremath{{10^{{{e}}}}}"
-        return rf"\ensuremath{{{m:.{d}f}\times10^{{{e}}}}}"
+        m = round(abs(v) / 10 ** e, d)
+        if m >= 10:
+            m /= 10
+            e += 1
+        if d == 0 and abs(m - 1) < 1e-12:
+            return rf"\ensuremath{{{sign}10^{{{e}}}}}"
+        return rf"\ensuremath{{{sign}{m:.{d}f}\times10^{{{e}}}}}"
     return f
+
+
+def f_fixs(d):
+    """Fixed decimals with a typographic minus sign for negative values."""
+    return lambda v: (r"\ensuremath{-}" if v < 0 else "") + f"{abs(v):.{d}f}"
+
+
+def f_margin(v):
+    """Raw margins: 2 significant digits below 1e-3, else 4 decimals; typographic minus."""
+    a = abs(v)
+    body = f"{a:.2g}" if a < 1e-3 else f"{a:.4f}".rstrip("0")
+    return (r"\ensuremath{-}" if v < 0 else "") + body
 
 
 def f_pct(d=0):
@@ -357,7 +373,7 @@ def build(nb: Numbers):
     for lab, d in (("Ldirect", "L-direct/T5/(4,4)"), ("Hdirect", "H-direct/T5/(4,4)")):
         for s in scen:
             for q in ("N90_worst", "N99_worst"):
-                nb.num(g, mname("n", q.split("_")[0].replace("N", ""), lab, s), PW,
+                nb.num(g, mname("nNinety" if q.startswith("N90") else "nNinetyNine", lab, s), PW,
                        ("summary", f"{d}|{s}", q), f_int, f"worst-key {q[:3]} under rule S")
     # V-proof validity and implementation cross-check
     cal = nb.get(VP, ("calibration",))
@@ -388,7 +404,7 @@ def build(nb: Numbers):
         f = r["f"]
         nb.num(g, mname("marginFrozenLdirect", "x", f), MG,
                ("designs", "L-direct/T5/(4,4)", i, "frozen", "margin_min"),
-               lambda v: f"{v:.2g}" if abs(v) < 1e-3 else f"{v:.4f}".rstrip("0"),
+               f_margin,
                f"raw class-(ii) margin, frozen statistic, factor x{f:g}")
     nb.num(g, "marginFrozenLdirectNormXOne", MG,
            ("designs", "L-direct/T5/(4,4)", 0, "frozen", "margin_min_normalised"), f_fix(4))
