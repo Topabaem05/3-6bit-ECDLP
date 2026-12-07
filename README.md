@@ -156,8 +156,12 @@ research/r6_m4_redesign/paper/scripts/build_all.sh
 .venv/bin/python -I tools/update_readme.py --dry-run       # README를 바꾸지 않고 블록만 출력
 ```
 
-- 블록의 수치는 모두 매크로나 근거 파일에서 옵니다. 매크로가 없으면 경고를 출력하고 "—"로 표시합니다.
-- M4H 수치는 `verification/v_eval3/results.json`에 최종 판정이 있을 때만 들어갑니다. 진행 중인 중간 결과는 쓰지 않습니다.
+- 블록의 수치는 모두 매크로나 근거 파일에서 옵니다.
+- 경고가 하나라도 있으면 README를 바꾸지 않고 종료 코드 3으로 끝납니다. `--allow-warnings`를 주면 경고가 있어도 쓰고, 없는 값은 "—"로 표시합니다.
+- 그림 manifest가 없거나 그림이 하나라도 빠져 있으면 README를 바꾸지 않고 종료 코드 2로 끝납니다. `build_all.sh`가 도는 동안에는 이렇게 끝날 수 있습니다.
+- M4H 판정은 세 조건이 모두 맞을 때만 들어갑니다. `verification/v_eval3/results.json`의 status가 `final`이어야 합니다. 판정 문자열이 REACHED, NOT REACHED, 도달, 미도달 중 하나와 정확히 같아야 합니다. `MILESTONE_H.md`의 판정 기록에 같은 판정이 있어야 합니다. 두 판정이 다르면 README를 바꾸지 않고 종료 코드 2로 끝납니다.
+- 진행 중인 중간 결과는 쓰지 않습니다.
+- `--date`를 주지 않으면, 날짜 말고 바뀐 것이 없을 때 "마지막 갱신" 날짜를 그대로 둡니다.
 
 ## 주의
 

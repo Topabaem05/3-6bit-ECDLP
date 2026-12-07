@@ -264,6 +264,7 @@ def audit_digits(text: str) -> list[str]:
     s = re.sub(r"<!--.*?-->", " ", text, flags=re.S)
     s = re.sub(r"\]\([^)]*\)", "]", s)          # link / image targets
     s = re.sub(r"`[^`]*`", " ", s)              # code spans
+    s = re.sub(r"분의 1(?![\d.,])", "분의 ", s)   # the "1" of a fraction word (약 ∎분의 1)
     s = re.sub(r"[A-Za-z_][A-Za-z_\-]*\d[\w\-.]*", " ", s)  # identifiers: M4R, N90, fig1_x, V-eval2
     out = []
     for mo in re.finditer(r"\d", s):
@@ -684,7 +685,7 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
     L += [
         "- **원본 패키지 대비 핵심 변화.**",
         t("  - 같은 키(d\\* = {numPackageKey}) 회로의 CZ 수: 원본 {czPackage}개 → L-direct "
-          "{czLdirectRefKey}개(원본 수를 약 {czReductionFactor}로 나눈 값) → H-direct {czHdirectRefKey}개."),
+          "{czLdirectRefKey}개(원본의 약 {czReductionFactor}분의 1) → H-direct {czHdirectRefKey}개."),
         t("  - 원본 회로의 신호 비율 η는 R1의 잡음 설정 {numROneSettings}개 모두에서 {etaPackageMax} "
           "이하였습니다. 이 수준에서는 예산 안에 인증할 수 없었습니다."),
         t("  - 재설계 회로(L-direct)를 K-median 잡음, 키당 {nD}샷으로 시뮬레이션했습니다. 키별 인증 확률 "
