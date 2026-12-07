@@ -502,17 +502,58 @@ def main() -> int:
     bhw_sha = sha256_file(bhw_path)
     BHW = load_mod(bhw_path, "verify_budget_hw_legacy")
     pin_camp = BHW.P.load_campaign(REG_PATH, EXPECTED_REG_SHA256)
-    legacy_cap200_u150 = BHW.next_job_cap(pin_camp, "B", {"A": 150.0}, submitted_caps={"A": 200})
-    legacy_cap200_u30 = BHW.next_job_cap(pin_camp, "B", {"A": 30.0}, submitted_caps={"A": 200})
+    try:
+        legacy_cap200_u150 = BHW.next_job_cap(pin_camp, "B", {"A": 150.0}, submitted_caps={"A": 200})
+        legacy_call_res = {"ok": True, "stop": legacy_cap200_u150["stop"], "reasons": legacy_cap200_u150["reasons"]}
+    except Exception as exc:
+        legacy_call_res = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
     edge_tests["legacy_chain_T_budget_hw_comparison"] = {
         "file": bhw_rel,
         "sha256": bhw_sha,
         "matches_fix_files_sha256_1": bhw_sha == reg["hardware_package"]["fix_files_sha256"]["1"][bhw_rel],
         "in_USER_PACKAGE": False,
         "in_registration_pins": bhw_rel in reg["pins"],
-        "A_cap200_U150": {"stop": legacy_cap200_u150["stop"], "reasons": legacy_cap200_u150["reasons"]},
-        "A_cap200_U30": {"stop": legacy_cap200_u30["stop"], "reasons": legacy_cap200_u30["reasons"]},
+        "v43_call_result": legacy_call_res,
+        "note": "Legacy Chain T budget_hw.py (explicitly unregistered in hardware_package.operator_chain) cannot parse v4.3 amendment keys; Chain R uses USER_PACKAGE/protocol42/budget_v42.py exclusively.",
     }
+
+    # Also test pinned prejob_v41.py P5 budget checks (cap=35, overrun_margin=5 -> 40 s, remaining_needed_after=399 s)
+    pj_rel = "w13_campaign_v4_1/protocol/prejob_v41.py"
+    PJ = load_mod(os.path.join(R6_DIR, pj_rel), "verify_prejob_v41")
+    # Build minimal valid export dict with expected cells
+    import base64 as _b64
+    exp_sha = reg["pins"]["w10_tools/operator/export_shots.py"]
+    pj_pubs = []
+    for idx, p in enumerate(pre_blk["pubs"]):
+        raw = bytes([int(p["expected_cell"])] * int(p["shots"]))
+        pj_pubs.append({
+            "index": idx, "id": p["id"], "n": int(p["shots"]),
+            "cells_b64": _b64.b64encode(raw).decode("ascii"),
+            "cells_sha256": hashlib.sha256(raw).hexdigest(),
+            "metadata_id_checked": True,
+        })
+    pj_export = {"job": "PRE", "exporter_sha256": exp_sha, "pubs": pj_pubs}
+    prejob_p5_tests = {}
+    for lbl, u, rem, exp_v, exp_r in [
+        ("ok_u40_rem399", 40.0, 399.0, "START", []),
+        ("overrun_u40_001", 40.001, 500.0, "DO_NOT_START", ["P5_CAP_NOT_HONOURED"]),
+        ("low_rem_398_999", 10.0, 398.999, "DO_NOT_START", ["P5_USAGE_WINDOW"]),
+        ("usage_None", None, 500.0, "DO_NOT_START", ["P5_USAGE_NOT_REPORTED"]),
+        ("usage_nan", float("nan"), 500.0, "DO_NOT_START", ["P5_USAGE_MALFORMED"]),
+        ("usage_inf", float("inf"), 500.0, "DO_NOT_START", ["P5_CAP_NOT_HONOURED"]),
+        ("usage_neg", -1.0, 500.0, "DO_NOT_START", ["P5_USAGE_MALFORMED"]),
+        ("usage_bool", True, 500.0, "DO_NOT_START", ["P5_USAGE_MALFORMED"]),
+        ("rem_None", 10.0, None, "DO_NOT_START", ["P5_REMAINING_NOT_GIVEN"]),
+        ("rem_bool", 10.0, True, "DO_NOT_START", ["P5_REMAINING_NOT_GIVEN"]),
+        ("rem_nan_direct_prejob_v41", 10.0, float("nan"), "START", []),  # known nuance: s3c_calib sanitizes via valid_number before calling prejob_v41!
+    ]:
+        r_pj = PJ.evaluate(pj_export, reg, u, rem)
+        prejob_p5_tests[lbl] = {
+            "verdict": r_pj["verdict"],
+            "reasons": r_pj["reasons"],
+            "matches_expected": r_pj["verdict"] == exp_v and r_pj["reasons"] == exp_r,
+        }
+    edge_tests["prejob_v41_P5_budget"] = prejob_p5_tests
 
     # Also test derived limits (rep_delay_max_s, f9_ratio_max)
     rd_max = BV.rep_delay_max_s(reg, R)

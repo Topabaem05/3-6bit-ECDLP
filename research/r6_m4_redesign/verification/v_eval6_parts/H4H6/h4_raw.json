@@ -454,11 +454,27 @@
         "uses_min_sub_reg": false
       },
       "invalid_submitted_cap_nan": {
+        "before_A_when_P1_usage_None": {
+          "R": 600.0,
+          "S_L": NaN,
+          "cap_s": 111,
+          "need_s": 399.0,
+          "reason": "OK",
+          "submit": true
+        },
         "before_B_when_A_usage_None": "RAISED:ValueError:cannot convert float NaN to integer",
         "counted_usage_when_usage_None": "(nan, False)",
         "honoured_when_usage_500": "False"
       },
       "invalid_submitted_cap_neg_100": {
+        "before_A_when_P1_usage_None": {
+          "R": 564.0,
+          "S_L": 36.0,
+          "cap_s": 111,
+          "need_s": 399.0,
+          "reason": "OK",
+          "submit": true
+        },
         "before_B_when_A_usage_None": {
           "R": 469.0,
           "S_L": 131.0,
@@ -471,6 +487,13 @@
         "honoured_when_usage_500": "False"
       },
       "invalid_submitted_cap_pos_inf": {
+        "before_A_when_P1_usage_None": {
+          "R": -Infinity,
+          "S_L": Infinity,
+          "cap_s": 111,
+          "reason": "HARD_BUDGET",
+          "submit": false
+        },
         "before_B_when_A_usage_None": "RAISED:OverflowError:cannot convert float infinity to integer",
         "counted_usage_when_usage_None": "(inf, False)",
         "honoured_when_usage_500": "True"
@@ -1054,6 +1077,93 @@
         "honoured_A": null,
         "ok": true,
         "reported_A": false
+      }
+    },
+    "legacy_chain_T_budget_hw_comparison": {
+      "file": "w13_campaign_v4_1/package/tools/budget/budget_hw.py",
+      "in_USER_PACKAGE": false,
+      "in_registration_pins": false,
+      "matches_fix_files_sha256_1": true,
+      "note": "Legacy Chain T budget_hw.py (explicitly unregistered in hardware_package.operator_chain) cannot parse v4.3 amendment keys; Chain R uses USER_PACKAGE/protocol42/budget_v42.py exclusively.",
+      "sha256": "f5e8c0ab987c504705be7d46aeda5f55e6cebdec42a04e265f08b9bc002224f9",
+      "v43_call_result": {
+        "error": "AmendmentError: unknown key(s) in amendment: ['decision', 'h_d6_items_of_v4_1', 'h_d7_items_of_v4_2', 'h_d8_items', 'v41_fragment']",
+        "ok": false
+      }
+    },
+    "prejob_v41_P5_budget": {
+      "low_rem_398_999": {
+        "matches_expected": true,
+        "reasons": [
+          "P5_USAGE_WINDOW"
+        ],
+        "verdict": "DO_NOT_START"
+      },
+      "ok_u40_rem399": {
+        "matches_expected": true,
+        "reasons": [],
+        "verdict": "START"
+      },
+      "overrun_u40_001": {
+        "matches_expected": true,
+        "reasons": [
+          "P5_CAP_NOT_HONOURED"
+        ],
+        "verdict": "DO_NOT_START"
+      },
+      "rem_None": {
+        "matches_expected": true,
+        "reasons": [
+          "P5_REMAINING_NOT_GIVEN"
+        ],
+        "verdict": "DO_NOT_START"
+      },
+      "rem_bool": {
+        "matches_expected": true,
+        "reasons": [
+          "P5_REMAINING_NOT_GIVEN"
+        ],
+        "verdict": "DO_NOT_START"
+      },
+      "rem_nan_direct_prejob_v41": {
+        "matches_expected": true,
+        "reasons": [],
+        "verdict": "START"
+      },
+      "usage_None": {
+        "matches_expected": true,
+        "reasons": [
+          "P5_USAGE_NOT_REPORTED"
+        ],
+        "verdict": "DO_NOT_START"
+      },
+      "usage_bool": {
+        "matches_expected": true,
+        "reasons": [
+          "P5_USAGE_MALFORMED"
+        ],
+        "verdict": "DO_NOT_START"
+      },
+      "usage_inf": {
+        "matches_expected": true,
+        "reasons": [
+          "P5_CAP_NOT_HONOURED"
+        ],
+        "verdict": "DO_NOT_START"
+      },
+      "usage_nan": {
+        "matches_expected": true,
+        "reasons": [
+          "P5_USAGE_MALFORMED"
+        ],
+        "verdict": "DO_NOT_START"
+      },
+      "usage_neg": {
+        "matches_expected": true,
+        "reasons": [
+          "P5_USAGE_MALFORMED"
+        ],
+        "verdict": "DO_NOT_START"
       }
     },
     "rules_validation": {
