@@ -282,57 +282,69 @@ def kfg_gate_test(py, ws):
 
 
 def calib_adversarial(ws):
-    """Calibration pre-job analysis on modified copies of the honest offline result (in-process): sticky 1s in KF0,
-    a high base error in CALZ (non-QND-like), sticky 1s in CALT, a missing metadata id -> DO_NOT_START each."""
+    """Pre-job verdict on modified copies of the honest offline export shots_PRE.json (in-process; rules P0-P5 of the
+    pre-job block): sticky 1s in KF0 (P2), isolated errors in CALZ (P3) and at the 0-positions of CALT (P4), a PUB
+    without verified metadata (P0), CALT modal cell moved (P1), usage above cap + 5 s and too little allowance (P5)."""
+    import base64
+    import copy
     import numpy as np
-    from qiskit.primitives.containers import BitArray, DataBin, PrimitiveResult, SamplerPubResult
     import s3c_calib as S3C
     cfg = H.load_config(ws)
-    C = S3C.calib_paths(ws)
-    plan = H.load_json(C["plan"])
-    man, _ = S3C.manifest(cfg)
-    with open(os.path.join(C["dir"], "calib_result_offline.pkl"), "rb") as fh:
-        res = pickle.load(fh)
+    campaign, _, _ = H.load_campaign(cfg)
+    blk, _, _ = S3C.block(cfg, campaign)
+    ex0 = H.load_json(os.path.join(H.ws_paths(ws)["handoff"], f"shots_{blk['job_name']}.json"))
     rng = np.random.default_rng(11)
 
-    def rebuild(target, fn, keep_md=True):
-        out = []
-        for cid, pr in zip(plan["ids"], res):
-            A, B = np.asarray(pr.data.ca.array).copy(), np.asarray(pr.data.cb.array).copy()
-            if cid == target:
-                A, B = fn(A, B)
-            md = dict(pr.metadata) if (keep_md or cid != target) else {"shots": pr.metadata.get("shots")}
-            out.append(SamplerPubResult(DataBin(ca=BitArray(A, 4), cb=BitArray(B, 4), shape=()), metadata=md))
-        return PrimitiveResult(out, metadata={})
+    def modified(cid, fn=None, md_false=False):
+        ex = copy.deepcopy(ex0)
+        for p in ex["pubs"]:
+            if p["id"] != cid:
+                continue
+            if fn is not None:
+                x = np.frombuffer(base64.b64decode(p["cells_b64"]), np.uint8).astype(np.int64)
+                raw = fn(x.copy()).astype(np.uint8).tobytes()
+                p["cells_b64"] = base64.b64encode(raw).decode("ascii")
+                p["cells_sha256"] = H.sha256_bytes(raw)
+            if md_false:
+                p["metadata_id_checked"] = False
+        return ex
 
-    def sticky_kf0(A, B):
-        m = rng.random(len(A)) < 0.05
-        A[m, 0] = 8
-        B[m, 0] = 15
-        return A, B
+    def sticky(x):
+        m = rng.random(len(x)) < 0.05
+        x[m] = 16 * 8 + 15
+        return x
 
-    def high_base(A, B):
-        for col_arr in (A, B):
-            for bit in range(4):
-                m = rng.random(len(col_arr)) < 0.04
-                col_arr[m, 0] ^= np.uint8(1 << bit)
-        return A, B
+    def flip(positions, p):
+        def f(x):
+            u, v = x >> 4, x & 15
+            for i in positions:
+                m = rng.random(len(x)) < p
+                if i < 4:
+                    u = np.where(m, u ^ (1 << i), u)
+                else:
+                    v = np.where(m, v ^ (1 << (i - 4)), v)
+            return (u << 4) | v
+        return f
 
-    def sticky_calt(A, B):
-        m = rng.random(len(A)) < 0.05
-        A[m, 0] = 15                       # ca = 1111 where the pattern has 1010 -> three 1s ending at a 0 position
-        return A, B
-
-    cases = {"honest": (res, "GO"),
-             "KF0_sticky_ones": (rebuild("KF0", sticky_kf0), "DO_NOT_START"),
-             "CALZ_high_base_error": (rebuild("CALZ", high_base), "DO_NOT_START"),
-             "CALT_sticky_ones": (rebuild("CALT", sticky_calt), "DO_NOT_START"),
-             "CALZ_no_metadata": (rebuild("CALZ", lambda A, B: (A, B), keep_md=False), "DO_NOT_START")}
+    cases = {"honest": (ex0, 0.0, 600.0, "START", None),
+             "KF0_sticky_ones": (modified("KF0", sticky), 0.0, 600.0, "DO_NOT_START", "P2_LEAKAGE"),
+             "CALZ_isolated_errors": (modified("CALZ", flip(range(1, 7), 0.02)), 0.0, 600.0, "DO_NOT_START",
+                                      "P3_NONQND_Q0"),
+             "CALT_isolated_errors_0pos": (modified("CALT", flip((1, 3, 5), 0.04)), 0.0, 600.0, "DO_NOT_START",
+                                           "P4_NONQND_Q1"),
+             "CALZ_metadata_not_verified": (modified("CALZ", md_false=True), 0.0, 600.0, "DO_NOT_START",
+                                            "P0_METADATA_ID_NOT_VERIFIED"),
+             "CALT_modal_cell_moved": (modified("CALT", lambda x: np.zeros_like(x)), 0.0, 600.0, "DO_NOT_START",
+                                       "P1_MODAL_CELL_MISMATCH"),
+             "usage_above_cap_plus_margin": (ex0, 35.5, 600.0, "DO_NOT_START", "P5_CAP_NOT_HONOURED"),
+             "usage_not_reported": (ex0, None, 600.0, "DO_NOT_START", "P5_USAGE_NOT_REPORTED"),
+             "allowance_after_below_479": (ex0, 10.0, 478.0, "DO_NOT_START", "P5_USAGE_WINDOW")}
     rows = {}
-    for name, (r, want) in cases.items():
-        rep = S3C.analyse(plan, man, r, {})
-        rows[name] = dict(verdict=rep["verdict"], expected=want, ok=rep["verdict"] == want,
-                          stops=[k for k, v in (rep.get("checks") or {}).items() if v.get("stop")])
+    for name, (ex, us, rem, want, reason) in cases.items():
+        rep = S3C.evaluate(ex, blk, us, rem)
+        rows[name] = dict(verdict=rep["verdict"], expected=want, reasons=rep["reasons"],
+                          ok=rep["verdict"] == want and (reason is None or reason in rep["reasons"]),
+                          counts={k: v["count"] for k, v in rep["statistics"].items() if "count" in v})
     return rows
 
 

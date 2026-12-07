@@ -151,7 +151,8 @@ contributions are:
   targets, the target data follow a law of one of the two classes. A separate proof-check session
   found no error in the proof and noted that statements about the noisy law of the key-free
   control circuit rest on Monte Carlo only. Splitting the error budget over the $r-2$ pair tests
-  of each key keeps the same per-key bound for every prime group order up to \icFrRMax{}
+  of each key keeps the same per-key bound for every prime group order from \numGroupOrder{} to
+  \icFrRMax{}
   (checked by a verifier session within its scope; not yet pre-registered for any other order).
 \item \textbf{A campaign protocol that is blind by design.} Known-answer tests (KATs) gate the
   run; bit-pattern canaries detect record-mapping errors; a key-free control circuit (KF) has the
@@ -192,13 +193,13 @@ contributions are:
   campaigns at the median setting. The \Hdirect{} design in campaign v4, revision
   \MfourHCampaignRev{} (registration sha256 beginning \MfourHCampaignShaShort), meets criteria
   H1--H8 of M4H (verdict \MfourHVerdict; Section~\ref{sec:hardware},
-  Table~\ref{tab:m4hres}). In \MfourHHThreeTrials{} simulated campaigns per setting, all
+  Table~\ref{tab:m4hres}). In \MfourHHThreeTrials{} simulated campaigns per main setting, all
   \numKeys{} targets were certified correctly with probability \MfourHPallKmedian,
   \MfourHPallKlayered{} and \MfourHPallKmedianXOnePtFive{} at \Kmedian, \Klayered{} and
   \Kx{\facOnePtFive} (Wilson lower limit \MfourHHThreeWilsonLow); \MfourHFalseCert{} of
   \MfourHHThreeTrialsAll{} campaigns over all simulated settings and \MfourHHFiveNullFalseCert{}
-  of \MfourHNullTrials{} null tables ended in a false certification. The job caps on the longest
-  allowed path sum to \MfourHCapSumMax~s, below the \critElimitS~s budget, and a job reaches its
+  of \MfourHNullTrials{} null tables ended in a false certification. The job caps sum to at most
+  \MfourHCapSumMax~s on any allowed path, below the \critElimitS~s budget, and a job reaches its
   cap only if a shot costs more than \MfourHHFourBreakEven~ms. An Aer re-simulation of the same
   noise model agrees with the exact laws within \MfourHAerDeltaEta{} in the signal fraction. At
   \Kx{\facTwo} the campaign stops without certifying, with probability of success

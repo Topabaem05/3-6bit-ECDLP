@@ -190,7 +190,7 @@ def main(argv=None):
         run("calib_build", "s3c_calib.py", "--ws", ws, "build", "--backend", B)
         run("calib_submit_without_confirm_refused", "s3c_calib.py", "--ws", ws, "submit", "--backend", B,
             "--public-run-files", rf, expect=1)
-        run("calib_submit", "s3c_calib.py", "--ws", ws, "submit", "--backend", B, "--confirm", "CAL",
+        run("calib_submit", "s3c_calib.py", "--ws", ws, "submit", "--backend", B, "--confirm", "PRE",
             "--public-run-files", rf)
         run("calib_fetch", "s3c_calib.py", "--ws", ws, "fetch")
     run("prepare", "s4b_prepare.py", "--ws", ws, "--backend", B)
@@ -222,6 +222,8 @@ def main(argv=None):
     run("submit_B_after_overrun_refused", "s4d_submit.py", "--ws", w2, "--job", "B", "--submit", "--confirm", "B",
         "--accept-outside-sim-region", "--public-run-files", rf, *ob, expect=1)
     shutil.rmtree(w2)
+    if v41:
+        run("pub_order_release_B", "s4p_order.py", "--ws", ws, "release", "--job", "B")
     run("submit_B", "s4d_submit.py", "--ws", ws, "--job", "B", "--submit", "--confirm", "B",
         "--accept-outside-sim-region", "--public-run-files", rf, *ob)
     run("fetch_B", "s4e_fetch.py", "--ws", ws, "--job", "B")
