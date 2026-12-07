@@ -1,4 +1,5 @@
-% sections/background.tex  (draft v0.2)
+% sections/background.tex  (draft v0.2; v0.3 consistency pass: H-direct table-keyed compilation of
+% M4H (gated MfourH macros) and a pointer to the F1 re-evaluation in Section sec:results:prior)
 % Citation policy.  Journal, proceedings and arXiv items have a DOI or arXiv record verified in
 % research/r7_literature/refs.json or research/r7_literature/PRIOR_ART_CHECK.md.  Self-published
 % repositories, web pages and the blog post are cited only for what PRIOR_ART_CHECK.md records as
@@ -7,7 +8,8 @@
 % for what the abstract or title states.
 % Numbers.  Every number is a macro from numbers.tex.  The related-work numbers come from the
 % "background-v0.2" block of scripts/make_numbers.py, which reads PRIOR_ART_CHECK.md,
-% LITERATURE.md and prior_art/noise_baselines.json.  Outputs of follow-up F1 are not used.
+% LITERATURE.md and prior_art/noise_baselines.json.  The F1 re-evaluation (follow-up study) is
+% reported in results.tex; this section only points to it.
 % Tone.  Statements about other work report what its paper, code or data show; our own
 % computations and interpretations are labelled as such.
 \section{Background and related work}\label{sec:background}
@@ -132,9 +134,9 @@ compilation or simulation methods. On the problem side, Dallaire-Demers et al.\ 
 of ECDLP challenge instances whose points are generated so that nobody chooses the secret scalar
 in advance~\citep{DallaireDemers2025}, and Bagourd et al.\ report that Shor implementations run on
 several cloud quantum platforms remain specialised to the modulus and meet high, unstable error
-rates~\citep{Bagourd2025}. Table~\ref{tab:related} compares these works with ours. A re-analysis
-of the public data behind some of these claims is running as a separate follow-up study and is not
-reported here.
+rates~\citep{Bagourd2025}. Table~\ref{tab:related} compares these works with ours, as each
+source reports them. Our re-evaluation of the public code and data behind \icReevalClaims{} of
+these claims (from \icReevalSources{} sources) is in Section~\ref{sec:results:prior}.
 
 \begin{table}[tp]
 \centering
@@ -197,8 +199,8 @@ Jaques, H\"aner~\citep{JaquesHaner2022} & classical sparse simulation, noiseless
 \midrule
 This work & classical simulation, assumed Heron~r2-class noise; not run on hardware &
   order \numGroupOrder{} over $\mathbb{F}_{\numFieldP}$; \bgOurQubits{} qubits, one recycled
-  control qubit & \Ldirect: no (table-keyed compiler); \Hdirect: table-keyed compilation pending
-  (M4H) & by design only; needs new file IDs and an isolated analyst; not yet run &
+  control qubit & no: table-keyed compiler (\Ldirect; \Hdirect{} in M4H) & by design only; needs
+  a separation of roles; not yet run &
   \ruleS: per-key bound \boundPerKey{} for data-law classes (i)/(ii); null controls &
   yes, \numKeys{} (simulated) \\
 \bottomrule
@@ -210,10 +212,10 @@ We use the critique of Smolin et al.\ and the verification-filter problem as des
 compiler of the judged design (\Ldirect) receives only the coordinates of the curve, $G$ and
 $Q$, never computes the key and never compares $[k]G$ with $Q$, and the circuits use
 lexicographic labels rather than group indices, so no gate adds a key-dependent constant to an
-index register (Section~\ref{sec:design}). The \Hdirect{} circuits evaluated so far were
-assembled by a first-iteration compiler that selects blocks by their stage-constant point; their
-table-keyed compilation is criterion H1 of milestone M4H and is pending
-(Section~\ref{sec:hardware}). The structure-exposing \Lmerged{} variant, from which the key can be
+index register (Section~\ref{sec:design}). The \Hdirect{} circuits of the M4R evaluation were
+assembled by a first-iteration compiler that selects blocks by their stage-constant point; for
+milestone M4H they were compiled again by the table-keyed compiler (criterion H1, judged
+\MfourHHOneVerdict; Section~\ref{sec:hardware}). The structure-exposing \Lmerged{} variant, from which the key can be
 read, is excluded from every verdict. A key is reported only if \ruleS{} certifies it, never
 because a candidate passes $[d]G=Q$, and the same decision rule is run on null data: uniform
 outcomes, products of the marginals of the target laws and noisy data of circuits for other keys
@@ -230,8 +232,8 @@ circuit with one recycled control qubit, (b)~compilation without the key and wit
 labels, (c)~a protocol designed to be blind, for all nonzero keys, with a known-answer gate, a
 sealed key map and a referee, (d)~a per-key finite-sample false-certification bound and (e)~a re-simulation with a second
 simulator. This combination is what we contribute, and so far it exists only in simulation
-and in protocol documents: (b) holds for \Ldirect{} and is pending for \Hdirect; the
-protocol has not been executed, and its blinding needs new file IDs and an isolated analyst; the bound holds
+and in protocol documents: (b) holds for \Ldirect{} and, in the M4H delivery, for \Hdirect; the
+protocol has not been executed, and its blinding needs a separation of roles; the bound holds
 only for data laws in the classes of Theorem~\ref{thm:rules}; the re-simulation uses the same
 noise-model definition and partly shared analysis code (Section~\ref{sec:results:verify}); and we
 have no hardware result.

@@ -49,12 +49,18 @@ placements, ties broken by the placement tuple, which is a public function of th
 compiled circuits are bit-for-bit identical to the \Ldirect{} circuits assembled in the first
 iteration, so all resource counts and noisy laws carry over unchanged.
 
-This applies to \Ldirect{} only. The \Hdirect{} circuits in this paper were assembled by the
-first-iteration compiler, which selects each block by its stage-constant point in a library whose
-entries are named by multiples $[k]G$. Looking up a $Q$-derived point in that library compares it
-with $G$-multiples, which the narrow reading of criterion A (Appendix~\ref{app:decisions})
-excludes. Compiling \Hdirect{} with the table-keyed compiler is criterion H1 of milestone M4H
-(Section~\ref{sec:hardware}); its verdict is pending, and no M4H output is used here.
+For milestone M4R this applies to \Ldirect{} only. The \Hdirect{} circuits evaluated in M4R
+(Sections~\ref{sec:design:reach} and~\ref{sec:results}) were assembled by the first-iteration
+compiler, which selects each block by its stage-constant point in a library whose entries are
+named by multiples $[k]G$. Looking up a $Q$-derived point in that library compares it with
+$G$-multiples, which the narrow reading of criterion A (Appendix~\ref{app:decisions}) excludes.
+For milestone M4H the \Hdirect{} circuits were compiled again by a table-keyed compiler of the
+same kind, which looks up register-$a$ blocks by their translation table and a reachable domain
+computed from the register-$a$ tables alone (criterion H1, judged \MfourHHOneVerdict;
+Section~\ref{sec:hardware:results}). The producer reports that the recompiled gate lists equal the
+first-iteration ones for all \numKeys{} keys, so the resource counts and noisy laws of the
+first-iteration \Hdirect{} circuits carry over; the M4H verifier checked that each delivered file
+is the compilation of exactly one key.
 
 The final verifier session (V-eval2) re-ran the \Ldirect{} compiler under instrumentation for all
 \numKeys{} keys and
@@ -114,9 +120,9 @@ Table~\ref{tab:designs} and Fig.~\ref{fig:resources}a summarise the assembled
 \TFive{}~\cfg{} circuits. The \Ldirect{} circuit for the package key has \czLdirectRefKey{} CZ,
 \czReductionFactor{} times fewer than the original \czPackage. The \Hdirect{} circuits are the
 cheapest design whose structure does not expose $d$, at \czHdirectMin--\czHdirectMax{} CZ and
-\durHdirectMin--\durHdirectMax~$\mu$s; they come from the point-keyed first-iteration compiler
-(Section~\ref{sec:design:compile}), and their register-$a$ blocks are exact on reachable inputs
-only.
+\durHdirectMin--\durHdirectMax~$\mu$s; the counts are those of the point-keyed first-iteration
+compiler, which the table-keyed compilation of M4H reproduces (Section~\ref{sec:design:compile}),
+and their register-$a$ blocks are exact on reachable inputs only.
 
 \begin{table}[t]
 \centering
@@ -125,7 +131,8 @@ $\eta_{\mathrm{unif}}$ is the smallest fitted signal fraction (uniform backgroun
 $\NNinety$ is the worst-key shots per key for $\Pcert\ge\critDpcert$ under the first-iteration
 \ruleR; $\infty$ (\Lconj, \Klayered) means that the smallest per-shot \ruleR{} margin over keys,
 \pdcMarginRuleRLconjKlayered{} nats, is below the rule's floor $G_{\min}=\ruleRGmin$ nats, so
-\ruleR{} certifies the worst key at no shot number. \Hdirect{} row: point-keyed compilation
+\ruleR{} certifies the worst key at no shot number. \Hdirect{} row: point-keyed compilation of
+the first iteration, reproduced by the table-keyed compilation of M4H
 (Section~\ref{sec:design:compile}). Durations at \Kmedian{} timings. \simcaveat}
 \label{tab:designs}
 \small

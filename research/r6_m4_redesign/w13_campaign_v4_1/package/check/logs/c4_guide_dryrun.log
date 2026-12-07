@@ -16,3 +16,19 @@ OK  rc=1 A11'' s4b_prepare --fake again (second ISA set refused)  REFUSED: an IS
 OK  rc=0 A12 s4p_order draw --job B  PUBLISH NOW: publish/PUB_ORDER_B.commitment = 4e4cb0cea4d99d1b57bc0d7a595a7fd2850526015cc69ed2bb9a8c3ae8e43104  (before any data)
 OK  rc=1 A12' s4p_order draw --job B again (refused)  REFUSED: the PUB order of this job was already drawn (one draw per run)
 OK  rc=0 A13 s4c_audit --job A (registered + hardened)  receipt -> audit_receipt_A.json sha256 d5ee860f407ba3da18abbce85256070a75a21f82c21fabd7404940ff85932115  (full rows only in referee_sealed/)
+OK  rc=0 A14 s4c_audit --job B (registered + hardened)  receipt -> audit_receipt_B.json sha256 efa4cba17484970da0c6eb5b765b67f67a1ee207d0c192d362538ea7d3066365  (full rows only in referee_sealed/)
+OK  rc=0 A15 s4d_submit --job A (plan only)  DRY RUN only. To submit: add --submit --confirm A
+OK  rc=1 A16 s4d_submit --job B before the gate (refuse)  REFUSED: v4.1 PUB order of job B not released (referee: s4p_order.py draw before Job A, release --job B after the gate says RUN_B)
+OK  rc=1 A17 s4d_submit --job A --submit with only an OFFLINE pre-job report (refuse before IBM)  REFUSED (v4.1): the calibration pre-job report is an OFFLINE rehearsal report
+OK  rc=1 A17b s4d_submit --job A --submit --confirm A (copy with a non-offline pre-job report; IBM)  qiskit-ibm-runtime is not installed in this Python (install it in the operator venv, guide section 1)
+OK  rc=1 A17a s4d_submit --job A --offline WITHOUT --accept-outside-sim-region (fake device is outside the region)  REFUSED (U-8): placement outside the simulated region; choose another placement, recompute (report 7.3 step 4), or add --accept-outside-sim-region as 
+OK  rc=0 A17' s4d_submit --job A --offline --accept-outside-sim-region --public-run-files (Aer stand-in)  OFFLINE job A done (qiskit-aer, noiseless) -> /private/tmp/claude-501/s/460337186513/scratchpad/w13chk/c4/ws/operator/job_A.json
+OK  rc=0 A18 s4e_fetch --job A  shot counts equal the registration: True
+OK  rc=0 A19 s4f_analyst prepare --job A    cd /private/tmp/claude-501/s/460337186513/scratchpad/w13chk/c4/ws/analyst_A && python -I -B analyst.py --shots shots_A.json --view analyst_view.json
+OK  rc=0 A19' s4f_analyst run --job A  job flags: complete=True canary_ok=True kf_alarm=False order_guard_flags=0
+OK  rc=1 A20 s4g_referee gate WITHOUT --public-commitment (refuse)  REFUSED: publish the analyst commitment(s) first, then pass each one as read from the PUBLIC record: --public-commitment A=HEX (w13: --i-published-the
+OK  rc=0 A20' s4g_referee gate --public-commitment A=<public>  -> next_cap_B.json sha256 5000fed091b1f5fd39a703f66bad3ce5753b50ab3997a56dd24efdcfdd555e2c
+OK  rc=1 A21 s4d_submit --job B before the order release (refuse)  REFUSED: v4.1 PUB order of job B not released (referee: s4p_order.py draw before Job A, release --job B after the gate says RUN_B)
+OK  rc=0 A21a s4p_order release --job B  PUB ORDER job B released to the operator (17 PUBs)
+OK  rc=1 A21b s4d_submit --job B --submit --confirm B (IBM; all local checks first)  qiskit-ibm-runtime is not installed in this Python (install it in the operator venv, guide section 1)
+OK  rc=1 A21c s4d_submit --job B --offline WITHOUT --public-order-commitment (refuse)  REFUSED: publish publish/PUB_ORDER_<job>.commitment first and pass the value read back from the PUBLIC record as --public-order-commitment
