@@ -156,7 +156,7 @@ def cor_b22_random(npairs, tag):
 def negative_control(n):
     """A wrong rule ('keep the first member of each duplicate group') must be caught by the same lemma checks."""
     perms = np.array(list(itertools.permutations(range(1, n + 1))), dtype=np.int16)
-    caught = {"B1.5": 0, "B1.6": 0, "B1.8": 0}
+    caught = {"B1.5": 0, "B1.6": 0, "B1.8": 0, "B1.10": 0}
     for Ct in itertools.product(range(n + 1), repeat=n):
         C = np.array(Ct, dtype=np.int16)
         Cw = C.copy()
@@ -173,6 +173,15 @@ def negative_control(n):
         A = (C[None, :] == perms).all(axis=1)
         Aw = (Cw[None, :] == perms).all(axis=1)
         caught["B1.8"] += int((A != Aw).sum())
+        for k in range(1, n + 1):
+            g = int((C == k).sum())
+            if g < 2:
+                continue
+            grp = C == k
+            removed = grp & (Cw == 0)
+            rc = (removed[None, :] & (perms == k)).sum(axis=1)
+            rf = (removed[None, :] & (perms != k)).sum(axis=1)
+            caught["B1.10"] += int(((rc > 1) | (rf < g - 1) | (removed.sum() != g)).sum())
     return caught
 
 
@@ -191,7 +200,11 @@ def main(outpath):
     res["cor_B2.2_random_uniform_sigma"] = cor_b22_random(200000, "v_theory42/proofB/pb2/random")
     allok &= res["cor_B2.2_random_uniform_sigma"]["n_violations"] == 0
     res["negative_control_keep_first_n5"] = negative_control(5)
-    allok &= res["negative_control_keep_first_n5"]["B1.8"] > 0
+    # keep-first must be caught; the doc says it is caught by (B1.8); it is in fact caught by (B1.10) only
+    nc = res["negative_control_keep_first_n5"]
+    res["negative_control_note"] = ("keep-first variant: caught by (B1.10) %d, by (B1.8) %d, by (B1.6) %d"
+                                    % (nc["B1.10"], nc["B1.8"], nc["B1.6"]))
+    allok &= nc["B1.10"] > 0
     res["all_ok"] = bool(allok)
     res["seconds"] = round(time.time() - t0, 1)
     with open(outpath, "w") as f:
