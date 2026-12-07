@@ -3305,5 +3305,598 @@ def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (see block commen
     build_limcert_v03(nb)
 
 
+# ===========================================================================
+# v0.3 block -- owner: sections/results.tex and sections/hardware.tex.  Added 2026-12-07.
+# Prefix "rh" (not gated), group "results-hw-v0.3"; prefix "MfourHRh" (gated M4H specs).
+#  (1) Campaign v4 as registered: facts of the frozen registration file w11_campaign_v4/
+#      campaign_v4.json (rev 1), its revision record, the rev-0 copy, the pre-freeze design screens
+#      and the rev-0 / rev-1 pipeline-error results.  These are properties of the registration, not
+#      of the M4H verdict, so they are not gated; the sha256 of campaign_v4.json is recomputed and
+#      must equal the published value and the latest revision record.  Only the 'role' and
+#      'shots' fields of the registered PUBs are read, never their IDs.
+#  (2) Extra numbers of the parallel judge for Table tab:m4hres (H1/H2/H6 counts, the H3
+#      performance cliff, the rev-0 stage-error finding), registered as M4H specs so that they are
+#      filled only together with the agreed final M4H verdict (core gate near the top).
+#  (3) Key-free dependence (kf_gap/recommend/results.json, which re-reads every quoted number from
+#      the part results, and kf_gap/check/results.json) and decision H-D6 (MILESTONE_H.md).
+#      Campaign v4.1 (w13_campaign_v4_1/, verification/v_eval4) is being built and verified:
+#      nothing of it is read; its results are the placeholder rhVFourOnePending.
+#  (4) Follow-up F1, part F-A (re-evaluation of public small-key claims): r8_followup/reeval_*,
+#      verification_f1 (V-F1) and verification_f1b (V-F1b).  Verifier values are printed where the
+#      verifier recomputed them (producer values under "Prod" names); the build stops unless V-F1
+#      and V-F1b report CONFIRMED and MILESTONE_F.md records F-A as complete.
+#  (5) Follow-up F1, part F-B: the first frontier prediction (frontier_curves, frontier_stats).
+#      V-F1 checked the catalogue, identifiability and rule S-g only; the prediction itself is not
+#      independently verified and the text says so.  The predicted largest orders are computed
+#      from the per-r budget table and checked against REPORT_F1.md.
+#  Macros that the intro owner defined for the same quantity (prefix "ic") must print the same
+#  (checked only if both exist).  Must stay above the __main__ guard.
+# ===========================================================================
+
+def nb_tex(nb: Numbers, name: str):
+    """Printed TeX of an already defined macro, or None."""
+    return next((it["tex"] for it in nb.items if it["name"] == name), None)
+
+
+def build_results_hw_v03(nb: Numbers):
+    g = "results-hw-v0.3"
+    have = {it["name"]: it["value"] for it in nb.items}
+
+    def need(cond, msg):
+        if not cond:
+            raise SystemExit(f"results-hw v0.3 block: check failed: {msg}")
+
+    def add_s(name, value, source):
+        nb.add(g, name, value, lambda v: tex_escape(str(v)), source)
+
+    R = "r6_m4_redesign/"
+    W11 = R + "w11_campaign_v4/"
+    REG = W11 + "campaign_v4.json"
+    REVS = W11 + "campaign_v4_revisions.json"
+    SHAF = W11 + "campaign_v4.sha256"
+    REV0 = W11 + "out/rev0/campaign_v4_rev0.json"
+    S5_0 = W11 + "out/rev0/s5_pipeline_errors_rev0.json"
+    S5_1 = W11 + "out/s5_pipeline_errors.json"
+    S0 = W11 + "out/s0_prefreeze.json"
+    S0B = W11 + "out/s0b_stage_errors.json"
+    S0C = W11 + "out/s0c_second_attempt.json"
+    MSH = R + "MILESTONE_H.md"
+
+    # ---- (1) registration identity and revisions ---------------------------
+    reg = nb.node(REG)
+    sha1 = ev.sha256_file(ev.RESEARCH / REG)
+    pub = nb.rec.regex(SHAF, r"(?m)^([0-9a-f]{64})\s+campaign_v4\.json", 1, cast=str)
+    revs = nb.node(REVS)
+    need(sha1 == pub == revs[len(revs) - 1]["new_sha256"],
+         "sha256(campaign_v4.json) = published value = latest revision record")
+    rev0 = nb.node(REV0)
+    need(ev.sha256_file(ev.RESEARCH / REV0) == revs[0]["old_sha256"], "rev-0 copy = revision record")
+    rv = nb.num(g, "rhRevOne", REG, ("revision",), f_int)
+    nb.derived(g, "rhRevZero", rv - len(revs), f_int,
+               f"{REG} :: revision minus the number of entries of {REVS} (first registration)")
+    add_s("rhRevOneSha", sha1[:8],
+          f"sha256 of {REG} recomputed (first 8 hex digits) = {SHAF} = {REVS} :: [-1] > new_sha256")
+    add_s("rhRevOneShaTail", sha1[-6:], f"sha256 of {REG} recomputed (last 6 hex digits)")
+    add_s("rhRevZeroSha", revs[0]["old_sha256"][:8],
+          f"{REVS} :: [0] > old_sha256 (first 8 hex digits) = sha256 of {REV0}")
+    # the change itself: lenient -> strict replica rule (rule texts of the two files)
+    jb0, jb1 = rev0["job_b_validity"]["rules"], reg["job_b_validity"]["rules"]
+    r0 = [jb0[i] for i in range(len(jb0))]
+    r1 = [jb1[i] for i in range(len(jb1))]
+    need(any(s.startswith("VALID_WITH_WARNING if a replica KAT is not certified") for s in r0)
+         and any(s.startswith("INVALID if a replica KAT is not certified") for s in r1)
+         and reg["job_b_validity"]["strict_replica"] is True, "rev 0 lenient / rev 1 strict replica rule")
+    need("EACH job" in reg["revision_note"] and "audit" in reg["revision_note"],
+         "rev 1 adds the delivery audit before each job")
+    # rev-0 pipeline-error result that triggered rev 1, and the same scenario under rev 1
+    s50, s51 = nb.node(S5_0), nb.node(S5_1)
+    need(s50["campaign_sha256"] == revs[0]["old_sha256"] and s51["campaign_sha256"] == sha1,
+         "pipeline-error files belong to rev 0 / rev 1")
+    ek = "E1_compile_GQ_swap|B|K-layered"
+    f0 = nb.num(g, "rhRevZeroSwapFalse", S5_0, ("part1_E_list", ek, "false_certification_campaigns"), f_int,
+                "G<->Q compile swap in Job B only, K-layered, rev 0")
+    t0 = nb.num(g, "rhRevZeroSwapTrials", S5_0, ("part1_E_list", ek, "trials"), f_int)
+    nb.num(g, "rhRevOneSwapFalse", S5_1, ("part1_E_list", ek, "false_certification_campaigns"), f_int,
+           "same scenario, rev 1")
+    need(nb.get(S5_1, ("part1_E_list", ek, "trials")) == t0, "same trials in rev 0 and rev 1")
+    m = re.search(r"found (\d+)/(\d+) false-certification campaigns", reg["revision_note"])
+    need(m and (int(m.group(1)), int(m.group(2))) == (f0, t0), "revision note quotes the rev-0 result")
+
+    # ---- (1) jobs, budget and procedure of rev 1 ----------------------------
+    jobs = reg["jobs"]
+    need(len(jobs) == 2, "two registered jobs")
+    for i in range(len(jobs)):
+        j = jobs[i]
+        nm = j["name"]
+        pubs = j["pubs"]
+        roles = [pubs[k]["role"] for k in range(len(pubs))]
+        shots = [pubs[k]["shots"] for k in range(len(pubs))]
+        src = f"{REG} :: jobs > {i} (name {nm}) > pubs > [] > role|shots (IDs not read)"
+        nb.derived(g, f"rhJob{nm}Pubs", len(roles), f_int, src + ": count")
+        nb.derived(g, f"rhJob{nm}Shots", sum(shots), f_int, src + ": sum of shots")
+        nb.num(g, f"rhJob{nm}Cap", REG, ("jobs", i, "max_execution_time_s"), f_int)
+        nb.derived(g, f"rhJob{nm}Cals", roles.count("cal"), f_int, src + ": role cal")
+        if nm == "A":
+            need(roles.count("kat") == have["numKats"] and roles.count("kf") == 1 and "target" not in roles,
+                 "job A = KATs + KF + CAL")
+        else:
+            need(roles.count("target") == have["numKeys"] and roles.count("kat") == have["numKats"]
+                 and roles.count("kf") == 1, "job B = targets + KAT replicas + KF replica + CAL")
+            need(all(s == have["numHDirectFixedNT"] for r_, s in zip(roles, shots) if r_ != "cal"),
+                 "every non-CAL PUB of job B has N_T shots")
+    capA, capB = jobs[0]["max_execution_time_s"], jobs[1]["max_execution_time_s"]
+    need(jobs[0]["name"] == "A" and jobs[1]["name"] == "B", "job order A, B")
+    nb.derived(g, "rhCapSum", capA + capB, f_int, "rhJobACap + rhJobBCap (path A -> B)")
+    need(capA + capB <= reg["budget"]["limit_s"] - reg["constants"]["caps_safety_s"]
+         and reg["budget"]["limit_s"] == have["critElimitS"], "cap sum <= limit - safety; limit = critElimitS")
+    nb.num(g, "rhCapSafety", REG, ("constants", "caps_safety_s"), f_int)
+    nb.num(g, "rhCStar", REG, ("budget", "c_star_ms"), f_fix(3), "per-shot cost at which a job reaches its cap")
+    mg = nb.num(g, "rhRollMargin", REG, ("constants", "rolling_cap_margin_s"), f_int)
+    nb.derived(g, "rhNoBThreshold", capA + mg, f_int,
+               "rhJobACap + rhRollMargin (usage of A above which B is not submitted)")
+    nb.num(g, "rhCanaryShots", REG, ("constants", "N_CAL_canary"), f_int)
+    nb.num(g, "rhCalABShots", REG, ("constants", "N_CAL_A_CALA_CALB"), f_int)
+    nb.derived(g, "rhCanaries", len(reg["calibration"]["patterns"]), f_int, f"len({REG} :: calibration > patterns)")
+    nb.derived(g, "rhPaths", len(reg["paths"]), f_int, f"len({REG} :: paths)")
+    nb.derived(g, "rhPins", len(reg["pins"]), f_int, f"len({REG} :: pins)")
+    nb.derived(g, "rhDesignScreens", len(reg["design_screens"]), f_int, f"len({REG} :: design_screens)")
+    need(reg["second_attempt"]["registered"] is False and reg["probes"]["registered"] is False,
+         "no second attempt and no probes registered")
+    need(reg["N_T"] == have["numHDirectFixedNT"], "N_T = numHDirectFixedNT")
+    kk = reg["kat_key_set"]
+    need(sorted(kk[i] for i in range(len(kk))) == [have["katKeyA"], have["katKeyB"]], "KAT keys = katKeyA/B")
+    need(reg["order_guard"]["z"] == have["orderGuardK"] and reg["order_guard"]["frac"] == have["orderGuardFrac"],
+         "order guard of v4 = orderGuardK / orderGuardFrac")
+    need(abs(reg["theory"]["per_key_bound"] - have["boundPerKey"]) < 1e-15, "per-key bound = boundPerKey")
+    m = re.search(r"optimization_level (\d) or (\d) only", reg["design"]["transpile"])
+    need(m, "transpile levels in the registration")
+    nb.derived(g, "rhTranspileLevelMax", int(m.group(2)), f_int,
+               f"regex on {REG} :: design > transpile ('optimization_level a or b only', b)")
+    ops = reg["operator_procedure"]
+    sub = [re.search(r"Submit B within (\d+) h", ops[i]) for i in range(len(ops))]
+    sub = [x for x in sub if x]
+    need(len(sub) == 1, "one 'Submit B within ... h' rule")
+    nb.derived(g, "rhSubmitHours", int(sub[0].group(1)), f_int, f"regex on {REG} :: operator_procedure > []")
+    # pre-freeze design screens (their result files are pinned in design_screens)
+    nb.num(g, "rhScreenPerms", S0, ("n_nonidentity_permutations",), f_int)
+    nb.num(g, "rhScreenInvisibleTwo", S0, ("invisible_to_CALA_CALB",), f_int)
+    nb.num(g, "rhScreenInvisibleFour", S0, ("invisible_to_CALA_to_CALD",), f_int)
+    nb.num(g, "rhScreenDangerous", S0, ("n_dangerous_union",), f_int)
+    nb.num(g, "rhScreenDangerousFc", S0, ("mc_totals", "K-good", "n_sigma_with_false_cert"), f_int)
+    nb.num(g, "rhScreenDangerousMaxP", S0, ("mc_totals", "K-good", "max_p_campaign_false_cert"), f_fix(3))
+    nb.num(g, "rhScreenStageCircuits", S0B, ("audit", "circuits"), f_int)
+    nb.num(g, "rhScreenStageAlarms", S0B, ("audit", "alarms"), f_int)
+    nb.num(g, "rhScreenStageDangerous", S0B, ("summary", "K-median", "single_target_dangerous"), f_int)
+    sc = nb.node(S0C)["caps_with_second_attempt_1p5x_pess"]
+    n2 = min(int(k) for k in sc.keys())
+    nb.derived(g, "rhScreenSecondNTwo", n2, f_int, f"smallest key of {S0C} :: caps_with_second_attempt_1p5x_pess")
+    cs = nb.num(g, "rhScreenSecondCapSum", S0C, ("caps_with_second_attempt_1p5x_pess", str(n2), "sum_A_A2_B2"), f_int)
+    need(cs > have["critElimitS"]
+         and nb.get(S0C, ("caps_with_second_attempt_1p5x_pess", str(n2), "within_480")) is False,
+         "smallest second attempt exceeds the limit")
+    nb.add(g, "rhVFourOnePending", None, r"\textbf{[pending v4.1]}",
+           "placeholder: campaign v4.1 (decision H-D6) is being built and re-verified; nothing of it is read")
+
+    # ---- (3) key-free dependence (kf_gap) and decision H-D6 -----------------
+    KFR = R + "kf_gap/recommend/results.json"
+    KFC = R + "kf_gap/check/results.json"
+    kf = nb.node(KFR)
+    need(kf["n_mismatch"] == 0, "kf_gap/recommend re-read every quoted number without mismatch")
+    cited = kf["cited"]
+    idx = {cited[i]["id"]: i for i in range(len(cited))}
+
+    def kfv(cid, *sub_):
+        i = idx[cid]
+        need(cited[i]["ok"] is True, f"kf_gap cited value {cid} ok")
+        v = nb.get(KFR, ("cited", i, "value") + tuple(sub_))
+        return v, (f"{KFR} :: cited > [id = {cid}] > value" + "".join(f" > {s}" for s in sub_)
+                   + f" (re-read there from {cited[i]['source']} :: {cited[i]['path']})")
+
+    def kfadd(name, cid, fmt, *sub_):
+        v, src = kfv(cid, *sub_)
+        nb.add(g, name, v, fmt, src)
+        return v
+
+    kfadd("rhKfPhysUpper", "stress.physical_maps_max_upper", f_sci(1))
+    w_fc = kfadd("rhKfWorstFc", "check.Kgood_mul10_v4", f_int, 0)
+    w_t = kfadd("rhKfWorstTrials", "check.Kgood_mul10_v4", f_int, 1)
+    nb.derived(g, "rhKfWorstPct", w_fc / w_t, f_pct(2), "rhKfWorstFc / rhKfWorstTrials")
+    me = re.search(r"'K-good\|copy_mul10\|([0-9.]+)'", cited[idx["check.Kgood_mul10_v4"]]["path"])
+    need(me, "epsilon of the worst constructed map")
+    nb.derived(g, "rhKfWorstEps", float(me.group(1)), lambda v: f"{v:g}",
+               f"parsed from {KFR} :: cited > [id = check.Kgood_mul10_v4] > path")
+    kfadd("rhKfWorstKatShare", "check.Kgood_mul10_fire_KAT_A", f_pct(0))
+    kfadd("rhKfWorstKfShare", "check.Kgood_mul10_fire_KF_A", f_pct(1))
+    kfadd("rhKfWorstNoKat", "check.Kgood_mul10_v4_noKAT_rate", f_pct(1))
+    kfadd("rhKfCopyKfAlarm", "stress.copy_id_0.2_KF_alarm", f_int, 0)
+    kfadd("rhKfCopyKfTrials", "stress.copy_id_0.2_KF_alarm", f_int, 1)
+    kfadd("rhKfPhysLaws", "physics.frozen_KF_alarm_laws", f_int)
+    need(kfv("physics.frozen_KF_alarm_max_non_copy")[0] == 0, "frozen KF never alarmed on the mechanism laws")
+    kfadd("rhKfgHonestTables", "check.KFG_honest_settings_tables_alarms", f_int, 1)
+    kfadd("rhKfgHonestAlarms", "check.KFG_honest_settings_tables_alarms", f_int, 2)
+    # key-free copy noise on target circuits only (constructed positive control), v4 and v4 + KF-G
+    c1 = nb.node(KFC)["c1_protocol"]
+    tk = [k for k in c1.keys() if k.endswith("|targets_only")]
+    need(len(tk) == 1 and tk[0].startswith("K-median|"), "one K-median targets-only row in the kf_gap check")
+    tk = tk[0]
+    to_t = nb.num(g, "rhKfTargetsOnlyTrials", KFC, ("c1_protocol", tk, "T"), f_int)
+    to_fc = nb.num(g, "rhKfTargetsOnlyFcKfg", KFC, ("c1_protocol", tk, "configs", "v4+KFG", "fc"), f_int,
+                   "false-certification campaigns under v4 + KF-G (gates adopted for v4.1)")
+    need(nb.get(KFC, ("c1_protocol", tk, "configs", "v4", "fc")) == to_fc == to_t,
+         "targets-only noise: every campaign false-certified under v4 and v4 + KF-G")
+    for dname in ("KAT_A", "KF_A", "KFG_A", "CAN_A"):
+        need(nb.get(KFC, ("c1_protocol", tk, "defence_fire", dname)) == 0, f"{dname} never fires (targets only)")
+    nb.derived(g, "rhKfTargetsOnlyEps", float(tk.split("|")[2]), lambda v: f"{v:g}",
+               f"parsed from key name {KFC} :: c1_protocol > {tk}")
+    pv4 = kfadd("rhKfPessVFour", "check.budget_v4", f_fix(1), 1)
+    pfc = kfadd("rhKfPessFrames", "check.budget_FC", f_fix(1), 1)
+    nb.derived(g, "rhKfPessDelta", pfc - pv4, f_int, "rhKfPessFrames - rhKfPessVFour")
+    cv4 = kfadd("rhKfCStarVFour", "check.budget_v4", f_fix(2), 4)
+    cfc = kfadd("rhKfCStarFrames", "check.budget_FC", f_fix(2), 4)
+    need(have["rlShotCostRFiveLo"] <= cfc <= have["rlShotCostRFiveHi"],
+         "frame break-even lies inside the R5-recorded per-shot cost range (text says 'overlaps')")
+    c2f = kfadd("rhKfCTwoFc", "check.C2_0.62_recommended", f_int, 0)
+    c2t = kfadd("rhKfCTwoTrials", "check.C2_0.62_recommended", f_int, 1)
+    nb.derived(g, "rhKfCTwoPct", c2f / c2t, f_pct(1), "rhKfCTwoFc / rhKfCTwoTrials")
+    # decision H-D6 as recorded in MILESTONE_H.md (regex), cross-checked against kf_gap
+    hd = r"비관 QPU가 \+(\d+) s 늘고 손익분기 샷당 비용이 ([0-9.]+) → ([0-9.]+) ms"
+    need(abs(nb.rec.regex(MSH, hd, 1, int) - (pfc - pv4)) < 1 and abs(nb.rec.regex(MSH, hd, 2) - cv4) < 0.006
+         and abs(nb.rec.regex(MSH, hd, 3) - cfc) < 0.006, "H-D6 cost statement = kf_gap check values")
+    cc = r"C2 ([0-9.]+) %, C3 ([0-9.]+) %"
+    need(abs(nb.rec.regex(MSH, cc, 1) - 100 * c2f / c2t) < 0.051, "H-D6 C2 rate = kf_gap check")
+    nb.regex(g, "rhKfCThreePct", MSH, cc, lambda v: f"{v:g}\\%", 2)
+    nb.regex(g, "rhKfgAlpha", MSH, r"α_KF = (1e-\d+)", f_sci(0), 1)
+    pj = r"CALZ-XT, 각 ([0-9,]+)샷; 기준 누설 ≤ (1e-\d+), 비QND ≤ (\d+) %/(\d+) %"
+    nb.regex(g, "rhPreJobShots", MSH, pj, f_int, 1, int)
+    nb.regex(g, "rhPreJobLeak", MSH, pj, f_sci(0), 2)
+    nb.regex(g, "rhPreJobNonQndLo", MSH, pj, lambda v: f"{v:g}\\%", 3)
+    nb.regex(g, "rhPreJobNonQndHi", MSH, pj, lambda v: f"{v:g}\\%", 4)
+    nb.regex(g, "rhPackageFixes", MSH, r"하드웨어 패키지 수정 (\d+)건", f_int, 1, int)
+    nb.rec.regex(MSH, r"\*\*채택하지 않음:\*\* (프레임 일관성)", 1, cast=str)
+
+    # ---- (4) follow-up F1, part F-A: re-evaluation of public small-key claims ----
+    F = "r8_followup/"
+    RT, RL, RTE, RG = (F + "reeval_tippeconnic/results.json", F + "reeval_lelli/results.json",
+                       F + "reeval_teygu/results.json", F + "reeval_geoalpine/results.json")
+    VF1, VF1B, MF, REPF = (F + "verification_f1/results.json", F + "verification_f1b/results.json",
+                           F + "MILESTONE_F.md", F + "REPORT_F1.md")
+    vd = nb.node(VF1)["verdicts"]
+    need(vd["RE-T"] == "CONFIRMED" and vd["RE-L"] == "CONFIRMED", "V-F1 confirmed RE-T and RE-L")
+    need(nb.get(VF1B, ("RE-TEYGU", "verdict")) == "CONFIRMED" and nb.get(VF1B, ("RE-GEO", "verdict")) == "CONFIRMED",
+         "V-F1b confirmed RE-TEYGU and RE-GEO")
+    need(nb.rec.regex(MF, r"\*\*F-A: (완료)\.\*\*", 1, cast=str) == "완료", "MILESTONE_F.md records F-A as complete")
+    # Tippeconnic (two claims, group orders 2^bits)
+    for b, nm in (("5bit", "Five"), ("6bit", "Six")):
+        pr = ("problem_reconstruction", b)
+        order = nb.num(g, f"rhTipp{nm}Order", RT, pr + ("ORDER",), f_int)
+        qi = nb.num(g, f"rhTipp{nm}Qidx", RT, pr + ("Q_IDX",), f_int)
+        pidx = nb.num(g, f"rhTipp{nm}Pidx", RT, pr + ("P_IDX",), f_int)
+        nb.num(g, f"rhTipp{nm}Claimed", RT, pr + ("claimed_k",), f_int)
+        nb.derived(g, f"rhTipp{nm}Bits", int(round(math.log2(order))), f_int, f"log2 of {RT} :: {' > '.join(pr)} > ORDER")
+        dl = nb.num(g, f"rhTipp{nm}Dlog", RT, pr + ("discrete_log_encoded_by_oracle",), f_int)
+        need(qi == (dl * pidx) % order, f"Tippeconnic {b}: Q_IDX = dlog x P_IDX mod order")
+        t = ("RE-T", "tests", b)
+        nb.num(g, f"rhTipp{nm}IndepP", VF1, t + ("perm_p",), f_fix(3), "V-F1, permutation G-test")
+        nb.num(g, f"rhTipp{nm}EtaUp", VF1, t + ("eta_up95_compiled",), f_fix(4), "V-F1, 95% upper limit of eta")
+        nb.num(g, f"rhTipp{nm}ClaimedLogE", VF1, t + ("ruleS_A_line", "claimed_min_logE"), f_fixs(1))
+        thr = nb.num(g, f"rhTipp{nm}Thr", VF1, t + ("ruleS_A_line", "threshold"), f_fix(2))
+        need(nb.get(VF1, t + ("ruleS_A_line", "certified")) is None
+             and nb.get(VF1, t + ("ruleS_B_ridge", "certified")) is None
+             and nb.get(VF1, t + ("ruleS_A_line", "max_pair_logE")) < thr
+             and nb.get(VF1, t + ("ruleS_B_ridge", "max_pair_logE")) < thr, f"no key certified ({b})")
+        nb.num(g, f"rhTipp{nm}KeysPass", VF1, t + ("top100_distinct_keys_author_order",), f_int,
+               "keys that pass the authors' top-100 criterion on the published data")
+        nb.num(g, f"rhTipp{nm}UnifPass", VF1, t + ("null_uniform_pass_claimed",), f_fix(2 if b == "6bit" else 3))
+        nb.num(g, f"rhTipp{nm}Shots", VF1, ("RE-T", "parse_and_printed_counts", b, "total"), f_int)
+        need(nb.get(VF1, ("RE-T", "ideal_law", b, "P_decode_to_claimed")) < 1e-30, f"noiseless P(claimed) = 0 ({b})")
+        need(nb.get(RT, ("verdict", b, "key_information_detected")) is False, f"no key information ({b})")
+    need(have["bgTippFiveKey"] == nb.get(RT, ("problem_reconstruction", "5bit", "claimed_k"))
+         and have["bgTippFiveOrder"] == nb.get(RT, ("problem_reconstruction", "5bit", "ORDER"))
+         and have["bgTippSixOrder"] == nb.get(RT, ("problem_reconstruction", "6bit", "ORDER")),
+         "Tippeconnic claims = background macros")
+    dd = nb.node(VF1)["RE-T"]["ideal_law"]["5bit"]["author_decode_distribution"]
+    need(list(dd.keys()) == [str(have["bgTippFiveResimKey"])], "noiseless author decode = bgTippFiveResimKey")
+    need(nb.get(VF1, ("RE-T", "ideal_law", "6bit", "P_b_odd")) < 1e-30, "6-bit: noiseless odd-b mass = 0")
+    nb.num(g, "rhTippFiveDecodeMass", VF1, ("RE-T", "ideal_law", "5bit", "author_decode_distribution",
+                                            str(have["bgTippFiveResimKey"])), lambda v: f"{v:g}")
+    tv = [nb.get(RT, ("5bit", "top100_null_uniform_ab_ties", "pass_rate_claimed"))]
+    ts = nb.node(RT)["top100_uniform_tie_sensitivity"]["5bit"]
+    tv += [ts[i]["pass_rate_claimed"] for i in range(len(ts))]
+    nb.derived(g, "rhTippFiveUnifProdLo", min(tv), f_fix(3),
+               f"min of {RT} :: 5bit > top100_null_uniform_ab_ties and top100_uniform_tie_sensitivity > 5bit > [] > pass_rate_claimed")
+    nb.derived(g, "rhTippFiveUnifProdHi", max(tv), f_fix(3), "max of the same (tie-breaking variants)")
+    ctl = nb.node(VF1)["RE-T"]["controls"]
+    nb.derived(g, "rhTippControls", len(ctl), f_int, f"len({VF1} :: RE-T > controls)")
+    nb.derived(g, "rhTippControlsPass", sum(1 for k in ctl.keys() if ctl[k]["k7_in_top100"] is True), f_int,
+               f"count of {VF1} :: RE-T > controls > * > k7_in_top100")
+    # Lelli
+    need(nb.get(RL, ("data_availability", "per_shot_data_published")) is False, "Lelli: no per-shot data")
+    logs = nb.node(VF1)["RE-L"]["logs"]
+    nb.derived(g, "rhLelliLogs", len(logs), f_int, f"len({VF1} :: RE-L > logs)")
+    nb.derived(g, "rhLelliRuns", sum(len(logs[k]) for k in logs.keys()), f_int, f"entries of {VF1} :: RE-L > logs > *")
+    rec = nb.node(VF1)["RE-L"]["reconstruction"]
+    need(all(rec[k]["index_eq_d"] is True and rec[k]["dG_eq_Q"] is True
+             and rec[k]["k_gate_constants"][0] == rec[k]["d_public"] for k in rec.keys()),
+         "Lelli: index of Q = published d = first gate constant, every curve")
+    nb.derived(g, "rhLelliCurves", len(rec), f_int, f"len({VF1} :: RE-L > reconstruction) (index_eq_d for all)")
+    nu = ("RE-L", "noise_null_uniform_bits")
+    for bits, nm in ((have["icLelliBitsLo"], "Lo"), (have["icLelliBitsHi"], "Hi")):
+        k = str(bits)
+        u = nb.num(g, f"rhLelliUnif{nm}", VF1, nu + (k, "P_direct_only"), f_fix(3), "uniform-bit pass rate per run")
+        need(f"{100 * u:.0f}\\%" == nb_tex(nb, {"Lo": "bgLelliRipplePassLo", "Hi": "bgLelliRipplePassHi"}[nm]),
+             "F1 Lelli pass rate rounds to the literature-check value")
+        nb.num(g, f"rhLelliUnifNh{nm}", VF1, nu + (k, "n_times_h"), f_fix(4), "uniform: n x per-shot direct-hit rate")
+        nb.num(g, f"rhLelliNoiselessNP{nm}", VF1, ("RE-L", "noiseless", f"mc_ch{k}_ripple", "n_P_direct_hit"),
+               f_fix(4), "noiseless circuit: n x per-shot direct-hit rate (V-F1 estimator)")
+        nb.num(g, f"rhLelliNoiselessSe{nm}", VF1, ("RE-L", "noiseless", f"mc_ch{k}_ripple", "se"), f_fix(4))
+        nb.num(g, f"rhLelliShots{nm}", VF1, nu + (k, "shots"), f_int)
+    runs6 = logs["challenge_6-multirun.txt"]
+    n6 = len(runs6)
+    s6 = sum(1 for i in range(n6) if runs6[i]["failed"] is False)
+    nb.derived(g, "rhLelliCtlRuns", n6, f_int, f"len({VF1} :: RE-L > logs > challenge_6-multirun.txt)")
+    nb.derived(g, "rhLelliCtlSucc", s6, f_int, "entries with failed = false")
+    nb.num(g, "rhLelliCtlShots", VF1, nu + ("6ctl_8shots", "shots"), f_int)
+    p6 = nb.num(g, "rhLelliCtlUnif", VF1, nu + ("6ctl_8shots", "P_success_direct_plus_pair_MC"), f_fix(3),
+                "uniform-bit pass rate per control run (code-exact procedure)")
+    tail = sum(math.comb(n6, x) * p6 ** x * (1 - p6) ** (n6 - x) for x in range(s6, n6 + 1))
+    nb.derived(g, "rhLelliCtlTail", tail, f_fix(2), "binomial P(X >= rhLelliCtlSucc | rhLelliCtlRuns, rhLelliCtlUnif)")
+    # TEYGU
+    T_ = ("RE-TEYGU",)
+    need(nb.get(RTE, ("code_findings", "circuit_uses_d_or_index")) is False
+         and nb.get(RTE, ("data_availability", "raw_counts_published")) is False, "TEYGU: Q-only oracle, no counts")
+    nb.num(g, "rhTeyguOrder", RTE, ("problem", "group_order"), f_int)
+    mf = re.search(r"over F_(\d+)$", nb.get(RTE, ("problem", "curve")))
+    need(mf, "TEYGU field")
+    nb.derived(g, "rhTeyguField", int(mf.group(1)), f_int, f"parsed from {RTE} :: problem > curve")
+    ks = nb.node(RTE)["problem"]["keys"]
+    nb.derived(g, "rhTeyguKeys", len(ks), f_int, f"len({RTE} :: problem > keys)")
+    nb.derived(g, "rhTeyguCertified", len(nb.node(RTE)["d_certified_keys_under_our_standard"]), f_int,
+               f"len({RTE} :: d_certified_keys_under_our_standard)")
+    pj6 = nb.num(g, "rhTeyguJointP", VF1B, T_ + ("p_joint_randomization",), f_sci(1))
+    need(abs(pj6 * math.factorial(len(ks)) - 1) < 1e-9, "joint randomisation p = 1/6!")
+    nb.derived(g, "rhTeyguPerms", math.factorial(len(ks)), f_int, "rhTeyguKeys factorial")
+    kb = nb.node(VF1B)["RE-TEYGU"]["key_bounds_lp_max_theta"]
+    need(nb.get(VF1B, T_ + ("key2_bound_below_log1e7",)) is True, "TEYGU key-2 bound below the threshold")
+    kmin = min(kb.keys(), key=lambda k: kb[k])
+    nb.derived(g, "rhTeyguWeakKey", int(kmin), f_int, f"argmin over {VF1B} :: RE-TEYGU > key_bounds_lp_max_theta")
+    wb = nb.num(g, "rhTeyguWeakBound", VF1B, T_ + ("key_bounds_lp_max_theta", kmin), f_fix(2))
+    need(wb < have["logThreshold"], "weakest TEYGU key bound below the rule-S threshold")
+    pr_ = nb.node(VF1B)["RE-TEYGU"]["noise_pass_rates"]["uniform128"]["pass_rate_by_true_key"]
+    pos = [pr_[k] for k in pr_.keys() if pr_[k] > 0]
+    nb.derived(g, "rhTeyguUnifLo", min(pos), f_fix(3),
+               f"min of positive {VF1B} :: RE-TEYGU > noise_pass_rates > uniform128 > pass_rate_by_true_key")
+    nb.derived(g, "rhTeyguUnifHi", max(pos), f_fix(3), "max of the same")
+    nb.derived(g, "rhTeyguUnifZeroKeys", sum(1 for k in pr_.keys() if pr_[k] == 0), f_int, "keys with pass rate 0")
+    need(nb.get(VF1B, T_ + ("noise_pass_rates", "uniform128", "P_6of6_exact_product")) == 0, "6/6 never under uniform")
+    nb.num(g, "rhTeyguUnifReps", VF1B, T_ + ("noise_pass_rates", "uniform128", "reps"), f_int)
+    # geoAlpine (Aoki)
+    rc = nb.node(VF1B)["RE-GEO"]["reconstruction"]
+    need(all(rc[k]["first_constant_equals_d"] is True and rc[k]["dG_eq_Q"] is True for k in rc.keys()),
+         "geoAlpine: first adder constant = d, every problem size")
+    need(nb.get(RG, ("summary", "circuit_constants_contain_d_all_runs")) is True
+         and str(nb.get(RG, ("summary", "upstream_statistics_read_expected_d"))).startswith("yes"),
+         "geoAlpine: constants contain d in all runs; statistics read expected_d")
+    nb.derived(g, "rhGeoRuns", len(nb.node(RG)["runs"]), f_int, f"len({RG} :: runs) (constants contain d in all)")
+    ir = nb.node(VF1B)["RE-GEO"]["independence_and_rule_s"]["runs"]
+    ibm = ["IBM-P1", "IBM-R1", "IBM-R2", "IBM-R3"]
+    need(all(ir[k]["platform"] == "ibm_kingston" for k in ibm), "four IBM ibm_kingston runs")
+    ps = [ir[k]["MI_full"][1] for k in ibm]
+    nb.derived(g, "rhGeoIbmRuns", len(ibm), f_int, f"runs {', '.join(ibm)} of {VF1B} :: RE-GEO > independence_and_rule_s")
+    nb.derived(g, "rhGeoIbmPLo", min(ps), f_fix(2),
+               f"min over {VF1B} :: RE-GEO > independence_and_rule_s > runs > IBM-* > MI_full > [1]")
+    nb.derived(g, "rhGeoIbmPHi", max(ps), f_fix(2), "max of the same")
+    need(all(ir[k]["rule_A"]["frac_splits_certify_true"] == 0 and ir[k]["rule_B"]["frac_splits_certify_true"] == 0
+             and ir[k]["rule_A"]["frac_splits_certify_other"] == 0 and ir[k]["rule_B"]["frac_splits_certify_other"] == 0
+             for k in ibm), "no IBM run certifies any key")
+    lr = ("RE-GEO", "large_runs_exact_law")
+    nb.num(g, "rhGeoNineteenPA", VF1B, lr + ("19bit_t12", "true_key", "p"), f_fix(2))
+    nb.num(g, "rhGeoNineteenPB", VF1B, lr + ("19bit_t14", "true_key", "p"), f_fix(2))
+    nb.num(g, "rhGeoTwentyTwoP", VF1B, lr + ("22bit_t12", "true_key", "p"), f_fix(3))
+    for nm, k in (("Nineteen", "19bit_t12"), ("TwentyTwo", "22bit_t12")):
+        mb = re.fullmatch(r"(\d+)bit_t\d+", k)
+        nb.derived(g, f"rhGeo{nm}Bits", int(mb.group(1)), f_int, f"parsed from key name {VF1B} :: {' > '.join(lr)} > {k}")
+    sf = ("RE-GEO", "success_flag_uniform", "n7_t6_N1024")
+    need(nb.get(VF1B, sf + ("success",)) == nb.get(VF1B, sf + ("reps",)), "n = 7 success flag always set")
+    nb.num(g, "rhGeoFlagReps", VF1B, sf + ("reps",), f_int)
+    nb.num(g, "rhGeoFlagThirtyOne", VF1B, ("RE-GEO", "success_flag_uniform", "n31_t8_N1024", "rate"), f_fix(3))
+    th = ("RE-GEO", "null_pass_rates", "their_rule")
+    u1 = [nb.get(VF1B, th + (k, "S1_LR", "rate")) for k in ("N1_N294", "N1_N512")]
+    nb.derived(g, "rhGeoSOneUnifLo", min(u1), f_pct(1),
+               f"min of {VF1B} :: RE-GEO > null_pass_rates > their_rule > N1_N294|N1_N512 > S1_LR > rate")
+    nb.derived(g, "rhGeoSOneUnifHi", max(u1), f_pct(1), "max of the same")
+    ck = "N4_N512_eps0.2"
+    nb.num(g, "rhGeoSOneCopy", VF1B, th + (ck, "S1_LR", "rate"), f_pct(1), "key-free copy noise")
+    nb.derived(g, "rhGeoCopyEps", float(re.search(r"eps([0-9.]+)$", ck).group(1)), lambda v: f"{v:g}",
+               f"parsed from key name {VF1B} :: {' > '.join(th)} > {ck}")
+    sm = nb.node(RG)["summary"]
+    need(len(sm["certified_A_fullwidth"]) == 0 and len(sm["certified_B_index_posthoc"]) > 0,
+         "emulator data: only the post-hoc analysis B certifies")
+    rsb = ("RE-GEO", "null_pass_rates", "rule_s_B", ck)
+    co = nb.get(VF1B, rsb + ("cert_other",))
+    nb.derived(g, "rhGeoRuleSWrong", co / nb.get(VF1B, rsb + ("reps",)), f_pct(1),
+               f"{VF1B} :: {' > '.join(rsb)} > cert_other / reps (our rule-S-type decision, wrong key)")
+    nb.num(g, "rhGeoRuleSWrongProd", RG, ("summary", "rule_s_B_cert_rates_keyfree", ck), f_pct(1))
+
+    # ---- (5) follow-up F1, part F-B: first frontier prediction ---------------
+    FC, FS = F + "frontier_curves/results.json", F + "frontier_stats/results.json"
+    need(vd["FR-C"] == "CONFIRMED" and vd["FR-S"] == "CONFIRMED", "V-F1 confirmed FR-C / FR-S (checked scope)")
+    rows = nb.node(FC)["prediction"]["rows"]
+    rs = sorted(int(k) for k in rows.keys())
+    nb.derived(g, "rhFrRLo", rs[0], f_int, f"min key of {FC} :: prediction > rows")
+    nb.derived(g, "rhFrRHi", rs[-1], f_int, f"max key of {FC} :: prediction > rows")
+    nb.derived(g, "rhFrROrders", len(rs), f_int, f"number of keys of {FC} :: prediction > rows")
+    need(rs[0] == have["numGroupOrder"], "frontier starts at our group order")
+
+    def fits(r, sc_, bl):
+        des = rows[str(r)]["designs"]
+        return sorted(d_ for d_ in des.keys() if d_.startswith("H-direct-like")
+                      and des[d_][sc_][bl]["budget_B_all_keys"]["fits"] is True)
+
+    rmax = {}
+    for sc_, scn in (("K-median", "Kmedian"), ("K-good", "Kgood")):
+        for bl, bln in (("opt", "Opt"), ("cons", "Cons")):
+            ok = [r for r in rs if fits(r, sc_, bl)]
+            need(ok and ok == [r for r in rs if r <= max(ok)], f"frontier {sc_}/{bl}: fitting orders contiguous")
+            rmax[(sc_, bl)] = max(ok)
+            nb.derived(g, f"rhFrMax{scn}{bln}", max(ok), f_int,
+                       f"largest r of {FC} :: prediction > rows > r > designs > H-direct-like* > {sc_} > {bl} > "
+                       f"budget_B_all_keys > fits")
+    ro = r"낙관 블록 가정이면 K-median에서 r ≤ (\d+), K-good에서 r ≤ (\d+)가 인증 후보다"
+    rc_ = r"검증된 블록으로는 r = (\d+)\(측정 회로\)과 r = (\d+)\(K-good\)만"
+    need((nb.rec.regex(REPF, ro, 1, int), nb.rec.regex(REPF, ro, 2, int))
+         == (rmax[("K-median", "opt")], rmax[("K-good", "opt")])
+         and nb.rec.regex(REPF, rc_, 1, int) == rmax[("K-median", "cons")]
+         and nb.rec.regex(REPF, rc_, 2, int) == rmax[("K-good", "cons")], "frontier maxima = REPORT_F1.md")
+    lim = {}
+    for sc_, scn, bl, bln in (("K-median", "Kmedian", "opt", "Opt"), ("K-good", "Kgood", "opt", "Opt"),
+                              ("K-good", "Kgood", "cons", "Cons")):
+        r = rmax[(sc_, bl)]
+        d_ = fits(r, sc_, bl)[0]
+        e = ("prediction", "rows", str(r), "designs", d_, sc_, bl)
+        lim[(sc_, bl)] = e
+        nb.num(g, f"rhFr{scn}{bln}NNinety", FC, e + ("n90_methodB",), f_int, f"r = {r}, {d_}")
+        nb.num(g, f"rhFr{scn}{bln}Sec", FC, e + ("budget_B_all_keys", "seconds"), f_int,
+               "base R5 model, all keys and two KATs")
+        nb.num(g, f"rhFr{scn}{bln}SecPess", FC, e + ("budget_B_all_keys_pess", "seconds"), f_int, "pessimistic model")
+        nb.num(g, f"rhFr{scn}{bln}B", FC, e + ("B",), f_int, "CZ per block")
+        if bl == "opt":
+            bk = "breakeven_B_Hlike44_allkeys" if "(4,4)" in d_ else "breakeven_B_Hlike_allkeys"
+            nb.num(g, f"rhFr{scn}{bln}BStar", FC, ("prediction", "rows", str(r), bk, sc_, "B_star"), f_int,
+                   "break-even CZ per block (all keys, base budget)")
+            need(nb.get(FC, e + ("methodB_extrapolated",)) is False, f"opt limit {sc_} not extrapolated")
+        else:
+            need(nb.get(FC, e + ("methodB_extrapolated",)) is True, "cons K-good limit is extrapolated (text says so)")
+    need(nb.get(FC, lim[("K-good", "opt")] + ("budget_B_all_keys_pess", "fits")) is False
+         and nb.get(FC, lim[("K-median", "opt")] + ("budget_B_all_keys_pess", "fits")) is True,
+         "text: the K-good limit fits only the base budget; the K-median limit fits both")
+    rk = str(rmax[("K-median", "opt")])
+    hb = rows[rk]["designs"]["H-direct-like"]["K-median"]
+    nb.derived(g, "rhFrConsBlockRatio", hb["cons"]["B"] / hb["opt"]["B"], f_fix(1),
+               f"{FC} :: prediction > rows > {rk} > designs > H-direct-like > K-median > cons > B / opt > B")
+    aa = nb.node(FS)["alpha_allocation"]
+    i31 = _first(range(len(aa)), lambda i: aa[i]["r"] == rs[-1])
+    i11 = _first(range(len(aa)), lambda i: aa[i]["r"] == have["numGroupOrder"])
+    need(all(abs(aa[i]["A_per_key_bound"] - have["boundPerKey"]) < 1e-15 for i in range(len(aa)))
+         and aa[i11]["A_alpha1"] == have["alphaOne"], "rule S-g: per-key bound for every r; r = 11 is v2")
+    nb.num(g, "rhFrThrHi", FS, ("alpha_allocation", i31, "A_thr1_nats"), f_fix(3), f"pair threshold at r = {rs[-1]}")
+    nb.num(g, "rhFrAlphaHi", FS, ("alpha_allocation", i31, "A_alpha1"), f_sci(2), f"alpha1 at r = {rs[-1]}")
+    pw = nb.node(FS)["power"]
+    af = [pw[k]["alpha_factor"] for k in pw.keys() if k.endswith(f"|{rs[-1]}")]
+    nb.derived(g, "rhFrMultLo", min(af), f_fix(3), f"min over {FS} :: power > *|{rs[-1]} > alpha_factor")
+    nb.derived(g, "rhFrMultHi", max(af), f_fix(3), "max of the same")
+
+    # ---- consistency with the intro owner's macros for the same quantities ----
+    for a, b in (("rhTippFiveIndepP", "icTippIndepPLo"), ("rhTippSixIndepP", "icTippIndepPHi"),
+                 ("rhTippFiveEtaUp", "icTippEtaUpLo"), ("rhTippSixEtaUp", "icTippEtaUpHi"),
+                 ("rhTippFiveBits", "icTippBitsLo"), ("rhTippSixBits", "icTippBitsHi"),
+                 ("rhTeyguKeys", "icTeyguKeys"), ("rhTeyguCertified", "icTeyguCertified"),
+                 ("rhTeyguJointP", "icTeyguJointP"), ("rhFrRHi", "icFrRMax"),
+                 ("rhKfTargetsOnlyTrials", "icKfTargetOnlyCampaigns"),
+                 ("rhKfTargetsOnlyFcKfg", "icKfTargetOnlyFalseCert"), ("rhKfTargetsOnlyEps", "icKfTargetOnlyEps"),
+                 ("rhVFourOnePending", "icVFourOnePending")):
+        ta, tb = nb_tex(nb, a), nb_tex(nb, b)
+        need(tb is None or ta == tb, f"{a} = {b} ({ta} vs {tb})")
+
+
+# ---- (2) extra parallel-judge numbers, gated with the M4H verdict ------------
+def _m4h_par_list(c, key, pat):
+    """(match, source) of the first string in V_EVAL3_PAR :: key (a list of strings) matching pat."""
+    lst = c.nb.get(V_EVAL3_PAR, (key,))
+    for i in range(len(lst)):
+        m = re.search(pat, lst[i])
+        if m:
+            return m, f"{V_EVAL3_PAR} :: {key} > {i} :: regex /{pat}/"
+    raise ValueError(f"pattern not found in parallel judge {key}: {pat!r}")
+
+
+@m4h_spec("MfourHRhParHOneMutations", "parallel judge H1: mutated blocks rejected (all tested)", f_int)
+def _m4h_rh_h1m(c):
+    pat = r"mutations (\d[\d,]*)/(\d[\d,]*) rejected"
+    a, src = _m4h_par(c, "H1", pat, 1, int)
+    m4h_need(a == _m4h_par(c, "H1", pat, 2, int)[0], "all mutations rejected (parallel judge)")
+    return a, src
+
+
+@m4h_spec("MfourHRhParHOneTvd", "parallel judge H1: max noiseless TVD incl. QASM3 re-parse", f_sci(1))
+def _m4h_rh_h1t(c):
+    v, src = _m4h_par(c, "H1", r"noiseless max TVD ([0-9.]+e-\d+)")
+    m4h_need(v <= c.have["critCtvd"], "<= critCtvd")
+    return v, src
+
+
+@m4h_spec("MfourHRhParHTwoPins", "parallel judge H2: pinned sha256 values of rev 1 that match (all)", f_int)
+def _m4h_rh_h2p(c):
+    pat = r"pins rev1 (\d+)/(\d+)"
+    a, src = _m4h_par(c, "H2", pat, 1, int)
+    m4h_need(a == _m4h_par(c, "H2", pat, 2, int)[0], "all pins match")
+    return a, src
+
+
+@m4h_spec("MfourHRhParHTwoTamper", "parallel judge H2: tamper cases behaving as expected (all)", f_int)
+def _m4h_rh_h2t(c):
+    pat = r"tamper (\d+)/(\d+) as expected"
+    a, src = _m4h_par(c, "H2", pat, 1, int)
+    m4h_need(a == _m4h_par(c, "H2", pat, 2, int)[0], "all tamper cases")
+    return a, src
+
+
+@m4h_spec("MfourHRhParHTwoLeakFiles", "parallel judge H2: files in the leak search (0 LEAK)", f_int)
+def _m4h_rh_h2l(c):
+    pat = r"leak search ([\d,]+) files: (\d+) LEAK"
+    v, src = _m4h_par(c, "H2", pat, 1, int)
+    m4h_need(_m4h_par(c, "H2", pat, 2, int)[0] == 0, "0 LEAK")
+    return v, src
+
+
+@m4h_spec("MfourHRhParHSixRuns", "parallel judge H6: audited analyst runs in empty directories (0 violations)", f_int)
+def _m4h_rh_h6(c):
+    pat = r"(\d+)/(\d+) audited runs in empty dirs with (\d+) violations"
+    a, src = _m4h_par(c, "H6", pat, 1, int)
+    m4h_need(a == _m4h_par(c, "H6", pat, 2, int)[0] and _m4h_par(c, "H6", pat, 3, int)[0] == 0, "all runs clean")
+    return a, src
+
+
+@m4h_spec("MfourHRhParCliffFactor", "parallel judge H3 (report only): degradation factor between x1.5 and x2",
+          _m4h_g)
+def _m4h_rh_cf(c):
+    return _m4h_par(c, "H3", r"x(\d\.\d+) (0\.\d+) \(rev1\)", 1)
+
+
+@m4h_spec("MfourHRhParCliffP", "parallel judge H3 (report only): P(success) at that factor, rev 1", f_fix(4))
+def _m4h_rh_cp(c):
+    return _m4h_par(c, "H3", r"x(\d\.\d+) (0\.\d+) \(rev1\)", 2)
+
+
+@m4h_spec("MfourHRhParCliffMargin", "parallel judge: smallest correct-key pair-test margin at x1.5 (nats)",
+          f_fix(2))
+def _m4h_rh_cm(c):
+    m, src = _m4h_par_list(c, "open_issues", r"min correct-key pair margin at x1\.5 ([0-9.]+) nats")
+    return float(m.group(1)), src
+
+
+_RH_REV0 = r"Job-B-only stage-constant errors \((\d[\d,]*)/(\d[\d,]*) total incl\. swap\)"
+
+
+@m4h_spec("MfourHRhParRevZeroFc", "parallel judge H8: false certifications that the rev-0 replica rule let "
+          "through (Job-B-only swap and stage-constant errors)", f_int)
+def _m4h_rh_rzf(c):
+    m, src = _m4h_par_list(c, "disagreements", _RH_REV0)
+    return int(m.group(1).replace(",", "")), src + " group 1"
+
+
+@m4h_spec("MfourHRhParRevZeroTrials", "parallel judge H8: campaigns in that rev-0 comparison", f_int)
+def _m4h_rh_rzt(c):
+    m, src = _m4h_par_list(c, "disagreements", _RH_REV0)
+    return int(m.group(2).replace(",", "")), src + " group 2"
+
+
+_build_paper_before_results_hw_v03 = build_paper
+
+
+def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (see block comment above)
+    _build_paper_before_results_hw_v03(nb)
+    build_results_hw_v03(nb)
+
+
 if __name__ == "__main__":
     main()

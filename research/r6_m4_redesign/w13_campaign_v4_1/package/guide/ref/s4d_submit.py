@@ -20,8 +20,8 @@ w13 additions (PART fixes; H-D6):
   * the audit receipt must show the registered audit AND the mandatory hardened ISA audit clean (s4c_audit.py);
   * the first job (and any submission with --submit / --offline) needs --public-run-files HEX: the sha256 of
     $WS/publish/RUN_FILES.sha256 as READ BACK FROM THE PUBLIC RECORD (registration + run files published before data);
-  * v4.1, first job: the calibration pre-job report (s3c_calib.py) must say GO for the same backend and placement and
-    be at most v41.calib_prejob.max_age_h old; DO_NOT_START or a missing report -> refused (do not start);
+  * v4.1, first job: the calibration pre-job report (s3c_calib.py) must say START for the same backend and placement
+    and be at most v41.calib_prejob.max_age_h (2 h) old; DO_NOT_START or a missing report -> refused (do not start);
   * v4.1, PUB-order job (Job B): the PUBs are submitted in the referee's sealed random order (s4p_order.py draw); the
     order file must match its commitment, and --public-order-commitment HEX (read back from the public record) must
     equal it.  The exported shot file stays in REGISTERED order (s4e_fetch.py restores it by circuit metadata id).
@@ -157,14 +157,17 @@ def main(argv=None):
         rep = H.load_json(cr)
         age_h = (datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.strptime(
             rep["time_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)).total_seconds() / 3600
-        if rep.get("verdict") != "GO":
+        if rep.get("offline") and not a.offline:
+            raise SystemExit("REFUSED (v4.1): the calibration pre-job report is an OFFLINE rehearsal report")
+        if rep.get("verdict") != "START":
             raise SystemExit(f"REFUSED (v4.1): calibration pre-job says {rep.get('verdict')}: {rep.get('reasons')} "
                              "-> do not start (no data, no conclusion)")
         if rep.get("backend") != isa_man["backend"] or list(rep.get("placement", [])) != list(isa_man["placement"]):
             raise SystemExit("REFUSED (v4.1): the calibration pre-job ran on another backend or placement")
-        if age_h > float(v["calib_prejob"].get("max_age_h", 24)):
-            raise SystemExit(f"REFUSED (v4.1): the calibration pre-job is {age_h:.1f} h old (max "
-                             f"{v['calib_prejob'].get('max_age_h', 24)} h); run it again the same day")
+        if age_h > float(v["calib_prejob"].get("max_age_h", 2)):
+            raise SystemExit(f"REFUSED (v4.1): the pre-job verdict is {age_h:.1f} h old (max "
+                             f"{v['calib_prejob'].get('max_age_h', 2)} h); Job A must follow the pre-job verdict within "
+                             "the registered window (repeat the pre-job only if the allowance rule still holds)")
         calib = dict(verdict=rep["verdict"], report_sha256=H.sha256_file(cr), age_h=round(age_h, 2))
     plan = dict(step="s4d_submit_plan", time_utc=H.now_utc(), job=a.job, campaign_sha256=csha, n_pubs=len(pubs),
                 shots_total=sum(shots), cap_s=cap, registered_cap_s=job["max_execution_time_s"],

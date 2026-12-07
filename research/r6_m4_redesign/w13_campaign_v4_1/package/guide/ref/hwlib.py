@@ -120,7 +120,9 @@ V41_DEFAULT = {
     "kfg": {"enabled": True, "alpha_kf": 1e-3, "module": PKG_REL + "/guide/ref/kfg_v41.py",
             "on_gate_job": "STOP", "on_later_job": "INVALID"},
     "pub_order": {"jobs": ["B"], "mode": "sealed_runtime"},
-    "calib_prejob": {"required": True, "manifest": PKG_REL + "/guide/calib/calib_manifest.json", "max_age_h": 24},
+    # block: rehearsal stand-in; a registration with a "calibration_prejob" block overrides it (s3c_calib.block)
+    "calib_prejob": {"required": True, "block": PKG_REL + "/guide/calib/calib_prejob_block_rehearsal.json",
+                     "max_age_h": 2},
 }
 
 
@@ -768,11 +770,9 @@ def inventory_files(cfg):
     if v.get("kfg", {}).get("module"):
         out.append(v["kfg"]["module"])
     cp = v.get("calib_prejob") or {}
-    if cp.get("manifest"):
-        man = load_json(rp(cfg, cp["manifest"]))
-        base = os.path.dirname(cp["manifest"])
-        out.append(cp["manifest"])
-        out += [f"{base}/{c['file']}" for c in man["circuits"]]
+    if cp.get("block"):
+        out.append(cp["block"])
+        out += [p["circuit"] for p in load_json(rp(cfg, cp["block"]))["pubs"]]
     return sorted(set(out))
 
 

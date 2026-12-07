@@ -70,8 +70,8 @@ def main(argv=None):
                 v41_problems.append(f"v41 block lacks {key}")
         if vb.get("kfg", {}).get("enabled") and not os.path.exists(H.rp(cfg, vb["kfg"]["module"])):
             v41_problems.append("KF-G module missing")
-        if vb.get("calib_prejob", {}).get("manifest") and not os.path.exists(H.rp(cfg, vb["calib_prejob"]["manifest"])):
-            v41_problems.append("calibration pre-job manifest missing")
+        if vb.get("calib_prejob", {}).get("block") and not os.path.exists(H.rp(cfg, vb["calib_prejob"]["block"])):
+            v41_problems.append("calibration pre-job block missing")
         for j in vb.get("pub_order", {}).get("jobs", []):
             if j not in [x["name"] for x in campaign["jobs"]] or j == H.first_job(campaign):
                 v41_problems.append(f"PUB-order job {j} is not a registered later job")
