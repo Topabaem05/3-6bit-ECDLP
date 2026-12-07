@@ -1,5 +1,53 @@
 {
   "figures": {
+    "fig10_stress_v41": {
+      "script": "r6_m4_redesign/paper/figures/scripts/fig10_stress_v41.py",
+      "script_sha256": "fb96ec773a4c10e719ec185493b7f41509170530ca054ad9be74853918a219ae",
+      "figlib_sha256": "cd5962bbfbad8e57915bccfe1171f1888322f7ab6920ece8b37bf12021974bf2",
+      "outputs": [
+        {
+          "path": "r6_m4_redesign/paper/figures/fig10_stress_v41.png",
+          "sha256": "f1acf6924edc7b7ab38906ee50cd8fc81f1256007fa57dabbee5aa15f1ab676d"
+        },
+        {
+          "path": "r6_m4_redesign/paper/figures/fig10_stress_v41.pdf",
+          "sha256": "d0236c7134f65f3db425314afe8f2cc93ce156e741036b604304aacad417c8e5"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "r6_m4_redesign/verification/v_eval4/results.json",
+          "sha256": "a5c113f1861a9c929e00d61c5114c951a8e8e90f457527ae3df82d289d813bbe",
+          "keys": [
+            "criteria/H8/deciding"
+          ]
+        },
+        {
+          "path": "r6_m4_redesign/w13_campaign_v4_1/protocol/results.json",
+          "sha256": "8dfb95f1bdf8dfceddb5d1a734f6ecabc7730c04c4fef15f199eb666f39e77ea",
+          "keys": [
+            "item1_kf_g/alpha_KF",
+            "simulation_only",
+            "stress/[]/point",
+            "stress/[]/raw_false_v4",
+            "stress/[]/raw_false_v41",
+            "stress/[]/setting",
+            "stress/[]/trials",
+            "stress/[]/v41_false_cert",
+            "stress/[]/v41_wilson95/[]",
+            "stress/[]/v4_false_cert",
+            "stress/[]/v4_wilson95/[]",
+            "submitted_to_ibm"
+          ]
+        }
+      ],
+      "caption_draft": "Key-free stress families (producer simulation of 18 stress points, campaign v4.1 protocol part; simulation only): share of campaigns that report a false certification under the frozen v4 rev 1 rules and under v4.1, evaluated on the same simulated records (slot rows: separate draws for the registered and the random Job B order). (a) The same constructed or physically motivated key-free map on every PUB: rev 1 leaks at three points (worst 140 of 20,000 campaigns, map v <- 10u at K-good; map v <- 2u + 8: 13 of 10,000); v4.1 reports none, because KF-G (alpha_KF = 0.001) fires in Job A and Job B. (b) Noise tied to Job B slots 0-9: 4,000 of 4,000 under rev 1 (targets always first) and 199 under v4.1 (random order and KF-G in Job B): reduced, not removed. (c) Noise on the target circuits only: 1,000 of 1,000 under both; no gate sees it. Grey ticks: rule S alone before any gate. The criterion verifier of H8 (V-eval4) found, on its own 83,590 campaigns in 103 scoped scenarios, 85 false certifications under the rev-1 rules and none under v4.1. The noise families are assumptions without hardware evidence.",
+      "notes": [
+        "Producer numbers (w13_campaign_v4_1/protocol p4_stress); the independent H8 verifier totals are quoted from verification/v_eval4/results.json only in the note.",
+        "Slot rows: rev 1 and v4.1 use separate Job B draws (registered vs random order); raw (rule S alone) counts differ there and both are drawn."
+      ],
+      "not_made": []
+    },
     "fig1_concept": {
       "script": "r6_m4_redesign/paper/figures/scripts/fig1_concept.py",
       "script_sha256": "4e086cc2998a89a28b1decb24ef12dc6cc1303128cc8519f946ac987802d7604",

@@ -118,7 +118,7 @@ def brute_probs(ops, nz, edge_hz, shift_hz=None):
             p0 = psi * (~m1)[:, None]
             p1 = psi * m1[:, None]
             psi = np.concatenate([p0, p1], axis=1)
-            rec = [dict(r, **{op[2]: 0}) for r in rec] + [dict(r, **{op[2]: 1}) for r in rec]
+            rec = [{**r, op[2]: 0} for r in rec] + [{**r, op[2]: 1} for r in rec]
         elif k == "if":
             sel = np.array([r[op[1]] == 1 for r in rec])
             if sel.any():

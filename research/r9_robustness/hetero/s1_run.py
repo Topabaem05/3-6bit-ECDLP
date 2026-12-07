@@ -136,7 +136,9 @@ def _init():
 def main():
     name = sys.argv[1]
     sc = SC.ALL[name]
-    n = int(sys.argv[2]) if len(sys.argv) > 2 else (sc.get("T", 2000) if sc["type"] == "fixed" else 250)
+    n = int(sys.argv[2]) if len(sys.argv) > 2 else 0
+    if n <= 0:
+        n = sc.get("T", 2000) if sc["type"] == "fixed" else 250
     nw = min(2, int(sys.argv[3]) if len(sys.argv) > 3 else 2)
     chunk = int(sys.argv[4]) if len(sys.argv) > 4 else 10
     max_sec = float(sys.argv[5]) if len(sys.argv) > 5 else 840.0
