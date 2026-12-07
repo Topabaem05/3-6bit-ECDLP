@@ -305,7 +305,7 @@ def main(argv=None):
     H.say(f"CAMPAIGN OUTCOME: {res['outcome']}  ({res.get('reason')})")
     H.say(f"certified correct {res.get('n_certified_correct')}/{res.get('n_targets')}, false certifications reported "
           f"{res.get('n_false_reported')}, duplicate block {summ.get('duplicate')}, randomisation "
-          f"{None if not rnd else (rnd['M_obs'], rnd['p'])}  -> publish/outcome.json sha256 {sha}")
+          f"{None if not rnd else (rnd.get('M_obs'), rnd.get('p'))}  -> publish/outcome.json sha256 {sha}")
     _ = math
     return 0
 

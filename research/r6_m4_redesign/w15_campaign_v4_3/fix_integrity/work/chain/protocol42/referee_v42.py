@@ -320,11 +320,14 @@ def unseal(ctx, pre, decodes, kfgs, shot_paths, psi_map, open_sigma, sealed_orde
             st = ctx.RX.target_statuses_v42(cert, true_map)
         except Exception as exc:                  # v4.3 (H-D8 item 5): a p failure never aborts the per-target verdict
             st = ctx.RX.target_statuses_v42(cert, true_map, compute_p=False)   # statuses only; raises if THEY fail
-            st["randomisation"] = dict(computed=False, p="NOT COMPUTED", p_float=None, log10_p=None,
-                                       error_type=type(exc).__name__, error=type(exc).__name__,
-                                       reason="P_COMPUTATION_RAISED_IN_target_statuses_v42",
-                                       note="statistic NOT COMPUTED (fail closed, no claim); statuses and outcome "
-                                            "are unaffected")
+            why = "P_COMPUTATION_RAISED_IN_target_statuses_v42"
+            try:
+                st["randomisation"] = ctx.RX.not_computed_record(st["blocked"]["cert"], true_map, None, exc=exc,
+                                                                 reason=why)
+            except Exception:
+                st["randomisation"] = dict(computed=False, p="NOT COMPUTED", p_float=None, log10_p=None, M_obs=None,
+                                           r_certified=None, error_type=type(exc).__name__,
+                                           error=type(exc).__name__, reason=why)
         if not ctx.dup_enabled:
             raise RuntimeError("randomisation without duplicate block is not a registered combination")
         rows = {}

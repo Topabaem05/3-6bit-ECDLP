@@ -12,6 +12,14 @@ lies inside --base, is not inside the research repository, and holds no non-rehe
 record whose IBM job id is not a stub / offline id (never point --base at a real run).
 Output JSON: per step script, arguments (paths masked), exit code, expected exit, ok; per branch the checks; no ID, no
 key.
+w15 FIXER sigma (V-eval5 H2-f): phase "package" (part of "all") closes out EVERY branch workspace that has no outcome
+yet (s4g_referee.py final, with the public commitments of the jobs that have data) and packages it (s6_package.py),
+with the instance's SIGMA seal files made UNREADABLE (mode 000) for the whole phase -- a close-out or package that
+tried to open SIGMA would fail; per workspace it records the outcome, whether SIGMA was opened, whether a verdict was
+due, the sigma-hygiene scan and the publishable file list (the sigma-enumeration leak test of fix_sigma/tests runs over
+these return packages).  B34 now needs a FRESH re-blinded instance (the rehearsal instance is burned by the happy
+path); B39 tests the instance reuse rule (stopped attempt -> SIGMA closed -> instance reusable; recorded release ->
+burned -> refused).
 """
 import argparse
 import json
@@ -172,6 +180,77 @@ class Rehearsal:
     def outcome(self, ws):
         p = os.path.join(ws, "publish", "outcome.json")
         return H.load_json(p) if os.path.exists(p) else None
+
+    def fresh_instance(self, name):
+        """A new throw-away re-blinded instance of the BASE registration (registered tool) inside --base."""
+        d = os.path.join(self.base, name)
+        self.rm(d)
+        tool = os.path.join(H.PKG_DEFAULT, "secrets", "reblind_v4x.py")
+        r = subprocess.run([self.py, "-I", "-B", tool, "prepare", "--registration", self.reg, "--registration-sha256",
+                            self.a.registration_sha256, "--out", d], capture_output=True, text=True, cwd=self.base,
+                           env={"PATH": "/usr/bin:/bin", "HOME": os.environ.get("HOME", "/tmp")})
+        if r.returncode != 0:
+            raise SystemExit(f"fresh instance {name} not made: {(r.stdout + r.stderr)[-400:]}")
+        return d
+
+    # ------------------------------------------------------------------------------------------ package every branch
+    def package_all(self):
+        """w15 FIXER sigma: close out and package EVERY branch workspace (SIGMA seal files of the rehearsal instance
+        unreadable for the whole phase)."""
+        out = {}
+        wsd = os.path.join(self.base, "ws")
+        sig = []
+        if self.inst:
+            sd = os.path.join(self.inst, "referee_sigma")
+            sig = [os.path.join(sd, f) for f in os.listdir(sd)]
+        modes = {f: os.stat(f).st_mode & 0o777 for f in sig}
+        try:
+            for f in sig:
+                os.chmod(f, 0)
+            for name in sorted(os.listdir(wsd)):
+                ws = os.path.join(wsd, name)
+                if not os.path.exists(os.path.join(ws, "run_config.json")):
+                    continue
+                stub = os.path.join(self.base, "stubs", name)
+                stub = stub if os.path.isdir(stub) else None
+                row = dict(had_outcome=self.outcome(ws) is not None, had_return=os.path.exists(os.path.join(ws, "return")))
+                cfg = H.load_json(os.path.join(ws, "run_config.json"))
+                tampered = False
+                try:
+                    H.load_config(ws, verify=True)
+                except SystemExit as exc:
+                    tampered = True
+                    row["config_refused"] = str(exc)[:160]
+                if not row["had_outcome"]:
+                    jobs = [j for j in ("A", "B") if os.path.exists(os.path.join(ws, "handoff", f"decode_{j}.json"))
+                            and os.path.exists(os.path.join(ws, "publish", f"commitments_{j}.txt"))]
+                    pf = self.pubfiles(ws, jobs) if jobs and not tampered else []
+                    rec, _o = self.call(stub, "s4g_referee.py", "--ws", ws, "final", *pf, expect=1 if tampered else 0,
+                                        tag=f"package phase: close-out {name}")
+                    row["final_exit"] = rec["exit"]
+                if not row["had_return"]:
+                    rec, o = self.call(stub, "s6_package.py", "--ws", ws, expect=1 if tampered else 0,
+                                       tag=f"package phase: s6 {name}")
+                    row["package_exit"] = rec["exit"]
+                o = self.outcome(ws)
+                ev = [e["step"] for e in H.events(ws)]
+                due = H.verdict_due(H.load_json(H.rp(cfg, cfg["campaign"])), ws)
+                hp = os.path.join(ws, "return", "sigma_hygiene.json")
+                hy = H.load_json(hp) if os.path.exists(hp) else None
+                row.update(outcome=(o or {}).get("outcome"), verdict_due=due,
+                           sigma_opened="sigma_seal_opened" in ev,
+                           opened_map=os.path.exists(os.path.join(ws, "referee_sealed", "opened_map.json")),
+                           hygiene_findings=None if hy is None else hy["hygiene"]["n_findings"],
+                           leakscan_exit=None if hy is None else hy["leakscan_exit"],
+                           packaged=hy is not None, tampered_config=tampered)
+                row["ok"] = (tampered and not row["packaged"]) or (
+                    row["packaged"] and row["hygiene_findings"] == 0 and row["leakscan_exit"] == 0 and
+                    row["sigma_opened"] == due and row["opened_map"] == due)
+                out[name] = row
+        finally:
+            for f, m in modes.items():
+                os.chmod(f, m)
+        return out
 
     def stopped(self, ws):
         return [e for e in H.events(ws) if e["step"] == "attempt_stop"]
@@ -712,7 +791,18 @@ class Rehearsal:
             ws = R.ws("b34")
             R.rm(ws)
             st = R.stub("b34", dict(pending_reads={}, usage_pending_reads={}))
-            R.preflight(st, ws, extra=("--prior-attempt-ws", prior))
+            burned_refused = None
+            if R.inst:                       # w15 FIXER sigma S4: the rehearsal instance is BURNED by the happy path
+                _, o0 = R.preflight(st, ws, extra=("--prior-attempt-ws", prior), expect=1,
+                                    tag="same burned instance refused (reuse rule)")
+                burned_refused = "BURNED" in o0 and not os.path.exists(os.path.join(ws, "run_config.json"))
+                R.rm(ws)
+                inst2 = R.fresh_instance("inst_b34")
+                R.call(st, "s0_preflight.py", "--ws", ws, "--rehearsal", "--instance", inst2, "--campaign-sha256",
+                       H.load_json(os.path.join(inst2, "INSTANCE.json"))["derived_sha256"], "--prior-attempt-ws", prior,
+                       tag="preflight on a fresh instance with the prior attempt")
+            else:
+                R.preflight(st, ws, extra=("--prior-attempt-ws", prior))
             pre = H.load_json(os.path.join(ws, "operator", "preflight.json"))
             R.call(st, "s3_probe.py", "--ws", ws, "declare", "--set", "P1,P1b,P2")
             snapdir = os.path.join(R.base, "ckpt", "T1", "ws", "operator")
@@ -720,9 +810,52 @@ class Rehearsal:
             R.call(st, "s3_probe.py", "--ws", ws, "build", "--job", "P1", "--backend", "ibm_kingston")
             _, out = R.call(st, "s3_probe.py", "--ws", ws, "submit", "--job", "P1", "--backend", "ibm_kingston",
                             "--confirm", "P1", "--public-run-files", R.rf(ws), expect=1, tag="same-window repeat refused")
-            return dict(ok="HARD_BUDGET" in out and pre["prior_window_counted_s"] > 0,
-                        prior_counted_s=pre["prior_window_counted_s"])
+            return dict(ok="HARD_BUDGET" in out and pre["prior_window_counted_s"] > 0 and burned_refused is not False,
+                        prior_counted_s=pre["prior_window_counted_s"], burned_instance_refused=burned_refused)
         R.B("B34_same_window_retry_refused_by_rule_H", b34)
+
+        def b39():
+            """w15 FIXER sigma S3 / S4: instance reuse rule on a FRESH instance.  Attempt 1 stops before any QPU job and
+            is closed out and packaged with the SIGMA seal files UNREADABLE -> no-conclusion, SIGMA not opened, package
+            clean, instance not burned; attempt 2 on the SAME instance -> preflight accepted (reuse allowed); a recorded
+            release of private material (s6 --record-burn) burns it -> attempt 3 refused."""
+            if not R.inst:
+                return dict(ok=True, skipped="no instance in this run")
+            inst = R.fresh_instance("inst_b39")
+            dsha = H.load_json(os.path.join(inst, "INSTANCE.json"))["derived_sha256"]
+            st = R.stub("b39", dict(pending_reads={}, usage_pending_reads={}))
+            w1, w2, w3 = R.ws("b39_a1"), R.ws("b39_a2"), R.ws("b39_a3")
+            for w in (w1, w2, w3):
+                R.rm(w)
+            pf = lambda w, *x, **k: R.call(st, "s0_preflight.py", "--ws", w, "--rehearsal", "--instance", inst,  # noqa
+                                           "--campaign-sha256", dsha, *x, **k)
+            pf(w1, tag="attempt 1 preflight (fresh instance)")
+            sig = [os.path.join(inst, "referee_sigma", f) for f in os.listdir(os.path.join(inst, "referee_sigma"))]
+            modes = {f: os.stat(f).st_mode & 0o777 for f in sig}
+            try:
+                for f in sig:
+                    os.chmod(f, 0)
+                R.call(st, "s4g_referee.py", "--ws", w1, "final", tag="attempt 1 close-out, SIGMA unreadable")
+                _, o6 = R.call(st, "s6_package.py", "--ws", w1, tag="attempt 1 package, SIGMA unreadable")
+            finally:
+                for f, m in modes.items():
+                    os.chmod(f, m)
+            hy = H.load_json(os.path.join(w1, "return", "sigma_hygiene.json"))
+            ev1 = [e["step"] for e in H.events(w1)]
+            _, o2 = pf(w2, "--prior-attempt-ws", w1, tag="attempt 2 on the SAME unburned instance accepted")
+            R.call(st, "s6_package.py", "--ws", w2, "--record-burn", "rehearsal: operator_side published",
+                   tag="record a release of private material (burns the instance)")
+            _, o3 = pf(w3, "--prior-attempt-ws", w1, "--prior-attempt-ws", w2, expect=1,
+                       tag="attempt 3 on the burned instance refused")
+            o = R.outcome(w1)
+            return dict(ok=o["outcome"] == "no-conclusion" and "sigma_seal_opened" not in ev1 and
+                        not hy["sigma_seal_opened"] and hy["hygiene"]["n_findings"] == 0 and hy["leakscan_exit"] == 0 and
+                        hy["instance"]["reusable_for_a_new_attempt"] and "PREFLIGHT OK" in o2 and "BURNED" in o3 and
+                        not os.path.exists(os.path.join(w3, "run_config.json")),
+                        attempt1_outcome=o["outcome"], attempt1_sigma_opened="sigma_seal_opened" in ev1,
+                        attempt1_hygiene_findings=hy["hygiene"]["n_findings"], attempt2_accepted="PREFLIGHT OK" in o2,
+                        attempt3_refused_burned="BURNED" in o3)
+        R.B("B39_instance_reuse_rule_sigma_closed_closeout", b39)
 
         def b37():
             ws, st = R.from_ckpt("T2", "b37")
@@ -776,7 +909,7 @@ def main(argv=None):
     ap.add_argument("--registration-sha256", required=True)
     ap.add_argument("--seed-file", default=None, help="sealed rehearsal seed (only without --instance)")
     ap.add_argument("--instance", default=None)
-    ap.add_argument("--phase", default="all", choices=["happy", "branches", "all"])
+    ap.add_argument("--phase", default="all", choices=["happy", "branches", "package", "all"])
     ap.add_argument("--only", default=None)
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
@@ -797,14 +930,18 @@ def main(argv=None):
     if a.phase in ("branches", "all"):
         R.branches_all(R.ws("happy"), None)
         out["branches"] = R.branches
+    if a.phase in ("package", "all"):
+        out["package_all"] = R.package_all()
     out["steps"] = R.steps
     out["seconds"] = round(time.time() - t0, 1)
     out["ok"] = all(s["ok"] for s in R.steps) and all(b["ok"] for b in R.branches.values()) and \
-        (a.phase == "branches" or (out.get("happy", {}).get("result", {}).get("outcome") == "success"))
+        all(r["ok"] for r in out.get("package_all", {}).values()) and \
+        (a.phase in ("branches", "package") or (out.get("happy", {}).get("result", {}).get("outcome") == "success"))
     with open(a.out, "w") as fh:
         json.dump(out, fh, indent=1, default=str)
     print(json.dumps(dict(ok=out["ok"], seconds=out["seconds"], happy=out.get("happy", {}).get("result", {}).get("outcome"),
-                          branches={k: v["ok"] for k, v in R.branches.items()}), indent=1))
+                          branches={k: v["ok"] for k, v in R.branches.items()},
+                          package_all={k: v["ok"] for k, v in out.get("package_all", {}).items()}), indent=1))
     return 0 if out["ok"] else 1
 
 
