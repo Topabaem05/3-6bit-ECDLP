@@ -1,0 +1,86 @@
+{
+ "format": "fix-package-t3/1",
+ "derived_sha256_matches_instance": true,
+ "cases": {
+  "C_campaign_reblinded.json": {
+   "ok": true,
+   "rc": 0,
+   "want_rc": 0,
+   "tail": [
+    "READ-BACK OK: campaign_reblinded.json sha256 b9deeb983fd473838c834b7028978f875bb87e67625b9fc524793d524bfea4f1",
+    "  s0_preflight.py takes: --campaign-sha256 b9deeb983fd473838c834b7028978f875bb87e67625b9fc524793d524bfea4f1"
+   ]
+  },
+  "C_analyst_view.json": {
+   "ok": true,
+   "rc": 0,
+   "want_rc": 0,
+   "tail": [
+    "READ-BACK OK: analyst_view.json sha256 ad272f6eda48cd6a7efbfa645293a7fa87e93e1ded7f485ea8cfd2725c83a051",
+    "  record only (s0_preflight / derive_check check it against the derived registration)"
+   ]
+  },
+  "C_analyst_allowlist.json": {
+   "ok": true,
+   "rc": 0,
+   "want_rc": 0,
+   "tail": [
+    "READ-BACK OK: analyst_allowlist.json sha256 c8787d39f5f51d45476c65eeeae0020ca21870dea81ecf48c0ef4db74a0d7029",
+    "  record only (s0_preflight / derive_check check it against the derived registration)"
+   ]
+  },
+  "C_COMMITMENTS.txt": {
+   "ok": true,
+   "rc": 0,
+   "want_rc": 0,
+   "tail": [
+    "READ-BACK OK: COMMITMENTS.txt sha256 a98fa0c5ae21442b98641efd9acfb12eb540bad229e14efa6e0e4ad58bd951a3",
+    "  record only (s0_preflight / derive_check check it against the derived registration)"
+   ]
+  },
+  "N1_changed_download_fails": {
+   "ok": true,
+   "rc": 1,
+   "want_rc": 1,
+   "tail": [
+    "READ-BACK FAILED: the public copy of COMMITMENTS.txt differs from $INST/public/COMMITMENTS.txt (faf08039e6528ecfa2b11250783472c20766b9d4ad894f812f1b29757a0c90ad != a98fa0c5ae21442b98641efd9acfb12eb540bad229e14efa6e0e4ad58bd951a3); do not continue until the public copy is right"
+   ]
+  },
+  "N2_local_file_inside_INST_refused": {
+   "ok": true,
+   "rc": 1,
+   "want_rc": 1,
+   "tail": [
+    "REFUSED: that file lies inside $INST; download the public copy to $RB0 (outside $INST)"
+   ]
+  },
+  "N3_download_inside_repository_refused": {
+   "ok": true,
+   "rc": 1,
+   "want_rc": 1,
+   "tail": [
+    "REFUSED: /Users/topamini/code/\u110b\u1163\u11bc\u110c\u1161\u110b\u1167\u11ab\u1100\u116e/research/r6_m4_redesign/w15_campaign_v4_3/fix_package/trial/t3_rb_inside_repo/analyst_view.json is inside the research repository (tools/autosync.sh pushes it); /Users/topamini/code/\u110b\u1163\u11bc\u110c\u1161\u110b\u1167\u11ab\u1100\u116e/research/r6_m4_redesign/w15_campaign_v4_3/fix_package/trial/t3_rb_inside_repo/analyst_view.json is inside a git work tree (/Users/topamini/code/\u110b\u1163\u11bc\u110c\u1161\u110b\u1167\u11ab\u1100\u116e)"
+   ]
+  },
+  "N4_unknown_name_refused": {
+   "ok": true,
+   "rc": 1,
+   "want_rc": 1,
+   "tail": [
+    "REFUSED: RUN_FILES.sha256 is not one of the instance's public files ['campaign_reblinded.json', 'analyst_view.json', 'analyst_allowlist.json', 'COMMITMENTS.txt']"
+   ]
+  },
+  "N5_missing_instance_refused": {
+   "ok": true,
+   "rc": 1,
+   "want_rc": 1,
+   "tail": [
+    "readback-instance needs --instance $INST --downloaded $RB0/<file>"
+   ]
+  }
+ },
+ "n_cases": 9,
+ "n_ok": 9,
+ "inside_repo_probe_removed": true,
+ "ok": true
+}

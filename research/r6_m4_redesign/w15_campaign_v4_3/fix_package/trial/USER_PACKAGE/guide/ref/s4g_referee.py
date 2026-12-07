@@ -107,7 +107,7 @@ def require_refetch(ctx, ws, jobs):
         return
     miss = [j for j in jobs if load_refetch(ws, j) is None]
     if miss:
-        cmds = "; ".join(f"s4g_referee.py --ws $WS refetch --job {j} --public-file $WS/readback/shots_{j}.sha256"
+        cmds = "; ".join(f"r6py $G/s4g_referee.py --ws $WS refetch --job {j} --public-file $WS/readback/shots_{j}.sha256"
                          for j in miss)
         raise SystemExit(f"REFUSED (nothing written; the attempt continues): the referee's re-fetch (export fidelity, "
                          f"guide 6.3) of job(s) {', '.join(miss)} has not been run.  Run first: {cmds}")

@@ -86,7 +86,7 @@ def main(argv=None):
               f"git -C <clone> commit -m \"{run}: <file>\" && git -C <clone> push")
         H.say(f"  curl -fsSL https://raw.githubusercontent.com/<user>/<repo>/$(git -C <clone> rev-parse HEAD)/{run}/<file> "
               "-o $WS/readback/<file>")
-        H.say("then: $PY -I $G/s5_publish.py --ws $WS readback --downloaded $WS/readback/<file>")
+        H.say("then: r6py $G/s5_publish.py --ws $WS readback --downloaded $WS/readback/<file>")
         return 0
     if a.cmd == "stage":
         if not a.to:

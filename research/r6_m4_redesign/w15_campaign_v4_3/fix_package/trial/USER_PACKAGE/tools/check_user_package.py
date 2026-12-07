@@ -54,10 +54,17 @@ def registered_paths(c):
     pc = (oc.get("settings") or {}).get("probe_circuits") or {}
     if pc.get("dir"):
         out["operator_chain.settings.probe_circuits.dir"] = pc["dir"]
+    for k in ("rule_file", "tool", "checker"):
+        v = (oc.get("reblind") or {}).get(k)
+        if v:
+            out[f"operator_chain.reblind.{k}"] = v
     for k in ("rule_file", "tool_file", "check_file"):
         v = (c.get("reblind_derivation") or {}).get(k)
         if v:
             out[f"reblind_derivation.{k}"] = v
+    v = ((c.get("theory") or {}).get("v4_2_rule_note") or {}).get("note_file")
+    if v:
+        out["theory.v4_2_rule_note.note_file"] = v
     for blk in ("duplicate_key_block", "randomisation_statistic", "outcome_table"):
         code = (c.get(blk) or {}).get("code")
         if code:
