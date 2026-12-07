@@ -12,7 +12,9 @@ C3: before and after the run the directory must contain only regular files: the 
 allow-list, which is pinned by the registration), the registration file (sha256 = registration) and shots_<job>.json
 (sha256 = the published value); no symlink, no subdirectory, no __pycache__, no .pyc.  After the run exactly one new
 subdirectory out/ with decode_<job>.json and kfg_<job>.json may exist.  The run uses python -I -B with a minimal
-environment.  Both commitments go into publish/commitments_<job>.txt: PUBLISH it before the referee step.
+environment and -X pycache_prefix=<fresh empty directory> (v4.3, H-D8 item 2: no cached bytecode is read, also not
+one planted between the C3 check and the interpreter's import); the command is rebuilt from the registration and
+must equal the prepared one.  Both commitments go into publish/commitments_<job>.txt: PUBLISH it before the referee step.
 """
 # v4.3 (H-D8 item 2): run only verified bytes
 if __name__ == "__main__" and "__r6_verified__" not in globals():
@@ -22,6 +24,7 @@ if __name__ == "__main__" and "__r6_verified__" not in globals():
 import argparse
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import tarfile
@@ -66,6 +69,8 @@ def c3_check(d, exp, after=False, job=None):
         p = os.path.join(d, n)
         if os.path.islink(p):
             probs.append(f"symlink {n}")
+        elif not (stat.S_ISREG(os.lstat(p).st_mode) or stat.S_ISDIR(os.lstat(p).st_mode)):
+            probs.append(f"not a regular file {n}")
         elif os.path.isdir(p):
             if not (after and n == "out"):
                 probs.append(f"directory {n}")
@@ -89,6 +94,13 @@ def c3_check(d, exp, after=False, job=None):
             if not os.path.isfile(os.path.join(out, x)) or os.path.islink(os.path.join(out, x)):
                 probs.append(f"out/{x} is not a regular file")
     return sorted(set(probs))
+
+
+def analyst_command(job, cname, csha):
+    """The registered analyst command (inside the analyst directory); `run` rebuilds it (v4.3: never read from an
+    unchecked file)."""
+    return ["python", "-I", "-B", "analyst_v41.py", "--shots", f"shots_{job}.json", "--view", "analyst_view.json",
+            "--campaign", cname, "--campaign-sha256", csha, "--prereg", "prereg_rule_s_v3.json", "--out", "out"]
 
 
 def commit_record(cfg, ws, job, dec_path, kfg_path):
@@ -136,8 +148,7 @@ def main(argv=None):
         probs = c3_check(d, exp)
         if probs:
             raise SystemExit(f"REFUSED (C3): {probs}")
-        cmd = ["python", "-I", "-B", "analyst_v41.py", "--shots", f"shots_{a.job}.json", "--view", "analyst_view.json",
-               "--campaign", cname, "--campaign-sha256", csha, "--prereg", "prereg_rule_s_v3.json", "--out", "out"]
+        cmd = analyst_command(a.job, cname, csha)
         H.dump_json(dict(job=a.job, files={n: s for n, (_p, s) in exp.items()}, command=cmd, time_utc=H.now_utc()),
                     os.path.join(P["operator"], f"analyst_{a.job}_prepared.json"))
         H.say(f"analyst directory {d}: {len(exp)} files, exactly the allow-list + registration + shots_{a.job}.json")
@@ -166,9 +177,19 @@ def main(argv=None):
     if probs:
         raise SystemExit(f"REFUSED (C3, before the run): {probs}")
     prep = H.load_json(os.path.join(P["operator"], f"analyst_{a.job}_prepared.json"))
-    cmd = [a.python] + prep["command"][1:]
+    want = analyst_command(a.job, cname, csha)
+    if prep.get("command") != want:
+        raise SystemExit("REFUSED: the prepared analyst command differs from the registered command (v4.3)")
     env = {"PATH": "/usr/bin:/bin", "HOME": d, "OMP_NUM_THREADS": "1"}
-    r = subprocess.run(cmd, cwd=d, env=env, capture_output=True, text=True)
+    pfx = H.fresh_pycache_dir()                     # v4.3 (H-D8 item 2): no cached bytecode is read
+    try:
+        cmd = [a.python, "-I", "-B", "-X", f"pycache_prefix={pfx}"] + want[3:]
+        r = subprocess.run(cmd, cwd=d, env=env, capture_output=True, text=True)
+        pfx_left = os.listdir(pfx)
+    finally:
+        shutil.rmtree(pfx, ignore_errors=True)
+    if pfx_left:
+        raise SystemExit("REFUSED (integrity): the analyst run wrote bytecode (-B ignored?)")
     with open(os.path.join(P["operator"], f"analyst_{a.job}_run.log"), "w") as fh:
         fh.write(r.stdout + "\n--- stderr ---\n" + r.stderr)
     if r.returncode != 0:

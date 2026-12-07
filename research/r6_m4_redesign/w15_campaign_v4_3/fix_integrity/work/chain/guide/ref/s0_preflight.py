@@ -12,7 +12,9 @@ Re-check an existing workspace (no change):
 There is no template to fill: every path and number is derived from the registration (and the instance).  The
 configuration is validated BEFORE anything is written; an existing run_config.json is never replaced -- a different
 configuration needs a NEW workspace (one workspace = one attempt).  Checks: workspace outside the repository and any
-git work tree; versions (hardware: qiskit-ibm-runtime = registered pin, qiskit = registered version); registration
+git work tree; started through verified_run.py with no bytecode, link, extra file or pin difference in the
+package and no bytecode in the workspace or the instance (v4.3, H-D8 item 2); versions (hardware:
+qiskit-ibm-runtime = registered pin, qiskit = registered version); registration
 sha256; v4.x blocks; budget parse (budget_v42); every module pin; hardened-audit pins (C2); analyst view and
 allow-list sha256 = registration; operator manifest = registration binding (an instance: its SALTED commitment,
 fix F8); every delivered circuit = manifest; pre-job and probe circuits; PSI seal, SIGMA seal and Job B seed OUTSIDE
@@ -36,6 +38,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hwlib as H  # noqa: E402
+
+BOOT = globals().get("__r6_verified__")          # set by verified_run.py (v4.3, H-D8 item 2)
 
 
 def versions():
@@ -189,6 +193,10 @@ def validate(cfg, campaign, ws, a):
         P.append("hardware runs need a re-blinded instance (--instance; V-eval4 C4: the v4.1 IDs are exposed)")
     P += registered_run_file_problems(cfg, campaign)
     P += reblind_derivation_problems(cfg, campaign)
+    P += H.integrity_problems(cfg, campaign, ws)                    # v4.3 (H-D8 item 2): bytecode, links, pins
+    if not BOOT:
+        P.append("not started through guide/ref/verified_run.py (python -I -B -X pycache_prefix=<empty>, "
+                 "verified bytes; v4.3 H-D8 item 2)")
     st = H.settings(campaign)
     v = versions()
     if not cfg["rehearsal"]:
@@ -352,7 +360,7 @@ def main(argv=None):
                                  budget_mode=R["mode"], reblinded=bool(campaign.get("reblinding"))),
                run_files=rf, prior_window_counted_s=sum(x["counted_s"] for x in cfg.get("prior_attempts", [])),
                settings_source="registration operator_chain" if campaign.get("operator_chain") else "chain defaults",
-               runtime_pin=st["runtime"]["pin"], ok=True)
+               runtime_pin=st["runtime"]["pin"], verified_boot=BOOT, ok=True)
     sha = H.dump_json(out, os.path.join(ws, "operator", "preflight.json"))
     H.event(ws, "preflight", ok=True, rehearsal=cfg["rehearsal"], run_files_digest=rf["digest"])
     H.say(f"workspace          : {ws} (outside the repository){'  REHEARSAL' if cfg['rehearsal'] else ''}")
