@@ -43,9 +43,10 @@ carried only by the
 under which $u$ and $v$ are independent carries no information about the key, so a
 certification rule must test $u$--$v$ dependence. Second, for $m_a=m_b$ the swap
 $(u,v)\mapsto(v,u)$ maps the law of key $d$ to the law of key $d^{-1}\bmod r$, so a pipeline
-that exchanges the two registers produces data that are statistically indistinguishable from
-an honest run with key $d^{-1}$; only known-answer tests (KATs) with keys $k\neq k^{-1}$,
-i.e.\ $k\notin\{1,r-1\}$, can expose it. We use the KAT keys \katKeyA{} and \katKeyB.
+that exchanges the two registers produces data that, under swap-symmetric noise, are
+statistically indistinguishable from an honest run with key $d^{-1}$ (asymmetric noise makes them
+distinguishable in principle, but \ruleS{} still certifies $d^{-1}$). Known-answer tests (KATs)
+with keys $k\neq k^{-1}$, i.e.\ $k\notin\{1,r-1\}$, expose this failure. We use the KAT keys \katKeyA{} and \katKeyB.
 
 \paragraph{Layouts.}
 Blocks act on \numPhysQubits{} physical qubits: the control and the \numRegBits{} register

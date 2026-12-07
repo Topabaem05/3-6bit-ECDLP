@@ -1,0 +1,149 @@
+% sections/design.tex
+\section{Circuit design}\label{sec:design}
+
+\subsection{Block exactness and compilation policies}
+
+\begin{definition}[Exact stage block]\label{def:block}
+A stage block for constant $C$ acts on the control and the register. It is \emph{exact} if, for
+every control value $c\in\{0,1\}$ and every register state $\ell$ holding a used label,
+$|c\rangle|\ell\rangle\mapsto e^{i\varphi}|c\rangle|\pi_C^{\,c}(\ell)\rangle$ with \emph{one}
+global phase $\varphi$ for all such states; unused labels may only be permuted among
+themselves, with the same phase. Relative phases are forbidden because the register is in
+superposition. For \Ldirect{} and \Lconj{} this covers all \numBlockBasis{} basis states of the
+\numPhysQubits-qubit block. The block must restore the qubit placement it started with.
+\end{definition}
+
+The compiler may use only public data: the curve, $G$, $Q$ and points derived from them by
+elliptic-curve arithmetic. It must never compute or use $d=\log_G Q$, never compare $[k]G$ with
+$Q$, and the decoder never sees $Q$. We compared four policies (the first three were specified
+before any synthesis):
+\begin{itemize}
+\item \Ldirect: each stage's controlled translation is synthesised directly in lexicographic
+  labels (completion free per stage).
+\item \Lconj: each stage is $(I\otimes\sigma_C^{-1})\,\mathrm{c}B\,(I\otimes\sigma_C)$, a fixed
+  cheap controlled 11-cycle $B$ conjugated by a relabelling $\sigma_C$ computed from the stage
+  constant $C$ alone.
+\item \Lmerged: consecutive relabellings are merged across stages. The single transition block
+  then multiplies labels by $d^{-1}$, so $d$ is readable from the circuit. This is the
+  structure-exposing class of~\citep{Smolin2013}; we report it only as a lower bound.
+\item \Hdirect: reachable-domain (``R-variant'') blocks for the stages of register $a$
+  (Section~\ref{sec:design:reach}) and \Ldirect{} blocks for register $b$.
+\end{itemize}
+
+\subsection{Key-free, table-keyed compilation}\label{sec:design:compile}
+
+The compiler used for the judged design takes only the coordinates of the curve, $G$ and $Q$.
+It forms the stage constants with \compileDoublings{} point doublings, computes for each stage the
+translation table $\ell\mapsto\mathrm{label}(P_\ell+C)$ (\compileEcAdds{} point additions per
+key in total), and uses the table itself as the key into a fixed library of \libBlocks{}
+verified blocks indexed by \libTables{} tables, whose file is pinned by its sha256. The register
+placement is the one with the smallest (total CZ, total CZ depth) over the \numPlacements{}
+placements, ties broken by the placement tuple, which is a public function of the tables. The
+compiled circuits are bit-for-bit identical to the \Ldirect{} circuits assembled in the first
+iteration, so all resource counts and noisy laws carry over unchanged.
+
+An independent verifier re-ran the compiler under instrumentation for all \numKeys{} keys and
+recorded \vevalTwoGQComparisons{} comparisons between $G$-derived and $Q$-derived points and no
+mixed $G$/$Q$ arithmetic, and its detector caught \vevalTwoViolDetected{} of
+\vevalTwoViolPlanted{} deliberately planted violations. This is formal compliance and nothing
+more: $Q$-derived points are still compared with the list of curve points to obtain their labels,
+and a translation table is in one-to-one correspondence with its stage point, so the tables do
+not hide which translation is applied. At this group size the enumeration behind the labels is
+equivalent to solving the discrete logarithm (Section~\ref{sec:intro}).
+
+\subsection{Block synthesis}\label{sec:design:blocks}
+
+\paragraph{\Ldirect.} The best exact controlled-translation blocks per constant cost
+\blockBestTFiveMin--\blockBestTFiveMax{} CZ on \TFive{} (\blockBestPathFiveMin--%
+\blockBestPathFiveMax{} on \PathFive), against \czPackageStageMin--\czPackageStageMax{} CZ per
+stage in the original circuit. The largest saving came from relative-phase Toffoli
+gates~\citep{Maslov2016} whose phases we proved to cancel exactly with single-qubit $R_z$ gates.
+The only native CZ lower bound we proved, from operator-Schmidt ranks across the layout edges, is
+\blockLowerTFiveMin--\blockLowerTFiveMax{} CZ per \TFive{} block (\blockLowerPathFiveMin--%
+\blockLowerPathFiveMax{} on \PathFive); the gap to the achieved counts is large, and we make no
+minimality claim.
+
+\paragraph{\Lconj{} and \Lmerged.} \Lconj{} blocks cost
+\lconjBlockMin--\lconjBlockMax{} CZ per stage on \TFive, about \lconjRelabelPct{} of it in the
+two uncontrolled relabellings. The minimum cost of the controlled 11-cycle core
+(\coreMinTFive{} on \TFive, \coreMinPathFive{} on \PathFive) is proved only inside a gate-cost
+model, not as a native CZ bound. \Lmerged{} is cheaper but structure-exposing and excluded.
+
+\subsection{Reachable-domain blocks and the \Hdirect{} design}\label{sec:design:reach}
+
+Because register $a$ is processed first and starts in $|O\rangle$, before stage $k$ (constant
+$[2^{m_a-1-k}]G$) the point register is supported on
+$D_k=\{[j\,2^{m_a-k}]G : 0\le j<2^k\}$, a set fixed by $G$ and the stage order alone. An
+R-variant block need satisfy Definition~\ref{def:block} only on the $2|D_k|$ basis states whose
+register part lies in $D_k$; the other columns are unconstrained. The same reasoning lets the
+first stage of~\citep{Monz2016} act on a single known input. Register $b$ sees the whole group and
+keeps full-domain blocks. On \TFive{} the four R-variant stages of register $a$ cost
+\aRegTotalTFive{} CZ in total, against \aRegPackageTFive{} CZ for the original full-domain
+stages; \rBlocksVerified{} R-variant blocks were checked by two code paths (maximum deviation
+\rBlocksMaxDev). These blocks do not satisfy the ``all basis states'' wording of milestone
+criterion B, which is why \Hdirect{} is not the judged design of milestone M4R
+(Section~\ref{sec:results}). Their action on unreachable columns is arbitrary; our simulations
+use the actual full action of every block, but leakage, which could populate those columns on
+hardware, is not modelled.
+
+\subsection{Assembled circuits}
+
+Table~\ref{tab:designs} and Fig.~\ref{fig:resources}a summarise the assembled
+\TFive{}~\cfg{} circuits. The \Ldirect{} circuit for the package key has \czLdirectRefKey{} CZ,
+\czReductionFactor{} times fewer than the original \czPackage. The \Hdirect{} circuits are the
+cheapest non-exposing design, at \czHdirectMin--\czHdirectMax{} CZ and
+\durHdirectMin--\durHdirectMax~$\mu$s.
+
+\begin{table}[t]
+\centering
+\caption{Assembled \TFive{}~\cfg{} designs for keys $1,\dots,\numKeys$ (ranges over keys).
+$\eta_{\mathrm{unif}}$ is the smallest fitted signal fraction (uniform background) at \Kmedian;
+$\NNinety$ is the worst-key shots per key for $\Pcert\ge\critDpcert$ under the first-iteration
+\ruleR. Durations at \Kmedian{} timings. \simcaveat}
+\label{tab:designs}
+\begin{tabular}{lcccc}
+\toprule
+Design & CZ & Duration ($\mu$s) & $\eta_{\mathrm{unif}}$ (\Kmedian) & $\NNinety$ \ruleR{} (\Kmedian{} / \Klayered) \\
+\midrule
+\Hdirect{} (R-variant $a$) & \czHdirectMin--\czHdirectMax & \durHdirectMin--\durHdirectMax &
+  \etaUnifMinHdirectKmedian & \nNinetyRuleRHdirectKmedian{} / \nNinetyRuleRHdirectKlayered \\
+\Lmerged{} (exposing) & \czLmergedMin--\czLmergedMax & \durWFourLmergedMin--\durWFourLmergedMax &
+  \etaUnifMinLmergedKmedian & \nNinetyRuleRLmergedKmedian{} / \nNinetyRuleRLmergedKlayered \\
+\Ldirect{} (judged) & \czLdirectMin--\czLdirectMax & \durLdirectMin--\durLdirectMax &
+  \etaUnifMinLdirectKmedian & \nNinetyRuleRLdirectKmedian{} / \nNinetyRuleRLdirectKlayered \\
+\Lconj & \czLconjMin--\czLconjMax & \durWFourLconjMin--\durWFourLconjMax &
+  \etaUnifMinLconjKmedian & \nNinetyRuleRLconjKmedian{} / \nNinetyRuleRLconjKlayered \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_concept.pdf}
+\caption{Concept. (a) Semiclassical phase-estimation dynamic circuit with one recycled control
+qubit and a \numRegBits-qubit point register (\TFive{} layout); register $a$ adds
+$[2^{m_a-1}]G,\dots,G$ and register $b$ adds $[2^{m_b-1}]Q,\dots,Q$ with $Q=[d]G$. Each stage
+applies H, the controlled point addition, feed-forward phase corrections conditioned on earlier
+bits of the same register, H, a mid-circuit measurement and a conditional reset; gate positions
+are illustrative and middle stages are elided. (b) Blind certification pipeline: a known-answer
+gate with canary calibration circuits, a shot number fixed from KAT data only, blind target
+circuits, \ruleS{} applied mechanically by an analyst, and a referee holding the sealed
+file-to-key map. \ruleS{} uses $\alpha_1=\alphaOne$, $\alpha_2=\alphaTwo$; the per-key bound
+\boundPerKey{} holds only for data laws in classes (i) or (ii). Building the oracle enumerates
+the group, so the circuits are benchmarks, not cryptanalysis. \simcaveat}
+\label{fig:concept}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_resources.pdf}
+\caption{Two-qubit-gate cost and break-even. (a) CZ count per key circuit for the original
+circuit (\czPackage{} CZ, key \numPackageKey{} only) and the redesigned \cfg{} \TFive{} circuits,
+with the range over keys (\Lmerged{} is structure-exposing and hatched). (b) Worst-key
+$\NNinety$ under \ruleR{} for \Hdirect{} circuits padded with logically trivial CZ pairs: at
+\Kmedian{} the crossings are near \breakevenKmedianLow{} CZ ($\NNinety=\breakevenTargetLow$) and
+\breakevenKmedianHigh{} CZ ($\NNinety=\breakevenTargetHigh$). Points below \czHdirectRefKey{} CZ
+(the unpadded circuit for key \numPackageKey) are an error-scaled emulation; arrows mark
+$\NNinety=\infty$ (\ruleR{} margin below its floor). Not recomputed under \ruleS. \simcaveat}
+\label{fig:resources}
+\end{figure}
