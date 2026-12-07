@@ -1,0 +1,77 @@
+{
+ "title": "R6 campaign v4.3 analyst allow-list (w15 PART freeze; fixed members = v4.1/v4.2, sha256 unchanged)",
+ "rule": "The analyst receives ONLY these files, copied into an EMPTY directory, and runs analyst_v41.py (analyze_v41: the pinned rev-1 analyst.analyze() unchanged + KF-G on the KF tables) through r6py (python -I -B -X pycache_prefix=<fresh empty 0700 dir>, standard library + numpy). No sealed map, no seal secret, no circuit file, no operator manifest, no noise model, no law file, no pre-job file, no submission record, no IBM account, no other repository or workspace file.",
+ "directory_check_C3": "V-eval4 condition C3 + H-D8 item 2 (USER_PACKAGE/guide/ref/s4f_analyst.py c3_check, before AND after run/pack/record): the directory holds exactly the fixed members below (regular files, sha256 equal to this list), the registration file (sha256 = the registration's) and shots_<job>.json (sha256 = the published value); no symlink, no subdirectory, no __pycache__, no .pyc / .pyo anywhere; after the run only out/ with decode_<job>.json and kfg_<job>.json may be added. Any other entry -> REFUSED.",
+ "fixed_members": [
+  {
+   "file": "analyst.py",
+   "source": "w10_tools/analyst/analyst.py",
+   "sha256": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+   "kind": "code"
+  },
+  {
+   "file": "rule_s_v3.py",
+   "source": "w10_tools/analyst/rule_s_v3.py (= w9_rules3/rule_s_v3.py)",
+   "sha256": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+   "kind": "code"
+  },
+  {
+   "file": "prereg_rule_s_v3.json",
+   "source": "w10_tools/analyst/prereg_rule_s_v3.json (= w9_rules3)",
+   "sha256": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+   "kind": "pre-registration"
+  },
+  {
+   "file": "analyst_view.json",
+   "source": "w11_campaign_v4/analyst_view.json",
+   "sha256": "b9c31ea2ad30e9673778e9db13d4559f3386d9aa0e8225b6fbc03981b8bd859f",
+   "kind": "ids and roles"
+  },
+  {
+   "file": "kfg_v41.py",
+   "source": "w13_campaign_v4_1/protocol/kfg_v41.py",
+   "sha256": "e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4",
+   "kind": "code"
+  },
+  {
+   "file": "analyst_v41.py",
+   "source": "w13_campaign_v4_1/protocol/analyst_v41.py",
+   "sha256": "071ae9f79834df9e13ab97980a134a19f7eb40ec31a1725d19842976ab94334c",
+   "kind": "code"
+  }
+ ],
+ "per_campaign_members": [
+  {
+   "file": "the registration",
+   "sha256": "hardware: public/campaign_reblinded.json of the user's re-blinded instance (sha256 published and read back before s0_preflight); a rehearsal on the canonical registration: campaign_v4_3.json (sha256 in w15_campaign_v4_3/campaign_v4_3.sha256)"
+  },
+  {
+   "file": "shots_A.json",
+   "sha256": "per-PUB cells_sha256 inside; file sha256 published by the operator before the analyst step and re-checked by the referee's re-fetch (export fidelity, mandatory before gate)"
+  },
+  {
+   "file": "shots_B.json",
+   "sha256": "exported in the REGISTERED order after the operator re-ordered the results by circuit-metadata ID; file sha256 published and re-fetched before final"
+  }
+ ],
+ "reblinded_instance": "a re-blinded instance (reblind_derivation) changes ONLY the analyst_view.json member (its sha256, and source 'INSTANCE:public/analyst_view.json'); derive_check.py --mode public proves no other field changed",
+ "outputs": "out_dir/decode_<job>.json (rev-1 format) and out_dir/kfg_<job>.json; publish both commitment_sha256 before the referee opens the sealed map",
+ "runtime": {
+  "python": ">= 3.11",
+  "third_party": [
+   "numpy (tested 2.4.6)"
+  ],
+  "not_needed": [
+   "scipy",
+   "qiskit",
+   "qiskit-aer",
+   "W2 decoder",
+   "dmsim"
+  ]
+ },
+ "provenance": {
+  "base_file": "w14_campaign_v4_2/analyst_allowlist_v4_2.json",
+  "base_sha256": "65e69fe323487b9e98cb24415a1e282dba953abeed073ead70d218334d583fc6",
+  "change": "title, v4.3 rule text (r6py + verified_run + pack/record C3), per_campaign_members pointing to campaign_v4_3.json; fixed_members byte-identical in content (file, source, sha256, kind)"
+ }
+}
