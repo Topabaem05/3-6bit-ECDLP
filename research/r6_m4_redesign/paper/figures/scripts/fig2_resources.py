@@ -77,7 +77,8 @@ def main():
             f"{factor:.1f}× fewer CZ\nfor the same key\n({fl.fmt_int(cz_pkg)} → {cz_ldirect_ref})",
             fontsize=12.5, color=fl.PALETTE["grey_2"], ha="left", va="center")
     fl.panel_label(ax, "(a)", x=-0.2)
-    ax.set_title("Exact circuits, T5 layout, (m_a, m_b) = (4, 4)", fontsize=13, pad=8)
+    ax.set_title(f"Exact circuits, T5 layout, $(m_a, m_b)$ = ({be['design']['ma']}, {be['design']['mb']})",
+                 fontsize=13, pad=8)
 
     # ---------------- (b) break-even curve (rule R, padded H-direct) --------
     ax = axes[1]
