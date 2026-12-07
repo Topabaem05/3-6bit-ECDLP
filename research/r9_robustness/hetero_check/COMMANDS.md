@@ -9,16 +9,20 @@ PY=/Users/topamini/code/양자연구/.venv/bin/python
 # 0. 자체 시뮬레이터 검증 -> out/ck_v0.json (logs/ck_v0.log)
 $PY -I -B ck_v0.py
 
-# 1. 고정 시나리오 9개(각 2,000 캠페인)와 무작위 시나리오 9개(장치 150-400개), 작업자 2개
-./run_worker.sh 0 &      # 로그: logs/run_<시나리오>_w0.log
-./run_worker.sh 1 &      # 로그: logs/run_<시나리오>_w1.log
+# 1. 실행은 세 단계로 했다(00:50경 공유 기계가 과부하되어 작업자당 CPU가 10-20 %로 떨어졌기 때문). 결과 파일은 장치/덩어리 단위라 단계가 바뀌어도 같은 시드로 이어진다.
+./run_worker.sh 0 & ./run_worker.sh 1 &     # 1단계: 고정 9개(각 2,000 캠페인), H8 400대, H5 300대, H9 34대에서 중단(pkill)
+./run_worker2.sh 0 & ./run_worker2.sh 1 &   # 2단계: H9 60→100, H9s 60→100, H10 50→80, H2 50, H3 50→60, H6 50, H12 50
+./run_worker3.sh 0 & ./run_worker3.sh 1 &   # 3단계: 작업자 0은 먼저 ck_v1_aer.py 30000; H9s 200, H9 200, H10 150, H3 150, H6 100, H12 100
+$PY -I -B ck_run.py H12 100 0 2 840; $PY -I -B ck_run.py H6 100 0 2 840   # 3단계 끝: 작업자 1이 끝난 뒤 남은 짝수 장치 보조(동시 2개 이하)
+#   최종 장치 수: H2 50, H3 150, H5 300, H6 100, H8 400, H9 200, H9s 200, H10 150, H12 100 (합 1,650대)
 #   한 시나리오만: $PY -I -B ck_run.py <시나리오> <장치 수 또는 캠페인 수> <작업자> 2 840
 
 # 2. 집계와 생산자 수치 비교 -> out/ck_summary.json
 $PY -I -B ck_agg.py
 
-# 3. Aer 교차 확인(생산자의 극단 이질 장치, CALT / KF / d5, 각 200,000샷) -> out/ck_v1_aer.json
-OMP_NUM_THREADS=2 $PY -I -B ck_v1_aer.py 200000
+# 3. Aer 교차 확인(생산자의 극단 이질 장치, CALT / KF / d5, 각 30,000샷, 스레드 1개; run_worker3.sh 0 안에서 실행) -> out/ck_v1_aer.json
+$PY -I -B ck_v1_aer.py 30000
+#   참고: shot_branching_enable=True로 돌린 20,000샷 시험은 틀린 법칙을 냈다(CALT TVD 0.92) -> out/ck_v1_aer_branching_failed_20000.json. 최종 결과는 분기 끔.
 
 # 4. results.json
 $PY -I -B ck_results.py

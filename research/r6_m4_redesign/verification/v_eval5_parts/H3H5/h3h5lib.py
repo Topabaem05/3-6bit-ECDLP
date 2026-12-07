@@ -740,3 +740,25 @@ def r5_usage(pubs, model, overhead_per_pub=True):
     """pubs: list of (shots, duration_s); model: dict(overhead_s, rep_delay_s)."""
     ov = model["overhead_s"] * (len(pubs) if overhead_per_pub else 1)
     return ov + sum(n * (model["rep_delay_s"] + d) for n, d in pubs)
+
+
+def schedule_duration(ops, s):
+    """Timing-only pass with the same clock rules as Sim (no density matrices)."""
+    t = [0.0] * 5
+    bit_t = {}
+    for op in ops:
+        k = op[0]
+        if k == "cz":
+            t0 = max(t[op[1]], t[op[2]]) + s["t2q"]
+            t[op[1]] = t[op[2]] = t0
+        elif k in ("sx", "x"):
+            t[op[1]] += s["t1q"]
+        elif k == "m":
+            t[op[1]] += s["t_meas"]
+            bit_t[op[2]] = t[op[1]]
+        elif k == "if":
+            q = op[2][0][1]
+            bt = bit_t[op[1]]
+            t0 = max(t[q], bt + s["t_ff"]) if abs(bt - t[q]) < 1e-15 else t[q]
+            t[q] = t0 + sum(s["t1q"] for o in op[2] if o[0] != "rz")
+    return max(t)
