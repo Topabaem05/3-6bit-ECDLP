@@ -112,6 +112,17 @@ def main():
     R["checks"] = ok
     R["verdict_scoped"] = "MET" if all(ok.values()) else "NOT MET"
     R["noncommon_families_blocked"] = all(r["v41_false_reported"] == 0 for r in nonc)
+    R["verdict"] = dict(
+        H8=R["verdict_scoped"],
+        H8_scope="tools + pipeline/tool error types + kf_gap common-mode families, registered v4.1 procedure",
+        conditions=[
+            "decode commitment recompute (chain R s4g_referee.committed) must run before referee_v41 in the v4.1-aligned "
+            "chain (referee_v41 alone accepted a decode changed after publication: t5b)",
+            "registered + hardened ISA audits on the exact ISA circuits before every job (PRE, A, B); referee_v41 does not "
+            "check audit receipts or the pre-job START",
+            "non-common-mode key-free noise (targets only, circuit-bound C2, slot-bound) is not blocked by v4.1"],
+        kf_gap_noncommon_mode="NOT MET (known limitation of the minimal v4.1; outside H8 pipeline-error scope and C_tau)")
+    R["registration_sha256_start_end"] = [R["registration"]["sha256_start"], R["registration"]["sha256_end"]]
     L.dumpj(R, os.path.join(L.HERE, "results.json"))
     print(json.dumps(dict(checks=ok, verdict_scoped=R["verdict_scoped"], pipeline=R["pipeline"]["scoped"],
                           noncommon=R["pipeline"]["noncommon"], isa=agg, isa_wrong=R["isa_audit"]["wrong_missed_harmful"],
