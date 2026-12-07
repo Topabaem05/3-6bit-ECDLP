@@ -42,12 +42,23 @@ def families():
 def analyse(rs, fam, setting="K-median"):
     T = {e: M.target_law(e, setting) for e in M.KEYS}
     G = {}          # eps -> (10 circuits, 10 labels) E f
-    Gs = {}         # swapped-order circuits
-    for eps in EPS:
-        G[eps] = np.array([M.Ef(rs, M.stress(T[e], fam, eps)) for e in M.KEYS])
-        if fam != "N1bit":
-            Gs[eps] = np.array([M.Ef(rs, M.stress(M.swap_records(M.swap_records(T[e])), fam, eps, swap_direction=True))
-                                for e in M.KEYS])
+    Gs = {}         # swapped-order circuits (mechanism acts as u <- pi(v))
+    if fam == "N1bit":
+        for eps in EPS:
+            G[eps] = np.array([M.Ef(rs, M.stress(T[e], fam, eps)) for e in M.KEYS])
+    else:
+        pi = M.family_pi(fam)
+        K = M.map_kernel(pi)
+        Ks = np.zeros((256, 256))
+        for x in range(256):
+            v = x % 16
+            Ks[x, 16 * int(pi[v]) + v] = 1.0
+        E0 = np.array([rs.f @ T[e] for e in M.KEYS])
+        E1 = np.array([rs.f @ (T[e] @ K) for e in M.KEYS])
+        E1s = np.array([rs.f @ (T[e] @ Ks) for e in M.KEYS])
+        for eps in EPS:
+            G[eps] = (1 - eps) * E0 + eps * E1
+            Gs[eps] = (1 - eps) * E0 + eps * E1s
     res = dict(family=fam)
     # unique maximiser per circuit (0 = tie)
     def umax(g):

@@ -11,8 +11,11 @@ Hence  P(FC reaching referee) = P(run_B) * P(valid_B) * P(any false)
 (KAT and KF appear with 8,192 shots in both jobs; dropping the order guard only enlarges each pass probability, so
 every factor below is an upper bound of the registered one).  Each factor is estimated with many more samples than a
 whole-campaign Monte Carlo can afford (D0 ~ Mult(n0, P), D1 ~ Mult(n1, P) independent: exactly the index split of
-i.i.d. rows).  Bound: one-sided Clopper-Pearson upper limits at level 1 - 0.05/4 for the 4 factors p_PASS(2), p_PASS(3),
-p_noalarm(KF), q_anyfalse (Bonferroni, joint 95 %), canary factor set to 1.  Analytic alternatives (Ville, i.i.d.):
+i.i.d. rows).  q_anyfalse <= sum_{d in W} q_d + (10 - |W|) * 9 alpha1, W = targets whose f-maximiser is a wrong key
+(the others keep their true key as f-maximiser, class (ii): <= 9 alpha1 each by THEOREM_v4 Lemma 0), so only the
+targets in W are sampled.  Bound: one-sided Clopper-Pearson upper limits at level 1 - 0.05/(3 + |W|) for p_PASS(2),
+p_PASS(3), p_noalarm(KF) and every q_d, d in W (Bonferroni, joint 95 %); canary factor set to 1.  Analytic alternatives
+(Ville, i.i.d.):
   * a KAT key that is not the f-maximiser of its law has p_PASS <= alpha1 -> P(FC) <= alpha1^2 = 1e-14;
   * if every target keeps its true key as f-maximiser (class (ii)), P(any false) <= 10 * 9 alpha1 = 9e-6 (THEOREM_v4).
 Output: out/s4_factorized.json (aggregated; per-key in KEY order; no file IDs).
@@ -47,17 +50,13 @@ def pub_task(args):
     rs = S.rule()
     nl = S.NoisyLaws(S.spec_by_variant(variant), eps, setting)
     rng = np.random.default_rng(S.seed_of(tag))
-    if role == "targets":
-        laws = {d: nl.law("target", d) for d in S.KEYS}
-        anyfalse = np.zeros(T, bool)
-        per = []
-        for d in S.KEYS:
-            full, d0, d1 = tables(rs, laws[d], S.N_T, T, rng)
-            r = rs.decide_batch(full, d0, d1, return_pairs=False)
-            w = r["certified"] & (r["d_hat"] != d)
-            anyfalse |= w
-            per.append(int(w.sum()))
-        return (setting, variant, eps, role, ident), dict(T=T, anyfalse=int(anyfalse.sum()), per_key=per)
+    if role == "target":
+        full, d0, d1 = tables(rs, nl.law("target", ident), S.N_T, T, rng)
+        r = rs.decide_batch(full, d0, d1, return_pairs=False)
+        w = r["certified"] & (r["d_hat"] != ident)
+        hist = np.bincount(r["d_hat"][w], minlength=11)
+        return (setting, variant, eps, role, ident), dict(T=T, wrong=int(w.sum()), wrong_key_hist=hist.tolist(),
+                                                          cert=int(r["certified"].sum()))
     if role == "kat":
         P = nl.law("kat", ident)
     else:
@@ -101,9 +100,12 @@ def main():
     outp = sys.argv[4] if len(sys.argv) > 4 else os.path.join(S.OUT, "s4_factorized.json")
     t0 = time.time()
     jobs = []
+    ana = {}
     for cl in cells:
         st, v, e = cl["setting"], cl["variant"], float(cl["eps"])
-        for role, ident in (("kat", 2), ("kat", 3), ("kf", None), ("targets", None)):
+        ana[(st, v, e)] = analytic(st, v, e)
+        roles = [("kat", 2), ("kat", 3), ("kf", None)] + [("target", d) for d in ana[(st, v, e)]["wrong_fmax_targets"]]
+        for role, ident in roles:
             for i in range(0, T, CH):
                 jobs.append((st, v, e, role, ident, min(CH, T - i),
                              f"s4|{st}|{v}|{S.eps_tag(e)}|{role}|{ident}|{i}"))
@@ -123,28 +125,36 @@ def main():
     res = []
     for cl in cells:
         st, v, e = cl["setting"], cl["variant"], float(cl["eps"])
+        an = ana[(st, v, e)]
+        W = an["wrong_fmax_targets"]
+        conf = 1 - 0.05 / (3 + len(W))
         k2, k3 = agg[(st, v, e, "kat", 2)], agg[(st, v, e, "kat", 3)]
-        kf, tg = agg[(st, v, e, "kf", None)], agg[(st, v, e, "targets", None)]
+        kf = agg[(st, v, e, "kf", None)]
+        kf.pop("_q50", None)
         p2, p3 = k2["pass_"] / k2["T"], k3["pass_"] / k3["T"]
         pk = kf["no_alarm"] / kf["T"]
-        q = tg["anyfalse"] / tg["T"]
-        u2 = S.clopper_pearson_upper(k2["pass_"], k2["T"], CONF)
-        u3 = S.clopper_pearson_upper(k3["pass_"], k3["T"], CONF)
-        uk = S.clopper_pearson_upper(kf["no_alarm"], kf["T"], CONF)
-        uq = S.clopper_pearson_upper(tg["anyfalse"], tg["T"], CONF)
-        point = p2 ** 2 * p3 ** 2 * pk ** 2 * q
-        ub = u2 ** 2 * u3 ** 2 * uk ** 2 * uq
-        an = analytic(st, v, e)
+        u2 = S.clopper_pearson_upper(k2["pass_"], k2["T"], conf)
+        u3 = S.clopper_pearson_upper(k3["pass_"], k3["T"], conf)
+        uk = S.clopper_pearson_upper(kf["no_alarm"], kf["T"], conf)
+        tg = {d: agg[(st, v, e, "target", d)] for d in W}
+        qd = {d: tg[d]["wrong"] / tg[d]["T"] for d in W}
+        q_point = 1.0 - math.prod(1.0 - x for x in qd.values()) if W else 0.0
+        q_upper = min(1.0, sum(S.clopper_pearson_upper(tg[d]["wrong"], tg[d]["T"], conf) for d in W)
+                      + (10 - len(W)) * 9e-7)
+        point = p2 ** 2 * p3 ** 2 * pk ** 2 * q_point
+        ub = u2 ** 2 * u3 ** 2 * uk ** 2 * q_upper
         best = min(ub, an["analytic_bound"]) if an["analytic_bound"] is not None else ub
-        kf.pop("_q50", None)
-        res.append(dict(setting=st, variant=v, eps=e, T_per_factor=T,
-                        p_pass_kat2=p2, p_pass_kat3=p3, p_kf_no_alarm=pk, q_any_false=q,
-                        per_key_false_counts=tg["per_key"], kf_indep_reject=kf["indep"], kf_log_EI_max=kf["log_EI_max"],
+        res.append(dict(setting=st, variant=v, eps=e, score=cl.get("score"), T_per_factor=T, conf_per_factor=conf,
+                        p_pass_kat2=p2, p_pass_kat3=p3, p_kf_no_alarm=pk, q_any_false_point=q_point,
+                        wrong_fmax_targets_in_key_order=sorted(W),
+                        q_wrong_by_target_in_key_order=[qd[d] for d in sorted(W)],
+                        wrong_key_hist_by_target_in_key_order=[tg[d]["wrong_key_hist"] for d in sorted(W)],
+                        kf_indep_reject=kf["indep"], kf_log_EI_max=kf["log_EI_max"],
                         point_estimate=point, upper95_bonferroni=ub, analytic=an, best_upper_bound=best,
-                        factors_upper=dict(kat2=u2, kat3=u3, kf=uk, q=uq)))
-        print(st, v, e, "pass2", p2, "pass3", p3, "kf_ok", pk, "q", q, "point", f"{point:.3g}", "UB", f"{ub:.3g}",
+                        factors_upper=dict(kat2=u2, kat3=u3, kf=uk, q=q_upper)))
+        print(st, v, e, "pass2", p2, "pass3", p3, "kf_ok", pk, "q", q_point, "point", f"{point:.3g}", "UB", f"{ub:.3g}",
               "analytic", an["analytic_bound"], flush=True)
-    S.dumpj(dict(cells=res, conf_per_factor=CONF, T=T, sec=round(time.time() - t0, 1),
+    S.dumpj(dict(cells=res, T=T, sec=round(time.time() - t0, 1),
                  note="per-PUB factorisation of the frozen v4 decision path (order guard and canary factors dropped "
                       "= upper bound); per-key lists in KEY order; no file IDs"), outp)
     print("sec", round(time.time() - t0, 1))
