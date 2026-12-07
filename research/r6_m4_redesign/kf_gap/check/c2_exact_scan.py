@@ -139,8 +139,13 @@ def main(outp):
     for setting in ("K-median", "K-good", "K-layered", "K-median-x1.5"):
         P = C.laws_keyed_from_w8(setting) if setting == "K-median-x1.5" else C.laws(setting)[0]
         so = dict(families={}, named=named_detail(rs, P, EPS))
+        so["families_eps_le_0.5"] = {}
+        half = EPS <= 0.5 + 1e-12
         for fname, maps in fams.items():
-            so["families"][fname] = summarise(scan_family(rs, P, maps, EPS), EPS)
+            res = scan_family(rs, P, maps, EPS)
+            so["families"][fname] = summarise(res, EPS)
+            resh = {n: {k: v[half] for k, v in a.items()} for n, a in res.items()}
+            so["families_eps_le_0.5"][fname] = summarise(resh, EPS[half])
         # all 8! record-bit permutations (bit i of the record -> position perm[i]); coarse eps grid, vectorised
         perms = np.array(list(itertools.permutations(range(8))))
         cells = np.arange(256)
@@ -193,6 +198,10 @@ def main(outp):
             print("  ", fname, {k: v[k] for k in ("n_maps", "n_flip_some_eps", "n_label_constant_all_eps", "n_kappa_pos",
                                                   "max_kappa_over_9", "min_eps_kappa_pos", "n_kappa_pos_and_kat_blind",
                                                   "max_kappa_kat_blind_over_9", "min_eps_kappa_pos_kat_blind")})
+        for fname, v in so["families_eps_le_0.5"].items():
+            print("   [eps<=0.5]", fname, {k: v[k] for k in ("n_maps", "n_flip_some_eps", "n_label_constant_all_eps",
+                                                             "n_kappa_pos", "max_kappa_over_9", "min_eps_kappa_pos",
+                                                             "n_kappa_pos_and_kat_blind", "max_kappa_kat_blind_over_9")})
         print("   perms", {k: v for k, v in so["bit_permutations_8fact"].items() if k != "examples"})
         for n, v in so["named"].items():
             print("   ", n, v)
