@@ -1,0 +1,25 @@
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/Users/topamini/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ^^^^^^^^^^^^^^^^^^^
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/verification/v_h7plus/s2_analyze.py", line 241, in run
+    p = job_config(arg) if kind == "config" else job_point(arg)
+        ^^^^^^^^^^^^^^^
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/verification/v_h7plus/s2_analyze.py", line 128, in job_config
+    perm = L.expand_perm(C, np.random.default_rng(L.seed_of(f"s2perm|{s}|{lab}|{N_CAMP}")))
+           ^^^^^^^^^^^^^
+AttributeError: module 'hplib' has no attribute 'expand_perm'
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/verification/v_h7plus/s2_analyze.py", line 265, in <module>
+    main()
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/verification/v_h7plus/s2_analyze.py", line 260, in main
+    for kind, a, p, dt in pool.imap_unordered(run, jobs):
+  File "/Users/topamini/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/multiprocessing/pool.py", line 873, in next
+    raise value
+AttributeError: module 'hplib' has no attribute 'expand_perm'
