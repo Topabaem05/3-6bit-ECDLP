@@ -2,7 +2,7 @@
  "format": "w14-freeze-results/1",
  "part": "w14 PART freeze (decision H-D7, campaign v4.2)",
  "date": "2026-12-08",
- "status": "DONE (simulation and stub only): campaign v4.2 frozen",
+ "status": "DONE (simulation and stub only): campaign v4.2 frozen; ISSUE FOUND: the guide's mandatory rehearsal (OPERATOR_GUIDE_KO.md 1.2 (a), rehearsal_v42.py --phase all) reports ok=false on the frozen registration (branches B10, B15, B25 assume 3 usage reads; the registration has 30); fix before hardware by an amendment (amendment_revision 1)",
  "scope": "simulation only; nothing submitted to IBM; no credentials; no IBM account call; no git",
  "registration": {
   "file": "w14_campaign_v4_2/campaign_v4_2.json",
@@ -348,6 +348,42 @@
    ]
   }
  },
+ "guide_rehearsal_literal": {
+  "combined_ok": false,
+  "n_branches": 35,
+  "n_branches_ok": 32,
+  "failed_branches": [
+   "B10_P1_usage_never_reported",
+   "B15_prejob_usage_never_DNS",
+   "B25_UA_unreported_counted_cap_plus_tol"
+  ],
+  "failed_steps": [
+   {
+    "tag": "P1 usage never -> DNS",
+    "script": "s3_probe.py",
+    "exit": 4,
+    "expected": 1,
+    "last": "PROBE P1: waiting for the usage report (read 3/30): run `usage --job P1` again in 60 s; no decision yet"
+   },
+   {
+    "tag": null,
+    "script": "s4g_referee.py",
+    "exit": 1,
+    "expected": 0,
+    "last": "job A's usage is not final yet: s4e_fetch.py usage --job A (then gate again)"
+   }
+  ],
+  "happy": [
+   "success",
+   "success"
+  ],
+  "on_frozen": true,
+  "cause": "rehearsal_v42.py B10 / B15 / B25 expect the decision at the 3rd usage read (the rehearsal registration of PART chain used max_reads 3); campaign_v4_2.json registers operator_chain.settings.usage.max_reads = 30 (unchanged from the DRAFT); the chain scripts follow the registration; the integrate re-implementations B10r / B15r / B25r with 30 reads pass (f4_suite)",
+  "fix_options": [
+   "amend: rehearsal_v42.py B10 / B15 / B25 read up to settings.usage.max_reads (as integrate B10r / B15r / B25r), re-pin, re-freeze as amendment_revision 1 before any data, re-run f3-f6",
+   "amend: guide 1.2 (a) expected result names the three branches and their 30-read checks (also a pinned-file change -> amendment)"
+  ]
+ },
  "sigma_enumeration": {
   "all_clean": true,
   "positive_control": {
@@ -551,6 +587,7 @@
  },
  "safety_classifier_refusals": 0,
  "not_done": [
+  "fix of the guide rehearsal issue (guide_rehearsal_literal) by an amendment before hardware",
   "independent re-verification of H3, H4, H5, H8 with a code comparison on the frozen files",
   "Fable 5.2 Max re-review of the revised THEOREM_v4_2.md (theory.supplement)",
   "user confirmation of H-D1..H-D7; user's own re-blinding right before hardware",

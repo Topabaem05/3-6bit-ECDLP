@@ -26,6 +26,7 @@ def main():
         ld("f5_leakscan.json"), ld("f0_compare.json")
     honest = {s: ld(f"f4_honest_{s}.json") for s in ("K-median", "K-layered", "K-median-x1.5")}
     suite = ld("f4_suite.json")
+    f6 = ld("f6_guide_rehearsal.json")
     h_rows = {s: (None if h is None else dict(
         n_campaigns=h["n_campaigns"], n_success=h["n_success"], n_false_reported_total=h["n_false_reported_total"],
         all_steps_ok=h["all_steps_ok"], n_steps=h["n_steps"], registration_sha256=h["registration_sha256"],
@@ -51,8 +52,13 @@ def main():
     oth = (cmp_ or {}).get("other_w14", {})
     out = dict(
         format="w14-freeze-results/1", part="w14 PART freeze (decision H-D7, campaign v4.2)", date=F.FREEZE_DATE,
-        status=("DONE (simulation and stub only): campaign v4.2 frozen" if (f3 and e2e_ok and leak_ok) else
-                "INCOMPLETE: see the failing item"),
+        status=(("DONE (simulation and stub only): campaign v4.2 frozen" if (f3 and e2e_ok and leak_ok) else
+                 "INCOMPLETE: see the failing item") +
+                ("" if (f6 and f6["combined_ok"]) else
+                 "; ISSUE FOUND: the guide's mandatory rehearsal (OPERATOR_GUIDE_KO.md 1.2 (a), rehearsal_v42.py "
+                 "--phase all) reports ok=false on the frozen registration (branches " +
+                 ", ".join(b.split("_")[0] for b in (f6 or {}).get("failed_branches", [])) + " assume 3 usage reads; "
+                 "the registration has 30); fix before hardware by an amendment (amendment_revision 1)")),
         scope="simulation only; nothing submitted to IBM; no credentials; no IBM account call; no git",
         registration=dict(file=F.REG_REL, sha256=sha, format=reg["format"], revision=reg["revision"],
                           n_pins=len(reg["pins"]), sha256_file="w14_campaign_v4_2/campaign_v4_2.sha256",
@@ -76,6 +82,18 @@ def main():
                                                                 "differs_from_v41_commitment")},
         freeze_checks=None if f3 is None else dict(before=f3["before"], after=f3["after"]),
         e2e_on_frozen=dict(ok=e2e_ok, honest=h_rows, suite=s_row),
+        guide_rehearsal_literal=None if f6 is None else dict(
+            combined_ok=f6["combined_ok"], n_branches=f6["n_branches"], n_branches_ok=f6["n_branches_ok"],
+            failed_branches=f6["failed_branches"], failed_steps=f6["failed_steps"],
+            happy=[c.get("happy_outcome") for c in f6["chunks"]], on_frozen=f6["all_chunks_on_frozen"],
+            cause=("rehearsal_v42.py B10 / B15 / B25 expect the decision at the 3rd usage read (the rehearsal "
+                   "registration of PART chain used max_reads 3); campaign_v4_2.json registers "
+                   "operator_chain.settings.usage.max_reads = 30 (unchanged from the DRAFT); the chain scripts follow "
+                   "the registration; the integrate re-implementations B10r / B15r / B25r with 30 reads pass (f4_suite)"),
+            fix_options=["amend: rehearsal_v42.py B10 / B15 / B25 read up to settings.usage.max_reads (as integrate "
+                         "B10r / B15r / B25r), re-pin, re-freeze as amendment_revision 1 before any data, re-run f3-f6",
+                         "amend: guide 1.2 (a) expected result names the three branches and their 30-read checks "
+                         "(also a pinned-file change -> amendment)"]),
         sigma_enumeration=None if f5s is None else dict(
             all_clean=f5s["all_clean"], positive_control=f5s["positive_control"],
             rows={k: {kk: v[kk] for kk in ("sigma_recoverable", "n_recovered", "per_id_circuit_hash_hits",
@@ -93,7 +111,8 @@ def main():
             concurrent_rounds=cmp_.get("concurrent_rounds"), single_files=cmp_.get("single_files"),
             draft_unchanged=cmp_.get("draft_unchanged"), theorem_unchanged=cmp_.get("theorem_unchanged")),
         safety_classifier_refusals=0,
-        not_done=["independent re-verification of H3, H4, H5, H8 with a code comparison on the frozen files",
+        not_done=["fix of the guide rehearsal issue (guide_rehearsal_literal) by an amendment before hardware",
+                  "independent re-verification of H3, H4, H5, H8 with a code comparison on the frozen files",
                   "Fable 5.2 Max re-review of the revised THEOREM_v4_2.md (theory.supplement)",
                   "user confirmation of H-D1..H-D7; user's own re-blinding right before hardware",
                   "THEOREM_v4_1.md was not written (classifier refusals; awaits the user's decision)"],
