@@ -205,7 +205,7 @@ def main():
                     consts.setdefault(k.value, set()).add(v.value)
     # the outcome of the H-D7 (3) branch comes from st["outcome"] (rule (a) after a VALID Job B)
     cert_assign = [ast.unparse(n) for n in ast.walk(tree2) if isinstance(n, ast.keyword) and n.arg == "cert_key"]
-    res["D_ast_referee_v42"] = dict(decision_constants={k: sorted(v) for k, v in consts.items()},
+    res["D_ast_referee_v42"] = dict(decision_constants={k: sorted(v, key=str) for k, v in consts.items()},
                                     cert_key_assignments=cert_assign,
                                     statuses_called_only_for_valid_targets_job=(
                                         'last.get("kind") == "targets" and last.get("validity") != "INVALID"' in rv_src),
