@@ -90,12 +90,8 @@ def main():
             ax.plot([n90], [crit["D_p_cert"]], marker="D", ms=8.5, mfc="white", mec=col, mew=2.2,
                     zorder=6)
             dy = -0.075 if lab == "L-direct" else 0.035
-            ax.annotate(f"N90 = {fl.fmt_int(n90)}", (n90, crit["D_p_cert"]),
-                        xytext=(6, 0), textcoords="offset points", fontsize=12, color=col,
-                        ha="left", va="center",
-                        xycoords="data") if False else ax.text(
-                n90 * 1.06, crit["D_p_cert"] + dy, f"N90 = {fl.fmt_int(n90)}", fontsize=12,
-                color=col, ha="left", va="center", zorder=7)
+            ax.text(n90 * 1.06, crit["D_p_cert"] + dy, f"N90 = {fl.fmt_int(n90)}", fontsize=12,
+                    color=col, ha="left", va="center", zorder=7)
 
         # criterion D threshold
         ax.axhline(crit["D_p_cert"], color=fl.ROLE["limit"], lw=1.3, ls=(0, (5, 3)), zorder=1)
@@ -122,8 +118,6 @@ def main():
         ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 0.9, 1.0])
         ax.set_xlabel("Shots per key N")
         ax.set_title(f"{scen} noise", fontsize=15, pad=26)
-        ax.text(0.015, 0.955, "D: P ≥ 0.9", transform=ax.get_yaxis_transform(),
-                fontsize=11, color=fl.ROLE["limit"], va="bottom") if False else None
         ax.text(300, crit["D_p_cert"] + 0.012, f"criterion D: P ≥ {crit['D_p_cert']:g}",
                 fontsize=11, color=fl.ROLE["limit"], va="bottom")
         ax.text(hd1 * 1.07, 0.04, f"H-direct fixed\nN_T = {fl.fmt_int(hd1)}", fontsize=11,
