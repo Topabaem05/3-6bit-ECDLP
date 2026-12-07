@@ -187,7 +187,15 @@ def main(argv=None):
                     os.path.join(P["publish"], f"dupblock_{pre['dup']['job']}.json"))
     sealed = H.load_sealed_checked(cfg, campaign)                      # the sealed map is opened from here on
     PO = H.load_module(cfg, campaign, "pub_order")
-    sealed_order = H.load_seed_block(cfg, campaign, PO)
+    try:                                     # a missing / wrong seed is NOT an abort: referee_v41 makes Job B INVALID
+        sealed_order = H.load_seed_block(cfg, campaign, PO)
+    except SystemExit:
+        try:
+            sealed_order = H.load_seed_block(cfg, campaign, None)
+        except Exception:
+            sealed_order = {"_missing": True}
+    except Exception:
+        sealed_order = {"_missing": True}
     sp = os.path.join(P["publish"], f"submission_{campaign['job_b_pub_order']['job']}.json")
     sub = H.load_json(sp) if os.path.exists(sp) else None
     res = RV.unseal(ctx, pre, decodes, kfgs, shots, sealed, sealed_order, sub, published)

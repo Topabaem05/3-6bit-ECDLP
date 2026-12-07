@@ -612,6 +612,21 @@ class Rehearsal:
             return dict(ok=o["outcome"] == "no-conclusion" and "C1" in o["reason"], reason=o["reason"][:200])
         R.B("B27b_C1_wrong_public_commitment", b27b)
 
+        def b28():
+            ws, st = R.from_ckpt("T4", "b28")
+            cfg = H.load_json(os.path.join(ws, "run_config.json"))
+            seed = H.rp(cfg, cfg["pub_order_seed"])
+            hidden = seed + ".hidden_by_rehearsal"
+            os.rename(seed, hidden)
+            try:
+                R.call(st, "s4g_referee.py", "--ws", ws, "final", *R.pubfiles(ws, ["A", "B"]), tag="final, seed missing")
+            finally:
+                os.rename(hidden, seed)
+            o = R.outcome(ws)
+            return dict(ok=o["outcome"] == "no-conclusion" and "PUB_ORDER_SEAL_MISSING" in json.dumps(o["trail"]),
+                        reason=o["reason"][:200])
+        R.B("B28_seed_missing_invalidates_B", b28)
+
         def b29():
             ws, st = R.from_ckpt("T3", "b29")
             p = os.path.join(ws, "operator", "pub_order_B.json")
