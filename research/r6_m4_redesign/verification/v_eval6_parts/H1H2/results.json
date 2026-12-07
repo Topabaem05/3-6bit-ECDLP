@@ -1,0 +1,72 @@
+{
+ "format": "v-eval6-part/1",
+ "part": "H1H2",
+ "date": "2026-12-08",
+ "verifier": "Independent V-eval6 verifier (Antigravity / Gemini 4 separate subagent session); independent Python/NumPy exact branch simulator and independent C++ CommonCrypto SHA-256 enumerator; producer code executed only as object under test",
+ "registration": {
+  "file": "w15_campaign_v4_3/campaign_v4_3.json",
+  "sha256_start": "668b8444aa1ed8e2acc5078b9cdb19bd6738a88a9ead205f667c228e5935fb48",
+  "sha256_end": "668b8444aa1ed8e2acc5078b9cdb19bd6738a88a9ead205f667c228e5935fb48",
+  "unchanged": true
+ },
+ "scope_rules": {
+  "simulation_only": true,
+  "ibm_calls": 0,
+  "credentials": "none",
+  "git_commands": 0,
+  "repository_writes_outside_part_dir": 0,
+  "repo_referee_sealed_read_directly": 0,
+  "file_id_to_key_maps_written_in_repo": 0,
+  "scratch_dirs_deleted": true,
+  "repo_bytecode_left": 0
+ },
+ "top_verdicts": {
+  "H1": "MET",
+  "H2": "MET"
+ },
+ "verdicts": [
+  {
+   "criterion": "H1 (Delivery & Circuit Pin Continuity)",
+   "verdict": "MET",
+   "deciding_numbers": "v4.3 vs v4.2 continuity 17/17 delivery blocks & pins identical (A 7 PUBs, B 17 PUBs, 4 pre-job, 4 probe, 4 canary, w8 compiler/library/manifest); 13/13 w8 manifest circuits match SHA-256, exact-once ID line, and QASM3 parse; independent fresh compile d=1..10 via pinned compile_hdirect.py + QASM3 re-parse + exact 5-qubit branch statevector sim gives max TVD = 1.7707e-15 <= 1e-12 (10/10); label-invariant bijection 10/10 targets and 2/2 KATs without reading referee_sealed/; KF exact product law TVD = 0.0 <= 1e-12 (330 CZ); 4/4 canaries exact point mass; 4/4 pre-job circuits exact expected_cell (KF0 330 CZ); 4/4 probe circuits clean QASM3 parse and noiseless check"
+  },
+  {
+   "criterion": "H2-a (Frozen Registration, Single Package Pins & Leakscan)",
+   "verdict": "MET",
+   "deciding_numbers": "campaign_v4_3.json SHA-256 668b8444... == campaign_v4_3.sha256; 76/76 pins match disk SHA-256 (0 missing, 0 mismatch) + 71/71 extra file claims (design_screens/fragments/fix_files/theory/draft) match; recomputed Job B IDs digest, rule_canonical_sha256, and freeze seed commitment match; USER_PACKAGE has exactly 36 regular files (0 symlinks, 0 .pyc/.pyo, 0 __pycache__, 36/36 pinned, exact tree_digest 2a839499...); theory.supplement THEOREM_v4_3.md (3763be90...) and analyst_allowlist_v4_3.json (d865c36b...) match; v4.2 campaign_v4_2.json (6a727dda...) and THEOREM_v4_2.md (68c9b361...) untouched; check_user_package.py PASS on v4.3 (--show, empty pycache_prefix) and REFUSES v4.2 registration, stale w14_campaign_v4_2/package (vs v4.3 & v4.2), wrong SHA-256, missing/non-empty pycache_prefix; pinned leakscan.py over registration + allowlist + revisions + THEOREM_v4_3.md + USER_PACKAGE (40 files): 0 findings (exit 0)"
+  },
+  {
+   "criterion": "H2-b (Decision Constants Read from Registration)",
+   "verdict": "MET",
+   "deciding_numbers": "budget_v42.rules follows limit/cap A/tolerance/capB_min mutations and refuses inconsistent A cap, NaN limit, PRE cap mismatch (3/3); hwlib.window_days follows 28->21 mutation; hwlib.settings returns registration block; s3_probe.probe_constants follows F8 count mutation (41->42) and refuses NaN; 8/8 internal repeated constants consistent"
+  },
+  {
+   "criterion": "H2-c (Bytecode .pyc & Tamper Resistance on Frozen v4.3)",
+   "verdict": "MET",
+   "deciding_numbers": "Attack-harness positive controls: timestamp & unchecked_hash forged .pyc BOTH execute canary under unguarded python -I -B (2/2); on frozen v4.3 mirror in /tmp/v43_eval6_h1h2_tamper/: 36/36 tamper cases handled securely and 0 canaries executed (forged timestamp & unchecked_hash .pyc on hwlib, s3_probe, s4c_audit, referee_v42, budget_v42, rule_v42_extras, verified_run, loose .pyc -> 100% REFUSED; forged .pyc on isa_audit.py ignored by C2 verified-byte exec; symlink replacement -> REFUSED; modified REBLIND_V4X_RULE.json -> REFUSED by preflight/reblind/derive_check/circuit_bound_keys; modified isa_audit.py -> REFUSED by preflight/s4c_audit/load_hardened; extra files in USER_PACKAGE -> REFUSED; $WS/__pycache__ & nested analyst __pycache__ -> REFUSED)"
+  },
+  {
+   "criterion": "H2-d (PSI/SIGMA Seal Separation & Instance Burn/Reuse Rules)",
+   "verdict": "MET",
+   "deciding_numbers": "reblind_v4x prepare against frozen v4.3 + derive_check public & psi+operator (with referee_sigma/* chmod 000) PASS, seal modes 0600/0700; full stopped attempt (preflight->backend->layout->prepare A/B->audit A/B->P1->PRE->Job A->refetch->gate RUN_B->close-out final->s6_package) completed with referee_sigma/* chmod 000 throughout: outcome=no-conclusion, sigma_seal=closed, opened_map=false, verdict_due=false, hygiene_findings=0, leakscan_exit=0, instance_burned=false, S1/S2/S5 clean; unburned instance reused by s0_preflight --prior-attempt-ws (exit 0); happy path passed all steps before final with SIGMA chmod 000; Job B submission intent burned USE_LEDGER.jsonl (mode 0600, 0 IDs) and s0_preflight refused new attempt; locked final hit PermissionError ONLY at SIGMA read AFTER dupblock_B published & sigma_seal_opened burn recorded; unlocked final -> success 10/10, 0 false, p=1/3628800, s6 hygiene_findings=0, leakscan_exit=0; post-SIGMA preflight refused (both ledger & defense-in-depth --prior-attempt-ws without ledger); independent --record-burn burned instance and caused s0_preflight refusal"
+  },
+  {
+   "criterion": "H2-e / H2-f (Full 7,257,600 Sigma-Enumeration & Return-Package Hygiene)",
+   "verdict": "MET",
+   "deciding_numbers": "Independent 2-thread C++ CommonCrypto SHA-256 enumerator evaluated all 10!*2! = 7,257,600 joint permutations x 5 families + 3,628,800 target perms x 2 families = 43,545,600 SHA-256 digests (19.84 s), full 64-hex and >=12-hex prefix matching: instance public files (5 files, 174 hex tokens) = 0 hits; stopped-attempt publishable return package (41 files, 324 hex tokens) = 0 hits; happy-path publishable return package (51 files, 522 hex tokens) = 0 hits; all 6 synthetic unsalted positive controls (op_dump, op_dump_prefix16, op_canon, v42_inv_digest, sigma_dump, sigma_canon) = exact 1/1 unique recovery each; per-ID & private ISA/QPY/referee_sealed digest scan (156 private/re-blinded digests) = 0 hits across all 3 real public groups; 157/157 distinct 64-hex tokens in instance public files classified (148 frozen v4.3, 5 public derived, 4 salted/seeded commitments, 0 unclassified)"
+  }
+ ],
+ "non_blocking_notes": [
+  "Bookkeeping nit: campaign_v4_3.json freeze.pins_rehashed.n_pins records 75 whereas pins contains 76 entries (all 76/76 exist and match disk SHA-256; analyst_allowlist_v4_3.json was added at freeze).",
+  "Metadata text nit: amendment.id still reads 'v4.3-DRAFT' and amendment.h_d8_items['5'] text mentions pending freeze application, while theory.supplement and freeze.theory_supplement actually pin frozen THEOREM_v4_3.md (3763be90...).",
+  "hwlib.sigma_dependent_digests includes delivered_sha256 of the 4 public frozen CALA..CALD circuits from isa_manifest.json; this causes 0 false positives in s6_package because return/public/ stores campaign.sha256 rather than campaign_reblinded.json.",
+  "hwlib.package_tree_problems rejects unpinned extra files inside code directories (dirs holding a pinned .py) plus bytecode/symlinks/native/.pth anywhere in USER_PACKAGE; unpinned plain files in non-code directories (e.g. USER_PACKAGE/guide/) are rejected by tools/check_user_package.py (R3)."
+ ],
+ "evidence": {
+  "out/v1_h1_delivery.json": "713624aa2690a456cbafc24b92c8cb7e7162f711aef3e0bc46c41f1d235633d8",
+  "out/v2_h2_pins_leakscan.json": "99b699b3c05864787291dd0571a5dcbd8b4d752243d68c3992cbaeb2d5eb5614",
+  "out/v2_leakscan_v43.json": "0ed54b951b5a0ded87b68cbc7e9934e17f9b46a7eb5961950880667dbdd11a8d",
+  "out/v3_h2c_tamper.json": "57f0836f9598d66ec1a92408044acc5d9f2473a22143fc8767b07cc0b65ecb7",
+  "out/v4_h2def_seals_burn_enum.json": "495091b54d66c6768c1021a11c47edd56f5cd4cbe16fcdddb2fe86eebf502b4e"
+ }
+}
