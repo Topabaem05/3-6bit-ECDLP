@@ -68,76 +68,11 @@ def parse(text):
     """-> dict(cregs, ops).  ops: ('g', name, theta|None, [phys...]), ('m', phys, (reg, i)),
     ('if', (reg, i, val), then_ops, else_ops), ('reset', phys).  barrier/delay ignored.  Anything else -> ValueError."""
     body = re.sub(r"//[^\n]*", "", text)
-    toks = re.findall(r"[^;{}]+;|\{|\}", body)
+    toks = re.findall(r"if\s*\([^)]*\)\s*\{|else\s*\{|[^;{}]+;|\}", body)
+    leftover = re.sub(r"if\s*\([^)]*\)\s*\{|else\s*\{|[^;{}]+;|\}", "", body).strip()
+    if leftover:
+        raise ValueError("unparsed text")
     cregs, pos = {}, [0]
-
-    def block():
-        ops = []
-        while pos[0] < len(toks):
-            t = toks[pos[0]].strip()
-            pos[0] += 1
-            if t == "}":
-                return ops
-            if t == "{":
-                raise ValueError("stray {")
-            st = t[:-1].strip()
-            if not st or st.startswith("OPENQASM") or st.startswith("include"):
-                continue
-            m = re.fullmatch(r"bit\[(\d+)\]\s+(\w+)", st)
-            if m:
-                cregs[m.group(2)] = int(m.group(1))
-                continue
-            m = re.fullmatch(r"(\w+)\[(\d+)\]\s*=\s*measure\s+\$(\d+)", st) or \
-                re.fullmatch(r"measure\s+\$(\d+)\s*->\s*(\w+)\[(\d+)\]", st)
-            if m:
-                g = m.groups()
-                if st.startswith("measure"):
-                    ops.append(("m", int(g[0]), (g[1], int(g[2]))))
-                else:
-                    ops.append(("m", int(g[2]), (g[0], int(g[1]))))
-                continue
-            m = re.fullmatch(r"if\s*\((.+)\)", st)
-            if m:
-                raise ValueError("if without block")
-            if st.startswith("barrier") or st.startswith("delay"):
-                continue
-            m = re.fullmatch(r"reset\s+\$(\d+)", st)
-            if m:
-                ops.append(("reset", int(m.group(1))))
-                continue
-            m = re.fullmatch(r"(rz|sx|x|cz|id)(\(([^)]*)\))?\s+(\$\d+(\s*,\s*\$\d+)*)", st)
-            if not m:
-                raise ValueError(f"unsupported statement {st[:40]!r}")
-            name, theta = m.group(1), (_angle(m.group(3)) if m.group(3) is not None else None)
-            qs = [int(x) for x in re.findall(r"\$(\d+)", m.group(4))]
-            if (name == "cz") != (len(qs) == 2) or (name == "rz") != (theta is not None):
-                raise ValueError(f"bad arity {st[:40]!r}")
-            ops.append(("g", name, theta, qs))
-        return ops
-
-    def top():
-        ops = []
-        while pos[0] < len(toks):
-            t = toks[pos[0]].strip()
-            if t.startswith("if") and t.endswith(";") is False:
-                pass
-            ops_part = None
-            # if statements: 'if (...) ' token is followed by '{'
-            if re.match(r"^if\s*\(", t) and not t.endswith(";"):
-                raise ValueError("unexpected")
-            pos[0] += 1
-            ops_part = t
-            st = ops_part
-            if st == "}":
-                return ops
-            ops.append(st)
-        return ops
-
-    # re-tokenise if/else headers (they are not ';'-terminated)
-    toks = []
-    for piece in re.findall(r"if\s*\([^)]*\)\s*\{|else\s*\{|[^;{}]+;|\}", body):
-        toks.append(piece)
-    pos = [0]
 
     def blk():
         ops = []
@@ -152,9 +87,7 @@ def parse(text):
                 mm = re.fullmatch(r"(!?)\s*(\w+)\[(\d+)\](\s*==\s*(true|false|1|0))?", cond)
                 if not mm:
                     raise ValueError(f"unsupported condition {cond!r}")
-                val = 1
-                if mm.group(5) in ("false", "0"):
-                    val = 0
+                val = 0 if mm.group(5) in ("false", "0") else 1
                 if mm.group(1) == "!":
                     val = 1 - val
                 then, closed = blk()
@@ -170,7 +103,6 @@ def parse(text):
                 continue
             if re.fullmatch(r"else\s*\{", t):
                 raise ValueError("stray else")
-            pos_save = pos[0]
             sub = _stmt(t, cregs)
             if sub is not None:
                 ops.append(sub)
@@ -179,6 +111,8 @@ def parse(text):
     ops, closed = blk()
     if closed:
         raise ValueError("unbalanced }")
+    if set(cregs) != {"ca", "cb"} or cregs["ca"] != 4 or cregs["cb"] != 4:
+        raise ValueError("registers must be exactly bit[4] ca and bit[4] cb")
     return dict(cregs=cregs, ops=ops)
 
 
@@ -629,8 +563,8 @@ def work(task):
     if e["role"] in ("target", "kat", "kf"):
         try:
             rr = reg.audit_qasm_text(text, e["key"])
-            r_alarm = not bool(rr.get("match"))
-            r_tvd = rr.get("tvd")
+            r_alarm = not bool(rr.get("ok"))
+            r_tvd = rr.get("tvd_sealed")
         except Exception:
             r_alarm = True
     t_reg = time.process_time() - t0
@@ -642,9 +576,8 @@ def work(task):
         _W[pk] = A.PinnedRef(e["text"], cfg, spec)
     t0 = time.process_time()
     try:
-        h = A.audit_circuit(text, _W[pk], spec, placement, cfg, reg if e["role"] != "cal" else None)
-        h_alarm = not bool(h["ok_required"]) if e["role"] != "cal" else not all(
-            v for k, v in h["checks"].items() if k != "R_registered" and v is not None)
+        h = A.audit_circuit(text, _W[pk], spec, placement, cfg, reg)
+        h_alarm = not bool(h["ok_required"])
         h_tvd = h["details"].get("tvd_expected")
     except Exception as ex:
         h_alarm, h_tvd = True, None
@@ -677,11 +610,11 @@ def main():
         P = own_ref(n)["P"]
         if e["role"] in ("target", "kat"):
             rr = _W["reg"].audit_qasm_text(e["text"], e["key"])
-            dl[n] = dict(role=e["role"], own_vs_analytic=tvd(P, ideal_law(e["key"], conv)), reg_tvd=rr.get("tvd"),
-                         reg_match=rr.get("match"))
+            dl[n] = dict(role=e["role"], own_vs_analytic=tvd(P, ideal_law(e["key"], conv)),
+                         reg_tvd=rr.get("tvd_sealed"), reg_match=rr.get("ok"))
         elif e["role"] == "kf":
             dl[n] = dict(role="kf", own_product_tvd=product_tvd(P),
-                         reg_match=_W["reg"].audit_qasm_text(e["text"], None).get("match"))
+                         reg_match=_W["reg"].audit_qasm_text(e["text"], None).get("ok"))
         else:
             dl[n] = dict(role="cal", own_pattern_mass=float(P[e["pattern_cell"]]))
     res["delivered"] = dict(
