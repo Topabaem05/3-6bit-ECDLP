@@ -1,219 +1,208 @@
-"""s4g_referee.py -- guide steps 4.6 / 4.10: REFEREE gate decision + rolling cap, and the final campaign verdict.
+"""s4g_referee.py -- guide steps 4.6 / 4.10 / 4.11: REFEREE gate + rolled cap of Job B, the final verdict, and the
+close-out of an attempt that ended without campaign data.  Decision code = protocol42/referee_v42.py (pinned), which
+wraps the registered referee_v41 (KF-G, PUB order) and adds C1 decode integrity and the H-D7 (3) rules.
 
-Usage (the referee runs this; it opens the sealed map ONLY after the analyst's commitment was published):
-  $PY -I s4g_referee.py --ws $WS gate  --public-commitment A=<hex read from the public record>
-  $PY -I s4g_referee.py --ws $WS final --public-commitment A=<hex> --public-commitment B=<hex>
-w13 fix: the referee reads every analyst commitment FROM THE PUBLIC RECORD (the place fixed in U-3: e.g. the public
-repository commit or the OSF page) and passes it as --public-commitment JOB=HEX.  The local $WS/publish/ copy and the
-decode must both equal that public value; a decode without a matching public commitment gets no verdict (no
-conclusion).  The old --i-published-the-commitments flag alone is no longer enough.
-w13 (v4.1, run_config "v41"): KF-G (general-alternative KF independence e-value, alpha_KF = 1e-3, blocking only) on
-the KF PUB of the gate job (alarm -> STOP) and on the KF replica of every later job (alarm -> that job INVALID, so the
-campaign ends with no conclusion and every target is NOT_ANALYZED); the sealed PUB order of Job B must open to the
-order recorded at submission (otherwise no verdict).
+Usage (the referee; it opens the sealed map ONLY after the analyst commitments are public):
+  $PY -I s4g_referee.py --ws $WS gate  --public-file <downloaded commitments_A.txt> --public-file <downloaded shots_A.sha256>
+  $PY -I s4g_referee.py --ws $WS final --public-file ... (commitments and shot hashes of every job with data)
+  $PY -I s4g_referee.py --ws $WS final          # attempt without campaign data: close-out record (no commitments)
+Values come from the PUBLIC copies (files downloaded back from the public place, guide 0.3); --public-hex
+decode_A=HEX / kfg_A=HEX / shots_A=HEX is the manual alternative.  Local publish/ copies are never used as the
+public value.
 
-Pinned code only: w11_campaign_v4/referee_v4.py (which itself checks and runs the pinned w10 referee.py),
-w10_tools/budget/budget.py.  Adds the registered rolling-cap rule that budget.next_job_cap does not implement
-(verifier note 7): if U_A > cap_A + margin (the platform did not honour max_execution_time) do NOT submit B.
-Before the sealed map is opened, every decode must carry the published commitment, the commitment must recompute
-from the decode, and its input hashes (campaign, analyst, view, prereg, rule module, shot file) must equal the
-registration and the published shot-file hash (verifier open issue 4); otherwise no verdict (no conclusion).
-Public summary: targets of an INVALID Job B are reported NOT_ANALYZED (registered outcome table; verifier note 7).
-Full verdicts (they pair IDs with keys) go to $WS/referee_sealed/ only; $WS/publish/ gets ID-free summaries.
+gate : C1 on decode_A (recompute + inputs + public record + reproduction by the pinned analyst) -> referee_v41
+       gate_decision_v41 (rev-1 gate + KF-G) -> Job A usage final? -> rule U2 -> rule H: cap_B' =
+       min(cap_B, floor(480 - S_L - tol)) >= capB_min (budget_v42; cross-checked with the pinned w10 budget tool)
+       -> operator/next_cap_B.json (SUBMIT / STOP) + publish/gate_A.json (ID-free).
+final: C1 for every job with data -> duplicate-key block from the public decode B, written to publish/dupblock_B.json
+       BEFORE the sealed map is opened -> referee_v41.campaign_referee_v41 (sealed order block from the sealed seed
+       file) -> v4.2 per-target statuses + randomisation p-value -> referee_sealed/referee_final.json (pairs IDs with
+       keys) + publish/outcome.json (ID-free).  Without any committed data: outcome.json "no-conclusion" with the
+       recorded stop reason (the registered close-out).
 """
 import argparse
-import datetime
 import math
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hwlib as H  # noqa: E402
 
 
-def committed(P, job, campaign, csha, AN, public):
-    """The analyst's commitment for `job`, AS READ FROM THE PUBLIC RECORD (public[job]), equals the local publish/ copy
-    and the decode file's, and RECOMPUTES from the decode; the decode's input hashes equal the registration and the
-    published shot file (verifier open issue 4: checked BEFORE the sealed map is opened)."""
-    cpath = os.path.join(P["publish"], f"commitment_{job}.txt")
-    dpath = os.path.join(P["handoff"], f"decode_{job}.json")
-    if not (os.path.exists(cpath) and os.path.exists(dpath)):
+def public_values(files, hexes):
+    """{job: {"decode": hex, "kfg": hex, "shots": hex}} from downloaded public copies (or explicit hex values)."""
+    out = {}
+    for f in files or []:
+        name = os.path.basename(f)
+        txt = open(f).read()
+        m = re.match(r"commitments_([A-Za-z0-9]+)\.txt$", name)
+        if m:
+            t = txt.split()
+            j = m.group(1)
+            d = dict(zip(t[::2], t[1::2]))
+            if d.get("job") != j:
+                raise SystemExit(f"REFUSED: {name} is not the record of job {j}")
+            out.setdefault(j, {})["decode"] = H.parse_hex(d.get("decode_commitment_sha256"), name)
+            out[j]["kfg"] = H.parse_hex(d.get("kfg_commitment_sha256"), name)
+            continue
+        m = re.match(r"shots_([A-Za-z0-9]+)\.sha256$", name)
+        if m:
+            out.setdefault(m.group(1), {})["shots"] = H.parse_hex(txt.split()[0], name)
+            continue
+        raise SystemExit(f"REFUSED: unknown public file {name}")
+    for v in hexes or []:
+        k, h = v.split("=", 1)
+        kind, j = k.split("_", 1)
+        if kind not in ("decode", "kfg", "shots"):
+            raise SystemExit(f"REFUSED: --public-hex {k}")
+        out.setdefault(j, {})[kind] = H.parse_hex(h, k)
+    return out
+
+
+def ctx42(cfg, campaign, ws):
+    RV = H.load_module(cfg, campaign, "referee_v42", ws)
+    ctx = RV.Ctx42(H.rp(cfg, cfg["campaign"]), cfg["campaign_sha256"], cfg["r6_dir"], H.rp(cfg, cfg["analyst_view"]))
+    return RV, ctx
+
+
+def local_data(ws, job):
+    P = H.ws_paths(ws)
+    dp, kp = os.path.join(P["handoff"], f"decode_{job}.json"), os.path.join(P["handoff"], f"kfg_{job}.json")
+    sp = os.path.join(P["handoff"], f"shots_{job}.json")
+    if not (os.path.exists(dp) and os.path.exists(sp)):
         return None
-    com = open(cpath).read().split()[3]
-    if job not in public:
-        raise SystemExit(f"REFUSED: no public commitment for job {job}: read it from the PUBLIC record and pass "
-                         f"--public-commitment {job}=HEX (no verdict before publication)")
-    if public[job] != com:
-        raise SystemExit(f"REFUSED: the public commitment of job {job} differs from the local publish/ copy")
-    dec = H.load_json(dpath)
-    if dec.get("commitment_sha256") != com:
-        raise SystemExit(f"REFUSED: decode_{job}.json does not carry the published commitment")
-    inp = dec.get("inputs", {})
-    want = dict(campaign_sha256=csha, analyst_module_sha256=campaign["analyst"]["module_sha256"],
-                analyst_view_sha256=campaign["analyst"]["analyst_view_sha256"],
-                prereg_sha256=campaign["rule"]["prereg_sha256"], rule_module_sha256=campaign["rule"]["module_sha256"])
-    bad = [k for k, v in want.items() if inp.get(k) != v]
-    shots_pub = open(os.path.join(P["publish"], f"shots_{job}.sha256")).read().split()[0]
-    shots_now = H.sha256_file(os.path.join(P["handoff"], f"shots_{job}.json"))
-    if inp.get("shot_file", {}).get("sha256") != shots_pub or shots_now != shots_pub:
-        bad.append("shot_file")
-    if dec.get("job") != job:
-        bad.append("job")
-    core = {c: {k: t.get(k) for k in ("role", "status", "N", "certified", "cert_key", "d_hat", "log_EI",
-                                      "pair_margin", "indep_margin")} for c, t in dec["tables"].items()}
-    rec = AN.sha256_bytes(AN.canonical(dict(job=dec["job"], campaign_sha256=inp.get("campaign_sha256"), tables=core,
-                                            canary={c: v["canary_ok"] for c, v in dec.get("calibration", {}).items()},
-                                            flags=dec["job_flags"])))
-    if rec != com:
-        bad.append("commitment_recompute")
-    if bad:
-        raise SystemExit(f"REFUSED: decode_{job}.json inputs differ from the registration / published files: {bad} "
-                         "(no verdict; campaign: no conclusion)")
-    return dec
+    return dict(decode=H.load_json(dp), kfg=H.load_json(kp) if os.path.exists(kp) else None, shot_path=sp)
+
+
+def stop_reasons(ws):
+    return [e.get("reason") for e in H.events(ws) if e["step"] == "attempt_stop"]
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--ws", required=True)
     ap.add_argument("cmd", choices=["gate", "final"])
-    ap.add_argument("--i-published-the-commitments", action="store_true",
-                    help="(w12 flag; no longer sufficient) use --public-commitment JOB=HEX")
-    ap.add_argument("--public-commitment", action="append", default=[],
-                    help="JOB=HEX: the analyst commitment of JOB as read from the PUBLIC record (repeat per job)")
+    ap.add_argument("--public-file", action="append", default=[])
+    ap.add_argument("--public-hex", action="append", default=[])
     a = ap.parse_args(argv)
     ws = os.path.abspath(os.path.expanduser(a.ws))
     cfg = H.load_config(ws)
-    campaign, csha, cpath = H.load_campaign(cfg)
+    campaign, csha, _ = H.load_campaign(cfg)
+    BV, R = H.budget_rules(cfg, campaign, ws)
     P = H.ws_paths(ws)
-    public = H.parse_public(a.public_commitment)
-    if not public:
-        raise SystemExit("REFUSED: publish the analyst commitment(s) first, then pass each one as read from the PUBLIC "
-                         "record: --public-commitment A=HEX (w13: --i-published-the-commitments alone is not enough)")
-    H.load_pinned(cfg, campaign, "referee_x3")                       # sha check of the wrapped referee too
-    RV = H.load_pinned(cfg, campaign, "referee")
-    BU = H.load_pinned(cfg, campaign, "budget")
-    AN = H.load_pinned(cfg, campaign, "analyst")                     # canonical() for the commitment recompute
-    sealed = H.rp(cfg, cfg["sealed"])
+    pub = public_values(a.public_file, a.public_hex)
     first = H.first_job(campaign)
     second = H.next_job(campaign, first, "RUN_B")
-    decodes, shots = {}, {}
-    for j in (first, second):
-        if j is None:
-            continue
-        d = committed(P, j, campaign, csha, AN, public)
-        if d is not None:
-            decodes[j] = d
-            shots[j] = H.load_json(os.path.join(P["handoff"], f"shots_{j}.json"))
     if a.cmd == "gate":
-        if first not in decodes:
-            raise SystemExit(f"no committed decode for job {first}: if the job produced no data the campaign "
-                             "ends with no conclusion (run `final`)")
-        res = RV.campaign_referee({first: decodes[first]}, sealed, campaign, shot_files={first: shots[first]})
-        H.dump_json(dict(side="REFEREE ONLY", time_utc=H.now_utc(), campaign_sha256=csha, result=res),
+        d = local_data(ws, first)
+        if d is None:
+            raise SystemExit(f"no exported + analysed data for job {first}: the attempt ends with no conclusion (run "
+                             "`final` for the close-out record)")
+        if first not in pub or not {"decode", "kfg", "shots"} <= set(pub[first]):
+            raise SystemExit(f"REFUSED: the public decode / KF-G commitments and shot-file sha256 of job {first} are "
+                             "required (download them back from the public place; --public-file)")
+        jrec = H.load_json(H.record_path(ws, first))
+        if not jrec.get("usage_final"):
+            raise SystemExit(f"job {first}'s usage is not final yet: s4e_fetch.py usage --job {first} (then gate again)")
+        RV, ctx = ctx42(cfg, campaign, ws)
+        sealed = H.load_sealed_checked(cfg, campaign)
+        g = RV.gate(ctx, d["decode"], d["kfg"], d["shot_path"], sealed, dict(decode=pub[first]["decode"],
+                                                                              kfg=pub[first]["kfg"]), pub[first]["shots"])
+        H.dump_json(dict(side="REFEREE ONLY", time_utc=H.now_utc(), campaign_sha256=csha, gate=g),
                     os.path.join(P["sealed"], f"referee_gate_{first}.json"))
-        action = res["trail"][0]["action"] if res.get("trail") else "STOP"
-        reasons = res["trail"][0].get("reasons", []) if res.get("trail") else [res.get("reason")]
-        kfg = H.kfg_job(cfg, campaign, first, shots[first])                 # v4.1 KF-G (None for rev 1)
-        if kfg is not None:
-            H.dump_json(dict(side="REFEREE", time_utc=H.now_utc(), **kfg), os.path.join(P["sealed"], f"kfg_{first}.json"))
-            if kfg["alarm"] and action == "RUN_B":
-                action = "STOP"
-                reasons = list(reasons) + ["KFG_ALARM (v4.1: KF-G e-value >= 1/alpha_KF on the gate job's KF)"]
-        jrec = H.load_json(os.path.join(P["operator"], f"job_{first}.json"))
-        capA = int(H.job_by_name(campaign, first)["max_execution_time_s"])
-        rc = campaign["budget"].get("rolling_cap", {})
-        margin = float(rc.get("margin_s", 5.0))
-        limit = float(campaign["budget"]["limit_s"])
-        U = jrec.get("usage_s")
-        nxt = dict(step="s4g_gate", time_utc=H.now_utc(), gate_job=first, next_job=second, gate_action=action,
-                   gate_reasons=reasons, usage_first_job_s=U, cap_first_job_s=capA, margin_s=margin, limit_s=limit)
-        if action != "RUN_B" or second is None:
-            nxt.update(action="STOP", reason="gate " + action + ": " + ",".join(map(str, reasons)) +
-                       " -> campaign: no conclusion (no second attempt is registered)")
-        elif U is not None and U > capA + margin:
-            nxt.update(action="STOP", reason=f"U_{first} = {U} s > cap + margin = {capA + margin} s: the platform did "
-                       "not honour max_execution_time; registered rule: do not submit B (no conclusion)")
+        nxt = dict(step="s4g_gate", time_utc=H.now_utc(), gate_job=first, next_job=second, gate_action=g["action"],
+                   gate_reasons=g["reasons"], results_time_utc=jrec.get("results_time_utc"))
+        aft = jrec.get("budget_after")
+        if g["action"] != "RUN_B" or second is None:
+            nxt.update(action="STOP", reason=f"gate {g['action']}: {','.join(g['reasons'])} -> no conclusion "
+                                             "(no second attempt is registered)")
+        elif aft != "continue":
+            nxt.update(action="STOP", reason=f"rule U2 after {first}: {aft} -> B is not submitted (no conclusion)")
         else:
-            spent = capA if U is None else float(U)
-            nb = BU.next_job_cap(campaign, second, spent, margin)
-            own = int(min(int(H.job_by_name(campaign, second)["max_execution_time_s"]), math.floor(limit - spent - margin)))
-            if nb["cap_s"] != own:
-                raise SystemExit("REFUSED: pinned budget tool and the registered formula disagree")
-            if nb["stop"]:
-                nxt.update(action="STOP", reason="rolling cap below the pessimistic cost of B (would be cut)", budget=nb)
+            decl = os.path.join(P["publish"], "probe_declaration.json")
+            optional = H.load_json(decl)["declared_optional"] if os.path.exists(decl) else []
+            R_start = H.ledger(ws).get("R_start")
+            executed = H.executed_for_budget(ws)
+            dec = BV.before(R, BV.plan(R, optional), second, executed, H.prior_window_usage(cfg, BV, R),
+                            R_start, R_start)
+            S_L = dec.get("S_L")
+            BU = H.load_module(cfg, campaign, "budget_w10")
+            nb = BU.next_job_cap(campaign, second, S_L if S_L is not None else 0.0, R["tol"]) if S_L is not None \
+                else None
+            if nb is not None and int(nb["cap_s"]) != int(dec.get("cap_s") or -1) and dec["reason"] != "B_CAP_BELOW_MIN":
+                raise SystemExit("REFUSED: pinned w10 budget tool and budget_v42 disagree on the rolled cap")
+            if not dec["submit"] and dec["reason"] in ("B_CAP_BELOW_MIN", "OUT_OF_ORDER", "REMAINING_NOT_GIVEN"):
+                nxt.update(action="STOP", reason=f"rule H: {dec['reason']} (cap_B' {dec.get('cap_s')} s) -> no conclusion",
+                           budget=dec)
+            elif nb is not None and nb.get("stop"):
+                nxt.update(action="STOP", reason="pinned w10 budget: rolled cap below the pessimistic cost of B",
+                           budget=dec, budget_w10=nb)
             else:
-                t_a = jrec.get("fetch_time_utc") or H.now_utc()
-                dl = datetime.datetime.strptime(t_a, "%Y-%m-%dT%H:%M:%SZ") + datetime.timedelta(hours=2)
-                nxt.update(action="SUBMIT", cap_s=int(nb["cap_s"]), budget=nb,
-                           usage_assumed_s=spent, usage_was_reported=U is not None,
+                win = float(H.settings(campaign)["windows_h"]["job_b_after_a_results"])
+                dl = H.parse_utc(jrec["results_time_utc"]) + __import__("datetime").timedelta(hours=win)
+                nxt.update(action="SUBMIT", cap_s=int(dec["cap_s"]), budget=dec, budget_w10=nb,
                            deadline_utc=dl.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                           reason=f"gate RUN_B; cap_{second} = min({H.job_by_name(campaign, second)['max_execution_time_s']}, "
-                                  f"floor({limit} - {spent} - {margin})) = {nb['cap_s']} s")
+                           reason=f"gate RUN_B; cap_{second}' = min({R['jobs'][second]['cap_s']}, floor({R['limit']} - "
+                                  f"{S_L:.2f} - {R['tol']})) = {dec['cap_s']} s (>= capB_min {R['capB_min']})")
         sha = H.dump_json(nxt, os.path.join(P["operator"], f"next_cap_{second or 'none'}.json"))
-        H.dump_json(dict(job=first, gate_action=action, gate_reasons=reasons, next=nxt["action"],
-                         time_utc=H.now_utc(), campaign_sha256=csha,
-                         kfg=None if kfg is None else dict(alarm=kfg["alarm"], alpha_kf=kfg["alpha_kf"],
-                                                           log_e=[r["log_e"] for r in kfg["rows"]])),
+        H.dump_json(dict(job=first, gate_action=g["action"], gate_reasons=g["reasons"], next=nxt["action"],
+                         reason=nxt.get("reason"), cap_next_s=nxt.get("cap_s"), time_utc=H.now_utc(),
+                         campaign_sha256=csha, c1_ok=g["c1"]["ok"],
+                         kfg=None if not g.get("gate41") else dict(alarm=g["gate41"]["kfg"]["alarm"],
+                                                                   log_E=sorted(g["gate41"]["kfg"]["log_E"].values()))),
                     os.path.join(P["publish"], f"gate_{first}.json"))
-        H.say(f"GATE {first}: {action} {reasons}  ->  next job {second}: {nxt['action']}  {nxt.get('reason')}")
-        H.say(f"-> next_cap_{second}.json sha256 {sha}")
+        H.event(ws, "gate", action=g["action"], next=nxt["action"])
+        if nxt["action"] != "SUBMIT":
+            H.event(ws, "attempt_stop", job=first, reason=nxt["reason"])
+        H.say(f"GATE {first}: {g['action']} {g['reasons']} -> next job {second}: {nxt['action']}  {nxt.get('reason')}")
+        H.say(f"-> next_cap_{second}.json sha256 {sha}; publish publish/gate_{first}.json")
         return 0
-    # ---- v4.1: the sealed PUB order must open to the order recorded at submission (before any verdict)
-    order_check = {}
-    for j in H.pub_order_jobs(cfg):
-        jr = os.path.join(P["operator"], f"job_{j}.json")
-        if not os.path.exists(jr):
-            continue
-        sp = os.path.join(P["sealed"], f"pub_order_{j}.json")
-        if not os.path.exists(sp):
-            order_check[j] = False                 # missing seal -> job j INVALID
-            continue
-        od = H.load_json(sp)
-        com_pub = open(os.path.join(P["publish"], f"PUB_ORDER_{j}.commitment")).read().split()[0]
-        jrec = H.load_json(jr)
-        ok = (H.order_commitment(j, od["order"], od["salt_hex"]) == od["commitment_sha256"] == com_pub
-              and jrec.get("ids_submission_order") == od["order"]
-              and jrec.get("returned_metadata_order") in (None, od["order"]))
-        order_check[j] = bool(ok)              # False -> job j INVALID (v4.1 block job_b_pub_order; blocking only)
-    # ---- final verdict
-    res = RV.campaign_referee(decodes, sealed, campaign, shot_files=shots or None)
-    kfg_all = {j: H.kfg_job(cfg, campaign, j, shots[j]) for j in shots} if H.v41(cfg) else {}
-    kfg_all = {j: k for j, k in kfg_all.items() if k is not None}
-    H.dump_json(dict(side="REFEREE ONLY", time_utc=H.now_utc(), campaign_sha256=csha, result=res, kfg=kfg_all,
-                     pub_order_check=order_check), os.path.join(P["sealed"], "referee_final.json"))
-    trail = [{k: v for k, v in t.items() if k != "kat"} for t in res.get("trail", [])]
-    invalid = bool(trail) and trail[-1].get("kind") == "targets" and trail[-1].get("validity") == "INVALID"
-    # v4.1 KF-G (blocking only): an alarm on the gate job's KF would have stopped the campaign; an alarm on a later
-    # job's KF replica makes that job INVALID -> no conclusion, every target NOT_ANALYZED (raw result stays sealed)
-    kfg_reason = None
-    for j, k in sorted(kfg_all.items()):
-        if k["alarm"]:
-            kfg_reason = (f"KF-G alarm on job {j} (v4.1, alpha_KF = {k['alpha_kf']}): "
-                          + ("gate STOP" if j == first else f"job {j} INVALID") + " -> no conclusion")
-    for j, okj in sorted(order_check.items()):
-        if not okj:
-            kfg_reason = (f"job {j} INVALID: the submitted / returned PUB order does not verify against the sealed, "
-                          "committed order (v4.1) -> no conclusion")
-    if kfg_reason is not None:
-        invalid = True
-        res = dict(res, outcome="no-conclusion", reason=kfg_reason, n_certified_correct=0, n_false_reported=0)
-    by_key = []
-    for _cid, r in (res.get("targets") or {}).items():
-        # registered outcome table: targets of an invalid job are NOT_ANALYZED (raw value stays referee-side)
-        by_key.append(dict(key=r["d"], outcome="NOT_ANALYZED" if invalid else r["outcome"],
-                           cert_key=None if invalid else r["cert_key"]))
-    by_key.sort(key=lambda r: r["key"])
-    summary = dict(time_utc=H.now_utc(), campaign_sha256=csha, outcome=res["outcome"], reason=res.get("reason"),
-                   n_targets=res.get("n_targets"), n_certified_correct=res.get("n_certified_correct"),
-                   n_false_reported=res.get("n_false_reported"), trail=trail, per_target_sorted_by_key=by_key,
-                   jobs_with_committed_data=sorted(decodes),
-                   v41=None if not H.v41(cfg) else dict(
-                       kfg={j: dict(alarm=k["alarm"], log_e=[r["log_e"] for r in k["rows"]]) for j, k in kfg_all.items()},
-                       pub_order_verified=order_check))
-    sha = H.dump_json(summary, os.path.join(P["publish"], "outcome.json"))
+    # ---------------------------------------------------------------------------------------------- final
+    if os.path.exists(os.path.join(P["publish"], "outcome.json")):
+        raise SystemExit("REFUSED: a final verdict already exists")
+    data = {j: local_data(ws, j) for j in [x["name"] for x in campaign["jobs"]]}
+    data = {j: v for j, v in data.items() if v is not None}
+    stops = stop_reasons(ws)
+    if not data:
+        reason = stops[-1] if stops else "the attempt ended before any campaign data (no exported job)"
+        out = dict(format="r6-campaign-v4.2-closeout/1", time_utc=H.now_utc(), campaign_sha256=csha,
+                   outcome="no-conclusion", reason=reason, stop_events=stops, jobs_with_committed_data=[],
+                   per_target_sorted_by_key=[], n_certified_correct=0, n_false_reported=0,
+                   note="registered close-out: an attempt without campaign data ends with no conclusion; publish this "
+                        "record with the pre-job / probe reports")
+        sha = H.dump_json(out, os.path.join(P["publish"], "outcome.json"))
+        H.event(ws, "final", outcome="no-conclusion", closeout=True)
+        H.say(f"CLOSE-OUT: no-conclusion ({reason})  -> publish/outcome.json sha256 {sha}")
+        return 0
+    RV, ctx = ctx42(cfg, campaign, ws)
+    decodes = {j: v["decode"] for j, v in data.items()}
+    kfgs = {j: v["kfg"] for j, v in data.items()}
+    shots = {j: v["shot_path"] for j, v in data.items()}
+    published = {j: dict(decode=pub.get(j, {}).get("decode"), kfg=pub.get(j, {}).get("kfg")) for j in data}
+    pub_shots = {j: pub.get(j, {}).get("shots") for j in data}
+    pre = RV.preseal(ctx, decodes, shots, published, pub_shots)
+    if pre["dup"] is not None:
+        H.dump_json(dict(pre["dup"], time_utc=H.now_utc(), campaign_sha256=csha),
+                    os.path.join(P["publish"], f"dupblock_{pre['dup']['job']}.json"))
+    sealed = H.load_sealed_checked(cfg, campaign)                      # the sealed map is opened from here on
+    PO = H.load_module(cfg, campaign, "pub_order")
+    sealed_order = H.load_seed_block(cfg, campaign, PO)
+    sp = os.path.join(P["publish"], f"submission_{campaign['job_b_pub_order']['job']}.json")
+    sub = H.load_json(sp) if os.path.exists(sp) else None
+    res = RV.unseal(ctx, pre, decodes, kfgs, shots, sealed, sealed_order, sub, published)
+    H.dump_json(dict(side="REFEREE ONLY", time_utc=H.now_utc(), campaign_sha256=csha, result=res, stop_events=stops),
+                os.path.join(P["sealed"], "referee_final.json"))
+    summ = RV.public_summary(ctx, res)
+    summ.update(time_utc=H.now_utc(), stop_events=stops, jobs_with_committed_data=sorted(data))
+    sha = H.dump_json(summ, os.path.join(P["publish"], "outcome.json"))
+    H.event(ws, "final", outcome=res["outcome"])
+    rnd = summ.get("randomisation")
     H.say(f"CAMPAIGN OUTCOME: {res['outcome']}  ({res.get('reason')})")
     H.say(f"certified correct {res.get('n_certified_correct')}/{res.get('n_targets')}, false certifications reported "
-          f"{res.get('n_false_reported')}  -> publish/outcome.json sha256 {sha}")
+          f"{res.get('n_false_reported')}, duplicate block {summ.get('duplicate')}, randomisation "
+          f"{None if not rnd else (rnd['M_obs'], rnd['p'])}  -> publish/outcome.json sha256 {sha}")
+    _ = math
     return 0
 
 
