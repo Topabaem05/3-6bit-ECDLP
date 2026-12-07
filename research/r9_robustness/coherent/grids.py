@@ -39,3 +39,5 @@ mt2 = [dict(base=f"K-median:e1={v:g}") for v in (1.25e-3, 1.5e-3, 1.75e-3)]
 mt2 += [dict(base=f"K-median:e2={v:g}") for v in (5.5e-3, 7e-3)]
 mt2 += [dict(base=f"K-median:e_ro={v:g}") for v in (0.2, 0.25)]
 w("g_matched2.json", mt2)
+# x-axis readout tilt (variant RBx) did not fail up to theta = 0.7: extend until success falls to 0
+w("g_variants2.json", [dict(base="K-median", kind="RBx", theta=t) for t in (1.0, 1.3, 1.6, 2.0, 2.5)])

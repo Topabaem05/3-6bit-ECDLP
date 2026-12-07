@@ -19,6 +19,9 @@ OMP_NUM_THREADS=2 $PY -I -B x2_exact.py | tee logs/x2_exact.log
 #    한 번 실행은 780 s 예산 뒤 새 조각을 시작하지 않는다. 'remaining 0'이 나올 때까지 반복한다.
 OMP_NUM_THREADS=1 $PY -I -B x3_campaign.py 2 780 >> logs/x3_campaign.log 2>&1
 
+# 4. 클래스 (ii)가 깨지는 곳: 넓은 정확 법칙 훑기 + 가장 나쁜 법칙 3개에서 키마다 8,192샷 표 2,000개 -> out/x4_worst.json  (약 130 s)
+OMP_NUM_THREADS=2 $PY -I -B x4_worst.py 2000 | tee logs/x4_worst.log
+
 # 9. 결과 모음 -> results.json, out/tables.md
 OMP_NUM_THREADS=2 $PY -I -B x9_results.py | tee logs/x9_results.log
 ```
@@ -32,6 +35,9 @@ OMP_NUM_THREADS=2 $PY -I -B x9_results.py | tee logs/x9_results.log
 | 키별 정확 법칙 | `x1_laws.py` (`xtlib.law`) | `out/laws/<slug>.npz` |
 | 최소 여유, 틀린 키 우위, f_eq, KF I(u;v), 사전 job P(DO_NOT_START), κ 추정 | `x2_exact.py` | `out/x2_exact.json` |
 | P(RUN_B), P(B 유효), P(10개 모두), E[정답 인증], 거짓 인증과 95 % 상한, 중단 사유, 원시 거짓 인증과 막은 관문 | `x3_campaign.py` → `xtcamp.summarize` | `out/camp/`, `results.json` |
-| 표 | `x9_results.py` | `out/tables.md`, `results.json` |
+| 클래스 (ii) 깨짐 영역, 틀린 키 우위, 표당 규칙 S 틀린 키 인증 | `x4_worst.py` | `out/x4_worst.json` |
+| 표, 전체 합계(headline) | `x9_results.py` | `out/tables.md`, `results.json` |
 
-난수 씨앗: 캠페인 조각마다 `r9xt|<slug>|chunk<i>|T<T>` 문자열의 sha256(앞 15자리 16진수)을 `v41lib.seed_of`로 쓴다. 사전 job 몬테카를로 씨앗은 `r9xt|x2_exact|prejob`이다.
+x9는 x0, x2, x4의 출력과 캠페인 조각이 모두 있어야 돈다.
+
+난수 씨앗: x4는 `r9xt|x4_worst`, 캠페인 조각마다 `r9xt|<slug>|chunk<i>|T<T>` 문자열의 sha256(앞 15자리 16진수)을 `v41lib.seed_of`로 쓴다. 사전 job 몬테카를로 씨앗은 `r9xt|x2_exact|prejob`이다.
