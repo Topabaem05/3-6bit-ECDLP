@@ -39,7 +39,7 @@ def load_tool(c):
     return m
 
 
-def main():
+def main(draw_no=0, n_random=3000, label="v5_variation"):
     t0 = time.time()
     reg0 = V.sha_f(V.REG)
     c = V.load_json(V.REG)
@@ -70,7 +70,7 @@ def main():
         kt[i], kt[j] = kt[j], kt[i]
         variants.append(("transposition", dict(dr, keys_t=kt)))
     seen = {tuple(dr["keys_t"])}
-    while len(variants) < 45 + 3000:
+    while len(variants) < 45 + n_random:
         kt = list(dr["keys_t"])
         rs.shuffle(kt)
         if tuple(kt) in seen:
@@ -104,7 +104,7 @@ def main():
     alt = RB.derive(inp, variants[0][1])
     coms_bind_assignment = alt["coms"]["sigma"] != base["coms"]["sigma"] and alt["coms"]["om"] != base["coms"]["om"]
     res = dict(registration_sha256_start=reg0, tool_sha256=c["reblind_derivation"]["tool_sha256"],
-               n_variants=len(variants), n_transpositions=45, n_random_sigma=3000, n_kat_swap=2,
+               draw_no=draw_no, n_variants=len(variants), n_transpositions=45, n_random_sigma=n_random, n_kat_swap=2,
                public_files=sorted(base["public"]), n_masked_identical=n_same, n_masked_different=n_diff,
                files_with_masked_difference=diff_files, unmasked_differences_only_same_length_values=unmasked_diff_only_coms,
                commitments_change_with_fresh_salts=coms_change_with_salts,
@@ -113,10 +113,18 @@ def main():
                ok=(n_diff == 0 and unmasked_diff_only_coms and coms_change_with_salts and masked_same_with_fresh_salts
                    and coms_bind_assignment),
                seconds=round(time.time() - t0, 1), registration_sha256_end=V.sha_f(V.REG))
-    p, s = V.dump(res, "v5_variation.json")
+    p, s = V.dump(res, f"{label}.json")
     print(json.dumps(res, indent=1))
     print("->", p, s)
+    return res
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "--extra-draws":
+        n = int(sys.argv[2])
+        rows = [main(draw_no=i + 1, n_random=600, label=f"v5_variation_extra_draw{i + 1}") for i in range(n)]
+        V.dump(dict(n_draws=n, n_variants_total=sum(r["n_variants"] for r in rows),
+                    n_masked_different_total=sum(r["n_masked_different"] for r in rows),
+                    all_ok=all(r["ok"] for r in rows)), "v5_variation_extra_draws_summary.json")
+    else:
+        main()

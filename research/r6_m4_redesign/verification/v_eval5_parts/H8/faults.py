@@ -43,6 +43,19 @@ def cellmap(name):
         return 16 * ((5 * U + 5) % 16) + V
     if name == "vplus5":
         return 16 * U + (V + 5) % 16
+    if name in ("transpose", "msb", "rev8", "rot8p", "rot8m"):
+        r = U + 16 * V                                   # 8-bit record: bit i = ca[i] (i < 4), bit 4+i = cb[i]
+        if name == "transpose":
+            r2 = V + 16 * U
+        elif name == "msb":
+            r2 = _rev4(U) + 16 * _rev4(V)
+        elif name == "rev8":
+            r2 = sum(((r >> i) & 1) << (7 - i) for i in range(8))
+        elif name == "rot8p":
+            r2 = ((r << 1) | (r >> 7)) & 255
+        else:
+            r2 = ((r >> 1) | (r << 7)) & 255
+        return 16 * (r2 & 15) + (r2 >> 4)
     if name == "point0":
         return np.zeros(256, dtype=np.int64)
     raise ValueError(name)
