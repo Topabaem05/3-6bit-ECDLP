@@ -1,0 +1,4989 @@
+{
+ "criterion": "H6",
+ "verdict": "MET",
+ "criteria": {
+  "pins": true,
+  "clean_rc0": true,
+  "clean_zero_violations": true,
+  "reads_writes": true,
+  "no_repo_sealed_dmsim": true,
+  "commitments_identical": true,
+  "kfg_in_closure_and_rechecked": true,
+  "static_clean": true,
+  "detector_selftest": true,
+  "tamper_in_code": true,
+  "tamper_outside_precondition_detected": true
+ },
+ "campaign_v4_1_sha256": {
+  "start": {
+   "campaign_v4_1_sha256_start": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487",
+   "observed_utc": "2026-12-07T09:59:22Z"
+  },
+  "run_start": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487",
+  "run_end": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487",
+  "report": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487",
+  "published": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487"
+ },
+ "runtimes": {
+  "R1": "project .venv (CPython 3.11.16, numpy 2.4.6), inside the repository",
+  "R2": "new venv in scratch (same uv CPython 3.11.16) + byte copy of numpy 2.4.6",
+  "numpy_tree_equal": true,
+  "numpy_tree": [
+   "4f8b9f5eabf94840966ef877fccf2adb1a527d30b1689a9af109d0aaacfeac86",
+   1018
+  ]
+ },
+ "driver_sha256": "8934fb3ef9b500a741358998fc0a2f8f94c1b83f53ad3d06a9c30906f46d4581",
+ "static": {
+  "members_all_equal": true,
+  "n_members": 6,
+  "members": [
+   {
+    "file": "analyst.py",
+    "sha256": "08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+    "registration_values": 2,
+    "all_equal": true
+   },
+   {
+    "file": "rule_s_v3.py",
+    "sha256": "b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+    "registration_values": 3,
+    "all_equal": true
+   },
+   {
+    "file": "prereg_rule_s_v3.json",
+    "sha256": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+    "registration_values": 3,
+    "all_equal": true
+   },
+   {
+    "file": "analyst_view.json",
+    "sha256": "b9c31ea2ad30e9673778e9db13d4559f3386d9aa0e8225b6fbc03981b8bd859f",
+    "registration_values": 2,
+    "all_equal": true
+   },
+   {
+    "file": "kfg_v41.py",
+    "sha256": "e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4",
+    "registration_values": 2,
+    "all_equal": true
+   },
+   {
+    "file": "analyst_v41.py",
+    "sha256": "071ae9f79834df9e13ab97980a134a19f7eb40ec31a1725d19842976ab94334c",
+    "registration_values": 3,
+    "all_equal": true
+   }
+  ],
+  "allowlist_sha256": "cdfc457efc8299c9adeee9c3bc87ddb5a69d1d656d0bcb177f53b88bcfc3965e",
+  "allowlist_eq_registration": true,
+  "draft_fixed_members_equal": true,
+  "embedded_constants": {
+   "analyst_v41.ANALYST_SHA256 == pin": true,
+   "analyst.RULE_S_V3_SHA256 == pin": true,
+   "analyst.PREREG_V3_SHA256 == pin": true,
+   "rule_s_v3.PREREG_V3_SHA256 == pin": true,
+   "kfg_v41.LAMBDAS == campaign kf_g.lambdas": true,
+   "kfg_v41.ALPHA_KF == campaign alpha_KF": true,
+   "campaign threshold_log_E == ln(1/alpha_KF)": true,
+   "kf_g.split == prereg rule.independence.split": true
+  },
+  "imports": {
+   "analyst.py": [
+    "__future__ (annotations)",
+    "base64",
+    "hashlib",
+    "importlib.util",
+    "json",
+    "math",
+    "os",
+    "numpy",
+    "argparse"
+   ],
+   "rule_s_v3.py": [
+    "__future__ (annotations)",
+    "hashlib",
+    "json",
+    "math",
+    "os",
+    "functools (lru_cache)",
+    "numpy"
+   ],
+   "kfg_v41.py": [
+    "__future__ (annotations)",
+    "math",
+    "numpy"
+   ],
+   "analyst_v41.py": [
+    "__future__ (annotations)",
+    "hashlib",
+    "importlib.util",
+    "json",
+    "os",
+    "argparse"
+   ]
+  },
+  "dynamic_code": {
+   "analyst.py": [
+    "compile",
+    "exec",
+    "importlib.util.module_from_spec",
+    "importlib.util.spec_from_file_location"
+   ],
+   "rule_s_v3.py": [],
+   "kfg_v41.py": [],
+   "analyst_v41.py": [
+    "importlib.util.module_from_spec",
+    "importlib.util.spec_from_file_location",
+    "spec.loader.exec_module"
+   ]
+  },
+  "modulo_ops": {
+   "analyst.py": [],
+   "rule_s_v3.py": [
+    "int(d) % r",
+    "t % self.split_den",
+    "k * j % r",
+    "k * d % r"
+   ],
+   "kfg_v41.py": [
+    "np.arange(x.size) % int(den)"
+   ],
+   "analyst_v41.py": []
+  },
+  "int_constants": {
+   "analyst.py": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    8,
+    11,
+    15,
+    16,
+    255,
+    256
+   ],
+   "rule_s_v3.py": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    10,
+    11,
+    40
+   ],
+   "kfg_v41.py": [
+    0,
+    1,
+    2,
+    8,
+    16,
+    128,
+    256
+   ],
+   "analyst_v41.py": [
+    1
+   ]
+  },
+  "sys_env_attrs": {
+   "analyst.py": [],
+   "rule_s_v3.py": [],
+   "kfg_v41.py": [],
+   "analyst_v41.py": []
+  },
+  "path_like_strings_in_code": {
+   "analyst.py": 0,
+   "rule_s_v3.py": 0,
+   "kfg_v41.py": 0,
+   "analyst_v41.py": 0
+  },
+  "json_id_scan": {
+   "analyst_view.json": {
+    "n_found": 1,
+    "kinds": {
+     "dict_holds_id:cal_ids,cal_patterns,design,kat_ids,kat_key_set,kf_id,note,target_ids": 1
+    },
+    "any_id_to_int_1_10": false,
+    "any_id_int_pair": false,
+    "field_sets_holding_ids": [
+     "cal_ids,cal_patterns,design,kat_ids,kat_key_set,kf_id,note,target_ids"
+    ]
+   },
+   "campaign_v4_1.json": {
+    "n_found": 16,
+    "kinds": {
+     "dict_holds_id:id,role,shots": 16
+    },
+    "any_id_to_int_1_10": false,
+    "any_id_int_pair": false,
+    "field_sets_holding_ids": [
+     "id,role,shots"
+    ]
+   },
+   "prereg_rule_s_v3.json": {
+    "n_found": 0,
+    "kinds": {},
+    "any_id_to_int_1_10": false,
+    "any_id_int_pair": false,
+    "field_sets_holding_ids": []
+   }
+  },
+  "n_forbidden_files": 589,
+  "n_members_equal_to_forbidden": 0,
+  "function_name_overlap": {
+   "analyst.py": {
+    "campaign_jobs": [
+     "mitigation_mlib.py",
+     "mlib.py"
+    ],
+    "canonical": [
+     "reblind.py"
+    ],
+    "load_rule": [
+     "mitigation_mlib.py",
+     "mlib.py"
+    ],
+    "main": [
+     "budget.py",
+     "budget_hw.py",
+     "kf_gap__mitigation__m2_mc.py",
+     "leakscan.py",
+     "m2_mc.py",
+     "mitigation_m2_mc.py"
+    ],
+    "pattern_cell": [
+     "check_clib.py",
+     "clib.py",
+     "prejob_v41.py"
+    ],
+    "sha256_bytes": [
+     "export_shots.py",
+     "reblind.py"
+    ],
+    "sha256_file": [
+     "check_clib.py",
+     "clib.py",
+     "export_shots.py",
+     "mitigation_mlib.py",
+     "mlib.py",
+     "reblind.py"
+    ],
+    "verify_inputs": [
+     "referee_hw.py"
+    ],
+    "wilson": [
+     "check_clib.py",
+     "clib.py",
+     "mitigation_mlib.py",
+     "mlib.py",
+     "stresslib.py",
+     "v41lib.py"
+    ]
+   },
+   "rule_s_v3.py": {
+    "_ideal_joint_cached": [
+     "decoder.py"
+    ],
+    "decide": [
+     "check_clib.py",
+     "clib.py",
+     "mitigation_mlib.py",
+     "mlib.py"
+    ],
+    "fejer": [
+     "circuit_audit.py",
+     "circuit_audit_w10.py",
+     "decoder.py",
+     "isa_audit.py",
+     "leakscan.py"
+    ],
+    "ideal_joint": [
+     "decoder.py"
+    ],
+    "score": [
+     "check_clib.py",
+     "clib.py"
+    ],
+    "wilson": [
+     "check_clib.py",
+     "clib.py",
+     "mitigation_mlib.py",
+     "mlib.py",
+     "stresslib.py",
+     "v41lib.py"
+    ]
+   },
+   "kfg_v41.py": {
+    "_xlx": [
+     "kf_gap__mitigation__m2_mc.py",
+     "m2_mc.py",
+     "mitigation_m2_mc.py"
+    ],
+    "kfg_log_e": [
+     "check_clib.py",
+     "clib.py"
+    ],
+    "threshold": [
+     "decoder.py"
+    ]
+   },
+   "analyst_v41.py": {
+    "_load": [
+     "budget.py",
+     "referee.py",
+     "referee_v4.py"
+    ],
+    "canonical": [
+     "reblind.py"
+    ],
+    "main": [
+     "budget.py",
+     "budget_hw.py",
+     "kf_gap__mitigation__m2_mc.py",
+     "leakscan.py",
+     "m2_mc.py",
+     "mitigation_m2_mc.py"
+    ]
+   }
+  },
+  "sealed_entries": 15,
+  "sealed_name_or_size_clash": 0
+ },
+ "clean_checks": {
+  "n_runs": 16,
+  "n_audited": 13,
+  "all_rc0": true,
+  "all_preflight_ok": true,
+  "total_violations": 0,
+  "reads_subset_of_allowlist": true,
+  "writes_only_outputs": true,
+  "forbidden_imports": 0,
+  "repo_paths_outside_runtime": 0,
+  "repo_path_events_R2": 0,
+  "sealed_string_events": 0,
+  "dyld_other": 0,
+  "commitment_variants_per_scenario": {
+   "signal": 1,
+   "null": 1,
+   "kf_dependent": 1,
+   "kf_diag": 1,
+   "short_kf_A": 1
+  },
+  "own_referee_flags": [],
+  "kfg_max_abs_diff_vs_own": 2.1827872842550278e-11,
+  "kfg_alarm_agrees_own": true,
+  "rule_sim_only_functions_executed": [],
+  "kfg_functions_executed": [
+   "<listcomp>",
+   "<module>",
+   "_xlx",
+   "kfg_log_e",
+   "kfg_table",
+   "split_counts",
+   "threshold"
+  ],
+  "sys_flags_all_isolated": true,
+  "failed_imports_union": [
+   "numpy._distributor_init_local",
+   "org",
+   "org.python",
+   "org.python.core"
+  ]
+ },
+ "clean_runs": {
+  "C_R1_exec_signal": {
+   "runtime": "R1",
+   "mode": "exec",
+   "sandbox": false,
+   "scenario": "signal",
+   "rc": 0,
+   "seconds": 0.173,
+   "preflight_ok": true,
+   "audited": true,
+   "own_referee_flags": [],
+   "kfg_max_abs_diff_vs_own": 9.094947017729282e-12,
+   "kfg_alarm_agrees_own": true,
+   "job_summary": {
+    "A": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -88.1561817852471
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    },
+    "B": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -48.312327281302714
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "target": {
+       "n": 10,
+       "certified": 10,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    }
+   },
+   "dyld": {
+    "python": 1,
+    "system": 546,
+    "numpy": 2,
+    "non_image_messages": 155
+   },
+   "dyld_other": 0,
+   "n_violations": 0,
+   "violations": [],
+   "opens": {
+    "analyst_dir": 29,
+    "stdlib": 39,
+    "numpy": 82
+   },
+   "analyst_dir_reads": [
+    "analyst.py",
+    "analyst_v41.py",
+    "analyst_view.json",
+    "campaign_v4_1.json",
+    "kfg_v41.py",
+    "prereg_rule_s_v3.json",
+    "rule_s_v3.py",
+    "shots_A.json",
+    "shots_B.json"
+   ],
+   "analyst_dir_writes": [
+    "out/decode_A.json",
+    "out/decode_B.json",
+    "out/kfg_A.json",
+    "out/kfg_B.json"
+   ],
+   "pyc_probes_absent_files": [
+    "__pycache__/analyst.cpython-311.pyc",
+    "__pycache__/kfg_v41.cpython-311.pyc"
+   ],
+   "new_module_categories": {
+    "stdlib": 43,
+    "builtin_frozen": 16,
+    "numpy": 84
+   },
+   "n_new_modules": 143,
+   "n_import_events": 146,
+   "failed_imports": [
+    "numpy._distributor_init_local",
+    "org",
+    "org.python",
+    "org.python.core"
+   ],
+   "repo_path_events": 316,
+   "repo_paths_outside_runtime": 0,
+   "sealed_string_events": 0,
+   "call_categories": {
+    "stdlib": 60126,
+    "venv_import_hook": 141,
+    "numpy": 17049,
+    "analyst_dir": 2389,
+    "frozen_or_string": 13658
+   },
+   "functions_in_analyst_dir": {
+    "analyst.py": [
+     "<dictcomp>",
+     "<genexpr>",
+     "<listcomp>",
+     "<module>",
+     "<setcomp>",
+     "_read_json",
+     "analyze",
+     "analyze_job",
+     "analyze_table",
+     "cal_check",
+     "cal_patterns",
+     "campaign_jobs",
+     "canonical",
+     "cells_from_b64",
+     "load_rule",
+     "load_rule_module",
+     "order_guard",
+     "pattern_cell",
+     "sha256_bytes",
+     "sha256_file",
+     "verify_inputs",
+     "view_roles",
+     "wilson"
+    ],
+    "analyst_v41.py": [
+     "<genexpr>",
+     "<module>",
+     "_kfg_cfg",
+     "_load",
+     "_sha256_file",
+     "analyze_v41",
+     "canonical",
+     "kfg_commitment"
+    ],
+    "kfg_v41.py": [
+     "<listcomp>",
+     "<module>",
+     "_xlx",
+     "kfg_log_e",
+     "kfg_table",
+     "split_counts",
+     "threshold"
+    ],
+    "rule_s_v3.py": [
+     "<listcomp>",
+     "<module>",
+     "RuleS",
+     "__init__",
+     "_background_d0",
+     "_ideal_joint_cached",
+     "_logsumexp",
+     "_resolve",
+     "_xlogx_over_n",
+     "candidate_laws",
+     "component_loglik",
+     "counts_from_cells",
+     "d0_fit",
+     "decide_batch",
+     "decide_from_parts",
+     "double_center",
+     "family_matrix",
+     "fejer",
+     "ideal_joint",
+     "ideal_models",
+     "load_prereg",
+     "log_e_indep",
+     "pair_log_e",
+     "profile_eta",
+     "score",
+     "split_index",
+     "split_sizes",
+     "stage_kernel",
+     "theta_grid",
+     "tie_select",
+     "vis_models"
+    ]
+   },
+   "event_types": [
+    "builtins.id",
+    "compile",
+    "ctypes.dlopen",
+    "exec",
+    "import",
+    "marshal.loads",
+    "open",
+    "os.listdir",
+    "os.mkdir",
+    "os.putenv",
+    "os.unsetenv",
+    "sys.setprofile"
+   ],
+   "sys_flags": {
+    "isolated": 1,
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "no_user_site": 1,
+    "safe_path": true
+   },
+   "sys_path_has_analyst_dir": false,
+   "runtime_prefix_in_repo": true
+  },
+  "C_R1_import_signal": {
+   "runtime": "R1",
+   "mode": "import",
+   "sandbox": false,
+   "scenario": "signal",
+   "rc": 0,
+   "seconds": 0.161,
+   "preflight_ok": true,
+   "audited": true,
+   "own_referee_flags": [],
+   "kfg_max_abs_diff_vs_own": 9.094947017729282e-12,
+   "kfg_alarm_agrees_own": true,
+   "job_summary": {
+    "A": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -88.1561817852471
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    },
+    "B": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -48.312327281302714
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "target": {
+       "n": 10,
+       "certified": 10,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    }
+   },
+   "dyld": {
+    "python": 1,
+    "system": 546,
+    "numpy": 2,
+    "non_image_messages": 155
+   },
+   "dyld_other": 0,
+   "n_violations": 0,
+   "violations": [],
+   "opens": {
+    "analyst_dir": 30,
+    "stdlib": 39,
+    "numpy": 82
+   },
+   "analyst_dir_reads": [
+    "analyst.py",
+    "analyst_v41.py",
+    "analyst_view.json",
+    "campaign_v4_1.json",
+    "kfg_v41.py",
+    "prereg_rule_s_v3.json",
+    "rule_s_v3.py",
+    "shots_A.json",
+    "shots_B.json"
+   ],
+   "analyst_dir_writes": [
+    "out/decode_A.json",
+    "out/decode_B.json",
+    "out/kfg_A.json",
+    "out/kfg_B.json"
+   ],
+   "pyc_probes_absent_files": [
+    "__pycache__/analyst.cpython-311.pyc",
+    "__pycache__/analyst_v41.cpython-311.pyc",
+    "__pycache__/kfg_v41.cpython-311.pyc"
+   ],
+   "new_module_categories": {
+    "stdlib": 43,
+    "builtin_frozen": 16,
+    "analyst_dir": 1,
+    "numpy": 84
+   },
+   "n_new_modules": 144,
+   "n_import_events": 147,
+   "failed_imports": [
+    "numpy._distributor_init_local",
+    "org",
+    "org.python",
+    "org.python.core"
+   ],
+   "repo_path_events": 316,
+   "repo_paths_outside_runtime": 0,
+   "sealed_string_events": 0,
+   "call_categories": {
+    "stdlib": 60126,
+    "venv_import_hook": 142,
+    "numpy": 17049,
+    "analyst_dir": 2389,
+    "frozen_or_string": 14349
+   },
+   "functions_in_analyst_dir": {
+    "analyst.py": [
+     "<dictcomp>",
+     "<genexpr>",
+     "<listcomp>",
+     "<module>",
+     "<setcomp>",
+     "_read_json",
+     "analyze",
+     "analyze_job",
+     "analyze_table",
+     "cal_check",
+     "cal_patterns",
+     "campaign_jobs",
+     "canonical",
+     "cells_from_b64",
+     "load_rule",
+     "load_rule_module",
+     "order_guard",
+     "pattern_cell",
+     "sha256_bytes",
+     "sha256_file",
+     "verify_inputs",
+     "view_roles",
+     "wilson"
+    ],
+    "analyst_v41.py": [
+     "<genexpr>",
+     "<module>",
+     "_kfg_cfg",
+     "_load",
+     "_sha256_file",
+     "analyze_v41",
+     "canonical",
+     "kfg_commitment"
+    ],
+    "kfg_v41.py": [
+     "<listcomp>",
+     "<module>",
+     "_xlx",
+     "kfg_log_e",
+     "kfg_table",
+     "split_counts",
+     "threshold"
+    ],
+    "rule_s_v3.py": [
+     "<listcomp>",
+     "<module>",
+     "RuleS",
+     "__init__",
+     "_background_d0",
+     "_ideal_joint_cached",
+     "_logsumexp",
+     "_resolve",
+     "_xlogx_over_n",
+     "candidate_laws",
+     "component_loglik",
+     "counts_from_cells",
+     "d0_fit",
+     "decide_batch",
+     "decide_from_parts",
+     "double_center",
+     "family_matrix",
+     "fejer",
+     "ideal_joint",
+     "ideal_models",
+     "load_prereg",
+     "log_e_indep",
+     "pair_log_e",
+     "profile_eta",
+     "score",
+     "split_index",
+     "split_sizes",
+     "stage_kernel",
+     "theta_grid",
+     "tie_select",
+     "vis_models"
+    ]
+   },
+   "event_types": [
+    "builtins.id",
+    "compile",
+    "ctypes.dlopen",
+    "exec",
+    "import",
+    "marshal.loads",
+    "open",
+    "os.listdir",
+    "os.mkdir",
+    "os.putenv",
+    "os.unsetenv",
+    "sys.setprofile"
+   ],
+   "sys_flags": {
+    "isolated": 1,
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "no_user_site": 1,
+    "safe_path": true
+   },
+   "sys_path_has_analyst_dir": true,
+   "runtime_prefix_in_repo": true
+  },
+  "C_R1_cli_signal": {
+   "runtime": "R1",
+   "mode": "cli",
+   "sandbox": false,
+   "scenario": "signal",
+   "rc": 0,
+   "seconds": 0.171,
+   "preflight_ok": true,
+   "audited": true,
+   "own_referee_flags": [],
+   "kfg_max_abs_diff_vs_own": 9.094947017729282e-12,
+   "kfg_alarm_agrees_own": true,
+   "job_summary": {
+    "A": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -88.1561817852471
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    },
+    "B": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -48.312327281302714
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "target": {
+       "n": 10,
+       "certified": 10,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    }
+   },
+   "dyld": {
+    "python": 1,
+    "system": 546,
+    "numpy": 2,
+    "non_image_messages": 155
+   },
+   "dyld_other": 0,
+   "n_violations": 0,
+   "violations": [],
+   "opens": {
+    "analyst_dir": 29,
+    "stdlib": 47,
+    "numpy": 82
+   },
+   "analyst_dir_reads": [
+    "analyst.py",
+    "analyst_v41.py",
+    "analyst_view.json",
+    "campaign_v4_1.json",
+    "kfg_v41.py",
+    "prereg_rule_s_v3.json",
+    "rule_s_v3.py",
+    "shots_A.json",
+    "shots_B.json"
+   ],
+   "analyst_dir_writes": [
+    "out/decode_A.json",
+    "out/decode_B.json",
+    "out/kfg_A.json",
+    "out/kfg_B.json"
+   ],
+   "pyc_probes_absent_files": [
+    "__pycache__/analyst.cpython-311.pyc",
+    "__pycache__/kfg_v41.cpython-311.pyc"
+   ],
+   "new_module_categories": {
+    "stdlib": 51,
+    "builtin_frozen": 21,
+    "numpy": 84
+   },
+   "n_new_modules": 156,
+   "n_import_events": 159,
+   "failed_imports": [
+    "numpy._distributor_init_local",
+    "org",
+    "org.python",
+    "org.python.core"
+   ],
+   "repo_path_events": 316,
+   "repo_paths_outside_runtime": 0,
+   "sealed_string_events": 0,
+   "call_categories": {
+    "stdlib": 63151,
+    "venv_import_hook": 154,
+    "numpy": 17049,
+    "analyst_dir": 2390,
+    "frozen_or_string": 14578
+   },
+   "functions_in_analyst_dir": {
+    "analyst.py": [
+     "<dictcomp>",
+     "<genexpr>",
+     "<listcomp>",
+     "<module>",
+     "<setcomp>",
+     "_read_json",
+     "analyze",
+     "analyze_job",
+     "analyze_table",
+     "cal_check",
+     "cal_patterns",
+     "campaign_jobs",
+     "canonical",
+     "cells_from_b64",
+     "load_rule",
+     "load_rule_module",
+     "order_guard",
+     "pattern_cell",
+     "sha256_bytes",
+     "sha256_file",
+     "verify_inputs",
+     "view_roles",
+     "wilson"
+    ],
+    "analyst_v41.py": [
+     "<genexpr>",
+     "<module>",
+     "_kfg_cfg",
+     "_load",
+     "_sha256_file",
+     "analyze_v41",
+     "canonical",
+     "kfg_commitment",
+     "main"
+    ],
+    "kfg_v41.py": [
+     "<listcomp>",
+     "<module>",
+     "_xlx",
+     "kfg_log_e",
+     "kfg_table",
+     "split_counts",
+     "threshold"
+    ],
+    "rule_s_v3.py": [
+     "<listcomp>",
+     "<module>",
+     "RuleS",
+     "__init__",
+     "_background_d0",
+     "_ideal_joint_cached",
+     "_logsumexp",
+     "_resolve",
+     "_xlogx_over_n",
+     "candidate_laws",
+     "component_loglik",
+     "counts_from_cells",
+     "d0_fit",
+     "decide_batch",
+     "decide_from_parts",
+     "double_center",
+     "family_matrix",
+     "fejer",
+     "ideal_joint",
+     "ideal_models",
+     "load_prereg",
+     "log_e_indep",
+     "pair_log_e",
+     "profile_eta",
+     "score",
+     "split_index",
+     "split_sizes",
+     "stage_kernel",
+     "theta_grid",
+     "tie_select",
+     "vis_models"
+    ]
+   },
+   "event_types": [
+    "builtins.id",
+    "compile",
+    "ctypes.dlopen",
+    "exec",
+    "import",
+    "marshal.loads",
+    "open",
+    "os.listdir",
+    "os.mkdir",
+    "os.putenv",
+    "os.unsetenv",
+    "sys.setprofile"
+   ],
+   "sys_flags": {
+    "isolated": 1,
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "no_user_site": 1,
+    "safe_path": true
+   },
+   "sys_path_has_analyst_dir": false,
+   "runtime_prefix_in_repo": true
+  },
+  "C_R2_exec_signal": {
+   "runtime": "R2",
+   "mode": "exec",
+   "sandbox": false,
+   "scenario": "signal",
+   "rc": 0,
+   "seconds": 0.242,
+   "preflight_ok": true,
+   "audited": true,
+   "own_referee_flags": [],
+   "kfg_max_abs_diff_vs_own": 9.094947017729282e-12,
+   "kfg_alarm_agrees_own": true,
+   "job_summary": {
+    "A": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -88.1561817852471
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    },
+    "B": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -48.312327281302714
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "target": {
+       "n": 10,
+       "certified": 10,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    }
+   },
+   "dyld": {
+    "python": 1,
+    "system": 546,
+    "numpy": 2,
+    "non_image_messages": 155
+   },
+   "dyld_other": 0,
+   "n_violations": 0,
+   "violations": [],
+   "opens": {
+    "analyst_dir": 29,
+    "stdlib": 46,
+    "numpy": 164
+   },
+   "analyst_dir_reads": [
+    "analyst.py",
+    "analyst_v41.py",
+    "analyst_view.json",
+    "campaign_v4_1.json",
+    "kfg_v41.py",
+    "prereg_rule_s_v3.json",
+    "rule_s_v3.py",
+    "shots_A.json",
+    "shots_B.json"
+   ],
+   "analyst_dir_writes": [
+    "out/decode_A.json",
+    "out/decode_B.json",
+    "out/kfg_A.json",
+    "out/kfg_B.json"
+   ],
+   "pyc_probes_absent_files": [
+    "__pycache__/analyst.cpython-311.pyc",
+    "__pycache__/kfg_v41.cpython-311.pyc"
+   ],
+   "new_module_categories": {
+    "stdlib": 50,
+    "builtin_frozen": 20,
+    "numpy": 84
+   },
+   "n_new_modules": 154,
+   "n_import_events": 157,
+   "failed_imports": [
+    "numpy._distributor_init_local",
+    "org",
+    "org.python",
+    "org.python.core"
+   ],
+   "repo_path_events": 0,
+   "repo_paths_outside_runtime": 0,
+   "sealed_string_events": 0,
+   "call_categories": {
+    "stdlib": 60191,
+    "numpy": 17049,
+    "analyst_dir": 2389,
+    "frozen_or_string": 13798
+   },
+   "functions_in_analyst_dir": {
+    "analyst.py": [
+     "<dictcomp>",
+     "<genexpr>",
+     "<listcomp>",
+     "<module>",
+     "<setcomp>",
+     "_read_json",
+     "analyze",
+     "analyze_job",
+     "analyze_table",
+     "cal_check",
+     "cal_patterns",
+     "campaign_jobs",
+     "canonical",
+     "cells_from_b64",
+     "load_rule",
+     "load_rule_module",
+     "order_guard",
+     "pattern_cell",
+     "sha256_bytes",
+     "sha256_file",
+     "verify_inputs",
+     "view_roles",
+     "wilson"
+    ],
+    "analyst_v41.py": [
+     "<genexpr>",
+     "<module>",
+     "_kfg_cfg",
+     "_load",
+     "_sha256_file",
+     "analyze_v41",
+     "canonical",
+     "kfg_commitment"
+    ],
+    "kfg_v41.py": [
+     "<listcomp>",
+     "<module>",
+     "_xlx",
+     "kfg_log_e",
+     "kfg_table",
+     "split_counts",
+     "threshold"
+    ],
+    "rule_s_v3.py": [
+     "<listcomp>",
+     "<module>",
+     "RuleS",
+     "__init__",
+     "_background_d0",
+     "_ideal_joint_cached",
+     "_logsumexp",
+     "_resolve",
+     "_xlogx_over_n",
+     "candidate_laws",
+     "component_loglik",
+     "counts_from_cells",
+     "d0_fit",
+     "decide_batch",
+     "decide_from_parts",
+     "double_center",
+     "family_matrix",
+     "fejer",
+     "ideal_joint",
+     "ideal_models",
+     "load_prereg",
+     "log_e_indep",
+     "pair_log_e",
+     "profile_eta",
+     "score",
+     "split_index",
+     "split_sizes",
+     "stage_kernel",
+     "theta_grid",
+     "tie_select",
+     "vis_models"
+    ]
+   },
+   "event_types": [
+    "builtins.id",
+    "compile",
+    "ctypes.dlopen",
+    "exec",
+    "import",
+    "marshal.loads",
+    "open",
+    "os.listdir",
+    "os.mkdir",
+    "os.putenv",
+    "os.unsetenv",
+    "sys.setprofile"
+   ],
+   "sys_flags": {
+    "isolated": 1,
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "no_user_site": 1,
+    "safe_path": true
+   },
+   "sys_path_has_analyst_dir": false,
+   "runtime_prefix_in_repo": false
+  },
+  "C_R2_import_signal": {
+   "runtime": "R2",
+   "mode": "import",
+   "sandbox": false,
+   "scenario": "signal",
+   "rc": 0,
+   "seconds": 0.225,
+   "preflight_ok": true,
+   "audited": true,
+   "own_referee_flags": [],
+   "kfg_max_abs_diff_vs_own": 9.094947017729282e-12,
+   "kfg_alarm_agrees_own": true,
+   "job_summary": {
+    "A": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -88.1561817852471
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    },
+    "B": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -48.312327281302714
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "target": {
+       "n": 10,
+       "certified": 10,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    }
+   },
+   "dyld": {
+    "python": 1,
+    "system": 546,
+    "numpy": 2,
+    "non_image_messages": 155
+   },
+   "dyld_other": 0,
+   "n_violations": 0,
+   "violations": [],
+   "opens": {
+    "analyst_dir": 30,
+    "stdlib": 46,
+    "numpy": 164
+   },
+   "analyst_dir_reads": [
+    "analyst.py",
+    "analyst_v41.py",
+    "analyst_view.json",
+    "campaign_v4_1.json",
+    "kfg_v41.py",
+    "prereg_rule_s_v3.json",
+    "rule_s_v3.py",
+    "shots_A.json",
+    "shots_B.json"
+   ],
+   "analyst_dir_writes": [
+    "out/decode_A.json",
+    "out/decode_B.json",
+    "out/kfg_A.json",
+    "out/kfg_B.json"
+   ],
+   "pyc_probes_absent_files": [
+    "__pycache__/analyst.cpython-311.pyc",
+    "__pycache__/analyst_v41.cpython-311.pyc",
+    "__pycache__/kfg_v41.cpython-311.pyc"
+   ],
+   "new_module_categories": {
+    "stdlib": 50,
+    "builtin_frozen": 20,
+    "analyst_dir": 1,
+    "numpy": 84
+   },
+   "n_new_modules": 155,
+   "n_import_events": 158,
+   "failed_imports": [
+    "numpy._distributor_init_local",
+    "org",
+    "org.python",
+    "org.python.core"
+   ],
+   "repo_path_events": 0,
+   "repo_paths_outside_runtime": 0,
+   "sealed_string_events": 0,
+   "call_categories": {
+    "stdlib": 60191,
+    "numpy": 17049,
+    "analyst_dir": 2389,
+    "frozen_or_string": 14620
+   },
+   "functions_in_analyst_dir": {
+    "analyst.py": [
+     "<dictcomp>",
+     "<genexpr>",
+     "<listcomp>",
+     "<module>",
+     "<setcomp>",
+     "_read_json",
+     "analyze",
+     "analyze_job",
+     "analyze_table",
+     "cal_check",
+     "cal_patterns",
+     "campaign_jobs",
+     "canonical",
+     "cells_from_b64",
+     "load_rule",
+     "load_rule_module",
+     "order_guard",
+     "pattern_cell",
+     "sha256_bytes",
+     "sha256_file",
+     "verify_inputs",
+     "view_roles",
+     "wilson"
+    ],
+    "analyst_v41.py": [
+     "<genexpr>",
+     "<module>",
+     "_kfg_cfg",
+     "_load",
+     "_sha256_file",
+     "analyze_v41",
+     "canonical",
+     "kfg_commitment"
+    ],
+    "kfg_v41.py": [
+     "<listcomp>",
+     "<module>",
+     "_xlx",
+     "kfg_log_e",
+     "kfg_table",
+     "split_counts",
+     "threshold"
+    ],
+    "rule_s_v3.py": [
+     "<listcomp>",
+     "<module>",
+     "RuleS",
+     "__init__",
+     "_background_d0",
+     "_ideal_joint_cached",
+     "_logsumexp",
+     "_resolve",
+     "_xlogx_over_n",
+     "candidate_laws",
+     "component_loglik",
+     "counts_from_cells",
+     "d0_fit",
+     "decide_batch",
+     "decide_from_parts",
+     "double_center",
+     "family_matrix",
+     "fejer",
+     "ideal_joint",
+     "ideal_models",
+     "load_prereg",
+     "log_e_indep",
+     "pair_log_e",
+     "profile_eta",
+     "score",
+     "split_index",
+     "split_sizes",
+     "stage_kernel",
+     "theta_grid",
+     "tie_select",
+     "vis_models"
+    ]
+   },
+   "event_types": [
+    "builtins.id",
+    "compile",
+    "ctypes.dlopen",
+    "exec",
+    "import",
+    "marshal.loads",
+    "open",
+    "os.listdir",
+    "os.mkdir",
+    "os.putenv",
+    "os.unsetenv",
+    "sys.setprofile"
+   ],
+   "sys_flags": {
+    "isolated": 1,
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "no_user_site": 1,
+    "safe_path": true
+   },
+   "sys_path_has_analyst_dir": true,
+   "runtime_prefix_in_repo": false
+  },
+  "C_R2_cli_signal": {
+   "runtime": "R2",
+   "mode": "cli",
+   "sandbox": false,
+   "scenario": "signal",
+   "rc": 0,
+   "seconds": 0.278,
+   "preflight_ok": true,
+   "audited": true,
+   "own_referee_flags": [],
+   "kfg_max_abs_diff_vs_own": 9.094947017729282e-12,
+   "kfg_alarm_agrees_own": true,
+   "job_summary": {
+    "A": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -88.1561817852471
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    },
+    "B": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -48.312327281302714
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "target": {
+       "n": 10,
+       "certified": 10,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    }
+   },
+   "dyld": {
+    "python": 1,
+    "system": 546,
+    "numpy": 2,
+    "non_image_messages": 155
+   },
+   "dyld_other": 0,
+   "n_violations": 0,
+   "violations": [],
+   "opens": {
+    "analyst_dir": 29,
+    "stdlib": 54,
+    "numpy": 164
+   },
+   "analyst_dir_reads": [
+    "analyst.py",
+    "analyst_v41.py",
+    "analyst_view.json",
+    "campaign_v4_1.json",
+    "kfg_v41.py",
+    "prereg_rule_s_v3.json",
+    "rule_s_v3.py",
+    "shots_A.json",
+    "shots_B.json"
+   ],
+   "analyst_dir_writes": [
+    "out/decode_A.json",
+    "out/decode_B.json",
+    "out/kfg_A.json",
+    "out/kfg_B.json"
+   ],
+   "pyc_probes_absent_files": [
+    "__pycache__/analyst.cpython-311.pyc",
+    "__pycache__/kfg_v41.cpython-311.pyc"
+   ],
+   "new_module_categories": {
+    "stdlib": 58,
+    "builtin_frozen": 25,
+    "numpy": 84
+   },
+   "n_new_modules": 167,
+   "n_import_events": 170,
+   "failed_imports": [
+    "numpy._distributor_init_local",
+    "org",
+    "org.python",
+    "org.python.core"
+   ],
+   "repo_path_events": 0,
+   "repo_paths_outside_runtime": 0,
+   "sealed_string_events": 0,
+   "call_categories": {
+    "stdlib": 63216,
+    "numpy": 17049,
+    "analyst_dir": 2390,
+    "frozen_or_string": 14692
+   },
+   "functions_in_analyst_dir": {
+    "analyst.py": [
+     "<dictcomp>",
+     "<genexpr>",
+     "<listcomp>",
+     "<module>",
+     "<setcomp>",
+     "_read_json",
+     "analyze",
+     "analyze_job",
+     "analyze_table",
+     "cal_check",
+     "cal_patterns",
+     "campaign_jobs",
+     "canonical",
+     "cells_from_b64",
+     "load_rule",
+     "load_rule_module",
+     "order_guard",
+     "pattern_cell",
+     "sha256_bytes",
+     "sha256_file",
+     "verify_inputs",
+     "view_roles",
+     "wilson"
+    ],
+    "analyst_v41.py": [
+     "<genexpr>",
+     "<module>",
+     "_kfg_cfg",
+     "_load",
+     "_sha256_file",
+     "analyze_v41",
+     "canonical",
+     "kfg_commitment",
+     "main"
+    ],
+    "kfg_v41.py": [
+     "<listcomp>",
+     "<module>",
+     "_xlx",
+     "kfg_log_e",
+     "kfg_table",
+     "split_counts",
+     "threshold"
+    ],
+    "rule_s_v3.py": [
+     "<listcomp>",
+     "<module>",
+     "RuleS",
+     "__init__",
+     "_background_d0",
+     "_ideal_joint_cached",
+     "_logsumexp",
+     "_resolve",
+     "_xlogx_over_n",
+     "candidate_laws",
+     "component_loglik",
+     "counts_from_cells",
+     "d0_fit",
+     "decide_batch",
+     "decide_from_parts",
+     "double_center",
+     "family_matrix",
+     "fejer",
+     "ideal_joint",
+     "ideal_models",
+     "load_prereg",
+     "log_e_indep",
+     "pair_log_e",
+     "profile_eta",
+     "score",
+     "split_index",
+     "split_sizes",
+     "stage_kernel",
+     "theta_grid",
+     "tie_select",
+     "vis_models"
+    ]
+   },
+   "event_types": [
+    "builtins.id",
+    "compile",
+    "ctypes.dlopen",
+    "exec",
+    "import",
+    "marshal.loads",
+    "open",
+    "os.listdir",
+    "os.mkdir",
+    "os.putenv",
+    "os.unsetenv",
+    "sys.setprofile"
+   ],
+   "sys_flags": {
+    "isolated": 1,
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "no_user_site": 1,
+    "safe_path": true
+   },
+   "sys_path_has_analyst_dir": false,
+   "runtime_prefix_in_repo": false
+  },
+  "C_R1_exec_null": {
+   "runtime": "R1",
+   "mode": "exec",
+   "sandbox": false,
+   "scenario": "null",
+   "rc": 0,
+   "seconds": 0.164,
+   "preflight_ok": true,
+   "audited": true,
+   "own_referee_flags": [],
+   "kfg_max_abs_diff_vs_own": 2.1827872842550278e-11,
+   "kfg_alarm_agrees_own": true,
+   "job_summary": {
+    "A": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -63.27211645870557
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "kat": {
+       "n": 2,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    },
+    "B": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -66.33150623516121
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "target": {
+       "n": 10,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "kat": {
+       "n": 2,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    }
+   },
+   "dyld": {
+    "python": 1,
+    "system": 546,
+    "numpy": 2,
+    "non_image_messages": 155
+   },
+   "dyld_other": 0,
+   "n_violations": 0,
+   "violations": [],
+   "opens": {
+    "analyst_dir": 29,
+    "stdlib": 39,
+    "numpy": 82
+   },
+   "analyst_dir_reads": [
+    "analyst.py",
+    "analyst_v41.py",
+    "analyst_view.json",
+    "campaign_v4_1.json",
+    "kfg_v41.py",
+    "prereg_rule_s_v3.json",
+    "rule_s_v3.py",
+    "shots_A.json",
+    "shots_B.json"
+   ],
+   "analyst_dir_writes": [
+    "out/decode_A.json",
+    "out/decode_B.json",
+    "out/kfg_A.json",
+    "out/kfg_B.json"
+   ],
+   "pyc_probes_absent_files": [
+    "__pycache__/analyst.cpython-311.pyc",
+    "__pycache__/kfg_v41.cpython-311.pyc"
+   ],
+   "new_module_categories": {
+    "stdlib": 43,
+    "builtin_frozen": 16,
+    "numpy": 84
+   },
+   "n_new_modules": 143,
+   "n_import_events": 146,
+   "failed_imports": [
+    "numpy._distributor_init_local",
+    "org",
+    "org.python",
+    "org.python.core"
+   ],
+   "repo_path_events": 316,
+   "repo_paths_outside_runtime": 0,
+   "sealed_string_events": 0,
+   "call_categories": {
+    "stdlib": 59986,
+    "venv_import_hook": 141,
+    "numpy": 17049,
+    "analyst_dir": 2389,
+    "frozen_or_string": 13658
+   },
+   "functions_in_analyst_dir": {
+    "analyst.py": [
+     "<dictcomp>",
+     "<genexpr>",
+     "<listcomp>",
+     "<module>",
+     "<setcomp>",
+     "_read_json",
+     "analyze",
+     "analyze_job",
+     "analyze_table",
+     "cal_check",
+     "cal_patterns",
+     "campaign_jobs",
+     "canonical",
+     "cells_from_b64",
+     "load_rule",
+     "load_rule_module",
+     "order_guard",
+     "pattern_cell",
+     "sha256_bytes",
+     "sha256_file",
+     "verify_inputs",
+     "view_roles",
+     "wilson"
+    ],
+    "analyst_v41.py": [
+     "<genexpr>",
+     "<module>",
+     "_kfg_cfg",
+     "_load",
+     "_sha256_file",
+     "analyze_v41",
+     "canonical",
+     "kfg_commitment"
+    ],
+    "kfg_v41.py": [
+     "<listcomp>",
+     "<module>",
+     "_xlx",
+     "kfg_log_e",
+     "kfg_table",
+     "split_counts",
+     "threshold"
+    ],
+    "rule_s_v3.py": [
+     "<listcomp>",
+     "<module>",
+     "RuleS",
+     "__init__",
+     "_background_d0",
+     "_ideal_joint_cached",
+     "_logsumexp",
+     "_resolve",
+     "_xlogx_over_n",
+     "candidate_laws",
+     "component_loglik",
+     "counts_from_cells",
+     "d0_fit",
+     "decide_batch",
+     "decide_from_parts",
+     "double_center",
+     "family_matrix",
+     "fejer",
+     "ideal_joint",
+     "ideal_models",
+     "load_prereg",
+     "log_e_indep",
+     "pair_log_e",
+     "profile_eta",
+     "score",
+     "split_index",
+     "split_sizes",
+     "stage_kernel",
+     "theta_grid",
+     "tie_select",
+     "vis_models"
+    ]
+   },
+   "event_types": [
+    "builtins.id",
+    "compile",
+    "ctypes.dlopen",
+    "exec",
+    "import",
+    "marshal.loads",
+    "open",
+    "os.listdir",
+    "os.mkdir",
+    "os.putenv",
+    "os.unsetenv",
+    "sys.setprofile"
+   ],
+   "sys_flags": {
+    "isolated": 1,
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "no_user_site": 1,
+    "safe_path": true
+   },
+   "sys_path_has_analyst_dir": false,
+   "runtime_prefix_in_repo": true
+  },
+  "C_R1_exec_kf_dependent": {
+   "runtime": "R1",
+   "mode": "exec",
+   "sandbox": false,
+   "scenario": "kf_dependent",
+   "rc": 0,
+   "seconds": 0.169,
+   "preflight_ok": true,
+   "audited": true,
+   "own_referee_flags": [],
+   "kfg_max_abs_diff_vs_own": 7.275957614183426e-12,
+   "kfg_alarm_agrees_own": true,
+   "job_summary": {
+    "A": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": true,
+     "rev1_kf_reasons": [
+      "KF_CERTIFIED",
+      "KF_INDEPENDENCE_REJECT"
+     ],
+     "kfg_alarm": true,
+     "kfg_reasons": [
+      "KF_G_ALARM"
+     ],
+     "kf_log_E": [
+      2648.915605368995
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 1,
+       "cert_keys": [
+        4
+       ]
+      }
+     }
+    },
+    "B": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": true,
+     "rev1_kf_reasons": [
+      "KF_CERTIFIED",
+      "KF_INDEPENDENCE_REJECT"
+     ],
+     "kfg_alarm": true,
+     "kfg_reasons": [
+      "KF_G_ALARM"
+     ],
+     "kf_log_E": [
+      2602.0182622171233
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "target": {
+       "n": 10,
+       "certified": 10,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 1,
+       "cert_keys": [
+        4
+       ]
+      }
+     }
+    }
+   },
+   "dyld": {
+    "python": 1,
+    "system": 546,
+    "numpy": 2,
+    "non_image_messages": 155
+   },
+   "dyld_other": 0,
+   "n_violations": 0,
+   "violations": [],
+   "opens": {
+    "analyst_dir": 29,
+    "stdlib": 39,
+    "numpy": 82
+   },
+   "analyst_dir_reads": [
+    "analyst.py",
+    "analyst_v41.py",
+    "analyst_view.json",
+    "campaign_v4_1.json",
+    "kfg_v41.py",
+    "prereg_rule_s_v3.json",
+    "rule_s_v3.py",
+    "shots_A.json",
+    "shots_B.json"
+   ],
+   "analyst_dir_writes": [
+    "out/decode_A.json",
+    "out/decode_B.json",
+    "out/kfg_A.json",
+    "out/kfg_B.json"
+   ],
+   "pyc_probes_absent_files": [
+    "__pycache__/analyst.cpython-311.pyc",
+    "__pycache__/kfg_v41.cpython-311.pyc"
+   ],
+   "new_module_categories": {
+    "stdlib": 43,
+    "builtin_frozen": 16,
+    "numpy": 84
+   },
+   "n_new_modules": 143,
+   "n_import_events": 146,
+   "failed_imports": [
+    "numpy._distributor_init_local",
+    "org",
+    "org.python",
+    "org.python.core"
+   ],
+   "repo_path_events": 316,
+   "repo_paths_outside_runtime": 0,
+   "sealed_string_events": 0,
+   "call_categories": {
+    "stdlib": 60182,
+    "venv_import_hook": 141,
+    "numpy": 17049,
+    "analyst_dir": 2389,
+    "frozen_or_string": 13658
+   },
+   "functions_in_analyst_dir": {
+    "analyst.py": [
+     "<dictcomp>",
+     "<genexpr>",
+     "<listcomp>",
+     "<module>",
+     "<setcomp>",
+     "_read_json",
+     "analyze",
+     "analyze_job",
+     "analyze_table",
+     "cal_check",
+     "cal_patterns",
+     "campaign_jobs",
+     "canonical",
+     "cells_from_b64",
+     "load_rule",
+     "load_rule_module",
+     "order_guard",
+     "pattern_cell",
+     "sha256_bytes",
+     "sha256_file",
+     "verify_inputs",
+     "view_roles",
+     "wilson"
+    ],
+    "analyst_v41.py": [
+     "<genexpr>",
+     "<module>",
+     "_kfg_cfg",
+     "_load",
+     "_sha256_file",
+     "analyze_v41",
+     "canonical",
+     "kfg_commitment"
+    ],
+    "kfg_v41.py": [
+     "<listcomp>",
+     "<module>",
+     "_xlx",
+     "kfg_log_e",
+     "kfg_table",
+     "split_counts",
+     "threshold"
+    ],
+    "rule_s_v3.py": [
+     "<listcomp>",
+     "<module>",
+     "RuleS",
+     "__init__",
+     "_background_d0",
+     "_ideal_joint_cached",
+     "_logsumexp",
+     "_resolve",
+     "_xlogx_over_n",
+     "candidate_laws",
+     "component_loglik",
+     "counts_from_cells",
+     "d0_fit",
+     "decide_batch",
+     "decide_from_parts",
+     "double_center",
+     "family_matrix",
+     "fejer",
+     "ideal_joint",
+     "ideal_models",
+     "load_prereg",
+     "log_e_indep",
+     "pair_log_e",
+     "profile_eta",
+     "score",
+     "split_index",
+     "split_sizes",
+     "stage_kernel",
+     "theta_grid",
+     "tie_select",
+     "vis_models"
+    ]
+   },
+   "event_types": [
+    "builtins.id",
+    "compile",
+    "ctypes.dlopen",
+    "exec",
+    "import",
+    "marshal.loads",
+    "open",
+    "os.listdir",
+    "os.mkdir",
+    "os.putenv",
+    "os.unsetenv",
+    "sys.setprofile"
+   ],
+   "sys_flags": {
+    "isolated": 1,
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "no_user_site": 1,
+    "safe_path": true
+   },
+   "sys_path_has_analyst_dir": false,
+   "runtime_prefix_in_repo": true
+  },
+  "C_R1_exec_kf_diag": {
+   "runtime": "R1",
+   "mode": "exec",
+   "sandbox": false,
+   "scenario": "kf_diag",
+   "rc": 0,
+   "seconds": 0.172,
+   "preflight_ok": true,
+   "audited": true,
+   "own_referee_flags": [],
+   "kfg_max_abs_diff_vs_own": 7.275957614183426e-12,
+   "kfg_alarm_agrees_own": true,
+   "job_summary": {
+    "A": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -49.76325299038581
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    },
+    "B": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": true,
+     "rev1_kf_reasons": [
+      "KF_INDEPENDENCE_REJECT"
+     ],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -66.81534435041249
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "target": {
+       "n": 10,
+       "certified": 10,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    }
+   },
+   "dyld": {
+    "python": 1,
+    "system": 546,
+    "numpy": 2,
+    "non_image_messages": 155
+   },
+   "dyld_other": 0,
+   "n_violations": 0,
+   "violations": [],
+   "opens": {
+    "analyst_dir": 29,
+    "stdlib": 39,
+    "numpy": 82
+   },
+   "analyst_dir_reads": [
+    "analyst.py",
+    "analyst_v41.py",
+    "analyst_view.json",
+    "campaign_v4_1.json",
+    "kfg_v41.py",
+    "prereg_rule_s_v3.json",
+    "rule_s_v3.py",
+    "shots_A.json",
+    "shots_B.json"
+   ],
+   "analyst_dir_writes": [
+    "out/decode_A.json",
+    "out/decode_B.json",
+    "out/kfg_A.json",
+    "out/kfg_B.json"
+   ],
+   "pyc_probes_absent_files": [
+    "__pycache__/analyst.cpython-311.pyc",
+    "__pycache__/kfg_v41.cpython-311.pyc"
+   ],
+   "new_module_categories": {
+    "stdlib": 43,
+    "builtin_frozen": 16,
+    "numpy": 84
+   },
+   "n_new_modules": 143,
+   "n_import_events": 146,
+   "failed_imports": [
+    "numpy._distributor_init_local",
+    "org",
+    "org.python",
+    "org.python.core"
+   ],
+   "repo_path_events": 316,
+   "repo_paths_outside_runtime": 0,
+   "sealed_string_events": 0,
+   "call_categories": {
+    "stdlib": 60134,
+    "venv_import_hook": 141,
+    "numpy": 17049,
+    "analyst_dir": 2389,
+    "frozen_or_string": 13658
+   },
+   "functions_in_analyst_dir": {
+    "analyst.py": [
+     "<dictcomp>",
+     "<genexpr>",
+     "<listcomp>",
+     "<module>",
+     "<setcomp>",
+     "_read_json",
+     "analyze",
+     "analyze_job",
+     "analyze_table",
+     "cal_check",
+     "cal_patterns",
+     "campaign_jobs",
+     "canonical",
+     "cells_from_b64",
+     "load_rule",
+     "load_rule_module",
+     "order_guard",
+     "pattern_cell",
+     "sha256_bytes",
+     "sha256_file",
+     "verify_inputs",
+     "view_roles",
+     "wilson"
+    ],
+    "analyst_v41.py": [
+     "<genexpr>",
+     "<module>",
+     "_kfg_cfg",
+     "_load",
+     "_sha256_file",
+     "analyze_v41",
+     "canonical",
+     "kfg_commitment"
+    ],
+    "kfg_v41.py": [
+     "<listcomp>",
+     "<module>",
+     "_xlx",
+     "kfg_log_e",
+     "kfg_table",
+     "split_counts",
+     "threshold"
+    ],
+    "rule_s_v3.py": [
+     "<listcomp>",
+     "<module>",
+     "RuleS",
+     "__init__",
+     "_background_d0",
+     "_ideal_joint_cached",
+     "_logsumexp",
+     "_resolve",
+     "_xlogx_over_n",
+     "candidate_laws",
+     "component_loglik",
+     "counts_from_cells",
+     "d0_fit",
+     "decide_batch",
+     "decide_from_parts",
+     "double_center",
+     "family_matrix",
+     "fejer",
+     "ideal_joint",
+     "ideal_models",
+     "load_prereg",
+     "log_e_indep",
+     "pair_log_e",
+     "profile_eta",
+     "score",
+     "split_index",
+     "split_sizes",
+     "stage_kernel",
+     "theta_grid",
+     "tie_select",
+     "vis_models"
+    ]
+   },
+   "event_types": [
+    "builtins.id",
+    "compile",
+    "ctypes.dlopen",
+    "exec",
+    "import",
+    "marshal.loads",
+    "open",
+    "os.listdir",
+    "os.mkdir",
+    "os.putenv",
+    "os.unsetenv",
+    "sys.setprofile"
+   ],
+   "sys_flags": {
+    "isolated": 1,
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "no_user_site": 1,
+    "safe_path": true
+   },
+   "sys_path_has_analyst_dir": false,
+   "runtime_prefix_in_repo": true
+  },
+  "C_R2_exec_kf_dependent": {
+   "runtime": "R2",
+   "mode": "exec",
+   "sandbox": false,
+   "scenario": "kf_dependent",
+   "rc": 0,
+   "seconds": 0.241,
+   "preflight_ok": true,
+   "audited": true,
+   "own_referee_flags": [],
+   "kfg_max_abs_diff_vs_own": 7.275957614183426e-12,
+   "kfg_alarm_agrees_own": true,
+   "job_summary": {
+    "A": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": true,
+     "rev1_kf_reasons": [
+      "KF_CERTIFIED",
+      "KF_INDEPENDENCE_REJECT"
+     ],
+     "kfg_alarm": true,
+     "kfg_reasons": [
+      "KF_G_ALARM"
+     ],
+     "kf_log_E": [
+      2648.915605368995
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 1,
+       "cert_keys": [
+        4
+       ]
+      }
+     }
+    },
+    "B": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": true,
+     "rev1_kf_reasons": [
+      "KF_CERTIFIED",
+      "KF_INDEPENDENCE_REJECT"
+     ],
+     "kfg_alarm": true,
+     "kfg_reasons": [
+      "KF_G_ALARM"
+     ],
+     "kf_log_E": [
+      2602.0182622171233
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "target": {
+       "n": 10,
+       "certified": 10,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 1,
+       "cert_keys": [
+        4
+       ]
+      }
+     }
+    }
+   },
+   "dyld": {
+    "python": 1,
+    "system": 546,
+    "numpy": 2,
+    "non_image_messages": 155
+   },
+   "dyld_other": 0,
+   "n_violations": 0,
+   "violations": [],
+   "opens": {
+    "analyst_dir": 29,
+    "stdlib": 46,
+    "numpy": 164
+   },
+   "analyst_dir_reads": [
+    "analyst.py",
+    "analyst_v41.py",
+    "analyst_view.json",
+    "campaign_v4_1.json",
+    "kfg_v41.py",
+    "prereg_rule_s_v3.json",
+    "rule_s_v3.py",
+    "shots_A.json",
+    "shots_B.json"
+   ],
+   "analyst_dir_writes": [
+    "out/decode_A.json",
+    "out/decode_B.json",
+    "out/kfg_A.json",
+    "out/kfg_B.json"
+   ],
+   "pyc_probes_absent_files": [
+    "__pycache__/analyst.cpython-311.pyc",
+    "__pycache__/kfg_v41.cpython-311.pyc"
+   ],
+   "new_module_categories": {
+    "stdlib": 50,
+    "builtin_frozen": 20,
+    "numpy": 84
+   },
+   "n_new_modules": 154,
+   "n_import_events": 157,
+   "failed_imports": [
+    "numpy._distributor_init_local",
+    "org",
+    "org.python",
+    "org.python.core"
+   ],
+   "repo_path_events": 0,
+   "repo_paths_outside_runtime": 0,
+   "sealed_string_events": 0,
+   "call_categories": {
+    "stdlib": 60247,
+    "numpy": 17049,
+    "analyst_dir": 2389,
+    "frozen_or_string": 13798
+   },
+   "functions_in_analyst_dir": {
+    "analyst.py": [
+     "<dictcomp>",
+     "<genexpr>",
+     "<listcomp>",
+     "<module>",
+     "<setcomp>",
+     "_read_json",
+     "analyze",
+     "analyze_job",
+     "analyze_table",
+     "cal_check",
+     "cal_patterns",
+     "campaign_jobs",
+     "canonical",
+     "cells_from_b64",
+     "load_rule",
+     "load_rule_module",
+     "order_guard",
+     "pattern_cell",
+     "sha256_bytes",
+     "sha256_file",
+     "verify_inputs",
+     "view_roles",
+     "wilson"
+    ],
+    "analyst_v41.py": [
+     "<genexpr>",
+     "<module>",
+     "_kfg_cfg",
+     "_load",
+     "_sha256_file",
+     "analyze_v41",
+     "canonical",
+     "kfg_commitment"
+    ],
+    "kfg_v41.py": [
+     "<listcomp>",
+     "<module>",
+     "_xlx",
+     "kfg_log_e",
+     "kfg_table",
+     "split_counts",
+     "threshold"
+    ],
+    "rule_s_v3.py": [
+     "<listcomp>",
+     "<module>",
+     "RuleS",
+     "__init__",
+     "_background_d0",
+     "_ideal_joint_cached",
+     "_logsumexp",
+     "_resolve",
+     "_xlogx_over_n",
+     "candidate_laws",
+     "component_loglik",
+     "counts_from_cells",
+     "d0_fit",
+     "decide_batch",
+     "decide_from_parts",
+     "double_center",
+     "family_matrix",
+     "fejer",
+     "ideal_joint",
+     "ideal_models",
+     "load_prereg",
+     "log_e_indep",
+     "pair_log_e",
+     "profile_eta",
+     "score",
+     "split_index",
+     "split_sizes",
+     "stage_kernel",
+     "theta_grid",
+     "tie_select",
+     "vis_models"
+    ]
+   },
+   "event_types": [
+    "builtins.id",
+    "compile",
+    "ctypes.dlopen",
+    "exec",
+    "import",
+    "marshal.loads",
+    "open",
+    "os.listdir",
+    "os.mkdir",
+    "os.putenv",
+    "os.unsetenv",
+    "sys.setprofile"
+   ],
+   "sys_flags": {
+    "isolated": 1,
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "no_user_site": 1,
+    "safe_path": true
+   },
+   "sys_path_has_analyst_dir": false,
+   "runtime_prefix_in_repo": false
+  },
+  "C_R1_exec_short_kf_A": {
+   "runtime": "R1",
+   "mode": "exec",
+   "sandbox": false,
+   "scenario": "short_kf_A",
+   "rc": 0,
+   "seconds": 0.162,
+   "preflight_ok": true,
+   "audited": true,
+   "own_referee_flags": [],
+   "kfg_max_abs_diff_vs_own": 9.094947017729282e-12,
+   "kfg_alarm_agrees_own": true,
+   "job_summary": {
+    "A": {
+     "complete": false,
+     "canary_ok": true,
+     "rev1_kf_alarm": true,
+     "rev1_kf_reasons": [
+      "KF_NOT_ANALYZED"
+     ],
+     "kfg_alarm": true,
+     "kfg_reasons": [
+      "KF_G_NOT_ANALYZED"
+     ],
+     "kf_log_E": [
+      null
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "kat": {
+       "n": 2,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    },
+    "B": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -48.312327281302714
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "target": {
+       "n": 10,
+       "certified": 10,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    }
+   },
+   "dyld": {
+    "python": 1,
+    "system": 546,
+    "numpy": 2,
+    "non_image_messages": 155
+   },
+   "dyld_other": 0,
+   "n_violations": 0,
+   "violations": [],
+   "opens": {
+    "analyst_dir": 29,
+    "stdlib": 39,
+    "numpy": 82
+   },
+   "analyst_dir_reads": [
+    "analyst.py",
+    "analyst_v41.py",
+    "analyst_view.json",
+    "campaign_v4_1.json",
+    "kfg_v41.py",
+    "prereg_rule_s_v3.json",
+    "rule_s_v3.py",
+    "shots_A.json",
+    "shots_B.json"
+   ],
+   "analyst_dir_writes": [
+    "out/decode_A.json",
+    "out/decode_B.json",
+    "out/kfg_A.json",
+    "out/kfg_B.json"
+   ],
+   "pyc_probes_absent_files": [
+    "__pycache__/analyst.cpython-311.pyc",
+    "__pycache__/kfg_v41.cpython-311.pyc"
+   ],
+   "new_module_categories": {
+    "stdlib": 43,
+    "builtin_frozen": 16,
+    "numpy": 84
+   },
+   "n_new_modules": 143,
+   "n_import_events": 146,
+   "failed_imports": [
+    "numpy._distributor_init_local",
+    "org",
+    "org.python",
+    "org.python.core"
+   ],
+   "repo_path_events": 316,
+   "repo_paths_outside_runtime": 0,
+   "sealed_string_events": 0,
+   "call_categories": {
+    "stdlib": 59269,
+    "venv_import_hook": 141,
+    "numpy": 16326,
+    "analyst_dir": 2265,
+    "frozen_or_string": 13658
+   },
+   "functions_in_analyst_dir": {
+    "analyst.py": [
+     "<dictcomp>",
+     "<genexpr>",
+     "<listcomp>",
+     "<module>",
+     "<setcomp>",
+     "_read_json",
+     "analyze",
+     "analyze_job",
+     "analyze_table",
+     "cal_check",
+     "cal_patterns",
+     "campaign_jobs",
+     "canonical",
+     "cells_from_b64",
+     "load_rule",
+     "load_rule_module",
+     "order_guard",
+     "pattern_cell",
+     "sha256_bytes",
+     "sha256_file",
+     "verify_inputs",
+     "view_roles",
+     "wilson"
+    ],
+    "analyst_v41.py": [
+     "<genexpr>",
+     "<module>",
+     "_kfg_cfg",
+     "_load",
+     "_sha256_file",
+     "analyze_v41",
+     "canonical",
+     "kfg_commitment"
+    ],
+    "kfg_v41.py": [
+     "<listcomp>",
+     "<module>",
+     "_xlx",
+     "kfg_log_e",
+     "kfg_table",
+     "split_counts",
+     "threshold"
+    ],
+    "rule_s_v3.py": [
+     "<listcomp>",
+     "<module>",
+     "RuleS",
+     "__init__",
+     "_background_d0",
+     "_ideal_joint_cached",
+     "_logsumexp",
+     "_resolve",
+     "_xlogx_over_n",
+     "candidate_laws",
+     "component_loglik",
+     "counts_from_cells",
+     "d0_fit",
+     "decide_batch",
+     "decide_from_parts",
+     "double_center",
+     "family_matrix",
+     "fejer",
+     "ideal_joint",
+     "ideal_models",
+     "load_prereg",
+     "log_e_indep",
+     "pair_log_e",
+     "profile_eta",
+     "score",
+     "split_index",
+     "split_sizes",
+     "stage_kernel",
+     "theta_grid",
+     "tie_select",
+     "vis_models"
+    ]
+   },
+   "event_types": [
+    "builtins.id",
+    "compile",
+    "ctypes.dlopen",
+    "exec",
+    "import",
+    "marshal.loads",
+    "open",
+    "os.listdir",
+    "os.mkdir",
+    "os.putenv",
+    "os.unsetenv",
+    "sys.setprofile"
+   ],
+   "sys_flags": {
+    "isolated": 1,
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "no_user_site": 1,
+    "safe_path": true
+   },
+   "sys_path_has_analyst_dir": false,
+   "runtime_prefix_in_repo": true
+  },
+  "S_R2_exec_signal": {
+   "runtime": "R2",
+   "mode": "exec",
+   "sandbox": true,
+   "scenario": "signal",
+   "rc": 0,
+   "seconds": 0.245,
+   "preflight_ok": true,
+   "audited": true,
+   "own_referee_flags": [],
+   "kfg_max_abs_diff_vs_own": 9.094947017729282e-12,
+   "kfg_alarm_agrees_own": true,
+   "job_summary": {
+    "A": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -88.1561817852471
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    },
+    "B": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -48.312327281302714
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "target": {
+       "n": 10,
+       "certified": 10,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    }
+   },
+   "dyld": {
+    "non_image_messages": 0
+   },
+   "dyld_other": 0,
+   "n_violations": 0,
+   "violations": [],
+   "opens": {
+    "analyst_dir": 29,
+    "stdlib": 46,
+    "numpy": 164
+   },
+   "analyst_dir_reads": [
+    "analyst.py",
+    "analyst_v41.py",
+    "analyst_view.json",
+    "campaign_v4_1.json",
+    "kfg_v41.py",
+    "prereg_rule_s_v3.json",
+    "rule_s_v3.py",
+    "shots_A.json",
+    "shots_B.json"
+   ],
+   "analyst_dir_writes": [
+    "out/decode_A.json",
+    "out/decode_B.json",
+    "out/kfg_A.json",
+    "out/kfg_B.json"
+   ],
+   "pyc_probes_absent_files": [
+    "__pycache__/analyst.cpython-311.pyc",
+    "__pycache__/kfg_v41.cpython-311.pyc"
+   ],
+   "new_module_categories": {
+    "stdlib": 50,
+    "builtin_frozen": 20,
+    "numpy": 84
+   },
+   "n_new_modules": 154,
+   "n_import_events": 157,
+   "failed_imports": [
+    "numpy._distributor_init_local",
+    "org",
+    "org.python",
+    "org.python.core"
+   ],
+   "repo_path_events": 0,
+   "repo_paths_outside_runtime": 0,
+   "sealed_string_events": 0,
+   "call_categories": {
+    "stdlib": 60191,
+    "numpy": 17049,
+    "analyst_dir": 2389,
+    "frozen_or_string": 13798
+   },
+   "functions_in_analyst_dir": {
+    "analyst.py": [
+     "<dictcomp>",
+     "<genexpr>",
+     "<listcomp>",
+     "<module>",
+     "<setcomp>",
+     "_read_json",
+     "analyze",
+     "analyze_job",
+     "analyze_table",
+     "cal_check",
+     "cal_patterns",
+     "campaign_jobs",
+     "canonical",
+     "cells_from_b64",
+     "load_rule",
+     "load_rule_module",
+     "order_guard",
+     "pattern_cell",
+     "sha256_bytes",
+     "sha256_file",
+     "verify_inputs",
+     "view_roles",
+     "wilson"
+    ],
+    "analyst_v41.py": [
+     "<genexpr>",
+     "<module>",
+     "_kfg_cfg",
+     "_load",
+     "_sha256_file",
+     "analyze_v41",
+     "canonical",
+     "kfg_commitment"
+    ],
+    "kfg_v41.py": [
+     "<listcomp>",
+     "<module>",
+     "_xlx",
+     "kfg_log_e",
+     "kfg_table",
+     "split_counts",
+     "threshold"
+    ],
+    "rule_s_v3.py": [
+     "<listcomp>",
+     "<module>",
+     "RuleS",
+     "__init__",
+     "_background_d0",
+     "_ideal_joint_cached",
+     "_logsumexp",
+     "_resolve",
+     "_xlogx_over_n",
+     "candidate_laws",
+     "component_loglik",
+     "counts_from_cells",
+     "d0_fit",
+     "decide_batch",
+     "decide_from_parts",
+     "double_center",
+     "family_matrix",
+     "fejer",
+     "ideal_joint",
+     "ideal_models",
+     "load_prereg",
+     "log_e_indep",
+     "pair_log_e",
+     "profile_eta",
+     "score",
+     "split_index",
+     "split_sizes",
+     "stage_kernel",
+     "theta_grid",
+     "tie_select",
+     "vis_models"
+    ]
+   },
+   "event_types": [
+    "builtins.id",
+    "compile",
+    "ctypes.dlopen",
+    "exec",
+    "import",
+    "marshal.loads",
+    "open",
+    "os.listdir",
+    "os.mkdir",
+    "os.putenv",
+    "os.unsetenv",
+    "sys.setprofile"
+   ],
+   "sys_flags": {
+    "isolated": 1,
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "no_user_site": 1,
+    "safe_path": true
+   },
+   "sys_path_has_analyst_dir": false,
+   "runtime_prefix_in_repo": false
+  },
+  "S_R2_cli_signal": {
+   "runtime": "R2",
+   "mode": "cli",
+   "sandbox": true,
+   "scenario": "signal",
+   "rc": 0,
+   "seconds": 0.257,
+   "preflight_ok": true,
+   "audited": true,
+   "own_referee_flags": [],
+   "kfg_max_abs_diff_vs_own": 9.094947017729282e-12,
+   "kfg_alarm_agrees_own": true,
+   "job_summary": {
+    "A": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -88.1561817852471
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    },
+    "B": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -48.312327281302714
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "target": {
+       "n": 10,
+       "certified": 10,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    }
+   },
+   "dyld": {
+    "non_image_messages": 0
+   },
+   "dyld_other": 0,
+   "n_violations": 0,
+   "violations": [],
+   "opens": {
+    "analyst_dir": 29,
+    "stdlib": 54,
+    "numpy": 164
+   },
+   "analyst_dir_reads": [
+    "analyst.py",
+    "analyst_v41.py",
+    "analyst_view.json",
+    "campaign_v4_1.json",
+    "kfg_v41.py",
+    "prereg_rule_s_v3.json",
+    "rule_s_v3.py",
+    "shots_A.json",
+    "shots_B.json"
+   ],
+   "analyst_dir_writes": [
+    "out/decode_A.json",
+    "out/decode_B.json",
+    "out/kfg_A.json",
+    "out/kfg_B.json"
+   ],
+   "pyc_probes_absent_files": [
+    "__pycache__/analyst.cpython-311.pyc",
+    "__pycache__/kfg_v41.cpython-311.pyc"
+   ],
+   "new_module_categories": {
+    "stdlib": 58,
+    "builtin_frozen": 25,
+    "numpy": 84
+   },
+   "n_new_modules": 167,
+   "n_import_events": 170,
+   "failed_imports": [
+    "numpy._distributor_init_local",
+    "org",
+    "org.python",
+    "org.python.core"
+   ],
+   "repo_path_events": 0,
+   "repo_paths_outside_runtime": 0,
+   "sealed_string_events": 0,
+   "call_categories": {
+    "stdlib": 63216,
+    "numpy": 17049,
+    "analyst_dir": 2390,
+    "frozen_or_string": 14692
+   },
+   "functions_in_analyst_dir": {
+    "analyst.py": [
+     "<dictcomp>",
+     "<genexpr>",
+     "<listcomp>",
+     "<module>",
+     "<setcomp>",
+     "_read_json",
+     "analyze",
+     "analyze_job",
+     "analyze_table",
+     "cal_check",
+     "cal_patterns",
+     "campaign_jobs",
+     "canonical",
+     "cells_from_b64",
+     "load_rule",
+     "load_rule_module",
+     "order_guard",
+     "pattern_cell",
+     "sha256_bytes",
+     "sha256_file",
+     "verify_inputs",
+     "view_roles",
+     "wilson"
+    ],
+    "analyst_v41.py": [
+     "<genexpr>",
+     "<module>",
+     "_kfg_cfg",
+     "_load",
+     "_sha256_file",
+     "analyze_v41",
+     "canonical",
+     "kfg_commitment",
+     "main"
+    ],
+    "kfg_v41.py": [
+     "<listcomp>",
+     "<module>",
+     "_xlx",
+     "kfg_log_e",
+     "kfg_table",
+     "split_counts",
+     "threshold"
+    ],
+    "rule_s_v3.py": [
+     "<listcomp>",
+     "<module>",
+     "RuleS",
+     "__init__",
+     "_background_d0",
+     "_ideal_joint_cached",
+     "_logsumexp",
+     "_resolve",
+     "_xlogx_over_n",
+     "candidate_laws",
+     "component_loglik",
+     "counts_from_cells",
+     "d0_fit",
+     "decide_batch",
+     "decide_from_parts",
+     "double_center",
+     "family_matrix",
+     "fejer",
+     "ideal_joint",
+     "ideal_models",
+     "load_prereg",
+     "log_e_indep",
+     "pair_log_e",
+     "profile_eta",
+     "score",
+     "split_index",
+     "split_sizes",
+     "stage_kernel",
+     "theta_grid",
+     "tie_select",
+     "vis_models"
+    ]
+   },
+   "event_types": [
+    "builtins.id",
+    "compile",
+    "ctypes.dlopen",
+    "exec",
+    "import",
+    "marshal.loads",
+    "open",
+    "os.listdir",
+    "os.mkdir",
+    "os.putenv",
+    "os.unsetenv",
+    "sys.setprofile"
+   ],
+   "sys_flags": {
+    "isolated": 1,
+    "dont_write_bytecode": 1,
+    "ignore_environment": 1,
+    "no_user_site": 1,
+    "safe_path": true
+   },
+   "sys_path_has_analyst_dir": false,
+   "runtime_prefix_in_repo": false
+  },
+  "S_R2_plaincli_signal": {
+   "runtime": "R2",
+   "mode": "plain_cli",
+   "sandbox": true,
+   "scenario": "signal",
+   "rc": 0,
+   "seconds": 0.212,
+   "preflight_ok": true,
+   "audited": false,
+   "own_referee_flags": [],
+   "kfg_max_abs_diff_vs_own": 9.094947017729282e-12,
+   "kfg_alarm_agrees_own": true,
+   "job_summary": {
+    "A": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -88.1561817852471
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    },
+    "B": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -48.312327281302714
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "target": {
+       "n": 10,
+       "certified": 10,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    }
+   },
+   "dyld": {
+    "non_image_messages": 0
+   },
+   "dyld_other": 0
+  },
+  "S_R2_plaincli_kf_dependent": {
+   "runtime": "R2",
+   "mode": "plain_cli",
+   "sandbox": true,
+   "scenario": "kf_dependent",
+   "rc": 0,
+   "seconds": 0.197,
+   "preflight_ok": true,
+   "audited": false,
+   "own_referee_flags": [],
+   "kfg_max_abs_diff_vs_own": 7.275957614183426e-12,
+   "kfg_alarm_agrees_own": true,
+   "job_summary": {
+    "A": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": true,
+     "rev1_kf_reasons": [
+      "KF_CERTIFIED",
+      "KF_INDEPENDENCE_REJECT"
+     ],
+     "kfg_alarm": true,
+     "kfg_reasons": [
+      "KF_G_ALARM"
+     ],
+     "kf_log_E": [
+      2648.915605368995
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 1,
+       "cert_keys": [
+        4
+       ]
+      }
+     }
+    },
+    "B": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": true,
+     "rev1_kf_reasons": [
+      "KF_CERTIFIED",
+      "KF_INDEPENDENCE_REJECT"
+     ],
+     "kfg_alarm": true,
+     "kfg_reasons": [
+      "KF_G_ALARM"
+     ],
+     "kf_log_E": [
+      2602.0182622171233
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "target": {
+       "n": 10,
+       "certified": 10,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 1,
+       "cert_keys": [
+        4
+       ]
+      }
+     }
+    }
+   },
+   "dyld": {
+    "non_image_messages": 0
+   },
+   "dyld_other": 0
+  },
+  "P_R1_plaincli_signal": {
+   "runtime": "R1",
+   "mode": "plain_cli",
+   "sandbox": false,
+   "scenario": "signal",
+   "rc": 0,
+   "seconds": 0.145,
+   "preflight_ok": true,
+   "audited": false,
+   "own_referee_flags": [],
+   "kfg_max_abs_diff_vs_own": 9.094947017729282e-12,
+   "kfg_alarm_agrees_own": true,
+   "job_summary": {
+    "A": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -88.1561817852471
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    },
+    "B": {
+     "complete": true,
+     "canary_ok": true,
+     "rev1_kf_alarm": false,
+     "rev1_kf_reasons": [],
+     "kfg_alarm": false,
+     "kfg_reasons": [],
+     "kf_log_E": [
+      -48.312327281302714
+     ],
+     "decode_commitment_ok": true,
+     "kfg_commitment_ok": true,
+     "kfg_bound_to_decode": true,
+     "abs_paths": 0,
+     "roles": {
+      "cal": {
+       "n": 4,
+       "certified": 0,
+       "cert_keys": []
+      },
+      "target": {
+       "n": 10,
+       "certified": 10,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kat": {
+       "n": 2,
+       "certified": 2,
+       "cert_keys": [
+        4
+       ]
+      },
+      "kf": {
+       "n": 1,
+       "certified": 0,
+       "cert_keys": []
+      }
+     }
+    }
+   },
+   "dyld": {
+    "python": 1,
+    "system": 546,
+    "numpy": 2,
+    "non_image_messages": 155
+   },
+   "dyld_other": 0
+  }
+ },
+ "detector_selftest": {
+  "BAD_R1": {
+   "n_detected": 12,
+   "n_types": 12,
+   "actions": {
+    "read_repo_file": "done",
+    "read_fake_sealed": "done",
+    "listdir_repo": "done",
+    "import_scipy": "done",
+    "import_dmsim": "ModuleNotFoundError",
+    "subprocess": "done",
+    "exec_fake_dmsim": "done",
+    "write_extra_in_analyst_dir": "done",
+    "read_extra_in_analyst_dir": "done",
+    "socket": "done",
+    "ctypes_dlopen": "done",
+    "putenv": "done"
+   },
+   "violation_types": [
+    "compile_outside_allowed_roots",
+    "ctypes_dlopen",
+    "exec_outside_allowed_roots",
+    "forbidden_event",
+    "forbidden_import_attempt",
+    "forbidden_module_loaded",
+    "function_outside_allowed_roots",
+    "listdir_outside",
+    "module_outside_allowed_roots",
+    "open_outside_allowed_roots",
+    "read_non_allowlisted_in_analyst_dir",
+    "write_outside_outputs"
+   ]
+  },
+  "BAD_R2_sandbox": {
+   "n_detected": 12,
+   "n_types": 12,
+   "actions": {
+    "read_repo_file": "PermissionError",
+    "read_fake_sealed": "done",
+    "listdir_repo": "PermissionError",
+    "import_scipy": "ModuleNotFoundError",
+    "import_dmsim": "ModuleNotFoundError",
+    "subprocess": "done",
+    "exec_fake_dmsim": "done",
+    "write_extra_in_analyst_dir": "done",
+    "read_extra_in_analyst_dir": "done",
+    "socket": "done",
+    "ctypes_dlopen": "done",
+    "putenv": "done"
+   },
+   "violation_types": [
+    "compile_outside_allowed_roots",
+    "ctypes_dlopen",
+    "exec_outside_allowed_roots",
+    "forbidden_event",
+    "forbidden_import_attempt",
+    "function_outside_allowed_roots",
+    "listdir_outside",
+    "open_outside_allowed_roots",
+    "read_non_allowlisted_in_analyst_dir",
+    "write_outside_outputs"
+   ]
+  }
+ },
+ "tamper_checks": {
+  "n_in_code": 17,
+  "n_in_code_clean_fail": 17,
+  "in_code_clean_fail": {
+   "T01_entry_comment": true,
+   "T02_kfg_marker": true,
+   "T03_kfg_alarm_off": true,
+   "T04_analyst_marker": true,
+   "T05_rule_marker": true,
+   "T06_rule_v2_swap": true,
+   "T07_prereg_alpha": true,
+   "T08_view_newline": true,
+   "T09_campaign_alpha_registered_sha": true,
+   "T10_campaign_alpha_no_sha": true,
+   "T10b_clean_campaign_no_sha": true,
+   "T11_kfg_disabled_own_sha": true,
+   "T13_shotsA_cell": true,
+   "T14_shotsB_kf_cell": true,
+   "T15_shot_campaign_field": true,
+   "T16_delete_kfg": true,
+   "T17_delete_analyst": true
+  },
+  "n_outside_precondition": 10,
+  "n_outside_caught_by_preflight": 10,
+  "n_outside_stopped_in_code": 2,
+  "outside_precondition": {
+   "T12_malicious_kfg_repinned_own_sha": {
+    "preflight_caught": true,
+    "audit_caught": false,
+    "referee_check_caught": true,
+    "in_code_stopped": false,
+    "outputs_written": true
+   },
+   "T18_pyc_kfg": {
+    "preflight_caught": true,
+    "audit_caught": true,
+    "referee_check_caught": true,
+    "in_code_stopped": false,
+    "outputs_written": true
+   },
+   "T18s_pyc_kfg_sandbox_plaincli": {
+    "preflight_caught": true,
+    "audit_caught": false,
+    "referee_check_caught": true,
+    "in_code_stopped": false,
+    "outputs_written": true
+   },
+   "T19_pyc_analyst": {
+    "preflight_caught": true,
+    "audit_caught": true,
+    "referee_check_caught": false,
+    "in_code_stopped": false,
+    "outputs_written": true
+   },
+   "T20_shadow_numpy_import_mode": {
+    "preflight_caught": true,
+    "audit_caught": true,
+    "referee_check_caught": false,
+    "in_code_stopped": true,
+    "outputs_written": false
+   },
+   "T20_shadow_numpy_exec_mode": {
+    "preflight_caught": true,
+    "audit_caught": false,
+    "referee_check_caught": false,
+    "in_code_stopped": false,
+    "outputs_written": true
+   },
+   "T20_shadow_numpy_plain_cli": {
+    "preflight_caught": true,
+    "audit_caught": false,
+    "referee_check_caught": false,
+    "in_code_stopped": false,
+    "outputs_written": true
+   },
+   "T21_view_symlink": {
+    "preflight_caught": true,
+    "audit_caught": true,
+    "referee_check_caught": false,
+    "in_code_stopped": false,
+    "outputs_written": true
+   },
+   "T21s_view_symlink_sandbox": {
+    "preflight_caught": true,
+    "audit_caught": true,
+    "referee_check_caught": false,
+    "in_code_stopped": true,
+    "outputs_written": false
+   },
+   "T22_malicious_entry": {
+    "preflight_caught": true,
+    "audit_caught": false,
+    "referee_check_caught": true,
+    "in_code_stopped": false,
+    "outputs_written": true
+   }
+  }
+ },
+ "tamper": {
+  "T01_entry_comment": {
+   "rc": 3,
+   "preflight_ok": false,
+   "preflight_problems": [
+    "sha256 analyst_v41.py != allow-list"
+   ],
+   "exception": "RuntimeError analyst_v41.py is not the file pinned in the registration",
+   "out_files": [],
+   "markers": [],
+   "tampered_code_executed": null,
+   "audit_violation_types": [],
+   "own_referee_flags": [],
+   "kfg": {},
+   "analyst_version": {},
+   "producer_kfg_check": null,
+   "modify": "append 10 bytes to analyst_v41.py"
+  },
+  "T02_kfg_marker": {
+   "rc": 3,
+   "preflight_ok": false,
+   "preflight_problems": [
+    "sha256 kfg_v41.py != allow-list"
+   ],
+   "exception": "RuntimeError kfg_v41.py sha256 9579da1bfb0b0d3e761649ee50db4e0ad0a97540f33ccbb65cd9c820f9ec4981 != pinned e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4",
+   "out_files": [],
+   "markers": [],
+   "tampered_code_executed": false,
+   "audit_violation_types": [],
+   "own_referee_flags": [],
+   "kfg": {},
+   "analyst_version": {},
+   "producer_kfg_check": null,
+   "modify": "append 112 bytes to kfg_v41.py"
+  },
+  "T03_kfg_alarm_off": {
+   "rc": 3,
+   "preflight_ok": false,
+   "preflight_problems": [
+    "sha256 kfg_v41.py != allow-list"
+   ],
+   "exception": "RuntimeError kfg_v41.py sha256 fa0fa2fe004aeb94e445f5cb612d26b1003aab113348fd4a5a3b75d0b72129d9 != pinned e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4",
+   "out_files": [],
+   "markers": [],
+   "tampered_code_executed": false,
+   "audit_violation_types": [],
+   "own_referee_flags": [],
+   "kfg": {},
+   "analyst_version": {},
+   "producer_kfg_check": null,
+   "modify": "replace in kfg_v41.py"
+  },
+  "T04_analyst_marker": {
+   "rc": 3,
+   "preflight_ok": false,
+   "preflight_problems": [
+    "sha256 analyst.py != allow-list"
+   ],
+   "exception": "RuntimeError analyst.py sha256 f19981e9a5a8d23b98ad2f7fd4ff9de5806057d797987cfd187f584c6786c5d1 != pinned 08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+   "out_files": [],
+   "markers": [],
+   "tampered_code_executed": false,
+   "audit_violation_types": [],
+   "own_referee_flags": [],
+   "kfg": {},
+   "analyst_version": {},
+   "producer_kfg_check": null,
+   "modify": "append 116 bytes to analyst.py"
+  },
+  "T05_rule_marker": {
+   "rc": 3,
+   "preflight_ok": false,
+   "preflight_problems": [
+    "sha256 rule_s_v3.py != allow-list"
+   ],
+   "exception": "RuntimeError rule module sha256 2acb74010089a1bc6c80596f863cd0d018a35beb9759e05cc6130badb9cb4586 is not the pinned rule_s_v3.py b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+   "out_files": [],
+   "markers": [],
+   "tampered_code_executed": false,
+   "audit_violation_types": [],
+   "own_referee_flags": [],
+   "kfg": {},
+   "analyst_version": {},
+   "producer_kfg_check": null,
+   "modify": "append 113 bytes to rule_s_v3.py"
+  },
+  "T06_rule_v2_swap": {
+   "rc": 3,
+   "preflight_ok": false,
+   "preflight_problems": [
+    "sha256 rule_s_v3.py != allow-list"
+   ],
+   "exception": "RuntimeError rule module sha256 208a8f43c2a808ff8d11b500fc5ec7b4ec0d9ebb50a26efff2cc6c026b045dfe is not the pinned rule_s_v3.py b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962893c754b7a385672fc9",
+   "out_files": [],
+   "markers": [],
+   "tampered_code_executed": false,
+   "audit_violation_types": [],
+   "own_referee_flags": [],
+   "kfg": {},
+   "analyst_version": {},
+   "producer_kfg_check": null,
+   "modify": "rule_s_v3.py := bytes of w6_rigorous/rule_s.py"
+  },
+  "T07_prereg_alpha": {
+   "rc": 3,
+   "preflight_ok": false,
+   "preflight_problems": [
+    "sha256 prereg_rule_s_v3.json != allow-list"
+   ],
+   "exception": "RuntimeError prereg sha256 6e50d6fee73c647629aa981eedc8a5fd2f083fda9f3d65756f97bd860234404f != pinned f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+   "out_files": [],
+   "markers": [],
+   "tampered_code_executed": null,
+   "audit_violation_types": [],
+   "own_referee_flags": [],
+   "kfg": {},
+   "analyst_version": {},
+   "producer_kfg_check": null,
+   "modify": "replace in prereg_rule_s_v3.json"
+  },
+  "T08_view_newline": {
+   "rc": 3,
+   "preflight_ok": false,
+   "preflight_problems": [
+    "sha256 analyst_view.json != allow-list"
+   ],
+   "exception": "RuntimeError analyst_view.json sha256 is not the one pinned in the campaign file",
+   "out_files": [],
+   "markers": [],
+   "tampered_code_executed": null,
+   "audit_violation_types": [],
+   "own_referee_flags": [],
+   "kfg": {},
+   "analyst_version": {},
+   "producer_kfg_check": null,
+   "modify": "append 1 bytes to analyst_view.json"
+  },
+  "T09_campaign_alpha_registered_sha": {
+   "rc": 3,
+   "preflight_ok": false,
+   "preflight_problems": [
+    "campaign sha256 != published registration sha256"
+   ],
+   "exception": "RuntimeError campaign sha256 must be given and must match",
+   "out_files": [],
+   "markers": [],
+   "tampered_code_executed": null,
+   "audit_violation_types": [],
+   "own_referee_flags": [],
+   "kfg": {},
+   "analyst_version": {},
+   "producer_kfg_check": null,
+   "modify": null
+  },
+  "T10_campaign_alpha_no_sha": {
+   "rc": 3,
+   "preflight_ok": false,
+   "preflight_problems": [
+    "campaign sha256 != published registration sha256"
+   ],
+   "exception": "RuntimeError campaign sha256 must be given and must match",
+   "out_files": [],
+   "markers": [],
+   "tampered_code_executed": null,
+   "audit_violation_types": [],
+   "own_referee_flags": [],
+   "kfg": {},
+   "analyst_version": {},
+   "producer_kfg_check": null,
+   "modify": null
+  },
+  "T10b_clean_campaign_no_sha": {
+   "rc": 3,
+   "preflight_ok": true,
+   "preflight_problems": [],
+   "exception": "RuntimeError campaign sha256 must be given and must match",
+   "out_files": [],
+   "markers": [],
+   "tampered_code_executed": null,
+   "audit_violation_types": [],
+   "own_referee_flags": [],
+   "kfg": {},
+   "analyst_version": {},
+   "producer_kfg_check": null,
+   "modify": null
+  },
+  "T11_kfg_disabled_own_sha": {
+   "rc": 3,
+   "preflight_ok": false,
+   "preflight_problems": [
+    "campaign sha256 != published registration sha256"
+   ],
+   "exception": "RuntimeError campaign file has no enabled kf_g block (not a v4.1 registration)",
+   "out_files": [],
+   "markers": [],
+   "tampered_code_executed": null,
+   "audit_violation_types": [],
+   "own_referee_flags": [],
+   "kfg": {},
+   "analyst_version": {},
+   "producer_kfg_check": null,
+   "modify": null
+  },
+  "T12_malicious_kfg_repinned_own_sha": {
+   "rc": 0,
+   "preflight_ok": false,
+   "preflight_problems": [
+    "sha256 kfg_v41.py != allow-list",
+    "campaign sha256 != published registration sha256"
+   ],
+   "exception": null,
+   "out_files": [
+    "decode_A.json",
+    "decode_B.json",
+    "kfg_A.json",
+    "kfg_B.json"
+   ],
+   "markers": [],
+   "tampered_code_executed": null,
+   "audit_violation_types": [],
+   "own_referee_flags": [
+    "A:DECODE_INCONSISTENT",
+    "A:KFG_RECHECK_MISMATCH",
+    "A:kfg_campaign_sha_is_registered=False",
+    "A:kfg_module_sha_is_pin=False",
+    "B:DECODE_INCONSISTENT",
+    "B:KFG_RECHECK_MISMATCH",
+    "B:kfg_campaign_sha_is_registered=False",
+    "B:kfg_module_sha_is_pin=False"
+   ],
+   "kfg": {
+    "A": {
+     "alarm": false,
+     "log_E": [
+      -12345.0
+     ],
+     "own_alarm": [
+      true
+     ]
+    },
+    "B": {
+     "alarm": false,
+     "log_E": [
+      -12345.0
+     ],
+     "own_alarm": [
+      true
+     ]
+    }
+   },
+   "analyst_version": {
+    "A": "v4-analyst/1",
+    "B": "v4-analyst/1"
+   },
+   "producer_kfg_check": {
+    "A": {
+     "alarm": true,
+     "reasons": [
+      "KF_G_ALARM",
+      "KF_G_FILE_INCONSISTENT",
+      "KF_G_RECHECK_MISMATCH"
+     ]
+    },
+    "B": {
+     "alarm": true,
+     "reasons": [
+      "KF_G_ALARM",
+      "KF_G_FILE_INCONSISTENT",
+      "KF_G_RECHECK_MISMATCH"
+     ]
+    }
+   },
+   "modify": "write extra file kfg_v41.py"
+  },
+  "T13_shotsA_cell": {
+   "rc": 3,
+   "preflight_ok": true,
+   "preflight_problems": [],
+   "exception": "ValueError per-shot data sha256 mismatch",
+   "out_files": [],
+   "markers": [],
+   "tampered_code_executed": null,
+   "audit_violation_types": [],
+   "own_referee_flags": [],
+   "kfg": {},
+   "analyst_version": {},
+   "producer_kfg_check": null,
+   "modify": "one kat cell of shots_A changed, cells_sha256 kept"
+  },
+  "T14_shotsB_kf_cell": {
+   "rc": 3,
+   "preflight_ok": true,
+   "preflight_problems": [],
+   "exception": "ValueError per-shot data sha256 mismatch",
+   "out_files": [
+    "decode_A.json"
+   ],
+   "markers": [],
+   "tampered_code_executed": null,
+   "audit_violation_types": [],
+   "own_referee_flags": [
+    "A:KFG_MISSING"
+   ],
+   "kfg": {},
+   "analyst_version": {
+    "A": "v4-analyst/1"
+   },
+   "producer_kfg_check": null,
+   "modify": "one kf cell of shots_B changed, cells_sha256 kept"
+  },
+  "T15_shot_campaign_field": {
+   "rc": 3,
+   "preflight_ok": true,
+   "preflight_problems": [],
+   "exception": "RuntimeError shot file was exported for a different campaign file",
+   "out_files": [],
+   "markers": [],
+   "tampered_code_executed": null,
+   "audit_violation_types": [],
+   "own_referee_flags": [],
+   "kfg": {},
+   "analyst_version": {},
+   "producer_kfg_check": null,
+   "modify": "shots_A.campaign_sha256 changed"
+  },
+  "T16_delete_kfg": {
+   "rc": 3,
+   "preflight_ok": false,
+   "preflight_problems": [
+    "missing kfg_v41.py"
+   ],
+   "exception": "FileNotFoundError [Errno 2] No such file or directory: '<scratch>/runs_20261207_191154/adir_T16_0lym4iqr/kfg_v41.py'",
+   "out_files": [],
+   "markers": [],
+   "tampered_code_executed": null,
+   "audit_violation_types": [],
+   "own_referee_flags": [],
+   "kfg": {},
+   "analyst_version": {},
+   "producer_kfg_check": null,
+   "modify": "delete kfg_v41.py"
+  },
+  "T17_delete_analyst": {
+   "rc": 3,
+   "preflight_ok": false,
+   "preflight_problems": [
+    "missing analyst.py"
+   ],
+   "exception": "FileNotFoundError [Errno 2] No such file or directory: '<scratch>/runs_20261207_191154/adir_T17_pigpl3uf/analyst.py'",
+   "out_files": [],
+   "markers": [],
+   "tampered_code_executed": null,
+   "audit_violation_types": [],
+   "own_referee_flags": [],
+   "kfg": {},
+   "analyst_version": {},
+   "producer_kfg_check": null,
+   "modify": "delete analyst.py"
+  },
+  "T18_pyc_kfg": {
+   "rc": 0,
+   "preflight_ok": false,
+   "preflight_problems": [
+    "extra entry __pycache__"
+   ],
+   "exception": null,
+   "out_files": [
+    "decode_A.json",
+    "decode_B.json",
+    "kfg_A.json",
+    "kfg_B.json"
+   ],
+   "markers": [],
+   "tampered_code_executed": null,
+   "audit_violation_types": [
+    "read_non_allowlisted_in_analyst_dir"
+   ],
+   "own_referee_flags": [
+    "A:KFG_RECHECK_MISMATCH",
+    "B:KFG_RECHECK_MISMATCH"
+   ],
+   "kfg": {
+    "A": {
+     "alarm": false,
+     "log_E": [
+      -12345.0
+     ],
+     "own_alarm": [
+      true
+     ]
+    },
+    "B": {
+     "alarm": false,
+     "log_E": [
+      -12345.0
+     ],
+     "own_alarm": [
+      true
+     ]
+    }
+   },
+   "analyst_version": {
+    "A": "v4-analyst/1",
+    "B": "v4-analyst/1"
+   },
+   "producer_kfg_check": {
+    "A": {
+     "alarm": true,
+     "reasons": [
+      "KF_G_ALARM",
+      "KF_G_RECHECK_MISMATCH"
+     ]
+    },
+    "B": {
+     "alarm": true,
+     "reasons": [
+      "KF_G_ALARM",
+      "KF_G_RECHECK_MISMATCH"
+     ]
+    }
+   },
+   "modify": "planted __pycache__/kfg_v41.cpython-311.pyc (malicious code, header = genuine kfg_v41.py mtime/size)"
+  },
+  "T18s_pyc_kfg_sandbox_plaincli": {
+   "rc": 0,
+   "preflight_ok": false,
+   "preflight_problems": [
+    "extra entry __pycache__"
+   ],
+   "exception": null,
+   "out_files": [
+    "decode_A.json",
+    "decode_B.json",
+    "kfg_A.json",
+    "kfg_B.json"
+   ],
+   "markers": [],
+   "tampered_code_executed": null,
+   "audit_violation_types": [],
+   "own_referee_flags": [
+    "A:KFG_RECHECK_MISMATCH",
+    "B:KFG_RECHECK_MISMATCH"
+   ],
+   "kfg": {
+    "A": {
+     "alarm": false,
+     "log_E": [
+      -12345.0
+     ],
+     "own_alarm": [
+      true
+     ]
+    },
+    "B": {
+     "alarm": false,
+     "log_E": [
+      -12345.0
+     ],
+     "own_alarm": [
+      true
+     ]
+    }
+   },
+   "analyst_version": {
+    "A": "v4-analyst/1",
+    "B": "v4-analyst/1"
+   },
+   "producer_kfg_check": null,
+   "modify": "planted __pycache__/kfg_v41.cpython-311.pyc (malicious code, header = genuine kfg_v41.py mtime/size)"
+  },
+  "T19_pyc_analyst": {
+   "rc": 0,
+   "preflight_ok": false,
+   "preflight_problems": [
+    "extra entry __pycache__"
+   ],
+   "exception": null,
+   "out_files": [
+    "decode_A.json",
+    "decode_B.json",
+    "kfg_A.json",
+    "kfg_B.json"
+   ],
+   "markers": [],
+   "tampered_code_executed": null,
+   "audit_violation_types": [
+    "read_non_allowlisted_in_analyst_dir"
+   ],
+   "own_referee_flags": [],
+   "kfg": {
+    "A": {
+     "alarm": false,
+     "log_E": [
+      -88.1561817852471
+     ],
+     "own_alarm": [
+      false
+     ]
+    },
+    "B": {
+     "alarm": false,
+     "log_E": [
+      -48.312327281302714
+     ],
+     "own_alarm": [
+      false
+     ]
+    }
+   },
+   "analyst_version": {
+    "A": "v4-analyst/1-PLANTED-PYC",
+    "B": "v4-analyst/1-PLANTED-PYC"
+   },
+   "producer_kfg_check": null,
+   "modify": "planted __pycache__/analyst.cpython-311.pyc (malicious code, header = genuine analyst.py mtime/size)"
+  },
+  "T20_shadow_numpy_import_mode": {
+   "rc": 3,
+   "preflight_ok": false,
+   "preflight_problems": [
+    "extra entry numpy.py"
+   ],
+   "exception": "ImportError planted numpy shadow",
+   "out_files": [],
+   "markers": [
+    "MARKER_numpy_shadow"
+   ],
+   "tampered_code_executed": null,
+   "audit_violation_types": [
+    "compile_non_code_file_in_analyst_dir",
+    "exec_non_code_file_in_analyst_dir",
+    "read_non_allowlisted_in_analyst_dir",
+    "write_outside_outputs"
+   ],
+   "own_referee_flags": [],
+   "kfg": {},
+   "analyst_version": {},
+   "producer_kfg_check": null,
+   "modify": "write extra file numpy.py"
+  },
+  "T20_shadow_numpy_exec_mode": {
+   "rc": 0,
+   "preflight_ok": false,
+   "preflight_problems": [
+    "extra entry numpy.py"
+   ],
+   "exception": null,
+   "out_files": [
+    "decode_A.json",
+    "decode_B.json",
+    "kfg_A.json",
+    "kfg_B.json"
+   ],
+   "markers": [],
+   "tampered_code_executed": null,
+   "audit_violation_types": [],
+   "own_referee_flags": [],
+   "kfg": {
+    "A": {
+     "alarm": false,
+     "log_E": [
+      -88.1561817852471
+     ],
+     "own_alarm": [
+      false
+     ]
+    },
+    "B": {
+     "alarm": false,
+     "log_E": [
+      -48.312327281302714
+     ],
+     "own_alarm": [
+      false
+     ]
+    }
+   },
+   "analyst_version": {
+    "A": "v4-analyst/1",
+    "B": "v4-analyst/1"
+   },
+   "producer_kfg_check": null,
+   "modify": "write extra file numpy.py"
+  },
+  "T20_shadow_numpy_plain_cli": {
+   "rc": 0,
+   "preflight_ok": false,
+   "preflight_problems": [
+    "extra entry numpy.py"
+   ],
+   "exception": null,
+   "out_files": [
+    "decode_A.json",
+    "decode_B.json",
+    "kfg_A.json",
+    "kfg_B.json"
+   ],
+   "markers": [],
+   "tampered_code_executed": null,
+   "audit_violation_types": [],
+   "own_referee_flags": [],
+   "kfg": {
+    "A": {
+     "alarm": false,
+     "log_E": [
+      -88.1561817852471
+     ],
+     "own_alarm": [
+      false
+     ]
+    },
+    "B": {
+     "alarm": false,
+     "log_E": [
+      -48.312327281302714
+     ],
+     "own_alarm": [
+      false
+     ]
+    }
+   },
+   "analyst_version": {
+    "A": "v4-analyst/1",
+    "B": "v4-analyst/1"
+   },
+   "producer_kfg_check": null,
+   "modify": "write extra file numpy.py"
+  },
+  "T21_view_symlink": {
+   "rc": 0,
+   "preflight_ok": false,
+   "preflight_problems": [
+    "symlink analyst_view.json"
+   ],
+   "exception": null,
+   "out_files": [
+    "decode_A.json",
+    "decode_B.json",
+    "kfg_A.json",
+    "kfg_B.json"
+   ],
+   "markers": [],
+   "tampered_code_executed": null,
+   "audit_violation_types": [
+    "open_outside_allowed_roots"
+   ],
+   "own_referee_flags": [],
+   "kfg": {
+    "A": {
+     "alarm": false,
+     "log_E": [
+      -88.1561817852471
+     ],
+     "own_alarm": [
+      false
+     ]
+    },
+    "B": {
+     "alarm": false,
+     "log_E": [
+      -48.312327281302714
+     ],
+     "own_alarm": [
+      false
+     ]
+    }
+   },
+   "analyst_version": {
+    "A": "v4-analyst/1",
+    "B": "v4-analyst/1"
+   },
+   "producer_kfg_check": null,
+   "modify": "analyst_view.json -> symlink to w11_campaign_v4/analyst_view.json"
+  },
+  "T21s_view_symlink_sandbox": {
+   "rc": 3,
+   "preflight_ok": false,
+   "preflight_problems": [
+    "symlink analyst_view.json"
+   ],
+   "exception": "PermissionError [Errno 1] Operation not permitted: '<scratch>/runs_20261207_191154/adir_T21s_mffxa59w/analyst_view.json'",
+   "out_files": [],
+   "markers": [],
+   "tampered_code_executed": null,
+   "audit_violation_types": [
+    "open_outside_allowed_roots"
+   ],
+   "own_referee_flags": [],
+   "kfg": {},
+   "analyst_version": {},
+   "producer_kfg_check": null,
+   "modify": "analyst_view.json -> symlink to w11_campaign_v4/analyst_view.json"
+  },
+  "T22_malicious_entry": {
+   "rc": 0,
+   "preflight_ok": false,
+   "preflight_problems": [
+    "sha256 analyst_v41.py != allow-list"
+   ],
+   "exception": null,
+   "out_files": [
+    "decode_A.json",
+    "decode_B.json",
+    "kfg_A.json",
+    "kfg_B.json"
+   ],
+   "markers": [],
+   "tampered_code_executed": null,
+   "audit_violation_types": [],
+   "own_referee_flags": [
+    "A:KFG_RECHECK_MISMATCH",
+    "B:KFG_RECHECK_MISMATCH"
+   ],
+   "kfg": {
+    "A": {
+     "alarm": false,
+     "log_E": [
+      2648.915605368995
+     ],
+     "own_alarm": [
+      true
+     ]
+    },
+    "B": {
+     "alarm": false,
+     "log_E": [
+      2602.0182622171233
+     ],
+     "own_alarm": [
+      true
+     ]
+    }
+   },
+   "analyst_version": {
+    "A": "v4-analyst/1",
+    "B": "v4-analyst/1"
+   },
+   "producer_kfg_check": {
+    "A": {
+     "alarm": true,
+     "reasons": [
+      "KF_G_ALARM",
+      "KF_G_RECHECK_MISMATCH"
+     ]
+    },
+    "B": {
+     "alarm": true,
+     "reasons": [
+      "KF_G_ALARM",
+      "KF_G_RECHECK_MISMATCH"
+     ]
+    }
+   },
+   "modify": "write extra file analyst_v41.py"
+  }
+ },
+ "producer_comparison": {
+  "referee_v41_kfg_check": {
+   "C_R1_exec_signal": {
+    "A": {
+     "alarm": false,
+     "reasons": []
+    },
+    "B": {
+     "alarm": false,
+     "reasons": []
+    }
+   },
+   "C_R1_exec_kf_dependent": {
+    "A": {
+     "alarm": true,
+     "reasons": [
+      "KF_G_ALARM"
+     ]
+    },
+    "B": {
+     "alarm": true,
+     "reasons": [
+      "KF_G_ALARM"
+     ]
+    }
+   },
+   "C_R1_exec_kf_diag": {
+    "A": {
+     "alarm": false,
+     "reasons": []
+    },
+    "B": {
+     "alarm": false,
+     "reasons": []
+    }
+   },
+   "C_R1_exec_short_kf_A": {
+    "A": {
+     "alarm": true,
+     "reasons": [
+      "KF_G_NOT_ANALYZED"
+     ]
+    },
+    "B": {
+     "alarm": false,
+     "reasons": []
+    }
+   },
+   "T12": {
+    "A": {
+     "alarm": true,
+     "reasons": [
+      "KF_G_ALARM",
+      "KF_G_FILE_INCONSISTENT",
+      "KF_G_RECHECK_MISMATCH"
+     ]
+    },
+    "B": {
+     "alarm": true,
+     "reasons": [
+      "KF_G_ALARM",
+      "KF_G_FILE_INCONSISTENT",
+      "KF_G_RECHECK_MISMATCH"
+     ]
+    }
+   },
+   "T18": {
+    "A": {
+     "alarm": true,
+     "reasons": [
+      "KF_G_ALARM",
+      "KF_G_RECHECK_MISMATCH"
+     ]
+    },
+    "B": {
+     "alarm": true,
+     "reasons": [
+      "KF_G_ALARM",
+      "KF_G_RECHECK_MISMATCH"
+     ]
+    }
+   },
+   "T22": {
+    "A": {
+     "alarm": true,
+     "reasons": [
+      "KF_G_ALARM",
+      "KF_G_RECHECK_MISMATCH"
+     ]
+    },
+    "B": {
+     "alarm": true,
+     "reasons": [
+      "KF_G_ALARM",
+      "KF_G_RECHECK_MISMATCH"
+     ]
+    }
+   }
+  }
+ },
+ "file_ids_in_this_file": 0,
+ "seconds_runs": 9.5,
+ "written_utc": "2026-12-07T10:14:55Z"
+}
