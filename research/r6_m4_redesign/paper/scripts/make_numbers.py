@@ -4193,5 +4193,167 @@ def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (see block commen
     build_appendix_v03(nb)
 
 
+# ===========================================================================
+# v0.3 block -- owner: consistency pass over all sections (no new macros).  Added 2026-12-07.
+# The v0.3 section owners again defined their own macros for quantities that other sections also
+# print (prefixes ic, rh, lc, apx and the M4H names).  The v0.2 consistency block runs before the
+# v0.3 blocks are chained, and add_m4h() runs after build_paper(), so neither covered them.  This
+# block adds three checks; any failure stops the build:
+#   SYNONYM_MACROS_V03 -- macros that must print identically (same quantity, same format);
+#   NUMERIC_AGREE_V03  -- the same quantity printed in different formats or precisions (e.g.
+#                         "36.5\%" and "0.365", "2.191" and "2.19"): the printed numbers must agree
+#                         within half a unit in the last printed digit of the less precise one;
+#   M4H_SYNONYMS_V03   -- as SYNONYM_MACROS_V03 / NUMERIC_AGREE_V03 but involving M4H macros;
+#                         checked (by a wrapper of add_m4h) only when the M4H macros are filled,
+#                         because placeholders legitimately differ from the registration values.
+# Groups list only quantities that the sections print as the same thing; values that are equal by
+# coincidence (e.g. a group order and a count of candidate keys) are not grouped.
+# ===========================================================================
+SYNONYM_MACROS_V03 = [
+    # follow-up F1, part F-A (introduction / results / appendix / background)
+    ("icTippIndepPLo", "rhTippFiveIndepP", "apxTippFivePerm"),
+    ("icTippIndepPHi", "rhTippSixIndepP", "apxTippSixPerm"),
+    ("icTippEtaUpLo", "rhTippFiveEtaUp", "apxTippFiveEta"),
+    ("icTippEtaUpHi", "rhTippSixEtaUp", "apxTippSixEta"),
+    ("icTippCritPassLo", "rhTippFiveKeysPass"), ("icTippCritPassHi", "rhTippSixKeysPass"),
+    ("icTippBitsLo", "rhTippFiveBits", "apxTippBitsLo"),
+    ("icTippBitsHi", "rhTippSixBits", "apxTippBitsHi"),
+    ("rhTippFiveShots", "apxTippFiveShots"), ("rhTippSixShots", "apxTippSixShots"),
+    ("icTippTopK", "apxTippTopK"),
+    ("rhTippFiveUnifPass", "apxTippFivePassUnif"),
+    ("icTeyguJointP", "rhTeyguJointP", "apxTeyguRandP"),
+    ("icTeyguCertified", "rhTeyguCertified"), ("icTeyguKeys", "rhTeyguKeys", "bgTeyguKeys"),
+    ("rhTeyguOrder", "bgTeyguOrder"), ("rhTeyguField", "bgTeyguField"),
+    ("rhLelliLogs", "apxLelliLogs"), ("rhLelliRuns", "apxLelliRuns"),
+    ("rhGeoCopyEps", "apxGeoCopyEps"), ("rhGeoFlagThirtyOne", "apxGeoFlagThirtyOne"),
+    ("rhGeoIbmPLo", "apxGeoKingPLo"), ("rhGeoIbmPHi", "apxGeoKingPHi"),
+    # follow-up F1, part F-B and the generalised rule S
+    ("icFrRMax", "lcGenRMax", "rhFrRHi"), ("lcGenThrRMax", "rhFrThrHi"), ("lcGenBeta", "boundPerKey"),
+    # campaign v4 registration and the key-free dependence study (hardware / limitations /
+    # introduction / appendix)
+    ("lcKfCampaignSha", "rhRevOneSha"), ("lcKfNT", "vFourTargetShots", "numHDirectFixedNT"),
+    ("rhKfWorstFc", "lcKfWorstFc", "apxKfWorstFc"),
+    ("rhKfWorstTrials", "lcKfWorstTrials", "apxKfWorstTrials"),
+    ("rhKfWorstPct", "lcKfWorstRate", "apxKfWorstPct"),
+    ("rhKfWorstEps", "lcKfWorstEps", "apxKfWorstEps"),
+    ("rhKfWorstKatShare", "lcKfWorstKatFire"), ("rhKfWorstKfShare", "lcKfWorstKfFire"),
+    ("rhKfWorstNoKat", "lcKfWorstNoKat"), ("rhKfPhysLaws", "lcKfPhysLaws"),
+    ("rhKfCopyKfTrials", "lcKfCopyTrials"), ("rhKfCopyKfAlarm", "lcKfCopyKfAlarms"),
+    ("rhKfPhysUpper", "lcKfPhysMapsUpper"),
+    ("rhKfgAlpha", "lcVfoAlphaKF", "apxKfAlphaKF"),
+    ("rhKfgHonestSettings", "lcVfoKfgHonestSettings"),
+    ("rhKfgHonestTables", "lcVfoKfgHonestTables"), ("rhKfgHonestAlarms", "lcVfoKfgHonestAlarms"),
+    ("rhPreJobShots", "lcVfoCalShots"), ("rhPreJobLeak", "lcVfoLeakMax"),
+    ("rhPreJobNonQndLo", "lcVfoNqZero"), ("rhPreJobNonQndHi", "lcVfoNqOne"),
+    ("rhKfTargetsOnlyTrials", "lcVfoTgtKfgTrials", "icKfTargetOnlyCampaigns"),
+    ("rhKfTargetsOnlyFcKfg", "lcVfoTgtKfgFc", "icKfTargetOnlyFalseCert"),
+    ("rhKfTargetsOnlyEps", "icKfTargetOnlyEps", "apxKfTgtEps"),
+    ("rhKfCStarFrames", "lcVfoBreakEvenFrame"), ("rhKfPessDelta", "lcVfoFramePessS"),
+    ("rhKfCTwoPct", "lcVfoCTwoRec", "apxKfCTwoFramePct"), ("rhKfCThreePct", "lcVfoCThreeRec"),
+]
+
+NUMERIC_AGREE_V03 = [
+    ("rhCStar", "rhKfCStarVFour", "lcVfoBreakEvenVFour"),         # 2.191 / 2.19 (per-shot break-even of v4)
+    ("rhGeoRuleSWrong", "apxGeoRuleSCopy"),                      # results: percent, appendix: fraction
+    ("rhGeoRuleSWrongProd", "apxGeoRuleSCopyProd"),
+    ("rhGeoSOneCopy", "apxGeoSOneCopy"),
+    ("rhGeoSOneUnifLo", "apxGeoSOneUnifLo"), ("rhGeoSOneUnifHi", "apxGeoSOneUnifHi"),
+    ("rhTippSixUnifPass", "apxTippSixPassUnif"),
+    ("rhLelliUnifLo", "icLelliPassLo"), ("rhLelliUnifHi", "apxLelliPassSeventeen", "icLelliPassHi"),
+]
+
+M4H_SYNONYMS_V03 = [
+    ("MfourHCampaignShaShort", "rhRevOneSha", "lcKfCampaignSha"),
+    ("MfourHCampaignRev", "rhRevOne"),
+    ("MfourHCapSumMax", "MfourHParHFourCapSumMax", "rhCapSum"),
+    ("MfourHHFourPaths", "rhPaths"), ("MfourHHFourCapA", "rhJobACap"), ("MfourHHFourCapB", "rhJobBCap"),
+    ("MfourHHFiveBound", "boundPerKey", "lcGenBeta"),
+    ("MfourHHFiveBoundCampaign", "apxKfCampBound"),
+    ("MfourHHFiveNullN", "vFourTargetShots"),
+    ("MfourHHEightCanaryPerms", "rhScreenPerms"),
+    ("MfourHHEightCanaryInvisibleTwo", "rhScreenInvisibleTwo"),
+    ("MfourHHEightCanaryInvisibleFour", "rhScreenInvisibleFour"),
+    ("MfourHHEightDangerous", "rhScreenStageDangerous"),
+]
+M4H_NUMERIC_AGREE_V03 = [
+    ("MfourHHFourWorstCost", "rhKfPessVFour"),   # largest expected cost of v4 (pessimistic, per PUB)
+]
+
+
+def _cons_v03_number(tex: str):
+    """Printed number of a macro body -> (value, half unit of its last printed digit), or None.
+
+    Understands "1{,}234", "0.66\\%", "\\ensuremath{9.0\\times10^{-7}}", "\\ensuremath{10^{-3}}",
+    "\\ensuremath{-}15.1"; anything else (text, placeholders) -> None."""
+    s = tex.replace("{,}", "").replace("\\ensuremath{-}", "-").strip()
+    pct = s.endswith("\\%")
+    if pct:
+        s = s[:-2]
+    m = re.fullmatch(r"\\ensuremath\{(?:(-?\d+(?:\.\d+)?)\\times)?10\^\{(-?\d+)\}\}", s)
+    if m:
+        mant, exp = m.group(1) or "1", int(m.group(2))
+        dec = len(mant.split(".")[1]) if "." in mant else 0
+        val, half = float(mant) * 10.0 ** exp, 0.5 * 10.0 ** (exp - dec)
+    elif re.fullmatch(r"-?\d+(?:\.\d+)?", s):
+        dec = len(s.split(".")[1]) if "." in s else 0
+        val, half = float(s), 0.5 * 10.0 ** (-dec)
+    else:
+        return None
+    if pct:
+        val, half = val / 100.0, half / 100.0
+    return val, half
+
+
+def _cons_v03_check(tex: dict, groups, numeric, where: str):
+    fails = []
+    for group in groups:
+        missing = [m for m in group if m not in tex]
+        if missing:
+            fails.append(f"not defined: {missing}")
+        elif len({tex[m] for m in group}) != 1:
+            fails.append("print differently: " + ", ".join(f"{m}={tex[m]}" for m in group))
+    for group in numeric:
+        missing = [m for m in group if m not in tex]
+        if missing:
+            fails.append(f"not defined: {missing}")
+            continue
+        nums = {m: _cons_v03_number(tex[m]) for m in group}
+        bad = [m for m, v in nums.items() if v is None]
+        if bad:
+            fails.append(f"not a printed number: {', '.join(f'{m}={tex[m]}' for m in bad)}")
+            continue
+        for a in group:
+            for b in group:
+                (va, ha), (vb, hb) = nums[a], nums[b]
+                if a < b and abs(va - vb) > max(ha, hb) * (1 + 1e-9):
+                    fails.append(f"printed values disagree: {a}={tex[a]}, {b}={tex[b]}")
+    if fails:
+        raise SystemExit(f"consistency block v0.3 ({where}):\n  - " + "\n  - ".join(fails))
+
+
+def build_consistency_v03(nb: Numbers):
+    tex = {it["name"]: it["tex"] for it in nb.items}
+    _cons_v03_check(tex, SYNONYM_MACROS_V03, NUMERIC_AGREE_V03, "section macros")
+
+
+_build_paper_before_consistency_v03 = build_paper
+
+
+def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (see block comment above)
+    _build_paper_before_consistency_v03(nb)
+    build_consistency_v03(nb)
+
+
+_add_m4h_before_consistency_v03 = add_m4h
+
+
+def add_m4h(nb: Numbers, mode: str) -> dict:  # noqa: F811 -- wrapper; main() looks it up at call time
+    info = _add_m4h_before_consistency_v03(nb, mode)
+    if info["used"]:
+        tex = {it["name"]: it["tex"] for it in nb.items}
+        _cons_v03_check(tex, M4H_SYNONYMS_V03, M4H_NUMERIC_AGREE_V03, "M4H macros")
+    return info
+
+
 if __name__ == "__main__":
     main()
