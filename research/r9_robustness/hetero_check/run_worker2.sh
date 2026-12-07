@@ -5,7 +5,7 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM
 PY=/Users/topamini/code/양자연구/.venv/bin/python
 cd /Users/topamini/code/양자연구/research/r9_robustness/hetero_check
 w=$1
-for spec in "H9 150" "H9s 150" "H10 150" "H3 120" "H2 80" "H6 100" "H12 100"; do
+for spec in "H9 60" "H9s 60" "H10 50" "H2 50" "H3 50" "H6 50" "H12 50" "H9 100" "H9s 100" "H10 80" "H3 60"; do
   set -- ${=spec}
   n=0
   while (( n < 40 )); do

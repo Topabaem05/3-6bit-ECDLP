@@ -87,14 +87,31 @@ def og_flag(cells, z, frac):
     return fl
 
 
+def table(P, n, T, rng, fast):
+    """fast=False: per-shot rows (cells).  fast=True: i.i.d. rows -> the index-split D0 / D1 counts are independent
+    multinomials (n0 = rows with t mod 8 < 2); the order guard is then not evaluated (returns og = False)."""
+    if not fast:
+        return draw(P, n, T, rng)
+    Pn = np.clip(np.asarray(P, float), 0, None)
+    Pn = Pn / Pn.sum()
+    n0 = sum(1 for t in range(n) if t % 8 < 2)
+    return ("counts", rng.multinomial(n0, Pn, size=T), rng.multinomial(n - n0, Pn, size=T))
+
+
 def analyse(cells, kind, X, pattern=None):
-    T, N = cells.shape
-    og = og_flag(cells, X["z"], X["frac"])
-    full = counts(cells)
+    if isinstance(cells, tuple):
+        _, d0, d1 = cells
+        T = d0.shape[0]
+        og = np.zeros(T, bool)
+        full = d0 + d1
+    else:
+        T, N = cells.shape
+        og = og_flag(cells, X["z"], X["frac"])
+        full = counts(cells)
+        m0 = (np.arange(N) % 8) < 2
+        d0 = counts(cells[:, m0]) if kind != "cal" else None
     if kind == "cal":
         return dict(og=og, canary=(np.argmax(full, 1) == pattern))
-    m0 = (np.arange(N) % 8) < 2
-    d0 = counts(cells[:, m0])
     r = X["rs"].decide_batch(full, d0, full - d0, return_pairs=False)
     cs = r["certified"].astype(bool)
     out = dict(og=og, cert_s=cs, indep=r["indep_reject"].astype(bool), d_hat=r["d_hat"].astype(int),
@@ -105,11 +122,11 @@ def analyse(cells, kind, X, pattern=None):
     return out
 
 
-def run_campaigns(laws, T, tag, chunk=500):
+def run_campaigns(laws, T, tag, chunk=500, fast=False):
     """laws: dict my-label -> 256 law.  Returns aggregated dict (key order only)."""
     X = ctx()
     sh = X["shots"]
-    rng = np.random.default_rng(int(hashlib.sha256(("ck|" + tag).encode()).hexdigest()[:15], 16))
+    rng = np.random.default_rng(int(hashlib.sha256((("ckf|" if fast else "ck|") + tag).encode()).hexdigest()[:15], 16))
     cols = {}
 
     def put(k, v):
@@ -122,7 +139,7 @@ def run_campaigns(laws, T, tag, chunk=500):
         allpass = np.ones(t, bool)
         passA = {}
         for k in (2, 3):
-            r = analyse(draw(laws[f"KAT{k}"], sh[("A", "kat")], t, rng), "kat", X)
+            r = analyse(table(laws[f"KAT{k}"], sh[("A", "kat")], t, rng, fast), "kat", X)
             kinv = pow(k, -1, 11)
             ck = r["cert"]
             stopA["swap"] |= (ck == kinv) & (ck != k)
@@ -130,14 +147,14 @@ def run_campaigns(laws, T, tag, chunk=500):
             stopA["og"] |= r["og"]
             allpass &= ck == k
             passA[f"KAT{k}"] = ck == k
-        r = analyse(draw(laws["KF"], sh[("A", "kf")], t, rng), "kf", X)
+        r = analyse(table(laws["KF"], sh[("A", "kf")], t, rng, fast), "kf", X)
         stopA["kf"] |= r["cert_s"] | r["indep"] | r["og"]
         stopA["og"] |= r["og"]
         stopA["kfg"] |= r["kfg"] >= X["thr_kfg"]
         put("kfgA_logE", r["kfg"])
         passA["KF"] = ~(r["cert_s"] | r["indep"] | r["og"] | (r["kfg"] >= X["thr_kfg"]))
         for cal in ("CALA", "CALB", "CALC", "CALD"):
-            r = analyse(draw(laws[cal], sh[("A", cal)], t, rng), "cal", X, X["pc"][cal])
+            r = analyse(table(laws[cal], sh[("A", cal)], t, rng, fast), "cal", X, X["pc"][cal])
             stopA["canary"] |= ~r["canary"]
             stopA["og"] |= r["og"]
             passA[cal] = r["canary"] & ~r["og"]
@@ -157,7 +174,7 @@ def run_campaigns(laws, T, tag, chunk=500):
         n_ok = np.zeros(t, int)
         n_false = np.zeros(t, int)
         for d in range(1, 11):
-            r = analyse(draw(laws[f"T{d}"], sh[("B", "target")], t, rng), "target", X)
+            r = analyse(table(laws[f"T{d}"], sh[("B", "target")], t, rng, fast), "target", X)
             ok = r["cert"] == d
             fl = (r["cert"] != 0) & (r["cert"] != d)
             n_ok += ok
@@ -170,20 +187,20 @@ def run_campaigns(laws, T, tag, chunk=500):
             put(f"og_{d}", r["og"])
         passB = {}
         for k in (2, 3):
-            r = analyse(draw(laws[f"KAT{k}"], sh[("B", "kat")], t, rng), "kat", X)
+            r = analyse(table(laws[f"KAT{k}"], sh[("B", "kat")], t, rng, fast), "kat", X)
             ck = r["cert"]
             inv["rep_wrong"] |= (ck != 0) & (ck != k)
             inv["rep_nc"] |= ck == 0
             inv["og"] |= r["og"]
             passB[f"KAT{k}"] = ck == k
-        r = analyse(draw(laws["KF"], sh[("B", "kf")], t, rng), "kf", X)
+        r = analyse(table(laws["KF"], sh[("B", "kf")], t, rng, fast), "kf", X)
         inv["kf"] |= r["cert_s"] | r["indep"] | r["og"]
         inv["og"] |= r["og"]
         inv["kfg"] |= r["kfg"] >= X["thr_kfg"]
         put("kfgB_logE", r["kfg"])
         passB["KF"] = ~(r["cert_s"] | r["indep"] | r["og"] | (r["kfg"] >= X["thr_kfg"]))
         for cal in ("CALA", "CALB", "CALC", "CALD"):
-            r = analyse(draw(laws[cal], sh[("B", cal)], t, rng), "cal", X, X["pc"][cal])
+            r = analyse(table(laws[cal], sh[("B", cal)], t, rng, fast), "cal", X, X["pc"][cal])
             inv["canary"] |= ~r["canary"]
             inv["og"] |= r["og"]
             passB[cal] = r["canary"] & ~r["og"]
@@ -197,7 +214,9 @@ def run_campaigns(laws, T, tag, chunk=500):
         for k, v in passB.items():
             put("pB_" + k, v)
     a = {k: np.concatenate(v) for k, v in cols.items()}
-    return summarize(a, T)
+    out = summarize(a, T)
+    out["mode"] = "multinomial D0/D1 counts, order guard not evaluated" if fast else "per-shot rows, order guard evaluated"
+    return out
 
 
 def summarize(a, T):
