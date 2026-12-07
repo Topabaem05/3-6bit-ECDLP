@@ -9,8 +9,9 @@ For a target with true key d:  q_d <= sum_{j != d} alpha1 min_i sum_theta w_thet
 (If j is not a weak f-maximiser some mu_ji < 0 and the term is <= alpha1; this reproduces the Ville / class-(ii) bound.)
 The bound is tight only when the wrong key's margin is ~0, i.e. at the start of a danger window, where the Monte-Carlo
 upper limit (0 events in 10,000 tables -> 4.5e-4) is the weak point; elsewhere s4's Monte-Carlo factor is tighter.
-Combined upper bound per cell:  u2^2 u3^2 uk^2 * min(q_MC_upper, q_markov_all_targets)  (u = s4's Clopper-Pearson upper
-limits; the Bonferroni level of s4 is kept, which is conservative when q comes from the analytic bound).
+The same bound applies to a KAT key k: P(KAT k PASS) <= P(k certified) <= alpha1 min_i sum_theta w (1 + theta mu_ki)^N.
+Combined upper bound per cell:  min(u2, m2)^2 min(u3, m3)^2 uk^2 * min(q_MC_upper, q_markov_all_targets)  (u = s4's
+Clopper-Pearson upper limits, m = Markov bounds; s4's Bonferroni level is kept, conservative when a factor is analytic).
 Output: out/s7_markov.json.   Run: /Users/topamini/code/양자연구/.venv/bin/python -I -B s7_markov.py
 """
 import math
@@ -46,6 +47,21 @@ def markov_q(Q, d):
     return min(1.0, tot), per
 
 
+def markov_cert(Q, j):
+    """alpha1 * min_i sum_theta w (1 + theta mu_ji)^N: Markov bound on P(rule S certifies key j) (i.i.d. rows)."""
+    rs = S.rule()
+    mu = rs.Y @ np.asarray(Q, float).ravel()
+    w = np.exp(rs.logw)
+    best = None
+    for p, (a, i) in enumerate(rs.pairs):
+        if a != j - 1:
+            continue
+        lm = S.N_T * np.log1p(rs.theta * mu[p])
+        lv = np.log((w * np.exp(lm - lm.max())).sum()) + lm.max()
+        best = lv if best is None else min(best, lv)
+    return math.exp(min(math.log(rs.alpha1) + best, 0.0))
+
+
 def main():
     cells = S.loadj(os.path.join(S.OUT, "s4_factorized.json"))["cells"]
     out = []
@@ -59,10 +75,13 @@ def main():
             per_t.append(q)
         qm = min(1.0, qm)
         f = c["factors_upper"]
-        ub2 = f["kat2"] ** 2 * f["kat3"] ** 2 * f["kf"] ** 2 * min(f["q"], qm)
+        m2 = markov_cert(nl.law("kat", 2), 2)
+        m3 = markov_cert(nl.law("kat", 3), 3)
+        ub2 = min(f["kat2"], m2) ** 2 * min(f["kat3"], m3) ** 2 * f["kf"] ** 2 * min(f["q"], qm)
         best = min(ub2, c["analytic"]["analytic_bound"]) if c["analytic"]["analytic_bound"] is not None else ub2
         out.append(dict(setting=c["setting"], variant=c["variant"], eps=c["eps"], point_estimate=c["point_estimate"],
                         q_mc_upper=f["q"], q_markov=qm, q_markov_by_target_key_order=per_t,
+                        kat_pass_mc_upper=[f["kat2"], f["kat3"]], kat_pass_markov=[m2, m3],
                         upper_s4=c["best_upper_bound"], upper_combined=best))
     out.sort(key=lambda r: -r["upper_combined"])
     le = [r for r in out if r["eps"] <= 0.2 + 1e-12]
