@@ -338,7 +338,7 @@ def build(nb: Numbers):
     for s in ("K-median", "K-good"):
         for tgt, word in (("2048", "Low"), ("8192", "High")):
             nb.num(g, mname("breakeven", s, word), BE,
-                   ("curves", s, "crossings_worst_key", f"N90_worst={tgt}", "cz"), f_fix(0),
+                   ("curves", s, "crossings_worst_key", f"N90_worst={tgt}", "cz"), f_int,
                    f"CZ where worst-key N90 (rule R) = {tgt}")
 
     g = "rule_R"
