@@ -193,12 +193,18 @@ def main():
             rule_stats=dict(max_abs_z_mean=max(abs(v2["z_mean"]) for _, _, v2 in rz),
                             n_abs_z_gt_1_96=int(sum(abs(v2["z_mean"]) > 1.96 for _, _, v2 in rz)), n=len(rz),
                             max_abs_d_P_exceed=max(abs(v2["d_P_exceed"]) for _, _, v2 in rz),
+                            sum_z2_mean=float(sum(v2["z_mean"] ** 2 for _, _, v2 in rz)),
+                            sum_z2_mean_p=float(C2.sf(sum(v2["z_mean"] ** 2 for _, _, v2 in rz), len(rz))),
+                            n_P_exceed_exact_above_1e_9=int(sum(v2["P_exceed_exact"] > 1e-9 for _, _, v2 in rz)),
+                            note_P_exceed="coverage counted only where P_exceed(exact) > 1e-9; below that both values "
+                                          "are at the floating-point floor of 1 - sum(pmf)",
                             n_P_exceed_exact_outside_aer_boot95=int(sum(
                                 not (v2["P_exceed_aer_boot95"][0] <= v2["P_exceed_exact"] <= v2["P_exceed_aer_boot95"][1])
-                                for _, _, v2 in rz)),
+                                for _, _, v2 in rz if v2["P_exceed_exact"] > 1e-9)),
                             n_P_exceed_aer_outside_null95=int(sum(
                                 not (v2["P_exceed_null95_under_exact"][0] <= v2["P_exceed_aer"] <=
-                                     v2["P_exceed_null95_under_exact"][1]) for _, _, v2 in rz))),
+                                     v2["P_exceed_null95_under_exact"][1]) for _, _, v2 in rz
+                                if v2["P_exceed_exact"] > 1e-9))),
             corner_rules={k: {r: dict(P_exceed_aer=v2["P_exceed_aer"], P_exceed_exact=v2["P_exceed_exact"],
                                       boot95=v2["P_exceed_aer_boot95"], z_mean=v2["z_mean"],
                                       direct_exceed=v2["direct_exceed"], direct_expected=v2["direct_expected"],
