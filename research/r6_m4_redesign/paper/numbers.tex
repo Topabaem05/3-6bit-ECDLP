@@ -6,6 +6,9 @@
 % M4H placeholders: mode=require, final verdict used=True (REACHED; agreed by v_eval3/results.json, results_parallel.json and MILESTONE_H.md; campaign sha256 6763d569...)
 %
 \newcommand{\MfourHPending}{\textbf{[pending M4H]}}
+% v4.1 gate: mode=require, used=True (registration sha256 ef50bd3b...; printed verdict: criteria met in-model, conditionally)
+\newcommand{\VFourOnePending}{\textbf{[pending v4.1]}}
+\newcommand{\VFourTwoPending}{\textbf{[pending v4.2]}}
 
 % ---- problem -----------------------------------------------------
 % r6_m4_redesign/SPEC.md :: regex /#E = r = (\d+)/ group 1
@@ -1268,8 +1271,6 @@
 \newcommand{\icKfTargetOnlyFalseCert}{1{,}000}
 % derived: parsed from key name r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|N1_copy|0.2|targets_only (copy strength epsilon)
 \newcommand{\icKfTargetOnlyEps}{0.2}
-% placeholder (campaign v4.1 is being built in r6_m4_redesign/w13_campaign_v4_1 and re-verified in verification/v_eval4; to be filled only from a final v4.1 verdict; no partial output used)
-\newcommand{\icVFourOnePending}{\textbf{[pending v4.1]}}
 
 % ---- limcert-v0.3 ------------------------------------------------
 % derived: r6_m4_redesign/kf_gap/stress/results.json :: inputs_sha256 > campaign_v4.json [:8] (= r6_m4_redesign/kf_gap/check/results.json :: campaign_v4_sha256 = r6_m4_redesign/verification/v_eval3/results.json :: campaign_sha256)
@@ -1420,8 +1421,6 @@
 \newcommand{\lcVfoCTwoRec}{10.5\%}
 % derived: check c3_counter > slot_copy_mirror_tgt|K-median|0.18 > configs > recommended > fc / T
 \newcommand{\lcVfoCThreeRec}{1.65\%}
-% placeholder (campaign v4.1 is being built and re-verified; filled only from a final v4.1 verdict; no partial output used)
-\newcommand{\lcVFourOnePending}{\textbf{[pending v4.1]}}
 % derived: max r8_followup/frontier_stats/out/f1_alpha.json :: rows > [] > r
 \newcommand{\lcGenRMax}{31}
 % derived: r8_followup/frontier_stats/out/f1_alpha.json :: rows > [r = 11] > A_per_key_bound (equal for all r)
@@ -1550,8 +1549,6 @@
 \newcommand{\rhScreenSecondNTwo}{16{,}384}
 % r6_m4_redesign/w11_campaign_v4/out/s0c_second_attempt.json :: caps_with_second_attempt_1p5x_pess > 16384 > sum_A_A2_B2
 \newcommand{\rhScreenSecondCapSum}{511}
-% placeholder: campaign v4.1 (decision H-D6) is being built and re-verified; nothing of it is read
-\newcommand{\rhVFourOnePending}{\textbf{[pending v4.1]}}
 % r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = stress.physical_maps_max_upper] > value (re-read there from kf_gap/stress/results.json :: markov_combined.max_upper_physical_maps.upper_combined)
 \newcommand{\rhKfPhysUpper}{\ensuremath{6.2\times10^{-7}}}
 % r6_m4_redesign/kf_gap/recommend/results.json :: cited > [id = check.Kgood_mul10_v4] > value > 0 (re-read there from kf_gap/check/results.json :: c1_protocol['K-good|copy_mul10|0.4725'].configs.v4.fc)
@@ -1946,8 +1943,124 @@
 \newcommand{\apxKfCTwoEps}{0.62}
 % derived: r6_m4_redesign/kf_gap/check/results.json :: c3_counter > vneg_circuits_noKAT|K-median|0.62 > configs > frames_only_alarm > fc / T (not adopted)
 \newcommand{\apxKfCTwoFramePct}{10.5\%}
-% placeholder: campaign v4.1 results are not read (w13_campaign_v4_1, verification/v_eval4)  [campaign v4.1 re-verification pending]
-\newcommand{\apxVFourOnePending}{\textbf{[pending v4.1]}}
+
+% ---- fable-v41 ---------------------------------------------------
+% derived: len(r6_m4_redesign/verification/fable_egm_v41/egm_v41_raw.json :: reviews)
+\newcommand{\fblReviewers}{4}
+% r6_m4_redesign/verification/fable_egm_v41/egm_v41_raw.json :: reviews > [] > model (regex 'fable (Fable X), effort max'; equal for all reviewers)
+\newcommand{\fblModel}{Fable~5.2 Max}
+% r6_m4_redesign/verification/fable_egm_v41/egm_v41_raw.json :: reviews > [reviewer formula] > verdict (leading verdict words)
+\newcommand{\fblFormulaVerdict}{incomplete review}
+% derived: count of r6_m4_redesign/verification/fable_egm_v41/egm_v41_raw.json :: reviews > [reviewer formula] > findings > [] > severity = Blocker
+\newcommand{\fblFormulaB}{1}
+% derived: count of r6_m4_redesign/verification/fable_egm_v41/egm_v41_raw.json :: reviews > [reviewer formula] > findings > [] > severity = Major
+\newcommand{\fblFormulaM}{2}
+% derived: count of r6_m4_redesign/verification/fable_egm_v41/egm_v41_raw.json :: reviews > [reviewer formula] > findings > [] > severity = Nit
+\newcommand{\fblFormulaN}{8}
+% r6_m4_redesign/verification/fable_egm_v41/egm_v41_raw.json :: reviews > [reviewer verdict] > verdict (leading verdict words)
+\newcommand{\fblVerdictVerdict}{sound with issues}
+% derived: count of r6_m4_redesign/verification/fable_egm_v41/egm_v41_raw.json :: reviews > [reviewer verdict] > findings > [] > severity = Blocker
+\newcommand{\fblVerdictB}{0}
+% derived: count of r6_m4_redesign/verification/fable_egm_v41/egm_v41_raw.json :: reviews > [reviewer verdict] > findings > [] > severity = Major
+\newcommand{\fblVerdictM}{12}
+% derived: count of r6_m4_redesign/verification/fable_egm_v41/egm_v41_raw.json :: reviews > [reviewer verdict] > findings > [] > severity = Nit
+\newcommand{\fblVerdictN}{2}
+% r6_m4_redesign/verification/fable_egm_v41/egm_v41_raw.json :: reviews > [reviewer hw package] > verdict (leading verdict words)
+\newcommand{\fblPackageVerdict}{not sound}
+% derived: count of r6_m4_redesign/verification/fable_egm_v41/egm_v41_raw.json :: reviews > [reviewer hw package] > findings > [] > severity = Blocker
+\newcommand{\fblPackageB}{2}
+% derived: count of r6_m4_redesign/verification/fable_egm_v41/egm_v41_raw.json :: reviews > [reviewer hw package] > findings > [] > severity = Major
+\newcommand{\fblPackageM}{13}
+% derived: count of r6_m4_redesign/verification/fable_egm_v41/egm_v41_raw.json :: reviews > [reviewer hw package] > findings > [] > severity = Nit
+\newcommand{\fblPackageN}{6}
+% r6_m4_redesign/verification/fable_egm_v41/egm_v41_raw.json :: reviews > [reviewer zoom-out] > verdict (leading verdict words)
+\newcommand{\fblScopeVerdict}{sound with issues}
+% derived: count of r6_m4_redesign/verification/fable_egm_v41/egm_v41_raw.json :: reviews > [reviewer zoom-out] > findings > [] > severity = Blocker
+\newcommand{\fblScopeB}{0}
+% derived: count of r6_m4_redesign/verification/fable_egm_v41/egm_v41_raw.json :: reviews > [reviewer zoom-out] > findings > [] > severity = Major
+\newcommand{\fblScopeM}{12}
+% derived: count of r6_m4_redesign/verification/fable_egm_v41/egm_v41_raw.json :: reviews > [reviewer zoom-out] > findings > [] > severity = Nit
+\newcommand{\fblScopeN}{6}
+% derived: r6_m4_redesign/verification/fable_egm_v41/egm_v41_raw.json :: reviews > [reviewer verdict] > findings > [8] > description (regex) group 1
+\newcommand{\fblTolerance}{1.6}
+% derived: r6_m4_redesign/verification/fable_egm_v41/egm_v41_raw.json :: reviews > [reviewer verdict] > findings > [8] > description (regex) group 5
+\newcommand{\fblCliffFactor}{1.75}
+% derived: r6_m4_redesign/verification/fable_egm_v41/egm_v41_raw.json :: reviews > [reviewer verdict] > findings > [8] > description (regex) group 4
+\newcommand{\fblCliffP}{0.2775}
+
+% ---- theory-v42 --------------------------------------------------
+% r6_m4_redesign/paper/status/theory_v4_2.json :: status (allowed: under_verification, verified, verified_with_corrections)
+\newcommand{\thqStatus}{under verification (independent same-model checks and the Fable~5.2 Max formula review not finished; no human review)}
+% derived: r6_m4_redesign/w14_campaign_v4_2/theory/THEOREM_v4_2.md :: regex (A3.9) per-key bound (= boundPerKey)
+\newcommand{\thqPerKey}{\ensuremath{9.0\times10^{-7}}}
+% derived: r6_m4_redesign/w14_campaign_v4_2/theory/THEOREM_v4_2.md :: regex (A3.9) campaign bound (= 10 x per-key)
+\newcommand{\thqCampaign}{\ensuremath{9.0\times10^{-6}}}
+% derived: 1/(256 sin^2(pi/32)) (exact); = r6_m4_redesign/w14_campaign_v4_2/theory/THEOREM_v4_2.md :: regex (A1.2)
+\newcommand{\thqKfPZero}{0.40659}
+% derived: 1 - 1/(256 sin^2(pi/32)) (exact); = r6_m4_redesign/w14_campaign_v4_2/theory/THEOREM_v4_2.md :: regex (A1.3)
+\newcommand{\thqKfTvd}{0.59341}
+% derived: 1/numKeys! (exact); = r6_m4_redesign/w14_campaign_v4_2/theory/THEOREM_v4_2.md :: regex (B2.18)
+\newcommand{\thqRandAll}{\ensuremath{2.76\times10^{-7}}}
+% derived: r6_m4_redesign/w14_campaign_v4_2/theory/THEOREM_v4_2.md :: regex (B2.21) pre-fixed reading p <= threshold
+\newcommand{\thqReadThr}{\ensuremath{10^{-6}}}
+% derived: smallest r with (numKeys - r)!/numKeys! <= thqReadThr (exact); = r6_m4_redesign/w14_campaign_v4_2/theory/THEOREM_v4_2.md :: regex (B2.19)
+\newcommand{\thqReadMinR}{8}
+% derived: max over r >= thqReadMinR of (numKeys - r)!/numKeys! (exact); = r6_m4_redesign/w14_campaign_v4_2/theory/THEOREM_v4_2.md :: regex (B2.21)
+\newcommand{\thqReadBound}{\ensuremath{5.51\times10^{-7}}}
+% derived: min over 1 <= r <= numKeys-1 of (numKeys-r)! (r(numKeys-r)+1) / numKeys! (exact; (B2.22)); = r6_m4_redesign/w14_campaign_v4_2/theory/THEOREM_v4_2.md :: regex (B2.20)
+\newcommand{\thqFalseMinP}{\ensuremath{2.76\times10^{-6}}}
+% derived: rows of r6_m4_redesign/w14_campaign_v4_2/theory/THEOREM_v4_2.md :: section A6 table
+\newcommand{\thqNotCovered}{16}
+
+% ---- fig-stress-v41 ----------------------------------------------
+% derived: len(r6_m4_redesign/w13_campaign_v4_1/protocol/results.json :: stress)
+\newcommand{\sfvPoints}{18}
+% derived: r6_m4_redesign/w13_campaign_v4_1/protocol/results.json :: stress > [point 'mul10 eps=0.4725 (rev-1 worst)'] > trials
+\newcommand{\sfvMulT}{20{,}000}
+% derived: r6_m4_redesign/w13_campaign_v4_1/protocol/results.json :: stress > [point 'mul10 eps=0.4725 (rev-1 worst)'] > v4_false_cert
+\newcommand{\sfvMulRevOne}{140}
+% derived: r6_m4_redesign/w13_campaign_v4_1/protocol/results.json :: stress > [point 'mul10 eps=0.4725 (rev-1 worst)'] > v41_false_cert
+\newcommand{\sfvMulVFourOne}{0}
+% derived: r6_m4_redesign/w13_campaign_v4_1/protocol/results.json :: stress > [point 'map:2,8 eps=0.45 (rev-1 worst with canaries)'] > trials
+\newcommand{\sfvMapT}{10{,}000}
+% derived: r6_m4_redesign/w13_campaign_v4_1/protocol/results.json :: stress > [point 'map:2,8 eps=0.45 (rev-1 worst with canaries)'] > v4_false_cert
+\newcommand{\sfvMapRevOne}{13}
+% derived: r6_m4_redesign/w13_campaign_v4_1/protocol/results.json :: stress > [point 'map:2,8 eps=0.45 (rev-1 worst with canaries)'] > v41_false_cert
+\newcommand{\sfvMapVFourOne}{0}
+% derived: r6_m4_redesign/w13_campaign_v4_1/protocol/results.json :: stress > [point 'slot: copy eps=0.20 on Job B slots 0-9'] > trials
+\newcommand{\sfvSlotT}{4{,}000}
+% derived: r6_m4_redesign/w13_campaign_v4_1/protocol/results.json :: stress > [point 'slot: copy eps=0.20 on Job B slots 0-9'] > v4_false_cert
+\newcommand{\sfvSlotRevOne}{4{,}000}
+% derived: r6_m4_redesign/w13_campaign_v4_1/protocol/results.json :: stress > [point 'slot: copy eps=0.20 on Job B slots 0-9'] > v41_false_cert
+\newcommand{\sfvSlotVFourOne}{199}
+% derived: r6_m4_redesign/w13_campaign_v4_1/protocol/results.json :: stress > [point 'positive control: copy eps=0.20 on targets only'] > trials
+\newcommand{\sfvTgtT}{1{,}000}
+% derived: r6_m4_redesign/w13_campaign_v4_1/protocol/results.json :: stress > [point 'positive control: copy eps=0.20 on targets only'] > v4_false_cert
+\newcommand{\sfvTgtRevOne}{1{,}000}
+% derived: r6_m4_redesign/w13_campaign_v4_1/protocol/results.json :: stress > [point 'positive control: copy eps=0.20 on targets only'] > v41_false_cert
+\newcommand{\sfvTgtVFourOne}{1{,}000}
+% derived: r6_m4_redesign/w13_campaign_v4_1/protocol/results.json :: stress > [point 'mul10 eps=0.4725 (rev-1 worst)'] > raw_false_v4 (rule S alone)
+\newcommand{\sfvMulRaw}{5{,}346}
+
+% ---- fig-budget --------------------------------------------------
+% derived: r6_m4_redesign/w14_campaign_v4_2/caps/out/campaign_v4_2_budget_fragment_DRAFT.json :: limit_s
+\newcommand{\bgtLimit}{480}
+% derived: r6_m4_redesign/w14_campaign_v4_2/caps/out/campaign_v4_2_budget_fragment_DRAFT.json :: allowance_s
+\newcommand{\bgtAllow}{600}
+% derived: r6_m4_redesign/w14_campaign_v4_2/caps/out/campaign_v4_2_budget_fragment_DRAFT.json :: v41_comparison > v41_with_prejob_inside_s > with_prejob_30
+\newcommand{\bgtVFourOnePre}{499}
+% derived: len(r6_m4_redesign/w14_campaign_v4_2/caps/out/campaign_v4_2_budget_fragment_DRAFT.json :: paths > table)
+\newcommand{\bgtDraftPaths}{4}
+% derived: r6_m4_redesign/w14_campaign_v4_2/caps/out/campaign_v4_2_budget_fragment_DRAFT.json :: paths > worst_cap_sum_s
+\newcommand{\bgtDraftWorstCap}{458}
+% derived: r6_m4_redesign/w14_campaign_v4_2/caps/out/campaign_v4_2_budget_fragment_DRAFT.json :: paths > worst_reserve_sum_s
+\newcommand{\bgtDraftWorstReserve}{469}
+% derived: r6_m4_redesign/w14_campaign_v4_2/caps/out/campaign_v4_2_budget_fragment_DRAFT.json :: worst_totals > attempt_all_jobs_s
+\newcommand{\bgtDraftAttempt}{480}
+% derived: r6_m4_redesign/w14_campaign_v4_2/caps/out/campaign_v4_2_budget_fragment_DRAFT.json :: caps > PRE
+\newcommand{\bgtDraftPre}{35}
+% derived: r6_m4_redesign/w14_campaign_v4_2/caps/out/campaign_v4_2_budget_fragment_DRAFT.json :: variant > S > binding_c_star_ms
+\newcommand{\bgtDraftBreakEven}{1.68}
 
 % ---- M4H ---------------------------------------------------------
 % r6_m4_redesign/verification/v_eval3/results.json :: verdict > overall (anchored); = r6_m4_redesign/verification/v_eval3/results_parallel.json :: verdict; = r6_m4_redesign/MILESTONE_H.md :: 판정 기록 > 최종 판정  [final M4H verdict (V-eval3 = parallel judge = MILESTONE_H.md final record)]
@@ -2214,3 +2327,193 @@
 \newcommand{\MfourHRhParRevZeroFc}{246}
 % r6_m4_redesign/verification/v_eval3/results_parallel.json :: disagreements > 2 :: regex /Job-B-only stage-constant errors \((\d[\d,]*)/(\d[\d,]*) total incl\. swap\)/ group 2  [parallel judge H8: campaigns in that rev-0 comparison]
 \newcommand{\MfourHRhParRevZeroTrials}{55{,}200}
+
+% ---- V41 ---------------------------------------------------------
+% derived: r6_m4_redesign/verification/v_eval4/results.json :: status = final, verdict = REACHED, conditions_before_hardware C1..C7; r6_m4_redesign/MILESTONE_H.md :: '### V-eval4 판정 — 기준 충족, 조건부' and the status banner '조건부로 충족'
+\newcommand{\vfoVerdict}{criteria met in-model, conditionally}
+% r6_m4_redesign/verification/v_eval4/results.json :: final_line
+\newcommand{\vfoJudgeLine}{MILESTONE M4H (v4.1) REACHED}
+% r6_m4_redesign/verification/v_eval4/results.json :: registration_sha256 (first 8 hex; = sha256 of r6_m4_redesign/w13_campaign_v4_1/campaign_v4_1.json)
+\newcommand{\vfoShaShort}{ef50bd3b}
+% r6_m4_redesign/verification/v_eval4/results.json :: registration_sha256 (last 7 hex)
+\newcommand{\vfoShaTail}{4a56487}
+% r6_m4_redesign/verification/v_eval4/results.json :: base_registration_sha256 (first 8 hex; = r6_m4_redesign/verification/v_eval3/results.json :: campaign_sha256)
+\newcommand{\vfoBaseShaShort}{6763d569}
+% keys of r6_m4_redesign/verification/v_eval4/results.json :: conditions_before_hardware
+\newcommand{\vfoConds}{C1--C7}
+% count of r6_m4_redesign/verification/v_eval4/results.json :: conditions_before_hardware
+\newcommand{\vfoCondCount}{7}
+% r6_m4_redesign/verification/v_eval4/results.json :: criteria > H1 > verdict (normalised wording)
+\newcommand{\vfoHOneJ}{met}
+% r6_m4_redesign/verification/v_eval4/results.json :: criteria > H2 > verdict (normalised wording)
+\newcommand{\vfoHTwoJ}{met (C2, C4, C7)}
+% r6_m4_redesign/verification/v_eval4/results.json :: criteria > H3 > verdict (normalised wording)
+\newcommand{\vfoHThreeJ}{met}
+% r6_m4_redesign/verification/v_eval4/results.json :: criteria > H4 > verdict (normalised wording)
+\newcommand{\vfoHFourJ}{met}
+% r6_m4_redesign/verification/v_eval4/results.json :: criteria > H5 > verdict (normalised wording)
+\newcommand{\vfoHFiveJ}{met under $(C_\tau)$}
+% r6_m4_redesign/verification/v_eval4/results.json :: criteria > H6 > verdict (normalised wording)
+\newcommand{\vfoHSixJ}{met (C3)}
+% r6_m4_redesign/verification/v_eval4/results.json :: criteria > H7 > verdict (normalised wording)
+\newcommand{\vfoHSevenJ}{carried over from rev~1}
+% r6_m4_redesign/verification/v_eval4/results.json :: criteria > H8 > verdict (normalised wording)
+\newcommand{\vfoHEightJ}{met (C1--C3); non-common-mode key-free noise out of scope}
+% criteria of r6_m4_redesign/verification/v_eval4/results.json whose judgement carries a condition or assumption
+\newcommand{\vfoCondCritCount}{4}
+% len(r6_m4_redesign/verification/v_eval4/results.json :: parts_present)
+\newcommand{\vfoParts}{7}
+% r6_m4_redesign/verification/v_eval4/results.json :: h7_carry_over > j3_total > tables
+\newcommand{\vfoJThreeTables}{600{,}000}
+% r6_m4_redesign/verification/v_eval4/results.json :: h7_carry_over > j3_total > alarms
+\newcommand{\vfoJThreeAlarms}{0}
+% r6_m4_redesign/w13_campaign_v4_1/freeze/results.json :: registration > n_pins
+\newcommand{\vfoPins}{38}
+% r6_m4_redesign/verification/v_eval4_parts/H1/results.json :: summary > A > A2 > n_rev1_pins (= n_rev1_pins_equal)
+\newcommand{\vfoPinsRevOne}{20}
+% r6_m4_redesign/w13_campaign_v4_1/freeze/results.json :: n_checks
+\newcommand{\vfoFreezeChecks}{17}
+% r6_m4_redesign/verification/v_eval4_parts/H1/results.json :: summary > B > aggregate > law_tvd_max
+\newcommand{\vfoHOneTvd}{\ensuremath{1.8\times10^{-15}}}
+% r6_m4_redesign/verification/v_eval4_parts/H1/results.json :: summary > A > A4 > n_circuits
+\newcommand{\vfoHOneFiles}{13}
+% r6_m4_redesign/verification/v_eval4_parts/H1/results.json :: summary > B > aggregate > second_tvd_min
+\newcommand{\vfoHOneSecondTvd}{0.714}
+% r6_m4_redesign/verification/v_eval4_parts/H1/results.json :: summary > B > kf > tvd_to_delta_u0_x_F16 (corrected KF law)
+\newcommand{\vfoHOneKfTvd}{\ensuremath{5.9\times10^{-16}}}
+% r6_m4_redesign/verification/v_eval4_parts/H2/results.json :: pins > checks_ok
+\newcommand{\vfoHTwoHashOk}{90}
+% r6_m4_redesign/verification/v_eval4_parts/H2/results.json :: pins > hash_fields
+\newcommand{\vfoHTwoFields}{88}
+% r6_m4_redesign/verification/v_eval4_parts/H2/results.json :: constants > checks_ok
+\newcommand{\vfoHTwoConsts}{44}
+% r6_m4_redesign/verification/v_eval4_parts/H2/results.json :: leak > files_scanned
+\newcommand{\vfoHTwoLeakFiles}{6{,}796}
+% r6_m4_redesign/verification/v_eval4_parts/H2/results.json :: leak > producer_public_analyst_findings
+\newcommand{\vfoHTwoLeakHits}{0}
+% r6_m4_redesign/verification/v_eval4_parts/H3/results.json :: scenarios > K-median > trials
+\newcommand{\vfoHThreeKmedT}{20{,}000}
+% r6_m4_redesign/verification/v_eval4_parts/H3/results.json :: scenarios > K-median > outcomes_v41 > success
+\newcommand{\vfoHThreeKmedS}{20{,}000}
+% r6_m4_redesign/verification/v_eval4_parts/H3/results.json :: scenarios > K-layered > trials
+\newcommand{\vfoHThreeKlayT}{20{,}000}
+% r6_m4_redesign/verification/v_eval4_parts/H3/results.json :: scenarios > K-layered > outcomes_v41 > success
+\newcommand{\vfoHThreeKlayS}{20{,}000}
+% r6_m4_redesign/verification/v_eval4_parts/H3/results.json :: scenarios > K-median-x1.5 > trials
+\newcommand{\vfoHThreeXT}{20{,}000}
+% r6_m4_redesign/verification/v_eval4_parts/H3/results.json :: scenarios > K-median-x1.5 > outcomes_v41 > success
+\newcommand{\vfoHThreeXS}{19{,}999}
+% min over the three H3 scenarios of r6_m4_redesign/verification/v_eval4_parts/H3/results.json :: scenarios > * > wilson95_v41 > [0]
+\newcommand{\vfoHThreeWilsonLow}{0.9997}
+% sum r6_m4_redesign/verification/v_eval4_parts/H3/results.json :: scenarios > * > trials
+\newcommand{\vfoHThreeTrialsAll}{72{,}000}
+% sum r6_m4_redesign/verification/v_eval4_parts/H3/results.json :: scenarios > * > reported_false_cert_campaigns
+\newcommand{\vfoHThreeFalse}{0}
+% r6_m4_redesign/verification/v_eval4_parts/H3/results.json :: scenarios > K-median-x1.5 > pair_margin_true_min_nats
+\newcommand{\vfoHThreeXMargin}{\ensuremath{-}0.20}
+% r6_m4_redesign/verification/v_eval4_parts/H3/results.json :: scenarios > K-median-x2 > outcomes_v41 > success
+\newcommand{\vfoHThreeXTwoS}{0}
+% r6_m4_redesign/verification/v_eval4_parts/H3/results.json :: scenarios > K-median-x2 > trials
+\newcommand{\vfoHThreeXTwoT}{2{,}000}
+% sum r6_m4_redesign/verification/v_eval4_parts/H3/results.json :: kfg > honest > * > tables
+\newcommand{\vfoKfgTables}{4{,}200{,}000}
+% sum r6_m4_redesign/verification/v_eval4_parts/H3/results.json :: kfg > honest > * > alarms
+\newcommand{\vfoKfgAlarms}{0}
+% max r6_m4_redesign/verification/v_eval4_parts/H3/results.json :: kfg > honest > * > max_log_E
+\newcommand{\vfoKfgMaxLogE}{\ensuremath{-}11.6}
+% key r6_m4_redesign/verification/v_eval4_parts/H3/results.json :: kfg > power > crosstalk_ca3_cb3_eps0.05
+\newcommand{\vfoKfgPowEpsLo}{0.05}
+% r6_m4_redesign/verification/v_eval4_parts/H3/results.json :: kfg > power > crosstalk_ca3_cb3_eps0.05
+\newcommand{\vfoKfgPowLo}{0.74\%}
+% key r6_m4_redesign/verification/v_eval4_parts/H3/results.json :: kfg > power > crosstalk_ca3_cb3_eps0.1
+\newcommand{\vfoKfgPowEpsHi}{0.1}
+% r6_m4_redesign/verification/v_eval4_parts/H3/results.json :: kfg > power > crosstalk_ca3_cb3_eps0.1
+\newcommand{\vfoKfgPowHi}{98.6\%}
+% r6_m4_redesign/verification/v_eval4_parts/H3/results.json :: negative_controls > N10_targets_ab_swap_in_B_only > outcomes_v41 > failure-false-certification
+\newcommand{\vfoSwapFc}{200}
+% sum r6_m4_redesign/verification/v_eval4_parts/H3/results.json :: negative_controls > N10_targets_ab_swap_in_B_only > outcomes_v41 > *
+\newcommand{\vfoSwapT}{200}
+% r6_m4_redesign/verification/v_eval4_parts/H4/results.json :: deciding_numbers > caps_s > A
+\newcommand{\vfoCapA}{133}
+% r6_m4_redesign/verification/v_eval4_parts/H4/results.json :: deciding_numbers > caps_s > B
+\newcommand{\vfoCapB}{336}
+% r6_m4_redesign/verification/v_eval4_parts/H4/results.json :: deciding_numbers > cap_sums_s > A->B
+\newcommand{\vfoCapSum}{469}
+% r6_m4_redesign/verification/v_eval4_parts/H4/results.json :: deciding_numbers > prejob > cap_s
+\newcommand{\vfoPreCap}{30}
+% r6_m4_redesign/verification/v_eval4_parts/H4/results.json :: deciding_numbers > cap_sum_if_prejob_counted_in_480_s
+\newcommand{\vfoCapSumPre}{499}
+% r6_m4_redesign/verification/v_eval4_parts/H4/results.json :: deciding_numbers > allowance > worst_honoured_chain_PRE_A_B_s
+\newcommand{\vfoAllowPre}{509}
+% r6_m4_redesign/verification/v_eval4_parts/H4/results.json :: deciding_numbers > allowance > total_with_probes_s
+\newcommand{\vfoAllowProbes}{552.7}
+% r6_m4_redesign/verification/v_eval4_parts/H4/results.json :: deciding_numbers > allowance > limit_s
+\newcommand{\vfoAllowLimit}{600}
+% r6_m4_redesign/verification/v_eval4_parts/H4/results.json :: deciding_numbers > prejob > break_even_ms > 5s_per_pub
+\newcommand{\vfoBreakEvenPre}{1.22}
+% r6_m4_redesign/verification/v_eval4_parts/H4/results.json :: deciding_numbers > break_even_binding_ms > 5s_per_pub
+\newcommand{\vfoBreakEven}{2.18}
+% r6_m4_redesign/verification/v_eval4_parts/H5/results.json :: deciding_numbers > per_key_bound
+\newcommand{\vfoBound}{\ensuremath{9.0\times10^{-7}}}
+% r6_m4_redesign/verification/v_eval4_parts/H5/results.json :: deciding_numbers > campaign_bound
+\newcommand{\vfoBoundCampaign}{\ensuremath{9.0\times10^{-6}}}
+% count of r6_m4_redesign/verification/v_eval4_parts/H5/results.json :: deciding_numbers > nulls
+\newcommand{\vfoNullCount}{4}
+% r6_m4_redesign/verification/v_eval4_parts/H5/results.json :: deciding_numbers > nulls > * > n_tables (equal)
+\newcommand{\vfoNullEach}{900{,}000}
+% r6_m4_redesign/verification/v_eval4_parts/H5/results.json :: deciding_numbers > grand > n_target_tables
+\newcommand{\vfoNullTables}{3{,}600{,}000}
+% r6_m4_redesign/verification/v_eval4_parts/H5/results.json :: deciding_numbers > grand > reported_false_cert
+\newcommand{\vfoNullFalse}{0}
+% r6_m4_redesign/verification/v_eval4_parts/H5/results.json :: deciding_numbers > chain > n_campaigns
+\newcommand{\vfoChain}{112}
+% r6_m4_redesign/verification/v_eval4_parts/H6/results.json :: clean_checks > n_runs
+\newcommand{\vfoHSixRuns}{16}
+% r6_m4_redesign/verification/v_eval4_parts/H6/results.json :: clean_checks > n_audited
+\newcommand{\vfoHSixAudited}{13}
+% r6_m4_redesign/verification/v_eval4_parts/H6/results.json :: tamper_checks > n_in_code
+\newcommand{\vfoHSixTamper}{17}
+% r6_m4_redesign/verification/v_eval4_parts/H6/results.json :: tamper_checks > n_outside_precondition
+\newcommand{\vfoHSixPrecond}{10}
+% r6_m4_redesign/verification/v_eval4_parts/H8/results.json :: pipeline > scoped > n_scenarios
+\newcommand{\vfoHEightScen}{103}
+% r6_m4_redesign/verification/v_eval4_parts/H8/results.json :: pipeline > scoped > n_campaigns
+\newcommand{\vfoHEightCamp}{83{,}590}
+% r6_m4_redesign/verification/v_eval4_parts/H8/results.json :: pipeline > scoped > v41_false_reported
+\newcommand{\vfoHEightFalse}{0}
+% r6_m4_redesign/verification/v_eval4_parts/H8/results.json :: pipeline > scoped > rev1_false_reported_same_samples
+\newcommand{\vfoRevOneFalse}{85}
+% r6_m4_redesign/verification/v_eval4_parts/H8/results.json :: isa_audit > faults > n_harmful + sum wrong_and_placement > * > (law_changed + placement_violation)
+\newcommand{\vfoIsaHarm}{427}
+% r6_m4_redesign/verification/v_eval4_parts/H8/results.json :: isa_audit > faults > n_harmful_missed + wrong_and_placement > * > missed_harmful
+\newcommand{\vfoIsaMissed}{0}
+% r6_m4_redesign/verification/v_eval4_parts/H8/results.json :: isa_audit > benign > n
+\newcommand{\vfoIsaBenign}{224}
+% r6_m4_redesign/verification/v_eval4_parts/H8/results.json :: isa_audit > benign > alarms
+\newcommand{\vfoIsaBenignAlarm}{0}
+% r6_m4_redesign/verification/v_eval4_parts/H8/results.json :: referee_states > n_states
+\newcommand{\vfoRefStates}{20{,}000}
+% r6_m4_redesign/verification/v_eval4_parts/H8/results.json :: decode_tamper > cases > target_cert_key_changed > n_false_reported
+\newcommand{\vfoDecodeTamperFalse}{1}
+% r6_m4_redesign/verification/v_eval4_parts/H8/results.json :: pipeline > noncommon > [name POS_copy_0.20_targets_only, order random] > v41_false_reported
+\newcommand{\vfoTgtFc}{1{,}000}
+% r6_m4_redesign/verification/v_eval4_parts/H8/results.json :: pipeline > noncommon > [name POS_copy_0.20_targets_only, order random] > T
+\newcommand{\vfoTgtT}{1{,}000}
+% r6_m4_redesign/verification/v_eval4_parts/H8/results.json :: pipeline > noncommon > [name C2_vneg_0.62_circuits_key_not_2_3, order random] > v41_false_reported
+\newcommand{\vfoCTwoFc}{1{,}645}
+% r6_m4_redesign/verification/v_eval4_parts/H8/results.json :: pipeline > noncommon > [name C2_vneg_0.62_circuits_key_not_2_3, order random] > T
+\newcommand{\vfoCTwoT}{2{,}000}
+% r6_m4_redesign/verification/v_eval4_parts/H8/results.json :: pipeline > noncommon > [name C2_vneg_0.62_circuits_key_not_2_3, order random] > v41_false_reported / T
+\newcommand{\vfoCTwoPct}{82\%}
+% r6_m4_redesign/verification/v_eval4_parts/H8/results.json :: pipeline > noncommon > [name slot_copy_0.20_B_slots_0_9, order random] > v41_false_reported
+\newcommand{\vfoSlotNineFc}{107}
+% r6_m4_redesign/verification/v_eval4_parts/H8/results.json :: pipeline > noncommon > [name slot_copy_0.20_B_slots_0_9, order random] > T
+\newcommand{\vfoSlotNineT}{2{,}000}
+% r6_m4_redesign/verification/v_eval4_parts/H8/results.json :: pipeline > noncommon > [name slot_copy_0.20_B_slots_0_9, order random] > v41_false_reported / T
+\newcommand{\vfoSlotNinePct}{5.3\%}
+% r6_m4_redesign/verification/v_eval4_parts/H8/results.json :: pipeline > noncommon > [name slot_copy_0.20_B_slots_0_4, order random] > v41_false_reported
+\newcommand{\vfoSlotFourFc}{579}
+% r6_m4_redesign/verification/v_eval4_parts/H8/results.json :: pipeline > noncommon > [name slot_copy_0.20_B_slots_0_4, order random] > T
+\newcommand{\vfoSlotFourT}{2{,}000}
+% r6_m4_redesign/verification/v_eval4_parts/H8/results.json :: pipeline > noncommon > [name slot_copy_0.20_B_slots_0_4, order random] > v41_false_reported / T
+\newcommand{\vfoSlotFourPct}{29\%}

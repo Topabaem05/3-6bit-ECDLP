@@ -149,6 +149,33 @@ def reduce_batches(batches):
                 invalid_total=int((run & ~valid).sum())),
             defences_raw_false=db[proto])
         out[proto] = r
+    # exclusive attribution of every campaign (v4.1): first stopping defence in a fixed order
+    g = {k: cat(lambda b, k=k: b["gate"][k]) for k in ("canary", "swap", "pipe", "kf_frozen", "og", "kat_not_cert")}
+    kfgA = cat(lambda b: b["kfgA"])
+    run = cat(lambda b: b["run_b_v41"])
+    o = lambda f: cat(lambda b: b["per"]["v41"][f])  # noqa: E731
+    valid, n_ok, n_false = o("valid"), o("n_ok"), o("n_false")
+    lab = np.full(T, "", dtype=object)
+    order_A = (("A_canary", g["canary"]), ("A_KAT_wrong_key", g["swap"] | g["pipe"]), ("A_KF_alarm", g["kf_frozen"]),
+               ("A_order_guard", g["og"]), ("A_KAT_not_certified", g["kat_not_cert"]), ("A_KF_G", kfgA))
+    for nm, m in order_A:
+        lab[(lab == "") & ~run & m] = nm
+    lab[(lab == "") & ~run] = "A_other"
+    order_B = (("B_canary", o("canaryB")), ("B_replica_KAT", o("rep_fail")), ("B_KF_alarm", o("kf_frozenB")),
+               ("B_order_guard", o("ogB")), ("B_KF_G", o("kfgB")))
+    for nm, m in order_B:
+        lab[(lab == "") & run & ~valid & m] = nm
+    lab[(lab == "") & run & ~valid] = "B_other_invalid"
+    rep = run & valid
+    lab[(lab == "") & rep & (n_false > 0)] = "valid_false_certification"
+    lab[(lab == "") & rep & (n_ok == 10)] = "success"
+    lab[(lab == "") & rep & (n_ok > 0)] = "valid_partial"
+    lab[(lab == "") & rep] = "valid_no_certification"
+    names = [n for n, _ in order_A] + ["A_other"] + [n for n, _ in order_B] + [
+        "B_other_invalid", "valid_false_certification", "success", "valid_partial", "valid_no_certification"]
+    out["attribution_v41_exclusive"] = {n: int((lab == n).sum()) for n in names}
+    out["n_ok_hist_valid_v41"] = np.bincount(n_ok[rep], minlength=11).tolist()
+    out["n_ok_hist_raw_counterfactual_v41"] = np.bincount(n_ok, minlength=11).tolist()
     gA = sm["gate_reasons_A"]
     kat_v = {k: cat(lambda b, k=k: b["gate"]["kat_v"][k]) for k in C.KAT_KEYS}
     out["gate_A"] = dict(

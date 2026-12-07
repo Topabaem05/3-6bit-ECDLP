@@ -1213,6 +1213,13 @@ def write(nb: Numbers, m4h: dict):
         + (f", unresolved={','.join(m4h['unresolved'])}" if m4h["unresolved"] else ""),
         "%",
         r"\newcommand{\MfourHPending}{\textbf{[pending M4H]}}",
+        # v0.4: campaign v4.1 macros (vfo...) print \VFourOnePending unless the v4.1 gate passes;
+        # campaign v4.2 results are not read at all (fixed placeholder).
+        f"% v4.1 gate: mode={V41_STATE.get('mode')}, used={V41_STATE.get('used')}"
+        + (f" (registration sha256 {V41_STATE.get('registration_sha256_prefix')}...; printed verdict: "
+           f"{V41_STATE.get('text_verdict')})" if V41_STATE.get("used") else f" ({V41_STATE.get('reason')})"),
+        r"\newcommand{\VFourOnePending}{\textbf{[pending v4.1]}}",
+        r"\newcommand{\VFourTwoPending}{\textbf{[pending v4.2]}}",
     ]
     group = None
     for it in nb.items:
@@ -1234,6 +1241,7 @@ def write(nb: Numbers, m4h: dict):
         "generated_by": "paper/scripts/make_numbers.py",
         "caveat": "Simulation-only, assumed noise model; nothing was run on hardware.",
         "m4h": m4h,
+        "v41": dict(V41_STATE),
         "evidence": nb.rec.evidence_list(),
         "macros": [{"name": it["name"], "group": it["group"], "value": jsonable(it["value"]),
                     "tex": it["tex"], "source": it["source"], "note": it["note"]} for it in nb.items],
@@ -2919,10 +2927,8 @@ def build_intro_v03(nb: Numbers):
     nb.rec.regex(MSH, r"\*\*채택:\*\* \(1\) (KF-G)", 1, cast=str)
     nb.rec.regex(MSH, r"\*\*채택하지 않음:\*\* (프레임 일관성)", 1, cast=str)
 
-    # -- campaign v4.1: being built and re-verified; placeholder only --
-    nb.add(g, "icVFourOnePending", None, r"\textbf{[pending v4.1]}",
-           "placeholder (campaign v4.1 is being built in r6_m4_redesign/w13_campaign_v4_1 and re-verified in "
-           "verification/v_eval4; to be filled only from a final v4.1 verdict; no partial output used)")
+    # -- campaign v4.1: v0.4 replaced the placeholder icVFourOnePending by the gated vfo macros
+    #    (v0.4 block at the end of this file) --
 
 
 _build_paper_before_intro_v03 = build_paper
@@ -3241,9 +3247,7 @@ def build_limcert_v03(nb: Numbers):
          and f"{100 * three:.2f}" == nb.rec.regex(MSH, px, 2, cast=str), "MILESTONE_H.md quotes other counterexamples")
     need(close(nb.rec.regex(MSH, r"클래스 \(ii\)에 머문다\(상한 ([0-9.eE-]+) 적용\)", 1, cast=float),
                have["boundPerKey"]), "MILESTONE_H.md quotes another per-key bound")
-    nb.add(g, "lcVFourOnePending", None, r"\textbf{[pending v4.1]}",
-           "placeholder (campaign v4.1 is being built and re-verified; filled only from a final v4.1 verdict; "
-           "no partial output used)")
+    # v0.4: the placeholder lcVFourOnePending was replaced by the gated vfo macros (v0.4 block)
 
     # ---- (3) rule S for prime r <= 31 ----------------------------------------------------
     rows = nb.node(F1A)["rows"]
@@ -3318,7 +3322,7 @@ def build_limcert_v03(nb: Numbers):
 
     # ---- macros of other v0.3 blocks for the same quantity must print alike ---------------
     tex = {it["name"]: it["tex"] for it in nb.items}
-    for mine, other in (("lcVFourOnePending", "icVFourOnePending"), ("lcGenRMax", "icFrRMax"),
+    for mine, other in (("lcGenRMax", "icFrRMax"),
                         ("lcVfoTgtKfgTrials", "icKfTargetOnlyCampaigns"),
                         ("lcVfoTgtKfgFc", "icKfTargetOnlyFalseCert"), ("lcKfCopyEps", "icKfTargetOnlyEps")):
         if other in tex:
@@ -3505,8 +3509,7 @@ def build_results_hw_v03(nb: Numbers):
     need(cs > have["critElimitS"]
          and nb.get(S0C, ("caps_with_second_attempt_1p5x_pess", str(n2), "within_480")) is False,
          "smallest second attempt exceeds the limit")
-    nb.add(g, "rhVFourOnePending", None, r"\textbf{[pending v4.1]}",
-           "placeholder: campaign v4.1 (decision H-D6) is being built and re-verified; nothing of it is read")
+    # v0.4: the placeholder rhVFourOnePending was replaced by the gated vfo macros (v0.4 block)
 
     # ---- (3) key-free dependence (kf_gap) and decision H-D6 -----------------
     KFR = R + "kf_gap/recommend/results.json"
@@ -3839,8 +3842,7 @@ def build_results_hw_v03(nb: Numbers):
                  ("rhTeyguKeys", "icTeyguKeys"), ("rhTeyguCertified", "icTeyguCertified"),
                  ("rhTeyguJointP", "icTeyguJointP"), ("rhFrRHi", "icFrRMax"),
                  ("rhKfTargetsOnlyTrials", "icKfTargetOnlyCampaigns"),
-                 ("rhKfTargetsOnlyFcKfg", "icKfTargetOnlyFalseCert"), ("rhKfTargetsOnlyEps", "icKfTargetOnlyEps"),
-                 ("rhVFourOnePending", "icVFourOnePending")):
+                 ("rhKfTargetsOnlyFcKfg", "icKfTargetOnlyFalseCert"), ("rhKfTargetsOnlyEps", "icKfTargetOnlyEps")):
         ta, tb = nb_tex(nb, a), nb_tex(nb, b)
         need(tb is None or ta == tb, f"{a} = {b} ({ta} vs {tb})")
 
@@ -4181,10 +4183,7 @@ def build_appendix_v03(nb: Numbers):
                f"eps of argmax over {CHK} :: c3_counter > vneg_circuits_noKAT|K-median|* of frames_only_alarm fc/T")
     nb.derived(g, "apxKfCTwoFramePct", c3[worst_c2]["configs"]["frames_only_alarm"]["fc"] / c3[worst_c2]["T"],
                f_pct(1), f"{CHK} :: c3_counter > {worst_c2} > configs > frames_only_alarm > fc / T (not adopted)")
-    # campaign v4.1 (w13_campaign_v4_1, verification/v_eval4) is being re-verified: placeholder only
-    nb.add(g, "apxVFourOnePending", None, r"\textbf{[pending v4.1]}",
-           "placeholder: campaign v4.1 results are not read (w13_campaign_v4_1, verification/v_eval4)",
-           "campaign v4.1 re-verification pending")
+    # v0.4: the placeholder apxVFourOnePending was replaced by the gated vfo macros (v0.4 block)
 
 
 _build_paper_before_appendix_v03 = build_paper
@@ -4354,6 +4353,786 @@ def add_m4h(nb: Numbers, mode: str) -> dict:  # noqa: F811 -- wrapper; main() lo
     if info["used"]:
         tex = {it["name"]: it["tex"] for it in nb.items}
         _cons_v03_check(tex, M4H_SYNONYMS_V03, M4H_NUMERIC_AGREE_V03, "M4H macros")
+    return info
+
+
+
+# ===========================================================================
+# v0.4 block -- campaign v4.1 (verification V-eval4), the Fable 5.2 Max evaluation of v4.1, the
+# theory document of v4.1/v4.2 (statement level; status read from a file) and the caption numbers
+# of the two v0.4 figures.  Added 2026-12-07.  Prefixes and groups:
+#   vfo  (group "V41", GATED)  campaign v4.1 as judged by V-eval4.  Filled only if
+#        (1) verification/v_eval4/results.json has status 'final', verdict 'REACHED', the anchored
+#            final line, eight criteria whose judgements start with MET (H7 carried over), the
+#            conditions C1..Cn, and the registration sha256 of the file on disk;
+#        (2) that sha256 equals w13_campaign_v4_1/campaign_v4_1.sha256, the last revision record,
+#            the freeze record and the start/end sha256 of every criterion verifier
+#            (verification/v_eval4_parts/H1..H6, H8), and each part reports MET;
+#        (3) MILESTONE_H.md has the V-eval4 record "기준 충족, 조건부" naming that sha256, the
+#            status banner "조건부로 충족", and marks the rev-1 record "v4.1로 대체됨";
+#        (4) the judge's deciding strings agree with the parts' structured numbers.
+#        Otherwise every vfo macro prints \VFourOnePending (V41_MODE=auto) or the build stops
+#        (V41_MODE=require, the default of build_all.sh).  The verdict is printed as
+#        V41_TEXT_VERDICT ("criteria met in-model, conditionally"), not as the judge's word
+#        "REACHED", because H2, H6 and H8 hold only under conditions that nothing enforces yet
+#        (C1-C3) and H-D6 item (5) is missing (C6).
+#   fbl  (group "fable-v41")  the Fable 5.2 Max evaluation of v4.1 (egm_v41_raw.json, REPORT_KO.md):
+#        reviewer verdicts and finding counts; the counts must equal the REPORT_KO.md table.
+#   thq  (group "theory-v42")  statement-level results of w14_campaign_v4_2/theory/THEOREM_v4_2.md,
+#        each read by regex AND recomputed (exact arithmetic) where it is a number; the status
+#        macro \thqStatus is read from paper/status/theory_v4_2.json (allowed values below), so the
+#        orchestrator can flip it later.  A status other than 'under_verification' must name its
+#        evidence files and the sha256 of the THEOREM file version it refers to.
+#   sfv  (group "fig-stress-v41")  caption numbers of fig10_stress_v41 (w13 protocol p4 stress).
+#   bgt  (group "fig-budget")  caption numbers of fig11_budget (v4.1 H4 and the DRAFT v4.2 caps of
+#        w14_campaign_v4_2/caps; the draft is not a registration and is not verified).
+# Campaign v4.2 results are NOT read: \VFourTwoPending is a fixed placeholder.
+# Privacy: only aggregates, counts and key-sorted summaries are read; never an 'id' field, a sealed
+# directory, a file-ID list or a per-file row.  Must stay above the __main__ guard.
+# ===========================================================================
+import os  # noqa: E402
+
+V41_DIR = "r6_m4_redesign/w13_campaign_v4_1/"
+V41_REG = V41_DIR + "campaign_v4_1.json"
+V41_SHAFILE = V41_DIR + "campaign_v4_1.sha256"
+V41_REVS = V41_DIR + "campaign_v4_1_revisions.json"
+V41_PROTO = V41_DIR + "protocol/results.json"
+V41_FREEZE = V41_DIR + "freeze/results.json"
+V_EVAL4 = "r6_m4_redesign/verification/v_eval4/results.json"
+V_EVAL4_PART = "r6_m4_redesign/verification/v_eval4_parts/{}/results.json"
+V_EVAL4_PARTS = ("H1", "H2", "H3", "H4", "H5", "H6", "H8")
+FABLE41_RAW = "r6_m4_redesign/verification/fable_egm_v41/egm_v41_raw.json"
+FABLE41_REP = "r6_m4_redesign/verification/fable_egm_v41/REPORT_KO.md"
+THM42 = "r6_m4_redesign/w14_campaign_v4_2/theory/THEOREM_v4_2.md"
+TH42_STATUS = "r6_m4_redesign/paper/status/theory_v4_2.json"
+CAPS42 = "r6_m4_redesign/w14_campaign_v4_2/caps/results.json"
+CAPS42_FRAG = "r6_m4_redesign/w14_campaign_v4_2/caps/out/campaign_v4_2_budget_fragment_DRAFT.json"
+V41_TEXT_VERDICT = "criteria met in-model, conditionally"
+TH42_STATUS_TEXT = {
+    # status code -> printed text.  'failed_verification' stops the build: the theory paragraph
+    # states the results and must be rewritten first.
+    "under_verification": "under verification (independent same-model checks and the Fable~5.2 Max "
+                          "formula review not finished; no human review)",
+    "verified": "verified by independent same-model sessions and a Fable~5.2 Max formula review; "
+                "not reviewed by a human",
+    "verified_with_corrections": "verified after corrections by independent same-model sessions and a "
+                                 "Fable~5.2 Max formula review; not reviewed by a human",
+}
+TH42_STATUS_STOP = {"failed_verification"}
+V41_STATE: dict = {}
+
+
+def _v41_close(a, b, tol=1e-12):
+    return abs(a - b) <= tol * max(1.0, abs(a), abs(b))
+
+
+def _v41_judgement(s: str) -> str:
+    """V-eval4 criterion string -> printed judgement (conditions kept, wording normalised)."""
+    m = re.fullmatch(r"MET(?:\s*\((.*)\))?", s.strip())
+    if not m:
+        raise ValueError(f"not a MET judgement: {s!r}")
+    q = m.group(1) or ""
+    if not q:
+        return "met"
+    if re.fullmatch(r"carried over from v4 rev 1", q):
+        return "carried over from rev~1"
+    if re.fullmatch(r"under assumption C_tau", q):
+        return r"met under $(C_\tau)$"
+    cm = re.fullmatch(r"conditions? (C\d(?:, C\d)*)(; .*)?", q)
+    if not cm:
+        raise ValueError(f"unknown qualifier {q!r}")
+    cs = [int(c[1:]) for c in cm.group(1).split(", ")]
+    if cs == list(range(cs[0], cs[-1] + 1)) and len(cs) > 2:
+        lab = f"C{cs[0]}--C{cs[-1]}"
+    else:
+        lab = ", ".join(f"C{c}" for c in cs)
+    rest = cm.group(2) or ""
+    if rest:
+        if rest != "; non-common-mode key-free noise outside scope":
+            raise ValueError(f"unknown qualifier tail {rest!r}")
+        return f"met ({lab}); non-common-mode key-free noise out of scope"
+    return f"met ({lab})"
+
+
+def _v41_collect(nb: Numbers) -> list:
+    """All gated v4.1 macros as (name, value, fmt, source, note); raises on any failed check."""
+    out = []
+    names = set()
+
+    def put(name, value, fmt, source, note=""):
+        if name in names:
+            raise ValueError(f"duplicate v4.1 macro {name}")
+        names.add(name)
+        out.append((name, value, fmt, source, note))
+        return value
+
+    def need(cond, msg):
+        if not cond:
+            raise ValueError(f"v4.1 gate: {msg}")
+
+    def leaf(f, *keys):
+        return nb.get(f, keys), f"{f} :: {' > '.join(map(str, keys))}"
+
+    E4 = V_EVAL4
+    P = {h: V_EVAL4_PART.format(h) for h in V_EVAL4_PARTS}
+    MSH = MILESTONE_H
+    # ---- (1) the judge's final record --------------------------------------------------
+    need(nb.get(E4, ("status",)) == "final", "V-eval4 status is not 'final'")
+    need(nb.get(E4, ("verdict",)) == "REACHED", "V-eval4 verdict is not REACHED")
+    line = nb.get(E4, ("final_line",))
+    need(line == "MILESTONE M4H (v4.1) REACHED", "V-eval4 final line differs")
+    need(nb.get(E4, ("simulation_only",)) is True, "V-eval4 is not marked simulation-only")
+    sha = nb.get(E4, ("registration_sha256",))
+    need(isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha), "no registration sha256")
+    need(nb.get(E4, ("registration_file",)) == "w13_campaign_v4_1/campaign_v4_1.json", "judged file")
+    # the file on disk (touch it through the recorder so its sha256 is in the manifest)
+    nb.get(V41_REG, ("theory", "per_key_bound"))
+    disk = nb.rec.files[ev._rel(ev.RESEARCH / V41_REG)]["sha256"]
+    need(disk == sha, "judged sha256 differs from campaign_v4_1.json on disk")
+    need(nb.rec.regex(V41_SHAFILE, r"^([0-9a-f]{64})\s", 1, cast=str, flags=re.M) == sha,
+         "campaign_v4_1.sha256 differs")
+    revs = nb.node(V41_REVS)
+    need(nb.get(V41_REVS, (len(revs) - 1, "new_sha256")) == sha, "last revision record differs")
+    need(nb.get(V41_FREEZE, ("registration", "sha256")) == sha, "freeze record differs")
+    base = nb.get(E4, ("base_registration_sha256",))
+    need(nb.get(V41_REVS, (len(revs) - 1, "old_sha256")) == base, "base registration differs")
+    need(nb.get(V_EVAL3, ("campaign_sha256",)) == base, "base registration is not the rev-1 file judged by V-eval3")
+    crit = nb.node(E4)["criteria"]
+    need(list(crit.keys()) == [f"H{i}" for i in range(1, 9)], "criteria H1..H8")
+    judg = {}
+    for h in crit.keys():
+        v = nb.get(E4, ("criteria", h, "verdict"))
+        judg[h] = _v41_judgement(v)
+    need(judg["H7"] == "carried over from rev~1", "H7 is not the carried-over judgement")
+    need(nb.get(E4, ("h7_carry_over", "condition_holds")) is True, "H7 carry-over condition")
+    need(sorted(nb.node(E4)["parts_present"]) == sorted(V_EVAL4_PARTS), "parts present")
+    need(nb.get(E4, ("parts_registration_sha256_equal_disk",)) is True, "parts sha256 flag")
+    conds = list(nb.node(E4)["conditions_before_hardware"].keys())
+    need(conds == [f"C{i}" for i in range(1, len(conds) + 1)] and len(conds) >= 2, "conditions C1..Cn")
+    for c in conds:
+        nb.get(E4, ("conditions_before_hardware", c))
+    need(nb.get(E4, ("h_d6_complete",)) is False, "H-D6 is recorded as complete (text says item 5 missing)")
+    need(str(nb.get(E4, ("h_d6_items", "5_theory_correction"))).startswith("NOT included"), "H-D6 item 5")
+    need(str(nb.get(E4, ("h_d6_items", "F-C"))).startswith("not adopted"), "F-C not adopted")
+    jc = nb.node(E4)["judge_checks"]
+    need(jc["J1_sha"]["all_recorded_equal_disk"] is True and jc["J1_sha"]["published_equal_disk"] is True,
+         "judge check J1")
+    # ---- (2) the criterion verifiers --------------------------------------------------
+    for h, f in P.items():
+        shas = []
+        for path in (("campaign_sha",), ("reg_sha256_start",), ("reg_sha256_end",),
+                     ("registration", "sha256_start"), ("registration", "sha256_end"),
+                     ("campaign_sha256_start",), ("campaign_sha256_end",), ("registration_sha256_start",),
+                     ("registration_sha256_end",), ("campaign_v4_1_sha256", "run_start"),
+                     ("campaign_v4_1_sha256", "run_end")):
+            try:
+                v = nb.get(f, path)
+            except (KeyError, TypeError):
+                continue
+            if isinstance(v, str):
+                shas.append(v)
+        need(shas and all(s == sha for s in shas), f"{h}: registration sha256 at start/end")
+    need(nb.get(P["H1"], ("verdict",)) == "MET", "H1 part verdict")
+    nb.rec.regex(P["H2"].replace("results.json", "RESULTS.md"), r"\| \*\*H2 등록\(v4\.1\)\*\* \| \*\*(MET)\*\*", 1,
+                 cast=str)
+    for h in ("H3", "H4", "H5", "H6"):
+        need(nb.get(P[h], ("verdict",)) == "MET", f"{h} part verdict")
+    need(nb.get(P["H8"], ("verdict", "H8")) == "MET", "H8 part verdict")
+    # ---- (3) the milestone record -----------------------------------------------------
+    ms = nb.rec.text(MSH)
+    hd = re.search(r"^### V-eval4 판정 — 기준 충족, 조건부 \(캠페인 v4\.1[^\n]*$", ms, re.M)
+    need(hd, "MILESTONE_H.md lacks the V-eval4 record '기준 충족, 조건부'")
+    rec4 = ms[hd.start():]
+    nxt = re.search(r"^### ", rec4[3:], re.M)
+    rec4 = rec4[:nxt.start() + 3] if nxt else rec4
+    need(sha in rec4, "the V-eval4 record does not name the full registration sha256")
+    need(re.search(r"조건\(하드웨어 전에 필요, 지금은 강제되지 않음\)", rec4), "conditions paragraph")
+    need(all(re.search(rf"\b{c}\b", rec4) for c in conds), "the V-eval4 record does not list every condition")
+    need(re.search(r"기준 H1–H8은 가정 잡음 모형 안에서 \*\*조건부로 충족\*\*되었다", ms), "status banner")
+    need(re.search(r"\*\*하드웨어 실행 준비가 끝났다는 뜻이 아니다\.\*\*", ms), "banner: not hardware-ready")
+    need(re.search(r"^### 최종 판정 — 도달 \([^\n]*V-eval3[^\n]*\) — v4\.1로 대체됨$", ms, re.M),
+         "the rev-1 record is not marked as superseded")
+    put("vfoVerdict", V41_TEXT_VERDICT, str,
+        f"derived: {E4} :: status = final, verdict = REACHED, conditions_before_hardware C1..C{len(conds)}; "
+        f"{MSH} :: '### V-eval4 판정 — 기준 충족, 조건부' and the status banner '조건부로 충족'")
+    put("vfoJudgeLine", line, tex_escape, f"{E4} :: final_line")
+    put("vfoShaShort", sha[:8], str, f"{E4} :: registration_sha256 (first 8 hex; = sha256 of {V41_REG})")
+    put("vfoShaTail", sha[-7:], str, f"{E4} :: registration_sha256 (last 7 hex)")
+    put("vfoBaseShaShort", base[:8], str, f"{E4} :: base_registration_sha256 (first 8 hex; = {V_EVAL3} :: "
+        "campaign_sha256)")
+    put("vfoConds", f"C1--C{len(conds)}", str, f"keys of {E4} :: conditions_before_hardware")
+    put("vfoCondCount", len(conds), f_int, f"count of {E4} :: conditions_before_hardware")
+    for h, nm in zip([f"H{i}" for i in range(1, 9)], ["One", "Two", "Three", "Four", "Five", "Six", "Seven",
+                                                       "Eight"]):
+        put(f"vfoH{nm}J", judg[h], str, f"{E4} :: criteria > {h} > verdict (normalised wording)")
+    ncond = sum(1 for h in judg if judg[h] != "met" and h != "H7")
+    put("vfoCondCritCount", ncond, f_int, f"criteria of {E4} whose judgement carries a condition or assumption")
+    put("vfoParts", len(V_EVAL4_PARTS), f_int, f"len({E4} :: parts_present)")
+    j3t = put("vfoJThreeTables", nb.get(E4, ("h7_carry_over", "j3_total", "tables")), f_int,
+              f"{E4} :: h7_carry_over > j3_total > tables")
+    j3a = put("vfoJThreeAlarms", nb.get(E4, ("h7_carry_over", "j3_total", "alarms")), f_int,
+              f"{E4} :: h7_carry_over > j3_total > alarms")
+    need(nb.get(E4, ("judge_checks", "J3_kfg_aer", "tables")) == j3t and j3a == 0, "J3 totals")
+    # ---- freeze -------------------------------------------------------------------------
+    npins = put("vfoPins", nb.get(V41_FREEZE, ("registration", "n_pins")), f_int,
+                f"{V41_FREEZE} :: registration > n_pins")
+    need(nb.get(P["H1"], ("summary", "A", "A2", "n_v41_pins")) == npins
+         and nb.get(P["H1"], ("summary", "A", "A2", "n_disk_ok")) == npins
+         and nb.get(E4, ("h7_carry_over", "j2", "pins", "v41_match_disk")) == npins, "pin counts")
+    r1 = nb.get(P["H1"], ("summary", "A", "A2", "n_rev1_pins"))
+    need(nb.get(P["H1"], ("summary", "A", "A2", "n_rev1_pins_equal")) == r1, "rev-1 pins kept")
+    put("vfoPinsRevOne", r1, f_int, f"{P['H1']} :: summary > A > A2 > n_rev1_pins (= n_rev1_pins_equal)")
+    put("vfoFreezeChecks", nb.get(V41_FREEZE, ("n_checks",)), f_int, f"{V41_FREEZE} :: n_checks")
+    need(nb.get(V41_FREEZE, ("n_fail",)) == 0, "freeze checks failed")
+    # ---- H1 ---------------------------------------------------------------------------
+    B = ("summary", "B")
+    tv = nb.get(P["H1"], B + ("aggregate", "law_tvd_max"))
+    need(tv <= 1e-12, "H1 TVD bound")
+    put("vfoHOneTvd", tv, f_sci(1), f"{P['H1']} :: summary > B > aggregate > law_tvd_max")
+    nf = put("vfoHOneFiles", nb.get(P["H1"], ("summary", "A", "A4", "n_circuits")), f_int,
+             f"{P['H1']} :: summary > A > A4 > n_circuits")
+    need(nb.get(P["H1"], ("summary", "A", "A4", "n_sha_ok")) == nf
+         and nb.get(P["H1"], B + ("aggregate", "blocks_ok")) == nf, "H1 files/blocks")
+    put("vfoHOneSecondTvd", nb.get(P["H1"], B + ("aggregate", "second_tvd_min")), f_fix(3),
+        f"{P['H1']} :: summary > B > aggregate > second_tvd_min")
+    put("vfoHOneKfTvd", nb.get(P["H1"], B + ("kf", "tvd_to_delta_u0_x_F16")), f_sci(1),
+        f"{P['H1']} :: summary > B > kf > tvd_to_delta_u0_x_F16 (corrected KF law)")
+    need(f"{tv:.2e}" in nb.get(E4, ("criteria", "H1", "deciding")), "judge H1 string vs part")
+    # ---- H2 ---------------------------------------------------------------------------
+    hok = put("vfoHTwoHashOk", nb.get(P["H2"], ("pins", "checks_ok")), f_int, f"{P['H2']} :: pins > checks_ok")
+    need(nb.get(P["H2"], ("pins", "checks")) == hok and nb.get(P["H2"], ("pins", "unhandled")) == 0, "H2 pins")
+    put("vfoHTwoFields", nb.get(P["H2"], ("pins", "hash_fields")), f_int, f"{P['H2']} :: pins > hash_fields")
+    cok = put("vfoHTwoConsts", nb.get(P["H2"], ("constants", "checks_ok")), f_int,
+              f"{P['H2']} :: constants > checks_ok")
+    need(nb.get(P["H2"], ("constants", "checks")) == cok, "H2 constants")
+    lf = put("vfoHTwoLeakFiles", nb.get(P["H2"], ("leak", "files_scanned")), f_int,
+             f"{P['H2']} :: leak > files_scanned")
+    put("vfoHTwoLeakHits", nb.get(P["H2"], ("leak", "producer_public_analyst_findings")), f_int,
+        f"{P['H2']} :: leak > producer_public_analyst_findings")
+    need(f"{lf:,} files" in nb.get(E4, ("criteria", "H2", "deciding")), "judge H2 string vs part")
+    need("does NOT detect" in nb.get(P["H2"], ("tamper", "residual_R16")), "H2 residual R16 recorded")
+    # ---- H3 ---------------------------------------------------------------------------
+    sc = nb.node(P["H3"])["scenarios"]
+    tr_all, fc_all = 0, 0
+    for s in sc.keys():
+        tr_all += nb.get(P["H3"], ("scenarios", s, "trials"))
+        fc_all += nb.get(P["H3"], ("scenarios", s, "reported_false_cert_campaigns"))
+        need(nb.get(P["H3"], ("scenarios", s, "wrong_key_certifications_any_table")) == 0, f"H3 {s} wrong keys")
+    wl = []
+    for s, nm in (("K-median", "Kmed"), ("K-layered", "Klay"), ("K-median-x1.5", "X")):
+        t = put(f"vfoHThree{nm}T", nb.get(P["H3"], ("scenarios", s, "trials")), f_int,
+                f"{P['H3']} :: scenarios > {s} > trials")
+        k = put(f"vfoHThree{nm}S", nb.get(P["H3"], ("scenarios", s, "outcomes_v41", "success")), f_int,
+                f"{P['H3']} :: scenarios > {s} > outcomes_v41 > success")
+        need(f"{k:,}/{t:,}" in nb.get(E4, ("criteria", "H3", "deciding")), f"judge H3 string vs part ({s})")
+        wl.append(nb.get(P["H3"], ("scenarios", s, "wilson95_v41", 0)))
+    put("vfoHThreeWilsonLow", min(wl), f_fix(4), f"min over the three H3 scenarios of {P['H3']} :: scenarios > * > "
+        "wilson95_v41 > [0]")
+    put("vfoHThreeTrialsAll", tr_all, f_int, f"sum {P['H3']} :: scenarios > * > trials")
+    put("vfoHThreeFalse", fc_all, f_int, f"sum {P['H3']} :: scenarios > * > reported_false_cert_campaigns")
+    need(f"{tr_all:,} trials 0 false" in nb.get(E4, ("criteria", "H3", "deciding")) and fc_all == 0,
+         "judge H3 totals vs part")
+    put("vfoHThreeXMargin", nb.get(P["H3"], ("scenarios", "K-median-x1.5", "pair_margin_true_min_nats")), f_fixs(2),
+        f"{P['H3']} :: scenarios > K-median-x1.5 > pair_margin_true_min_nats")
+    put("vfoHThreeXTwoS", nb.get(P["H3"], ("scenarios", "K-median-x2", "outcomes_v41", "success")), f_int,
+        f"{P['H3']} :: scenarios > K-median-x2 > outcomes_v41 > success")
+    put("vfoHThreeXTwoT", nb.get(P["H3"], ("scenarios", "K-median-x2", "trials")), f_int,
+        f"{P['H3']} :: scenarios > K-median-x2 > trials")
+    hon = nb.node(P["H3"])["kfg"]["honest"]
+    kt = sum(nb.get(P["H3"], ("kfg", "honest", s, "tables")) for s in hon.keys())
+    ka = sum(nb.get(P["H3"], ("kfg", "honest", s, "alarms")) for s in hon.keys())
+    km = max(nb.get(P["H3"], ("kfg", "honest", s, "max_log_E")) for s in hon.keys())
+    put("vfoKfgTables", kt, f_int, f"sum {P['H3']} :: kfg > honest > * > tables")
+    put("vfoKfgAlarms", ka, f_int, f"sum {P['H3']} :: kfg > honest > * > alarms")
+    put("vfoKfgMaxLogE", km, f_fixs(1), f"max {P['H3']} :: kfg > honest > * > max_log_E")
+    need(ka == 0 and f"0/{kt}" in nb.get(P["H3"], ("verdicts", 4, "deciding_numbers")), "KF-G honest totals")
+    pw = nb.node(P["H3"])["kfg"]["power"]
+    xt = sorted((float(k.rsplit("eps", 1)[1]), k) for k in pw.keys() if k.startswith("crosstalk_ca3_cb3_eps"))
+    lo = [(e, k) for e, k in xt if nb.get(P["H3"], ("kfg", "power", k)) > 0]
+    need(len(lo) >= 2, "KF-G crosstalk power rows")
+    (e1, k1), (e2, k2) = lo[0], lo[1]
+    put("vfoKfgPowEpsLo", e1, lambda v: f"{v:g}", f"key {P['H3']} :: kfg > power > {k1}")
+    put("vfoKfgPowLo", nb.get(P["H3"], ("kfg", "power", k1)), f_pct(2), f"{P['H3']} :: kfg > power > {k1}")
+    put("vfoKfgPowEpsHi", e2, lambda v: f"{v:g}", f"key {P['H3']} :: kfg > power > {k2}")
+    put("vfoKfgPowHi", nb.get(P["H3"], ("kfg", "power", k2)), f_pct(1), f"{P['H3']} :: kfg > power > {k2}")
+    n10 = [k for k in nb.node(P["H3"])["negative_controls"].keys() if k.startswith("N10_")]
+    need(len(n10) == 1 and "targets" in n10[0] and "only" in n10[0], "N10 control (targets-only register swap)")
+    oc = nb.node(P["H3"])["negative_controls"][n10[0]]["outcomes_v41"]
+    nfc = nb.get(P["H3"], ("negative_controls", n10[0], "outcomes_v41", "failure-false-certification"))
+    nall = sum(nb.get(P["H3"], ("negative_controls", n10[0], "outcomes_v41", o)) for o in oc.keys())
+    put("vfoSwapFc", nfc, f_int, f"{P['H3']} :: negative_controls > {n10[0]} > outcomes_v41 > "
+        "failure-false-certification")
+    put("vfoSwapT", nall, f_int, f"sum {P['H3']} :: negative_controls > {n10[0]} > outcomes_v41 > *")
+    # ---- H4 ---------------------------------------------------------------------------
+    D4 = ("deciding_numbers",)
+    ca = put("vfoCapA", nb.get(P["H4"], D4 + ("caps_s", "A")), f_int, f"{P['H4']} :: deciding_numbers > caps_s > A")
+    cb = put("vfoCapB", nb.get(P["H4"], D4 + ("caps_s", "B")), f_int, f"{P['H4']} :: deciding_numbers > caps_s > B")
+    cs = put("vfoCapSum", nb.get(P["H4"], D4 + ("cap_sums_s", "A->B")), f_int,
+             f"{P['H4']} :: deciding_numbers > cap_sums_s > A->B")
+    need(cs == ca + cb and cs <= nb.get(P["H4"], D4 + ("limit_s",)), "H4 cap sum")
+    pre = put("vfoPreCap", nb.get(P["H4"], D4 + ("prejob", "cap_s")), f_int,
+              f"{P['H4']} :: deciding_numbers > prejob > cap_s")
+    cp = put("vfoCapSumPre", nb.get(P["H4"], D4 + ("cap_sum_if_prejob_counted_in_480_s",)), f_int,
+             f"{P['H4']} :: deciding_numbers > cap_sum_if_prejob_counted_in_480_s")
+    need(_v41_close(cp, pre + cs) and cp > nb.get(P["H4"], D4 + ("limit_s",)), "pre-job counted exceeds 480 s")
+    put("vfoAllowPre", nb.get(P["H4"], D4 + ("allowance", "worst_honoured_chain_PRE_A_B_s")), f_int,
+        f"{P['H4']} :: deciding_numbers > allowance > worst_honoured_chain_PRE_A_B_s")
+    put("vfoAllowProbes", nb.get(P["H4"], D4 + ("allowance", "total_with_probes_s")), f_fix(1),
+        f"{P['H4']} :: deciding_numbers > allowance > total_with_probes_s")
+    put("vfoAllowLimit", nb.get(P["H4"], D4 + ("allowance", "limit_s")), f_int,
+        f"{P['H4']} :: deciding_numbers > allowance > limit_s")
+    put("vfoBreakEvenPre", nb.get(P["H4"], D4 + ("prejob", "break_even_ms", "5s_per_pub")), f_fix(2),
+        f"{P['H4']} :: deciding_numbers > prejob > break_even_ms > 5s_per_pub")
+    put("vfoBreakEven", nb.get(P["H4"], D4 + ("break_even_binding_ms", "5s_per_pub")), f_fix(2),
+        f"{P['H4']} :: deciding_numbers > break_even_binding_ms > 5s_per_pub")
+    need(f"A->B {cs:g} s" in nb.get(E4, ("criteria", "H4", "deciding")), "judge H4 string vs part")
+    # ---- H5 ---------------------------------------------------------------------------
+    D5 = ("deciding_numbers",)
+    bk = put("vfoBound", nb.get(P["H5"], D5 + ("per_key_bound",)), f_sci(1),
+             f"{P['H5']} :: deciding_numbers > per_key_bound")
+    bc = put("vfoBoundCampaign", nb.get(P["H5"], D5 + ("campaign_bound",)), f_sci(1),
+             f"{P['H5']} :: deciding_numbers > campaign_bound")
+    need(_v41_close(bk, nb.get(V41_REG, ("theory", "per_key_bound")))
+         and _v41_close(bc, nb.get(V41_REG, ("theory", "campaign_bound"))), "H5 bound vs registration")
+    nl = nb.node(P["H5"])["deciding_numbers"]["nulls"]
+    each = {nb.get(P["H5"], D5 + ("nulls", k, "n_tables")) for k in nl.keys()}
+    need(len(each) == 1, "nulls of unequal size")
+    put("vfoNullCount", len(nl), f_int, f"count of {P['H5']} :: deciding_numbers > nulls")
+    put("vfoNullEach", each.pop(), f_int, f"{P['H5']} :: deciding_numbers > nulls > * > n_tables (equal)")
+    put("vfoNullTables", nb.get(P["H5"], D5 + ("grand", "n_target_tables")), f_int,
+        f"{P['H5']} :: deciding_numbers > grand > n_target_tables")
+    nfc5 = put("vfoNullFalse", nb.get(P["H5"], D5 + ("grand", "reported_false_cert")), f_int,
+               f"{P['H5']} :: deciding_numbers > grand > reported_false_cert")
+    need(nfc5 == 0 and nb.get(P["H5"], D5 + ("grand", "raw_false_cert")) == 0, "H5 nulls")
+    ch = nb.node(P["H5"])["deciding_numbers"]["chain"]
+    put("vfoChain", nb.get(P["H5"], D5 + ("chain", "n_campaigns")), f_int,
+        f"{P['H5']} :: deciding_numbers > chain > n_campaigns")
+    need(all(nb.get(P["H5"], D5 + ("chain", k)) == 0 for k in ch.keys() if k != "n_campaigns"),
+         "H5 chain violations")
+    need(len(nb.node(P["H5"])["theorem_v4_1_md_found"]) == 0
+         and nb.get(P["H5"], ("item_5_status",)) == "NOT DONE", "item (5) status")
+    # ---- H6 ---------------------------------------------------------------------------
+    put("vfoHSixRuns", nb.get(P["H6"], ("clean_checks", "n_runs")), f_int, f"{P['H6']} :: clean_checks > n_runs")
+    put("vfoHSixAudited", nb.get(P["H6"], ("clean_checks", "n_audited")), f_int,
+        f"{P['H6']} :: clean_checks > n_audited")
+    need(nb.get(P["H6"], ("clean_checks", "total_violations")) == 0
+         and nb.get(P["H6"], ("clean_checks", "forbidden_imports")) == 0, "H6 violations")
+    t17 = put("vfoHSixTamper", nb.get(P["H6"], ("tamper_checks", "n_in_code")), f_int,
+              f"{P['H6']} :: tamper_checks > n_in_code")
+    need(nb.get(P["H6"], ("tamper_checks", "n_in_code_clean_fail")) == t17, "H6 tamper in code")
+    t10 = put("vfoHSixPrecond", nb.get(P["H6"], ("tamper_checks", "n_outside_precondition")), f_int,
+              f"{P['H6']} :: tamper_checks > n_outside_precondition")
+    need(nb.get(P["H6"], ("tamper_checks", "n_outside_caught_by_preflight")) == t10, "H6 precondition attacks")
+    # ---- H8 ---------------------------------------------------------------------------
+    S8 = ("pipeline", "scoped")
+    ns = put("vfoHEightScen", nb.get(P["H8"], S8 + ("n_scenarios",)), f_int,
+             f"{P['H8']} :: pipeline > scoped > n_scenarios")
+    nc = put("vfoHEightCamp", nb.get(P["H8"], S8 + ("n_campaigns",)), f_int,
+             f"{P['H8']} :: pipeline > scoped > n_campaigns")
+    put("vfoHEightFalse", nb.get(P["H8"], S8 + ("v41_false_reported",)), f_int,
+        f"{P['H8']} :: pipeline > scoped > v41_false_reported")
+    rv1 = put("vfoRevOneFalse", nb.get(P["H8"], S8 + ("rev1_false_reported_same_samples",)), f_int,
+              f"{P['H8']} :: pipeline > scoped > rev1_false_reported_same_samples")
+    need(nb.get(P["H8"], S8 + ("v41_false_reported",)) == 0 and nb.get(P["H8"], S8 + ("v41_subset_of_rev1_all",))
+         is True, "H8 scoped")
+    d8 = nb.get(E4, ("criteria", "H8", "deciding"))
+    need(f"{ns} scenarios, {nc:,} campaigns" in d8 and f"same samples: {rv1})" in d8, "judge H8 string vs part")
+    need(re.search(rf"거짓 인증 {rv1}건/{nc:,} 캠페인", ms), "MILESTONE_H.md rev-1 leak count")
+    fa = nb.node(P["H8"])["isa_audit"]["faults"]
+    harm = nb.get(P["H8"], ("isa_audit", "faults", "n_harmful"))
+    miss = nb.get(P["H8"], ("isa_audit", "faults", "n_harmful_missed"))
+    wp = nb.node(P["H8"])["isa_audit"]["wrong_and_placement"]
+    for k in wp.keys():
+        harm += nb.get(P["H8"], ("isa_audit", "wrong_and_placement", k, "law_changed"))
+        harm += nb.get(P["H8"], ("isa_audit", "wrong_and_placement", k, "placement_violation"))
+        miss += nb.get(P["H8"], ("isa_audit", "wrong_and_placement", k, "missed_harmful"))
+    del fa
+    put("vfoIsaHarm", harm, f_int, f"{P['H8']} :: isa_audit > faults > n_harmful + sum wrong_and_placement > * > "
+        "(law_changed + placement_violation)")
+    put("vfoIsaMissed", miss, f_int, f"{P['H8']} :: isa_audit > faults > n_harmful_missed + wrong_and_placement > * > "
+        "missed_harmful")
+    bn = put("vfoIsaBenign", nb.get(P["H8"], ("isa_audit", "benign", "n")), f_int,
+             f"{P['H8']} :: isa_audit > benign > n")
+    ba = put("vfoIsaBenignAlarm", nb.get(P["H8"], ("isa_audit", "benign", "alarms")), f_int,
+             f"{P['H8']} :: isa_audit > benign > alarms")
+    need(f"{harm}/{harm} harmful faults caught, {ba}/{bn} benign" in d8 and miss == 0, "judge H8 ISA vs part")
+    rs = put("vfoRefStates", nb.get(P["H8"], ("referee_states", "n_states")), f_int,
+             f"{P['H8']} :: referee_states > n_states")
+    need(nb.get(P["H8"], ("referee_states", "agree")) == rs, "referee states")
+    put("vfoDecodeTamperFalse", nb.get(P["H8"], ("decode_tamper", "cases", "target_cert_key_changed",
+                                                  "n_false_reported")), f_int,
+        f"{P['H8']} :: decode_tamper > cases > target_cert_key_changed > n_false_reported")
+    need(nb.get(P["H8"], ("decode_tamper", "cases", "target_cert_key_changed", "chainR_style_recompute_detects"))
+         is True, "decode tamper detected by recompute")
+    nco = nb.node(P["H8"])["pipeline"]["noncommon"]
+
+    def ncrow(name, order):
+        idx = [i for i in range(len(nco)) if nb.get(P["H8"], ("pipeline", "noncommon", i, "name")) == name
+               and nb.get(P["H8"], ("pipeline", "noncommon", i, "order")) == order]
+        need(len(idx) == 1, f"one non-common row {name}/{order}")
+        i = idx[0]
+        return (nb.get(P["H8"], ("pipeline", "noncommon", i, "v41_false_reported")),
+                nb.get(P["H8"], ("pipeline", "noncommon", i, "T")),
+                f"{P['H8']} :: pipeline > noncommon > [name {name}, order {order}]")
+
+    for nm, row, fmt in (("Tgt", "POS_copy_0.20_targets_only", None), ("CTwo", "C2_vneg_0.62_circuits_key_not_2_3",
+                                                                       f_pct(0)),
+                         ("SlotNine", "slot_copy_0.20_B_slots_0_9", f_pct(1)),
+                         ("SlotFour", "slot_copy_0.20_B_slots_0_4", f_pct(0))):
+        fcn, tn, src = ncrow(row, "random")
+        put(f"vfo{nm}Fc", fcn, f_int, src + " > v41_false_reported")
+        put(f"vfo{nm}T", tn, f_int, src + " > T")
+        if fmt:
+            put(f"vfo{nm}Pct", fcn / tn, fmt, src + " > v41_false_reported / T")
+    need(nb.get(P["H8"], ("noncommon_families_blocked",)) is False, "non-common families recorded as not blocked")
+    return out
+
+
+V41_NAMES: tuple = ()
+
+
+def add_v41(nb: Numbers, mode: str) -> dict:
+    """Gate for campaign v4.1 (see block comment).  Fills all vfo macros or none."""
+    info = {"mode": mode, "file": V_EVAL4, "used": False, "reason": None, "text_verdict": None}
+    names = None
+    try:
+        items = _v41_collect(nb)
+        names = [it[0] for it in items]
+    except (KeyError, TypeError, IndexError, ValueError, AttributeError, PermissionError, FileNotFoundError) as e:
+        items = None
+        info["reason"] = f"{type(e).__name__}: {e}"
+    if mode == "off":
+        items = None
+        info["reason"] = "mode off"
+    if items is None:
+        if mode == "require":
+            raise SystemExit(f"V41_MODE=require: campaign v4.1 macros cannot be filled: {info['reason']}")
+        print(f"WARNING: campaign v4.1 macros kept as placeholders ({info['reason']})")
+        for name in V41_PLACEHOLDER_NAMES:
+            nb.add("V41", name, None, r"\VFourOnePending", "placeholder (no agreed final v4.1 record)")
+        return info
+    if set(names) != set(V41_PLACEHOLDER_NAMES):
+        raise SystemExit("v4.1 macro list changed; update V41_PLACEHOLDER_NAMES: "
+                         f"{sorted(set(names) ^ set(V41_PLACEHOLDER_NAMES))}")
+    for name, value, fmt, source, note in items:
+        nb.add("V41", name, value, fmt, source, note)
+    info["used"] = True
+    info["text_verdict"] = V41_TEXT_VERDICT
+    info["registration_sha256_prefix"] = next(it[1] for it in items if it[0] == "vfoShaShort")
+    return info
+
+
+V41_PLACEHOLDER_NAMES = (
+    "vfoVerdict", "vfoJudgeLine", "vfoShaShort", "vfoShaTail", "vfoBaseShaShort", "vfoConds", "vfoCondCount",
+    "vfoHOneJ", "vfoHTwoJ", "vfoHThreeJ", "vfoHFourJ", "vfoHFiveJ", "vfoHSixJ", "vfoHSevenJ", "vfoHEightJ",
+    "vfoCondCritCount", "vfoParts", "vfoJThreeTables", "vfoJThreeAlarms", "vfoPins", "vfoPinsRevOne",
+    "vfoFreezeChecks", "vfoHOneTvd", "vfoHOneFiles", "vfoHOneSecondTvd", "vfoHOneKfTvd", "vfoHTwoHashOk",
+    "vfoHTwoFields", "vfoHTwoConsts", "vfoHTwoLeakFiles", "vfoHTwoLeakHits", "vfoHThreeKmedT", "vfoHThreeKmedS",
+    "vfoHThreeKlayT", "vfoHThreeKlayS", "vfoHThreeXT", "vfoHThreeXS", "vfoHThreeWilsonLow", "vfoHThreeTrialsAll",
+    "vfoHThreeFalse", "vfoHThreeXMargin", "vfoHThreeXTwoS", "vfoHThreeXTwoT", "vfoKfgTables", "vfoKfgAlarms",
+    "vfoKfgMaxLogE", "vfoKfgPowEpsLo", "vfoKfgPowLo", "vfoKfgPowEpsHi", "vfoKfgPowHi", "vfoSwapFc", "vfoSwapT",
+    "vfoCapA", "vfoCapB", "vfoCapSum", "vfoPreCap", "vfoCapSumPre", "vfoAllowPre", "vfoAllowProbes",
+    "vfoAllowLimit", "vfoBreakEvenPre", "vfoBreakEven", "vfoBound", "vfoBoundCampaign", "vfoNullCount",
+    "vfoNullEach", "vfoNullTables", "vfoNullFalse", "vfoChain", "vfoHSixRuns", "vfoHSixAudited", "vfoHSixTamper",
+    "vfoHSixPrecond", "vfoHEightScen", "vfoHEightCamp", "vfoHEightFalse", "vfoRevOneFalse", "vfoIsaHarm",
+    "vfoIsaMissed", "vfoIsaBenign", "vfoIsaBenignAlarm", "vfoRefStates", "vfoDecodeTamperFalse", "vfoTgtFc",
+    "vfoTgtT", "vfoCTwoFc", "vfoCTwoT", "vfoCTwoPct", "vfoSlotNineFc", "vfoSlotNineT", "vfoSlotNinePct",
+    "vfoSlotFourFc", "vfoSlotFourT", "vfoSlotFourPct",
+)
+
+
+# ---- Fable 5.2 Max evaluation of v4.1 (not gated; checked against REPORT_KO.md) ----------------
+def build_fable_v41(nb: Numbers):
+    g = "fable-v41"
+    F, R = FABLE41_RAW, FABLE41_REP
+
+    def need(cond, msg):
+        if not cond:
+            raise ValueError(f"{g}: check failed: {msg}")
+
+    revs = nb.node(F)["reviews"]
+    n = len(revs)
+    nb.derived(g, "fblReviewers", n, f_int, f"len({F} :: reviews)")
+    sha_raw = nb.get(F, ("registration_sha256",))
+    need(nb.rec.regex(R, r"sha256 `([0-9a-f]{8})…([0-9a-f]{7})`", 1, cast=str) == sha_raw[:8]
+         and nb.rec.regex(R, r"sha256 `([0-9a-f]{8})…([0-9a-f]{7})`", 2, cast=str) == sha_raw[-7:],
+         "REPORT_KO.md names another registration")
+    rep = nb.rec.text(R)
+    words = {"INCOMPLETE REVIEW": "incomplete review", "SOUND WITH ISSUES": "sound with issues",
+             "NOT SOUND": "not sound"}
+    roles = (("formula", "Formula", "수식"), ("verdict", "Verdict", "판정"), ("hw package", "Package", "하드웨어 패키지"),
+             ("zoom-out", "Scope", "범위"))
+    models = {nb.get(F, ("reviews", i, "model")) for i in range(n)}
+    need(len(models) == 1, "reviewers used different models")
+    mm = re.fullmatch(r"fable \((Fable [0-9.]+)\), effort (max)", models.pop())
+    need(mm, "reviewer model is not Fable with effort max")
+    nb.add(g, "fblModel", mm.group(1), lambda v: v.replace(" ", "~") + " Max",
+           f"{F} :: reviews > [] > model (regex 'fable (Fable X), effort max'; equal for all reviewers)")
+    for key, nm, ko in roles:
+        idx = [i for i in range(n) if str(nb.get(F, ("reviews", i, "reviewer"))).startswith(key)]
+        need(len(idx) == 1, f"one reviewer {key}")
+        i = idx[0]
+        vd = nb.get(F, ("reviews", i, "verdict"))
+        m = re.match(r"(?:FINAL EVAL: )?(INCOMPLETE REVIEW|NOT SOUND|SOUND WITH ISSUES)\b", vd)
+        need(m, f"verdict word of {key}")
+        nb.add(g, f"fbl{nm}Verdict", m.group(1), lambda v: words[v], f"{F} :: reviews > [reviewer {key}] > verdict "
+               "(leading verdict words)")
+        cnt = {"Blocker": 0, "Major": 0, "Nit": 0}
+        fl_ = nb.node(F)["reviews"][i]["findings"]
+        for j in range(len(fl_)):
+            sv = nb.get(F, ("reviews", i, "findings", j, "severity"))
+            need(sv in cnt, f"severity {sv}")
+            cnt[sv] += 1
+        row = re.search(rf"^\| {ko} \| [^|]+ \| (\d+) / (\d+) / (\d+) \|$", rep, re.M)
+        need(row and [int(row.group(k)) for k in (1, 2, 3)] == [cnt["Blocker"], cnt["Major"], cnt["Nit"]],
+             f"REPORT_KO.md counts for {key}")
+        for sv, s in (("Blocker", "B"), ("Major", "M"), ("Nit", "N")):
+            nb.derived(g, f"fbl{nm}{s}", cnt[sv], f_int,
+                       f"count of {F} :: reviews > [reviewer {key}] > findings > [] > severity = {sv}")
+    need(re.search(r"하드웨어 패키지 \| \*\*NOT SOUND\*\*", rep), "REPORT_KO.md: package NOT SOUND")
+    # noise-model tolerance and the cliff (verdict reviewer)
+    iv = [i for i in range(n) if str(nb.get(F, ("reviews", i, "reviewer"))).startswith("verdict")][0]
+    fl_ = nb.node(F)["reviews"][iv]["findings"]
+    hit = None
+    for j in range(len(fl_)):
+        d = nb.get(F, ("reviews", iv, "findings", j, "description"))
+        m = re.search(r"roughly ([0-9.]+)x tolerance to noise-model error.*?P\(success\) is ([0-9.]+) at x([0-9.]+), "
+                      r"([0-9.]+) at x([0-9.]+) and ([0-9.]+) at x([0-9.]+)", d)
+        if m:
+            need(hit is None, "two tolerance findings")
+            hit = (j, m)
+    need(hit is not None, "tolerance finding")
+    j, m = hit
+    src = f"{F} :: reviews > [reviewer verdict] > findings > [{j}] > description (regex)"
+    nb.derived(g, "fblTolerance", float(m.group(1)), lambda v: f"{v:g}", src + " group 1")
+    nb.derived(g, "fblCliffFactor", float(m.group(5)), lambda v: f"{v:g}", src + " group 5")
+    nb.derived(g, "fblCliffP", float(m.group(4)), f_fix(4), src + " group 4")
+    need(re.search(r"잡음 모형 오차에 대한 여유가 약 ([0-9.]+)배", rep).group(1) == m.group(1), "REPORT_KO tolerance")
+
+
+# ---- theory of v4.1/v4.2 (statement level; status from a file) -----------------------------
+def _thq_status(nb: Numbers) -> tuple:
+    p = ev.RESEARCH / TH42_STATUS
+    st = json.loads(p.read_text(encoding="utf-8"))
+    nb.get(TH42_STATUS, ("status",))  # record sha256 + key path
+    code = st.get("status")
+    if code in TH42_STATUS_STOP:
+        raise SystemExit(f"{TH42_STATUS}: status {code!r}: the theory paragraphs (certification.tex, "
+                         "hardware.tex) state the results of THEOREM_v4_2.md and must be rewritten first")
+    if code not in TH42_STATUS_TEXT:
+        raise SystemExit(f"{TH42_STATUS}: unknown status {code!r}; allowed: {sorted(TH42_STATUS_TEXT)} "
+                         f"or {sorted(TH42_STATUS_STOP)}")
+    if st.get("document") != THM42:
+        raise SystemExit(f"{TH42_STATUS}: 'document' must be {THM42}")
+    if code != "under_verification":
+        ev_ = st.get("evidence")
+        if not (isinstance(ev_, list) and ev_):
+            raise SystemExit(f"{TH42_STATUS}: status {code!r} needs a non-empty 'evidence' list (paths relative to "
+                             "research/)")
+        for e in ev_:
+            nb.rec.text(e)  # must exist; its sha256 goes into the manifest
+        want = st.get("document_sha256")
+        have = ev.sha256_file(ev.RESEARCH / THM42)
+        if want != have:
+            raise SystemExit(f"{TH42_STATUS}: status {code!r} refers to THEOREM_v4_2.md sha256 {want}, but the file "
+                             f"on disk has {have}; re-verify or reset the status to 'under_verification'")
+        nb.get(TH42_STATUS, ("document_sha256",))
+        for i in range(len(ev_)):
+            nb.get(TH42_STATUS, ("evidence", i))
+    return code, TH42_STATUS_TEXT[code]
+
+
+def build_theory_v42(nb: Numbers):
+    g = "theory-v42"
+    T = THM42
+    have = {it["name"]: it["value"] for it in nb.items}
+    tex = {it["name"]: it["tex"] for it in nb.items}
+
+    def need(cond, msg):
+        if not cond:
+            raise ValueError(f"{g}: check failed: {msg}")
+
+    code, text = _thq_status(nb)
+    nb.add(g, "thqStatus", code, text, f"{TH42_STATUS} :: status (allowed: {', '.join(sorted(TH42_STATUS_TEXT))})")
+    txt = nb.rec.text(T)
+    sup = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻", "0123456789-")
+
+    def sci(s):  # '9.0 × 10⁻⁷' -> 9e-7
+        m = re.fullmatch(r"([0-9.]+) × 10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)", s.strip())
+        return float(m.group(1)) * 10.0 ** int(m.group(2).translate(sup))
+
+    # (1) per-key and campaign bounds (Theorem A3.3, (A3.9)); unchanged by blocking-only additions
+    pa = r"P\(FC\^\{v4\.1\}_τ\) ≤ b = ([0-9.]+ × 10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+) \(키당\),.*?≤ 10·b = ([0-9.]+ × 10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+) \(캠페인\)\s+\*\*\(A3\.9\)\*\*"
+    b = sci(nb.rec.regex(T, pa, 1, cast=str))
+    bc = sci(nb.rec.regex(T, pa, 2, cast=str))
+    need(abs(b - have["boundPerKey"]) < 1e-15 and abs(bc - 10 * b) < 1e-15, "theorem bound vs boundPerKey")
+    nb.derived(g, "thqPerKey", b, f_sci(1), f"{T} :: regex (A3.9) per-key bound (= boundPerKey)")
+    nb.derived(g, "thqCampaign", bc, f_sci(1), f"{T} :: regex (A3.9) campaign bound (= 10 x per-key)")
+    for pat, msg in ((r"\*\*보조정리 A3\.1 \(막기\)\.\*\*", "blocking lemma A3.1"),
+                     (r"\*\*정리 B0 \(v4\.2의 키당 상한\)\.\*\*", "Theorem B0"),
+                     (r"\*\*보조정리 B1\.2 \(막기만 한다\)\.\*\*", "duplicate-key rule blocks only (B1.2)"),
+                     (r"\*\*전제 \(INT\) \(결정 경로 무결성\)\.\*\*", "assumption (INT)")):
+        need(re.search(pat, txt), msg)
+    # (2) corrected KF law (Proposition A1): L_KF(u, v) = 1[u = 0] F_16(1/32 - v/16)
+    need(re.search(r"L_KF\(u, v\) = 1\[u = 0\]·F_16\(1/32 − v/16\)", txt), "corrected KF law (A1.1)")
+    p0 = nb.rec.regex(T, r"P\(v = 0\) = P\(v = 1\) = F_16\(1/32\) = 1/\(256·sin²\(π/32\)\) = ([0-9.]+)\s+\*\*\(A1\.2\)\*\*",
+                      1, cast=float)
+    exact = 1.0 / (256.0 * math.sin(math.pi / 32) ** 2)
+    need(abs(p0 - exact) < 5e-6, "P(v = 0) differs from 1/(256 sin^2(pi/32))")
+    tv = nb.rec.regex(T, r"TVD\(L_KF, δ_\(0,0\)\) = 1 − L_KF\(0, 0\) = ([0-9.]+)\s+\*\*\(A1\.3\)\*\*", 1, cast=float)
+    need(abs(tv - (1 - exact)) < 5e-6, "TVD differs from 1 - F_16(1/32)")
+    nb.derived(g, "thqKfPZero", exact, f_fix(5), f"1/(256 sin^2(pi/32)) (exact); = {T} :: regex (A1.2)")
+    nb.derived(g, "thqKfTvd", 1 - exact, f_fix(5), f"1 - 1/(256 sin^2(pi/32)) (exact); = {T} :: regex (A1.3)")
+    # (3) exact randomisation p-value for the joint outcome (Theorem B2, Corollary B2.1)
+    nperm = math.factorial(int(have["numKeys"]))
+    a = sci(nb.rec.regex(T, r"P\(모든 t에서 C′_t = σ\(t\) ∣ Rep\) ≤ 1/10! = ([0-9.]+ × 10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)\s+\*\*\(B2\.18\)\*\*",
+                         1, cast=str))
+    need(abs(a - 1 / nperm) < 5e-11, "(B2.18) differs from 1/10!")
+    nb.derived(g, "thqRandAll", 1 / nperm, f_sci(2), f"1/numKeys! (exact); = {T} :: regex (B2.18)")
+    rd = nb.rec.regex(T, r"\(U_σ\)와 \(H_C\) 아래에서  P\(p ≤ 10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+) ∣ Rep\) ≤ 2/10! = ([0-9.]+ × 10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)\s+"
+                         r"\*\*\(B2\.21\)\*\*", 1, cast=str)
+    thr = 10.0 ** int(rd.translate(sup))
+    rb = sci(nb.rec.regex(T, r"P\(p ≤ 10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+ ∣ Rep\) ≤ 2/10! = ([0-9.]+ × 10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)\s+\*\*\(B2\.21\)\*\*", 1,
+                          cast=str))
+    # exact: p <= thr  <=>  no false certification after rule (a) and r >= rmin with (10-r)!/10! <= thr
+    rmin = min(r for r in range(0, int(have["numKeys"]) + 1) if math.factorial(int(have["numKeys"]) - r) / nperm <= thr)
+    need(nb.rec.regex(T, r"p ≤ 10⁻⁶  ⇔  \(F′ = 0이고 r ≥ (\d+)\)", 1, cast=int) == rmin, "(B2.19) r_min")
+    worst = max(math.factorial(int(have["numKeys"]) - r) for r in range(rmin, int(have["numKeys"]) + 1)) / nperm
+    need(abs(rb - worst) < 5e-11, "(B2.21) differs from the exact maximum")
+    nb.derived(g, "thqReadThr", thr, f_sci(0), f"{T} :: regex (B2.21) pre-fixed reading p <= threshold")
+    nb.derived(g, "thqReadMinR", rmin, f_int, "smallest r with (numKeys - r)!/numKeys! <= thqReadThr (exact); = "
+               f"{T} :: regex (B2.19)")
+    nb.derived(g, "thqReadBound", worst, f_sci(2), f"max over r >= thqReadMinR of (numKeys - r)!/numKeys! (exact); = "
+               f"{T} :: regex (B2.21)")
+    nmin = min(math.factorial(int(have["numKeys"]) - r) * (r * (int(have["numKeys"]) - r) + 1)
+               for r in range(1, int(have["numKeys"])))
+    fmin = sci(nb.rec.regex(T, r"F′ ≥ 1이면  p ≥ 10/10! = ([0-9.]+ × 10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)", 1, cast=str))
+    need(abs(fmin - nmin / nperm) < 5e-10, "(B2.20) differs from the exact minimum")
+    nb.derived(g, "thqFalseMinP", nmin / nperm, f_sci(2), "min over 1 <= r <= numKeys-1 of (numKeys-r)! (r(numKeys-r)+1)"
+               f" / numKeys! (exact; (B2.22)); = {T} :: regex (B2.20)")
+    need(re.search(r"1과 3은 서로 다른 귀무에 대한 진술이다\. 두 수를 곱하거나 더해 하나의 오류율로 보고하지 않는다", txt),
+         "separate nulls (B3)")
+    # (4) the not-covered list (section A6)
+    sec = txt.split("### A6. 덮이지 않는 것", 1)[1].split("**비고 A6.1", 1)[0]
+    rows = re.findall(r"^\| (\d+) \| ", sec, re.M)
+    need(rows and [int(r) for r in rows] == list(range(1, len(rows) + 1)), "A6 rows numbered 1..n")
+    nb.derived(g, "thqNotCovered", len(rows), f_int, f"rows of {T} :: section A6 table")
+    for k, pat in ((1, r"표적에만 걸리는 키 무관 의존"), (4, r"Job B 슬롯에 묶인 잡음"), (8, r"드리프트"),
+                   (15, r"결정 경로 무결성 \(INT\)")):
+        need(re.search(rf"^\| {k} \| {pat}", sec, re.M), f"A6 row {k}")
+    # status line of the document itself
+    need(re.search(r"사람 검토는 없다\.", txt), "document says: no human review")
+    need(f_sci(1)(b) == tex["boundPerKey"], "thqPerKey prints unlike boundPerKey")
+
+
+# ---- caption numbers of fig10_stress_v41 (w13 protocol p4 stress) ------------------------------
+def build_fig_stress_v41(nb: Numbers):
+    g = "fig-stress-v41"
+    F = V41_PROTO
+    st = nb.node(F)["stress"]
+
+    def need(cond, msg):
+        if not cond:
+            raise ValueError(f"{g}: check failed: {msg}")
+
+    pts = {nb.get(F, ("stress", i, "point")): i for i in range(len(st))}
+    need(len(pts) == len(st), "stress points not unique")
+    nb.derived(g, "sfvPoints", len(st), f_int, f"len({F} :: stress)")
+
+    def row(prefix, setting):
+        k = [p for p in pts if p.startswith(prefix) and nb.get(F, ("stress", pts[p], "setting")) == setting]
+        need(len(k) == 1, f"one stress row {prefix} / {setting}")
+        return pts[k[0]], f"{F} :: stress > [point {k[0]!r}]"
+
+    for nm, prefix, setting in (("Mul", "mul10 eps=0.4725", "K-good"), ("Map", "map:2,8 eps=0.45", "K-median"),
+                                ("Slot", "slot: copy eps=0.20 on Job B slots 0-9", "K-median"),
+                                ("Tgt", "positive control: copy eps=0.20 on targets only", "K-median")):
+        i, src = row(prefix, setting)
+        nb.derived(g, f"sfv{nm}T", nb.get(F, ("stress", i, "trials")), f_int, src + " > trials")
+        nb.derived(g, f"sfv{nm}RevOne", nb.get(F, ("stress", i, "v4_false_cert")), f_int, src + " > v4_false_cert")
+        nb.derived(g, f"sfv{nm}VFourOne", nb.get(F, ("stress", i, "v41_false_cert")), f_int, src + " > v41_false_cert")
+    i, src = row("mul10 eps=0.4725", "K-good")
+    nb.derived(g, "sfvMulRaw", nb.get(F, ("stress", i, "raw_false_v4")), f_int, src + " > raw_false_v4 (rule S alone)")
+    need(nb.get(F, ("stress", i, "raw_false_v41")) == nb.get(F, ("stress", i, "raw_false_v4")), "raw counts differ")
+    # every common-mode point: v4.1 <= rev 1 (blocking only) -- checked, not printed
+    for p, i in pts.items():
+        need(nb.get(F, ("stress", i, "v41_false_cert")) <= nb.get(F, ("stress", i, "v4_false_cert")),
+             f"v4.1 exceeds rev 1 at {p}")
+    need(nb.get(F, ("simulation_only",)) is True and nb.get(F, ("submitted_to_ibm",)) is False, "protocol scope")
+
+
+# ---- caption numbers of fig11_budget (v4.1 H4; DRAFT v4.2 caps) --------------------------------
+def build_fig_budget(nb: Numbers):
+    g = "fig-budget"
+    C, FR = CAPS42, CAPS42_FRAG
+    have = {it["name"]: it["value"] for it in nb.items}
+
+    def need(cond, msg):
+        if not cond:
+            raise ValueError(f"{g}: check failed: {msg}")
+
+    need(str(nb.get(FR, ("status",))).startswith("DRAFT"), "the v4.2 budget fragment is no longer marked DRAFT; "
+         "revise the caption (it says draft)")
+    need(nb.get(C, ("all_checks_true",)) is True, "caps checks")
+    need(nb.get(C, ("registration", "sha256")) == nb.get(V_EVAL4, ("registration_sha256",)), "caps base registration")
+    lim = nb.derived(g, "bgtLimit", nb.get(FR, ("limit_s",)), f_int, f"{FR} :: limit_s")
+    need(lim == have["critElimitS"], "limit differs from critElimitS")
+    nb.derived(g, "bgtAllow", nb.get(FR, ("allowance_s",)), f_int, f"{FR} :: allowance_s")
+    v41p = nb.derived(g, "bgtVFourOnePre", nb.get(FR, ("v41_comparison", "v41_with_prejob_inside_s", "with_prejob_30")),
+                      f_int, f"{FR} :: v41_comparison > v41_with_prejob_inside_s > with_prejob_30")
+    need(nb.get(FR, ("v41_comparison", "v41_caps", "A")) + nb.get(FR, ("v41_comparison", "v41_caps", "B"))
+         + nb.get(FR, ("v41_comparison", "v41_prejob_cap_s")) == v41p, "v4.1 pre-job sum")
+    tb = nb.node(FR)["paths"]["table"]
+    nb.derived(g, "bgtDraftPaths", len(tb), f_int, f"len({FR} :: paths > table)")
+    wc = nb.derived(g, "bgtDraftWorstCap", nb.get(FR, ("paths", "worst_cap_sum_s")), f_int,
+                    f"{FR} :: paths > worst_cap_sum_s")
+    wr = nb.derived(g, "bgtDraftWorstReserve", nb.get(FR, ("paths", "worst_reserve_sum_s")), f_int,
+                    f"{FR} :: paths > worst_reserve_sum_s")
+    need(max(nb.get(FR, ("paths", "table", i, "cap_sum_s")) for i in range(len(tb))) == wc
+         and max(nb.get(FR, ("paths", "table", i, "reserve_sum_s")) for i in range(len(tb))) == wr
+         and wr <= lim, "draft path table")
+    nb.derived(g, "bgtDraftAttempt", nb.get(FR, ("worst_totals", "attempt_all_jobs_s")), f_int,
+               f"{FR} :: worst_totals > attempt_all_jobs_s")
+    nb.derived(g, "bgtDraftPre", nb.get(FR, ("caps", "PRE")), f_int, f"{FR} :: caps > PRE")
+    nb.derived(g, "bgtDraftBreakEven", nb.get(FR, ("variant", "S", "binding_c_star_ms")), f_fix(2),
+               f"{FR} :: variant > S > binding_c_star_ms")
+    need(nb.get(FR, ("variant", "chosen")) == "S", "draft variant S")
+
+
+_build_paper_before_v04 = build_paper
+
+
+def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (see block comment above)
+    _build_paper_before_v04(nb)
+    build_fable_v41(nb)
+    build_theory_v42(nb)
+    build_fig_stress_v41(nb)
+    build_fig_budget(nb)
+
+
+SYNONYM_MACROS_V04 = [
+    ("vfoCapA", "rhJobACap"), ("vfoCapB", "rhJobBCap"), ("vfoCapSum", "rhCapSum"),
+    ("vfoBound", "boundPerKey", "thqPerKey"), ("vfoBoundCampaign", "thqCampaign"),
+    ("vfoBaseShaShort", "rhRevOneSha"), ("vfoCapSumPre", "bgtVFourOnePre"), ("bgtLimit", "critElimitS"),
+]
+M4H_SYNONYMS_V04 = [("vfoBoundCampaign", "MfourHHFiveBoundCampaign"), ("fblCliffP", "MfourHRhParCliffP"),
+                    ("fblCliffFactor", "MfourHRhParCliffFactor")]
+
+_add_m4h_before_v04 = add_m4h
+
+
+def add_m4h(nb: Numbers, mode: str) -> dict:  # noqa: F811 -- wrapper; main() looks it up at call time
+    info = _add_m4h_before_v04(nb, mode)
+    v41 = add_v41(nb, os.environ.get("V41_MODE", "auto"))
+    V41_STATE.clear()
+    V41_STATE.update(v41)
+    tex = {it["name"]: it["tex"] for it in nb.items}
+    groups = [gr for gr in SYNONYM_MACROS_V04 if v41["used"] or not any(m.startswith("vfo") for m in gr)]
+    _cons_v03_check(tex, groups, [], "v0.4 macros")
+    if info["used"]:
+        mg = [gr for gr in M4H_SYNONYMS_V04 if v41["used"] or not any(m.startswith("vfo") for m in gr)]
+        _cons_v03_check(tex, mg, [], "v0.4 macros vs M4H")
+    info["v41"] = v41
     return info
 
 
