@@ -9,6 +9,12 @@ is recorded as p = "NOT COMPUTED" and never aborts the verdict (THEOREM_v4_2 sec
 outcome with a duplicate block is labelled "partial (DUPLICATE_KEY)" (THEOREM_v4_2 section B1); (iii) the null
 hypothesis is stated on the projected decision inputs Z_dec (THEOREM_v4_2 (B2.15)).
 
+Version 3 (w15 campaign v4.3, decision H-D8 item 5; V-eval5 H3H5 finding 3; source v2 sha256 d955b7a2...32a7): EVERY
+exception of the p computation (not only ValueError / ArithmeticError: also RuntimeError, TypeError, MemoryError,
+RecursionError, ...) is recorded as p = "NOT COMPUTED" with its exception type; the per-target statuses, the duplicate
+block and the outcome are never changed or aborted by it.  target_statuses_v42(..., compute_p=False) gives the statuses
+alone (p = "NOT COMPUTED", reason P_NOT_COMPUTED_BY_CALLER) for referee_v42.unseal's fallback.  Nothing else changed.
+
 (a) Duplicate-key blocking  -- dup_key_block(cert)
     Input: the certified keys of the TARGET PUBs of one valid Job B (target ID -> certified key, or None / 0 when rule S
     (after the order guard) certified nothing).  Replica KATs, KF and canaries are not inputs.
@@ -53,7 +59,7 @@ from fractions import Fraction
 from itertools import combinations
 
 MODULE = "rule_v42_extras"
-MODULE_VERSION = "2"
+MODULE_VERSION = "3"
 DOMAIN = "r6-campaign-v4.2|rule|dup-key-block+randomisation-p|v2"
 KEY_SET_R11 = tuple(range(1, 11))
 STATUS = ("CERTIFIED_CORRECT", "FALSE_CERTIFICATION", "NOT_CERTIFIED", "BLOCKED_DUPLICATE")
@@ -216,37 +222,63 @@ def perm_pvalue(cert, true_map, key_set=None):
                 p_float=float(p), log10_p=math.log10(float(p)))
 
 
-def perm_pvalue_or_not_computed(cert, true_map, key_set=None):
-    """Rule (b) for the referee: perm_pvalue, but a failure of the exact computation (the two methods disagree or the
-    counts do not sum to n!) is returned as p = "NOT COMPUTED" (no claim) instead of an exception (THEOREM_v4_2 B3
-    item 3).  Malformed inputs still raise (they would have stopped the statuses before)."""
-    tm, ks = _check_bijection(true_map, list(cert.keys()) if isinstance(cert, dict) else [])
-    if key_set is not None and tuple(sorted(key_set)) != ks:
-        raise ValueError("true_map is not a bijection onto the registered key set")
-    c = _check_cert(cert, ks)
+def _safe(f, default=None):
     try:
+        return f()
+    except Exception:                                  # a summary field of a failed computation: never raises
+        return default
+
+
+def not_computed_record(cert, true_map, key_set, exc=None, reason=None):
+    """p = "NOT COMPUTED" record (no claim).  Summary fields (M_obs, r, multiplicities) are filled when they can be
+    computed and are None otherwise; the exception TYPE is always recorded, its message only for the registered failure
+    classes ValueError / ArithmeticError (messages of this module; another exception's text is not published)."""
+    tm = _safe(lambda: _check_bijection(true_map, list(cert.keys()))[0], {}) or {}
+    ks = key_set if key_set is not None else _safe(lambda: _check_bijection(true_map, list(cert.keys()))[1])
+    c = _safe(lambda: _check_cert(cert, ks), {}) or {}
+    out = dict(computed=False, p=NOT_COMPUTED, p_float=None, log10_p=None, tail_count=None,
+               n_factorial=_safe(lambda: math.factorial(len(ks))), null_counts=None,
+               M_obs=_safe(lambda: sum(1 for cid, k in c.items() if k and k == tm[cid])) if c and tm else None,
+               r_certified=_safe(lambda: sum(1 for k in c.values() if k)) if c else None,
+               multiplicities_sorted=_safe(lambda: sorted((m for m in multiplicities(c, ks) if m), reverse=True))
+               if c else None,
+               note="statistic NOT COMPUTED (fail closed, no claim); statuses and outcome are unaffected")
+    if exc is not None:
+        out["error_type"] = type(exc).__name__
+        out["error"] = (f"{type(exc).__name__}: {exc}"[:200] if isinstance(exc, (ValueError, ArithmeticError))
+                        else type(exc).__name__)
+    if reason:
+        out["reason"] = reason
+    return out
+
+
+def perm_pvalue_or_not_computed(cert, true_map, key_set=None):
+    """Rule (b) for the referee: perm_pvalue, but ANY exception of the computation (v3: every Exception, e.g. the two
+    exact methods disagree or do not sum to n!, but also RuntimeError, TypeError, MemoryError, RecursionError) is
+    returned as p = "NOT COMPUTED" with the exception type (no claim) instead of being raised (THEOREM_v4_2 B3 item 3).
+    Never raises an Exception."""
+    try:
+        tm, ks = _check_bijection(true_map, list(cert.keys()) if isinstance(cert, dict) else [])
+        if key_set is not None and tuple(sorted(key_set)) != ks:
+            raise ValueError("true_map is not a bijection onto the registered key set")
+        c = _check_cert(cert, ks)
         out = perm_pvalue(c, tm, ks)
         out["computed"] = True
         return out
-    except (ValueError, ArithmeticError) as exc:
-        return dict(computed=False, p=NOT_COMPUTED, p_float=None, log10_p=None, tail_count=None,
-                    n_factorial=math.factorial(len(ks)), null_counts=None,
-                    M_obs=sum(1 for cid, k in c.items() if k and k == tm[cid]),
-                    r_certified=sum(1 for k in c.values() if k),
-                    multiplicities_sorted=sorted((m for m in multiplicities(c, ks) if m), reverse=True),
-                    error=f"{type(exc).__name__}: {exc}"[:200],
-                    note="statistic NOT COMPUTED (fail closed, no claim); statuses and outcome are unaffected")
+    except Exception as exc:                           # v3: every exception -> NOT COMPUTED (fail closed, no claim)
+        return not_computed_record(cert, true_map, key_set, exc=exc)
 
 
 # ============================================================================================ referee convenience
-def target_statuses_v42(cert_v41, true_map, key_set=KEY_SET_R11):
+def target_statuses_v42(cert_v41, true_map, key_set=KEY_SET_R11, compute_p=True):
     """Per-target status after rule (a), for ONE valid Job B (to be called by the referee after unsealing).
     Returns dict(blocked=<dup_key_block result>, status={ID: STATUS}, n_correct, n_false, n_blocked,
     n_false_removed, n_correct_removed, outcome, outcome_base, flags, randomisation=<perm_pvalue_or_not_computed>).
     outcome (valid Job B): success (10 correct, none false) / failure-false-certification (>= 1 false) /
     partial (1..n-1 correct, none false; labelled "partial (DUPLICATE_KEY)" when rule (a) blocked >= 1 target) /
     no-conclusion (no certification left).  The statuses, the duplicate block and the outcome are computed BEFORE the
-    p-value; a failure of the p computation gives p = "NOT COMPUTED" and changes none of them (v2).  Kept IN MEMORY by
+    p-value; a failure of the p computation (any exception, v3) gives p = "NOT COMPUTED" and changes none of them;
+    compute_p=False skips the p computation (p = "NOT COMPUTED", reason P_NOT_COMPUTED_BY_CALLER).  Kept IN MEMORY by
     the caller: the status map pairs IDs with correctness and must only be written where the registration allows."""
     b = dup_key_block(cert_v41, key_set)
     tm, _ = _check_bijection(true_map, list(b["cert"].keys()))
@@ -279,7 +311,8 @@ def target_statuses_v42(cert_v41, true_map, key_set=KEY_SET_R11):
     res = dict(blocked=b, status=st, n_correct=n_ok, n_false=n_fl, n_blocked=b["n_blocked"], n_false_removed=fr,
                n_correct_removed=cr, duplicate_flag=dup, outcome=outcome, outcome_base=base,
                flags=(["DUPLICATE_KEY"] if dup else []))
-    res["randomisation"] = perm_pvalue_or_not_computed(b["cert"], tm, key_set)   # LAST: never changes the above
+    res["randomisation"] = (perm_pvalue_or_not_computed(b["cert"], tm, key_set) if compute_p else    # LAST: never
+                            not_computed_record(b["cert"], tm, key_set, reason="P_NOT_COMPUTED_BY_CALLER"))  # changes the above
     return res
 
 

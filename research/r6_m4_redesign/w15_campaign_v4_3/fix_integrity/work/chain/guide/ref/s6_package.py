@@ -103,8 +103,8 @@ def main(argv=None):
     if not os.path.exists(opened):
         H.dump_json(dict(H.merged_map(H.load_psi_checked(cfg, campaign), H.load_sigma_checked(cfg, campaign, ws)),
                          side="REFEREE ONLY (opened after the final verdict / close-out)"), opened)
-    r = subprocess.run([a.python, "-I", LS, "--sealed", opened, *targets, "--json",
-                        out_json, "--rel-to", R], capture_output=True, text=True)
+    r = subprocess.run(H.launcher_cmd(cfg, a.python, LS) + ["--sealed", opened, *targets, "--json",   # v4.3: verified
+                        out_json, "--rel-to", R], capture_output=True, text=True)                 # bytes (H-D8 2)
     sums = []
     for dp, _dn, fs in os.walk(R):
         for f in sorted(fs):

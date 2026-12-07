@@ -32,20 +32,8 @@ sys.path.insert(0, HERE)
 import hwlib as H  # noqa: E402
 import stub_runtime_src as STUB  # noqa: E402
 
-RUNNER = r'''
-import runpy, sys
-stub, script = sys.argv[1], sys.argv[2]
-if stub != "-":
-    sys.path.insert(0, stub)
-sys.argv = [script] + sys.argv[3:]
-try:
-    runpy.run_path(script, run_name="__main__")
-except SystemExit as e:
-    if e.code not in (None, 0) and not isinstance(e.code, int):
-        print(e.code, file=sys.stderr)
-        sys.exit(1)
-    raise
-'''
+# v4.3 (H-D8 item 2): every step runs through the verified launcher, exactly as the operator's commands do (the stub
+# runtime directory goes on sys.path through the launcher option --stub-path; the old runpy runner is gone).
 DEFAULT_CONTROL = {"version": "0.51.0", "pending_reads": {"P1": 1, "A": 1}, "usage_pending_reads": {"P1": 1, "PRE": 1}}
 
 
@@ -82,10 +70,7 @@ class Rehearsal:
         self.py = sys.executable
         self.steps = []
         self.branches = {}
-        self.runner = os.path.join(self.base, "_runner.py")
         os.makedirs(self.base, exist_ok=True)
-        with open(self.runner, "w") as fh:
-            fh.write(RUNNER)
         self.reg = os.path.abspath(a.registration)
         self.reg_sha = a.registration_sha256
         self.inst = os.path.abspath(a.instance) if a.instance else None
@@ -119,7 +104,8 @@ class Rehearsal:
 
     def call(self, stub, script, *args, expect=0, tag=None, log=True):
         t0 = time.time()
-        r = subprocess.run([self.py, "-I", "-B", self.runner, stub or "-", os.path.join(HERE, script), *args],
+        r = subprocess.run([self.py, "-I", "-B", H.LAUNCHER, *(["--stub-path", stub] if stub else []),
+                            os.path.join(HERE, script), *args],
                            capture_output=True, text=True, cwd=self.base,
                            env={"PATH": "/usr/bin:/bin", "OMP_NUM_THREADS": "1", "HOME": os.environ.get("HOME", "/tmp")})
         ok = (r.returncode == expect) if expect is not None else True
