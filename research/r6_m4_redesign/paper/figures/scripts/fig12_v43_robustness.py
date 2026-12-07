@@ -115,16 +115,16 @@ def main():
     cp_p50_mid = 0.5 * (cp_p50_lo + cp_p50_hi)
 
     oom_rows = [
-        (f"Hetero H9s (shared-day sel.)*", h9s_p, h9s_ci, fl.PALETTE["teal"], None),
-        (f"Hetero H8 (random day)*", h8_p, h8_ci, fl.PALETTE["blue_secondary"], None),
-        (f"Crosstalk plausible (f_eq={xt_plaus_feq:.2f}, ×1.5)", xt_plaus_x, None, fl.PALETTE["blue_main"], None),
-        (f"Coherent CP+ cliff (φ={cp_p50_mid:.3f} rad)*", 0.50, None, fl.PALETTE["violet"], "//"),
-        (f"Crosstalk pessimistic (f_eq={xt_pess_feq:.2f}, ×1.5)", xt_pess_x, None, fl.PALETTE["red_strong"], None),
+        ("Hetero H9s (shared-day sel.)*", h9s_p, h9s_ci, fl.PALETTE["teal"], None),
+        ("Hetero H8 (random day)*", h8_p, h8_ci, fl.PALETTE["blue_secondary"], None),
+        (f"Crosstalk plausible ($f_{{\\mathrm{{eq}}}}$={xt_plaus_feq:.2f}, ×1.5)", xt_plaus_x, None, fl.PALETTE["blue_main"], None),
+        (f"Coherent CP+ cliff ($\\varphi$={cp_p50_mid:.3f} rad)*", 0.50, None, fl.PALETTE["violet"], "//"),
+        (f"Crosstalk pessimistic ($f_{{\\mathrm{{eq}}}}$={xt_pess_feq:.2f}, ×1.5)", xt_pess_x, None, fl.PALETTE["red_strong"], None),
     ]
 
     # ---- Panel (b) bottom data: localized Job B readout failure false-cert rate -----------
     drf = r9["tracks"]["drift"]["confirmed_headlines"]["readout_failure_one_pub_window_job_b"]
-    drf_keys = [("e01_0.5", "e01 = 0.5"), ("e01_0.6", "e01 = 0.6"), ("e01_0.7", "e01 = 0.7")]
+    drf_keys = [("e01_0.5", "$e_{01}$ = 0.5"), ("e01_0.6", "$e_{01}$ = 0.6"), ("e01_0.7", "$e_{01}$ = 0.7")]
     d41_pct, d42_pct = [], []
     d41_err_lo, d41_err_hi, d42_err_lo, d42_err_hi = [], [], [], []
     d_counts = []
@@ -146,12 +146,12 @@ def main():
 
     # ---- Build figure ---------------------------------------------------------------------
     fl.apply_publication_style(fl.FigureStyle(font_size=13, axes_linewidth=1.8))
-    fig = fl.plt.figure(figsize=(15.4, 6.8))
-    outer = gridspec.GridSpec(1, 2, figure=fig, width_ratios=[1.02, 1.28], wspace=0.34,
-                              left=0.06, right=0.98, top=0.90, bottom=0.14)
+    fig = fl.plt.figure(figsize=(16.4, 7.0))
+    outer = gridspec.GridSpec(1, 2, figure=fig, width_ratios=[0.96, 1.24], wspace=0.56,
+                              left=0.055, right=0.985, top=0.90, bottom=0.14)
     ax_a = fig.add_subplot(outer[0, 0])
     right = gridspec.GridSpecFromSubplotSpec(2, 1, subplot_spec=outer[0, 1],
-                                            height_ratios=[1.22, 1.0], hspace=0.50)
+                                            height_ratios=[1.22, 1.0], hspace=0.52)
     ax_b1 = fig.add_subplot(right[0, 0])
     ax_b2 = fig.add_subplot(right[1, 0])
 
@@ -165,46 +165,51 @@ def main():
         ylabel="P(all 10 targets certified, 0 false)",
         colors=[fl.PALETTE["red_2"], fl.ROLE["H-direct"]],
         hatches=["//", None],
-        width=0.68,
+        width=0.66,
         edgecolor="black",
         linewidth=1.3,
         yerr=[np.vstack([err42_lo, err42_hi]), np.vstack([err43_lo, err43_hi])],
         capsize=3.5,
         return_all=True,
     )
-    for bars, vals in zip(containers, (p42, p43)):
-        fl.annotate_bars(ax_a, bars, labels=[f"{v:.4f}" for v in vals], fontsize=10.5, padding=4)
+    for bars, vals, hi_errs in zip(containers, (p42, p43), (err42_hi, err43_hi)):
+        for rect, val, eh in zip(bars, vals, hi_errs):
+            ax_a.text(rect.get_x() + rect.get_width() / 2.0, val + eh + 0.018, f"{val:.4f}",
+                      ha="center", va="bottom", fontsize=10.2, color=fl.PALETTE["grey_3"])
 
-    # Per-scenario H3 target guide segments
+    # Per-scenario H3 target guide segments with crisp white-backed badges (no bar/panel overlap)
     for i, t in enumerate(thr):
-        ax_a.plot([i - 0.42, i + 0.42], [t, t], ls="--", lw=1.6, color=fl.PALETTE["grey_3"], zorder=5)
-        y_off = -0.055 if i < 2 else -0.055
-        ax_a.text(i + 0.43, t + y_off if i < 2 else t - 0.01, f"H3 ≥ {t:.2f}",
-                  ha="left" if i == 2 else "right", va="top" if i < 2 else "center",
-                  fontsize=9.5, color=fl.PALETTE["grey_2"], fontweight="bold")
+        ax_a.plot([i - 0.40, i + 0.40], [t, t], ls="--", lw=1.6, color=fl.PALETTE["grey_3"], zorder=5)
+        y_badge = t - 0.055 if i < 2 else t - 0.06
+        ax_a.text(i, y_badge, f"H3 ≥ {t:.2f}", ha="center", va="top", fontsize=9.2,
+                  color=fl.PALETTE["grey_3"], fontweight="bold",
+                  bbox=dict(boxstyle="round,pad=0.16", fc="white", ec=fl.PALETTE["neutral"], lw=0.8, alpha=0.92),
+                  zorder=6)
 
     # Callout highlighting F8 fix on K-median x1.5
     b42_x = containers[0][2]
     b43_x = containers[1][2]
     ax_a.annotate(
         f"F8 fix:\n{p42[2]:.4f} → {p43[2]:.4f}",
-        xy=(b43_x.get_x() + b43_x.get_width() * 0.15, 0.84),
-        xytext=(b42_x.get_x() + b42_x.get_width() * 0.5, 0.58),
-        ha="center", va="center", fontsize=10.2, fontweight="bold", color=fl.PALETTE["green_4"],
+        xy=(b43_x.get_x() + b43_x.get_width() * 0.12, 0.78),
+        xytext=(b42_x.get_x() + b42_x.get_width() * 0.48, 0.56),
+        ha="center", va="center", fontsize=10.0, fontweight="bold", color=fl.PALETTE["green_4"],
         bbox=dict(boxstyle="round,pad=0.25", fc="#F3FAF3", ec=fl.PALETTE["green_4"], lw=1.1),
         arrowprops=dict(arrowstyle="->", color=fl.PALETTE["green_4"], lw=1.7, connectionstyle="arc3,rad=-0.18"),
-        zorder=6,
+        zorder=7,
     )
 
-    ax_a.set_ylim(0.0, 1.18)
-    ax_a.set_xlim(-0.55, 2.72)
+    ax_a.set_ylim(0.0, 1.32)
+    ax_a.set_xlim(-0.52, 2.52)
     ax_a.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax_a.set_title("In-model full-procedure H3 (v4.2 vs frozen v4.3)", fontsize=13.5, fontweight="bold", pad=10)
-    ax_a.legend(loc="lower left", bbox_to_anchor=(0.01, 0.02), fontsize=10.2, frameon=True,
-                facecolor="white", framealpha=0.92, edgecolor=fl.PALETTE["neutral"])
-    ax_a.text(0.02, 0.19, f"0 false certs in {h3_42_tot:,} (v4.2) & {h3_43_tot:,} (v4.3) campaigns",
-              transform=ax_a.transAxes, fontsize=9.5, color=fl.PALETTE["grey_2"])
-    fl.panel_label(ax_a, "(a)", x=-0.13, y=1.03)
+    ax_a.set_title("In-model H3: v4.2 vs frozen v4.3", fontsize=13.5, fontweight="bold", pad=10)
+    ax_a.legend(loc="upper center", bbox_to_anchor=(0.50, 0.995), fontsize=10.0, ncol=1, frameon=True,
+                facecolor="white", framealpha=0.95, edgecolor=fl.PALETTE["neutral"])
+    ax_a.text(0.50, 0.04, f"0 false certs: {h3_42_tot:,} (v4.2) & {h3_43_tot:,} (v4.3) campaigns",
+              transform=ax_a.transAxes, ha="center", va="bottom", fontsize=9.2, color=fl.PALETTE["grey_3"],
+              bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=fl.PALETTE["neutral"], lw=0.9, alpha=0.94),
+              zorder=7)
+    fl.panel_label(ax_a, "(a)", x=-0.14, y=1.03)
 
     # ---- Draw Panel (b) top: Out-of-model campaign success --------------------------------
     y_pos = np.arange(len(oom_rows))
@@ -219,25 +224,26 @@ def main():
             txt = "0.000 (fail-safe STOP)"
             x_txt = 0.025
         elif "CP+" in lab:
-            txt = f"0.500 (at φ = {cp_p50_lo:.4f}–{cp_p50_hi:.4f} rad)"
+            txt = f"0.500 (cliff p50)"
             x_txt = val + 0.018
         else:
             txt = f"{val:.3f}"
             x_txt = val + 0.018
-        ax_b1.text(x_txt, i, txt, va="center", ha="left", fontsize=9.8, color=fl.PALETTE["grey_3"])
+        ax_b1.text(x_txt, i, txt, va="center", ha="left", fontsize=9.8, color=fl.PALETTE["grey_3"], zorder=5)
 
     ax_b1.axvline(0.90, ls="--", lw=1.4, color=fl.PALETTE["grey_2"], zorder=2)
-    ax_b1.text(0.905, len(oom_rows) - 0.52, "H3 ×1.5\n(0.90)", ha="left", va="bottom",
-               fontsize=8.8, color=fl.PALETTE["grey_2"])
+    ax_b1.text(0.915, len(oom_rows) - 0.50, "H3 ×1.5 (0.90)", ha="left", va="bottom",
+               fontsize=8.8, color=fl.PALETTE["grey_2"],
+               bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.85), zorder=5)
     ax_b1.set_yticks(y_pos)
     ax_b1.set_yticklabels([r[0] for r in oom_rows], fontsize=10.3)
     ax_b1.invert_yaxis()
-    ax_b1.set_xlim(0.0, 1.36)
+    ax_b1.set_xlim(0.0, 1.38)
     ax_b1.set_xticks([0.0, 0.25, 0.50, 0.75, 1.0])
-    ax_b1.set_xlabel("Out-of-model campaign P(all 10 certified, 0 false)  [0 false certs in all 5 rows]", fontsize=10.8)
+    ax_b1.set_xlabel("Out-of-model campaign P(all 10 certified, 0 false)  [0 false certs in all 5 rows]", fontsize=10.6)
     ax_b1.set_title("Out-of-model robustness beyond SPEC (REPORT_R9, checker-verified)",
                     fontsize=13.0, fontweight="bold", pad=10)
-    fl.panel_label(ax_b1, "(b)", x=-0.38, y=1.06)
+    fl.panel_label(ax_b1, "(b)", x=-0.42, y=1.06)
 
     # ---- Draw Panel (b) bottom: Drift localized readout failure false-cert rate -----------
     cats_b2 = [lab for _, lab in drf_keys]
@@ -249,21 +255,23 @@ def main():
         ylabel="False-cert rate (%)",
         colors=[fl.PALETTE["red_strong"], fl.PALETTE["blue_main"]],
         hatches=["//", None],
-        width=0.64,
+        width=0.62,
         edgecolor="black",
         linewidth=1.2,
         yerr=[np.vstack([d41_err_lo, d41_err_hi]), np.vstack([d42_err_lo, d42_err_hi])],
         capsize=3.0,
         return_all=True,
     )
-    for bars, vals in zip(bars_b2, (d41_pct, d42_pct)):
-        fl.annotate_bars(ax_b2, bars, labels=[f"{v:.2f}%" for v in vals], fontsize=9.8, padding=3)
-    ax_b2.set_ylim(0.0, 18.8)
-    ax_b2.set_yticks([0, 5, 10, 15])
-    ax_b2.set_title("Drift exception: 1-PUB Job B readout-discriminator failure (e01 ≥ 0.45)",
+    for bars, vals, hi_errs in zip(bars_b2, (d41_pct, d42_pct), (d41_err_hi, d42_err_hi)):
+        for rect, val, eh in zip(bars, vals, hi_errs):
+            ax_b2.text(rect.get_x() + rect.get_width() / 2.0, val + eh + 0.55, f"{val:.2f}%",
+                       ha="center", va="bottom", fontsize=9.8, color=fl.PALETTE["grey_3"])
+    ax_b2.set_ylim(0.0, 20.5)
+    ax_b2.set_yticks([0, 5, 10, 15, 20])
+    ax_b2.set_title("Drift exception: 1-PUB Job B readout-discriminator failure ($e_{01} \\geq 0.45$)",
                     fontsize=11.5, fontweight="bold", pad=7)
     ax_b2.legend(loc="upper left", fontsize=9.8, frameon=True, facecolor="white",
-                 framealpha=0.92, edgecolor=fl.PALETTE["neutral"])
+                 framealpha=0.94, edgecolor=fl.PALETTE["neutral"])
 
     fl.add_caveat(
         fig,
