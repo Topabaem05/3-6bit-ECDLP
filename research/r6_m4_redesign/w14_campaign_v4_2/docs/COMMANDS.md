@@ -70,3 +70,13 @@ touch -t 202612072030 /private/tmp/claude-501/s/460337186513/scratchpad/since_ma
 for d in w8_hdirect w9_rules3 w10_tools w11_campaign_v4 w12_hw_package w13_campaign_v4_1 verification kf_gap w6_rigorous; do
   echo "$d $(find "$d" -type f -newer /private/tmp/claude-501/s/460337186513/scratchpad/since_marker | wc -l)"; done
 ```
+
+## 7. results.json 만들기
+
+```bash
+cd /private/tmp   # 임의의 다른 작업 폴더
+/Users/topamini/code/양자연구/.venv/bin/python -I \
+  /Users/topamini/code/양자연구/research/r6_m4_redesign/w14_campaign_v4_2/docs/tools/mk_results.py \
+  /Users/topamini/code/양자연구/research
+# check_docs.json을 읽고, 고친 보고서 2개와 이 폴더 파일(RESULTS.md, results.json 제외)의 sha256을 적는다.
+```
