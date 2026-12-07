@@ -43,7 +43,9 @@ def main():
         dl[k] = dict(min_margin=s["min_margin"], min_margin_norm=s["min_margin_norm"], min_growth=s["min_growth"],
                      min_MI=s["min_MI"], N90_an_r=s["N90_an_r"], N90_an_11=s["N90_an_11"],
                      N90_an_weakest_r=s["N90_an_weakest_r"], ideal_stat_min_margin=v["ideal_stat_summary"]["min_margin"],
-                     ideal_stat_N90_an_r=fin(v["ideal_stat_summary"]["N90_an_r"]))
+                     ideal_stat_N90_an_r=fin(v["ideal_stat_summary"]["N90_an_r"]),
+                     analytic_alpha_factor=s["N90_an_r"] / s["N90_an_11"],
+                     analytic_intersection_factor=s["N90_an_r"] / s["N90_an_weakest_r"])
     res["design_laws_exact"] = dl
     res["calib_r11"] = f2["calib_r11"]
     res["cost"] = f2["cost"]

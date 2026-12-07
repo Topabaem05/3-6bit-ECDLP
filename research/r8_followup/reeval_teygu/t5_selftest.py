@@ -4,9 +4,8 @@
    decode_remnants_ml (dict form, normalised emp) on random count tables and on all single cells.
 2. rule-S summary bound (t2 section C): on simulated datasets the realised min-pair log e-value with
    TEYGU's statistic never exceeds the LP bound computed from (realised margin, n).  Negative control:
-   a deliberately wrong bound (runner-up fixed to d's ideal runner-up instead of max over i, and
-   Jensen-free S*theta replaced by S*log(1+theta)/1 with b_id) must show violations, proving the check
-   can fail.
+   a deliberately wrong bound (n*margin/b_id*log(1+theta_min), i.e. the wrong scale b_id and the
+   smallest theta) must show violations, proving the check can fail.
 3. ideal-law sanity: noiseless data -> decoder returns the true key with high probability.
 
 usage: python -I t5_selftest.py <out.json>
