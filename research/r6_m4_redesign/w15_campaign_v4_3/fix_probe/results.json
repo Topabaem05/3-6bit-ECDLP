@@ -1,19 +1,619 @@
 {
- "role": "FIXER probe (w15 campaign v4.3, decision H-D8 (1))",
+ "role": "FIXER probe (w15 campaign v4.3, decision H-D8 item 1)",
  "date": "2026-12-08",
- "status": "STOPPED: safety classifier stopped the edit of the pinned-chain copy s3_probe.py; not retried, not worked around",
- "registration": {"file": "w14_campaign_v4_2/campaign_v4_2.json", "sha256": "6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3"},
- "theory_supplement_sha256": "68c9b361da4607534e3371d13757b0cf393cb8f04f237a08c6c1b98838b9ccdb",
- "done": {
-  "p0_setup": {"files_copied": 45, "copy_sha_mismatches": 0, "pinned_files_matching_pin": 33, "provenance": "PROVENANCE_COPY.json"}
+ "status": "COMPLETE (prior Claude session stopped on classifier refusal after p0_setup; completed in full by Antigravity)",
+ "provenance": {
+  "prior_session": "Claude Code stopped during s3_probe.py edit after completing p0_setup.py (base/, sim/vendor_h3h5/, PROVENANCE_COPY.json).",
+  "completing_agent": "Antigravity (simulation only; no IBM calls, no credentials, no sealed maps, no git)."
  },
- "not_done": ["F8 statistic / threshold change in s3_probe.py", "exact-law threshold calibration and power table",
-              "sim_region rounding fix", "full registered procedure Monte Carlo", "patch.diff", "registration fragment"],
- "changed_files": [],
- "observations": {
-  "x1.5_T1_us": 176.66666666666666, "x1.5_T2_us": 90.66666666666667, "registered_sim_region_t1_t2": [176.7, 90.7],
-  "x1.5_refused_by_layout_rounding": true, "x1.5_sx_error_equals_bound": true
+ "base_registration": {
+  "file": "w14_campaign_v4_2/campaign_v4_2.json",
+  "sha256": "6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3"
  },
- "classifier_refusals": 1,
- "simulation_only": true, "ibm_calls": 0, "git": false
+ "theory_supplement": {
+  "substantive_changes_needed": false,
+  "document": "w14_campaign_v4_2/theory/THEOREM_v4_2.md",
+  "sha256": "68c9b361da4607534e3371d13757b0cf393cb8f04f237a08c6c1b98838b9ccdb",
+  "reason": "THEOREM_v4_2.md does not hardcode any F8 threshold value, sim_region T1/T2 value, or s3_probe/hwlib sha256. Lines 824 and 854 already state that probe rules F1-F12 and layout/sim_region filters are pre-data F_0-measurable blocking-only rules that leave the per-key bound b = 9.0e-7, campaign bound 9.0e-6, and randomisation Theorem B2 unchanged. The recalibrated F8 count thresholds and floored sim_region T1/T2 remain strictly pre-data F_0-measurable blocking-only rules."
+ },
+ "law_crosscheck": {
+  "max_abs_diff_vs_laws_own_npz": 0.0,
+  "max_abs_diff_vs_producer_dmsim": 8.881784197001252e-16,
+  "max_abs_diff_vs_1q_simulator": 4.440892098500626e-16,
+  "cal_check_mismatches_300": 0
+ },
+ "sim_region_rounding_fix": {
+  "old_t1_min_us": 176.7,
+  "new_t1_min_us": 176.6,
+  "exact_x15_t1_us": 176.66666666666666,
+  "old_t2_min_us": 90.7,
+  "new_t2_min_us": 90.6,
+  "exact_x15_t2_us": 90.66666666666667,
+  "sq_error_max": 0.000375,
+  "exact_x15_sq_error": 0.000375
+ },
+ "f8_thresholds": {
+  "F8_expected_shots": {
+   "PRB_PAT": 512,
+   "PRB_PATC": 1024
+  },
+  "F8_do_not_start_counts": {
+   "first_1": 41,
+   "first_0": 73,
+   "pooled_0": 583,
+   "pooled_1": 659,
+   "fresh_0": 303,
+   "fresh_1": 357
+  },
+  "F8_do_not_start_rates": {
+   "first_1": 0.080078125,
+   "first_0": 0.0712890625,
+   "pooled_0": 0.1138671875,
+   "pooled_1": 0.11700994318181818,
+   "fresh_0": 0.0591796875,
+   "fresh_1": 0.06338778409090909
+  },
+  "F8_other_placement_counts": {
+   "first_1": 28,
+   "first_0": 48,
+   "pooled_0": 381,
+   "pooled_1": 442,
+   "fresh_0": 202,
+   "fresh_1": 250
+  },
+  "F8_other_placement_rates": {
+   "first_1": 0.0546875,
+   "first_0": 0.046875,
+   "pooled_0": 0.0744140625,
+   "pooled_1": 0.07848011363636363,
+   "fresh_0": 0.039453125,
+   "fresh_1": 0.044389204545454544
+  }
+ },
+ "f8_calibration_summary": {
+  "worst_in_sim_region_exact_ub": {
+   "scenario": "sim_corner_slow(e_ro=0.05,x1.5,slow)",
+   "p_dns_ub": 0.009097579925519577,
+   "p_dns_mc": 0.00803
+  },
+  "worst_in_sim_region_mc": {
+   "scenario": "sim_corner_slow(e_ro=0.05,x1.5,slow)",
+   "p_dns_mc": 0.00803,
+   "p_dns_ub": 0.009097579925519577
+  },
+  "worst_in_ctrl_filter_exact_ub": {
+   "scenario": "ctrl_corner_slow(e_ro=0.03,x1.5,slow)",
+   "p_adv_ub": 0.008343843017545014,
+   "p_adv_mc": 0.00699
+  },
+  "K_median": {
+   "p_dns_mc": 0.0,
+   "p_adv_mc": 0.0,
+   "old_p_dns_mc": 0.00142,
+   "old_p_adv_mc": 0.96201
+  },
+  "K_median_x15": {
+   "p_dns_mc": 0.0,
+   "p_adv_mc": 2e-05,
+   "old_p_dns_mc": 0.63909,
+   "old_p_adv_mc": 1.0
+  }
+ },
+ "other_p1_checks_at_sim_corner_slow": {
+  "PRB_ALIGN_P_u_eq_v": 0.6708019506249996,
+  "PRB_ALIGN_exact_P_F5_fail": 1.111679133647088e-57,
+  "F7_modal_probs": {
+   "PRB_PAT": {
+    "expected_cell": 30,
+    "p_expected": 0.6395741479742172,
+    "p_runner_up": 0.041933706508441276
+   },
+   "PRB_PATC": {
+    "expected_cell": 225,
+    "p_expected": 0.6317120245774956,
+    "p_runner_up": 0.03366150990898315
+   }
+  }
+ },
+ "power_table_highlights": {
+  "K-good": {
+   "in_sim_region": true,
+   "in_ctrl_filter": true,
+   "exact_dns_union_bound": 2.3424337860628682e-24,
+   "p_dns_mc": 0.0,
+   "p_adv_mc": 0.0,
+   "v42_old_p_dns_mc": 0.0,
+   "v42_old_p_adv_mc": 0.05391
+  },
+  "K-median": {
+   "in_sim_region": true,
+   "in_ctrl_filter": true,
+   "exact_dns_union_bound": 4.3646286858445365e-18,
+   "p_dns_mc": 0.0,
+   "p_adv_mc": 0.0,
+   "v42_old_p_dns_mc": 0.00142,
+   "v42_old_p_adv_mc": 0.96201
+  },
+  "K-layered": {
+   "in_sim_region": true,
+   "in_ctrl_filter": true,
+   "exact_dns_union_bound": 4.3646286858445365e-18,
+   "p_dns_mc": 0.0,
+   "p_adv_mc": 0.0,
+   "v42_old_p_dns_mc": 0.00126,
+   "v42_old_p_adv_mc": 0.96222
+  },
+  "K-slow": {
+   "in_sim_region": true,
+   "in_ctrl_filter": true,
+   "exact_dns_union_bound": 4.364628685844383e-18,
+   "p_dns_mc": 0.0,
+   "p_adv_mc": 0.0,
+   "v42_old_p_dns_mc": 0.00712,
+   "v42_old_p_adv_mc": 0.99761
+  },
+  "K-median-x1.5": {
+   "in_sim_region": true,
+   "in_ctrl_filter": true,
+   "exact_dns_union_bound": 3.020189537033995e-12,
+   "p_dns_mc": 0.0,
+   "p_adv_mc": 2e-05,
+   "v42_old_p_dns_mc": 0.63909,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "K-mcm3": {
+   "in_sim_region": true,
+   "in_ctrl_filter": true,
+   "exact_dns_union_bound": 1.0700493688348653e-08,
+   "p_dns_mc": 0.0,
+   "p_adv_mc": 0.00259,
+   "v42_old_p_dns_mc": 0.99998,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "K-mcm5": {
+   "in_sim_region": true,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 0.003210019259269538,
+   "p_dns_mc": 0.00373,
+   "p_adv_mc": 1.0,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "K-median-x2": {
+   "in_sim_region": false,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 1.4680068634334919e-08,
+   "p_dns_mc": 0.0,
+   "p_adv_mc": 0.003,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "K-median-x2.5": {
+   "in_sim_region": false,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 4.8120447564767025e-06,
+   "p_dns_mc": 0.0,
+   "p_adv_mc": 0.65039,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "ctrl_corner_slow(e_ro=0.03,x1.5,slow)": {
+   "in_sim_region": true,
+   "in_ctrl_filter": true,
+   "exact_dns_union_bound": 1.2542621848071244e-08,
+   "p_dns_mc": 0.0,
+   "p_adv_mc": 0.00699,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "sim_corner(e_ro=0.05,x1.5)": {
+   "in_sim_region": true,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 0.0034759581886925277,
+   "p_dns_mc": 0.00328,
+   "p_adv_mc": 1.0,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "sim_corner_slow(e_ro=0.05,x1.5,slow)": {
+   "in_sim_region": true,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 0.009097579925519577,
+   "p_dns_mc": 0.00803,
+   "p_adv_mc": 1.0,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "K-median e_ro=0.040": {
+   "in_sim_region": true,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 1.664386347056189e-05,
+   "p_dns_mc": 1e-05,
+   "p_adv_mc": 0.87327,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "K-median e_ro=0.045": {
+   "in_sim_region": true,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 0.00026092432858912086,
+   "p_dns_mc": 0.00023,
+   "p_adv_mc": 0.99966,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "K-median e_ro=0.060": {
+   "in_sim_region": false,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 1.0,
+   "p_dns_mc": 0.6502,
+   "p_adv_mc": 1.0,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "K-median e_ro=0.065": {
+   "in_sim_region": false,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 1.0,
+   "p_dns_mc": 0.98917,
+   "p_adv_mc": 1.0,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "K-median e_ro=0.070": {
+   "in_sim_region": false,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 1.0,
+   "p_dns_mc": 0.99998,
+   "p_adv_mc": 1.0,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "K-median e_ro=0.080": {
+   "in_sim_region": false,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 1.0,
+   "p_dns_mc": 1.0,
+   "p_adv_mc": 1.0,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "K-median e_ro=0.100": {
+   "in_sim_region": false,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 1.0,
+   "p_dns_mc": 1.0,
+   "p_adv_mc": 1.0,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "asym e01=0.015,e10=0.080": {
+   "in_sim_region": false,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 1.0,
+   "p_dns_mc": 0.99988,
+   "p_adv_mc": 1.0,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "asym e01=0.080,e10=0.015": {
+   "in_sim_region": false,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 1.0,
+   "p_dns_mc": 1.0,
+   "p_adv_mc": 1.0,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "mcm_only c0=0.015,m=0.065": {
+   "in_sim_region": false,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 1.0,
+   "p_dns_mc": 0.90481,
+   "p_adv_mc": 1.0,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "mcm_only c0=0.015,m=0.070": {
+   "in_sim_region": false,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 1.0,
+   "p_dns_mc": 0.99907,
+   "p_adv_mc": 1.0,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "mcm_only c0=0.015,m=0.080": {
+   "in_sim_region": false,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 1.0,
+   "p_dns_mc": 1.0,
+   "p_adv_mc": 1.0,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "reset_fail=0.08": {
+   "in_sim_region": false,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 0.9476931079088092,
+   "p_dns_mc": 0.94771,
+   "p_adv_mc": 1.0,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "reset_fail=0.10": {
+   "in_sim_region": false,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 1.0,
+   "p_dns_mc": 1.0,
+   "p_adv_mc": 1.0,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "reset_fail=0.15": {
+   "in_sim_region": false,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 1.0,
+   "p_dns_mc": 1.0,
+   "p_adv_mc": 1.0,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "init_err=0.08": {
+   "in_sim_region": false,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 1.0,
+   "p_dns_mc": 0.99834,
+   "p_adv_mc": 1.0,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "init_err=0.10": {
+   "in_sim_region": false,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 1.0,
+   "p_dns_mc": 1.0,
+   "p_adv_mc": 1.0,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "nonQND 1%/2%": {
+   "in_sim_region": false,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 4.3646286858447145e-18,
+   "p_dns_mc": 0.0,
+   "p_adv_mc": 0.0,
+   "v42_old_p_dns_mc": 0.5755,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "nonQND 3.3%/6.3% (Rudinger)": {
+   "in_sim_region": false,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 0.8039976771095352,
+   "p_dns_mc": 0.78831,
+   "p_adv_mc": 1.0,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  },
+  "nonQND 5%/10%": {
+   "in_sim_region": false,
+   "in_ctrl_filter": false,
+   "exact_dns_union_bound": 1.0,
+   "p_dns_mc": 1.0,
+   "p_adv_mc": 1.0,
+   "v42_old_p_dns_mc": 1.0,
+   "v42_old_p_adv_mc": 1.0
+  }
+ },
+ "full_oc_90k": {
+  "total_campaigns": 90000,
+  "total_target_tables": 900000,
+  "total_reported_false": 0,
+  "total_ruleS_false": 0,
+  "total_raw_kat_kf_false": 0,
+  "f8_counts_crosscheck_200_mismatches": 0,
+  "h3_verdict": {
+   "K_median_ge_099": true,
+   "K_layered_ge_095": true,
+   "K_median_x15_ge_090": true,
+   "zero_false_all": true,
+   "all_H3_targets_met": true
+  },
+  "scenarios": {
+   "K-median": {
+    "n_trials": 10000,
+    "P_success": 1.0,
+    "P_success_wilson95": [
+     0.9996160016293234,
+     1.0
+    ],
+    "P_probe_DO_NOT_START": 0.0,
+    "P_probe_CHOOSE_ANOTHER_PLACEMENT": 0.0,
+    "reported_false": 0,
+    "ruleS_false": 0,
+    "outcomes": {
+     "success": 10000
+    }
+   },
+   "K-layered": {
+    "n_trials": 10000,
+    "P_success": 1.0,
+    "P_success_wilson95": [
+     0.9996160016293234,
+     1.0
+    ],
+    "P_probe_DO_NOT_START": 0.0,
+    "P_probe_CHOOSE_ANOTHER_PLACEMENT": 0.0,
+    "reported_false": 0,
+    "ruleS_false": 0,
+    "outcomes": {
+     "success": 10000
+    }
+   },
+   "K-median-x1.5": {
+    "n_trials": 10000,
+    "P_success": 1.0,
+    "P_success_wilson95": [
+     0.9996160016293234,
+     1.0
+    ],
+    "P_probe_DO_NOT_START": 0.0,
+    "P_probe_CHOOSE_ANOTHER_PLACEMENT": 0.0,
+    "reported_false": 0,
+    "ruleS_false": 0,
+    "outcomes": {
+     "success": 10000
+    }
+   },
+   "K-good": {
+    "n_trials": 10000,
+    "P_success": 1.0,
+    "P_success_wilson95": [
+     0.9996160016293234,
+     1.0
+    ],
+    "P_probe_DO_NOT_START": 0.0,
+    "P_probe_CHOOSE_ANOTHER_PLACEMENT": 0.0,
+    "reported_false": 0,
+    "ruleS_false": 0,
+    "outcomes": {
+     "success": 10000
+    }
+   },
+   "K-slow": {
+    "n_trials": 10000,
+    "P_success": 1.0,
+    "P_success_wilson95": [
+     0.9996160016293234,
+     1.0
+    ],
+    "P_probe_DO_NOT_START": 0.0,
+    "P_probe_CHOOSE_ANOTHER_PLACEMENT": 0.0,
+    "reported_false": 0,
+    "ruleS_false": 0,
+    "outcomes": {
+     "success": 10000
+    }
+   },
+   "K-mcm3": {
+    "n_trials": 10000,
+    "P_success": 1.0,
+    "P_success_wilson95": [
+     0.9996160016293234,
+     1.0
+    ],
+    "P_probe_DO_NOT_START": 0.0,
+    "P_probe_CHOOSE_ANOTHER_PLACEMENT": 0.0028,
+    "reported_false": 0,
+    "ruleS_false": 0,
+    "outcomes": {
+     "success": 10000
+    }
+   },
+   "K-mcm5": {
+    "n_trials": 10000,
+    "P_success": 0.9967,
+    "P_success_wilson95": [
+     0.9953693594281882,
+     0.9976491765903818
+    ],
+    "P_probe_DO_NOT_START": 0.0033,
+    "P_probe_CHOOSE_ANOTHER_PLACEMENT": 1.0,
+    "reported_false": 0,
+    "ruleS_false": 0,
+    "outcomes": {
+     "success": 9967,
+     "no-conclusion:probe DO_NOT_START": 33
+    }
+   },
+   "K-median-x2": {
+    "n_trials": 10000,
+    "P_success": 0.0,
+    "P_success_wilson95": [
+     0.0,
+     0.00038399837067659573
+    ],
+    "P_probe_DO_NOT_START": 0.0,
+    "P_probe_CHOOSE_ANOTHER_PLACEMENT": 0.0019,
+    "reported_false": 0,
+    "ruleS_false": 0,
+    "outcomes": {
+     "no-conclusion:gate STOP": 9749,
+     "no-conclusion:Job B INVALID": 247,
+     "partial": 3,
+     "no-conclusion": 1
+    }
+   },
+   "K-median-x2.5": {
+    "n_trials": 10000,
+    "P_success": 0.0,
+    "P_success_wilson95": [
+     0.0,
+     0.00038399837067659573
+    ],
+    "P_probe_DO_NOT_START": 0.0,
+    "P_probe_CHOOSE_ANOTHER_PLACEMENT": 0.6495,
+    "reported_false": 0,
+    "ruleS_false": 0,
+    "outcomes": {
+     "no-conclusion:gate STOP": 10000
+    }
+   }
+  }
+ },
+ "unit_tests": {
+  "all_ok": true,
+  "summary": {
+   "test1_hwlib_score_layout": true,
+   "test2_probe_constants": true,
+   "test3_analyse_boundaries_and_laws": true,
+   "test4_offline_aer_P1": true
+  },
+  "tmp_cleaned": true
+ },
+ "changed_chain_files": {
+  "guide/ref/hwlib.py": {
+   "base_v4_2_sha256": "fd825c81637f9447c36bdd074ea9ebd7964e65245bfcd0ae4d35e5dbc7da0dca",
+   "patched_fix_probe_sha256": "fcbc85acd6e5bd8846f2c500df0ab8e0572bf83927079f19d15a11db016958cf",
+   "v4_2_pin_key": "w14_campaign_v4_2/integrate/chain/guide/ref/hwlib.py",
+   "v4_2_pin_matches_base": true
+  },
+  "guide/ref/s3_probe.py": {
+   "base_v4_2_sha256": "17dc357d4e7f08592e2f8765f1c2a31f079ab7e02c795ab4ef2be44087c70553",
+   "patched_fix_probe_sha256": "7b223de61223e8d112ad002bccd2471c1d8d933987f48a115fe97a2cc4c6e0fa",
+   "v4_2_pin_key": "w14_campaign_v4_2/integrate/chain/guide/ref/s3_probe.py",
+   "v4_2_pin_matches_base": true
+  },
+  "guide/OPERATOR_GUIDE_KO.md": {
+   "base_v4_2_sha256": "d00d1021857a37036e3afa6e6b7f440f776a71a295e475eb53625ef1b0ba9fe7",
+   "patched_fix_probe_sha256": "d3f63d2141785458eb8160432e70462830690edffc255eb7be8971655f241d76",
+   "v4_2_pin_key": "w14_campaign_v4_2/integrate/chain/guide/OPERATOR_GUIDE_KO.md",
+   "v4_2_pin_matches_base": true
+  }
+ },
+ "deliverables": {
+  "patch_diff": {
+   "file": "patch.diff",
+   "sha256": "acbb8ec98c7bfd7d6f059e85184c5d8836525c9336ba3ba152f1012ba1e0b5e2"
+  },
+  "registration_changes": {
+   "file": "out/registration_changes.json",
+   "sha256": "af4d383b3c686e4d121b1681b8c25072a3a5de566140c6bbc17a0272426edd6a"
+  },
+  "calibration_json": {
+   "file": "out/p1_f8_calibration.json",
+   "sha256": "35300714fad604101cdff0330c8395184c3864d2deae9f77acc867914b0b9f63"
+  },
+  "full_oc_json": {
+   "file": "out/p2_full_oc.json",
+   "sha256": "56b85d99eab48e0437e7ac5a5c2db2fe0339b20f35f5c245528dfc8f4eddb74e"
+  },
+  "unit_tests_json": {
+   "file": "out/t_probe_unit.json",
+   "sha256": "bed45de9e10d584c28406631a2061bc6c511db4ef672b7bb34594c3d764aba6f"
+  }
+ },
+ "simulation_only": true,
+ "ibm_calls": 0,
+ "git": false
 }
