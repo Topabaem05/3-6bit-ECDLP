@@ -102,6 +102,17 @@ def main():
     res = {}
     for name, (cls, content, kind) in {**pos, **neg}.items():
         res[name] = run_case(T, name, cls, content, kind)
+    for name, txt in (("C14_text_list_keys_in_id_order", "p_by_key " + str([T.M[c] for c in tg])),
+                      ("C15_table_column_keys_in_id_order",
+                       "| k | v |\n" + "\n".join(f"| {T.M[c]} | 0.9 |" for c in tg))):
+        f = []
+        S.scan_text_perm(txt, T, f, ref_orders(T))
+        res[name] = sorted({(x["level"], x["type"]) for x in f})
+        pos[name] = None
+    f = []
+    S.scan_text_perm(str(list(range(1, 11))) + "\n| k |\n" + "\n".join(f"| {k} |" for k in range(1, 11)), T, f, ref_orders(T))
+    res["N06_text_key_order_list_and_table"] = sorted({(x["level"], x["type"]) for x in f})
+    neg["N06_text_key_order_list_and_table"] = None
     pos_ok = {k: any(lv == "LEAK" or (k == "C13_single_strong_pair" and lv == "REVIEW") for lv, _ in res[k]) for k in pos}
     neg_ok = {k: not res[k] for k in neg}
     # producer per-key CZ table: written in key order?  (own CZ per key from the delivered QASM; booleans only)

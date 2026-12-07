@@ -82,3 +82,29 @@
 | external/SteveTipp_Qwork.github.io/unzipped_6bit_full_results/job-d23dgqd30n1c73engvv0-result.json | zip 안의 파일 (파생) | 39271 | 5503ae673f31ab5571bef21717b3fc66cb69be8ae0c52fa68dfc862993c5b9ef |
 | external/arxiv_2507.10592/2507.10592v1.pdf | https://arxiv.org/pdf/2507.10592v1 | 1506216 | 88008761857442db22e4d28beb8064f9e79d5c12284357d767165924cc62e20f |
 | external/arxiv_2507.10592/2507.10592v1.txt | pdftotext -layout 결과 (파생) | 28794 | 5126c36b2c811e25b0861eae896ccd3ce84345ee27c2cf0026a3ac2e7478bb2a |
+
+## RE-TEYGU: github.com/teygu/teygu-secp256k1-quantum-research (TEYGU Security Research)
+
+- 받은 날: 2026-12-07 (UTC 기준 같은 날). 받은 이: RE-TEYGU 트랙(Claude 에이전트). 방법: 먼저 gh api로 커밋·트리·크기를 확인한 뒤 curl로 고정 커밋의 raw URL에서 받음.
+- 고정 커밋: 8e8210f59fecf52690fddc400d157cbb72c987af (main의 유일한 커밋, 2026-12-06T20:22:34Z; 저장소 생성 2026-12-06T20:26:20Z, 마지막 push 20:41:52Z). 라이선스: MIT. 릴리스 0개, 포크 0개, 브랜치 main 하나, 같은 계정의 다른 저장소 없음.
+- 저장 위치: external/teygu_teygu-secp256k1-quantum-research/ (6개 파일, 28,641 B; 내가 만든 COMMIT.txt 41 B 별도).
+- 원시 샷 데이터(비트열·counts·job 결과 JSON)는 저장소에 없다. ibm-fez-qpu/의 결과 파일은 회로별 요약값만 담는다. IBM job dcap29saia7s73ernakg는 소유 계정만 열람 가능하므로 받지 않았다.
+- 받은 6개 파일의 sha256은 저장소의 ibm-fez-qpu/SHA256.json 값과 모두 일치한다(SHA256.json 자신과 루트 README.md는 그 목록에 없음).
+
+| 파일 | URL | 크기(B) | sha256 |
+|:--|:--|--:|:--|
+| README.md | https://raw.githubusercontent.com/teygu/teygu-secp256k1-quantum-research/8e8210f59fecf52690fddc400d157cbb72c987af/README.md | 9251 | cc118e8e594b6d41da7661c27e58f6f0e478fa8a2759bfc14ab6d3b287a003c2 |
+| ibm-fez-qpu/README.md | https://raw.githubusercontent.com/teygu/teygu-secp256k1-quantum-research/8e8210f59fecf52690fddc400d157cbb72c987af/ibm-fez-qpu/README.md | 3416 | 5f656a56e39a4df2d4de3922814342806aa43b691bb1bd481332067a1e303657 |
+| ibm-fez-qpu/LIVE_QPU_RESULTS.json | https://raw.githubusercontent.com/teygu/teygu-secp256k1-quantum-research/8e8210f59fecf52690fddc400d157cbb72c987af/ibm-fez-qpu/LIVE_QPU_RESULTS.json | 9579 | 7d6b88e6189570ac034eba8c232f553f4c651b750fdba17929fa096fbd45b8bb |
+| ibm-fez-qpu/VERIFICATION.json | https://raw.githubusercontent.com/teygu/teygu-secp256k1-quantum-research/8e8210f59fecf52690fddc400d157cbb72c987af/ibm-fez-qpu/VERIFICATION.json | 1526 | beebc19f06c11d6b3708ec0025b83210fc1195b6ea18982aee0b4c75f1914dba |
+| ibm-fez-qpu/RAPOR_CANLI_IBM_QPU_STAGE8_TR.md | https://raw.githubusercontent.com/teygu/teygu-secp256k1-quantum-research/8e8210f59fecf52690fddc400d157cbb72c987af/ibm-fez-qpu/RAPOR_CANLI_IBM_QPU_STAGE8_TR.md | 4287 | 6f23a23c68fb8d1e9cf135f1f833fd1e4fdb99d601833be3c663fe5addd59388 |
+| ibm-fez-qpu/SHA256.json | https://raw.githubusercontent.com/teygu/teygu-secp256k1-quantum-research/8e8210f59fecf52690fddc400d157cbb72c987af/ibm-fez-qpu/SHA256.json | 582 | 106ecac4d56c1fffb2a3a86fcf20ab63acd5af3634e62cd0b635800f83ab19bf |
+
+텍스트로만 읽은 코드(실행하지 않음). 읽기 위해 .txt 접미사로 잠시 저장했다가, "데이터·결과·README만 받는다" 규칙에 맞추려고 읽은 뒤 지웠다. 내용은 git blob SHA와 sha256으로 고정한다:
+
+| 파일 | URL | 크기(B) | sha256 | git blob SHA |
+|:--|:--|--:|:--|:--|
+| ibm-fez-qpu/run_live_ibm_stage8_metal.py | https://raw.githubusercontent.com/teygu/teygu-secp256k1-quantum-research/8e8210f59fecf52690fddc400d157cbb72c987af/ibm-fez-qpu/run_live_ibm_stage8_metal.py | 34950 | a34f3cf8624b30befb1e3ecbe281115f51b42481a0d1afe3f60cc61dd1c06258 | 58138ff66b252b7b2721768abcd9891c191177a8 |
+| ibm-fez-qpu/test_ibm_fez_verification.py | https://raw.githubusercontent.com/teygu/teygu-secp256k1-quantum-research/8e8210f59fecf52690fddc400d157cbb72c987af/ibm-fez-qpu/test_ibm_fez_verification.py | 6794 | c7f2dcb3697da2af0bff20aba640738cc574578dd9063478737abccfeba659bb | 8ec04fe0f344765309de998ccf3d0c907befef51 |
+
+받지 않은 파일: stage7/, stage8/, qldpc-resource-proof/ 전체(평가 대상 실험 1과 무관한 코드·Lean·Metal), README_TR.md, CITATION.cff, LICENSE, Makefile, .gitignore.

@@ -43,19 +43,24 @@ class Scorer:
         self.u = u
         half = int(np.ceil(w * n / self.M))
         self.offs = np.arange(-half, half + 1)
-        # c window and the j-side factor do not depend on v or d: precompute per shot
-        c0 = np.rint(u * n / self.M).astype(np.int64)
-        self.C = (c0[:, None] + self.offs[None, :]) % n           # (N, W)
-        self.A = fejer(self.M, self.C / n - u[:, None] / self.M)  # (N, W)
+        self.c0 = np.rint(u * n / self.M).astype(np.int64)
+        # j-side factor depends only on u: cache as float32 (C is recomputed per chunk)
+        self.A = np.empty((len(u), len(self.offs)), dtype=np.float32)
+        for s in range(0, len(u), 2000):
+            C = self._C(s, s + 2000)
+            self.A[s:s + 2000] = fejer(self.M, C / n - u[s:s + 2000, None] / self.M)
+
+    def _C(self, a, b):
+        return (self.c0[a:b, None] + self.offs[None, :]) % self.n
 
     def score(self, v, d, chunk=2000):
         M, n = self.M, self.n
         tot = 0.0
         for s in range(0, len(v), chunk):
-            C = self.C[s:s + chunk]
+            C = self._C(s, s + chunk)
             ph = ((C * d) % n) / n
             B = fejer(M, ph - v[s:s + chunk, None] / M)
-            tot += float((self.A[s:s + chunk] * B).sum())
+            tot += float((self.A[s:s + chunk].astype(np.float64) * B).sum())
         return tot * M * M / n / len(v)
 
 
