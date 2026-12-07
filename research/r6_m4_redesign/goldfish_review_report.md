@@ -1527,3 +1527,177 @@ With H-direct's margins (K-median 0.103, ×2 0.021; W7 §12), a fixed-N protocol
 *   ***Justification:*** Valid.
 *   ***Proposed Edit:*** §1 QPU cell reduced; details live in §7.2 item 7.
 
+## Round 5
+
+- Findings: 20 (Blocker 0, Major 8, Nit 12). Reviewers not run: none.
+- Clean round: No (8 Major before fixes). All findings resolved by PROPOSE FIX. Round 5 is the cap; these fixes were not re-reviewed.
+
+### [Issue codebase_details-5-1] [`codebase_details`] - Severity: Major
+*   **Affected Scope:** Lines 6, 52, 398, 417 (REPORT_M4_재설계.md, round-5 line numbers) (Status header; §0.3 glossary (실행자/분석자/심판); §7.2 item 9; §7.3 step 1)
+*   **Discrepancy Description:** The blinding procedure's analyst allow-list is internally inconsistent and too short to run the analyst tool. Lines 6 and 52 still say the analyst gets only analyst_view.json and the shot files. Line 398 adds only prereg_rule_s.json, rule_s.py and decoder.py. Line 417 asks the analyst to run analyze, which lives in w7_campaign/user_tools/campaign_tools.py, and that file needs more than any of these lists. Its import chain is: campaign_tools.py line 35 imports w7lib; w7lib.py lines 37-39 import rule_s, decoder and dmsim; dmsim.py line 24 imports r1lib; w7lib.py line 90 calls _w6a_table() at import time, which opens w6_rigorous/out/s7_recommend.json (line 47). w7lib.py line 24 also hardcodes an absolute ROOT path for all track directories, and the frozen, hash-pinned rule_s.py line 44 hardcodes an absolute W2 path. The minimal analyst environment is therefore campaign_tools.py, w7lib.py, rule_s.py, prereg, decoder.py, dmsim.py, r1lib.py, s7_recommend.json, numpy/scipy, and either the same absolute directory layout or a manual sys.path setup. The report states none of this.
+*   **Rationale:** The report says blinding holds only if a separate analyst receives only allow-listed files (line 398), and step 1 asks the user to decide whether to appoint one. A separate analyst on another machine who receives the listed files cannot run analyze: the import fails, or the hardcoded paths do not exist. The operator would then have to add files ad hoc. Those added files would also be outside the v4 step-3(a) automated leak scan, which covers 'analyst and public files'. campaign_tools.py, w7lib.py and r1lib.py are not hash-pinned (§6.3 line 320; HASHES_2026-12-07.sha256 lists dmsim.py but not r1lib.py), so they are also not 'hash-pinned public code' as line 398 requires. Round 4 fixed only line 398 (goldfish_review_report.md line 1336). Lines 6 and 52 were left as they were, and the import-time dependencies were not covered.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid (same as design-5-3); three inconsistent allowlist statements unified.
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue codebase_details-5-2] [`codebase_details`] - Severity: Major
+*   **Affected Scope:** Lines 320, 332-336, 419 (item b) (REPORT_M4_재설계.md, round-5 line numbers) (§6.3 W7 campaign v3 (normative sources, N_T rule); §7.3 step 3(b))
+*   **Discrepancy Description:** The report names campaign_v3.json and w7lib.py as the normative N_T rule and points to campaign_v3.json protocol.rule_NT.sd_interpolation for the sd interpolation (line 334). The code does not read those values from campaign_v3.json. At import, w7lib.py lines 84-90 load the power-law exponent and prefactor and the 8 (eta, sd) interpolation points from w6_rigorous/out/s7_recommend.json. rule_NT (lines 93-110) uses those module constants. s7_recommend.json is not hash-pinned in campaign_v3.json: grep finds only the string 'W6a s7_recommend.py (pre-registered there)' at line 265. It is not in HASHES_2026-12-07.sha256 either. The values agree today (s7_recommend.json lines 535-608 match campaign_v3.json lines 282-306). Even so, the tool's decision function depends on an unpinned W6a output file.
+*   **Rationale:** Step 3(b) asks only that the w7lib.py and user-tool hashes be pinned in the v4 registration. Under the report's own pass criterion, pinning those two files does not fix the N_T decision. If s7_recommend.json is regenerated or edited (it sits in a track out/ directory that run_all_v2.sh rewrites), the N_T chosen for a hardware run changes, while the published registration file still shows the old constants. This affects options [나] and [다] in step 2, where N_T is a pre-registered decision taken from KAT data.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid. w7lib reads the rule_NT constants from the unpinned w6_rigorous/out/s7_recommend.json.
+*   ***Proposed Edit:*** §6.3 notes it; s7_recommend.json sha256 added to HASHES_2026-12-07.sha256; step 3(b) requires pinning or reading constants from the registration with a load-time hash check.
+
+### [Issue codebase_details-5-3] [`codebase_details`] - Severity: Major
+*   **Affected Scope:** Lines 129-130, 422 (step 6 [가]) (REPORT_M4_재설계.md, round-5 line numbers) (§1 하드웨어 설계 권고 (H-direct + 고정 N); §7.3 step 6)
+*   **Discrepancy Description:** The recommended default's cost (135,668 shots, 49.0 s base, 198.3 s pessimistic per-PUB, about 3.5/3.2 ms per-shot thresholds, '[가] 약 49 s') comes from w7_campaign/s5_hdirect.py. That script's job structure is never stated in the report. Lines 84-86 shrink Job A's KATs to 2 x 4,096 ('W5 N_A'); calibration stays at CALA/CALB x 8,192; B is 12 x 8,192 + 2 x 2,048; there is one H-direct duration of 42.7 µs, and the pessimistic duration is 86.2 µs, not the 104-106 µs given in §0.3 line 86. The robustness claim on line 129 ('×1.5 ... N ≤ 8,192에서 P(10개 모두) 1.000') is the targets-only fixed-N evaluation, with no KAT gate. With the 4,096-shot KATs this budget assumes, the ×1.5 per-key P(cert) for KAT key 2 is only 0.867 (key 3: 0.995), from w7_campaign/out/s5_hdirect.json, K-median-x1.5 at N=4096. Both KATs would PASS in only about 86 % of runs.
+*   **Rationale:** Fixed N is recommended over L-direct adaptive mainly because fixed N covers ×1.5 at P=1.000, where the adaptive design always stops (§1 line 129). The quoted cost, however, belongs to a plan whose KAT stage is too short at ×1.5. If the yet-undefined fixed-N gate (step 3(h)) requires KAT PASS, about 14 % of ×1.5 runs stop before Job B. If the KATs are run at 8,192 shots to avoid this, the plan has about 143,860 shots and costs about 51 s, not 49.0 s. A reader rebuilding the plan from §6.3's Job A (KAT 2 x 8,192) cannot reproduce 135,668 shots. Round 4 swapped in the s5_hdirect.json number but did not disclose these assumptions or the conflict with the ×1.5 claim.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid (same as design-5-2); job composition and durations were missing.
+*   ***Proposed Edit:*** §1 states the s5_hdirect.py composition (probes 8,692; A = KAT 2×4,096 + CAL 2×8,192; B = 12×8,192 + 2×2,048; 42.7 / 86.2 µs) and 5 s-overhead thresholds.
+
+### [Issue comprehension-5-1] [`comprehension`] - Severity: Major
+*   **Affected Scope:** Lines 129-130 (also 418 option [가], 422 QPU '[가] 약 49 s') (REPORT_M4_재설계.md, round-5 line numbers) (§1 하드웨어 설계 권고 (H-direct + 고정 N))
+*   **Discrepancy Description:** The cost and success figures given for the recommended default (H-direct, fixed N_T = 8,192) come from two different plans, and neither plan is described in the report. (1) The cost '135,668샷에 49.0 s' comes from s5_hdirect.py, whose Job A runs the KATs at 4,096 shots each instead of 8,192 (lines 85-86: 'Job A: KATs x 4,096 (W5 N_A)'), so Job A = 2 x 4,096 + CAL 2 x 8,192 = 24,576. The report gives no Job A composition for this plan. A reader who uses the §6.3 table (Job A = 32,768) gets 8,692 + 32,768 + 102,400 = 143,860 shots, not 135,668. (2) The success claim '×1.5 ... N ≤ 8,192에서 P(10개 모두) 1.000' comes from fixed-N tables over the targets only, with no KAT gate. Yet the costed plan includes a KAT gate at 4,096 shots, and its pass rule is not defined (it is listed as v4 item (h)). Under ×1.5, H-direct's worst-key N90 is 4,371 and P(all 10) at 4,096 is 0.518 (W6a RESULTS §5.3), so a 4,096-shot KAT gate cannot be assumed to pass every time. The plan-level success at ×1.5 is therefore unknown, but the report presents it as 1.000. It then compares this with the end-to-end result for L-direct ('L-direct 적응형 캠페인은 ×1.5에서 매번 STOP한다'), so the two sides are not measured the same way.
+*   **Rationale:** This paragraph is the main evidence for the recommended hardware design. A fresh reader cannot reproduce the 135,668-shot / 49.0 s figure from the report, and will read the 1.000 at ×1.5 as the success probability of the whole recommended plan. Evidence: w7_campaign/s5_hdirect.py lines 83-89 (Job A KAT shots overridden to 4,096); w7_campaign/out/s5_hdirect.json budget_fixed_N['8192'] = 135,668 shots / 49.04 s; w7_campaign/RESULTS.md §12 (tables are fixed N, 2,000 trials per key, targets only); w6_rigorous/RESULTS.md §5.3 (H-direct ×1.5: N90 4,371, P(all10)@4,096 = 0.518). This is separate from the settled 'H-direct has not reached M4R' item: the problem here is that the report's own numbers for the plan are mislabelled and cannot be reconstructed.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid (same as design-5-2).
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue design-5-1] [`design`] - Severity: Major
+*   **Affected Scope:** Lines 422 (with 52, 56) (REPORT_M4_재설계.md, round-5 line numbers) (§7.3 step 6 — final exam / Heilmeier Metrics)
+*   **Discrepancy Description:** The final hardware exam says '표적 10개 모두 인증, 무효 없음 = 성공' (all 10 targets certified, nothing invalidated = success). But §0.3 (line 56) defines 인증 as the rule declaring a key, and a wrong declaration counts as a 거짓 인증 (false certification). Read literally, a run in which a target is certified to the wrong key counts as success. None of the pre-declared outcome categories (성공 / 부분 결과 / 결론 없음, i.e. success / partial result / inconclusive) covers a false certification that the referee finds on hardware. Yet that is the single outcome rule S exists to bound, and the only direct hardware evidence that the law lies outside classes (i)/(ii) (§7.2 item 3).
+*   **Rationale:** The tool already separates the cases: w7_campaign/user_tools/campaign_tools.py lines 301-305 (referee_targets) emits CERTIFIED_CORRECT / FALSE_CERTIFICATION / NOT_CERTIFIED and counts n_false. The report's own exam does not use these categories, and the same cell forbids 'reanalysis outside the pre-registered rules'. So if a false certification occurs, there is no pre-registered way to report it, and a reader could legitimately call such a run a success.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid. The final exam counted a wrong-key certification as success.
+*   ***Proposed Edit:*** §7.3 step 6: success = referee CERTIFIED_CORRECT for all 10, n_false = 0, no invalidation; any false certification = reported failure (evidence of class violation or pipeline error); partial only without false certification.
+
+### [Issue design-5-2] [`design`] - Severity: Major
+*   **Affected Scope:** Lines 128-131, 418, 422 (REPORT_M4_재설계.md, round-5 line numbers) (§1 hardware recommendation; §7.3 steps 2 and 6)
+*   **Discrepancy Description:** The recommended default [가] (H-direct, fixed N_T = 8,192) is justified mainly by robustness: P(all 10) = 1.000 at ×1.5, against L-direct's certain STOP. That figure covers Job B alone. The plan that is costed (135,668 shots, 49.0 s) also contains a Job A whose KATs run at only 4,096 shots: w7_campaign/s5_hdirect.py lines 85-86 ('Job A: KATs x 4,096 (W5 N_A)'), and 135,668 = 8,692 probe shots + 24,576 in Job A + 102,400 in Job B. At ×1.5 and N = 4,096, s5_hdirect.json gives P(cert) of 0.867 for key 2 and 0.995 for key 3. The only gate ever registered for 4,096-shot H-direct KATs is W5's (w5_campaign/RESULTS.md §5). That gate sends NOT_CERTIFIED to A' and otherwise STOPs. A' is neither in [가] nor in its cost. Under a 'both KATs PASS' gate, the end-to-end ×1.5 success is about 0.86, not 1.000. Also, the step-6 mid-term exam is written only for the adaptive path (it refers to A' and the N_T decision), so the recommended default has no mid-term exam. I am not re-raising the deferral of the fixed-N gate. The point is that the report's quantitative claim already assumes a gate that never blocks on NOT_CERTIFIED.
+*   **Rationale:** Step 2 asks the user to choose among [가]/[나]/[다] on the basis of this comparison. L-direct's ×1.5 STOP is itself mostly a KAT-gate effect: A' KAT not certified in 79.7% of runs (W7 §6). So the comparison sets a gated campaign against an ungated single job. [가] probably still wins, but the stated margin is not what the costed plan delivers.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid. The 1.000 figure is target-only without a KAT gate; the costed plan runs KATs at 4,096 (×1.5 key-2 P = 0.867, ≈86 % both PASS).
+*   ***Proposed Edit:*** §1 labels the figure, states end-to-end success is not simulated, and requires v4 to raise KATs to 8,192 or register a non-blocking gate; step 3 (h) adds end-to-end OC simulation; step 6 adds a fixed-N mid-term exam.
+
+### [Issue design-5-3] [`design`] - Severity: Major
+*   **Affected Scope:** Lines 6, 398, 417 (REPORT_M4_재설계.md, round-5 line numbers) (§7.2 item 9 (analyst allowlist); §7.3 step 1)
+*   **Discrepancy Description:** The report says blinding holds if the analyst receives only allowlisted files: analyst_view.json, the shot files, and the hash-pinned code prereg_rule_s.json, rule_s.py and decoder.py. Step 1 asks the user to decide whether a separate analyst will run `analyze` for each job. The current tool cannot run from that allowlist. campaign_tools.py line 35 imports w7lib at module level. w7lib.py lines 24-39 hard-code the author's absolute repo paths and put w6_ldirect (which contains referee_sealed/) and r1_qasm_audit on sys.path. It also imports dmsim at load time and defines SIM_TRUTH and sim_truth() (lines 53, 492), which derive the keys from noiseless simulation. In practice the analyst needs the repo tree, and the repo holds the key mappings.
+*   **Rationale:** W7's isolation check (w7_campaign/RESULTS.md §8) only recorded files opened through builtins.open. Python module imports do not go through builtins.open, so the check never saw the code dependencies, and the allowlist in line 398 lists only opened data files plus three modules. Step 3(a) ('허용 목록 절차', the allowlist procedure) and 3(i) do not include making the analysis runnable in isolation. Without that work the step-1 option 'have a separate analyst' is not actually available, and blinding is part of the stated objective (line 23, '블라인드로').
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid. analyze imports w7lib, which pulls dmsim, the w6_ldirect path and s7_recommend.json and contains absolute paths; W7's isolation check only traced builtins.open.
+*   ***Proposed Edit:*** §7.2 item 9 states the real closure and that the current tool cannot run from the allowlist; header and glossary point to item 9; step 3(a) requires an analyst-only module with path arguments and an import/open closure audit as pass criterion.
+
+### [Issue zoom_out-5-1] [`zoom_out`] - Severity: Major
+*   **Affected Scope:** Lines 127-131, 418-419 (related: 120, 122, 388, 393) (REPORT_M4_재설계.md, round-5 line numbers) (§1 하드웨어 설계 권고; §7.3 steps 2-3)
+*   **Discrepancy Description:** The hardware menu offers [가] H-direct fixed N, [나] L-direct adaptive (v3->v4) and [다] H-direct adaptive. It leaves out L-direct + fixed N, which pairs the only M4R-verified design with the simple protocol the report itself recommends. W7 already computed this option and the report never mentions it. In w7_campaign/out/s3_oc.json (fixed_N block, N = 16,384, 2,000 trials/key), P(all 10) is: K-median 1.0, K-layered 0.9975, K-good / K-slow / K-mcm3 / K-mcm5 1.0, x1.5 / x2 / x2.5 0.0. That is effectively the same as the registered adaptive protocol (W7 RESULTS §6: 1.0000, 0.9978, 1.0000 x4, 0 x3).
+*   **Rationale:** The adaptive machinery buys no simulated coverage over a fixed 16,384: A', the η̂->N_T table with sd interpolation, the static and dynamic N_T caps, the A-B gap rule, Job C, and the per-N_T max_execution_time table. It only saves about 30 QPU s in K-median (W7 §5: 53.4 s mean vs 84.4 s for A->B(16,384)) against a 480 s limit, which is premature optimization. It is also the source of the budget fragility the report flags in line 122 and §7.2 item 7. The v3 worst path (569,844 shots) exceeds 480 s above 0.821 / 0.751 ms per shot, which is below R5's recorded 1.03-1.28 ms. A->B(16,384) (242,164 shots, W7 §5 table) exceeds it only above about 1.8-1.9 ms per shot (my arithmetic, same R5 model, 2 s overhead). The registered hard caps for P1+P2+P3+A+B(16,384) sum to 8+15+30+58+287 = 398 s <= 480 s (campaign_v3.json lines 1015-1033), so the overrun scenario in item 7 disappears. Compared with [가], this option needs no A/B reinterpretation, no new table-keyed compiler or library (item h), and no rule-S A-G re-verification of an unverified design. The accepted risk that the hardware design has not reached M4R would not arise. The trade-off is real and belongs to the user's step-2 decision: like [나], it does not cover x1.5, whereas H-direct at fixed 8,192 does (W7 §12).
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid. L-direct + fixed N (the verified design with the simple protocol) was missing.
+*   ***Proposed Edit:*** §1 adds the option with W7 fixed-N OC (N = 16,384: K-median 1.0, K-layered 0.9975, ×1.5 0; N = 40,960: ×1.5 0.990) and costs (84.4 / 265.0 s; 176.4 / 443.5 s) and the KAT-gate caveat; step 2 option [라]; time and QPU estimates.
+
+### [Issue codebase_details-5-4] [`codebase_details`] - Severity: Nit
+*   **Affected Scope:** Lines 388 (REPORT_M4_재설계.md, round-5 line numbers) (§7.2 item 4 (절차의 보수성))
+*   **Discrepancy Description:** The sentence 'same noise, fixed N = 40,960 gives P(all 10) 0.990, and that path's cost (188.6 s) is within budget' puts two different paths together. The 0.990 is W7's targets-only fixed-N value, with no KAT gate (W7 RESULTS §6 line 119). The 188.6 s is the gated A -> A' -> B(40,960) path (W7 §5, V-eval2 §6). A fixed-N path with no escalation, A -> B(40,960), costs 176.4 s (V-eval2 §6 table).
+*   **Rationale:** Under the gate, the ×1.5 run stops after A' in 79.7 % of cases, so the 0.990 does not apply to the path whose cost is quoted. A reader checking the arithmetic will not find which path is meant.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue codebase_details-5-5] [`codebase_details`] - Severity: Nit
+*   **Affected Scope:** Lines 331, 336-337, 422 (REPORT_M4_재설계.md, round-5 line numbers) (§6.3 진행 규칙 / 예산 가드; §7.3 step 6 outcomes)
+*   **Discrepancy Description:** Three branches of the registered logic are missing or loosely worded. (1) Line 331 says 'A'에서 ... PASS가 아니면 STOP'. The code requires both KATs to PASS (w7lib.gate_decision lines 274-284). (2) After A', N_T = max(16,384, table) is replaced by STOP when the effective cap is below 16,384 (line 278: 'max(nt, N_A2) if N_A2 <= cap else None'). (3) The budget guard is re-evaluated before A' and before B, with different remaining-cost sets (dynamic_cap lines 458-472, stages A/A2/B; W7 checklist item 14). No code or document defines the outcome when the stage-B re-check returns a cap below the N_T already chosen: referee_kat (campaign_tools.py lines 284-290) has no such branch. Step 6's outcome list names only 'A 전에 예산 가드 상한 0'.
+*   **Rationale:** Step 6 says no re-analysis is allowed outside the pre-registered rules. An operator who meets cap < N_T before Job B therefore has no registered action: lowering N_T, stopping, and proceeding all have different validity and budget consequences. This is the same class of gap as the round-4 step-6 finding, for a branch that finding did not cover.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §6.3: both KATs must PASS after A'; STOP if the cap after A' is below 16,384; the guard is re-evaluated before A' and B.
+
+### [Issue comprehension-5-2] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 422 (REPORT_M4_재설계.md, round-5 line numbers) (§7.3 단계 6 합격 기준)
+*   **Discrepancy Description:** The mid-term exam ('Job A(확대했다면 A')가 KAT 둘 다 PASS, 카나리아 정상, N_T 결정으로 끝난다. A에서 경보 없이 미인증이면 ... A'로 간다') describes only the adaptive v3 path. Under the recommended default [가] (fixed N) there is no A' and no N_T decision (line 130), so the recommended plan has no stated mid-term exam.
+*   **Rationale:** Heilmeier asks for explicit mid-term and final exams. A reader following the recommended default cannot tell what counts as passing Job A. The fixed-N gate rule is listed in step 3(h), but step 6 does not point to it.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Step 6 adds a fixed-N mid-term exam.
+
+### [Issue comprehension-5-3] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 6, 52, 398 (REPORT_M4_재설계.md, round-5 line numbers) (머리말 열람 범위, §0.3 실행자·분석자·심판, §7.2 항목 9)
+*   **Discrepancy Description:** Three different allowlists for the analyst appear. Line 6 says 'analyst_view.json과 샷 파일'; line 52 says '샷 파일과 analyst_view.json만'; line 398 adds code ('prereg_rule_s.json, rule_s.py, decoder.py'). None of the three includes w7_campaign/user_tools/campaign_tools.py, which defines analyze(), or w7lib.py, which campaign_tools.py imports. The analyst needs both to run the analysis the report assigns to them.
+*   **Rationale:** The report says blinding holds only if the analyst gets nothing beyond the allowlist, so the allowlist must be one consistent and complete list. Evidence: campaign_tools.py line 207 'def analyze', line 35 'import w7lib as L'; w7_campaign/RESULTS.md §8 (analyst runs `analyze`). w7lib.py contains only paths to the sealed files, not the file-to-key mapping, so this is a completeness problem, not a leak.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue comprehension-5-4] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 388 (REPORT_M4_재설계.md, round-5 line numbers) (§7.2 항목 4 절차의 보수성)
+*   **Discrepancy Description:** '같은 잡음에서 고정 N = 40,960이면 P(10개 모두)가 0.990이고, 그 경로의 비용(188.6 s)도 예산 안이다.' 188.6 s is the cost of A → A' → B(40,960), the v3 worst allowed path. A fixed-N plan has no A'; A → B(40,960) costs 176.4 s (V-eval2 §6 table). The text does not say which path 'that path' refers to.
+*   **Rationale:** A reader cannot tell whether 188.6 s is the cost of a fixed-N plan or of the adaptive procedure forced to 40,960 after A'. The figure is conservative, so this is a clarity issue only.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** Same edit.
+
+### [Issue comprehension-5-5] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 135, 144 (REPORT_M4_재설계.md, round-5 line numbers) (§1 새로 알게 된 것, §2 배경)
+*   **Discrepancy Description:** 'R1이 잰/맞춘 η ... 96개 설정에서 0.0144 이하' sits next to the surrogate's 'K-median에서 η ≈ 0.002 / η(균일) 최소 0.0019' without saying (a) which η definition R1 used, or (b) that 0.0144 is the maximum over all 96 R1 settings, including faster or better ones (R1 RESULTS line 116: budget-type 'fast' settings), while 0.0019 is K-median only. Read quickly, 'same size, 0.0144 vs 0.002' looks like a contradiction.
+*   **Rationale:** §0.3 defines η(균일), η* and η̂, but 'R1's η' is not mapped to any of them. Per research/r1_qasm_audit/RESULTS.md line 103, R1's η is a fit to ηP_ideal + (1−η)U, i.e. the same as η(균일).
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §1 says 0.0144 is the maximum over 96 R1 settings incl. better devices.
+
+### [Issue comprehension-5-6] [`comprehension`] - Severity: Nit
+*   **Affected Scope:** Lines 196 (REPORT_M4_재설계.md, round-5 line numbers) (§3.5 표)
+*   **Discrepancy Description:** The row label 'H-direct / T5 / (4,4) (§8 변형)' cites '§8', but the report has no §8. It means SPEC §8. Elsewhere the report writes 'SPEC §8'.
+*   **Rationale:** A reader looking inside the report for '§8' will not find it.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §3.5 row label 'SPEC §8 변형'.
+
+### [Issue design-5-4] [`design`] - Severity: Nit
+*   **Affected Scope:** Lines 388 (REPORT_M4_재설계.md, round-5 line numbers) (§7.2 item 4)
+*   **Discrepancy Description:** '같은 잡음에서 고정 N = 40,960이면 P(10개 모두)가 0.990이고, 그 경로의 비용(188.6 s)도 예산 안이다' (at the same noise, fixed N = 40,960 gives P(all 10) 0.990, and that path's cost, 188.6 s, is within budget). 188.6 s is the A → A' → B(40,960) path. A fixed-N campaign has no A', so its cost is A → B(40,960) = 176.4 s (pessimistic per-PUB 443.5 s), per V-eval2 §6 table.
+*   **Rationale:** Small mislabel. The conclusion (within budget) is unchanged, but the figure points to a different path.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §7.2 item 4 uses A → B(40,960) = 176.4 s (443.5 s pessimistic per-PUB) and labels 0.990 as target-only.
+
+### [Issue design-5-5] [`design`] - Severity: Nit
+*   **Affected Scope:** Lines 130 (REPORT_M4_재설계.md, round-5 line numbers) (§1 H-direct fixed-N budget)
+*   **Discrepancy Description:** The break-even per-shot cost for the H-direct fixed-N path ('약 3.5 ms (PUB마다 약 3.2 ms)') is given only for the 2 s sub-job overhead. With 5 s overhead it is about 3.35 ms (one sub-job per job) and 2.65 ms (one per PUB): (480 − 25)/135,668 and (480 − 120)/135,668, with 5 jobs and 24 PUBs. §7.2 item 7 gives both overhead cases for L-direct.
+*   **Rationale:** An inconsistent presentation of the same kind of threshold. The impact is low because both values sit far above the R5 figure of 1.03-1.28 ms.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §1 adds 5 s-overhead thresholds (~3.35 / ~2.65 ms).
+
+### [Issue design-5-6] [`design`] - Severity: Nit
+*   **Affected Scope:** Lines 25-34 (REPORT_M4_재설계.md, round-5 line numbers) (§0.2 — Heilmeier 'Impact')
+*   **Discrepancy Description:** The 'who cares / what difference' question is answered only with what the user receives (circuits, rule, procedure) and with what is new compared with prior work. The report does not say what a hardware success or failure would change: for example, how M4R connects to the original package's later milestones (M5-M9, mentioned only at line 16), or which next decision depends on the result.
+*   **Rationale:** The Heilmeier standard requires an explicit 'if successful, what difference will it make'. A fresh reader cannot tell why this benchmark matters beyond the deliverables.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §0.2 states what hardware success or failure would mean, incl. the link to M5–M9.
+
+### [Issue zoom_out-5-2] [`zoom_out`] - Severity: Nit
+*   **Affected Scope:** Lines 130, 419 (step 3 item i, listed as 공통), 422 (REPORT_M4_재설계.md, round-5 line numbers) (§1 고정 N 설명; §7.3 steps 3 and 6)
+*   **Discrepancy Description:** Line 130 says fixed N removes A', the η̂->N_T table, the budget-guard N_T cap, the A-B gap problem and Job C. But the fixed-N options still carry three adaptive-era parts. (1) The costed [가] plan (s5_hdirect.json, 135,668 shots / 49.0 s, built by s5_hdirect.py line 84 via jobs_for_path) still includes probes P1-P3 (8,692 shots, three extra jobs), which exist to feed probe_fit / budget_guard. (2) Step 3 item (i) lists independent verification of the 'probe_fit·budget_guard 산술' as common to all options. (3) The step 6 interim and final criteria are written for v3: '확대했다면 A'', 'A에서 경보 없이 미인증이면 ... A'로 간다', 'A 전에 예산 가드 상한 0'.
+*   **Rationale:** For [가] the report's own break-even is about 3.5 ms per shot, roughly 3x R5's highest recorded value. A predictor fitted on probes therefore protects nothing that Job A's own reported usage plus per-job max_execution_time does not already cover. Yet it adds a component to verify independently and extra steps to the user checklist (W7 RESULTS §9 items 10 and 14). This is YAGNI on the recommended path, and it contradicts line 130.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §1 and step 3(h): probes and budget guard optional under fixed N.
+
+### [Issue zoom_out-5-3] [`zoom_out`] - Severity: Nit
+*   **Affected Scope:** Lines 131, 419 (item h) (REPORT_M4_재설계.md, round-5 line numbers) (§1 대가; §7.3 step 3 (h))
+*   **Discrepancy Description:** The report says H-direct needs a '치환표 열쇠 컴파일러와 라이브러리(W4·W1c 블록 재색인)' but does not name the existing components to reuse. w6_ldirect/compile_strict.py already implements table-keyed block selection. It hard-codes LIB_PATH / LIB_SHA256 (lines 33-34) and policy='L-direct' (line 202), and picks the minimum-cost placement over all 24. w6_ldirect/s0_build_lib.py already re-indexes the W4 cache. For H-direct, the b-stages use the identical L-direct library, and the a-stage tables are the same for every Q (V-eval2 §2 metamorphic check). R-variant a3 blocks exist for only 6 of 24 T5 placements (W1c RESULTS lines 12 and 90), so the placement rule must be restricted.
+*   **Rationale:** A parallel compiler would duplicate code that V-eval2's criterion-A instrumentation (e1_A_trace.py, which hooks mkpt, public_point, label_of, table_key and load_library) already targets. Parameterizing the existing compiler keeps the A audit reusable as is. The placement restriction is the only non-trivial change. It is worth stating because it breaks W6b's 'same placement rule as W4' invariance and is the likely place for an error.
+*   ***AI Suggestion:*** PROPOSE FIX
+*   ***Justification:*** Valid.
+*   ***Proposed Edit:*** §1 and step 3(h) name compile_strict.py and s0_build_lib.py for reuse.
+
+
+## Loop outcome
+
+- Rounds run: 5 of 5 (cap). Reviewers not run in any round: none.
+- Converged: **no**. No round was clean (Blocker/Major counts before fixes: R1 1/33, R2 0/15, R3 0/8, R4 0/5, R5 0/8). Total findings: 69, 57, 29, 26, 20 (201).
+- Trend: early rounds found factual and citation errors (wrong sources, mixed margin scales, leaked file-to-key mapping); later rounds found operational gaps in the proposed hardware path (budget hard caps, gate rules, analyst tooling, option coverage). The milestone verdict itself was not changed by any finding.
+- Decision at cap: accepted under the user's standing instruction "자동승인으로 연구를 진행한다" (2026-12-07). The round-5 fixes were applied but not re-reviewed.
+- Open items carried forward (all recorded in the report, not resolved here): the seven auto-approved interpretation decisions await user confirmation (report §4, §7.3 step 1); campaign v4 items (a)–(k) (report §7.3 step 3); human review of THEOREM.md §1–§4 (step 5); one declined Nit (zoom_out-2-9).
+- Mapping redaction: arrow-form file-to-key mappings and the key-order sequence quoted by reviewers are replaced with "[생략]" in this file. All current file IDs are treated as exposed (report §7.2 item 9).
