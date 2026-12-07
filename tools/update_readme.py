@@ -613,8 +613,6 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
         L += [t("#### 그림 {i}. {title}", i=i, title=title), "",
               t("![{title}]({path})", title=title, path=rel(png)), "",
               cap, ""]
-        if entry.get("not_made"):
-            L += ["미작성: " + "; ".join(str(x) for x in entry["not_made"]), ""]
 
     # ---- decisions and limitations
     ms = rel(MILESTONE)
