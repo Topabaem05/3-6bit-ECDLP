@@ -669,8 +669,9 @@ class MyRuleS:
         """full (T, 256) -> min_i log E_ji (T, 10)."""
         full = np.asarray(full, float)
         out = np.empty((full.shape[0], 10))
+        K = len(self.theta)
         for j in range(10):
-            S = np.einsum("tx,nkx->tnk", full, self.LG[j]) + self.logw[None, None, :]
+            S = (full @ self.LG[j].reshape(9 * K, 256).T).reshape(-1, 9, K) + self.logw[None, None, :]
             out[:, j] = _lse(S, axis=2).min(axis=1)
         return out
 
