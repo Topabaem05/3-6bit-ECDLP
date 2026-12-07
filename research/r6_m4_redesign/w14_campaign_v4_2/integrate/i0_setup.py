@@ -97,6 +97,23 @@ def compare():
                          for dp, _dn, fs in os.walk(root) for f in fs}
                 ch[d] = dict(n_changed=len(diff), examples=[names.get(k, "(removed) " + k) for k in diff[:8]])
         res[grp] = dict(unchanged=not ch, changes=ch)
+        if grp == "protected":
+            # rounds that OTHER sessions write while this part runs (current verification rounds, not earlier
+            # rounds): a change confined to them is reported, not attributed to this part
+            conc = ("verification/v_h7plus/", "verification/v_theory42/")
+            outside = {}
+            for d in set(a[grp]) | set(b[grp]):
+                x, y = a[grp].get(d, {}), b[grp].get(d, {})
+                root = os.path.join(R6, d)
+                names = {pkey(os.path.relpath(os.path.join(dp, f), R6)): os.path.relpath(os.path.join(dp, f), R6)
+                         for dp, _dn, fs in os.walk(root) for f in fs}
+                bad = [names.get(k, "(removed)") for k in set(x) | set(y) if x.get(k) != y.get(k)
+                       and not names.get(k, "").startswith(conc)]
+                if bad:
+                    outside[d] = sorted(bad)[:8]
+            res[grp]["concurrent_rounds"] = list(conc)
+            res[grp]["unchanged_outside_concurrent_rounds"] = not outside
+            res[grp]["changes_outside_concurrent_rounds"] = outside
     with open(os.path.join(OUT, "i0_compare.json"), "w") as fh:
         json.dump(res, fh, indent=1, sort_keys=True)
     print(json.dumps(res, indent=1))

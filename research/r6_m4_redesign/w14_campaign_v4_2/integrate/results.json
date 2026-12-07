@@ -1,0 +1,537 @@
+{
+ "format": "w14-integrate-results/2",
+ "part": "integrate (H-D7: DRAFT v4.2 assembly + end-to-end guide runs; round 2 with the orchestrator items 1-6 from V-theory42 round 1)",
+ "date": "2026-12-07",
+ "status": "DONE (simulation and stub only)",
+ "scope": "simulation only; stub IBM runtime + qiskit-aer + exact dmsim laws; nothing submitted to IBM; no credential; no IBM account call; no git; produced and checked by the same model (no person, no independent verifier of this part)",
+ "draft": {
+  "file": "w14_campaign_v4_2/integrate/campaign_v4_2_DRAFT.json",
+  "sha256": "4c30b57eebc8c80376a05106698fef0e1e552fc5a3cf1fbaa7ddf16db563a001",
+  "draft_revision": 2,
+  "n_pins": 71,
+  "pins_ok": true,
+  "caps": {
+   "P1": 21,
+   "P1b": 10,
+   "P2": 3,
+   "PRE": 35,
+   "A": 111,
+   "B": 278
+  },
+  "capB_min": 274,
+  "theory_supplement": {
+   "file": "w14_campaign_v4_2/theory/THEOREM_v4_2.md",
+   "sha256": "68c9b361da4607534e3371d13757b0cf393cb8f04f237a08c6c1b98838b9ccdb",
+   "role": "theory supplement of campaign v4.1 / v4.2 (H-D6 item 5 and the theory part of H-D7 items 3, 4): corrected proposition 2, blocking lemma, v4.1 / v4.2 per-key bounds (Theorems A3.3, B0), KF-G, PUB order, duplicate-key block, randomisation theorem B2, reporting rules, re-blind requirements",
+   "status": "written in the main session with the user's authorisation; verified by v_theory42 round 1 (4 lenses) and a Fable 5.2 Max formula check (SOUND WITH ISSUES); no human review",
+   "pinned_at": "this DRAFT pins the current bytes; the freeze step re-hashes them (a later edit by the orchestrator needs a new DRAFT revision)",
+   "precedence": "where the PART rule note or fragment and THEOREM_v4_2 differ, THEOREM_v4_2 governs (its section 0.3)"
+  },
+  "item5": "written: w14_campaign_v4_2/theory/THEOREM_v4_2.md (theory.supplement), written in the main session with the user's authorisation; verified by v_theory42 round 1 (4 lenses) and a Fable 5.2 Max formula check (SOUND WITH ISSUES); no human review",
+  "frozen": false
+ },
+ "orchestrator_items": {
+  "1_sigma_leak_blocker": {
+   "fix": "F8",
+   "done": true,
+   "evidence": {
+    "v1_tool_sigma_recovered": true,
+    "v2_draft_instance_recoverable": false,
+    "v2_assignments_enumerated": 7257600,
+    "tool_leak_scan": {
+     "n_public_leaves": 1213,
+     "n_salt_dependent": 7,
+     "n_variants": 4,
+     "n_unkeyed_sigma_dependent": 0,
+     "n_forbidden_digests": 29
+    },
+    "injected_leaks_detected": {
+     "v1_unsalted_operator_manifest_sha256": true,
+     "sha256_canonical_sigma_map": true,
+     "sigma_dependent_value_harmless_name": true
+    },
+    "derive_check_negative": {
+     "a_unsalted_manifest_hash_in_block": 1,
+     "b_unsalted_digest_in_text": 1,
+     "c_sigma_seal_changed": 1,
+     "d_psi_seal_changed": 1
+    },
+    "e2e_instances_enumerated": {
+     "h_K-median": {
+      "recoverable": false,
+      "n_public_files": 22
+     },
+     "h_K-layered": {
+      "recoverable": false,
+      "n_public_files": 22
+     },
+     "h_x1.5": {
+      "recoverable": false,
+      "n_public_files": 22
+     },
+     "s1": {
+      "recoverable": false,
+      "n_public_files": 4
+     },
+     "s2": {
+      "recoverable": false,
+      "n_public_files": 4
+     },
+     "s3": {
+      "recoverable": false,
+      "n_public_files": 4
+     },
+     "s4": {
+      "recoverable": false,
+      "n_public_files": 4
+     }
+    }
+   }
+  },
+  "2_split_seals": {
+   "fix": "F9",
+   "done": true,
+   "evidence": {
+    "I41_F9_sigma_seal_absent_until_final_success": true,
+    "I42_F9_sigma_refused_before_commitments_public": true,
+    "I46_F9_audit_records_no_target_key": true,
+    "I47_F10_F9_referee_not_computed_and_binding_mismatch": true
+   }
+  },
+  "3_not_computed": {
+   "fix": "F10",
+   "done": true,
+   "evidence": {
+    "r1": true,
+    "i8_U1": true,
+    "suite": {
+     "I47_F10_F9_referee_not_computed_and_binding_mismatch": true
+    }
+   }
+  },
+  "4_note_fragment_module_theory": {
+   "fix": "F11, F12",
+   "done": true,
+   "evidence": {
+    "J_and_DUP": {
+     "trials": 135000,
+     "reported": 41701,
+     "J": 2055,
+     "J_and_DUP": 15,
+     "rows_rerun": 17,
+     "all_rerun_rows_reproduce": true,
+     "corollary_B2_2_on_every_J_and_DUP": true
+    },
+    "enumeration_ge8_correct": {
+     "n_vectors": 4601,
+     "n_J": 146,
+     "n_J_and_DUP": 90,
+     "J_and_DUP_violating_B2_23": 0,
+     "labels_ok": true
+    },
+    "label_branch": {
+     "B30_duplicate_key_block_and_randomisation": true
+    }
+   }
+  },
+  "5_export_fidelity": {
+   "fix": "F13",
+   "done": true,
+   "evidence": {
+    "I43_F13_B_shot_file_forged_before_publication_INVALID": true,
+    "I44_F13_A_shot_file_forged_gate_STOP": true,
+    "I45_F13_gate_without_refetch_record_STOP": true
+   }
+  },
+  "6_theory_supplement": {
+   "fix": "F14",
+   "done": true,
+   "evidence": {
+    "file": "w14_campaign_v4_2/theory/THEOREM_v4_2.md",
+    "sha256": "68c9b361da4607534e3371d13757b0cf393cb8f04f237a08c6c1b98838b9ccdb",
+    "status": "written in the main session with the user's authorisation; verified by v_theory42 round 1 (4 lenses) and a Fable 5.2 Max formula check (SOUND WITH ISSUES); no human review",
+    "item_5": "written: w14_campaign_v4_2/theory/THEOREM_v4_2.md (theory.supplement), written in the main session with the user's authorisation; verified by v_theory42 round 1 (4 lenses) and a Fable 5.2 Max formula check (SOUND WITH ISSUES); no human review"
+   }
+  }
+ },
+ "fixes": {
+  "n_changed_files": 18,
+  "ids": [
+   "F1",
+   "F2",
+   "F3",
+   "F4",
+   "F5",
+   "F6",
+   "F7",
+   "F8",
+   "F9",
+   "F10",
+   "F11",
+   "F12",
+   "F13",
+   "F14",
+   "F15"
+  ],
+  "unexplained": []
+ },
+ "rule_selftest_v2": {
+  "all_ok": true,
+  "v2": {
+   "J_and_DUP_example": {
+    "outcome": "partial (DUPLICATE_KEY)",
+    "outcome_base": "partial",
+    "flags": [
+     "DUPLICATE_KEY"
+    ],
+    "n_false_removed": 1,
+    "n_correct_removed": 1,
+    "p": "1/1814400"
+   },
+   "not_computed_keeps_statuses_and_outcome": true,
+   "enumeration_ge8_correct": {
+    "n_vectors": 4601,
+    "n_J": 146,
+    "n_J_and_DUP": 90,
+    "J_and_DUP_violating_B2_23": 0,
+    "labels_ok": true
+   },
+   "all_ok": true
+  },
+  "module_sha256": "d955b7a2faf4722503c22aa72ba7f336cda273acfc3e76d18bc3e5573b9b32a7"
+ },
+ "j_and_dup": {
+  "trials": 135000,
+  "reported": 41701,
+  "J": 2055,
+  "J_and_DUP": 15,
+  "rows_rerun": 17,
+  "all_rerun_rows_reproduce": true,
+  "corollary_B2_2_on_every_J_and_DUP": true
+ },
+ "sigma_leak": {
+  "L1_ok": true,
+  "L2_ok": true,
+  "L3_ok": true,
+  "L4_ok": true,
+  "U1_ok": true,
+  "all_ok": true
+ },
+ "sigma_enum_e2e": {
+  "all_clean": true,
+  "n_instances": 7
+ },
+ "honest": {
+  "K-median": {
+   "n_campaigns": 5,
+   "n_success": 5,
+   "n_false_reported_total": 0,
+   "all_steps_ok": true,
+   "n_steps": 158,
+   "seconds": 905.0,
+   "outcomes": [
+    "success",
+    "success",
+    "success",
+    "success",
+    "success"
+   ],
+   "n_certified_correct": [
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "randomisation_p": [
+    "1/3628800"
+   ],
+   "duplicate_flags": 0,
+   "gate_actions": [
+    "RUN_B",
+    "RUN_B",
+    "RUN_B",
+    "RUN_B",
+    "RUN_B"
+   ],
+   "cap_B": [
+    278
+   ],
+   "kfg_logE_A_max": -47.39091511427614,
+   "min_law_margin_nats": 7541.001048936516,
+   "derive_check": {
+    "public": true,
+    "psi_operator": true
+   }
+  },
+  "K-layered": {
+   "n_campaigns": 5,
+   "n_success": 5,
+   "n_false_reported_total": 0,
+   "all_steps_ok": true,
+   "n_steps": 158,
+   "seconds": 904.8,
+   "outcomes": [
+    "success",
+    "success",
+    "success",
+    "success",
+    "success"
+   ],
+   "n_certified_correct": [
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "randomisation_p": [
+    "1/3628800"
+   ],
+   "duplicate_flags": 0,
+   "gate_actions": [
+    "RUN_B",
+    "RUN_B",
+    "RUN_B",
+    "RUN_B",
+    "RUN_B"
+   ],
+   "cap_B": [
+    278
+   ],
+   "kfg_logE_A_max": -42.978141857191076,
+   "min_law_margin_nats": 7602.289904831283,
+   "derive_check": {
+    "public": true,
+    "psi_operator": true
+   }
+  },
+  "K-median-x1.5": {
+   "n_campaigns": 5,
+   "n_success": 5,
+   "n_false_reported_total": 0,
+   "all_steps_ok": true,
+   "n_steps": 158,
+   "seconds": 903.6,
+   "outcomes": [
+    "success",
+    "success",
+    "success",
+    "success",
+    "success"
+   ],
+   "n_certified_correct": [
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "randomisation_p": [
+    "1/3628800"
+   ],
+   "duplicate_flags": 0,
+   "gate_actions": [
+    "RUN_B",
+    "RUN_B",
+    "RUN_B",
+    "RUN_B",
+    "RUN_B"
+   ],
+   "cap_B": [
+    278
+   ],
+   "kfg_logE_A_max": -32.637549837934785,
+   "min_law_margin_nats": 7611.195249444339,
+   "derive_check": {
+    "public": true,
+    "psi_operator": true
+   }
+  }
+ },
+ "suite": {
+  "n_branches": 82,
+  "n_branches_ok": 82,
+  "failed": [],
+  "coverage_missing": [],
+  "all_steps_ok": true,
+  "n_steps": 797,
+  "happy_ok": true,
+  "chunks": 4,
+  "seconds_per_chunk": [
+   403.1,
+   529.9,
+   577.0,
+   1267.8
+  ],
+  "branches": {
+   "B01_preflight_inside_repo_refused": true,
+   "B02_preflight_wrong_sha_nothing_written": true,
+   "B03_preflight_changed_config_refused": true,
+   "B04_run_config_edit_detected": true,
+   "B05_C2_hardened_audit_hash_at_load": true,
+   "B06_api_smoke_detects_052": true,
+   "B07_rehearsal_cannot_submit_to_real_runtime": true,
+   "B08_wrong_public_run_files_refused": true,
+   "B09_probe_fail_closeout": true,
+   "B11_P2_cap_not_honoured": true,
+   "B12_optional_probe_refused_reconcile_skip": true,
+   "B13_remaining_by_name_and_dashboard": true,
+   "B14_prejob_leakage_DNS": true,
+   "B16_prejob_usage_nan_DNS": true,
+   "B17_prejob_verdict_expired": true,
+   "B18_audit_alarm_blocks_submission": true,
+   "B34_same_window_retry_refused_by_rule_H": true,
+   "B19_ambiguous_after_accept_adopted": true,
+   "B20_not_accepted_void_retry": true,
+   "B21_duplicate_submission_earliest_adopted": true,
+   "B23_job_cut_by_cap_closeout": true,
+   "B24_UA_above_cap_B_not_submitted": true,
+   "B26_C3_analyst_directory": true,
+   "B27_C1_decode_changed_after_publication": true,
+   "B27b_C1_wrong_public_commitment": true,
+   "B28_seed_missing_invalidates_B": true,
+   "B29_wrong_submission_order_invalidates_B": true,
+   "B30_duplicate_key_block_and_randomisation": true,
+   "B31_job_B_window_expired": true,
+   "B32_rehearsal_ws_deletion_guard": true,
+   "B37_prepare_retry_level0_needs_new_audit": true,
+   "B38_derive_check_negative_controls": true,
+   "B10r_P1_usage_never_reported_30_reads": true,
+   "B15r_prejob_usage_never_DNS_30_reads": true,
+   "B25r_UA_unreported_counted_cap_plus_tol_30_reads": true,
+   "I01_G1_planted_json_py_in_analyst_dir": true,
+   "I02_G2_shot_file_changed_after_publication": true,
+   "I03_G3_C1_decode_A_KAT_flag_flipped_after_publication": true,
+   "I04_C1c_forged_decode_with_consistent_public_commitments": true,
+   "I05_G5_isa_qasm_copy_changed_after_audit_accepted": true,
+   "I05b_G5b_qpy_swapped_refused": true,
+   "I05c_G5c_qpy_swapped_manifest_rewritten_refused": true,
+   "I06_G6_registration_changed_same_declared_sha_refused": true,
+   "I07_G7_second_submission_of_B_refused": true,
+   "I08_H1_chain_script_changed_after_preflight_refused": true,
+   "I09_H2_run_files_edited_after_publication_refused": true,
+   "I10_H4b_receipt_without_hardened_audit_refused": true,
+   "I11_H7_prejob_other_placement_refused": true,
+   "I12_H8_no_prejob_report_refused": true,
+   "I13_submit_without_confirm_refused": true,
+   "I14_job_B_before_gate_refused": true,
+   "I15_job_A_without_audit_receipt_refused": true,
+   "I16_second_submission_of_A_refused": true,
+   "I17_placement_outside_simulated_region_not_run": true,
+   "I18_probe_F5_cb_rows_permuted": true,
+   "I19_probe_F6_rows_sorted": true,
+   "I20_probe_F7_registers_swapped": true,
+   "I21_C5_P1_usage_NaN_DNS": true,
+   "I37_C5_P2_usage_NaN_DNS": true,
+   "I22_C5_A_usage_NaN_counted_cap_plus_tol": true,
+   "I23_C5_B_usage_NaN_counted_after_B": true,
+   "I24_job_A_cancelled_closeout": true,
+   "I25_job_B_ambiguous_after_accept_adopted_success": true,
+   "I26_PRE_not_accepted_void_retry_START": true,
+   "I27_audit_alarm_KAT_CZ_deleted_closeout": true,
+   "I28_A_registers_swapped_gate_STOP": true,
+   "I29_B_registers_swapped_INVALID": true,
+   "I30_B_cb_bit_order_reversed_INVALID": true,
+   "I32_A_KAT_data_copied_into_KF_gate_STOP": true,
+   "I33_B_target_data_copied_into_KF_replica_INVALID": true,
+   "I34_B_one_target_copied_into_all_targets_duplicate_block": true,
+   "I35_B_target_cb_rows_permuted_not_certified": true,
+   "I38_F2_instance_of_unregistered_rule_refused_at_preflight": true,
+   "I39_F2_changed_reblind_tool_refuses": true,
+   "I40_F1_unpinned_chain_file_refused_at_preflight": true,
+   "I41_F9_sigma_seal_absent_until_final_success": true,
+   "I42_F9_sigma_refused_before_commitments_public": true,
+   "I43_F13_B_shot_file_forged_before_publication_INVALID": true,
+   "I44_F13_A_shot_file_forged_gate_STOP": true,
+   "I45_F13_gate_without_refetch_record_STOP": true,
+   "I46_F9_audit_records_no_target_key": true,
+   "I47_F10_F9_referee_not_computed_and_binding_mismatch": true
+  }
+ },
+ "constants": {
+  "n_literals": 88,
+  "unexplained": 0,
+  "perturbation_ok": true,
+  "n_perturbations": 11
+ },
+ "guide_numbers": {
+  "n": 16,
+  "n_ok": 16
+ },
+ "leakscan": {
+  "n_targets": 56,
+  "n_sealed_maps": 15,
+  "n_findings": 0,
+  "exit": 0
+ },
+ "protected_trees": {
+  "protected_unchanged": false,
+  "protected_unchanged_outside_concurrent_rounds": true,
+  "concurrent_rounds": [
+   "verification/v_h7plus/",
+   "verification/v_theory42/"
+  ],
+  "protected_changes": {
+   "verification": {
+    "examples": [
+     "verification/v_h7plus/out/aer/K-layered/target_k5/c0008.npy",
+     "verification/v_h7plus/out/s2/point/K-median__target_k10__768.json",
+     "verification/v_h7plus/out/aer/K-layered/target_k2/c0006.npy",
+     "verification/v_h7plus/out/aer/K-median/target_k6/c0003.npy",
+     "verification/v_h7plus/out/aer/K-layered/kat_k2/c0003.npy",
+     "verification/v_h7plus/out/aer/K-median-x1.5/target_k2/c0000.npy",
+     "verification/v_h7plus/out/aer/K-median/target_k4/c0000.npy",
+     "verification/v_h7plus/out/aer/K-layered/target_k1/c0001.npy"
+    ],
+    "n_changed": 443
+   }
+  },
+  "other_w14_unchanged": true,
+  "other_w14_changes": {}
+ },
+ "safety_classifier_refusals": 0,
+ "theorem_v4_1_written": false,
+ "theorem_v4_2_edited": false,
+ "discovery_run": {
+  "format": "w14-integrate-discovery-run/1",
+  "draft_sha256": "c91c9e1b7b10189de1556758b5eaa458a1ddb51b2c33db2aba53103ecc86348c",
+  "note": "first full run on DRAFT revision 2 before fix F15; superseded by the final run (out/i3_*.json); kept because it found F15 and two harness errors",
+  "honest": {
+   "K-median": {
+    "n_campaigns": 5,
+    "n_success": 5,
+    "n_false_reported_total": 0,
+    "all_steps_ok": true
+   },
+   "K-layered": {
+    "n_campaigns": 5,
+    "n_success": 5,
+    "n_false_reported_total": 0,
+    "all_steps_ok": true
+   },
+   "K-median-x1.5": {
+    "n_campaigns": 5,
+    "n_success": 5,
+    "n_false_reported_total": 0,
+    "all_steps_ok": true
+   }
+  },
+  "suite": {
+   "n_branches": 82,
+   "n_ok": 78,
+   "failed": [
+    "B27b_C1_wrong_public_commitment",
+    "B34_same_window_retry_refused_by_rule_H",
+    "I34_B_one_target_copied_into_all_targets_duplicate_block",
+    "I39_F2_changed_reblind_tool_refuses"
+   ],
+   "failure_causes": {
+    "B27b_C1_wrong_public_commitment": "chain: the INVALID reason named only the export-fidelity failure although C1 also failed -> fix F15 (a)",
+    "B34_same_window_retry_refused_by_rule_H": "harness: B34 needs the workspace of B14, which ran in another chunk; it exposed a FileNotFoundError crash of s0_preflight (fail-closed) -> fix F15 (b); B34 moved into the chunk of B14",
+    "I34_B_one_target_copied_into_all_targets_duplicate_block": "harness: expected p '1', the module writes '1/1' (behaviour correct: 10 blocked, 9 false / 1 correct removed, no-conclusion)",
+    "I39_F2_changed_reblind_tool_refuses": "harness: a tool copy outside the repository stops at 'research/r6_m4_redesign not found' before its sha256 check; the test now runs the changed bytes in process"
+   }
+  }
+ }
+}

@@ -140,12 +140,16 @@ def main():
         leakscan=None if lk is None else dict(n_targets=lk["n_targets"], n_sealed_maps=lk["n_sealed_maps"],
                                               n_findings=lk["n_findings"], exit=lk["exit"]),
         protected_trees=None if cmp_ is None else dict(protected_unchanged=cmp_["protected"]["unchanged"],
+                                                        protected_unchanged_outside_concurrent_rounds=cmp_["protected"]
+                                                        .get("unchanged_outside_concurrent_rounds"),
+                                                        concurrent_rounds=cmp_["protected"].get("concurrent_rounds"),
                                                         protected_changes=cmp_["protected"]["changes"],
                                                         other_w14_unchanged=cmp_["other_w14"]["unchanged"],
                                                         other_w14_changes=cmp_["other_w14"]["changes"]),
         safety_classifier_refusals=0,
         theorem_v4_1_written=False,
-        theorem_v4_2_edited=False)
+        theorem_v4_2_edited=False,
+        discovery_run=j("i3_discovery_run.json"))
     ok = all([out["draft"]["pins_ok"], out["fixes"] and not out["fixes"]["unexplained"],
               all(v["done"] for v in items.values()),
               all(h["all_steps_ok"] and h["n_false_reported_total"] == 0 for h in honest.values()),
@@ -154,7 +158,7 @@ def main():
               out["constants"] and out["constants"]["unexplained"] == 0 and out["constants"]["perturbation_ok"],
               out["guide_numbers"] and out["guide_numbers"]["n"] == out["guide_numbers"]["n_ok"],
               out["leakscan"] and out["leakscan"]["n_findings"] == 0,
-              out["protected_trees"] and out["protected_trees"]["protected_unchanged"]])
+              out["protected_trees"] and out["protected_trees"]["protected_unchanged_outside_concurrent_rounds"]])
     out["status"] = "DONE (simulation and stub only)" if ok else "INCOMPLETE (see the failing item)"
     with open(os.path.join(HERE, "results.json"), "w") as fh:
         json.dump(out, fh, indent=1, ensure_ascii=False)
