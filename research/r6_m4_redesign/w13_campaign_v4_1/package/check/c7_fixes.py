@@ -218,9 +218,11 @@ try:
     pe = os.path.join(pdir, "prejob_v41.py")
     agree = disagree = 0
     examples = []
+    vc, rc_ = {}, {}
     if os.path.exists(pe):
         PJ = load(pe, "protocol_prejob_draft")
-        camp_blk = {"calibration_prejob": blk}
+        camp_blk = dict(camp, calibration_prejob=blk)       # rev-1 registration (pins) + the rehearsal block
+        exp_pin = camp["pins"]["w10_tools/operator/export_shots.py"]
 
         def export(cells_by_id, md_ok=True, job="PRE", drop=None):
             pubs = []
@@ -231,7 +233,7 @@ try:
                 pubs.append(dict(index=i, id=p["id"], n=len(cells_by_id[p["id"]]),
                                  cells_b64=base64.b64encode(raw).decode(), cells_sha256=hashlib.sha256(raw).hexdigest(),
                                  metadata_id_checked=md_ok))
-            return dict(format="r6-campaign-v4-shots/1", job=job, pubs=pubs)
+            return dict(format="r6-campaign-v4-shots/1", job=job, pubs=pubs, exporter_sha256=exp_pin)
 
         def flips(cell, n, p):
             x = np.full(n, cell, np.int64)
@@ -261,11 +263,16 @@ try:
                     all(mine["statistics"].get(r, {}).get("count") == theirs["statistics"].get(r, {}).get("count")
                         for r in ("S_leak", "S_q0", "S_q1")))
             agree += int(same)
+            vc[mine["verdict"]] = vc.get(mine["verdict"], 0) + 1
+            for rr in mine["reasons"]:
+                rc_[rr] = rc_.get(rr, 0) + 1
             disagree += int(not same)
             if not same and len(examples) < 3:
                 examples.append(dict(mine=mine["reasons"], theirs=theirs["reasons"]))
-        p1.update(n=400, agree=agree, disagree=disagree, examples=examples,
-                  draft_sha256=sha(pe))
+        p1.update(n=400, agree=agree, disagree=disagree, examples=examples, draft_sha256=sha(pe), verdicts=vc,
+                  reasons=rc_,
+                  note=("the draft's P0_EXPORTER_NOT_PINNED check is satisfied by construction here (exports carry the "
+                        "pinned exporter sha256); s3c_calib exports with the pinned exporter itself"))
     else:
         p1["note"] = "protocol draft evaluator not present"
     case("P1_prejob_circuits_and_evaluator_match_protocol_draft",

@@ -1,0 +1,404 @@
+{
+ "a5_outcomes": {
+  "absent": "success",
+  "frames_disabled": "success",
+  "null": "success"
+ },
+ "all_ok": true,
+ "b_notes": {
+  "B3b": "accepted => the published commitment must be read from the public record, never from the analyst's local commitments.json (procedure, not code)",
+  "B4": "TypeError/no verdict (docstring nit already reported by the tools part)",
+  "B5": "the CLI guard is a path-name check only; it accepts a referee_sealed/ inside a git work tree, and the repository .gitignore has no referee_sealed rule"
+ },
+ "cases": {
+  "A1_noop_amendment_blocks_are_inactive": {
+   "ok": true,
+   "per_block": {
+    "absent": true,
+    "empty": true,
+    "false": true,
+    "frames_disabled": true,
+    "frames_empty": true,
+    "kf_empty": true,
+    "note_only": true,
+    "null": true
+   }
+  },
+  "A2_schema_errors_refused": {
+   "ok": true,
+   "per_block": {
+    "F1": true,
+    "F11": true,
+    "F_bool": true,
+    "F_float": true,
+    "budget_bool": true,
+    "budget_factor_lt1": true,
+    "budget_negative": true,
+    "frames_no_jobs": true,
+    "frames_on_gate_job": true,
+    "frames_unknown_key": true,
+    "kf_extra_no_id": true,
+    "kf_negative": true,
+    "kf_unknown_job": true,
+    "not_an_object": true,
+    "rule_other": true,
+    "unknown_top_key": true,
+    "wrong_format": true
+   }
+  },
+  "A3_frame_report_units": {
+   "consistent": true,
+   "exhaustive_F2_990": true,
+   "first_mult_not_1_refused": true,
+   "frame_uncertified": true,
+   "inconsistent_alarm": true,
+   "label_constant_alarm": true,
+   "none_certified": true,
+   "ok": true
+  },
+  "A4_apply_amendment_draft": {
+   "F10_budget": "refused: amended campaign does not fit the hard budget (caps > limit or caps below expect",
+   "F2_budget_ok": true,
+   "F2_caps": {
+    "A": 90,
+    "B": 379
+   },
+   "F2_job_B_pubs": 27,
+   "F2_status_is_draft": true,
+   "F2_target_block_sorted": true,
+   "F2_worst_sum_caps": 469,
+   "colliding_frame_id_refused": true,
+   "kf_budget_ok": true,
+   "kf_caps": {
+    "A": 134,
+    "B": 335
+   },
+   "kf_changes": 3,
+   "ok": true,
+   "wrong_number_of_frame_ids_refused": true
+  },
+  "A5_noop_block_same_decisions": {
+   "ok": true,
+   "outcomes": {
+    "absent": "success",
+    "frames_disabled": "success",
+    "null": "success"
+   }
+  },
+  "A6_frame_rule_negative_paths": {
+   "honest": {
+    "alarms": 0,
+    "n_false": 0,
+    "n_ok": 10,
+    "outcome": "success",
+    "refused": false
+   },
+   "label_constant": {
+    "frame_alarm": true,
+    "n_false_raw": 0,
+    "n_false_reported": 0,
+    "outcome": "no-conclusion",
+    "rows_not_analyzed": true
+   },
+   "label_constant_without_amendment": {
+    "frozen": "failure-false-certification",
+    "frozen_false": 9,
+    "hardened": "failure-false-certification",
+    "hardened_false": 9
+   },
+   "label_constant_without_amendment_false_cert": true,
+   "ok": true,
+   "one_uniform_frame": {
+    "n_false": 0,
+    "n_ok": 9,
+    "outcome": "partial",
+    "row": "NOT_CERTIFIED"
+   },
+   "one_wrong_frame": {
+    "frame_alarm": true,
+    "n_false_reported": 0,
+    "outcome": "no-conclusion"
+   }
+  },
+  "A7_sealed_frame_map_inconsistencies_refused": {
+   "control_unmodified": {
+    "outcome": "success",
+    "refused": false
+   },
+   "frame_c_not_int": {
+    "problems": [
+     "SEALED_FRAME_COUNT_OR_MULTIPLIERS:B",
+     "SEALED_FRAME_LINK_INVALID:B"
+    ],
+    "refused": true
+   },
+   "frame_c_out_of_range": {
+    "problems": [
+     "SEALED_FRAME_COUNT_OR_MULTIPLIERS:B",
+     "SEALED_FRAME_LINK_INVALID:B"
+    ],
+    "refused": true
+   },
+   "frame_dropped_from_map": {
+    "problems": [
+     "SEALED_FRAME_COUNT_OR_MULTIPLIERS:B",
+     "SEALED_FRAME_MAP_UNKNOWN_TARGET_PUB:B"
+    ],
+    "refused": true
+   },
+   "frame_key_inconsistent": {
+    "problems": [
+     "SEALED_FRAME_KEY_INCONSISTENT:B"
+    ],
+    "refused": true
+   },
+   "frame_relabelled_target": {
+    "problems": [
+     "SEALED_FRAME_COUNT_OR_MULTIPLIERS:B"
+    ],
+    "refused": true
+   },
+   "frame_target_unknown": {
+    "problems": [
+     "SEALED_FRAME_COUNT_OR_MULTIPLIERS:B",
+     "SEALED_FRAME_LINK_INVALID:B"
+    ],
+    "refused": true
+   },
+   "ok": true,
+   "two_frames_same_target": {
+    "problems": [
+     "SEALED_FRAME_COUNT_OR_MULTIPLIERS:B"
+    ],
+    "refused": true
+   }
+  },
+  "B_referee_extra_tampers": {
+   "B1_conflicting_commitments": {
+    "problems": [
+     "PUBLISHED_COMMITMENTS_CONFLICT"
+    ],
+    "refused": true
+   },
+   "B2_shot_files_exchanged": {
+    "problems": [
+     "DECODE_SHOT_FILE_SHA256:A",
+     "DECODE_SHOT_FILE_SHA256:B",
+     "MANIFEST_SHOT_FILE_SHA256:A",
+     "MANIFEST_SHOT_FILE_SHA256:B",
+     "PREFLIGHT_SHOT_FILE:A",
+     "PREFLIGHT_SHOT_FILE:B",
+     "SHOT_FILE_FORMAT_OR_JOB:A",
+     "SHOT_FILE_FORMAT_OR_JOB:B",
+     "SHOT_FILE_PUB_ORDER_DIFFERS_FROM_MANIFEST:A",
+     "SHOT_FILE_PUB_ORDER_DIFFERS_FROM_MANIFEST:B",
+     "SHOT_FILE_PUB_ORDER_NOT_REGISTERED:A",
+     "SHOT_FILE_PUB_ORDER_NOT_REGISTERED:B"
+    ],
+    "refused": true
+   },
+   "B3a_forgery_vs_original_published_commitments": {
+    "problems": [
+     "PREFLIGHT_COMMITMENT:B",
+     "PUBLISHED_COMMITMENT_MISMATCH:B"
+    ],
+    "refused": true
+   },
+   "B3b_forgery_with_rewritten_local_commitments_and_preflight": {
+    "n_false": 1,
+    "outcome": "failure-false-certification",
+    "refused": false
+   },
+   "B4_shot_file_as_dict": {
+    "error": "TypeError",
+    "refused": "other"
+   },
+   "B5_cli_out_name_check_only": {
+    "rc": 0,
+    "repo_gitignore_has_referee_sealed_rule": false,
+    "written": true
+   },
+   "honest": "success",
+   "ok": true
+  },
+  "C_preflight_extra": {
+   "C1_fifo": {
+    "problems": [
+     "NON_REGULAR_ENTRY_IN_ANALYST_DIR"
+    ],
+    "refused": true
+   },
+   "C2_homoglyph_extra_file": {
+    "problems": [
+     "FILE_NOT_ON_ALLOWLIST"
+    ],
+    "refused": true
+   },
+   "C3_hostile_env": {
+    "decode_identical": true,
+    "marker_created": false,
+    "ran": true
+   },
+   "control": {
+    "refused": false
+   },
+   "ok": true
+  },
+  "D_export_extra": {
+   "D1_ca_5_bits": {
+    "msg": "frozen exporter refused: register has 5 bits, expected 4",
+    "refused": true,
+    "shot_written": false
+   },
+   "D2_register_declaration_order_swapped(benign)": {
+    "refused": false,
+    "shot_written": true
+   },
+   "D3_extra_register": {
+    "refused": false,
+    "shot_written": true
+   },
+   "D4_one_pub_short_8191": {
+    "refused": false,
+    "shot_written": true
+   },
+   "D5_metadata_id_whitespace": {
+    "msg": "PUB 0: circuit metadata id differs from the registered ID (mis-paired results)",
+    "refused": true,
+    "shot_written": false
+   },
+   "control": {
+    "refused": false,
+    "shot_written": true
+   },
+   "ok": true
+  },
+  "E1_budget_bad_usage_refused": {
+   "E1_usage_bool": {
+    "cap": 53,
+    "refused": false,
+    "stop": false
+   },
+   "E1_usage_inf": {
+    "msg": "measured usage must be a finite non-negative number of seconds",
+    "refused": true
+   },
+   "E1_usage_nan": {
+    "msg": "measured usage must be a finite non-negative number of seconds",
+    "refused": true
+   },
+   "E1_usage_negative": {
+    "msg": "measured usage must be a finite non-negative number of seconds",
+    "refused": true
+   },
+   "E1_usage_none": {
+    "msg": "float() argument must be a string or a real number, not 'NoneType'",
+    "refused": true
+   },
+   "E1_usage_string": {
+    "cap": 117,
+    "refused": false,
+    "stop": false
+   },
+   "ok": true
+  },
+  "E2_budget_registered_cap_rule_with_operator_cap_above_registration": {
+   "E2_control_registered_cap_UA150": {
+    "cap": 325,
+    "reasons": [
+     "CAP_NOT_HONOURED:A"
+    ],
+    "stop": true
+   },
+   "E2_frozen_budget_UA150": {
+    "cap": 325,
+    "stop": false
+   },
+   "E2_submitted_cap_above_registered_UA150": {
+    "cap": 325,
+    "reasons": [
+     "CAP_NOT_HONOURED:A",
+     "SUBMITTED_CAP_ABOVE_REGISTERED:A"
+    ],
+    "stop": true
+   },
+   "ok": true
+  },
+  "E3_w13_fix1_submitted_cap_above_registered_refused": {
+   "E3_above_UA150": {
+    "cap": 325,
+    "reasons": [
+     "CAP_NOT_HONOURED:A",
+     "SUBMITTED_CAP_ABOVE_REGISTERED:A"
+    ],
+    "stop": true
+   },
+   "E3_above_UA30": {
+    "cap": 167,
+    "reasons": [
+     "SUBMITTED_CAP_ABOVE_REGISTERED:A"
+    ],
+    "stop": true
+   },
+   "E3_bad_bool": {
+    "msg": "submitted cap must be a number of seconds",
+    "refused": true
+   },
+   "E3_bad_nan": {
+    "msg": "submitted cap must be a finite positive number of seconds",
+    "refused": true
+   },
+   "E3_bad_string": {
+    "msg": "submitted cap must be a number of seconds",
+    "refused": true
+   },
+   "E3_bad_zero": {
+    "msg": "submitted cap must be a finite positive number of seconds",
+    "refused": true
+   },
+   "E3_equal_UA137": {
+    "cap": 336,
+    "reasons": [],
+    "stop": false
+   },
+   "E3_float_equal_UA30": {
+    "cap": 167,
+    "reasons": [],
+    "stop": false
+   },
+   "E3_lower_UA104": {
+    "cap": 336,
+    "reasons": [],
+    "stop": false
+   },
+   "E3_lower_UA106": {
+    "cap": 336,
+    "reasons": [
+     "CAP_NOT_HONOURED:A"
+    ],
+    "stop": true
+   },
+   "ok": true
+  },
+  "F_pinning_extra": {
+   "F1_bom_sha_file": "refused",
+   "F2_prefix_only": "refused",
+   "F3_symlinked_campaign_same_bytes": "accepted",
+   "F4_tampered_frozen_referee": "refused",
+   "ok": true
+  }
+ },
+ "d_notes": {
+  "D4": "a short PUB is exported (the frozen analyst then marks the job incomplete -> STOP); export refusal is not required by the registration"
+ },
+ "e_notes": {
+  "E1_string": "a numeric string usage is accepted if not refused",
+  "E2": "FINDING if E2_submitted_cap_above_registered_UA150.stop is False: a job submitted with a cap ABOVE the registered cap moves the 'cap not honoured' threshold; the registered rule (U_A > cap_A + 5 s -> no B) uses the registered cap_A = 133 s (w12 finding; w13 fix 1 makes it STOP with SUBMITTED_CAP_ABOVE_REGISTERED)"
+ },
+ "nits": {
+  "E1_bool_or_numeric_string_usage_accepted": true
+ },
+ "sec": 3.3,
+ "tmp_removed": true,
+ "tools_code_digest": "80202f627ca2d781548088a1defe1e2dd49fe38f01710ca4cb387e63903c4cbf"
+}

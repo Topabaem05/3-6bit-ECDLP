@@ -2,6 +2,73 @@
 
 All results are simulation-only under an assumed noise model; nothing was run on hardware.
 
+## v0.3 - 2026-12-07 (M4H reached for campaign v4 rev 1; re-evaluation of public claims)
+
+Evidence integrated: the final M4H records (`MILESTONE_H.md` 판정 기록, `verification/v_eval3/`
+single verifier and parallel judge, `verification/v_proof2/` with "F-analytic-v4: PROVED"),
+follow-up F1 (`r8_followup/`: re-evaluation of public small-key claims verified by V-F1 and
+V-F1b; generalised rule S; a first frontier prediction that is not independently verified) and
+the key-free dependence study (`kf_gap/`) with decision H-D6. Campaign v4.1 (H-D6) is being built
+and re-verified (`w13_campaign_v4_1/`, `verification/v_eval4/`); nothing of it is read, and its
+results print as `[pending v4.1]`.
+
+- **M4H binding (core, `make_numbers.py`).** The v0.2 rule (audit m18: explicit final `status`
+  and a bare verdict) could not accept the final single-verifier file, which has no `status` and
+  a dict `verdict`. New gate `m4h_crosscheck()`: the M4H macros fill only if the single verifier
+  (anchored `overall`, decided H1-H8), the parallel judge (final `status`, same verdict and
+  H1-H8, same campaign sha256) and every `### 최종 판정` record of `MILESTONE_H.md` that names
+  V-eval3 agree; otherwise all M4H macros stay placeholders (auto) or the build stops (require).
+  A record naming V-eval4 is ignored. Tested on 25 gate cases and on planted spec failures (all
+  or none filled). The 10 v0.2 names now read the final file; new `MfourH*` macros give the
+  deciding numbers of H1-H8, the H5 per-key bound of V-proof2 (used only with its PROVED verdict)
+  and the parallel judge's numbers (`MfourHPar*`, `MfourHRhPar*`). Verdict for campaign v4
+  rev 1: REACHED.
+- **Abstract, introduction, conclusion.** Now open with the re-evaluation of public claims and
+  report M4R and M4H with their limits: assumption (C_tau) not shown for hardware, the
+  pre-submission audit of transpiled circuits, the fall of the success probability beyond x1.5,
+  key-free noise on target circuits only (not stopped by v4 or by the KF-G gate of v4.1), v4.1
+  pending, same-model verifiers, no human review. Contributions list updated (H-direct compiled by
+  the table-keyed compiler; rule S for prime orders up to 31; analyst isolation H6).
+- **Results (`results.tex`).** New subsections on follow-up F1: part F-A, re-evaluation of the
+  Tippeconnic (two key sizes), Lelli, TEYGU and Aoki/geoAlpine claims from their public code and
+  data (facts about code and data; our interpretations labelled; their code read as text, never
+  executed), and part F-B, an initial frontier prediction marked as not independently verified.
+- **Hardware (`hardware.tex`).** Rewritten from "pending" to results: campaign v4 as registered
+  (jobs, decision rules, caps, operator procedure, pre-freeze screens), revision 0 -> 1 and why
+  (chosen after simulation results were seen; disclosed), Table `tab:m4hres` with both verifiers'
+  values side by side and the two conditional criteria (H5 under (C_tau); H8 only with the
+  delivery audit), margins (steep-region H7 difference close to its tolerance), open items, and
+  the key-free dependence findings with decision H-D6 (frame check not adopted).
+- **Limitations and certification.** Key-free u-v dependence of the frozen v4 (simulation), the
+  v4.1 scope with its stated gap (target-only key-free noise), the generalised rule S for other
+  prime orders (proposal; not pre-registered, not applied to data), gates that can only stop, and
+  the remaining open items before hardware.
+- **Appendices.** Deciding numbers of M4H (Table `tab:m4hnum`), data sources of the
+  re-evaluation (pinned commits; Table `tab:reevalsrc`), key-free dependence stress, extended
+  reproduction notes. New figures `fig8_reeval` (re-evaluation) and `fig9_kfgap` (key-free
+  dependence stress), built by `figures/scripts/fig8_reeval.py` and `fig9_kfgap.py`.
+- **Consistency pass (this entry's last step).** `main.tex` (title and status box to v0.3),
+  `background.tex` (H-direct table-keyed compilation done in M4H; pointer to the re-evaluation
+  instead of "running"), `design.tex` (the M4H recompilation reproduces the first-iteration
+  H-direct gate lists, producer-reported; the verifier matched each delivered file to one key),
+  `certification.tex` (the v4 theorem covers an optional KAT-only second attempt that the
+  registration does not use; it had said "its second attempt"), `backmatter.tex` (M4H, kf_gap,
+  hardware package, F1 and v4.1 directories; theorems not reviewed by a human), blinding wording
+  aligned ("needs a separation of roles that has not been set up"). Figure caption drafts of
+  fig3/fig5 no longer call v4 "not yet registered"; `figures/README.md` lists fig8/fig9.
+  New block "consistency pass" at the end of `make_numbers.py`: 54 groups of macros that
+  different sections print for the same quantity must print identically, 9 groups that use
+  different formats (percent vs fraction, 2.191 vs 2.19) must agree within the printed
+  precision, and 14 groups involving M4H macros are checked when those are filled; tested on
+  planted mismatches. `build_all.sh` now defaults to `M4H_MODE=require` and fails if the filled
+  verdict is not `M4H_TEXT_VERDICT` (REACHED), because the prose states that every criterion was
+  met.
+- **Checks run.** `scripts/build_all.sh` (require mode: numbers, bibliography check, all nine
+  figures, `check_outputs.py`, `check_tex.py`) passes; the M4H gate and spec tests pass. Not
+  done: PDF build (`tectonic --only-cached` still has no cached LaTeX format; nothing
+  downloaded); the user-requested further review of the M4H verdict and formulas; human review of
+  the proofs; v4.1 results.
+
 ## v0.2 - 2026-12-07 (response to the v0.1 audit; prior-art reframing)
 
 Point-by-point mapping of every audit finding to its fix: `AUDIT_v0.1_RESPONSE.md`.
