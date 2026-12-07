@@ -61,6 +61,19 @@ def delivered_r11():
     return out
 
 
+def growth_any(rule, Q, d):
+    """weakest pair of key d with theta free in [1e-6, 0.95] (concave in theta): min_i max_theta E_Q log(1 + theta Y_di)."""
+    from scipy.optimize import minimize_scalar
+    Q = np.asarray(Q, float).ravel()
+    best = math.inf
+    for p in range((d - 1) * (rule.K - 1), d * (rule.K - 1)):
+        y = rule.Y[p]
+        res = minimize_scalar(lambda t: -float(Q @ np.log1p(t * np.maximum(y, -1.0))), bounds=(1e-6, 0.95),
+                              method="bounded", options=dict(xatol=1e-10))
+        best = min(best, -res.fun)
+    return best
+
+
 def analyse(rule, laws, keys):
     Ef = {d: rule.margins_all(laws[d]) for d in keys}
     marg, comp, grow, gcomp = {}, {}, {}, {}
@@ -75,9 +88,11 @@ def analyse(rule, laws, keys):
     mi = float((QK * np.log(np.clip(QK, 1e-300, None) / np.outer(QK.sum(1), QK.sum(0)))).sum())
     kmin = min(marg, key=marg.get)
     kg = min(grow, key=grow.get)
+    gany = growth_any(rule, laws[kg], kg)
     return dict(margin=marg, margin_comp=comp, growth=grow, growth_comp=gcomp,
                 min_margin=marg[kmin], min_margin_key=kmin, n_negative=int(sum(v < 0 for v in marg.values())),
-                min_growth=grow[kg], min_growth_key=kg, n_nonpos_growth=int(sum(v <= 0 for v in grow.values())),
+                min_growth=grow[kg], min_growth_key=kg, thr1_over_min_growth=(rule.thr1 / grow[kg] if grow[kg] > 0 else None),
+                growth_any_theta_weakest=gany, thr1_over_growth_any=(rule.thr1 / gany if gany > 0 else None), n_nonpos_growth=int(sum(v <= 0 for v in grow.values())),
                 kf_max_pair_margin=float(kf_adv), kf_MI=mi)
 
 
