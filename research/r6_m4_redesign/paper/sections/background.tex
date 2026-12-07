@@ -50,40 +50,40 @@ dynamic circuit can tolerate.
 
 \paragraph{Compiled demonstrations and index encodings.}
 Smolin, Smith and Vargo showed that, with knowledge of the factors, a base of period two can be
-chosen so that a ``Shor'' circuit shrinks to a few gates; such demonstrations say little about
-the algorithm, and the relevant measure of difficulty is the length of the period found, not the
-size of the number~\citep{Smolin2013}. Earlier compiled demonstrations
+chosen so that a ``Shor'' circuit shrinks to a few gates; such demonstrations say little about the
+algorithm, and the relevant measure of difficulty is the length of the period found, not the size
+of the number~\citep{Smolin2013}. Earlier compiled demonstrations
 include~\citep{Lanyon2007,Amico2019,SkosanaTame2021}. Several recent small elliptic-curve
 experiments on IBM hardware label each group element by its discrete-logarithm index, so that the
 controlled ``add $Q$'' gate adds the index of $Q$, which is the key, as a constant. This is the
-case for the index arithmetic of Tippeconnic's experiments on groups of order
-\bgTippThreeOrder, \bgTippFiveOrder{} and
-\bgTippSixOrder~\citep{Tippeconnic2025exp66,Tippeconnic2025,Tippeconnic2025exp76} (the page of
-the order-\bgTippThreeOrder{} experiment states that the key is not given to the oracle; in this
+case for the index arithmetic of Tippeconnic's experiments on groups of order \bgTippThreeOrder,
+\bgTippFiveOrder{} and
+\bgTippSixOrder~\citep{Tippeconnic2025exp66,Tippeconnic2025,Tippeconnic2025exp76} (the page of the
+order-\bgTippThreeOrder{} experiment states that the key is not given to the oracle; in this
 encoding the constant that the oracle adds is nevertheless the index of $Q$, which equals the
 key), for the Q-Day Prize submission of Lelli, whose gate labels contain the
-key~\citep{Lelli2026}, and for the code of Aoki's repository, which obtains the indices by enumeration or by a
-baby-step giant-step discrete logarithm~\citep{Aoki2026}.
+key~\citep{Lelli2026}, and for the code of Aoki's repository, which obtains the indices by
+enumeration or by a baby-step giant-step discrete logarithm~\citep{Aoki2026}.
 
-The success criteria of two of these experiments are met with high probability by outcomes
-that carry no information about the key. In the order-\bgTippFiveOrder{} experiment, success means that the key is among the
-\bgTippTopK{} most frequent outcomes with invertible $b$~\citep{Tippeconnic2025}; our
-re-computation gives probability \bgTippFivePassUniform{} for this event when the outcomes are
-uniformly random, and a noiseless re-simulation in our literature check, with the published
-constants, returned $k=\bgTippFiveResimKey$ rather than the reported $k=\bgTippFiveKey$. In
-Lelli's submission a run succeeds if any measured candidate $d$ satisfies
+The success criteria of two of these experiments are met with high probability by outcomes that
+carry no information about the key. In the order-\bgTippFiveOrder{} experiment, success means that
+the key is among the \bgTippTopK{} most frequent outcomes with invertible
+$b$~\citep{Tippeconnic2025}; our re-computation gives probability \bgTippFivePassUniform{} for
+this event when the outcomes are uniformly random, and a noiseless re-simulation in our literature
+check, with the published constants, returned $k=\bgTippFiveResimKey$ rather than the reported
+$k=\bgTippFiveKey$. In Lelli's submission a run succeeds if any measured candidate $d$ satisfies
 $[d]G=Q$~\citep{Lelli2026}, a classical check that Aoki calls a verification
-filter~\citep{Aoki2026}. With uniformly random measurement outcomes in place of the device
-output, this check passes with probability about \bgLelliUnifA, \bgLelliUnifB{} and
-\bgLelliUnifC{} in its semiclassical settings (group orders \bgLelliOrderA, \bgLelliOrderB{} and
-\bgLelliOrderC; our literature check), and with probability \bgLelliRipplePassLo{} and
-\bgLelliRipplePassHi{} in its \bgLelliRippleBitsLo- and \bgLelliRippleBitsHi-bit ripple-carry
-runs of \bgLelliRippleShots{} shots (our re-computation of $1-(1-1/n)^S$, which treats each of
-the $S$ shots as one uniformly random candidate in a group of order $n$). Adam replaced the IBM sampler by operating-system
+filter~\citep{Aoki2026}. With uniformly random measurement outcomes in place of the device output,
+this check passes with probability about \bgLelliUnifA, \bgLelliUnifB{} and \bgLelliUnifC{} in its
+semiclassical settings (group orders \bgLelliOrderA, \bgLelliOrderB{} and \bgLelliOrderC; our
+literature check), and with probability \bgLelliRipplePassLo{} and \bgLelliRipplePassHi{} in its
+\bgLelliRippleBitsLo- and \bgLelliRippleBitsHi-bit ripple-carry runs of \bgLelliRippleShots{}
+shots (our re-computation of $1-(1-1/n)^S$, which treats each of the $S$ shots as one uniformly
+random candidate in a group of order $n$). Adam replaced the IBM sampler by operating-system
 random numbers for Lelli's problem instances and recovered the keys of the \bgAdamBitsLo- to
 \bgAdamBitsHi-bit instances at the first attempt~\citep{Adam2026urandom}, and Gidney argued that
-such a method must be shown to fail when it should, for example by substituting random numbers
-for the device~\citep{Gidney2026QDay}.
+such a method must be shown to fail when it should, for example by substituting random numbers for
+the device~\citep{Gidney2026QDay}.
 
 \paragraph{Statistical tests instead of a verification filter.}
 Aoki proposed a recovery-free genuineness test: a permutation test (\bgAokiPerms{} permutations of
@@ -91,52 +91,50 @@ one measured register) of the dependence between the two registers, with a pre-r
 confirmation run on a physical device~\citep{Aoki2026}. The repository reports
 $p\approx\bgAokiPKingston$ for an ibm\_kingston run of a circuit for a group of order \bgAokiN{}
 with \bgAokiQubits{} qubits (no detectable signal) and $p\approx\bgAokiPEmu$ on a Quantinuum
-\texttt{H2-1} emulator, and it states a limit result: outcome statistics alone cannot certify genuineness against an
-adversary who knows the answer. That limit applies to our bound as well. \RuleS{} bounds the
-probability that a certified key is wrong when the data law lies in the classes of
-Theorem~\ref{thm:rules}; it does not show that a quantum computation produced the data. Only
-protocol measures (blinding, known-answer tests, separate roles) can narrow this gap
-(Section~\ref{sec:limits}). For integer discrete logarithms, Aono et al.\ ran
-\bgAonoBits-bit instances on an IBM device and in noisy simulation and proposed a quantitative
-success measure based on the success probability of the classical
-post-processing~\citep{Aono2022}; we have read only the abstract and cannot say whether the
-measure bounds false certification in finite samples.
+\texttt{H2-1} emulator, and it states a limit result: outcome statistics alone cannot certify
+genuineness against an adversary who knows the answer. That limit applies to our bound as well.
+\RuleS{} bounds the probability that a certified key is wrong when the data law lies in the
+classes of Theorem~\ref{thm:rules}; it does not show that a quantum computation produced the data.
+Only protocol measures (blinding, known-answer tests, separate roles) can narrow this gap
+(Section~\ref{sec:limits}). For integer discrete logarithms, Aono et al.\ ran \bgAonoBits-bit
+instances on an IBM device and in noisy simulation and proposed a quantitative success measure
+based on the success probability of the classical post-processing~\citep{Aono2022}; we have read
+only the abstract and cannot say whether the measure bounds false certification in finite samples.
 
 \paragraph{Key-free small-curve circuits.}
-The closest prior work we found is a self-published repository of TEYGU Security Research,
-created one day before our search~\citep{TEYGU2026}. From $Q$ alone it builds a table oracle for
-the group of order \bgTeyguOrder{} of a curve over $\mathbb{F}_{\bgTeyguField}$: point addition is
-a permutation of the enumerated points, labelled in enumeration order rather than by group index,
+The closest prior work we found is a self-published repository of TEYGU Security Research, created
+one day before our search~\citep{TEYGU2026}. From $Q$ alone it builds a table oracle for the group
+of order \bgTeyguOrder{} of a curve over $\mathbb{F}_{\bgTeyguField}$: point addition is a
+permutation of the enumerated points, labelled in enumeration order rather than by group index,
 and the joint state $\sum_a|a\rangle|[a]G\rangle$ of the first control register and the point
-register is loaded by a classically computed state preparation. It ran the
-circuits for all \bgTeyguKeys{} nonzero keys on ibm\_fez (Heron~r2), with control registers of
-\bgTeyguRegBits{} qubits each and a full (not semiclassical) inverse QFT, decoded each run by the
-largest per-key template likelihood, and reports \bgTeyguRecovered{} of \bgTeyguKeys{} keys
-recovered, with margins of \bgTeyguMarginLo--\bgTeyguMarginHi{} in mean log-likelihood per shot
-between the best and the second-best key. The key order was shuffled, but the script that judges
-the result holds the keys, and there is no known-answer gate, separation of roles, error bound or
-null control. If the device output did not depend on the circuit and the runs were independent,
-the \bgTeyguKeys{} decisions would be independent draws from one distribution over the keys and
-would all be correct with probability at most
-$\bgTeyguKeys^{-\bgTeyguKeys}\approx\bgTeyguNullBound$ (our calculation). In our reading the
-reported result therefore indicates a $Q$-dependent signal; its size and the false-certification probability of
-the decision rule were not quantified.
+register is loaded by a classically computed state preparation. It ran the circuits for all
+\bgTeyguKeys{} nonzero keys on ibm\_fez (Heron~r2), with control registers of \bgTeyguRegBits{}
+qubits each and a full (not semiclassical) inverse QFT, decoded each run by the largest per-key
+template likelihood, and reports \bgTeyguRecovered{} of \bgTeyguKeys{} keys recovered, with
+margins of \bgTeyguMarginLo--\bgTeyguMarginHi{} in mean log-likelihood per shot between the best
+and the second-best key. The key order was shuffled, but the script that judges the result holds
+the keys, and there is no known-answer gate, separation of roles, error bound or null control. If
+the device output did not depend on the circuit and the runs were independent, the \bgTeyguKeys{}
+decisions would be independent draws from one distribution over the keys and would all be correct
+with probability at most $\bgTeyguKeys^{-\bgTeyguKeys}\approx\bgTeyguNullBound$ (our calculation).
+In our reading the reported result therefore indicates a $Q$-dependent signal; its size and the
+false-certification probability of the decision rule were not quantified.
 
 Key-free circuits with genuine curve arithmetic have been compiled and simulated classically.
 Polimeni and Seidel compiled an end-to-end ECDLP circuit in Qrisp for a curve over
 $\mathbb{F}_{\bgQrispField}$ with a group of order \bgQrispOrder, using curve arithmetic with
-modular inversion instead of group enumeration (\bgQrispQubits{} qubits, \bgQrispT{} T gates),
-and checked its subroutines with a sparse simulator~\citep{PolimeniSeidel2025}. Jaques and
-H\"aner simulated, without noise, one-control-qubit semiclassical Shor-ECDLP circuits with
-generic point addition for \bgJHCurves{} prime-field curves of \bgJHBitsLo--\bgJHBitsHi{}
-bits~\citep{JaquesHaner2022}. Neither reports key-recovery statistics; both papers are about compilation or simulation
-methods.
-On the problem side, Dallaire-Demers et al.\ proposed a ladder of ECDLP challenge instances whose
-points are generated so that nobody chooses the secret scalar in advance~\citep{DallaireDemers2025},
-and Bagourd et al.\ report that Shor implementations run on several cloud quantum platforms
-remain specialised to the modulus and meet high, unstable error rates~\citep{Bagourd2025}.
-Table~\ref{tab:related} compares these works with ours. A re-analysis of the public data behind
-some of these claims is running as a separate follow-up study and is not reported here.
+modular inversion instead of group enumeration (\bgQrispQubits{} qubits, \bgQrispT{} T gates), and
+checked its subroutines with a sparse simulator~\citep{PolimeniSeidel2025}. Jaques and H\"aner
+simulated, without noise, one-control-qubit semiclassical Shor-ECDLP circuits with generic point
+addition for \bgJHCurves{} prime-field curves of \bgJHBitsLo--\bgJHBitsHi{}
+bits~\citep{JaquesHaner2022}. Neither reports key-recovery statistics; both papers are about
+compilation or simulation methods. On the problem side, Dallaire-Demers et al.\ proposed a ladder
+of ECDLP challenge instances whose points are generated so that nobody chooses the secret scalar
+in advance~\citep{DallaireDemers2025}, and Bagourd et al.\ report that Shor implementations run on
+several cloud quantum platforms remain specialised to the modulus and meet high, unstable error
+rates~\citep{Bagourd2025}. Table~\ref{tab:related} compares these works with ours. A re-analysis
+of the public data behind some of these claims is running as a separate follow-up study and is not
+reported here.
 
 \begin{table}[tp]
 \centering
@@ -248,9 +246,9 @@ device, fidelity dropped sharply without dynamical decoupling, and a decoupling 
 leaves the feed-forward interval free of pulses recovered much of it~\citep{Baumer2024QFT}. The
 IBM Sampler documentation, as read on \bgRFiveAccessed{} in this project's platform check
 (\path{r5_context/}), lists the built-in decoupling option of its client-side primitives as
-incompatible with dynamic circuits, so decoupling would have to be written into the circuit. Our noise model includes elevated mid-circuit readout errors
-as sensitivity settings but omits measurement-induced phases, crosstalk, leakage and decoupling
-(Section~\ref{sec:methods}).
+incompatible with dynamic circuits, so decoupling would have to be written into the circuit. Our
+noise model includes elevated mid-circuit readout errors as sensitivity settings but omits
+measurement-induced phases, crosstalk, leakage and decoupling (Section~\ref{sec:methods}).
 
 \paragraph{E-values, test martingales and universal inference.}
 A nonnegative supermartingale with initial value one (a test martingale) exceeds $1/\alpha$ with

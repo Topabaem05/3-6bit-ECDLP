@@ -116,8 +116,9 @@ def cand_round(r, ma, mb):
 
 def cand_map(laws, ties="none", rtol=1e-9):
     """key-blind MAP candidate map: argmax_j laws[j-1, x].  ties = "none": a cell whose maximum is not unique (within
-    rtol) gives no candidate (0); ties = "smallest": smallest maximising key (biased: f4_candidate.py shows that the
-    cells where every key ties, e.g. u = 0, then push the noise mass onto key 1)."""
+    rtol) gives no candidate (0); ties = "smallest": smallest maximising key.  Keys j and r - j tie EXACTLY on the
+    lines u in {0, M_a/2} and v in {0, M_b/2} (the kernels are even), so "smallest" moves that noise mass to the
+    smaller key of every pair {j, r - j} (biased candidate distribution; f4_candidate.py part A)."""
     laws = np.asarray(laws, float)
     c = np.argmax(laws, axis=0) + 1
     if ties == "smallest":

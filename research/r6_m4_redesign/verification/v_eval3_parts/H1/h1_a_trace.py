@@ -367,7 +367,7 @@ def profiler(frame, event, arg):
                     t = t | tags_of(v)
                 if "G" in t and "Q" in t:
                     REC.mixed_calls.append(frame.f_code.co_name)
-        elif fn != THIS:
+        elif fn != THIS and frame.f_back is not None and frame.f_back.f_code.co_filename in TRACKED_FILES:
             REC.calls[(os.path.basename(fn), frame.f_code.co_name)] += 1
     elif event == "return":
         _frame_inv.pop(id(frame), None)
@@ -388,6 +388,14 @@ def rec_open(file, *a, **kw):
 def instrument(C, mode):
     """rebind the compiler module's hook functions to tag-propagating versions (same values)."""
     orig_load = C.load_library
+    orig_ec_add = C.ec_add
+    last_o = {"tags": frozenset()}
+
+    def ec_add(p, a, P1, P2):
+        res = orig_ec_add(p, a, P1, P2)
+        if res is None:                       # point at infinity: remember operand provenance for label_of
+            last_o["tags"] = tags_of(P1) | tags_of(P2)
+        return res
 
     def mkpt(x, y):
         if not isinstance(x, TInt):
@@ -402,7 +410,8 @@ def instrument(C, mode):
     def label_of(labels, Pt):
         C.COUNTS["label_lookup"] += 1
         v = labels[Pt]
-        return TInt(v, tags_of(Pt))
+        t = tags_of(Pt) if Pt is not None else last_o["tags"]
+        return TInt(v, t)
 
     def table_key(table):
         return TStr(",".join(int.__repr__(int.__int__(t)) for t in table), tags_of(list(table)))
@@ -415,6 +424,7 @@ def instrument(C, mode):
         return TagView(lib, frozenset()) if mode == "strict" else lib
 
     C.mkpt = mkpt
+    C.ec_add = ec_add
     C.public_point = public_point
     C.label_of = label_of
     C.table_key = table_key
