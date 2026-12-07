@@ -8,7 +8,8 @@ This script lists every placement (a, h, b, c, d) of that tree on the backend's 
 fail the operator filters (CZ error, control readout, T1/T2; guide 4.1), ranks the rest by a heuristic infidelity
 proxy (CZ errors weighted by the AGGREGATE CZ count per template edge over all delivered circuits, 8 x control readout,
 decoherence over 42.7 us) and records whether the placement lies inside the region covered by the registered
-simulations (K-layered CZ, K-mcm5 readout, K-median x1.5 T1/T2).  These are operator heuristics, NOT registered rules.
+simulations (K-layered CZ, K-mcm5 readout, K-median x1.5 T1/T2).  v4.2: the filters and the simulated region are
+REGISTERED (operator_chain.settings.layout); a chosen placement that fails them is not run (exit 1, no override).
 Writes $WS/operator/layout_choice.json (physical qubits only; no circuit or key information).
 """
 import argparse
@@ -19,11 +20,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hwlib as H  # noqa: E402
 
 
-def edge_weights(cfg, campaign):
+def edge_weights(cfg, campaign, st):
     """Aggregate CZ count per template edge over every delivered circuit of the campaign (operator side)."""
     import qiskit.qasm3 as Q3
     ids = sorted({str(p["id"]) for j in campaign["jobs"] for p in j["pubs"]})
-    loc_edges = {tuple(sorted(e)): f"{e[0]}-{e[1]}" for e in cfg["local_edges"]}
+    loc_edges = {tuple(sorted(e)): f"{e[0]}-{e[1]}" for e in st["local_edges"]}
     tot = {v: 0 for v in loc_edges.values()}
 
     def walk(circ, outer_map):
@@ -56,29 +57,29 @@ def main(argv=None):
     ws = os.path.abspath(os.path.expanduser(a.ws))
     cfg = H.load_config(ws)
     campaign, csha, _ = H.load_campaign(cfg)
+    st = H.settings(campaign)
     snap = H.load_json(a.snapshot)
-    w, n_circ = edge_weights(cfg, campaign)
+    w, n_circ = edge_weights(cfg, campaign, st)
     embs = H.t5_embeddings(H.snapshot_edges(snap))
-    rows = [H.score_layout(snap, e, w, cfg) for e in embs]
+    rows = [H.score_layout(snap, e, w, st) for e in embs]
     good = sorted([r for r in rows if r["ok"]], key=lambda r: r["score"])
     if a.manual:
         emb = tuple(int(x) for x in a.manual.split(","))
         if emb not in set(embs):
             raise SystemExit("REFUSED: the manual placement is not a T5 placement on this coupling graph")
-        choice = H.score_layout(snap, emb, w, cfg)
+        choice = H.score_layout(snap, emb, w, st)
         how = "manual"
     else:
         if not good:
-            raise SystemExit("NO placement passes the filters: do not run today (or relax filters as a recorded "
-                             "operator decision)")
+            raise SystemExit("NO placement passes the registered filters: do not run today")
         choice = good[a.pick - 1]
         how = f"rank {a.pick}"
     out = dict(step="s4a_layout", time_utc=H.now_utc(), snapshot=os.path.abspath(a.snapshot),
                snapshot_sha256=H.sha256_file(a.snapshot), snapshot_taken_utc=snap.get("taken_utc"),
-               backend=snap["backend"].get("name"), campaign_sha256=csha, template_local_qubits=cfg["local_qubits"],
-               template_edges=cfg["local_edges"], edge_weights_mean_cz_per_circuit=w, n_circuits_weighted=n_circ,
+               backend=snap["backend"].get("name"), campaign_sha256=csha, template_local_qubits=st["local_qubits"],
+               template_edges=st["local_edges"], edge_weights_mean_cz_per_circuit=w, n_circuits_weighted=n_circ,
                n_placements=len(rows), n_pass_filters=len(good), choice=choice, chosen_by=how,
-               top=good[:a.top], filters=cfg["layout"],
+               top=good[:a.top], filters=st["layout"],
                note="operator heuristics, not registered rules; terminal readout error is only a proxy of the "
                     "mid-circuit measurement error (the probe P1 measures the latter on the chosen control)")
     path = a.out or os.path.join(H.ws_paths(ws)["operator"], "layout_choice.json")
@@ -91,6 +92,11 @@ def main(argv=None):
     H.say(f"CHOSEN ({how}): {tuple(choice['embedding'])} control={choice['control_physical']} ok={choice['ok']} "
           f"inside simulated region={choice['inside_simulated_region']} {choice['outside_reasons'] or ''}")
     H.say(f"-> {path} sha256 {sha}")
+    H.event(ws, "layout", ok=bool(choice["ok"]), inside_simulated_region=bool(choice["inside_simulated_region"]))
+    if not choice["ok"] or not choice["inside_simulated_region"]:
+        H.say("REGISTERED RULE (operator_chain.settings.layout): a placement that fails the filters or lies outside the "
+              "simulated region is not run; choose another placement or do not run today")
+        return 1
     return 0
 
 

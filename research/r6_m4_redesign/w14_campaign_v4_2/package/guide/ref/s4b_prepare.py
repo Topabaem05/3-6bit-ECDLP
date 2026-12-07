@@ -27,12 +27,12 @@ import hwlib as H  # noqa: E402
 ALLOWED_OPS = {"rz", "sx", "x", "cz", "measure", "if_else", "barrier"}
 
 
-def structure_check(circ, emb, cfg):
+def structure_check(circ, emb, st):
     """Hardening (blocks only; audit_tests F1/F4 recommendations): only native names (no `id`, no fractional gates,
     which the registered audit cannot parse), CZ only on the 4 placed T5 edges, measurements only on the control."""
-    m = dict(zip(cfg["local_qubits"], emb))
-    edges = {tuple(sorted((m[u], m[v]))) for u, v in cfg["local_edges"]}
-    ctrl = m[cfg["control_local"]]
+    m = dict(zip(st["local_qubits"], emb))
+    edges = {tuple(sorted((m[u], m[v]))) for u, v in st["local_edges"]}
+    ctrl = m[st["control_local"]]
     bad_ops, bad_cz, bad_meas = set(), 0, 0
 
     def walk(c, qmap):
@@ -69,19 +69,24 @@ def main(argv=None):
     ws = os.path.abspath(os.path.expanduser(a.ws))
     cfg = H.load_config(ws)
     campaign, csha, _ = H.load_campaign(cfg)
+    st = H.settings(campaign)
     P = H.ws_paths(ws)
     man_path = os.path.join(P["isa"], "isa_manifest.json")
     if os.path.exists(man_path) and not a.force:
         raise SystemExit("REFUSED: an ISA set already exists (Job B must reuse it unchanged). Use --force only "
-                         "before Job A or together with a new audit.")
+                         "before Job A (it voids the audit receipts: audit again).")
+    if a.force and (os.path.exists(H.intent_path(ws, "A")) or os.path.exists(H.record_path(ws, "A"))):
+        raise SystemExit("REFUSED: Job A was (or may have been) submitted: the ISA set is fixed for Job B")
+    if not a.fake:
+        H.runtime_check(cfg, campaign, submitting=False)
     backend = H.fake_heavy_hex_backend() if a.fake else H.runtime_service(cfg).backend(a.backend)
     lc = H.load_json(a.layout or os.path.join(P["operator"], "layout_choice.json"))
     emb = tuple(lc["choice"]["embedding"])
     if lc["backend"] != backend.name and not a.fake:
         raise SystemExit("REFUSED: layout_choice.json was made for another backend")
-    level = cfg["transpile"]["optimization_level"] if a.level is None else a.level
-    if level not in (0, 1):
-        raise SystemExit("REFUSED: the registration allows optimization_level 0 or 1 only")
+    level = st["transpile"]["default_level"] if a.level is None else a.level
+    if level not in st["transpile"]["levels_allowed"]:
+        raise SystemExit(f"REFUSED: the registration allows optimization_level {st['transpile']['levels_allowed']} only")
     ids = []
     for j in campaign["jobs"]:
         for p in j["pubs"]:
@@ -92,9 +97,10 @@ def main(argv=None):
         txt = H.read_delivered(cfg, campaign, cid)
         qc = Q3.loads(txt)
         used = H.used_qubits(qc)
-        lay = H.layout_list(qc.num_qubits, cfg["local_qubits"], emb, backend.num_qubits, used)
+        lay = H.layout_list(qc.num_qubits, st["local_qubits"], emb, backend.num_qubits, used)
         t = transpile(qc, backend=backend, initial_layout=lay, optimization_level=level,
-                      seed_transpiler=cfg["transpile"]["seed_transpiler"], qubits_initially_zero=False)
+                      seed_transpiler=st["transpile"]["seed_transpiler"],
+                      qubits_initially_zero=st["transpile"]["qubits_initially_zero"])
         cz0, cz1 = H.cz_count(qc), H.cz_count(t)
         used_phys = sorted(H.used_qubits(t))
         regs = H.register_shape(t)
@@ -108,19 +114,19 @@ def main(argv=None):
         with open(b_path, "rb") as fh:
             back = qpy.load(fh)[0]
         same = Q3.dumps(back) == isa_text
-        st = structure_check(t, emb, cfg)
+        sc = structure_check(t, emb, st)
         ok = (cz0 == cz1) and set(used_phys) <= set(emb) and regs.get("ca") == 4 and regs.get("cb") == 4 and same \
-            and st["ops_native"] and st["cz_on_placed_edges"] and st["measure_on_control_only"]
+            and sc["ops_native"] and sc["cz_on_placed_edges"] and sc["measure_on_control_only"]
         rows[cid] = dict(isa_qasm_sha256=H.sha256_text(isa_text), qpy_sha256=H.sha256_file(b_path),
                          delivered_sha256=H.sha256_text(txt), cz_unchanged=cz0 == cz1, qubits_in_placement=set(used_phys) <= set(emb),
                          registers_ok=regs.get("ca") == 4 and regs.get("cb") == 4, qpy_roundtrip_same_qasm=same, ok=ok,
-                         **st)
+                         **sc)
         if not ok:
             bad.append(cid)
     set_digest = H.sha256_text("\n".join(sorted(r["isa_qasm_sha256"] for r in rows.values())))
     man = dict(format="r6-hw-isa-manifest/1", side="OPERATOR ONLY (per-ID circuit hashes; never to the analyst)",
                time_utc=H.now_utc(), campaign_sha256=csha, backend=backend.name, placement=list(emb),
-               optimization_level=level, seed_transpiler=cfg["transpile"]["seed_transpiler"],
+               optimization_level=level, seed_transpiler=st["transpile"]["seed_transpiler"],
                qubits_initially_zero=False, circuits=rows, isa_set_digest=set_digest, n=len(rows), n_bad=len(bad))
     sha = H.dump_json(man, man_path)
     H.say(f"ISA circuits: {len(rows)} prepared on {backend.name} placement {emb} level {level}; "
@@ -131,8 +137,10 @@ def main(argv=None):
           f"CZ on placed edges {sum(r['cz_on_placed_edges'] for r in rows.values())}/{len(rows)}, "
           f"measure on control {sum(r['measure_on_control_only'] for r in rows.values())}/{len(rows)}")
     H.say(f"ISA set digest {set_digest}  ->  {man_path} sha256 {sha}")
+    H.event(ws, "prepare", ok=not bad, level=level, n_bad=len(bad))
     if bad:
-        H.say(f"PREPARE FAILED for {len(bad)} circuit(s): do not submit")
+        H.say(f"PREPARE FAILED for {len(bad)} circuit(s): do not submit (registered retry: --force --level 0, then "
+              "audit again; guide 4.11)")
         return 1
     H.say("PREPARE OK (next: referee audit s4c_audit.py --job <first job>)")
     return 0
