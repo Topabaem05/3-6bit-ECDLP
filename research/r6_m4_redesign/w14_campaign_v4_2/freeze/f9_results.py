@@ -1,5 +1,6 @@
 """f9_results.py -- w14 / PART freeze: results.json from the freeze records (no ID, no key, no seed), then the pinned
-leak scanner over results.json, RESULTS.md and COMMANDS.md.
+leak scanner (w8 map) over the whole freeze/ directory (results.json, RESULTS.md, COMMANDS.md, out/, logs/, scripts) and
+the four frozen files at the w14 top level.
 
 Run: /Users/topamini/code/양자연구/.venv/bin/python -I -B f9_results.py
 """
@@ -119,8 +120,7 @@ def main():
         same_model_note="producer, checks and this record: the same model (Claude) in separate sessions; no person "
                         "reviewed them")
     F.dumpj(out, os.path.join(F.HERE, "results.json"))
-    targets = [os.path.join(F.HERE, f) for f in ("results.json", "RESULTS.md", "COMMANDS.md") if
-               os.path.exists(os.path.join(F.HERE, f))]
+    targets = [F.HERE, F.REG_PATH, F.ALLOW_PATH, F.REV_PATH, F.SHA_PATH]    # the whole freeze/ tree + the frozen files
     tmpd = tempfile.mkdtemp(prefix="w14f9_")
     rep = os.path.join(tmpd, "ls.json")
     r = subprocess.run([F.PY, "-I", "-B", F.ab(F.LEAKSCAN_REL), "--sealed", F.ab(F.SEALED_KEYS_REL), "--rel-to", F.R6,
@@ -129,7 +129,7 @@ def main():
     os.remove(rep)
     os.rmdir(tmpd)
     print(json.dumps(dict(status=out["status"], e2e_ok=e2e_ok, leak_ok=leak_ok, self_scan_exit=r.returncode,
-                          self_scan_findings=raw.get("n_findings"), files=[F.rel(t) for t in targets])))
+                          self_scan_findings=raw.get("n_findings"), files=[F.rel(t) for t in targets], n_files_scanned=raw.get("n_files_scanned"))))
     return 0 if r.returncode == 0 and not raw.get("n_findings") else 1
 
 

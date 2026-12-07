@@ -69,8 +69,9 @@ rm -rf $SC
 
 # 6. 보호 트리 비교, 동결 재실행(바뀌지 않음 확인), 결과
 $PY -I -B f0_snapshot.py snapshot after && $PY -I -B f0_snapshot.py compare     # -> out/f0_compare.json
+cp out/f3_freeze.json out/f3_freeze_first_run.json   # 첫 실행 기록 보존 ("written")
 $PY -I -B f3_freeze.py                               # 기대: registration unchanged, allow-list unchanged
-$PY -I -B f9_results.py                              # -> results.json (+ results.json, RESULTS.md, COMMANDS.md 누설 검사)
+$PY -I -B f9_results.py                              # -> results.json; 고정 누설 검사(w8 대응표): freeze/ 전체 + 최상위 동결 파일 넷
 ```
 
 - 등록 sha256 확인: `shasum -a 256 ../campaign_v4_2.json` → `../campaign_v4_2.sha256`의 값.

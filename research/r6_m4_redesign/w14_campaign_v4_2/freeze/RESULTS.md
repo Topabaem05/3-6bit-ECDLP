@@ -117,7 +117,7 @@
 | G2 정보용 | 고정된 운영자 쪽 매니페스트 `w8_hdirect/qasm/manifest.json` | 1 | 3 (`sealed_attribute`) |
 
 - G2의 3건은 v4.1의 옛 ID와 회로별 속성(회로 sha256 등)이 짝지어 있다는 뜻이다. 이 매니페스트와 w8 봉인 대응표는 w8 때부터 자동 푸시된 저장소에 있었다. 그래서 등록은 옛 ID와 대응표를 노출된 것으로 보고, 하드웨어에는 재블라인드 인스턴스만 쓰게 한다(`reblind_derivation.mandatory_for_hardware`). 새로 생긴 누설이 아니고, 공개·분석자 역할 파일도 아니다. 정보로만 적는다.
-- 이 파트의 결과 문서(`results.json`, `RESULTS.md`, `COMMANDS.md`)도 마지막에 같은 검사기(w8 대응표)로 검사했다: 발견 0(`f9_results.py`).
+- 모든 쓰기가 끝난 뒤 `freeze/` 디렉터리 전체(스크립트, `out/`, `logs/`, `results.json`, `RESULTS.md`, `COMMANDS.md`)와 최상위 동결 파일 넷을 같은 검사기(w8 대응표)로 다시 검사했다: 파일 50개, 발견 0(`f9_results.py`).
 
 ## 9. 보호 트리와 다시 실행 (`out/f0_compare.json`)
 
