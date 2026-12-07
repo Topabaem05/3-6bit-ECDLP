@@ -21,9 +21,10 @@ Why a phase kick instead of a pure identity (KF0, alpha = 0, reported as a diagn
   the b0 outcome is a fair coin whatever the control's initial Z-basis state is (the kick moves the X-basis component
   into Y before the final H), so that coupling vanishes; the ideal law is F_16(phi -+ u/16) x F_16(phi -+ v/16), a
   product of the two register marginals.
-Timing match (K-median ASAP, block alone): CZ per stage [4, 8, 20, 34, 66, 66, 66, 66] (total 330 = target median;
-targets: a-stages 4/9/20/33, b-stages 60-74, key average 66.2), each CZ followed by one x on the control
-(68 + 32 ns per CZ), giving block durations within ~1-7 % of the key-averaged target blocks (reported by s1).
+Timing match: CZ per stage [4, 8, 20, 34, 66, 66, 66, 66] (total 330 = target median; targets: a-stages 4/9/20/33,
+b-stages 60-74, key average 66.2), x gates on the control per stage KF_NX (each unit ends with one x; the rest are
+spread), chosen so that the K-median ASAP time of every stage measurement matches the key-averaged target value
+within 52 ns (reported by s1_compile_deliver.py).
 The units alternate partners so that no two identical CZs are adjacent in the DAG (InverseCancellation at
 optimization_level 1 cannot remove them; x(1) between same-edge CZs also blocks CommutativeCancellation).
 """
@@ -40,6 +41,9 @@ import w8lib as L  # noqa: E402
 
 KF_PHI = 1.0 / 32.0
 KF_CZ = [4, 8, 20, 34, 66, 66, 66, 66]
+# x(1) gates per block, fitted (s1 / logs) so that the K-median ASAP time of every stage measurement matches the
+# key-averaged target measurement time within 52 ns
+KF_NX = [2, 2, 16, 34, 62, 60, 60, 62]
 PARTNERS = [0, 2, 3]
 
 
@@ -57,21 +61,33 @@ def _units(n):
     return sizes
 
 
-def raw_block(n_cz, start=0):
-    ops = []
+def raw_block(n_cz, n_x=None, start=0):
+    """n_cz CZ (even) in units of 4 / 6, each unit ends with x(1); the remaining n_x - n_units x gates (n_x even)
+    are spread evenly over the other CZ positions.  Partners cycle over local 0, 2, 3."""
+    sizes = _units(n_cz)
+    if n_x is None:
+        n_x = n_cz
+    assert n_x % 2 == 0 and len(sizes) <= n_x <= n_cz, (n_cz, n_x, len(sizes))
+    seqs = []
     j = start
-    for sz in _units(n_cz):
-        if sz == 4:
-            a, b = PARTNERS[j % 3], PARTNERS[(j + 1) % 3]
-            seq = [a, b, a, b]
-            j += 1
-        else:
-            a, b, c = PARTNERS[j % 3], PARTNERS[(j + 1) % 3], PARTNERS[(j + 2) % 3]
-            seq = [a, b, c, a, b, c]
-            j += 1
-        for r in seq:
+    for sz in sizes:
+        k = sz // 2
+        seqs.append([PARTNERS[(j + i) % 3] for i in range(3 if sz == 6 else 2)] * 2)
+        j += 1
+    # positions (unit index, cz index) that may carry an extra x: all but the last CZ of each unit
+    free = [(u, i) for u, seq in enumerate(seqs) for i in range(len(seq) - 1)]
+    extra = n_x - len(sizes)
+    pick = set()
+    if extra > 0:
+        step = len(free) / extra
+        pick = {free[int(step * t + step / 2)] for t in range(extra)}
+        assert len(pick) == extra
+    ops = []
+    for u, seq in enumerate(seqs):
+        for i, r in enumerate(seq):
             ops.append(("cz", L.CONTROL, r))
-            ops.append(("x", L.CONTROL))
+            if i == len(seq) - 1 or (u, i) in pick:
+                ops.append(("x", L.CONTROL))
     return ops, j
 
 
@@ -98,8 +114,8 @@ def correct_to_identity(ops):
     return ops + [("rz", q, math.pi) for q in zs], zs
 
 
-def kf_block(n_cz, alpha, start=0):
-    raw, j = raw_block(n_cz, start)
+def kf_block(n_cz, alpha, start=0, n_x=None):
+    raw, j = raw_block(n_cz, n_x, start)
     blk, zs = correct_to_identity(raw)
     out = ([("rz", L.CONTROL, float(alpha))] if alpha != 0 else []) + blk
     return out, j
@@ -118,7 +134,7 @@ def build_kf(phi=KF_PHI):
     j = 0
     for s, n in enumerate(KF_CZ):
         alpha = al_a[s] if s < 4 else al_b[s - 4]
-        b, j = kf_block(n, alpha, j)
+        b, j = kf_block(n, alpha, j, KF_NX[s])
         blocks.append(b)
     ops = C.assemble(blocks[:4], blocks[4:])
     return ops, blocks
