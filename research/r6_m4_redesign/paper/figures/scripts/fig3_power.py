@@ -101,7 +101,7 @@ def main():
         ax.axhline(crit["D_p_cert"], color=fl.ROLE["limit"], lw=1.3, ls=(0, (5, 3)), zorder=1)
         ax.text(50000, crit["D_p_cert"] + 0.015, f"criterion D: P ≥ {crit['D_p_cert']:g}",
                 fontsize=11, color=fl.ROLE["limit"], va="bottom", ha="right")
-        # H-direct fixed N_T chosen by decision H-D1 for campaign v4 (not yet registered; audit v0.1 M2)
+        # H-direct fixed N_T chosen by decision H-D1 and registered in campaign v4 (frozen; v0.3)
         ax.axvline(hd1, color=fl.ROLE["H-direct-line"], lw=1.8, ls=(0, (2, 2)), zorder=1)
         ax.text(hd1 * 1.07, 0.04, f"H-direct fixed\nN_T = {fl.fmt_int(hd1)}\n(decision H-D1)", fontsize=11,
                 color=fl.ROLE["H-direct-line"], va="bottom")
@@ -170,7 +170,7 @@ def main():
         f"worst-key N90 (L-direct {n90_text[('L-direct', 'K-median')]:,} / {n90_text[('L-direct', 'K-layered')]:,}; "
         f"H-direct {n90_text[('H-direct', 'K-median')]:,} / {n90_text[('H-direct', 'K-layered')]:,} shots). "
         f"Dashed horizontal line: criterion D (P >= {crit['D_p_cert']:g}); dotted vertical line: the H-direct fixed "
-        f"N_T = {hd1:,} chosen by decision H-D1 for campaign v4 (not yet registered); triangles (size ~ share): N_T values chosen by the L-direct "
+        f"N_T = {hd1:,} chosen by decision H-D1 and registered in campaign v4; triangles (size ~ share): N_T values chosen by the L-direct "
         "campaign-v3 rule in 10^4 simulated campaigns (shares printed above each panel). Stars: independent V-eval2 worst-key estimates for L-direct under K-median. "
         "Power is in-sample (statistic and visibilities were fitted to these simulated laws). Simulation only, "
         "assumed noise model."

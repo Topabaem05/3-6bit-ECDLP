@@ -1,0 +1,14 @@
+PASS  F1_submitted_cap_above_registered_refused  {"cli_above_rc": 4, "cli_registered_rc": 0, "forged_manifest_cap200_UA30": {"reasons": ["SUBMITTED_CAP_ABOVE_REGISTERED:A"], "stop": true}, "manifest_path_UA150_cap133": {"reasons": ["CAP_NOT_HONOURED:A"], "stop": true}, "record_usage_above": "refused:ExportRefused", "record_usage_bool": "refused:ExportRefused", "record_usage_registered_cap": "accepted", "record_usage_string": "refused:ExportRefus
+PASS  F2_reblind_existing_tracked_sealed_root  {"git_status_unchanged": true, "leftover": [], "rc": 2, "refused_tracked": true}
+PASS  F6_referee_hw_public_commitment_checked  {"match_gets_past_the_check": true, "match_rc": 1, "mismatch_msg": "REFUSED: the public commitment of job A differs from the commitments file", "mismatch_rc": 2}
+PASS  K1_kfg_equals_sources  {"max_abs_vs_clib": 3.637978807091713e-12, "max_abs_vs_m2_mc": 0.0, "max_abs_vs_protocol_draft": 0.0, "source_sha256_now": "73fce52d53c408d3fe3809fa0c63b3ebf0636ff692c7ffe2f0e67679437c82b4", "source_sha256_recorded": "73fce52d53c408d3fe3809fa0c63b3ebf0636ff692c7ffe2f0e67679437c82b4"}
+PASS  K2_kfg_noisy_kf_law  {"K-layered": {"alarms": 0, "max_log_e": -20.14, "tables": 2000}, "K-median": {"alarms": 0, "max_log_e": -28.84, "tables": 2000}, "K-median-x1.5": {"alarms": 0, "max_log_e": -23.5, "tables": 2000}, "copy_eps_0.05": {"alarms": 498, "tables": 500}, "copy_eps_0.1": {"alarms": 500, "tables": 500}}
+ALL_OK True sec 0.4
+Traceback (most recent call last):
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w13_campaign_v4_1/package/check/c7_fixes.py", line 255, in <module>
+    mine = S3C.evaluate(ex, blk, us, rem)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/460337186513/scratchpad/w13chk/mirrorB/research/r6_m4_redesign/w13_campaign_v4_1/package/guide/ref/s3c_calib.py", line 209, in evaluate
+    if H.sha256_bytes(raw) != r["cells_sha256"]:
+       ^^^^^^^^^^^^^^
+AttributeError: module 'hwlib' has no attribute 'sha256_bytes'

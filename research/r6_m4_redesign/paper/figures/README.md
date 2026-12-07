@@ -45,6 +45,8 @@ draft.
 | `fig5_campaign` | (a) P(all 10 certified) per scenario; (b) modelled QPU seconds of campaign paths vs 480 s | w7 s3_oc, s5_hdirect, s2_budget, MILESTONE (E), MILESTONE_H |
 | `fig6_agreement` | independent Aer vs dmsim: abs(Delta P_cert) vs N and Delta eta vs eta* | v_eval2 e9_G, w7 s3_oc (campaign N), MILESTONE (G) |
 | `fig7_nulls` | null tests: max log E_I and max wrong-key pair log E vs threshold | v_eval2 e8_F, w6_rigorous s6_nulls_N{5120,16384,32768} |
+| `fig8_reeval` | re-evaluation of public small-key claims (follow-up F1, part F-A): (a) pass rates of each claim's own success criterion without key information, against our per-claim standard and the rule-S bound; (b) permutation p-values of tests for key information in the public data | r8_followup verification_f1, verification_f1b (verifiers), reeval_{tippeconnic,lelli,teygu,geoalpine} (producers) |
+| `fig9_kfgap` | key-free dependence stress of the frozen campaign v4 rev 1: (a) common-mode copy, (b) constructed record map, (c) noise on target circuits only; gate options incl. KF-G and the frame check (not adopted) | kf_gap mitigation m3_combine, kf_gap check (c1, c3), v_proof2 (campaign bound) |
 
 ## Privacy rules applied
 
@@ -56,9 +58,15 @@ draft.
 
 ## Not made / limitations
 
-- End-to-end H-direct campaign with a KAT gate, the key-free control circuit (KF) and all
-  milestone-M4H results: **pending M4H** (running in parallel; placeholders only, see
-  `../numbers.tex` macros `\MfourH...`).
+- No figure shows the end-to-end M4H results of campaign v4 rev 1; they are in Table
+  `tab:m4hres` (hardware.tex) and Table `tab:m4hnum` (appendix), filled from the gated
+  `\MfourH...` macros. Campaign v4.1 (decision H-D6) is being re-verified and is not shown.
+- Fig. 3 and Fig. 5a use the first-iteration H-direct circuits; the table-keyed compilation of
+  M4H reproduces their gate lists (producer w8_hdirect), but the end-to-end v4 procedure (KAT
+  gate, KF, canaries) is not drawn.
+- Fig. 8 re-analyses public data and code of other groups (their code was read as text and never
+  executed); statements are facts about the published material. Fig. 9 noise families are
+  assumptions, some constructed to defeat the gates.
 - Fig. 2b and the break-even crossings use rule R (W4); they were not recomputed under rule S.
 - Fig. 3 power is in-sample (statistic and visibilities fitted to the same simulated laws).
 - Fig. 5a fixed-N rows simulate targets only (no KAT gate); registered per-job

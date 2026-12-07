@@ -7,7 +7,7 @@ Evidence (read-only):
   r6_m4_redesign/w7_campaign/out/s5_hdirect.json fixed-N OC and budget (H-direct)
   r6_m4_redesign/w7_campaign/out/s2_budget.json  QPU-time model per campaign path
   r6_m4_redesign/MILESTONE.md                    criterion E (600 s x 80 %)
-  r6_m4_redesign/MILESTONE_H.md                  H-direct fixed N_T (decision H-D1; v4 not yet registered)
+  r6_m4_redesign/MILESTONE_H.md                  H-direct fixed N_T (decision H-D1; registered in campaign v4)
   r6_m4_redesign/SPEC.md                         rolling budget window (days)
 Only aggregated quantities are used (p_all10, path totals); per-key results in
 file-ID order are never read.  Simulation-only, assumed noise and QPU-time model.
@@ -199,7 +199,7 @@ def main():
         "Campaign operating characteristic and budget (W7, simulated on exact laws). (a) Probability that all "
         "10 target keys are certified, per noise scenario, for the registered L-direct adaptive campaign v3 "
         f"(KAT gate, N_T rule and budget cap included; {ntr:,} simulated campaigns per scenario), for L-direct "
-        "with fixed N per key, and for H-direct with the fixed N_T chosen by decision H-D1 for campaign v4 (not yet registered) "
+        "with fixed N per key, and for H-direct with the fixed N_T chosen by decision H-D1 and registered in campaign v4 "
         f"(N = {hd1:,}); the fixed-N rows simulate the targets only, without the KAT gate. The adaptive "
         "campaign stops without certifying (no false certification) at x1.5 and above, mainly because the KAT "
         f"escalation does not certify. False certifications: L-direct {falseL} in {tablesL:,} simulated tables, "
