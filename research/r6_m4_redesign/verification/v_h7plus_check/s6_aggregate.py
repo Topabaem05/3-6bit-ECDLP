@@ -169,6 +169,9 @@ def main():
     f = os.path.join(HERE, "out", "s7_crn_check.json")
     if os.path.exists(f):
         res["crn_check"] = J(f)
+    f = os.path.join(HERE, "out", "s8_rulecheck.json")
+    if os.path.exists(f):
+        res["rulecheck"] = J(f)
     K.dumpj(res, os.path.join(HERE, "results.json"))
     print(json.dumps({k: res[k] for k in ("configs",)}, indent=1))
     print(json.dumps({k: v for k, v in pts.items() if k not in ("comparison_rows",)}, indent=1))
