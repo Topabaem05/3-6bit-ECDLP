@@ -111,11 +111,13 @@ def run_scan(public_dir, new_sealed_path, old_sealed_paths, cfg=None, r6_dir=Non
              extra_paths=()):
     """Scan public_dir (and extra_paths).  new_sealed_path may be None (then only old maps: e.g. scanning reports)."""
     expected = LEAKSCAN_SHA256
+    public_hashes = set()
     if cfg is not None:
         r6_dir = r6_dir or R6_DEFAULT
         with open(os.path.join(r6_dir, cfg["base_registration"]["file"]), "rb") as fh:
             reg = json.loads(fh.read().decode("utf-8"))
         expected = reg["pins"][LEAKSCAN_PIN_KEY]
+        public_hashes = set(HEX64_RE.findall(json.dumps(reg)))       # already public (e.g. CAL circuit pins)
     LS, ls_sha = load_leakscan(expected)
     sealed_paths = ([new_sealed_path] if new_sealed_path else []) + list(old_sealed_paths)
     paths = ([public_dir] if public_dir else []) + list(extra_paths)
@@ -135,6 +137,7 @@ def run_scan(public_dir, new_sealed_path, old_sealed_paths, cfg=None, r6_dir=Non
                 continue
             for f in files:
                 digests.add(sha256_file(os.path.join(root, f)))
+    digests -= public_hashes
     extra = []
     n = 0
     for fp in iter_public_files(paths):
