@@ -186,6 +186,8 @@ def benign(prog, kind, placement, rng):
         q = p.ops[i][3][0]
         p.ops[i + 1:i + 1] = [("g", "sx", (), (q,))] * 4
         return p, True, "sx^4 inserted"
+    if kind in ("rz_split", "rz_plus_4pi", "rz_plus_2pi") and not rz_i:
+        return p, False, "no rz"
     if kind == "rz_split":
         for i in sorted(rng.choice(rz_i, size=min(10, len(rz_i)), replace=False).tolist(), reverse=True):
             g = p.ops[i]
@@ -234,6 +236,8 @@ def benign(prog, kind, placement, rng):
         return p, True, "cb declared before ca"
     if kind == "cz_pair":
         czs = [i for i, o in enumerate(p.ops) if o[0] == "g" and o[1] == "cz"]
+        if not czs:
+            return p, False, "no cz"
         i = int(rng.choice(czs))
         g = p.ops[i]
         p.ops[i + 1:i + 1] = [g, g]

@@ -405,14 +405,14 @@ def run_hardened_chain(fx, get_results, work, hooks=None):
       after_export(job, shot_path, manifest_path), before_analyst(job, analyst_dir), after_analyst(job, out_dir).
     Any refusal ends the chain with a refusal record (no conclusion)."""
     hooks = hooks or {}
-    campaign = pinned(fx)
-    J = {j["name"]: j for j in campaign["jobs"]}
     os.makedirs(work, exist_ok=True)
     man = os.path.join(work, "operator_manifest.json")
     decode_paths, shot_paths, coms, pres = {}, {}, [], []
-    name = first_job(campaign)
-    stage = "start"
+    stage = "load_campaign"
     try:
+        campaign = pinned(fx)
+        J = {j["name"]: j for j in campaign["jobs"]}
+        name = first_job(campaign)
         while name is not None:
             prs, ids = get_results(name)
             sp = os.path.join(work, f"shots_{name}.json")

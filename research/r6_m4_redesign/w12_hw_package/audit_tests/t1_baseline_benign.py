@@ -5,7 +5,7 @@ Snapshots: 5 random calibration snapshots of the synthetic 156-qubit heavy-hex b
 rank 1 of the T5 rule on that snapshot.  For each of the 17 circuits (10 targets, 2 KATs, KF, CALA..CALD):
   every snapshot : optimization_level 0 and 1 (in protocol), seed 11
   snapshots 1-2  : optimization_level 2 and 3 (OUT of protocol: law-preserving but the CZ count may change)
-  snapshot 1     : O1 with transpiler seeds 12, 13; routing_method basic / lookahead / sabre;
+  snapshot 1     : O1 with transpiler seeds 12, 13; routing_method default / sabre / none (the values qiskit allows with control flow);
                    export fidelity (the dumps text describes exactly the submitted circuit object; own-emitter round
                    trip gives the same audit); identity ISA edits (x;x pairs, sx^4, rz split, rz + 4 pi, rz + 2 pi,
                    rz(0), id, x -> sx sx, barriers, delays, cb declared before ca) and one out-of-protocol edit
@@ -61,7 +61,7 @@ def task(args):
         for s in (12, 13):
             isa, txt, ttr, _ = RN.transpile_variant(name, si, phys, 1, s)
             add("in_protocol_transpile", f"O1_seed{s}", txt, 1, t_tr=ttr)
-        for rm in ("basic", "lookahead", "sabre"):
+        for rm in ("default", "sabre", "none"):
             isa, txt, ttr, _ = RN.transpile_variant(name, si, phys, 1, 11, routing_method=rm)
             add("in_protocol_transpile", f"O1_routing_{rm}", txt, 1, t_tr=ttr)
         # export fidelity
@@ -74,6 +74,8 @@ def task(args):
         rng = np.random.default_rng(C.seed_of(f"t1|{name}"))
         for kind in F.BENIGN_IN_PROTOCOL + F.BENIGN_OUT_OF_PROTOCOL:
             p2, applied, note = F.benign(p_txt, kind, phys, rng)
+            if not applied:
+                continue
             fam = "benign_isa_edit" if kind in F.BENIGN_IN_PROTOCOL else "out_of_protocol_edit"
             add(fam, kind, A.emit_qasm3(p2), 1, prog=p2, extra=dict(applied=applied))
     return dict(seed=seed, role=e["role"], key=e["key"], rows=rows)
