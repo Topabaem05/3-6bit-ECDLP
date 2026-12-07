@@ -1,0 +1,163 @@
+"""Figure 6: independent re-simulation (qiskit-aer, own circuit construction by the
+V-eval2 verifier) versus the dmsim exact laws: |Delta P_cert| versus N and
+Delta eta versus eta*.
+
+Evidence (read-only):
+  r6_m4_redesign/verification/v_eval2/out/e9_G.json
+  r6_m4_redesign/MILESTONE.md   (criterion G tolerance)
+Per-file values are only plotted after sorting by value (no file-ID order, no
+file or key labels); 'fid' and 'key' fields are never read.
+Simulation-only, assumed noise model (both simulators share the model definition).
+"""
+from __future__ import annotations
+
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+
+PAPER = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(PAPER))
+import evlib as ev  # noqa: E402
+import figlib as fl  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.ticker import FixedLocator, NullFormatter  # noqa: E402
+
+NAME = "fig6_agreement"
+
+
+def main():
+    rec = ev.Recorder()
+    g = rec.json("r6_m4_redesign/verification/v_eval2/out/e9_G.json")
+    crit = ev.milestone_constants(rec)
+    tol = crit["G_dP_tol"]
+    summ = g["summary"]
+
+    # ---- collect |dP| per (series, N) -----------------------------------------
+    paired = defaultdict(lambda: defaultdict(list))  # series -> N -> [|delta|]
+    shots = defaultdict(set)
+    for r in g["rows"]:
+        src, setting = r["source"], r["setting"]
+        shots[(src, setting)].add(r["shots"])
+        if setting not in ("K-median", "K-layered"):
+            continue
+        for n, pc in r["pcert"].items():
+            if pc["delta"] is not None:
+                paired[(src, setting)][int(n)].append(abs(pc["delta"]))
+    direct = defaultdict(list)
+    for d in g["direct"]:
+        if d["setting"] == "K-median" and d["delta"] is not None:
+            direct[int(d["N"])].append(abs(d["delta"]))
+
+    fl.apply_publication_style(fl.FigureStyle(font_size=16, axes_linewidth=2))
+    fig, axes = fl.create_subplots(1, 2, figsize=(16.5, 6.0),
+                                   gridspec_kw={"width_ratios": [1.15, 1.0], "wspace": 0.28})
+
+    # ---------------- (a) |dP_cert| vs N ---------------------------------------
+    ax = axes[0]
+    series = [
+        (("own", "K-median"), "V-eval2 own Aer, paired tables, K-median", fl.ROLE["L-direct"], "o", "-"),
+        ("direct", "V-eval2 own Aer, direct (unresampled) tables, K-median", fl.PALETTE["violet"], "s", "--"),
+        (("w6b", "K-median"), "W6b Aer (producer), K-median", fl.PALETTE["grey_1"], "^", ":"),
+        (("w6b_1e7", "K-median"), "W6b Aer, 10× shots, K-median", fl.PALETTE["teal"], "v", ":"),
+        (("own", "K-layered"), "V-eval2 own Aer, paired tables, K-layered", fl.PALETTE["blue_secondary"], "D", "-"),
+    ]
+    jit = {0: -0.06, 1: -0.02, 2: 0.02, 3: 0.06, 4: 0.0}
+    maxima = {}
+    for i, (key, lab, col, mk, ls) in enumerate(series):
+        data = direct if key == "direct" else paired[key]
+        ns = sorted(data)
+        mx = [max(data[n]) for n in ns]
+        maxima[lab] = dict(zip(ns, mx))
+        xs = np.array(ns, dtype=float) * 2 ** jit[i]
+        for x, n in zip(xs, ns):
+            vals = np.sort(np.array(data[n], dtype=float))  # sorted: no file order
+            ax.plot(np.full(vals.size, x), vals, linestyle="none", marker=mk, ms=4.5, color=col,
+                    alpha=0.35, zorder=3)
+        ax.plot(xs, mx, ls, marker=mk, color=col, lw=2.2, ms=8, mec="black", mew=0.8, zorder=4,
+                label=lab)
+    ax.axhline(tol, color=fl.PALETTE["red_strong"], lw=2.0, ls="--", zorder=2)
+    ax.text(2048 * 0.9, tol + 0.0012, f"criterion G tolerance |ΔP| ≤ {tol:g}", fontsize=12,
+            color=fl.PALETTE["red_strong"], va="bottom")
+    # P(cert) level at each N (own Aer, worst file), to show the steep region
+    mp = summ["own|K-median"]["min_P_aer"]
+    for n, v in mp.items():
+        ax.text(int(n), -0.0062, f"{v:.2f}", ha="center", va="top", fontsize=11,
+                color=fl.ROLE["L-direct"])
+    ax.text(1450, -0.0062, "min P:", ha="right", va="top", fontsize=11, color=fl.ROLE["L-direct"])
+    mpl = summ["own|K-layered"]["min_P_aer"]
+    for n, v in mpl.items():
+        ax.text(int(n), -0.0062, f"{v:.3f}", ha="center", va="top", fontsize=11,
+                color=fl.PALETTE["blue_secondary"])
+    ax.axvspan(5000, 10000, color=fl.PALETTE["blue_light"], alpha=0.45, lw=0, zorder=0)
+    ax.text(7100, 0.0415, "campaign N\n(K-median)", ha="center", fontsize=11.5,
+            color=fl.ROLE["L-direct"])
+    ax.axvspan(1700, 3700, color=fl.PALETTE["neutral"], alpha=0.35, lw=0, zorder=0)
+    ax.text(2500, 0.0545, "steep region", ha="center", fontsize=11.5, color=fl.PALETTE["grey_2"])
+    ax.set_xscale("log", base=2)
+    ax.set_xlim(1450, 45000)
+    ax.xaxis.set_major_locator(FixedLocator([2048, 3072, 6144, 8192, 16384, 32768]))
+    ax.set_xticklabels(["2,048", "3,072", "6,144", "8,192", "16,384", "32,768"], fontsize=12)
+    ax.xaxis.set_minor_formatter(NullFormatter())
+    ax.xaxis.set_minor_locator(FixedLocator([]))
+    ax.set_ylim(-0.0005, 0.06)
+    ax.set_xlabel("Shots per key N", labelpad=24)
+    ax.set_ylabel("|ΔP(certified)|, Aer − dmsim")
+    ax.legend(loc="upper right", fontsize=10.5, bbox_to_anchor=(1.0, 0.93))
+    fl.panel_label(ax, "(a)", x=-0.13, y=1.02)
+
+    # ---------------- (b) eta agreement ----------------------------------------
+    ax = axes[1]
+    groups = [("own", "V-eval2 own Aer", fl.ROLE["L-direct"], "o", 46),
+              ("w6b", "W6b Aer (9 noise settings)", fl.PALETTE["grey_1"], "^", 34),
+              ("w6b_1e7", "W6b Aer, 10× shots", fl.PALETTE["teal"], "v", 40)]
+    max_by_src = {}
+    for src, lab, col, mk, size in groups:
+        pts = [(r["eta_star_dmsim"], r["d_eta"]) for r in g["rows"] if r["source"] == src]
+        pts.sort()  # sorted by eta*: no file order
+        x = np.array([p[0] for p in pts], dtype=float)
+        y = np.array([p[1] for p in pts], dtype=float)
+        max_by_src[src] = float(np.max(np.abs(y)))
+        sh = sorted({s for (s_, _set), v in shots.items() if s_ == src for s in v})
+        shtxt = "/".join(f"{s:.0e}".replace("e+0", "e") for s in sh)
+        fl.make_scatter(ax, x, y, label=f"{lab} ({shtxt} shots/file)", color=col, size=size,
+                        alpha=0.75, marker=mk, edgecolor="black", linewidths=0.4)
+    ax.axhline(0, color="black", lw=1.6, zorder=2)
+    ax.set_xscale("log")
+    ax.set_xlabel("η* of the exact dmsim law (signal fraction)")
+    ax.set_ylabel("Δη = η̂(Aer data) − η*(dmsim)")
+    lim = max(max_by_src.values()) * 1.6
+    ax.set_ylim(-lim, lim)
+    own_km = summ["own|K-median"]["max_abs_d_eta"]
+    all120 = summ["w6b_all120"]["max_abs_d_eta"]
+    ax.text(0.03, 0.05, f"max |Δη|: own Aer K-median {own_km:.4f};  W6b, all 120 files {all120:.4f}",
+            transform=ax.transAxes, fontsize=11.5, color=fl.PALETTE["grey_2"])
+    ax.legend(loc="upper left", fontsize=11)
+    fl.panel_label(ax, "(b)", x=-0.16, y=1.02)
+
+    fl.add_caveat(fig, fl.SIM_CAVEAT + "  Both simulators implement the same noise-model definition; "
+                  "agreement checks the implementation, not the model.", y=-0.1, fontsize=10)
+    outs = fl.finalize_figure(fig, PAPER / "figures" / NAME, formats=["png", "pdf"], dpi=300)
+
+    km = maxima[series[0][1]]
+    dk = maxima[series[1][1]]
+    caption = (
+        "Independent re-simulation (criterion G). (a) Absolute difference in rule-S certification probability "
+        "between tables drawn from Aer data and from the exact dmsim law, versus shots per key; lines are the "
+        "maximum over the delivered files and faint markers the individual files (sorted, unlabelled). At the "
+        f"campaign N the difference is at most {max(km.get(6144, 0), km.get(8192, 0)):.0e} (paired) and the "
+        f"direct tables certify all keys; in the steep region it reaches {max(dk.values()):.3f} "
+        f"(direct tables), inside the tolerance {tol:g}. Numbers under the axis: smallest P(certified) "
+        "over files in the own-Aer data. (b) Difference between the signal fraction estimated from Aer samples "
+        "and the projection eta* of the exact law, for all compared files and noise settings. The verifier "
+        "re-implemented the circuit loader, schedule, readout-error construction and rule S; both simulators "
+        "share the noise-model definition. Simulation only, assumed noise model."
+    )
+    ev.update_manifest(NAME, Path(__file__), outs, rec, caption,
+                       notes=["Per-file values plotted sorted by value; no file IDs or keys read or shown."])
+    print("wrote", *[str(p) for p in outs])
+
+
+if __name__ == "__main__":
+    main()
