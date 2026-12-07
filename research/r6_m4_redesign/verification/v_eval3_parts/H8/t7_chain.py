@@ -70,7 +70,9 @@ def main():
               ("E5 product", dict(rec="product")), ("E7 sorted", dict(rec="sort")), ("cb shift", dict(rec="shift")),
               ("E1 swap data-only", dict(circuit="swap")), ("E6 bsign data-only", dict(circuit="bsign")),
               ("E2 in B only", dict(rec=H.SIG_TRANSPOSE, rec_jobs="B")),
-              ("equal-bit permutation (CALA/CALB-invisible)", dict(rec=(0, 1, 2, 4, 3, 5, 6, 7)))]
+              ("equal-bit permutation (CALA/CALB-invisible)", dict(rec=(0, 1, 2, 4, 3, 5, 6, 7))),
+              ("KAT PUB truncated in Job A (cut job)", dict(trunc=("A", "kat"))),
+              ("target PUB truncated in Job B (cut job)", dict(trunc=("B", "target")))]
     if T6.EL is not None:
         errors.append(("single target stage error b0 m=4 data-only", dict(circuit="stage|4|4", single="any")))
     out = dict(scenario=scn, trials_per_error=T, rows=[])
@@ -107,11 +109,16 @@ def main():
 
             def make_job(pubs, jname):
                 rows = {}
+                cut_done = False
                 for p in pubs:
                     r = T6.sample(law_of(p), 1, int(p["shots"]), rng)
                     if jname in rj:
                         r = T6.transform(r, rec, rng)
                     rows[p["id"]] = r[0]
+                    tr = spec.get("trunc")
+                    if tr and tr[0] == jname and tr[1] == p["role"] and not cut_done:
+                        rows[p["id"]] = r[0][: int(p["shots"]) // 2]
+                        cut_done = True
                 prs = []
                 for p in pubs:
                     x = rows[p["id"]]
@@ -139,6 +146,7 @@ def main():
                     a = T6.analyze(rowsA[p["id"]][None, :])
                     kfal = bool(a["cert_before"][0] != 0 or a["indep"][0] or a["guard"][0])
             alarm = (not ok_can) or guard or kfal or any(v in ("SWAP_ALARM", "PIPELINE_ERROR") for v in verd)
+            alarm = alarm or any(len(rowsA[p["id"]]) != int(p["shots"]) for p in A)        # rule [0] incomplete job
             own_runB = (not alarm) and all(v == "PASS" for v in verd)
             decs = {"A": decA}
             shots = {"A": pA}
@@ -156,6 +164,7 @@ def main():
             else:
                 bad = not all(bool(H.canary_ok_rows(rowsB[c][None, :], camp["calibration"]["patterns"][c])[0])
                               for c in camp["calibration"]["patterns"])
+                bad = bad or any(len(rowsB[p["id"]]) != int(p["shots"]) for p in B)       # validity rule [0]
                 n_ok = n_bad = 0
                 for p in B:
                     a = T6.analyze(rowsB[p["id"]][None, :])
