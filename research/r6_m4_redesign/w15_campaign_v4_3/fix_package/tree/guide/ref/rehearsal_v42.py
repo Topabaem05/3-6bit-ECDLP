@@ -6,12 +6,19 @@ Usage:
   $PY -I -B rehearsal_v42.py --base <scratch dir OUTSIDE every git tree> --registration <file> --registration-sha256 HEX
          (--instance <reblind_v4x instance of that registration> | --seed-file <sealed rehearsal seed>)
          [--phase happy|branches|all] [--only B12,B19] --out <json>
+  $PY -I -B rehearsal_v42.py --base <scratch dir> --phase stubenv      # optional manual walk with the stub (guide 1.2 d)
 For the FROZEN registration use a throw-away re-blinded instance (its own seed): reblind_v4x.py prepare --out $RH/inst.
 The base directory holds the workspaces, stub copies and checkpoints.  Deletion guard: a directory is only removed if it
 lies inside --base, is not inside the research repository, and holds no non-rehearsal run configuration and no job
 record whose IBM job id is not a stub / offline id (never point --base at a real run).
 Output JSON: per step script, arguments (paths masked), exit code, expected exit, ok; per branch the checks; no ID, no
-key.
+key.  The JSON is written even when a step raises (then "ok": false with the error; V-eval5 REHEARSE B4).
+v4.3 package fixes (M4H decision H-D8 item 4; V-eval5 P3, REHEARSE m5 / M1 / M4):
+  * the usage branches B10, B15, B25 re-read the usage up to the REGISTERED bound operator_chain.settings.usage.max_reads
+    (30 in v4.2 / v4.3), as the guide tells the operator; they no longer assume the 3 reads of a rehearsal registration.
+  * every child runs `python -I -B -X pycache_prefix=<empty dir>`: no bytecode is written or read next to a chain file.
+  * the happy path checks the gate's decision (SUBMIT) instead of only its exit code, and stops with a clear message.
+  * --phase stubenv prepares a stub runtime + runner for a manual step-by-step walk (prints the command prefix).
 """
 import argparse
 import json
