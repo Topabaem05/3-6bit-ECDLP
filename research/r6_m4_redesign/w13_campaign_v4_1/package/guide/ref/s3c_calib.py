@@ -195,7 +195,15 @@ def analyse(plan, man, res, record):
                "L3_leak_meas_CALT_sticky": ("CALT", "sticky"), "Q1_nonQND_CALZ_base_next": ("CALZ", "base")}
     for name, th in T.items():
         cid, key = getters[name]
-        val = (stats.get(cid) or {}).get(key)
+        st = stats.get(cid) or {}
+        val = st.get(key)
+        # a conditional statistic with too few conditioning events is not applicable (no evidence either way);
+        # e.g. KF0 c_ab on a noiseless device: ca3 = 1 never happens.  Its unconditional partner (sticky) still applies.
+        n_ev = st.get("n_ca3") if key == "c_ab" else None
+        if n_ev is not None and n_ev < int(th.get("min_events", 50)):
+            checks[name] = dict(value=val, stop_if_ge=th["stop_if_ge"], base_model=th["base"], stop=False,
+                                not_applicable=f"{n_ev} conditioning events < {th.get('min_events', 50)}")
+            continue
         stop = val is None or val >= float(th["stop_if_ge"])
         checks[name] = dict(value=val, stop_if_ge=th["stop_if_ge"], base_model=th["base"], stop=bool(stop))
         if stop:

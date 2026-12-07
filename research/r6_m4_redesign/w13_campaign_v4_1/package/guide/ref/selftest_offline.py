@@ -117,11 +117,14 @@ def probe_adversarial(ws):
 def pub_val(ws, name):
     """What the operator / referee would read back from the PUBLIC record (here: the local publish/ file)."""
     P = H.ws_paths(ws)
-    if name == "RUN_FILES":
-        return H.sha256_file(os.path.join(P["publish"], "RUN_FILES.sha256"))
-    if name.startswith("ORDER_"):
-        return open(os.path.join(P["publish"], f"PUB_ORDER_{name[6:]}.commitment")).read().split()[0]
-    return open(os.path.join(P["publish"], f"commitment_{name}.txt")).read().split()[3]
+    try:
+        if name == "RUN_FILES":
+            return H.sha256_file(os.path.join(P["publish"], "RUN_FILES.sha256"))
+        if name.startswith("ORDER_"):
+            return open(os.path.join(P["publish"], f"PUB_ORDER_{name[6:]}.commitment")).read().split()[0]
+        return open(os.path.join(P["publish"], f"commitment_{name}.txt")).read().split()[3]
+    except FileNotFoundError:
+        return "f" * 64             # the step that should have written it failed; later steps then fail visibly
 
 
 def tamper_tests(py, ws):
