@@ -184,8 +184,7 @@ def main():
     pin["prereg_file_sha256"] = S3.file_sha256(src)
     shutil.rmtree(tmp, ignore_errors=True)
     allok = (all(all(v == 0 for v in c["discrete_mismatch_tables"].values()) for c in comp.values())
-             and within and not audit["nonstdlib_top_modules"] == ["x"]
-             and set(audit["nonstdlib_top_modules"]) <= {"numpy"} and not audit["opened_not_allowed"]
+             and within and set(audit["nonstdlib_top_modules"]) <= {"numpy"} and not audit["opened_not_allowed"]
              and all(isinstance(v, str) for k, v in pin.items() if k in ("tampered_prereg_alpha1", "wrong_expected_sha256",
                                                                          "v2_prereg_file", "unpinned_dict",
                                                                          "missing_design"))
