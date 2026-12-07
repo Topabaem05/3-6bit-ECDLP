@@ -1,0 +1,54 @@
+[analyst_v41]
+  baseline {'A': {'complete': True, 'n_certified': 2, 'kfg_alarm': False, 'kfg_logE': [-106.59505320436074], 'kfg_threshold': [6.907755278982137]}, 'B': {'complete': True, 'n_certified': 12, 'kfg_alarm': False, 'kfg_logE': [-102.58235813681677], 'kfg_threshold': [6.907755278982137]}} | files opened outside the analyst dir (non-stdlib): 0
+  A01_campaign_sha_not_given                                 OK  refused  RuntimeError: campaign sha256 must be given and must match
+  A02_campaign_sha_wrong                                     OK  refused  RuntimeError: campaign sha256 must be given and must match
+  A03_analyst_v41.py_comment_appended                        OK  refused  RuntimeError: analyst_v41.py is not the file pinned in the registration
+  A04_kfg_v41.py_comment_appended                            OK  refused  RuntimeError: kfg_v41.py sha256 fcad0fd325ab563d9789b35dabc178635cfd4f350e6d7301307528cb091d9e9d != pinned e4e
+  A05_analyst.py_comment_appended                            OK  refused  RuntimeError: analyst.py sha256 570edd484f144e54fd72836dfdf13f05ab22373af7286ea23bf757d155be0f84 != pinned 08e
+  A06_rule_s_v3.py_comment_appended                          OK  refused  RuntimeError: rule module sha256 6b54a21951ba7afffae8c44fddd984974109b9aff15d28341e134f3c2cb45343 is not the p
+  A07_prereg_modified                                        OK  refused  RuntimeError: prereg sha256 46d73339f5bd9587fbaab733bbdf86e96db1bf1d76d2d20f91fa582d38b59928 != pinned f579e5e
+  A08_analyst_view_whitespace                                OK  refused  RuntimeError: analyst_view.json sha256 is not the one pinned in the campaign file
+  A09_alpha_KF_1e6_own_sha (threshold from registration)     BAD accepted  KF-G alarm on A and B with threshold ln(1e-6): alpha is read from the registration
+  A10_alpha_KF_changed_published_sha                         OK  refused  RuntimeError: campaign sha256 must be given and must match
+  A11_lambdas_changed_own_sha                                OK  refused  RuntimeError: kf_g lambdas differ from the pinned module
+  A12_split_changed_own_sha                                  OK  refused  RuntimeError: kf_g split differs from the pre-registered rule-S split
+  A13_kfg_module_sha_changed_own_sha                         OK  refused  RuntimeError: kfg_v41.py sha256 e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4 != pinned 111
+  A14_wrapper_sha_changed_own_sha                            OK  refused  RuntimeError: analyst_v41.py is not the file pinned in the registration
+  A15_kf_g_disabled_own_sha                                  OK  refused  RuntimeError: campaign file has no enabled kf_g block (not a v4.1 registration)
+  A16_analyst_pin_changed_own_sha                            OK  refused  RuntimeError: registration does not pin the rev-1 analyst.py
+  A17_view_pin_changed_own_sha                               OK  refused  RuntimeError: analyst_view.json sha256 is not the one pinned in the campaign file
+  A18_order_guard_z0_own_sha (rev-1 constant read)           BAD accepted  order-guard flags appear: z is read from the registration
+  A19_kat_shots_4096_own_sha (shots read)                    OK  accepted  job A incomplete and KF-G fail-closed alarm
+  A20_shot_cell_byte_flipped                                 OK  refused  ValueError: per-shot data sha256 mismatch
+  A21_shot_file_for_other_registration                       OK  refused  RuntimeError: shot file was exported for a different campaign file
+[referee_v41]
+  R01_Ctx_wrong_sha                                          OK  refused  RuntimeError: registration sha256 mismatch
+  Ctx(frozen) opened repo files: 5 unpinned: []
+  R02_Ctx_referee_v4.py_modified                             OK  refused  RuntimeError: referee_v4.py sha256 b6f57ebcb5ab57f140d7c44333a80843da11c6ffdd22a8516facb0d92cf3b973 != pinned 
+  R03_Ctx_referee.py_modified                                OK  refused  RuntimeError: w10_tools/referee/referee.py sha256 734289a18a0ab732ddc4e0b70508a732f3ab9350f1c4246cbc060bf203f2
+  R04_Ctx_kfg_v41.py_modified                                OK  refused  RuntimeError: kfg_v41.py sha256 fcad0fd325ab563d9789b35dabc178635cfd4f350e6d7301307528cb091d9e9d != pinned e4e
+  R05_Ctx_pub_order_v41.py_modified                          OK  refused  RuntimeError: pub_order_v41.py sha256 0e1d79887bf4fb8862956f9e94fd6264cd2bacaa464c13f6bb105197520337d1 != pinn
+  R06_Ctx_untampered_mirror                                  OK  accepted  loaded
+  R07_TESTCOPY_honest (positive path)                        OK  accepted  success correct=10 false=0 reasons=[]
+  R08_TESTCOPY_registered_order_submitted                    OK  accepted  no-conclusion correct=10 false=0 reasons=['PUB_ORDER_MISMATCH']
+  R09_TESTCOPY_record_missing                                OK  accepted  no-conclusion correct=10 false=0 reasons=['PUB_ORDER_RECORD_MISSING']
+  R10_TESTCOPY_seal_missing                                  OK  accepted  no-conclusion correct=10 false=0 reasons=['PUB_ORDER_SEAL_MISSING']
+  R11_TESTCOPY_record_bound_to_other_registration            OK  accepted  no-conclusion correct=10 false=0 reasons=['PUB_ORDER_RECORD_INCONSISTENT']
+  R12_TESTCOPY_public_record_missing                         OK  accepted  no-conclusion correct=0 false=0 reasons=['KF_G_PUBLISHED_RECORD_MISSING']
+  R13_FROZEN_test_order (negative control)                   OK  accepted  no-conclusion correct=10 false=0 reasons=['PUB_ORDER_COMMITMENT_MISMATCH']
+  R14_kfg_files_of_frozen_run_to_TESTCOPY_referee            OK  accepted  no-conclusion correct=0 false=0 reasons=['KF_G_FILE_INCONSISTENT', 'KF_G_NOT_THE_PUBLISHED_COMMITMENT', 'KF_G_
+  R15_honest_analyst_run_under_modified_registration         OK  accepted  no-conclusion correct=0 false=0 reasons=['KF_G_FILE_INCONSISTENT']
+  R16 crafted: outcome success; decode.inputs.campaign_sha256 differs from the registration for jobs ['A', 'B']; referee_v41 does NOT detect it
+  R17_kfg_logE_tampered_commitment_recomputed                OK  accepted  no-conclusion correct=0 false=0 reasons=['KF_G_RECHECK_MISMATCH']
+[prejob_v41]
+  P01_honest_noiseless                                       OK  accepted  START []
+  P02_S_leak_threshold_-1_in_registration                    OK  accepted  DO_NOT_START ['P2_LEAKAGE']
+  P03_expected_cell_changed_in_registration                  OK  accepted  DO_NOT_START ['P1_MODAL_CELL_MISMATCH']
+  P04_cap_s_5_in_registration                                OK  accepted  DO_NOT_START ['P5_CAP_NOT_HONOURED']
+  P05_remaining_needed_600_in_registration                   OK  accepted  DO_NOT_START ['P5_USAGE_WINDOW']
+  P06_exporter_not_pinned                                    OK  accepted  DO_NOT_START ['P0_EXPORTER_NOT_PINNED']
+  P07_S_leak_threshold_10000_in_registration (no hash check inside evaluate) OK  accepted  accepted: evaluate() takes the registration dict as given (the caller must hash-check it)
+[hardened audit]
+   {'wrong_sha': 'refused (REFUSED: registration sha256 ef50bd3bdf0bb0cd68f60a208567c87)', 'no_sha': 'refused (REFUSED: --campaign needs --campaign-sha256 HEX or --campaig)', 'registered_audit_vendor_pin_checked': True, 'vendor_tamper': 'refused (REFUSED: the registration does not pin the vendor copy of w1)', 'tampered_isa_audit_run_verdict': 'SUBMIT_ALLOWED', 'receipt_shows_isa_audit_sha_differs_from_pin': True, 'cli_mentions_pin_of_isa_audit_or_common_or_config': False, 'chainR_load_hardened_accepts_tampered_isa_audit': True, 'chainR_codes_record_tampered_sha': True}
+cases ok 43 / 46 bad ['A09_alpha_KF_1e6_own_sha (threshold from registration)', 'A18_order_guard_z0_own_sha (rev-1 constant read)'] | own order == pinned: True | wall 0.6 s
+/Users/topamini/code/양자연구/.venv/bin/python -I h2_03_tamper.py  0.63s user 0.07s system 99% cpu 0.703 total

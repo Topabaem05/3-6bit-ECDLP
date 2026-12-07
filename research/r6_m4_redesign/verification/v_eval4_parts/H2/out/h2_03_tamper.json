@@ -1,0 +1,311 @@
+{
+ "script": "h2_03_tamper.py",
+ "registration_sha256": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487",
+ "n_cases": 46,
+ "n_ok": 43,
+ "bad": [
+  "A09_alpha_KF_1e6_own_sha (threshold from registration)",
+  "A18_order_guard_z0_own_sha (rev-1 constant read)"
+ ],
+ "cases": {
+  "A00_baseline_frozen": {
+   "ok": true,
+   "got": "accepted",
+   "note": "{\"A\": {\"complete\": true, \"n_certified\": 2, \"kfg_alarm\": false, \"kfg_logE\": [-106.59505320436074], \"kfg_threshold\": [6.907755278982137]}, \"B\": {\"complete\": true, \"n_certified\": 12, \"kfg_alarm\": false, \"kfg_logE\": [-102.58235813681677], \"kfg_threshold\": [6.907755278982137]}}"
+  },
+  "A01_campaign_sha_not_given": {
+   "ok": true,
+   "got": "refused",
+   "note": "RuntimeError: campaign sha256 must be given and must match",
+   "expect": "refuse"
+  },
+  "A02_campaign_sha_wrong": {
+   "ok": true,
+   "got": "refused",
+   "note": "RuntimeError: campaign sha256 must be given and must match",
+   "expect": "refuse"
+  },
+  "A03_analyst_v41.py_comment_appended": {
+   "ok": true,
+   "got": "refused",
+   "note": "RuntimeError: analyst_v41.py is not the file pinned in the registration",
+   "expect": "refuse"
+  },
+  "A04_kfg_v41.py_comment_appended": {
+   "ok": true,
+   "got": "refused",
+   "note": "RuntimeError: kfg_v41.py sha256 fcad0fd325ab563d9789b35dabc178635cfd4f350e6d7301307528cb091d9e9d != pinned e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4",
+   "expect": "refuse"
+  },
+  "A05_analyst.py_comment_appended": {
+   "ok": true,
+   "got": "refused",
+   "note": "RuntimeError: analyst.py sha256 570edd484f144e54fd72836dfdf13f05ab22373af7286ea23bf757d155be0f84 != pinned 08e870bb4ed45db521185d19e4e69b1c9ffecfaf544ad7d4c1ef2f69bb74f191",
+   "expect": "refuse"
+  },
+  "A06_rule_s_v3.py_comment_appended": {
+   "ok": true,
+   "got": "refused",
+   "note": "RuntimeError: rule module sha256 6b54a21951ba7afffae8c44fddd984974109b9aff15d28341e134f3c2cb45343 is not the pinned rule_s_v3.py b1f699dd1fc60b7bbaa7f4c7d4dc9dab6710a6f695962",
+   "expect": "refuse"
+  },
+  "A07_prereg_modified": {
+   "ok": true,
+   "got": "refused",
+   "note": "RuntimeError: prereg sha256 46d73339f5bd9587fbaab733bbdf86e96db1bf1d76d2d20f91fa582d38b59928 != pinned f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+   "expect": "refuse"
+  },
+  "A08_analyst_view_whitespace": {
+   "ok": true,
+   "got": "refused",
+   "note": "RuntimeError: analyst_view.json sha256 is not the one pinned in the campaign file",
+   "expect": "refuse"
+  },
+  "A09_alpha_KF_1e6_own_sha (threshold from registration)": {
+   "ok": false,
+   "got": "accepted",
+   "note": "KF-G alarm on A and B with threshold ln(1e-6): alpha is read from the registration",
+   "expect": "accepted+condition"
+  },
+  "A10_alpha_KF_changed_published_sha": {
+   "ok": true,
+   "got": "refused",
+   "note": "RuntimeError: campaign sha256 must be given and must match",
+   "expect": "refuse"
+  },
+  "A11_lambdas_changed_own_sha": {
+   "ok": true,
+   "got": "refused",
+   "note": "RuntimeError: kf_g lambdas differ from the pinned module",
+   "expect": "refuse"
+  },
+  "A12_split_changed_own_sha": {
+   "ok": true,
+   "got": "refused",
+   "note": "RuntimeError: kf_g split differs from the pre-registered rule-S split",
+   "expect": "refuse"
+  },
+  "A13_kfg_module_sha_changed_own_sha": {
+   "ok": true,
+   "got": "refused",
+   "note": "RuntimeError: kfg_v41.py sha256 e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4 != pinned 1111111111111111111111111111111111111111111111111111111111111111",
+   "expect": "refuse"
+  },
+  "A14_wrapper_sha_changed_own_sha": {
+   "ok": true,
+   "got": "refused",
+   "note": "RuntimeError: analyst_v41.py is not the file pinned in the registration",
+   "expect": "refuse"
+  },
+  "A15_kf_g_disabled_own_sha": {
+   "ok": true,
+   "got": "refused",
+   "note": "RuntimeError: campaign file has no enabled kf_g block (not a v4.1 registration)",
+   "expect": "refuse"
+  },
+  "A16_analyst_pin_changed_own_sha": {
+   "ok": true,
+   "got": "refused",
+   "note": "RuntimeError: registration does not pin the rev-1 analyst.py",
+   "expect": "refuse"
+  },
+  "A17_view_pin_changed_own_sha": {
+   "ok": true,
+   "got": "refused",
+   "note": "RuntimeError: analyst_view.json sha256 is not the one pinned in the campaign file",
+   "expect": "refuse"
+  },
+  "A18_order_guard_z0_own_sha (rev-1 constant read)": {
+   "ok": false,
+   "got": "accepted",
+   "note": "order-guard flags appear: z is read from the registration",
+   "expect": "accepted+condition"
+  },
+  "A19_kat_shots_4096_own_sha (shots read)": {
+   "ok": true,
+   "got": "accepted",
+   "note": "job A incomplete and KF-G fail-closed alarm",
+   "expect": "accepted+condition"
+  },
+  "A20_shot_cell_byte_flipped": {
+   "ok": true,
+   "got": "refused",
+   "note": "ValueError: per-shot data sha256 mismatch",
+   "expect": "refuse"
+  },
+  "A21_shot_file_for_other_registration": {
+   "ok": true,
+   "got": "refused",
+   "note": "RuntimeError: shot file was exported for a different campaign file",
+   "expect": "refuse"
+  },
+  "R01_Ctx_wrong_sha": {
+   "ok": true,
+   "got": "refused",
+   "note": "RuntimeError: registration sha256 mismatch",
+   "expect": "refuse"
+  },
+  "R02_Ctx_referee_v4.py_modified": {
+   "ok": true,
+   "got": "refused",
+   "note": "RuntimeError: referee_v4.py sha256 b6f57ebcb5ab57f140d7c44333a80843da11c6ffdd22a8516facb0d92cf3b973 != pinned 42bd3f6e87ddb5d598e6a30179b49776712ab2c152d14964f9edec5112f88c1f",
+   "expect": "refuse"
+  },
+  "R03_Ctx_referee.py_modified": {
+   "ok": true,
+   "got": "refused",
+   "note": "RuntimeError: w10_tools/referee/referee.py sha256 734289a18a0ab732ddc4e0b70508a732f3ab9350f1c4246cbc060bf203f25d32 != pinned 3acbbaae3e522063bde32e3f7c1a309b868bfb40712a8796d",
+   "expect": "refuse"
+  },
+  "R04_Ctx_kfg_v41.py_modified": {
+   "ok": true,
+   "got": "refused",
+   "note": "RuntimeError: kfg_v41.py sha256 fcad0fd325ab563d9789b35dabc178635cfd4f350e6d7301307528cb091d9e9d != pinned e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4",
+   "expect": "refuse"
+  },
+  "R05_Ctx_pub_order_v41.py_modified": {
+   "ok": true,
+   "got": "refused",
+   "note": "RuntimeError: pub_order_v41.py sha256 0e1d79887bf4fb8862956f9e94fd6264cd2bacaa464c13f6bb105197520337d1 != pinned 83cbd0212256d76de342ff48220fec2c7306210b0484976584fcfd9250482",
+   "expect": "refuse"
+  },
+  "R06_Ctx_untampered_mirror": {
+   "ok": true,
+   "got": "accepted",
+   "note": "loaded",
+   "expect": "accepted+condition"
+  },
+  "R07_TESTCOPY_honest (positive path)": {
+   "ok": true,
+   "got": "accepted",
+   "note": "success correct=10 false=0 reasons=[]",
+   "expect": "accepted+condition"
+  },
+  "R08_TESTCOPY_registered_order_submitted": {
+   "ok": true,
+   "got": "accepted",
+   "note": "no-conclusion correct=10 false=0 reasons=['PUB_ORDER_MISMATCH']",
+   "expect": "accepted+condition"
+  },
+  "R09_TESTCOPY_record_missing": {
+   "ok": true,
+   "got": "accepted",
+   "note": "no-conclusion correct=10 false=0 reasons=['PUB_ORDER_RECORD_MISSING']",
+   "expect": "accepted+condition"
+  },
+  "R10_TESTCOPY_seal_missing": {
+   "ok": true,
+   "got": "accepted",
+   "note": "no-conclusion correct=10 false=0 reasons=['PUB_ORDER_SEAL_MISSING']",
+   "expect": "accepted+condition"
+  },
+  "R11_TESTCOPY_record_bound_to_other_registration": {
+   "ok": true,
+   "got": "accepted",
+   "note": "no-conclusion correct=10 false=0 reasons=['PUB_ORDER_RECORD_INCONSISTENT']",
+   "expect": "accepted+condition"
+  },
+  "R12_TESTCOPY_public_record_missing": {
+   "ok": true,
+   "got": "accepted",
+   "note": "no-conclusion correct=0 false=0 reasons=['KF_G_PUBLISHED_RECORD_MISSING']",
+   "expect": "accepted+condition"
+  },
+  "R13_FROZEN_test_order (negative control)": {
+   "ok": true,
+   "got": "accepted",
+   "note": "no-conclusion correct=10 false=0 reasons=['PUB_ORDER_COMMITMENT_MISMATCH']",
+   "expect": "accepted+condition"
+  },
+  "R14_kfg_files_of_frozen_run_to_TESTCOPY_referee": {
+   "ok": true,
+   "got": "accepted",
+   "note": "no-conclusion correct=0 false=0 reasons=['KF_G_FILE_INCONSISTENT', 'KF_G_NOT_THE_PUBLISHED_COMMITMENT', 'KF_G_SHOT_FILE_MISMATCH']",
+   "expect": "accepted+condition"
+  },
+  "R15_honest_analyst_run_under_modified_registration": {
+   "ok": true,
+   "got": "accepted",
+   "note": "no-conclusion correct=0 false=0 reasons=['KF_G_FILE_INCONSISTENT']",
+   "expect": "accepted+condition"
+  },
+  "R16_crafted_kfg_binding_decode_of_modified_registration": {
+   "ok": null,
+   "got": "success",
+   "expect": "report (residual check)",
+   "note": "outcome success; decode.inputs.campaign_sha256 differs from the registration for jobs ['A', 'B']; referee_v41 does NOT detect it"
+  },
+  "R17_kfg_logE_tampered_commitment_recomputed": {
+   "ok": true,
+   "got": "accepted",
+   "note": "no-conclusion correct=0 false=0 reasons=['KF_G_RECHECK_MISMATCH']",
+   "expect": "accepted+condition"
+  },
+  "P01_honest_noiseless": {
+   "ok": true,
+   "got": "accepted",
+   "note": "START []",
+   "expect": "accepted+condition"
+  },
+  "P02_S_leak_threshold_-1_in_registration": {
+   "ok": true,
+   "got": "accepted",
+   "note": "DO_NOT_START ['P2_LEAKAGE']",
+   "expect": "accepted+condition"
+  },
+  "P03_expected_cell_changed_in_registration": {
+   "ok": true,
+   "got": "accepted",
+   "note": "DO_NOT_START ['P1_MODAL_CELL_MISMATCH']",
+   "expect": "accepted+condition"
+  },
+  "P04_cap_s_5_in_registration": {
+   "ok": true,
+   "got": "accepted",
+   "note": "DO_NOT_START ['P5_CAP_NOT_HONOURED']",
+   "expect": "accepted+condition"
+  },
+  "P05_remaining_needed_600_in_registration": {
+   "ok": true,
+   "got": "accepted",
+   "note": "DO_NOT_START ['P5_USAGE_WINDOW']",
+   "expect": "accepted+condition"
+  },
+  "P06_exporter_not_pinned": {
+   "ok": true,
+   "got": "accepted",
+   "note": "DO_NOT_START ['P0_EXPORTER_NOT_PINNED']",
+   "expect": "accepted+condition"
+  },
+  "P07_S_leak_threshold_10000_in_registration (no hash check inside evaluate)": {
+   "ok": true,
+   "got": "accepted",
+   "note": "accepted: evaluate() takes the registration dict as given (the caller must hash-check it)",
+   "expect": "accepted+condition"
+  }
+ },
+ "analyst_files_opened_outside_dir": 0,
+ "analyst_files_opened_outside_list": [],
+ "referee_ctx_repo_files_opened": [
+  "w10_tools/referee/referee.py",
+  "w11_campaign_v4/referee_v4.py",
+  "w13_campaign_v4_1/campaign_v4_1.json",
+  "w13_campaign_v4_1/protocol/kfg_v41.py",
+  "w13_campaign_v4_1/protocol/pub_order_v41.py"
+ ],
+ "referee_ctx_unpinned": [],
+ "own_order_equals_pinned_module": true,
+ "hardened_audit": {
+  "wrong_sha": "refused (REFUSED: registration sha256 ef50bd3bdf0bb0cd68f60a208567c87)",
+  "no_sha": "refused (REFUSED: --campaign needs --campaign-sha256 HEX or --campaig)",
+  "registered_audit_vendor_pin_checked": true,
+  "vendor_tamper": "refused (REFUSED: the registration does not pin the vendor copy of w1)",
+  "tampered_isa_audit_run_verdict": "SUBMIT_ALLOWED",
+  "receipt_shows_isa_audit_sha_differs_from_pin": true,
+  "cli_mentions_pin_of_isa_audit_or_common_or_config": false,
+  "chainR_load_hardened_accepts_tampered_isa_audit": true,
+  "chainR_codes_record_tampered_sha": true
+ },
+ "note": "fake keys / test seed in memory only; temporary files deleted",
+ "wall_s": 0.6
+}

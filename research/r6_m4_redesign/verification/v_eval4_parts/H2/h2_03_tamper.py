@@ -557,7 +557,8 @@ def main():
         A2, _acfg, _reg, codes = HW.load_hardened(cfg, C0)
         aud["chainR_load_hardened_accepts_tampered_isa_audit"] = hasattr(A2, "audit_job") and \
             "TAMPER" in open(os.path.join(HA, "audit_tests", "isa_audit.py")).read()
-        aud["chainR_codes_record_tampered_sha"] = any(v != PINS.get(k) for k, v in codes.items() if k.endswith("isa_audit.py"))
+        aud["chainR_codes_record_tampered_sha"] = any(v != PINS["w13_campaign_v4_1/package/audit_tests/isa_audit.py"]
+                                                      for k, v in codes.items() if k.endswith("isa_audit.py"))
     except BaseException as e:  # noqa: BLE001
         aud["error"] = f"{type(e).__name__}: {e}"[:300]
         traceback.print_exc()
