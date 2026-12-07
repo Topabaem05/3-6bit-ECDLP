@@ -246,7 +246,7 @@ def kat_verdicts(keys_cert, k):
 
 
 def gen_cells(ctx, world, T, rng, rec_fault=None, rec_scope=("A", "B"), order_mode="random", kf_fault=None,
-              jobs=("A", "B")):
+              jobs=("A", "B"), target_keys=None):
     """Per-PUB cells (registered order) of T campaigns.  Returns {job: [dict(role, ident, id, cells)]}, slots."""
     res, slots_out = {}, {}
     for jn in jobs:
@@ -264,7 +264,7 @@ def gen_cells(ctx, world, T, rng, rec_fault=None, rec_scope=("A", "B"), order_mo
             role, N = p["role"], int(p["shots"])
             if role == "target":
                 tgt_i += 1
-                ident = tgt_i
+                ident = tgt_i if target_keys is None else int(target_keys[tgt_i - 1])
             elif role == "kat":
                 ident = ctx.kat_keys[kat_ids.index(p["id"])]
             elif role == "kf":
