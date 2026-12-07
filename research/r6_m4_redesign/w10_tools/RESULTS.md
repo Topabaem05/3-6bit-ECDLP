@@ -162,7 +162,7 @@
 | 자가 검사: `w10_tools/` 전체 (W6b·W8 대응표) | 0건 / 0건 |
 
 참고 검사(판정 아님):
-- r6_m4_redesign 전체(W6b 대응표, 파일 2,391개): 37개 파일에서 102건. 디렉터리별로 verification 20, w6_ldirect 8, w7_campaign 7, 최상위 2(goldfish 보고서, REPORT는 아님)다. 목록은 results.json `t5_leakscan.informational`에 있다.
+- r6_m4_redesign 전체(W6b 대응표, 파일 2,419개): 37개 파일에서 102건. 디렉터리별로 verification 20, w6_ldirect 9, w7_campaign 7, 최상위 1(goldfish 보고서)이다. `REPORT_M4_재설계.md`는 0건이다. 목록은 results.json `t5_leakscan.informational`에 있다.
   - **새로 찾은 것:** `w6_ldirect/RESULTS.md`에 "ID; k = 숫자" 형식의 단일 키-ID 쌍이 하나 있다.
 - W8(X1, 작업 중 스냅숏, W8 대응표):
   - `w8_hdirect/out/laws_dmsim.npz`, `w8_hdirect/out/aer_counts.npz`는 ID 이름으로 저장된 법칙·개수라 키를 복원할 수 있다(decodable_data 10건). 봉인 디렉터리로 옮기거나 키·역할로 색인해야 한다(H2).
