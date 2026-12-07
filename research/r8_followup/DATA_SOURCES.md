@@ -275,7 +275,7 @@
 ## V-F1b (독립 재계산: RE-TEYGU, RE-GEO 검증) — 2026-12-07
 
 - 받은 이: V-F1b 트랙(Claude 에이전트). 디렉터리 `verification_f1b/`. 받은 코드는 실행하지 않았다.
-- 받기 전 확인: `gh api repos/teygu/teygu-secp256k1-quantum-research/git/trees/8e8210f…?recursive=1` (blob 41개, 합계 547,218 B, 최대 93,815 B; 커밋 1개, 릴리스 0개, 포크 0개, 브랜치 main 하나). 트리에 비트열별 counts 파일은 없다(`verification_f1b/logs/teygu_tree.tsv`).
+- 받기 전 확인: `gh api repos/teygu/teygu-secp256k1-quantum-research/git/trees/8e8210f…?recursive=1` (항목 42개 = blob 38개 + 폴더 4개, blob 합계 547,218 B, 최대 93,815 B; 커밋 1개, 릴리스 0개, 포크 0개, 브랜치 main 하나). 트리에 비트열별 counts 파일은 없다(`verification_f1b/logs/teygu_tree.tsv`).
 - RE-TEYGU 코드 텍스트: 회로·판정 주장을 확인하려고 아래 두 파일을 읽었다. 세션 임시 폴더(scratchpad)에 `.txt`로 잠시 저장해 텍스트로만 읽고, 작업 끝에 지웠다. sha256과 git blob SHA는 RE-TEYGU 절의 값과 같다.
 
 | 파일 | URL | 크기(B) | sha256 | git blob SHA | 받은 시각(UTC) |

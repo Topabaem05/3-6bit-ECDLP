@@ -39,6 +39,10 @@ def main(d, out):
         "product_law_V": {k: v["V_max_min_margin_product_law"] for k, v in t["product_law_check"].items()},
         "model_A": ta, "model_B": t["model_B"], "model_B_rule_s": t["model_B_rule_s_double_centred"],
         "verdict": "CONFIRMED",
+        "notes": ["key-2 bound tighter than producer: LP 14.92 vs reported 15.47 (both < log 1e7 = 16.12); "
+                  "14.92 < 15.42 so key 2 is also excluded at alpha1 = 2e-7",
+                  "other-key LP bounds smaller than producer values but all > 16.12",
+                  "model-B runner-up labels for keys 1 and 6 are exact ties"],
     }
     R["RE-GEO"] = {
         "reconstruction": g2["reconstruction"] if g2 else None,
@@ -48,6 +52,13 @@ def main(d, out):
         "success_flag_uniform": g2["success_flag_uniform_noise"] if g2 else None,
         "independence_and_rule_s": g3, "large_runs_exact_law": g4, "null_pass_rates": g5, "phase0_t3": g6,
         "verdict": "CONFIRMED",
+        "notes": ["all S1/S2 p-values reproduced exactly with their seeds",
+                  "rule-S(B) wrong-key-1 rate under N4 eps=0.2: 36.5% (ours) vs 25.5% (producer)",
+                  "target+KF overlap: 12.5% [8.6, 17.8] (ours) vs 9.5% (producer); KAT gate not simulated, n=7 index "
+                  "geometry, not the r=11 design - summary sentence omits these conditions",
+                  "Phase-0 t=3: 'no key information' means no evidence toward the true key; the registers are dependent",
+                  "paper abstract 'never reads the recovered key' is literally true; section 3.2 'never reads d_true' "
+                  "and section 6 'compiled blind to d' are contradicted by the code"],
     }
     json.dump(R, open(out, "w"), indent=1)
     print("written", out)
