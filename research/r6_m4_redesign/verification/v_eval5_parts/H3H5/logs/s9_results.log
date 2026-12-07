@@ -1,0 +1,65 @@
+{
+ "overall": {
+  "H3": "NOT MET (K-median x1.5 under the full registered procedure: P1 probe rule F8)",
+  "H3_without_probe_rule": "all three thresholds met (diagnostic variant, not the registered procedure)",
+  "H5": "MET (under C_tau and INT; Monte Carlo cannot show the 1e-7 level itself)"
+ },
+ "verdicts": [
+  {
+   "criterion": "H3 K-median P(success) >= 0.99 (registered v4.2 procedure incl. mandatory P1 probe)",
+   "verdict": "MET",
+   "deciding": "9986/10000 = 0.9986, Wilson95 [0.9977, 0.9992]"
+  },
+  {
+   "criterion": "H3 K-layered P(success) >= 0.95",
+   "verdict": "MET",
+   "deciding": "9990/10000 = 0.9990, Wilson95 [0.9982, 0.9995]"
+  },
+  {
+   "criterion": "H3 K-median x1.5 P(success) >= 0.90",
+   "verdict": "NOT MET",
+   "deciding": "3591/10000 = 0.3591, Wilson95 [0.3498, 0.3686]; 6,408 P1-probe DO_NOT_START (rule F8)"
+  },
+  {
+   "criterion": "H3 zero false certifications in every scenario",
+   "verdict": "MET",
+   "deciding": "84000 campaigns (9 scenarios x 2 chain variants): reported false 0, wrong-key certifications at the rule-S stage 0 (targets, KATs, KF)"
+  },
+  {
+   "criterion": "H5 every v4.2 element only blocks; per-key bound 9e-7 (campaign 9e-6) under C_tau and INT",
+   "verdict": "MET",
+   "deciding": "b = max(alpha2, 9 alpha1) = 9.0e-7; B1.5/B1.6/B1.8-B1.11 violations 0 in 933,120 exhaustive n=5 pairs + 54,601 n=10 producer outputs; v4.1/v4.2 decision diff without duplicate 0; referee_v42 new constants only STOP/INVALID/no-conclusion"
+  },
+  {
+   "criterion": "H5 nulls >= 1e5 tables each (uniform, product, other-key, KF law), 0 false certifications",
+   "verdict": "MET",
+   "deciding": "135,000 tables per family at the rule-S stage, 0 false (Wilson95 upper 2.85e-5 per family); reported stage >= 105,010 tables per family, 0 false"
+  },
+  {
+   "criterion": "randomisation p-value recomputed exactly by two (three) independent methods",
+   "verdict": "MET",
+   "deciding": "139 multiplicity classes: rook numbers = Ryser permanent = full 10! enumeration, sum 10!; tables B2.1/B2.2 reproduced; producer module agrees (139 classes, 3,000 p-values)"
+  },
+  {
+   "criterion": "stated null of the randomisation p-value",
+   "verdict": "MET",
+   "deciding": "exact P_sigma(p <= a | c) <= a for 139 classes x 11 levels (max ratio 1.0); H0-perm Monte Carlo 10,501 reported campaigns: P(p<=1e-3)=4.8e-4, P(p<=1e-2)=3.5e-3, P(p<=0.05)=0.0187, P(p<=0.1)=0.0787, P(p<=0.5)=0.262; M ~ rencontres chi2=0.86 (df 6)"
+  },
+  {
+   "criterion": "decision code matches THEOREM_v4_2 (B0, B1.x, B2, B2.1, p<=1e-6 equivalence)",
+   "verdict": "MET",
+   "deciding": "0 status/outcome/count/p differences in 54,601 cases; p<=1e-6 <=> (F'=0 and r>=8): 0 violations over 65 reachable (r,M) and 54,601 producer outputs; B2.2 exhaustive 4,601 vectors (J 146, J&DUP 90), 0 violations"
+  },
+  {
+   "criterion": "p computation failure -> p = NOT COMPUTED, verdict not aborted",
+   "verdict": "MET",
+   "deciding": "registered failure modes (methods disagree, sum != 10!) and ArithmeticError subclasses: 5/5 campaigns NOT COMPUTED with identical statuses/outcome, also through referee_v42.unseal (stub v4.1 layer); caveat: RuntimeError/TypeError/MemoryError/RecursionError abort the verdict"
+  }
+ ],
+ "rencontres": {
+  "chi2": 0.8624909643327667,
+  "df": 6,
+  "n": 10500
+ },
+ "sha_end": "6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3"
+}
