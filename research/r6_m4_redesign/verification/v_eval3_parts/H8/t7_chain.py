@@ -31,6 +31,7 @@ def load_mod(path, name):
 EX = load_mod(os.path.join(H.ROOT, "w10_tools", "operator", "export_shots.py"), "ex_p")
 AN = load_mod(os.path.join(H.ROOT, "w10_tools", "analyst", "analyst.py"), "an_p")
 RF = load_mod(os.path.join(H.ROOT, "w10_tools", "referee", "referee.py"), "rf_p")
+RV = load_mod(os.path.join(H.ROOT, "w11_campaign_v4", "referee_v4.py"), "rv_p")      # rev 1 wrapper (strict replica)
 camp = T6.CAMP
 
 
@@ -69,6 +70,7 @@ def main():
     errors = [("E0 normal", {}), ("E2 transposed", dict(rec=H.SIG_TRANSPOSE)), ("E4 string reversed", dict(rec=H.SIG_STRING_REV)),
               ("E5 product", dict(rec="product")), ("E7 sorted", dict(rec="sort")), ("cb shift", dict(rec="shift")),
               ("E1 swap data-only", dict(circuit="swap")), ("E6 bsign data-only", dict(circuit="bsign")),
+              ("E1 swap in Job B only, data-only (audit missed)", dict(circuit="swap", circ_jobs="B")),
               ("E2 in B only", dict(rec=H.SIG_TRANSPOSE, rec_jobs="B")),
               ("equal-bit permutation (CALA/CALB-invisible)", dict(rec=(0, 1, 2, 4, 3, 5, 6, 7))),
               ("KAT PUB truncated in Job A (cut job)", dict(trunc=("A", "kat"))),
@@ -78,7 +80,10 @@ def main():
                        dict(circuit="stage|5|7", single=3)))
     out = dict(scenario=scn, trials_per_error=T, rows=[])
     for name, spec in errors:
-        dis = 0
+        dis = dis1 = 0
+        hist_p1 = {}
+        hist_o1 = {}
+        fc_p1 = 0
         hist_p = {}
         hist_o = {}
         fc_p = 0
@@ -96,23 +101,24 @@ def main():
             single = None
             if spec.get("single"):
                 single = int(spec["single"])
-            L = T6.Laws(scn, circuit_error=spec.get("circuit"), single=single)
+            L = T6.Laws(scn, circuit_error=spec.get("circuit"), single=single, circ_jobs=spec.get("circ_jobs", "AB"),
+                        audit=False)
             rec = spec.get("rec")
             rj = spec.get("rec_jobs", "AB")
 
-            def law_of(p):
+            def law_of(p, jname):
                 if p["role"] == "cal":
                     return L.cal[p["id"]]
                 if p["role"] == "kf":
                     return L.kf
                 k = sealed["circuits"][p["id"]]["key"]
-                return L.kat(k) if p["role"] == "kat" else L.target(k)
+                return L.kat(k, jname) if p["role"] == "kat" else L.target(k, jname)
 
             def make_job(pubs, jname):
                 rows = {}
                 cut_done = False
                 for p in pubs:
-                    r = T6.sample(law_of(p), 1, int(p["shots"]), rng)
+                    r = T6.sample(law_of(p, jname), 1, int(p["shots"]), rng)
                     if jname in rj:
                         r = T6.transform(r, rec, rng)
                     rows[p["id"]] = r[0]
@@ -157,6 +163,7 @@ def main():
                 decs["B"] = AN.analyze([pB], vpath, cpath, H.PREREG, os.path.join(TMP, "dec"))["B"]
                 shots["B"] = pB
             prod = RF.campaign_referee(decs, sealed, syn, shot_files=shots)
+            prod1 = RV.campaign_referee(decs, sealed, syn, shot_files=shots)
             # own outcome
             if alarm:
                 own = "no-conclusion"
@@ -167,6 +174,7 @@ def main():
                               for c in camp["calibration"]["patterns"])
                 bad = bad or any(len(rowsB[p["id"]]) != int(p["shots"]) for p in B)       # validity rule [0]
                 n_ok = n_bad = 0
+                repl_nc = False
                 for p in B:
                     a = T6.analyze(rowsB[p["id"]][None, :])
                     if p["role"] == "cal":
@@ -175,6 +183,7 @@ def main():
                     if p["role"] == "kat":
                         v = H.kat_verdict(int(a["cert"][0]), sealed["circuits"][p["id"]]["key"])
                         bad |= v in ("SWAP_ALARM", "PIPELINE_ERROR") or bool(a["guard"][0])
+                        repl_nc |= v == "NOT_CERTIFIED"
                     elif p["role"] == "kf":
                         bad |= bool(a["cert_before"][0] != 0 or a["indep"][0] or a["guard"][0])
                     else:
@@ -182,6 +191,9 @@ def main():
                         c = int(a["cert"][0])
                         n_ok += int(c == k)
                         n_bad += int(c != 0 and c != k)
+                own1 = None
+                if (not bad) and repl_nc:
+                    own1 = "no-conclusion"
                 if bad:
                     own = "no-conclusion"
                 elif n_bad:
@@ -192,13 +204,22 @@ def main():
                     own = "partial"
                 else:
                     own = "no-conclusion"
+            if alarm or not own_runB:
+                own1 = own
+            elif own1 is None:
+                own1 = own
+            hist_p1[prod1["outcome"]] = hist_p1.get(prod1["outcome"], 0) + 1
+            hist_o1[own1] = hist_o1.get(own1, 0) + 1
+            dis1 += int(prod1["outcome"] != own1)
+            fc_p1 += int(prod1["outcome"] == "failure-false-certification")
             hist_p[prod["outcome"]] = hist_p.get(prod["outcome"], 0) + 1
             hist_o[own] = hist_o.get(own, 0) + 1
             dis += int(prod["outcome"] != own)
             fc_p += int(prod["outcome"] == "failure-false-certification")
-        out["rows"].append(dict(error=name, trials=T, disagreements=dis, producer=hist_p, own=hist_o,
-                                producer_false_cert=fc_p))
-        print(name, hist_p, hist_o, dis, round(time.time() - t0, 1), flush=True)
+        out["rows"].append(dict(error=name, trials=T,
+                                rev0=dict(disagreements=dis, producer=hist_p, own=hist_o, producer_false_cert=fc_p),
+                                rev1=dict(disagreements=dis1, producer=hist_p1, own=hist_o1, producer_false_cert=fc_p1)))
+        print(name, "rev0", hist_p, hist_o, dis, "| rev1", hist_p1, hist_o1, dis1, round(time.time() - t0, 1), flush=True)
     shutil.rmtree(TMP)
     out["temporary_files_deleted"] = not os.path.exists(TMP)
     out["seconds"] = time.time() - t0
