@@ -12,6 +12,41 @@ import h1lib as H  # noqa: E402
 SHA_START = "a3252589b412947c14eb1d624a4f99db7285000b29f1a44564991358e27a18d2"   # recorded 2026-12-07 13:36 KST
 
 
+# H1-relevant fields of campaign_v4.json rev 0 as read at the start of this verification (13:36 KST)
+REV0 = dict(
+    design={"policy": "H-direct", "layout": "T5", "ma": 4, "mb": 4, "r": 11, "rule_design": "H-direct/T5/(4,4)",
+            "a_stages": "W1c R-variant blocks (SPEC section 8, exact on reachable-domain columns; H-D2)",
+            "b_stages": "W1a L-direct full-domain blocks", "compiler": "w8_hdirect/compile_hdirect.py (coordinates only)",
+            "transpile": "optimization_level 0 or 1 only, qubits_initially_zero=False; CZ count must stay unchanged"},
+    cal_circuits={"CALA": "w7_campaign/circuits/CALA.qasm", "CALB": "w7_campaign/circuits/CALB.qasm",
+                  "CALC": "w11_campaign_v4/circuits/CALC.qasm", "CALD": "w11_campaign_v4/circuits/CALD.qasm"},
+    cal_patterns={"CALA": "01001101", "CALB": "10110010", "CALC": "00011011", "CALD": "00100111"},
+    pins={"w8_hdirect/qasm/manifest.json": "6071e3fc031ac65dc977dd5065c5b8fc2cfd89a8f4c7b02ddff86869dc237a02",
+          "w8_hdirect/compile_hdirect.py": "cd6daf6692be397b71c4104124d8cca394c96e843267c25d2b7f8283d55cb3f2",
+          "w8_hdirect/lib/lib_hdirect_T5_by_table.json": "0b67e786543747f25f43b86ca943d74587df5860f6bf220a226db80a925687ae",
+          "w7_campaign/circuits/CALA.qasm": "0e3149d546b6ba02225bb5852d28d2888329136abd5a17b0ac42784116e9f98a",
+          "w7_campaign/circuits/CALB.qasm": "870f936b7e769a0e880b8e11ad02fd8ded751bffa75f9617909495a9f6470d19",
+          "w11_campaign_v4/circuits/CALC.qasm": "c67f45d719c075c0f040a5738782130b8fa1684e979b1633447b3b389bb258a8",
+          "w11_campaign_v4/circuits/CALD.qasm": "fa68b67bc6baaad35fc7c0c255640d253919e873ce22cb4845e4be3ec67ab21a",
+          "w11_campaign_v4/analyst_view.json": "b9c31ea2ad30e9673778e9db13d4559f3386d9aa0e8225b6fbc03981b8bd859f"},
+    jobs={"A": [("W8EB4Y", "kat", 8192), ("W8UABV", "kat", 8192), ("W8Z6UM", "kf", 8192), ("CALA", "cal", 8192),
+                ("CALB", "cal", 8192), ("CALC", "cal", 2048), ("CALD", "cal", 2048)],
+          "B": [(i, "target", 8192) for i in ("W83CG7", "W88Y5X", "W894WT", "W89SZB", "W8B8MZ", "W8C5AG", "W8ES7C",
+                                               "W8HPN8", "W8WP97", "W8WPVQ")] +
+               [("W8EB4Y", "kat", 8192), ("W8UABV", "kat", 8192), ("W8Z6UM", "kf", 8192)] +
+               [(c_, "cal", 2048) for c_ in ("CALA", "CALB", "CALC", "CALD")]})
+
+
+def h1_fields_same(cv):
+    ok = cv["design"] == REV0["design"] and cv["calibration"]["circuits"] == REV0["cal_circuits"] and \
+        cv["calibration"]["patterns"] == REV0["cal_patterns"] and \
+        all(cv["pins"].get(k_) == v for k_, v in REV0["pins"].items())
+    for j in cv["jobs"]:
+        if j["name"] in REV0["jobs"] and j.get("attempt", 1) == 1:
+            ok = ok and [(p["id"], p["role"], p["shots"]) for p in j["pubs"]] == REV0["jobs"][j["name"]]
+    return ok
+
+
 def J(n):
     return json.load(open(os.path.join(HERE, "out", n)))
 
@@ -74,12 +109,15 @@ def main():
     res = dict(part="H1", criterion="MILESTONE_H H1 (delivery)", verdict=verdict, sub_verdicts=sub,
                campaign_v4_sha256_start=SHA_START, campaign_v4_sha256_end=sha_end,
                campaign_v4_unchanged=(sha_end == SHA_START), campaign_v4_matches_published=(published == sha_end),
+               campaign_v4_revision_note=json.load(open(cv)).get("revision_note"),
+               campaign_v4_h1_relevant_fields_same_as_rev0=h1_fields_same(json.load(open(cv))),
                generated=time.strftime("%Y-%m-%d %H:%M:%S %Z"),
                note="simulation only; assumed noise model (SPEC sections 6, 8); no file-ID -> key mapping recorded")
     with open(os.path.join(HERE, "results.json"), "w") as fh:
         json.dump(res, fh, indent=1, default=str)
     print(json.dumps(dict(verdict=verdict, **{k: v["ok"] for k, v in sub.items()}, sha_end=sha_end,
-                          unchanged=sha_end == SHA_START), indent=1))
+                          unchanged=sha_end == SHA_START,
+                          h1_fields_same=h1_fields_same(json.load(open(cv)))), indent=1))
 
 
 if __name__ == "__main__":
