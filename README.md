@@ -109,7 +109,7 @@
 - [`goldfish_review_report.md`](research/r6_m4_redesign/goldfish_review_report.md): 보고서 검토 기록.
 - [`REPORT_v5_재검증과_연구진행.md`](REPORT_v5_재검증과_연구진행.md): 원본 패키지 재검증 종합 보고서.
 
-마지막 갱신: 2026-12-07. 생성: `tools/update_readme.py`. 근거: `research/r6_m4_redesign/paper/numbers_manifest.json`(매크로 443개), `research/r6_m4_redesign/paper/figures/manifest.json`(그림 7개). M4H 최종 판정: 없음(진행 중).
+마지막 갱신: 2026-12-07. 생성: `tools/update_readme.py`. 근거: `research/r6_m4_redesign/paper/numbers_manifest.json`(매크로 444개), `research/r6_m4_redesign/paper/figures/manifest.json`(그림 7개). M4H 최종 판정: 없음(진행 중).
 <!-- RESULTS:END -->
 
 ## 구조
@@ -123,9 +123,17 @@
 | `research/r3_oracle_resources` | d를 쓰지 않는 룩업 오라클 합성과 자원 추정 |
 | `research/r4_subblock_math` | M1·M3·M6 수학, SAT 최소 합성, 불일치 목록 |
 | `research/r5_context` | IBM·문헌 사실, 예산 모델, 워크벤치 감사 |
-| `research/r6_m4_redesign` | M4 재설계(SPEC.md, MILESTONE.md, 합성·디코더·평가·캠페인) |
+| `research/r6_m4_redesign` | M4 재설계. 보고서 `REPORT_M4_재설계.md`, 공통 규약 `SPEC.md`, M4R 판정 기준 `MILESTONE.md` |
+| `research/r6_m4_redesign/SPEC_v4.md`, `MILESTONE_H.md` | 캠페인 v4 규약과 M4H 판정 기준(하드웨어 실행 준비의 시뮬레이션 증명) |
+| `research/r6_m4_redesign/w1a_direct` – `w5_campaign` | 1차 반복: 블록 합성(L-direct, L-conj·L-merged, R-변형), 디코더와 규칙 R, 조립·잡음 평가, 캠페인 v2 |
+| `research/r6_m4_redesign/w6_ldirect`, `w6_rigorous`, `w7_campaign` | 2차 반복: L-direct 납품, 규칙 S 증명·검정력, 캠페인 v3 |
+| `research/r6_m4_redesign/w8_hdirect` – `w11_campaign_v4` | M4H 작업: H-direct 납품과 대조 회로, 규칙 S v3, 실행·분석·심판 도구, 캠페인 v4. 진행 중이며 일부 디렉터리는 아직 없습니다 |
+| `research/r6_m4_redesign/verification` | 독립 검증: `v_synth`, `v_eval`, `v_eval2`(M4R 판정), `v_proof`, `orch_recheck`. M4H 검증 `v_proof2`, `v_eval3`은 진행 중입니다 |
+| `research/r6_m4_redesign/paper` | 논문 LaTeX 초안(`main.tex`), 근거 파일에서 만든 수치 매크로(`numbers.tex`, `numbers_manifest.json`), 그림(`figures/`), 생성 스크립트(`scripts/`) |
 | `research/r7_literature` | 선행연구 조사(DOI 확인, 오픈 액세스 경로) |
+| `third_party/figures4papers_skill` | 그림 양식 참고 문서(figures4papers, Chen Liu, CC BY-NC 4.0). 코드는 복사하거나 실행하지 않습니다 |
 | `tools/autosync.sh` | 변경 사항 자동 커밋·푸시 스크립트 |
+| `tools/update_readme.py` | 이 README의 "연구 결과" 블록을 근거 파일에서 다시 만드는 스크립트 |
 
 ## 재현 환경
 
@@ -134,6 +142,22 @@ Python 3.11 가상환경을 만들고 아래 패키지를 설치합니다. 각 �
 ```bash
 uv venv --python 3.11 .venv && uv pip install --python .venv/bin/python numpy scipy sympy matplotlib qiskit qiskit-aer qiskit-qasm3-import z3-solver python-sat mqt.qcec pyzx
 ```
+
+## 결과 다시 만들기
+
+"연구 결과" 블록은 근거 파일에서 만듭니다. 순서는 다음과 같습니다.
+
+1. 수치 매크로와 그림을 만듭니다. `build_all.sh`는 `make_numbers.py`, 그림 스크립트, 출력 검사를 차례로 실행합니다.
+2. README의 "연구 결과" 블록을 다시 씁니다. 표시 `<!-- RESULTS:BEGIN -->`와 `<!-- RESULTS:END -->` 사이만 바뀝니다.
+
+```bash
+research/r6_m4_redesign/paper/scripts/build_all.sh
+.venv/bin/python -I tools/update_readme.py                 # 날짜를 정하려면 --date YYYY-MM-DD
+.venv/bin/python -I tools/update_readme.py --dry-run       # README를 바꾸지 않고 블록만 출력
+```
+
+- 블록의 수치는 모두 매크로나 근거 파일에서 옵니다. 매크로가 없으면 경고를 출력하고 "—"로 표시합니다.
+- M4H 수치는 `verification/v_eval3/results.json`에 최종 판정이 있을 때만 들어갑니다. 진행 중인 중간 결과는 쓰지 않습니다.
 
 ## 주의
 
