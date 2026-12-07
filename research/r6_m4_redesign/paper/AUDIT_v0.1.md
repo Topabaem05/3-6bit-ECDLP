@@ -14,9 +14,9 @@
 | Major | 8 | H-direct attributed to the table-keyed compiler; "registered for campaign v4" (nothing is registered yet); budget caveat (recorded per-shot cost above the threshold) omitted; misleading 1,218 -> 66 CZ comparison; false "all files and settings" Delta-eta maximum; "blind" overclaims (title, Fig. 1b); two evidence-binding defects (criterion-B pass count, N of criterion D); intro overstates verifier independence. |
 | Minor | 24 | Wording, provenance, figure encodings, caption completeness, citation depth, M4H-integration robustness. |
 
-Numbers: all 446 macros were checked (Section 5). 264 key-path macros were re-resolved by an independent script with
-0 mismatches; 34 regex macros were re-run (all match); the 148 derived/parsed/placeholder macros were checked by hand
-against the evidence; rounding is correct everywhere; the 37 evidence files recorded in numbers_manifest.json still
+Numbers: all 446 macros were checked (Section 5: 445 manifest entries plus the `\MfourHPending` wrapper). 264 key-path
+macros were re-resolved by an independent script with 0 mismatches; 34 regex macros were re-run (all match); the 44
+noise-setting, 93 derived/parsed and 10 placeholder macros were checked by hand against the evidence; rounding is correct everywhere; the 37 evidence files recorded in numbers_manifest.json still
 have the recorded sha256 (0 stale). The defects found are about *meaning* (what a value is said to be), not about
 transcription.
 
@@ -290,7 +290,7 @@ Method: an independent resolver (scratchpad script, not in the paper directory) 
 | JSON key-path macros | 264 | 0 mismatches against the evidence; rounding of the printed TeX consistent with the raw value in every case |
 | Regex macros (SPEC, MILESTONE, MILESTONE_H, SPEC_v4) | 34 | all reproduce; `critGtol` regex has 2 matches, both 0.05 |
 | Noise settings parsed from `w4_eval/w4lib.py` | 44 | re-read from lines 57-64: all match (also match REPORT §0.3) |
-| Derived / parsed macros | 94 | checked by hand: `critElimitS` 600x80% = 480; `czPackageStage*` 259/336 (r1 `cz_per_stage`); `czReductionFactor` 2,412/522 = 4.62 -> 4.6; `etaPackageMax`, `numROneSettings` (see m1); block-synthesis ranges (w1a, w1b; see m23); `rBlocksVerified` 394; `vevalTwoViol*` 4 types x 10 = 40 detected 40; N_T shares 10/85/5 %; stop reasons 7,970/1,943/87 of 10,000 at x1.5 and 20 + 2 at K-layered; `nullTrialsWSixA` 3e5 + 6e6 + 6e6 = 1.23e7; `vevalNullTrialsTotal` 8e5; `validityFixedMaxAlphaPtOne` 0.0166 (N = 5); `gNegFactorHdirect` 2.5, `frozenPosMaxFactorHdirect` 6; amendment p01/p10/N parsed from the key name, powers 0.0/0.999; `maxExecPreBSum` 8+15+30+58+45 = 156; `capSum*` 487/710; `durLdirectPess*`, `durCal*` from the s2_budget strings; `canaryPerms` 40,320 - 1; `katKeyA/B` sorted pair; `alphaWide` (m10); `nDeval` (M7); combinatorial constants (4 bits, 16 labels, 5 unused, 32 basis states, 24 placements, 256 cells, 8 stages, 9 pair tests, 12 files) |
+| Derived / parsed macros | 93 | checked by hand: `critElimitS` 600x80% = 480; `czPackageStage*` 259/336 (r1 `cz_per_stage`); `czReductionFactor` 2,412/522 = 4.62 -> 4.6; `etaPackageMax`, `numROneSettings` (see m1); block-synthesis ranges (w1a, w1b; see m23); `rBlocksVerified` 394; `vevalTwoViol*` 4 types x 10 = 40 detected 40; N_T shares 10/85/5 %; stop reasons 7,970/1,943/87 of 10,000 at x1.5 and 20 + 2 at K-layered; `nullTrialsWSixA` 3e5 + 6e6 + 6e6 = 1.23e7; `vevalNullTrialsTotal` 8e5; `validityFixedMaxAlphaPtOne` 0.0166 (N = 5); `gNegFactorHdirect` 2.5, `frozenPosMaxFactorHdirect` 6; amendment p01/p10/N parsed from the key name, powers 0.0/0.999; `maxExecPreBSum` 8+15+30+58+45 = 156; `capSum*` 487/710; `durLdirectPess*`, `durCal*` from the s2_budget strings; `canaryPerms` 40,320 - 1; `katKeyA/B` sorted pair; `alphaWide` (m10); `nDeval` (M7); combinatorial constants (4 bits, 16 labels, 5 unused, 32 basis states, 24 placements, 256 cells, 8 stages, 9 pair tests, 12 files) |
 | M4H placeholders | 10 | all `[pending M4H]`; no partial M4H output read |
 
 Evidence freshness: the 37 files listed in `numbers_manifest.json evidence` hash to the recorded sha256 (0 stale);

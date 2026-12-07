@@ -111,8 +111,10 @@ def main():
                                             cut=bool(5.0 * len(j["pubs"]) + sum(q["shots"] for q in j["pubs"]) * cps >
                                                      j["max_execution_time_s"]))
                                     for n, j in J.items()}
-    sens = {n: own_cost(c, j, "pess", "per_pub", {"target": {"base": 42.72, "pess": 86.2}, "kat": {"base": 42.72,
-                                                                                                  "pess": 86.2}})
+    ovr = {"target": {"base": 42.72, "pess": 86.2}, "kat": {"base": 42.72, "pess": 86.2}}
+    sens = {n: dict(base_per_pub_registered=own_cost(c, j, "base", "per_pub"),
+                    base_per_pub_42p72us=own_cost(c, j, "base", "per_pub", ovr),
+                    delta_s=own_cost(c, j, "base", "per_pub", ovr) - own_cost(c, j, "base", "per_pub"))
             for n, j in J.items()}
     out = dict(campaign_sha256=csha, limit_s=limit, model="R5 (SPEC section 6, ASSUMPTION)",
                paths=rows, jobs=jobs, worst_sum_caps_s=max(r["sum_caps_s"] for r in rows),
@@ -121,7 +123,7 @@ def main():
                h4_expected_within_limit=all(r["all_expected_within_limit"] for r in rows),
                x3_tool_agrees_with_own=bool(agree), x3_hard_cap=x3["hard_cap"],
                rolling_cap_examples=roll, r5_package_per_shot_cost_check=r5,
-               sensitivity_longest_target_duration_pess_per_pub=sens,
+               sensitivity_longest_target_duration_base=sens,
                min_job_cut_break_even_ms=min(min(v["job_cut_break_even_ms_per_shot"].values()) for v in jobs.values()),
                min_path_break_even_ms=min(min(r["path_break_even_ms_per_shot"].values()) for r in rows),
                note="a job that hits its cap ends with no conclusion and is charged up to its cap; the sum of caps on "
