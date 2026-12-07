@@ -5454,8 +5454,12 @@ def _v43_collect(nb: Numbers) -> list:
          and f8_ub <= f8_alpha, "F8 exact UB mismatch")
     put("vfrFEightCornerMc", nb.get(H35, ("H3", "f8_probe_verification", "sim_corner_slow", "mc_dns_rate")),
         f_fix(5), f"{H35} :: H3 > f8_probe_verification > sim_corner_slow > mc_dns_rate")
+    put("vfrFEightOutEroVal", 0.070, f_fix(3),
+        f"key name {H35} :: H3 > f8_probe_verification > out_ero_0_070")
     put("vfrFEightOutEroP", nb.get(H35, ("H3", "f8_probe_verification", "out_ero_0_070", "mc_dns_rate")),
         f_fix(5), f"{H35} :: H3 > f8_probe_verification > out_ero_0_070 > mc_dns_rate")
+    put("vfrFEightOutResetVal", 0.10, f_fix(2),
+        f"key name {H35} :: H3 > f8_probe_verification > out_reset_fail_0_10")
     put("vfrFEightOutResetP", nb.get(H35, ("H3", "f8_probe_verification", "out_reset_fail_0_10", "mc_dns_rate")),
         f_fix(5), f"{H35} :: H3 > f8_probe_verification > out_reset_fail_0_10 > mc_dns_rate")
     put("vfrSimTOneMin", nb.get(V43_REG, ("operator_chain", "settings", "layout", "sim_region", "t1_min_us")),
@@ -5611,7 +5615,8 @@ V43_PLACEHOLDER_NAMES = (
     "vfrHTwoEnumPerms", "vfrHTwoEnumHashes", "vfrHTwoEnumHits",
     "vfrHThreeKmedP", "vfrHThreeKlayP", "vfrHThreeXP", "vfrHThreeKmedN", "vfrHThreeKmedWLo", "vfrHThreeXWLo",
     "vfrHThreeXTwoP", "vfrHThreeTrialsAll", "vfrHThreeFalse", "vfrHThreeFalseRaw",
-    "vfrFEightAlpha", "vfrFEightCornerUb", "vfrFEightCornerMc", "vfrFEightOutEroP", "vfrFEightOutResetP",
+    "vfrFEightAlpha", "vfrFEightCornerUb", "vfrFEightCornerMc", "vfrFEightOutEroVal", "vfrFEightOutEroP",
+    "vfrFEightOutResetVal", "vfrFEightOutResetP",
     "vfrSimTOneMin", "vfrSimTTwoMin",
     "vfrHFourWorstCap", "vfrHFourPreCap", "vfrHFourCapA", "vfrHFourCapB", "vfrHFourCapBMin", "vfrHFourPaths",
     "vfrHFourReserveSafety", "vfrHFourPessPub", "vfrHFourBreakEven", "vfrHFourMcTrials", "vfrHFourMcViol",
@@ -5756,6 +5761,15 @@ def build_h7plus_and_r9(nb: Numbers):
     nb.num(g, "rnrXtPessX", R9, X + ("bundles", "pessimistic", "x1_5"), f_fix(3))
     nb.num(g, "rnrXtStressFeq", R9, X + ("bundles", "stress", "f_eq"), f_fix(2))
     nb.num(g, "rnrXtStressKmedChk", R9, X + ("bundles", "stress", "k_median_checker"), f_fix(4))
+    m_pm = re.search(r"([0-9.]+)x", str(nb.get(R9, X + ("bundles", "plausible", "effective_margin"))))
+    m_psm = re.search(r"([0-9.]+)x", str(nb.get(R9, X + ("bundles", "pessimistic", "effective_margin"))))
+    rneed(m_pm is not None and m_psm is not None, "R9 crosstalk effective_margin")
+    nb.derived(g, "rnrXtPlausMargin", float(m_pm.group(1)), f_fix(1),
+               f"{R9} :: tracks > crosstalk > confirmed_headlines > bundles > plausible > effective_margin")
+    nb.derived(g, "rnrXtPessMargin", float(m_psm.group(1)), f_fix(1),
+               f"{R9} :: tracks > crosstalk > confirmed_headlines > bundles > pessimistic > effective_margin")
+    nb.derived(g, "rnrXtZzThirtyVal", 30, f_int,
+               f"key name {R9} :: tracks > crosstalk > confirmed_headlines > zz_cliff_4edges_khz > 30")
     nb.num(g, "rnrXtZzThirtyChk", R9, X + ("zz_cliff_4edges_khz", "30", "p_checker"), f_fix(4))
     nb.num(g, "rnrXtPreMaxDns", R9, X + ("prejob_behavior", "max_p_dns_across_65_scenarios"), f_sci(1))
     nb.num(g, "rnrXtFalse", R9, X + ("false_certifications_reaching_referee",), f_int)
@@ -5808,6 +5822,10 @@ def build_h7plus_and_r9(nb: Numbers):
     nb.num(g, "rnrHetHTenChk", R9, H + ("heron_mix_plus_AB_drift_H10", "checker", "p_success"), f_fix(3))
     nb.num(g, "rnrHetHTwelveChk", R9, H + ("pessimistic_H12", "checker", "p_success"), f_fix(3))
     nb.num(g, "rnrHetKfAuc", R9, H + ("kf0_p_cell0_predictor", "auc"), f_fix(2))
+    rneed("threshold_0.35_bad_day_catch" in nb.node(R9)["tracks"]["hetero"]["confirmed_headlines"]["kf0_p_cell0_predictor"],
+          "KF0 threshold_0.35 key")
+    nb.derived(g, "rnrHetKfThr", 0.35, f_fix(2),
+               f"key name {R9} :: tracks > hetero > confirmed_headlines > kf0_p_cell0_predictor > threshold_0.35_bad_day_catch")
     nb.num(g, "rnrHetKfCatchLo", R9, H + ("kf0_p_cell0_predictor", "threshold_0.35_bad_day_catch", 0), f_pct(0))
     nb.num(g, "rnrHetKfCatchHi", R9, H + ("kf0_p_cell0_predictor", "threshold_0.35_bad_day_catch", 1), f_pct(0))
     nb.num(g, "rnrHetKfFaLo", R9, H + ("kf0_p_cell0_predictor", "good_day_false_alarm", 0), f_pct(1))
@@ -5873,7 +5891,6 @@ SYNONYM_MACROS_V05 = [
     ("vfrHFiveBoundCamp", "thqCampaign"),
     ("vfrHFourWorstCap", "bgtDraftWorstCap", "vftCapWorst"),
     ("vfrHFourPreCap", "bgtDraftPre", "vftPreCap"),
-    ("vfrRuntimePin",),
 ]
 
 _add_m4h_before_v05 = add_m4h
