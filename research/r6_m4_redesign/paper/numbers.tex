@@ -1823,6 +1823,110 @@
 % derived: max of the same
 \newcommand{\rhFrMultHi}{1.060}
 
+% ---- appendix-v0.3 -----------------------------------------------
+% r8_followup/REPORT_F1.md :: regex /작성일: (\d{4}-\d{2}-\d{2})/ group 1
+\newcommand{\apxFOneDate}{2026-12-07}
+% r8_followup/DATA_SOURCES.md :: regex /Qwork\.github\.io, 고정 커밋 `([0-9a-f]{40})`/ group 1 (first 8 hex digits)  [pinned commit of the Tippeconnic repository]
+\newcommand{\apxTippCommit}{854f5391}
+% r8_followup/reeval_tippeconnic/results.json :: eta_upper_bounds_approx > 5bit_s23 > N  [shots of the 5-bit run (counts, no shot order)]
+\newcommand{\apxTippFiveShots}{16{,}384}
+% derived: len(r8_followup/reeval_tippeconnic/results.json :: supplementary_not_preregistered > authors_control_runs) (= len(r8_followup/verification_f1/results.json :: RE-T > controls))
+\newcommand{\apxTippControls}{6}
+% r8_followup/verification_f1/results.json :: RE-T > parse_and_printed_counts > 6bit > total  [per-shot BitArray rows of the 6-bit run (row order kept)]
+\newcommand{\apxTippSixShots}{16{,}384}
+% r8_followup/reeval_lelli/results.json :: meta > source_commit (first 8 hex digits)  [pinned commit of the Lelli repository]
+\newcommand{\apxLelliCommit}{7925f6ec}
+% derived: len(r8_followup/verification_f1/results.json :: RE-L > logs) (console log files)
+\newcommand{\apxLelliLogs}{14}
+% derived: sum of list lengths in r8_followup/verification_f1/results.json :: RE-L > logs (runs recorded in the logs)
+\newcommand{\apxLelliRuns}{23}
+% r8_followup/reeval_teygu/results.json :: source > commit (first 8 hex digits)  [pinned commit of the TEYGU repository]
+\newcommand{\apxTeyguCommit}{8e8210f5}
+% derived: len(r8_followup/verification_f1b/results.json :: RE-TEYGU > ideal_single_shot_hit_rate) (circuits, one per key)
+\newcommand{\apxTeyguCircuits}{6}
+% r8_followup/reeval_geoalpine/results.json :: source > commit (first 8 hex digits)  [pinned commit of the geoAlpine repository]
+\newcommand{\apxGeoCommit}{5bfcf78f}
+% r8_followup/DATA_SOURCES.md :: regex /data (\d+)개 [0-9,]+ B/ group 1
+\newcommand{\apxGeoCountsFiles}{44}
+% r8_followup/verification_f1/results.json :: RE-T > tests > 5bit > null_uniform_pass_claimed  [Tippeconnic 5-bit top-100 criterion, uniform outcomes (V-F1)]
+\newcommand{\apxTippFivePassUnif}{0.970}
+% r8_followup/verification_f1/results.json :: RE-T > tests > 6bit > null_uniform_pass_claimed  [Tippeconnic 6-bit top-100 criterion, uniform outcomes (V-F1)]
+\newcommand{\apxTippSixPassUnif}{0.804}
+% r8_followup/verification_f1/results.json :: RE-T > tests > 5bit > perm_p  [5-bit independence permutation p (V-F1)]
+\newcommand{\apxTippFivePerm}{0.696}
+% r8_followup/verification_f1/results.json :: RE-T > tests > 6bit > perm_p  [6-bit independence permutation p (V-F1)]
+\newcommand{\apxTippSixPerm}{0.942}
+% r8_followup/verification_f1/results.json :: RE-T > tests > 5bit > eta_up95_compiled  [5-bit signal fraction, 95% upper bound]
+\newcommand{\apxTippFiveEta}{0.0030}
+% r8_followup/verification_f1/results.json :: RE-T > tests > 6bit > eta_up95_compiled  [6-bit signal fraction, 95% upper bound]
+\newcommand{\apxTippSixEta}{0.0015}
+% r8_followup/verification_f1/results.json :: RE-L > noise_null_uniform_bits > 17 > P_direct_only  [Lelli 17-bit run, success on uniform bits (V-F1)]
+\newcommand{\apxLelliPassSeventeen}{0.264}
+% r8_followup/verification_f1/results.json :: RE-L > noise_null_uniform_bits > 10 > P_success_direct_plus_pair_MC  [Lelli 10-bit run, success on uniform bits (V-F1 Monte Carlo)]
+\newcommand{\apxLelliPassTen}{0.976}
+% derived: floor to 4 decimals of min over the 4- to 9-bit runs of r8_followup/verification_f1/results.json :: RE-L > noise_null_uniform_bits > * > P_success_direct_plus_pair_MC (else P_direct_only, a lower bound)
+\newcommand{\apxLelliPassSmallRuns}{0.9998}
+% derived: number of 4- to 9-bit runs in r8_followup/verification_f1/results.json :: RE-L
+\newcommand{\apxLelliSmallRuns}{10}
+% r8_followup/verification_f1b/results.json :: RE-TEYGU > p_joint_randomization  [TEYGU: best distribution-free p-value from published summaries (key randomisation, all circuits)]
+\newcommand{\apxTeyguRandP}{\ensuremath{1.4\times10^{-3}}}
+% r8_followup/verification_f1b/results.json :: RE-GEO > success_flag_uniform > n31_t8_N1024 > rate  [geoAlpine success flag, group order 31, uniform outcomes (V-F1b)]
+\newcommand{\apxGeoFlagThirtyOne}{0.535}
+% derived: min over N1_N294, N1_N512 of r8_followup/verification_f1b/results.json :: RE-GEO > null_pass_rates > their_rule > * > S1_LR > rate (preregistered S1, uniform outcomes)
+\newcommand{\apxGeoSOneUnifLo}{0.045}
+% derived: max of the same two values
+\newcommand{\apxGeoSOneUnifHi}{0.065}
+% r8_followup/verification_f1b/results.json :: RE-GEO > null_pass_rates > their_rule > N4_N512_eps0.2 > S1_LR > rate  [geoAlpine preregistered S1 under key-free common-mode copy noise (V-F1b)]
+\newcommand{\apxGeoSOneCopy}{0.505}
+% derived: parsed from key name r8_followup/verification_f1b/results.json :: ... > N4_N512_eps0.2
+\newcommand{\apxGeoCopyShots}{512}
+% derived: parsed from key name r8_followup/verification_f1b/results.json :: ... > N4_N512_eps0.2
+\newcommand{\apxGeoCopyEps}{0.2}
+% derived: r8_followup/verification_f1b/results.json :: RE-GEO > null_pass_rates > rule_s_B > N4_N512_eps0.2 > cert_other / reps (wrong key certified)
+\newcommand{\apxGeoRuleSCopy}{0.365}
+% r8_followup/reeval_geoalpine/results.json :: null_passrates > rule_s_index > N4_N512_eps0.2 > certified_other > rate  [same quantity, producer RE-GEO]
+\newcommand{\apxGeoRuleSCopyProd}{0.255}
+% derived: min of r8_followup/verification_f1b/results.json :: RE-GEO > independence_and_rule_s > runs > IBM-P1|R1|R2|R3 > MI_full > [1] (ibm_kingston, order 7, permutation p)
+\newcommand{\apxGeoKingPLo}{0.21}
+% derived: max of the same four values
+\newcommand{\apxGeoKingPHi}{0.94}
+% derived: min of r8_followup/verification_f1b/results.json :: RE-GEO > large_runs_exact_law > 19bit_t12|19bit_t14|22bit_t12 > true_key > p (true-key-aligned tests)
+\newcommand{\apxGeoBigPLo}{0.093}
+% derived: max of the same three values
+\newcommand{\apxGeoBigPHi}{0.641}
+% r6_m4_redesign/verification/v_proof2/results.json :: verdict > campaign_bound_10_targets  [analytic campaign bound (10 targets), classes (i)/(ii) only, V-proof2]
+\newcommand{\apxKfCampBound}{\ensuremath{9.0\times10^{-6}}}
+% r6_m4_redesign/kf_gap/mitigation/RESULTS.md :: regex /스트레스: 회로마다 ([0-9,]+)표/ group 1
+\newcommand{\apxKfTablesPerPub}{1{,}000}
+% r6_m4_redesign/MILESTONE_H.md :: regex /α_KF = (1e-\d+)/ group 1
+\newcommand{\apxKfAlphaKF}{\ensuremath{10^{-3}}}
+% derived: max over eps of r6_m4_redesign/kf_gap/mitigation/out/m3_combine.json :: table > v4_noKAT > [family N1] > campaign_fc (no KAT gate, copy noise)
+\newcommand{\apxKfNoKatMax}{0.998}
+% derived: eps of argmax over r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|map2_8|* of configs > v4 > fc / T
+\newcommand{\apxKfMapEps}{0.45}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|map2_8|0.45 > configs > v4 > fc
+\newcommand{\apxKfMapFc}{5}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|map2_8|0.45 > T
+\newcommand{\apxKfMapTrials}{5{,}000}
+% derived: parsed from key r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-good|copy_mul10|0.4725
+\newcommand{\apxKfWorstEps}{0.4725}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-good|copy_mul10|0.4725 > configs > v4 > fc
+\newcommand{\apxKfWorstFc}{264}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-good|copy_mul10|0.4725 > T
+\newcommand{\apxKfWorstTrials}{40{,}000}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-good|copy_mul10|0.4725 > configs > v4 > fc_rate
+\newcommand{\apxKfWorstPct}{0.66\%}
+% derived: smallest eps of r6_m4_redesign/kf_gap/check/results.json :: c3_counter > copy_tgt_only|K-median|*
+\newcommand{\apxKfTgtEps}{0.2}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c3_counter > copy_tgt_only|K-median|0.2 > configs > v4+KFG > fc
+\newcommand{\apxKfTgtFc}{2{,}000}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c3_counter > copy_tgt_only|K-median|0.2 > T
+\newcommand{\apxKfTgtTrials}{2{,}000}
+% derived: eps of argmax over r6_m4_redesign/kf_gap/check/results.json :: c3_counter > vneg_circuits_noKAT|K-median|* of frames_only_alarm fc/T
+\newcommand{\apxKfCTwoEps}{0.62}
+% derived: r6_m4_redesign/kf_gap/check/results.json :: c3_counter > vneg_circuits_noKAT|K-median|0.62 > configs > frames_only_alarm > fc / T (not adopted)
+\newcommand{\apxKfCTwoFramePct}{10.5\%}
+
 % ---- M4H ---------------------------------------------------------
 % r6_m4_redesign/verification/v_eval3/results.json :: verdict > overall (anchored); = r6_m4_redesign/verification/v_eval3/results_parallel.json :: verdict; = r6_m4_redesign/MILESTONE_H.md :: 판정 기록 > 최종 판정  [final M4H verdict (V-eval3 = parallel judge = MILESTONE_H.md final record)]
 \newcommand{\MfourHVerdict}{REACHED}

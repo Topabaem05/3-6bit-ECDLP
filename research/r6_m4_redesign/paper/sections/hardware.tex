@@ -1,28 +1,33 @@
-% sections/hardware.tex
-% Milestone M4H is RUNNING in parallel.  Its results are placeholders (\MfourHPending) that
-% scripts/make_numbers.py fills only from a FINAL verdict in verification/v_eval3/results.json.
-% Campaign v4 is described as a specification (SPEC_v4.md requirements), not as a registered
-% campaign: no v4 registration is reported in this draft (criterion H2 is pending).
+% sections/hardware.tex  (draft v0.3)
+% Milestone M4H for campaign v4 revision 1.  The \MfourH... macros are filled by
+% scripts/make_numbers.py only if the single verifier (verification/v_eval3/results.json), the
+% parallel judge (results_parallel.json) and the final-verdict record of MILESTONE_H.md agree on
+% a final verdict for the same registration; otherwise every \MfourH... macro prints
+% [pending M4H].  Registration facts (\rh...) are read from the frozen registration file
+% w11_campaign_v4/campaign_v4.json and its revision record.  Campaign v4.1 (decision H-D6) is
+% being built and re-verified: its results are the placeholder \rhVFourOnePending and no v4.1
+% output is used.  Simulation only; nothing was run on hardware.
 \section{Toward hardware: campaign v4 and milestone M4H}\label{sec:hardware}
 
-\subsection{Why a second milestone}
+\subsection{Why a second milestone}\label{sec:hardware:why}
 Milestone M4R was reached with \Ldirect, but under the assumed noise model the design most likely
 to survive a real device is \Hdirect: about a third of the shots, larger class-(ii) margins at
 every degradation factor examined, and target-only success at \Kx{\facOnePtFive} with a fixed $N$
-(Section~\ref{sec:results}). \Hdirect{} was not judged in M4R, however. Its current circuits were
-assembled by the first-iteration compiler, which selects blocks by constant point from a library
-that names multiples of $G$, so the narrow reading of criterion A (decision 2) is not shown for
-them; its register-$a$ blocks are exact only on reachable inputs, not on all basis states; and its
-Aer comparison under \ruleS{} has not been done. Campaign v3 is also not ready for hardware: its
+(Section~\ref{sec:results}). \Hdirect{} was not judged in M4R, however. The \Hdirect{} circuits
+used there were assembled by the first-iteration compiler, which selects blocks by constant point
+from a library that names multiples of $G$, so the narrow reading of criterion A (decision 2) is
+not shown for them; their register-$a$ blocks are exact only on reachable inputs; and their Aer
+comparison under \ruleS{} was not done. Campaign v3 was also not ready for hardware: its
 registered per-job caps can exceed the budget, and the only recorded per-shot cost lies above the
 break-even of its worst path (Section~\ref{sec:results:campaign}); the blinding leaked in the
 repository and the analysis tools import modules that can compute keys
-(Section~\ref{sec:limits}); there is no key-free control circuit, the $D_0$ tie rule is not
-registered, and not every file on the decision path is pinned by a hash. Milestone M4H
+(Section~\ref{sec:limits}); there was no key-free control circuit, the $D_0$ tie rule was not
+registered, and not every file on the decision path was pinned by a hash. Milestone M4H
 (``hardware readiness shown in simulation'') addresses these points for a fixed-$N$ \Hdirect{}
-campaign. Like M4R it is a statement about the assumed noise model only.
+campaign with newly compiled circuits. Like M4R it is a statement about the assumed noise model
+only.
 
-\subsection{Decisions and campaign v4 design}
+\subsection{Decisions}\label{sec:hardware:decisions}
 The orchestrating agent fixed the following decisions under the same standing instruction as
 before; the user can change them and has not yet confirmed them. (H-D1) The primary design is
 \Hdirect~\TFive~\cfg{} with a fixed $\NT=\numHDirectFixedNT$. (H-D2) R-variant blocks are
@@ -32,46 +37,106 @@ the actual full block action. (H-D3) \Ldirect{} with fixed $N$ may be registered
 log-likelihoods lie within a relative \tieTol{} of the best are resolved to the smallest key;
 this is a function of $D_0$ only and leaves the theorem unchanged. (H-D5) These decisions stand in
 provisionally for the two user decisions that the M4R report lists as prerequisites for
-hardware.
+hardware. A sixth decision (H-D6), taken after M4H, concerns key-free dependence and is
+described in Section~\ref{sec:hardware:kf}.
 
-The campaign v4 design below is a specification: it lists properties that the M4H agents may
-refine but must keep. It does not describe a registered campaign. No v4 registration is reported
-in this draft; whether one is frozen before any target data, with every decision-path file
-pinned, is criterion H2 and is judged by the M4H verifier (pending).
+\subsection{Campaign v4 as registered}\label{sec:hardware:protocol}
+The registration file of campaign v4 was frozen before any target data existed; no target data
+exist at all, because nothing was run on hardware. It was revised once during verification
+(below). The judged registration is revision \rhRevOne{} (sha256
+\texttt{\rhRevOneSha\ldots\rhRevOneShaTail}); revision \rhRevZero{} had sha256
+\texttt{\rhRevZeroSha\ldots}. The file pins the sha256 of \rhPins{} code and data files on the
+decision path and of the \rhDesignScreens{} pre-freeze design screens described below. The
+analysis code checks the pinned hashes at load time and reads every constant from the
+registration or from the frozen pre-registration v3 of \ruleS{} ($\alpha_1=\alpha_2=\alphaOne$,
+with the tie rule of H-D4). Table~\ref{tab:v4jobs} lists the jobs.
 
-\paragraph{Protocol skeleton.} Job A (the gate) is to run the \numKats{} KATs under random file
-IDs, CALA, CALB and a key-free control circuit KF, each with \vFourJobAShots{} shots. The campaign
-must stop on a canary failure, a SWAP\_ALARM or PIPELINE\_ERROR, a certification by KF or a KF
-independence e-value of at least $1/\alpha_2$, and unless both KATs pass. Job B is to run the
-\numKeys{} targets with \vFourTargetShots{} shots each, KAT replicas, and CALA/CALB with
-\vFourCalBShots{} shots. The referee is to report CERTIFIED\_CORRECT, FALSE\_CERTIFICATION or
-NOT\_CERTIFIED per target; the campaign succeeds only if all \numKeys{} targets are certified
-correctly, no false certification occurs and Job B is not invalidated, and any false
-certification makes it a failure. An optional second attempt at a larger fixed $N$ is allowed
-only after a Job-A stop for an uncertified KAT without alarms, with $N$ chosen from KAT data by a
-pre-registered rule. Probes are optional and may only lower caps.
+\begin{table}[t]
+\centering
+\caption{Jobs of campaign v4, registration revision \rhRevOne{} (read from the registration
+file). Caps are the registered \texttt{max\_execution\_time} values; the KATs are keys
+\katKeyA{} and \katKeyB; target and KAT circuits carry new random file IDs. \simcaveat}
+\label{tab:v4jobs}
+\small
+\begin{tabular}{p{0.13\linewidth}p{0.5\linewidth}rrr}
+\toprule
+Job & PUBs (circuit $\times$ shots) & PUBs & Shots & Cap (s) \\
+\midrule
+A (gate) & \numKats{} KATs and KF $\times$ \vFourJobAShots; CALA, CALB $\times$ \rhCalABShots;
+  CALC, CALD $\times$ \rhCanaryShots & \rhJobAPubs & \rhJobAShots & \rhJobACap \\
+B (targets) & \numKeys{} targets, \numKats{} KAT replicas and a KF replica $\times$
+  \vFourTargetShots; CALA--CALD $\times$ \rhCanaryShots & \rhJobBPubs & \rhJobBShots & \rhJobBCap \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\paragraph{Key-free control.} KF is to have the same template, layout, schedule and timing as an
-\Hdirect{} target, with every oracle block replaced by a timing-matched identity, so that its
-ideal law is a product law. On hardware it would measure key-free $u$--$v$ dependence, the main
-threat to class (i) (Remark~\ref{rem:uncovered}b). Because a KF result can only stop the campaign,
-never certify a target, it cannot weaken Theorem~\ref{thm:rules} if implemented as specified.
+\paragraph{Decision rules.} The allowed paths are A alone and A followed by B
+(\rhPaths{} paths); no usage probes and no second attempt are registered. The gate stops the
+campaign after Job A if the job is incomplete or malformed, on a canary failure (the modal cell
+of a calibration circuit is not its pattern cell), on SWAP\_ALARM or PIPELINE\_ERROR, if KF is
+missing, certified by \ruleS{} or has an independence e-value of at least $1/\alpha_2$, on any
+order-guard flag, and unless both KATs pass. Job B is invalid if it is incomplete, on a canary
+failure, if a replica KAT certifies a wrong key, if a replica KAT is not certified (the strict
+replica rule of revision \rhRevOne), on a KF replica alarm, or on an order-guard flag of a
+non-target PUB. Each target is reported as CERTIFIED\_CORRECT, FALSE\_CERTIFICATION,
+NOT\_CERTIFIED or NOT\_ANALYZED; the campaign succeeds only if Job B is valid and all \numKeys{}
+targets are certified correctly, any false certification in a valid Job B makes it a failure,
+and every other ending (an audit alarm before submission, a gate stop, an invalid or cut job, a
+refused export) is ``no conclusion''.
 
-\paragraph{Budget and registration requirements.} Each job's \texttt{max\_execution\_time} must be
-chosen so that on every allowed path the \emph{sum of the caps} is at most \critElimitS~s; the
-expected costs in the base and pessimistic models must stay below the caps, so that the caps do
-not cut normal runs. A cap hit is to end the campaign as ``no conclusion'' without exceeding the
-budget. The registration file must pin the sha256 of every code and data file on the decision
-path; the decision code must read all constants from it and check the hashes on load; and no
-analyst-visible or public file may link file IDs to keys (per-key tables sorted by key or
-aggregated, with an automated leak scan). Every certification decision on targets, KATs and KF is
-to use \ruleS{} v3 with $\alpha_1=\alpha_2=\alphaOne$.
+\paragraph{Budget.} The two caps sum to \rhCapSum~s, at least \rhCapSafety~s below the
+\critElimitS~s limit, and give both jobs the same per-shot break-even, \rhCStar~ms per shot under
+the pessimistic per-PUB overhead. Before Job B the operator lowers its cap to the remaining
+budget minus \rhRollMargin~s, and does not submit Job B if Job A used more than
+\rhNoBThreshold~s (which would mean that the platform did not honour the cap).
 
-\subsection{Criteria and status}
-Table~\ref{tab:m4h} lists the M4H criteria and Table~\ref{tab:m4hres} the results, which are
-pending: milestone M4H was still running when this draft was generated, and no partial output
-was used. In particular, this draft does not claim that the table-keyed \Hdirect{} compilation
-(H1), the v4 registration (H2) or the hard budget (H4) exist in verified form.
+\paragraph{Operator procedure.} Circuits are transpiled with optimisation level at most
+\rhTranspileLevelMax{} and must keep their delivered CZ count. Before \emph{each} job the referee
+runs a delivery audit on the delivered OpenQASM~3 files and on exactly the transpiled circuits of
+that job (revision \rhRevOne); any mismatch means no submission. No twirling, dynamical
+decoupling or other error mitigation is used; shots are exported in row order; the analyst runs
+in an empty directory with allow-listed files only and publishes commitments before the referee
+opens the sealed record; Job B is to be submitted within \rhSubmitHours~h of Job A's results
+(validity does not depend on the gap; power may drop with drift).
+
+\paragraph{Pre-freeze design screens.} Three simulations were run before the first freeze; their
+result files are pinned in the registration. (a) CALA and CALB give each record bit one of only
+two signatures, so \rhScreenInvisibleTwo{} of the \rhScreenPerms{} non-identity permutations of
+the joined record are invisible to them. Of the \rhScreenDangerous{} such permutations that keep
+both KAT limits but send some target to a wrong key, \rhScreenDangerousFc{} produced false
+certifications at \Kgood{} (at most a share \rhScreenDangerousMaxP{} of campaigns per
+permutation). CALC and CALD were therefore added; with CALA, CALC and CALD every bit position has
+a distinct signature and \rhScreenInvisibleFour{} permutations are invisible. (b) A compile error
+that uses a wrong constant in a single stage can leave the KATs correct and steer \ruleS{} to a
+wrong key, which no statistic on the data can detect. The referee's noiseless-law audit raised an
+alarm on \rhScreenStageAlarms{} of \rhScreenStageCircuits{} such circuits (the others implement
+exactly the correct law), and \rhScreenStageDangerous{} single-target error circuits are
+dangerous at \Kmedian; the audit was therefore made mandatory. (c) A second attempt after a gate
+stop cannot raise the success probability in the three H3 scenarios, where the gate passes in
+nearly all simulated campaigns, and the smallest one considered ($N=\rhScreenSecondNTwo$) would
+need caps summing to \rhScreenSecondCapSum~s, above the \critElimitS~s limit; it was not
+registered.
+
+\paragraph{Revision \rhRevZero{} to \rhRevOne{} and why.} Under revision \rhRevZero{} a Job B in
+which a replica KAT was not certified stayed valid with a warning, and the delivery audit was run
+once. The producer's pipeline-error simulation of that revision found a false certification in
+\rhRevZeroSwapFalse{} of \rhRevZeroSwapTrials{} campaigns when a compile error that swaps $G$ and
+$Q$ appeared in Job B only (\Klayered): the swapped target was certified as $d^{-1}$ while both
+replica KATs remained uncertified. Revision \rhRevOne{} makes such a Job B invalid (strict
+replica rule) and requires the delivery audit before each job on exactly the submitted circuits;
+in the same simulation it gives \rhRevOneSwapFalse{} false certifications. The parallel judge of
+M4H later found that the same gap also let Job-B-only single-stage constant errors through
+(\MfourHRhParRevZeroFc{} false certifications in \MfourHRhParRevZeroTrials{} simulated campaigns,
+swap errors included), a cause that the revision record does not list; revision \rhRevOne{}
+blocks both. Both new rules can only stop a campaign or invalidate Job B, so the per-key bound is
+unchanged (the monotonicity step of the v4 bound; checked by the proof reviewer V-proof2). The
+revision was chosen after simulation results were seen. Because no target data existed, this
+does not affect validity, but the judged registration is not the one first frozen, and any
+further revision requires criteria H2--H6 and H8 to be checked again.
+
+\subsection{Milestone criteria}\label{sec:hardware:criteria}
+Table~\ref{tab:m4h} lists the M4H criteria, which the orchestrating agent defined before
+campaign v4 was built.
 
 \begin{table}[t]
 \centering
@@ -107,25 +172,176 @@ H8 & User tools (row-order-preserving export, row-wise record joining, budget ar
 \end{tabular}
 \end{table}
 
-\begin{table}[t]
+\subsection{Results of milestone M4H}\label{sec:hardware:results}
+Two verifications judged campaign v4 revision \MfourHCampaignRev{} (sha256 prefix
+\texttt{\MfourHCampaignShaShort}). The single verifier V-eval3 rewrote the circuit reader, exact
+noisy laws, \ruleS{} v3, the campaign procedure and the Aer circuits with its own code and ran
+the producer's compiler, analyst, referee, export and budget tools only as objects under test.
+The parallel judge combined seven criterion verifiers, each with its own code and sample sizes.
+Both returned the verdict \MfourHVerdict{}, with the criterion judgements of
+Table~\ref{tab:m4hres}; the final-verdict record of the milestone file agrees, and the numbers
+in this section are filled in only because the three records agree. Two judgements carry
+conditions. H5 holds under assumption $(C_\tau)$: given the gate data, each target's data are
+independent draws from a product law or have the true key as weak $f$-maximiser, that is,
+classes (i) and (ii) of Theorem~\ref{thm:rules}; the proof reviewer V-proof2 found no error in
+the v4 bound but asked for a correction of how the theory document describes the noiseless KF
+law. H8 holds only if the registered delivery audit and the CZ-count check are actually carried
+out before each job: without the audit, a single-target stage-constant error gave
+\MfourHHEightNoAuditFalseCert{} false certifications in \MfourHHEightNoAuditTrials{} simulated
+campaigns, whereas the audit raised an alarm on all \MfourHHEightDangerous{} dangerous circuits.
+
+\begin{table}[p]
 \centering
-\caption{Milestone M4H results. Placeholders are filled automatically by
-\texttt{scripts/make\_numbers.py} only from a final verdict of the M4H verifier; until then they
-read \MfourHPending. \simcaveat}
+\caption{Milestone M4H results for campaign v4 revision \MfourHCampaignRev{} (sha256 prefix
+\texttt{\MfourHCampaignShaShort}). ``V-eval3'': single verifier; ``parallel'': parallel judge
+(own code, different sample sizes, so some values differ). All values are filled automatically
+from the agreed final verdict; otherwise they read \MfourHPending. \simcaveat}
 \label{tab:m4hres}
-\small
-\begin{tabular}{p{0.5\linewidth}p{0.42\linewidth}}
+\footnotesize
+\begin{tabular}{p{0.05\linewidth}p{0.06\linewidth}p{0.55\linewidth}p{0.25\linewidth}}
 \toprule
-Quantity & Value \\
+& Judged & V-eval3: deciding values & Parallel judge \\
 \midrule
-M4H verdict & \MfourHVerdict \\
-H3: $\Prob$(all targets correct), \Kmedian{} / \Klayered{} / \Kx{\facOnePtFive} &
-  \MfourHPallKmedian{} / \MfourHPallKlayered{} / \MfourHPallKmedianXOnePtFive \\
-H3: false certifications, all scenarios & \MfourHFalseCert \\
-H4: largest sum of caps over allowed paths (s) & \MfourHCapSumMax \\
-H5: null trials (four nulls) & \MfourHNullTrials \\
-H7: $\max|\Delta\eta|$ / $\max|\Delta\Pcert|$ (Aer vs.\ exact) & \MfourHAerDeltaEta{} / \MfourHAerDeltaP \\
-KF control circuit & \MfourHKFStatus \\
+H1 & \MfourHHOneVerdict & Compiler provenance trace: \MfourHHOneGQOps{} $G$--$Q$ comparisons or
+  mixed operations (default rule), \MfourHHOneCanaries/\MfourHHOneCanariesTotal{} planted
+  violations detected. \MfourHHOneBlocks{} blocks (\MfourHHOneBlocksA{} $a$, \MfourHHOneBlocksB{}
+  $b$) exact on two unitary paths, largest deviation \MfourHHOneBlockDevA{} ($a$, reachable
+  columns) and \MfourHHOneBlockDevB{} ($b$, all basis states); \MfourHHOneQcec{} $b$-blocks
+  equivalent under \texttt{mqt.qcec}; \MfourHHOneMutations/\MfourHHOneMutationsTotal{} mutated
+  blocks rejected. Noiseless distance $\le\MfourHHOneTvdMax$ for \MfourHHOneFiles{} files on three
+  paths (including OpenQASM~3 re-parsing); noiseless KF law a product law (mutual information
+  \MfourHHOneKFMutualInfo); sealed-record check \MfourHHOneRefereeMatch/\MfourHHOneFiles{}
+  (counts only) & \MfourHRhParHOneMutations{} mutated blocks rejected; noiseless distance
+  $\le\MfourHRhParHOneTvd$ \\
+H2 & \MfourHHTwoVerdict & Pins \MfourHHTwoPins/\MfourHHTwoPinsTotal{} and further checks
+  \MfourHHTwoChecks/\MfourHHTwoChecksTotal; \MfourHHTwoTamperRefused{} tampered pinned files
+  refused at load. Leak search: \MfourHHTwoRegLeaks{} hits in \MfourHHTwoRegFiles{} registration
+  and analyst files, \MfourHHTwoPublicLeaks{} in \MfourHHTwoPublicFiles{} public-side files &
+  \MfourHRhParHTwoPins{} pins match; \MfourHRhParHTwoTamper{} tamper cases as expected; no leak in
+  \MfourHRhParHTwoLeakFiles{} files \\
+H3 & \MfourHHThreeVerdict & $\Prob$(success) \MfourHPallKmedian, \MfourHPallKlayered,
+  \MfourHPallKmedianXOnePtFive{} at \Kmedian, \Klayered, \Kx{\facOnePtFive}
+  (\MfourHHThreeTrials{} campaigns each; smallest Wilson lower limit \MfourHHThreeWilsonLow;
+  thresholds \hThreeKmedian, \hThreeKlayered, \hThreeXOnePtFive). Report only
+  (\MfourHHThreeTrialsReport{} each): \Kgood{} \MfourHHThreePKgood, \Kslow{}
+  \MfourHHThreePKslow, \Kmcm{3} \MfourHHThreePKmcmThree, \Kmcm{5} \MfourHHThreePKmcmFive,
+  \Kx{\facTwo} \MfourHHThreePKmedianXTwo, \Kx{\facTwoPtFive} \MfourHHThreePKmedianXTwoPtFive.
+  \MfourHFalseCert{} false certifications in \MfourHHThreeTrialsAll{} campaigns &
+  \MfourHParHThreeFalseCert{} false certifications in \MfourHParHThreeCampaigns{} campaigns;
+  \Kx{\MfourHRhParCliffFactor}: \MfourHRhParCliffP \\
+H4 & \MfourHHFourVerdict & \MfourHHFourPaths{} allowed paths; caps \MfourHHFourCapA~s (A) and
+  \MfourHHFourCapB~s (B), largest sum \MfourHCapSumMax~s; largest expected cost over paths and
+  four cost variants \MfourHHFourWorstCost~s; a job reaches its cap only above
+  \MfourHHFourBreakEven~ms per shot & largest cap sum \MfourHParHFourCapSumMax~s \\
+H5 & \MfourHHFiveVerdict & Per-key bound \MfourHHFiveBound{} under $(C_\tau)$ (V-proof2), union
+  over the targets \MfourHHFiveBoundCampaign. \MfourHHFiveNullFalseCert{} false certifications
+  in \MfourHNullTrials{} null tables (four nulls, $\ge\MfourHHFiveNullTablesMin$ each,
+  $N=\MfourHHFiveNullN$; largest Wilson upper limit per null \MfourHHFiveNullWilson). Smallest
+  class-(ii) margin over nine settings \MfourHHFiveMarginMin{} (positive) &
+  \MfourHParHFiveFalseCert{} false certifications in \MfourHParHFiveTables{} null tables \\
+H6 & \MfourHHSixVerdict & \MfourHHSixForbidden{} forbidden modules loaded or imported;
+  \MfourHHSixOutside{} paths opened outside the allow-list, standard library and numpy; analyst
+  decisions equal the verifier's in \MfourHHSixDecisions{} cases (\MfourHHSixDecisionDiffs{}
+  differences) & \MfourHRhParHSixRuns{} audited runs without violation \\
+H7 & \MfourHHSevenVerdict & Own Aer circuits, \MfourHHSevenRuns{} runs (\MfourHHSevenCircuits{}
+  circuits, \MfourHHSevenSettings{} settings, \MfourHHSevenShots{} shots each):
+  $\max|\Delta\eta|=\MfourHAerDeltaEta$; $|\Delta\Pcert|=\MfourHHSevenDPCampaignN$ at the
+  campaign $N$; steep region (\MfourHHSevenSteepPoints{} points): largest $|\Delta\Pcert|$
+  \MfourHAerDeltaP{} with \MfourHHSevenTables{} tables per point, \MfourHHSevenRecheckDP{} after
+  recomputing the \MfourHHSevenRecheckPoints{} largest points with \MfourHHSevenRecheckTables{}
+  tables; resampled exact laws give up to \MfourHHSevenPseudoDP{} at the same points &
+  \Kmedian{} only, \MfourHParHSevenFiles{} files $\times$ \MfourHParHSevenShots{} shots:
+  $\max|\Delta\eta|=\MfourHParHSevenEta$; steep $|\Delta\Pcert|\le\MfourHParHSevenDPPaired$
+  (paired), \MfourHParHSevenDPDirect{} (direct) \\
+H8 & \MfourHHEightVerdict & Referee: \MfourHHEightRefereeMismatch{} disagreements in
+  \MfourHHEightRefereeCases{} cases. Export: \MfourHHEightExportRows{} Aer SamplerV2 rows joined
+  correctly, \MfourHHEightRefusals/\MfourHHEightRefusalsTotal{} malformed exports refused.
+  Pipeline errors: \MfourHHEightFalseCert{} reported false certifications in
+  \MfourHHEightCampaigns{} campaigns over \MfourHHEightScenarios{} scenarios with the registered
+  defences. Canaries: \MfourHHEightCanaryInvisibleFour{} of \MfourHHEightCanaryPerms{}
+  permutations invisible to CALA--CALD (\MfourHHEightCanaryInvisibleTwo{} to CALA, CALB) &
+  \MfourHParHEightFalseCert{} false certifications in \MfourHParHEightCampaigns{} campaigns \\
+KF & & \MfourHKFAlarms{} KF alarms in the H3 campaigns and H7 tables; noisy KF law not an exact
+  product law (mutual information up to \MfourHHFiveKFMutualInfo{} nats per shot) & \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\paragraph{Margins.} The success probability falls steeply beyond the H3 scenarios: it is
+\MfourHPallKmedianXOnePtFive{} at \Kx{\facOnePtFive}, \MfourHRhParCliffP{} at
+\Kx{\MfourHRhParCliffFactor} (parallel judge, report only) and \MfourHHThreePKmedianXTwo{} at
+\Kx{\facTwo}, where campaigns end without a conclusion and without false certification. The
+parallel judge reports a smallest correct-key pair-test margin of \MfourHRhParCliffMargin{} nats
+at \Kx{\facOnePtFive}. The steep-region agreement of H7 has little room: the largest first-run
+difference, \MfourHAerDeltaP, is close to the tolerance \hSevenP; recomputed with more tables it
+is \MfourHHSevenRecheckDP, and resampling the exact laws at the same shot count alone produces
+differences up to \MfourHHSevenPseudoDP, so most of the difference is finite-sample error. Both
+re-simulations compare two implementations of the same noise-model definition; they check the
+simulators, not the model.
+
+\paragraph{Findings that do not change the verdict.} The verifiers recorded items to settle
+before hardware: the expected registration hash is an optional argument of the analysis tool, so
+the hash check must be made mandatory in the procedure; the budget tool lowers the cap of Job B
+even above the ``do not submit'' usage of Job A, so the operator must apply the registered rule;
+the export tool requires the circuit metadata only when asked to; transpiling with optimisation
+level \MfourHHEightIsaTopLevel{} removes CZ gates in \MfourHHEightIsaCzChanged{} of
+\MfourHHEightIsaFiles{} circuits without changing the law, so the CZ-count check is essential;
+the audit of transpiled circuits was tested only by the producer, on a synthetic coupling map;
+the KF circuit leaves one physical qubit of the layout and its couplers unused, so it cannot see
+key-free dependence that arises there; the blinding rests on role separation only, because
+circuits, laws indexed by file ID and the sealed record lie in the same automatically
+synchronised repository; and the behaviour of the cloud runtime (row order of shot records,
+returned metadata, enforcement of \texttt{max\_execution\_time}) is unverified. A further review
+of the final verdict and of the formulas, requested by the user, had not been done when this
+draft was generated.
+
+\subsection{Key-free dependence and revision v4.1 (decision H-D6)}\label{sec:hardware:kf}
+The per-key bound of Theorem~\ref{thm:rules} covers classes (i) and (ii). Noise that creates
+dependence between $u$ and $v$ independently of the key can leave these classes
+(Remark~\ref{rem:uncovered}). A separate investigation, by producer sessions and an independent
+check session of the same model, simulated such noise for the frozen campaign v4 with assumed
+noise families and magnitudes; its results are simulation-only.
+
+\paragraph{Findings (simulated).} (a) All simulated physical mechanisms (reset failure,
+non-QND measurement, leakage, crosstalk, Stark shifts, initialisation errors, drift) keep the
+target laws in class (ii) at plausible magnitudes, so the per-key bound applies to them. (b) When
+the same key-free record map acts on every PUB, physically motivated maps lead to at most
+\rhKfPhysUpper{} false certifications per campaign (combined upper confidence bound); the worst
+constructed map found (at \Kgood, strength \rhKfWorstEps) led to \rhKfWorstFc{} false
+certifications in \rhKfWorstTrials{} campaigns (\rhKfWorstPct). In those campaigns the KAT gate
+fired in \rhKfWorstKatShare{} and the registered KF gate in only \rhKfWorstKfShare; the KF gate
+fired in \rhKfCopyKfAlarm{} of \rhKfCopyKfTrials{} campaigns with a copy map at \Kmedian{} and
+never on the \rhKfPhysLaws{} simulated mechanism laws. (c) Key-free noise that acts on the target
+circuits only is invisible to every gate, because the KAT, KF and calibration circuits do not
+carry it: in the constructed control (copy strength \rhKfTargetsOnlyEps, \Kmedian) all
+\rhKfTargetsOnlyTrials{} simulated campaigns ended in a false certification. The constructed maps
+are test laws; there is no evidence that hardware has such defects. Our interpretation is that
+outside classes (i) and (ii) the protection of v4 comes from the KAT gate rather than from KF,
+and partly depends on the choice of the KAT keys.
+
+\paragraph{Decision H-D6.} The orchestrating agent decided (auto-approved, not yet confirmed by
+the user) to register a revision v4.1 before any target data, with (1) a general-alternative KF
+independence e-value (KF-G) at level \rhKfgAlpha{} that can only stop the campaign or invalidate
+Job B (\rhKfgHonestAlarms{} alarms on \rhKfgHonestTables{} simulated tables of the noiseless-model
+KF law); (2) a random PUB order in Job B, committed before submission; (3) a calibration job
+outside the campaign (KF0, CALZ, CALT and CALZ-XT with \rhPreJobShots{} shots each) whose
+results can only lead to ``do not start'', with starting thresholds of \rhPreJobLeak{} control
+leakage per CZ and \rhPreJobNonQndLo/\rhPreJobNonQndHi{} non-QND measurement; (4) \rhPackageFixes{}
+fixes to the hardware package and a stronger audit of transpiled circuits that includes KF and
+calibration circuits; and (5) a correction of the KF-law statement in the v4 theory document. A
+frame-consistency check, in which every target is also run in a second, secretly scaled frame,
+stopped the target-only noise of finding (c) in simulation but was not adopted: it raises the
+pessimistic cost of the path A$\to$B from \rhKfPessVFour~s to \rhKfPessFrames~s and lowers the
+per-shot break-even from \rhKfCStarVFour{} to \rhKfCStarFrames~ms, inside the recorded but
+unsourced range of \rlShotCostRFiveLo--\rlShotCostRFiveHi~ms (Section~\ref{sec:results:campaign});
+its theorem covers only label-constant laws; and two constructed counterexamples passed the full
+procedure with frames in \rhKfCTwoPct{} and \rhKfCThreePct{} of simulated campaigns. Consequently
+v4.1 does not protect against key-free noise that acts on the target circuits only: with the
+gates adopted for v4.1 (v4 with KF-G), all \rhKfTargetsOnlyFcKfg{} of \rhKfTargetsOnlyTrials{}
+simulated campaigns of finding (c) still ended in a false certification. The certification is
+therefore conditional on the assumption that such noise is absent (Section~\ref{sec:limits}).
+
+\paragraph{Status of v4.1.} Revision v4.1 is being built and verified again (criteria H1--H6
+and H8). Its registration hash, end-to-end success probabilities, budget and verdict are
+\rhVFourOnePending{} in this draft; no partial v4.1 output was used. Until v4.1 is verified, the
+registration judged in M4H is revision \rhRevOne{} of campaign v4.

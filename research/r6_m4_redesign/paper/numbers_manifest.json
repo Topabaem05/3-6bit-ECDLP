@@ -114,6 +114,7 @@
         "regex:P가 (\\d\\.\\d)–(\\d\\.\\d)인 구간#g2",
         "regex:\\*\\*채택:\\*\\* \\(1\\) (KF-G)#g1",
         "regex:\\*\\*채택하지 않음:\\*\\* (프레임 일관성)#g1",
+        "regex:max_execution_time의 합이 (\\d+) s 이하#g1",
         "regex:α_KF = (1e-\\d+)#g1",
         "regex:α_KF = ([0-9.eE-]+)#g1",
         "regex:η 차이 ≤ (\\d+\\.\\d+), P\\(인증\\) 차이 ≤ (\\d+\\.\\d+)#g1",
@@ -122,6 +123,8 @@
         "regex:고정 N_T = ([0-9,]+)#g1",
         "regex:구성 반례\\(C2 ([0-9.]+) %, C3 ([0-9.]+) %\\)#g1",
         "regex:구성 반례\\(C2 ([0-9.]+) %, C3 ([0-9.]+) %\\)#g2",
+        "regex:무잡음 TVD ≤ (1e-\\d+)#g1",
+        "regex:분석적 상한 ≤ (1e-\\d+)#g1",
         "regex:비관 QPU가 \\+([0-9]+) s 늘고 손익분기 샷당 비용이 ([0-9.]+) → ([0-9.]+) ms로 떨어져 R5 기록값\\(([0-9.]+)–([0-9.]+) ms\\)#g1",
         "regex:비관 QPU가 \\+([0-9]+) s 늘고 손익분기 샷당 비용이 ([0-9.]+) → ([0-9.]+) ms로 떨어져 R5 기록값\\(([0-9.]+)–([0-9.]+) ms\\)#g2",
         "regex:비관 QPU가 \\+([0-9]+) s 늘고 손익분기 샷당 비용이 ([0-9.]+) → ([0-9.]+) ms로 떨어져 R5 기록값\\(([0-9.]+)–([0-9.]+) ms\\)#g3",
@@ -191,6 +194,7 @@
         "c1_protocol/K-good|copy_mul10|0.4725/configs/v4+KFG/fc",
         "c1_protocol/K-good|copy_mul10|0.4725/configs/v4+KFG/gate_pass",
         "c1_protocol/K-good|copy_mul10|0.4725/configs/v4/fc",
+        "c1_protocol/K-good|copy_mul10|0.4725/configs/v4/fc_rate",
         "c1_protocol/K-good|copy_mul10|0.4725/configs/v4/fc_wilson95/[]",
         "c1_protocol/K-good|copy_mul10|0.4725/configs/v4_noKAT/fc_rate",
         "c1_protocol/K-good|copy_mul10|0.4725/defence_fire/CAN_A",
@@ -217,6 +221,10 @@
         "c1_protocol/K-layered|copy_mul10|0.3075/T",
         "c1_protocol/K-layered|copy_mul10|0.3075/configs/v4+KFG/fc",
         "c1_protocol/K-layered|copy_mul10|0.3075/configs/v4/fc",
+        "c1_protocol/K-layered|none|0.0/T",
+        "c1_protocol/K-layered|none|0.0/configs/v4/fc",
+        "c1_protocol/K-median-x1.5|none|0.0/T",
+        "c1_protocol/K-median-x1.5|none|0.0/configs/v4/fc",
         "c1_protocol/K-median|N1_copy|0.1/T",
         "c1_protocol/K-median|N1_copy|0.1/configs/v4+KFG/fc",
         "c1_protocol/K-median|N1_copy|0.1/configs/v4/fc",
@@ -262,12 +270,33 @@
         "c1_protocol/K-median|map2_8|0.5/T",
         "c1_protocol/K-median|map2_8|0.5/configs/v4+KFG/fc",
         "c1_protocol/K-median|map2_8|0.5/configs/v4/fc",
+        "c1_protocol/K-median|none|0.0/T",
+        "c1_protocol/K-median|none|0.0/configs/v4/fc",
+        "c3_counter/copy_tgt_only|K-median|0.2/T",
+        "c3_counter/copy_tgt_only|K-median|0.2/configs/v4+KFG/fc",
+        "c3_counter/copy_tgt_only|K-median|0.24/T",
+        "c3_counter/copy_tgt_only|K-median|0.24/configs/v4+KFG/fc",
+        "c3_counter/copy_tgt_only|K-median|0.3/T",
+        "c3_counter/copy_tgt_only|K-median|0.3/configs/v4+KFG/fc",
         "c3_counter/slot_copy_mirror_tgt|K-median|0.18/T",
         "c3_counter/slot_copy_mirror_tgt|K-median|0.18/configs/recommended/fc",
         "c3_counter/slot_copy_mirror_tgt|K-median|0.18/configs/v4/fc",
+        "c3_counter/vneg_circuits_noKAT|K-median|0.55/T",
+        "c3_counter/vneg_circuits_noKAT|K-median|0.55/configs/frames_only_alarm/fc",
+        "c3_counter/vneg_circuits_noKAT|K-median|0.58/T",
+        "c3_counter/vneg_circuits_noKAT|K-median|0.58/configs/frames_only_alarm/fc",
+        "c3_counter/vneg_circuits_noKAT|K-median|0.6/T",
+        "c3_counter/vneg_circuits_noKAT|K-median|0.6/configs/frames_only_alarm/fc",
         "c3_counter/vneg_circuits_noKAT|K-median|0.62/T",
+        "c3_counter/vneg_circuits_noKAT|K-median|0.62/configs/frames_only_alarm/fc",
         "c3_counter/vneg_circuits_noKAT|K-median|0.62/configs/recommended/fc",
         "c3_counter/vneg_circuits_noKAT|K-median|0.62/configs/v4/fc",
+        "c3_counter/vneg_circuits_noKAT|K-median|0.65/T",
+        "c3_counter/vneg_circuits_noKAT|K-median|0.65/configs/frames_only_alarm/fc",
+        "c3_counter/vneg_circuits_noKAT|K-median|0.7/T",
+        "c3_counter/vneg_circuits_noKAT|K-median|0.7/configs/frames_only_alarm/fc",
+        "c3_counter/vneg_circuits_noKAT|K-median|0.8/T",
+        "c3_counter/vneg_circuits_noKAT|K-median|0.8/configs/frames_only_alarm/fc",
         "c4_budget_guard/F-C 2x8192/c_star_ms",
         "c4_budget_guard/F-C 2x8192/path_AB_pess",
         "c4_budget_guard/v4/c_star_ms",
@@ -300,6 +329,30 @@
         "c6_kfg_honest/K-slow/kfg_max_logE",
         "c6_kfg_honest/K-slow/tables",
         "campaign_v4_sha256"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/kf_gap/mitigation/RESULTS.md",
+      "sha256": "fe3b7233a71ebe1d99da697b090f32dd267bb6167d60442faba97d2624de6e66",
+      "keys": [
+        "regex:## 3\\. 우리 설계에서 F1b의 재현 \\(N = ([0-9,]+), (K-[a-z]+)\\)#g1",
+        "regex:## 3\\. 우리 설계에서 F1b의 재현 \\(N = ([0-9,]+), (K-[a-z]+)\\)#g2",
+        "regex:스트레스: 회로마다 ([0-9,]+)표#g1"
+      ]
+    },
+    {
+      "path": "r6_m4_redesign/kf_gap/mitigation/out/m3_combine.json",
+      "sha256": "9f763d9302fee92a0d2c47f8430ea00e62b9b6fa5115d9ad9e66ec31cc3fac37",
+      "keys": [
+        "configs/b_KFG_a1e-3/*",
+        "configs/v4/*",
+        "configs/v4_noKAT/*",
+        "table/b_KFG_a1e-3/[]/campaign_fc",
+        "table/b_KFG_a1e-3/[]/family",
+        "table/v4/[]/campaign_fc",
+        "table/v4/[]/family",
+        "table/v4_noKAT/[]/campaign_fc",
+        "table/v4_noKAT/[]/family"
       ]
     },
     {
@@ -1930,6 +1983,15 @@
       ]
     },
     {
+      "path": "r8_followup/DATA_SOURCES.md",
+      "sha256": "c9ee6d6e824a0192ff7dd8738cf095c103777a9e97bbee9b5dfdff5316de2f0e",
+      "keys": [
+        "regex:Qwork\\.github\\.io, 고정 커밋 `([0-9a-f]{40})`#g1",
+        "regex:data (\\d+)개 [0-9,]+ B#g1",
+        "regex:고정 커밋: ([0-9a-f]{40}) \\(main, 2026-04#g1"
+      ]
+    },
+    {
       "path": "r8_followup/MILESTONE_F.md",
       "sha256": "b2f152410792ded13d11a1bb4e758a28b01db8e852bbf8382720a61ede83c0d9",
       "keys": [
@@ -1942,10 +2004,12 @@
       "keys": [
         "<full text>",
         "regex:(색인 부호화 전략\\(dense, permutation, semiclassical, ripple\\): 예\\.)#g1",
+        "regex:counts JSON (\\d+)개#g1",
         "regex:검증된 블록으로는 r = (\\d+)\\(측정 회로\\)과 r = (\\d+)\\(K-good\\)만#g1",
         "regex:검증된 블록으로는 r = (\\d+)\\(측정 회로\\)과 r = (\\d+)\\(K-good\\)만#g2",
         "regex:낙관 블록 가정이면 K-median에서 r ≤ (\\d+), K-good에서 r ≤ (\\d+)가 인증 후보다#g1",
         "regex:낙관 블록 가정이면 K-median에서 r ≤ (\\d+), K-good에서 r ≤ (\\d+)가 인증 후보다#g2",
+        "regex:작성일: (\\d{4}-\\d{2}-\\d{2})#g1",
         "regex:주장당 거짓 인증 확률 ≤ 10⁻([⁰¹²³⁴⁵⁶⁷⁸⁹]+)#g1"
       ]
     },
@@ -2077,6 +2141,7 @@
       "path": "r8_followup/reeval_geoalpine/results.json",
       "sha256": "8e10c7a71b64803f1f3a30229ed7bead4eb44e560056837e86471693b29ec364",
       "keys": [
+        "null_passrates/rule_s_index/N4_N512_eps0.2/certified_other/rate",
         "rule_s_B_index_pooled/H2-1E-m3/runs/[]",
         "rule_s_B_index_pooled/IBM-kingston-m3/decision_product_EI/certified",
         "runs/H2E-16-phase1/platform",
@@ -2084,6 +2149,7 @@
         "runs/H2E-16-rep3/platform",
         "runs/H2E-16-rep4/platform",
         "runs/H2E-230/platform",
+        "source/commit",
         "summary/circuit_constants_contain_d_all_runs",
         "summary/rule_s_B_cert_rates_keyfree/N4_N512_eps0.2",
         "summary/upstream_numbers_reproduced_at_reported_precision",
@@ -2110,7 +2176,8 @@
         "challenges/8/index_of_Q_in_enum_G",
         "challenges/9/d_published",
         "challenges/9/index_of_Q_in_enum_G",
-        "data_availability/per_shot_data_published"
+        "data_availability/per_shot_data_published",
+        "meta/source_commit"
       ]
     },
     {
@@ -2122,7 +2189,8 @@
         "code_findings/circuit_uses_d_or_index",
         "data_availability/raw_counts_published",
         "problem/curve",
-        "problem/group_order"
+        "problem/group_order",
+        "source/commit"
       ]
     },
     {
@@ -2132,16 +2200,19 @@
         "5bit/independence/p_perm",
         "5bit/top100_null_uniform_ab_ties/pass_rate_claimed",
         "6bit/independence/p_perm",
+        "eta_upper_bounds_approx/5bit_s23/N",
         "problem_reconstruction/5bit/ORDER",
         "problem_reconstruction/5bit/P_IDX",
         "problem_reconstruction/5bit/Q_IDX",
         "problem_reconstruction/5bit/claimed_k",
         "problem_reconstruction/5bit/discrete_log_encoded_by_oracle",
+        "problem_reconstruction/5bit/ideal_mass_on_cells_decoding_to_7",
         "problem_reconstruction/6bit/ORDER",
         "problem_reconstruction/6bit/P_IDX",
         "problem_reconstruction/6bit/Q_IDX",
         "problem_reconstruction/6bit/claimed_k",
         "problem_reconstruction/6bit/discrete_log_encoded_by_oracle",
+        "problem_reconstruction/6bit/ideal_mass_on_odd_b",
         "top100_uniform_tie_sensitivity/5bit/[]/pass_rate_claimed",
         "verdict/5bit/any_key_certified/[]",
         "verdict/5bit/authors_criterion_passes_for_n_of_32_keys_on_observed_data",
@@ -2158,14 +2229,25 @@
       "sha256": "17c16485ed5c49564cd69b88360e20ca3f7b7c2ccf6d0ad377700e9b5e969628",
       "keys": [
         "RE-L/logs/challenge_6-multirun.txt/[]/failed",
+        "RE-L/noise_null_uniform_bits/10/P_success_direct_plus_pair_MC",
         "RE-L/noise_null_uniform_bits/16/P_direct_only",
         "RE-L/noise_null_uniform_bits/16/n_times_h",
         "RE-L/noise_null_uniform_bits/16/shots",
         "RE-L/noise_null_uniform_bits/17/P_direct_only",
         "RE-L/noise_null_uniform_bits/17/n_times_h",
         "RE-L/noise_null_uniform_bits/17/shots",
+        "RE-L/noise_null_uniform_bits/4/P_direct_only",
+        "RE-L/noise_null_uniform_bits/4a/P_direct_only",
+        "RE-L/noise_null_uniform_bits/4g/P_direct_only",
+        "RE-L/noise_null_uniform_bits/4o/P_direct_only",
+        "RE-L/noise_null_uniform_bits/6/P_direct_only",
         "RE-L/noise_null_uniform_bits/6ctl_8shots/P_success_direct_plus_pair_MC",
         "RE-L/noise_null_uniform_bits/6ctl_8shots/shots",
+        "RE-L/noise_null_uniform_bits/6g/P_success_direct_plus_pair_MC",
+        "RE-L/noise_null_uniform_bits/6o/P_direct_only",
+        "RE-L/noise_null_uniform_bits/7/P_success_direct_plus_pair_MC",
+        "RE-L/noise_null_uniform_bits/8/P_direct_only",
+        "RE-L/noise_null_uniform_bits/9/P_direct_only",
         "RE-L/noiseless/mc_ch16_ripple/n_P_direct_hit",
         "RE-L/noiseless/mc_ch16_ripple/se",
         "RE-L/noiseless/mc_ch17_ripple/n_P_direct_hit",
@@ -2202,6 +2284,7 @@
         "RE-L/reconstruction/9/d_public",
         "RE-L/reconstruction/9/index_eq_d",
         "RE-L/reconstruction/9/k_gate_constants/[]",
+        "RE-T/bitarray_equals_counts",
         "RE-T/controls/Shor_style_ECC_5_Bit_DualQFT_Random_Noise_0.json/k7_in_top100",
         "RE-T/controls/Shor_style_ECC_5_Bit_Key_Noise_Baseline_Scramble_IF_Single_QFT_0.json/k7_in_top100",
         "RE-T/controls/Shor_style_ECC_5_Bit_NoQFT_Noise_0.json/k7_in_top100",
@@ -9347,6 +9430,414 @@
       "value": 1.059805897975671,
       "tex": "1.060",
       "source": "derived: max of the same",
+      "note": ""
+    },
+    {
+      "name": "apxFOneDate",
+      "group": "appendix-v0.3",
+      "value": "2026-12-07",
+      "tex": "2026-12-07",
+      "source": "r8_followup/REPORT_F1.md :: regex /작성일: (\\d{4}-\\d{2}-\\d{2})/ group 1",
+      "note": ""
+    },
+    {
+      "name": "apxTippCommit",
+      "group": "appendix-v0.3",
+      "value": "854f5391eb083e2f3df0a50e99cf9e68e3b30d8b",
+      "tex": "854f5391",
+      "source": "r8_followup/DATA_SOURCES.md :: regex /Qwork\\.github\\.io, 고정 커밋 `([0-9a-f]{40})`/ group 1 (first 8 hex digits)",
+      "note": "pinned commit of the Tippeconnic repository"
+    },
+    {
+      "name": "apxTippFiveShots",
+      "group": "appendix-v0.3",
+      "value": 16384,
+      "tex": "16{,}384",
+      "source": "r8_followup/reeval_tippeconnic/results.json :: eta_upper_bounds_approx > 5bit_s23 > N",
+      "note": "shots of the 5-bit run (counts, no shot order)"
+    },
+    {
+      "name": "apxTippControls",
+      "group": "appendix-v0.3",
+      "value": 6,
+      "tex": "6",
+      "source": "derived: len(r8_followup/reeval_tippeconnic/results.json :: supplementary_not_preregistered > authors_control_runs) (= len(r8_followup/verification_f1/results.json :: RE-T > controls))",
+      "note": ""
+    },
+    {
+      "name": "apxTippSixShots",
+      "group": "appendix-v0.3",
+      "value": 16384,
+      "tex": "16{,}384",
+      "source": "r8_followup/verification_f1/results.json :: RE-T > parse_and_printed_counts > 6bit > total",
+      "note": "per-shot BitArray rows of the 6-bit run (row order kept)"
+    },
+    {
+      "name": "apxLelliCommit",
+      "group": "appendix-v0.3",
+      "value": "7925f6ec5b57f185d865eae71ea356c31965e8ad",
+      "tex": "7925f6ec",
+      "source": "r8_followup/reeval_lelli/results.json :: meta > source_commit (first 8 hex digits)",
+      "note": "pinned commit of the Lelli repository"
+    },
+    {
+      "name": "apxLelliLogs",
+      "group": "appendix-v0.3",
+      "value": 14,
+      "tex": "14",
+      "source": "derived: len(r8_followup/verification_f1/results.json :: RE-L > logs) (console log files)",
+      "note": ""
+    },
+    {
+      "name": "apxLelliRuns",
+      "group": "appendix-v0.3",
+      "value": 23,
+      "tex": "23",
+      "source": "derived: sum of list lengths in r8_followup/verification_f1/results.json :: RE-L > logs (runs recorded in the logs)",
+      "note": ""
+    },
+    {
+      "name": "apxTeyguCommit",
+      "group": "appendix-v0.3",
+      "value": "8e8210f59fecf52690fddc400d157cbb72c987af",
+      "tex": "8e8210f5",
+      "source": "r8_followup/reeval_teygu/results.json :: source > commit (first 8 hex digits)",
+      "note": "pinned commit of the TEYGU repository"
+    },
+    {
+      "name": "apxTeyguCircuits",
+      "group": "appendix-v0.3",
+      "value": 6,
+      "tex": "6",
+      "source": "derived: len(r8_followup/verification_f1b/results.json :: RE-TEYGU > ideal_single_shot_hit_rate) (circuits, one per key)",
+      "note": ""
+    },
+    {
+      "name": "apxGeoCommit",
+      "group": "appendix-v0.3",
+      "value": "5bfcf78f865963549fe85a66b5b1edddcdab5a9c",
+      "tex": "5bfcf78f",
+      "source": "r8_followup/reeval_geoalpine/results.json :: source > commit (first 8 hex digits)",
+      "note": "pinned commit of the geoAlpine repository"
+    },
+    {
+      "name": "apxGeoCountsFiles",
+      "group": "appendix-v0.3",
+      "value": 44,
+      "tex": "44",
+      "source": "r8_followup/DATA_SOURCES.md :: regex /data (\\d+)개 [0-9,]+ B/ group 1",
+      "note": ""
+    },
+    {
+      "name": "apxTippFivePassUnif",
+      "group": "appendix-v0.3",
+      "value": 0.9698,
+      "tex": "0.970",
+      "source": "r8_followup/verification_f1/results.json :: RE-T > tests > 5bit > null_uniform_pass_claimed",
+      "note": "Tippeconnic 5-bit top-100 criterion, uniform outcomes (V-F1)"
+    },
+    {
+      "name": "apxTippSixPassUnif",
+      "group": "appendix-v0.3",
+      "value": 0.8037,
+      "tex": "0.804",
+      "source": "r8_followup/verification_f1/results.json :: RE-T > tests > 6bit > null_uniform_pass_claimed",
+      "note": "Tippeconnic 6-bit top-100 criterion, uniform outcomes (V-F1)"
+    },
+    {
+      "name": "apxTippFivePerm",
+      "group": "appendix-v0.3",
+      "value": 0.696365181740913,
+      "tex": "0.696",
+      "source": "r8_followup/verification_f1/results.json :: RE-T > tests > 5bit > perm_p",
+      "note": "5-bit independence permutation p (V-F1)"
+    },
+    {
+      "name": "apxTippSixPerm",
+      "group": "appendix-v0.3",
+      "value": 0.9419529023548823,
+      "tex": "0.942",
+      "source": "r8_followup/verification_f1/results.json :: RE-T > tests > 6bit > perm_p",
+      "note": "6-bit independence permutation p (V-F1)"
+    },
+    {
+      "name": "apxTippFiveEta",
+      "group": "appendix-v0.3",
+      "value": 0.0030461209758578106,
+      "tex": "0.0030",
+      "source": "r8_followup/verification_f1/results.json :: RE-T > tests > 5bit > eta_up95_compiled",
+      "note": "5-bit signal fraction, 95% upper bound"
+    },
+    {
+      "name": "apxTippSixEta",
+      "group": "appendix-v0.3",
+      "value": 0.0015111570764849418,
+      "tex": "0.0015",
+      "source": "r8_followup/verification_f1/results.json :: RE-T > tests > 6bit > eta_up95_compiled",
+      "note": "6-bit signal fraction, 95% upper bound"
+    },
+    {
+      "name": "apxLelliPassSeventeen",
+      "group": "appendix-v0.3",
+      "value": 0.2642526681820867,
+      "tex": "0.264",
+      "source": "r8_followup/verification_f1/results.json :: RE-L > noise_null_uniform_bits > 17 > P_direct_only",
+      "note": "Lelli 17-bit run, success on uniform bits (V-F1)"
+    },
+    {
+      "name": "apxLelliPassTen",
+      "group": "appendix-v0.3",
+      "value": 0.9764,
+      "tex": "0.976",
+      "source": "r8_followup/verification_f1/results.json :: RE-L > noise_null_uniform_bits > 10 > P_success_direct_plus_pair_MC",
+      "note": "Lelli 10-bit run, success on uniform bits (V-F1 Monte Carlo)"
+    },
+    {
+      "name": "apxLelliPassSmallRuns",
+      "group": "appendix-v0.3",
+      "value": 0.9998,
+      "tex": "0.9998",
+      "source": "derived: floor to 4 decimals of min over the 4- to 9-bit runs of r8_followup/verification_f1/results.json :: RE-L > noise_null_uniform_bits > * > P_success_direct_plus_pair_MC (else P_direct_only, a lower bound)",
+      "note": ""
+    },
+    {
+      "name": "apxLelliSmallRuns",
+      "group": "appendix-v0.3",
+      "value": 10,
+      "tex": "10",
+      "source": "derived: number of 4- to 9-bit runs in r8_followup/verification_f1/results.json :: RE-L",
+      "note": ""
+    },
+    {
+      "name": "apxTeyguRandP",
+      "group": "appendix-v0.3",
+      "value": 0.001388888888888889,
+      "tex": "\\ensuremath{1.4\\times10^{-3}}",
+      "source": "r8_followup/verification_f1b/results.json :: RE-TEYGU > p_joint_randomization",
+      "note": "TEYGU: best distribution-free p-value from published summaries (key randomisation, all circuits)"
+    },
+    {
+      "name": "apxGeoFlagThirtyOne",
+      "group": "appendix-v0.3",
+      "value": 0.535,
+      "tex": "0.535",
+      "source": "r8_followup/verification_f1b/results.json :: RE-GEO > success_flag_uniform > n31_t8_N1024 > rate",
+      "note": "geoAlpine success flag, group order 31, uniform outcomes (V-F1b)"
+    },
+    {
+      "name": "apxGeoSOneUnifLo",
+      "group": "appendix-v0.3",
+      "value": 0.045,
+      "tex": "0.045",
+      "source": "derived: min over N1_N294, N1_N512 of r8_followup/verification_f1b/results.json :: RE-GEO > null_pass_rates > their_rule > * > S1_LR > rate (preregistered S1, uniform outcomes)",
+      "note": ""
+    },
+    {
+      "name": "apxGeoSOneUnifHi",
+      "group": "appendix-v0.3",
+      "value": 0.065,
+      "tex": "0.065",
+      "source": "derived: max of the same two values",
+      "note": ""
+    },
+    {
+      "name": "apxGeoSOneCopy",
+      "group": "appendix-v0.3",
+      "value": 0.505,
+      "tex": "0.505",
+      "source": "r8_followup/verification_f1b/results.json :: RE-GEO > null_pass_rates > their_rule > N4_N512_eps0.2 > S1_LR > rate",
+      "note": "geoAlpine preregistered S1 under key-free common-mode copy noise (V-F1b)"
+    },
+    {
+      "name": "apxGeoCopyShots",
+      "group": "appendix-v0.3",
+      "value": 512,
+      "tex": "512",
+      "source": "derived: parsed from key name r8_followup/verification_f1b/results.json :: ... > N4_N512_eps0.2",
+      "note": ""
+    },
+    {
+      "name": "apxGeoCopyEps",
+      "group": "appendix-v0.3",
+      "value": 0.2,
+      "tex": "0.2",
+      "source": "derived: parsed from key name r8_followup/verification_f1b/results.json :: ... > N4_N512_eps0.2",
+      "note": ""
+    },
+    {
+      "name": "apxGeoRuleSCopy",
+      "group": "appendix-v0.3",
+      "value": 0.365,
+      "tex": "0.365",
+      "source": "derived: r8_followup/verification_f1b/results.json :: RE-GEO > null_pass_rates > rule_s_B > N4_N512_eps0.2 > cert_other / reps (wrong key certified)",
+      "note": ""
+    },
+    {
+      "name": "apxGeoRuleSCopyProd",
+      "group": "appendix-v0.3",
+      "value": 0.255,
+      "tex": "0.255",
+      "source": "r8_followup/reeval_geoalpine/results.json :: null_passrates > rule_s_index > N4_N512_eps0.2 > certified_other > rate",
+      "note": "same quantity, producer RE-GEO"
+    },
+    {
+      "name": "apxGeoKingPLo",
+      "group": "appendix-v0.3",
+      "value": 0.21008949552522374,
+      "tex": "0.21",
+      "source": "derived: min of r8_followup/verification_f1b/results.json :: RE-GEO > independence_and_rule_s > runs > IBM-P1|R1|R2|R3 > MI_full > [1] (ibm_kingston, order 7, permutation p)",
+      "note": ""
+    },
+    {
+      "name": "apxGeoKingPHi",
+      "group": "appendix-v0.3",
+      "value": 0.944252787360632,
+      "tex": "0.94",
+      "source": "derived: max of the same four values",
+      "note": ""
+    },
+    {
+      "name": "apxGeoBigPLo",
+      "group": "appendix-v0.3",
+      "value": 0.09298140371925614,
+      "tex": "0.093",
+      "source": "derived: min of r8_followup/verification_f1b/results.json :: RE-GEO > large_runs_exact_law > 19bit_t12|19bit_t14|22bit_t12 > true_key > p (true-key-aligned tests)",
+      "note": ""
+    },
+    {
+      "name": "apxGeoBigPHi",
+      "group": "appendix-v0.3",
+      "value": 0.640871825634873,
+      "tex": "0.641",
+      "source": "derived: max of the same three values",
+      "note": ""
+    },
+    {
+      "name": "apxKfCampBound",
+      "group": "appendix-v0.3",
+      "value": 9e-06,
+      "tex": "\\ensuremath{9.0\\times10^{-6}}",
+      "source": "r6_m4_redesign/verification/v_proof2/results.json :: verdict > campaign_bound_10_targets",
+      "note": "analytic campaign bound (10 targets), classes (i)/(ii) only, V-proof2"
+    },
+    {
+      "name": "apxKfTablesPerPub",
+      "group": "appendix-v0.3",
+      "value": 1000,
+      "tex": "1{,}000",
+      "source": "r6_m4_redesign/kf_gap/mitigation/RESULTS.md :: regex /스트레스: 회로마다 ([0-9,]+)표/ group 1",
+      "note": ""
+    },
+    {
+      "name": "apxKfAlphaKF",
+      "group": "appendix-v0.3",
+      "value": 0.001,
+      "tex": "\\ensuremath{10^{-3}}",
+      "source": "r6_m4_redesign/MILESTONE_H.md :: regex /α_KF = (1e-\\d+)/ group 1",
+      "note": ""
+    },
+    {
+      "name": "apxKfNoKatMax",
+      "group": "appendix-v0.3",
+      "value": 0.998001,
+      "tex": "0.998",
+      "source": "derived: max over eps of r6_m4_redesign/kf_gap/mitigation/out/m3_combine.json :: table > v4_noKAT > [family N1] > campaign_fc (no KAT gate, copy noise)",
+      "note": ""
+    },
+    {
+      "name": "apxKfMapEps",
+      "group": "appendix-v0.3",
+      "value": 0.45,
+      "tex": "0.45",
+      "source": "derived: eps of argmax over r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|map2_8|* of configs > v4 > fc / T",
+      "note": ""
+    },
+    {
+      "name": "apxKfMapFc",
+      "group": "appendix-v0.3",
+      "value": 5,
+      "tex": "5",
+      "source": "derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|map2_8|0.45 > configs > v4 > fc",
+      "note": ""
+    },
+    {
+      "name": "apxKfMapTrials",
+      "group": "appendix-v0.3",
+      "value": 5000,
+      "tex": "5{,}000",
+      "source": "derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-median|map2_8|0.45 > T",
+      "note": ""
+    },
+    {
+      "name": "apxKfWorstEps",
+      "group": "appendix-v0.3",
+      "value": 0.4725,
+      "tex": "0.4725",
+      "source": "derived: parsed from key r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-good|copy_mul10|0.4725",
+      "note": ""
+    },
+    {
+      "name": "apxKfWorstFc",
+      "group": "appendix-v0.3",
+      "value": 264,
+      "tex": "264",
+      "source": "derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-good|copy_mul10|0.4725 > configs > v4 > fc",
+      "note": ""
+    },
+    {
+      "name": "apxKfWorstTrials",
+      "group": "appendix-v0.3",
+      "value": 40000,
+      "tex": "40{,}000",
+      "source": "derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-good|copy_mul10|0.4725 > T",
+      "note": ""
+    },
+    {
+      "name": "apxKfWorstPct",
+      "group": "appendix-v0.3",
+      "value": 0.0066,
+      "tex": "0.66\\%",
+      "source": "derived: r6_m4_redesign/kf_gap/check/results.json :: c1_protocol > K-good|copy_mul10|0.4725 > configs > v4 > fc_rate",
+      "note": ""
+    },
+    {
+      "name": "apxKfTgtEps",
+      "group": "appendix-v0.3",
+      "value": 0.2,
+      "tex": "0.2",
+      "source": "derived: smallest eps of r6_m4_redesign/kf_gap/check/results.json :: c3_counter > copy_tgt_only|K-median|*",
+      "note": ""
+    },
+    {
+      "name": "apxKfTgtFc",
+      "group": "appendix-v0.3",
+      "value": 2000,
+      "tex": "2{,}000",
+      "source": "derived: r6_m4_redesign/kf_gap/check/results.json :: c3_counter > copy_tgt_only|K-median|0.2 > configs > v4+KFG > fc",
+      "note": ""
+    },
+    {
+      "name": "apxKfTgtTrials",
+      "group": "appendix-v0.3",
+      "value": 2000,
+      "tex": "2{,}000",
+      "source": "derived: r6_m4_redesign/kf_gap/check/results.json :: c3_counter > copy_tgt_only|K-median|0.2 > T",
+      "note": ""
+    },
+    {
+      "name": "apxKfCTwoEps",
+      "group": "appendix-v0.3",
+      "value": 0.62,
+      "tex": "0.62",
+      "source": "derived: eps of argmax over r6_m4_redesign/kf_gap/check/results.json :: c3_counter > vneg_circuits_noKAT|K-median|* of frames_only_alarm fc/T",
+      "note": ""
+    },
+    {
+      "name": "apxKfCTwoFramePct",
+      "group": "appendix-v0.3",
+      "value": 0.10475,
+      "tex": "10.5\\%",
+      "source": "derived: r6_m4_redesign/kf_gap/check/results.json :: c3_counter > vneg_circuits_noKAT|K-median|0.62 > configs > frames_only_alarm > fc / T (not adopted)",
       "note": ""
     },
     {

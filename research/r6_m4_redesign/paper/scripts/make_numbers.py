@@ -3930,5 +3930,230 @@ def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (see block commen
     build_results_hw_v03(nb)
 
 
+# ===========================================================================
+# v0.3 block -- owner: sections/appendix.tex (Appendices on M4H deciding numbers, the data
+# sources of the F1 re-evaluation, Figures fig8_reeval and fig9_kfgap).  Added 2026-12-07.
+# Prefix "apx", group "appendix-v0.3".  Not gated: nothing here is an M4H result (the M4H table
+# of the appendix uses the gated MfourH* macros of the core binding).  Sources, all read-only:
+#  (1) follow-up F1, part F-A: r8_followup/reeval_*/results.json (producers), verification_f1 and
+#      verification_f1b (verifiers; printed values are the verifier's where it recomputed them,
+#      the REPORT_F1.md rule), DATA_SOURCES.md and REPORT_F1.md (pinned commits, file counts, date).
+#      Only facts about the public claims are read; no key of a public experiment is printed.
+#  (2) key-free dependence of the frozen campaign v4 rev 1: kf_gap/mitigation (m3_combine.json and
+#      RESULTS.md), kf_gap/check/results.json, verification/v_proof2/results.json, and decision
+#      H-D6 in MILESTONE_H.md.  Campaign v4.1 (w13_campaign_v4_1, verification/v_eval4) is NOT read.
+#  (3) consistency checks only: the H1/H4/H5 thresholds written in MILESTONE_H.md must equal the
+#      existing macros the appendix table uses for them (critCtvd, critElimitS, critFbound).
+# Must stay above the __main__ guard.
+# ===========================================================================
+
+def build_appendix_v03(nb: Numbers):
+    g = "appendix-v0.3"
+    have = {it["name"]: it["value"] for it in nb.items}
+    F1 = "r8_followup/"
+    VF1, VF1B = F1 + "verification_f1/results.json", F1 + "verification_f1b/results.json"
+    RET, REL = F1 + "reeval_tippeconnic/results.json", F1 + "reeval_lelli/results.json"
+    RETG, REG = F1 + "reeval_teygu/results.json", F1 + "reeval_geoalpine/results.json"
+    DS, REP = F1 + "DATA_SOURCES.md", F1 + "REPORT_F1.md"
+    R = "r6_m4_redesign/"
+    MSH = R + "MILESTONE_H.md"
+    M3, MRES = R + "kf_gap/mitigation/out/m3_combine.json", R + "kf_gap/mitigation/RESULTS.md"
+    CHK, VP2 = R + "kf_gap/check/results.json", R + "verification/v_proof2/results.json"
+
+    def need(cond, msg):
+        if not cond:
+            raise SystemExit(f"appendix-v0.3 block: {msg}")
+
+    def short(sha):
+        need(isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{40}", sha) is not None, f"not a commit hash: {sha!r}")
+        return sha[:8]
+
+    # ---- (3) thresholds of MILESTONE_H.md = macros used in the appendix M4H table ----
+    need(float(nb.rec.regex(MSH, r"무잡음 TVD ≤ (1e-\d+)", 1, cast=str)) == have["critCtvd"], "H1 TVD threshold")
+    need(nb.rec.regex(MSH, r"max_execution_time의 합이 (\d+) s 이하", 1, cast=int) == have["critElimitS"],
+         "H4 budget")
+    need(float(nb.rec.regex(MSH, r"분석적 상한 ≤ (1e-\d+)", 1, cast=str)) == have["critFbound"], "H5 bound")
+
+    # ---- (1) data sources of the re-evaluation ----
+    vf1, vf1b = nb.node(VF1), nb.node(VF1B)
+    need(all(vf1["verdicts"][k] == "CONFIRMED" for k in ("RE-T", "RE-L")), "V-F1 did not confirm RE-T and RE-L")
+    need(vf1b["RE-TEYGU"]["verdict"] == "CONFIRMED" and vf1b["RE-GEO"]["verdict"] == "CONFIRMED",
+         "V-F1b did not confirm RE-TEYGU and RE-GEO")
+    nb.regex(g, "apxFOneDate", REP, r"작성일: (\d{4}-\d{2}-\d{2})", lambda v: tex_escape(str(v)), 1, str)
+    tc = nb.rec.regex(DS, r"Qwork\.github\.io, 고정 커밋 `([0-9a-f]{40})`", 1, cast=str)
+    nb.add(g, "apxTippCommit", tc, lambda v: short(v),
+           f"{DS} :: regex /Qwork\\.github\\.io, 고정 커밋 `([0-9a-f]{{40}})`/ group 1 (first 8 hex digits)",
+           "pinned commit of the Tippeconnic repository")
+    n5 = nb.num(g, "apxTippFiveShots", RET, ("eta_upper_bounds_approx", "5bit_s23", "N"), f_int,
+                "shots of the 5-bit run (counts, no shot order)")
+    need(nb.get(VF1, ("RE-T", "parse_and_printed_counts", "5bit", "total")) == n5, "5-bit shots: V-F1 = RE-T")
+    nctl = len(nb.get(RET, ("supplementary_not_preregistered", "authors_control_runs")).keys())
+    need(nctl == len(nb.get(VF1, ("RE-T", "controls")).keys()), "control runs: V-F1 = RE-T")
+    nb.derived(g, "apxTippControls", nctl, f_int,
+               f"len({RET} :: supplementary_not_preregistered > authors_control_runs) (= len({VF1} :: RE-T > controls))")
+    need(nb.get(VF1, ("RE-T", "bitarray_equals_counts")) is True, "6-bit BitArray does not match the counts")
+    nb.num(g, "apxTippSixShots", VF1, ("RE-T", "parse_and_printed_counts", "6bit", "total"), f_int,
+           "per-shot BitArray rows of the 6-bit run (row order kept)")
+    lc = nb.get(REL, ("meta", "source_commit"))
+    nb.add(g, "apxLelliCommit", lc, lambda v: short(v), f"{REL} :: meta > source_commit (first 8 hex digits)",
+           "pinned commit of the Lelli repository")
+    need(lc.startswith(nb.rec.regex(DS, r"고정 커밋: ([0-9a-f]{40}) \(main, 2026-04", 1, cast=str)[:8]),
+         "Lelli commit: results.json = DATA_SOURCES.md")
+    logs = nb.node(VF1)["RE-L"]["logs"]
+    need(nb.get(REL, ("data_availability", "per_shot_data_published")) is False, "Lelli shot data now published")
+    nb.derived(g, "apxLelliLogs", len(logs.keys()), f_int, f"len({VF1} :: RE-L > logs) (console log files)")
+    nb.derived(g, "apxLelliRuns", sum(len(v) for v in logs.values()), f_int,
+               f"sum of list lengths in {VF1} :: RE-L > logs (runs recorded in the logs)")
+    yc = nb.get(RETG, ("source", "commit"))
+    nb.add(g, "apxTeyguCommit", yc, lambda v: short(v), f"{RETG} :: source > commit (first 8 hex digits)",
+           "pinned commit of the TEYGU repository")
+    need(nb.get(RETG, ("data_availability", "raw_counts_published")) is False, "TEYGU counts now published")
+    need(nb.get(RETG, ("code_findings", "circuit_uses_d_or_index")) is False, "TEYGU circuit constants changed")
+    nb.derived(g, "apxTeyguCircuits", len(nb.get(VF1B, ("RE-TEYGU", "ideal_single_shot_hit_rate")).keys()), f_int,
+               f"len({VF1B} :: RE-TEYGU > ideal_single_shot_hit_rate) (circuits, one per key)")
+    gc = nb.get(REG, ("source", "commit"))
+    nb.add(g, "apxGeoCommit", gc, lambda v: short(v), f"{REG} :: source > commit (first 8 hex digits)",
+           "pinned commit of the geoAlpine repository")
+    need(nb.get(REG, ("summary", "circuit_constants_contain_d_all_runs")) is True, "geoAlpine constants changed")
+    ncf = nb.regex(g, "apxGeoCountsFiles", DS, r"data (\d+)개 [0-9,]+ B", f_int, 1, int)
+    need(nb.rec.regex(REP, r"counts JSON (\d+)개", 1, cast=int) == ncf, "geoAlpine counts files: REPORT = DATA_SOURCES")
+    need(nb.get(RET, ("problem_reconstruction", "5bit", "ideal_mass_on_cells_decoding_to_7")) == 0
+         and nb.get(RET, ("problem_reconstruction", "6bit", "ideal_mass_on_odd_b")) == 0,
+         "Tippeconnic noiseless probability of the claimed key is no longer 0")
+
+    # ---- (1b) numbers of the Figure fig8_reeval caption (verifier values) ----
+    t5, t6 = ("RE-T", "tests", "5bit"), ("RE-T", "tests", "6bit")
+    nb.num(g, "apxTippFivePassUnif", VF1, t5 + ("null_uniform_pass_claimed",), f_fix(3),
+           "Tippeconnic 5-bit top-100 criterion, uniform outcomes (V-F1)")
+    nb.num(g, "apxTippSixPassUnif", VF1, t6 + ("null_uniform_pass_claimed",), f_fix(3),
+           "Tippeconnic 6-bit top-100 criterion, uniform outcomes (V-F1)")
+    nb.num(g, "apxTippFivePerm", VF1, t5 + ("perm_p",), f_fix(3), "5-bit independence permutation p (V-F1)")
+    nb.num(g, "apxTippSixPerm", VF1, t6 + ("perm_p",), f_fix(3), "6-bit independence permutation p (V-F1)")
+    nb.num(g, "apxTippFiveEta", VF1, t5 + ("eta_up95_compiled",), f_fix(4), "5-bit signal fraction, 95% upper bound")
+    nb.num(g, "apxTippSixEta", VF1, t6 + ("eta_up95_compiled",), f_fix(4), "6-bit signal fraction, 95% upper bound")
+    nbits = ("RE-L", "noise_null_uniform_bits")
+    pl = nb.num(g, "apxLelliPassSeventeen", VF1, nbits + ("17", "P_direct_only"), f_fix(3),
+                "Lelli 17-bit run, success on uniform bits (V-F1)")
+    ph = nb.num(g, "apxLelliPassTen", VF1, nbits + ("10", "P_success_direct_plus_pair_MC"), f_fix(3),
+                "Lelli 10-bit run, success on uniform bits (V-F1 Monte Carlo)")
+    small = []
+    for k in nb.node(VF1)["RE-L"]["noise_null_uniform_bits"].keys():
+        if k[:1].isdigit() and "ctl" not in k and int("".join(c for c in k if c.isdigit())) <= 9:
+            e = nb.get(VF1, nbits + (k,))
+            small.append(e["P_success_direct_plus_pair_MC"] if "P_success_direct_plus_pair_MC" in e
+                         else e["P_direct_only"])
+    sm = min(small)
+    nb.derived(g, "apxLelliPassSmallRuns", math.floor(sm * 1e4) / 1e4, f_fix(4),
+               f"floor to 4 decimals of min over the 4- to 9-bit runs of {VF1} :: RE-L > noise_null_uniform_bits > "
+               f"* > P_success_direct_plus_pair_MC (else P_direct_only, a lower bound)")
+    nb.derived(g, "apxLelliSmallRuns", len(small), f_int, f"number of 4- to 9-bit runs in {VF1} :: RE-L")
+    nb.num(g, "apxTeyguRandP", VF1B, ("RE-TEYGU", "p_joint_randomization"), f_sci(1),
+           "TEYGU: best distribution-free p-value from published summaries (key randomisation, all circuits)")
+    need(nb.get(VF1B, ("RE-TEYGU", "noise_pass_rates", "uniform128", "P_6of6_exact_product")) == 0,
+         "TEYGU all-correct probability on uniform outcomes is no longer exactly 0")
+    sf = ("RE-GEO", "success_flag_uniform")
+    need(nb.get(VF1B, sf + ("n7_t6_N1024", "success")) == nb.get(VF1B, sf + ("n7_t6_N1024", "reps")),
+         "geoAlpine order-7 flag no longer always passes")
+    p31 = nb.num(g, "apxGeoFlagThirtyOne", VF1B, sf + ("n31_t8_N1024", "rate"), f_fix(3),
+                 "geoAlpine success flag, group order 31, uniform outcomes (V-F1b)")
+    lo_ = min(nb.get(VF1, t5 + ("null_uniform_pass_claimed",)), nb.get(VF1, t6 + ("null_uniform_pass_claimed",)),
+              pl, ph, nb.get(VF1, nbits + ("16", "P_direct_only")), p31)
+    hi_ = max(nb.get(VF1, t5 + ("null_uniform_pass_claimed",)), nb.get(VF1, t6 + ("null_uniform_pass_claimed",)),
+              pl, ph, nb.get(VF1, nbits + ("16", "P_direct_only")), p31)
+    need(lo_ == pl and hi_ == ph, "range of run-level pass rates no longer spans Lelli 17-bit .. Lelli 10-bit; "
+         "rename the caption macros")
+    tr = ("RE-GEO", "null_pass_rates", "their_rule")
+    s1 = [nb.get(VF1B, tr + (k, "S1_LR", "rate")) for k in ("N1_N294", "N1_N512")]
+    nb.derived(g, "apxGeoSOneUnifLo", min(s1), f_fix(3), f"min over N1_N294, N1_N512 of {VF1B} :: RE-GEO > "
+               "null_pass_rates > their_rule > * > S1_LR > rate (preregistered S1, uniform outcomes)")
+    nb.derived(g, "apxGeoSOneUnifHi", max(s1), f_fix(3), "max of the same two values")
+    cp = "N4_N512_eps0.2"
+    nb.num(g, "apxGeoSOneCopy", VF1B, tr + (cp, "S1_LR", "rate"), f_fix(3),
+           "geoAlpine preregistered S1 under key-free common-mode copy noise (V-F1b)")
+    mm = re.fullmatch(r"N4_N(\d+)_eps([0-9.]+)", cp)
+    nb.derived(g, "apxGeoCopyShots", int(mm.group(1)), f_int, f"parsed from key name {VF1B} :: ... > {cp}")
+    nb.derived(g, "apxGeoCopyEps", float(mm.group(2)), lambda v: f"{v:g}", f"parsed from key name {VF1B} :: ... > {cp}")
+    rsb = nb.node(VF1B)["RE-GEO"]["null_pass_rates"]["rule_s_B"][cp]
+    nb.derived(g, "apxGeoRuleSCopy", rsb["cert_other"] / rsb["reps"], f_fix(3),
+               f"{VF1B} :: RE-GEO > null_pass_rates > rule_s_B > {cp} > cert_other / reps (wrong key certified)")
+    nb.num(g, "apxGeoRuleSCopyProd", REG, ("null_passrates", "rule_s_index", cp, "certified_other", "rate"), f_fix(3),
+           "same quantity, producer RE-GEO")
+    kp = [nb.get(VF1B, ("RE-GEO", "independence_and_rule_s", "runs", k, "MI_full", 1))
+          for k in ("IBM-P1", "IBM-R1", "IBM-R2", "IBM-R3")]
+    nb.derived(g, "apxGeoKingPLo", min(kp), f_fix(2), f"min of {VF1B} :: RE-GEO > independence_and_rule_s > runs > "
+               "IBM-P1|R1|R2|R3 > MI_full > [1] (ibm_kingston, order 7, permutation p)")
+    nb.derived(g, "apxGeoKingPHi", max(kp), f_fix(2), "max of the same four values")
+    bp = [nb.get(VF1B, ("RE-GEO", "large_runs_exact_law", k, "true_key", "p")) for k in ("19bit_t12", "19bit_t14",
+                                                                                        "22bit_t12")]
+    nb.derived(g, "apxGeoBigPLo", min(bp), f_fix(3), f"min of {VF1B} :: RE-GEO > large_runs_exact_law > "
+               "19bit_t12|19bit_t14|22bit_t12 > true_key > p (true-key-aligned tests)")
+    nb.derived(g, "apxGeoBigPHi", max(bp), f_fix(3), "max of the same three values")
+
+    # ---- (2) key-free dependence (Figure fig9_kfgap) ----
+    need(nb.get(VP2, ("verdict", "line")) == "F-analytic-v4: PROVED", "V-proof2 verdict is not PROVED")
+    nb.num(g, "apxKfCampBound", VP2, ("verdict", "campaign_bound_10_targets"), f_sci(1),
+           "analytic campaign bound (10 targets), classes (i)/(ii) only, V-proof2")
+    pat3 = r"## 3\. 우리 설계에서 F1b의 재현 \(N = ([0-9,]+), (K-[a-z]+)\)"
+    nmit = nb.rec.regex(MRES, pat3, 1, cast=int)
+    need(nmit == have["vFourTargetShots"], "kf_gap mitigation N differs from the registered target shots")
+    need(nb.rec.regex(MRES, pat3, 2, cast=str) == "K-median", "kf_gap mitigation table is not K-median")
+    nb.regex(g, "apxKfTablesPerPub", MRES, r"스트레스: 회로마다 ([0-9,]+)표", f_int, 1, int)
+    akf = nb.regex(g, "apxKfAlphaKF", MSH, r"α_KF = (1e-\d+)", f_sci(0), 1, float)
+    need(re.search(r"\*\*채택하지 않음:\*\* 프레임 일관성", nb.rec.text(MSH)) is not None,
+         "decision H-D6 no longer records that the frame check was not adopted")
+    cfg = nb.node(M3)["configs"]
+    for c, kats, kf in (("v4", [2, 3], "frozen"), ("v4_noKAT", [], "frozen"), ("b_KFG_a1e-3", [2, 3], ["kfg", akf])):
+        got = cfg[c].raw()
+        need(list(got["kats"]) == kats and got["kf"] == kf, f"mitigation config {c} changed")
+    tab = nb.node(M3)["table"]
+    fc = {c: [r["campaign_fc"] for r in tab[c] if r["family"] == "N1"] for c in ("v4", "v4_noKAT", "b_KFG_a1e-3")}
+    need(max(fc["v4"]) == 0 and max(fc["b_KFG_a1e-3"]) == 0, "copy noise: v4 or v4 + KF-G now reports false certs")
+    nb.derived(g, "apxKfNoKatMax", max(fc["v4_noKAT"]), f_fix(3),
+               f"max over eps of {M3} :: table > v4_noKAT > [family N1] > campaign_fc (no KAT gate, copy noise)")
+    c1 = nb.node(CHK)["c1_protocol"]
+    mkeys = [k for k in c1.keys() if k.startswith("K-median|map2_8|")]
+    worst_m = max(mkeys, key=lambda k: c1[k]["configs"]["v4"]["fc"] / c1[k]["T"])
+    need(all(c1[k]["configs"]["v4+KFG"]["fc"] == 0 for k in mkeys), "map v<-2u+8: v4 + KF-G now leaks")
+    nb.derived(g, "apxKfMapEps", float(worst_m.split("|")[2]), lambda v: f"{v:g}",
+               f"eps of argmax over {CHK} :: c1_protocol > K-median|map2_8|* of configs > v4 > fc / T")
+    nb.derived(g, "apxKfMapFc", c1[worst_m]["configs"]["v4"]["fc"], f_int, f"{CHK} :: c1_protocol > {worst_m} > "
+               "configs > v4 > fc")
+    nb.derived(g, "apxKfMapTrials", c1[worst_m]["T"], f_int, f"{CHK} :: c1_protocol > {worst_m} > T")
+    wk = "K-good|copy_mul10|0.4725"
+    w = c1[wk]
+    need(w["configs"]["v4+KFG"]["fc"] == 0, "worst cell: v4 + KF-G now leaks")
+    need(all(c1[k]["configs"]["v4"]["fc"] / c1[k]["T"] <= w["configs"]["v4"]["fc_rate"]
+             for k in c1.keys() if len(k.split("|")) == 3),   # common-mode cells (targets-only control excluded)
+         "the K-good copy_mul10 cell is no longer the worst common-mode frozen-v4 cell of the check")
+    nb.derived(g, "apxKfWorstEps", float(wk.split("|")[2]), lambda v: f"{v:g}", f"parsed from key {CHK} :: c1_protocol > {wk}")
+    nb.derived(g, "apxKfWorstFc", w["configs"]["v4"]["fc"], f_int, f"{CHK} :: c1_protocol > {wk} > configs > v4 > fc")
+    nb.derived(g, "apxKfWorstTrials", w["T"], f_int, f"{CHK} :: c1_protocol > {wk} > T")
+    nb.derived(g, "apxKfWorstPct", w["configs"]["v4"]["fc_rate"], f_pct(2),
+               f"{CHK} :: c1_protocol > {wk} > configs > v4 > fc_rate")
+    c3 = nb.node(CHK)["c3_counter"]
+    tk = sorted((k for k in c3.keys() if k.startswith("copy_tgt_only|K-median|") and len(k.split("|")) == 3),
+                key=lambda k: float(k.split("|")[2]))
+    need(all(c3[k]["configs"]["v4+KFG"]["fc"] == c3[k]["T"] for k in tk), "target-only copy no longer always leaks")
+    nb.derived(g, "apxKfTgtEps", float(tk[0].split("|")[2]), lambda v: f"{v:g}", f"smallest eps of {CHK} :: "
+               "c3_counter > copy_tgt_only|K-median|*")
+    nb.derived(g, "apxKfTgtFc", c3[tk[0]]["configs"]["v4+KFG"]["fc"], f_int, f"{CHK} :: c3_counter > {tk[0]} > "
+               "configs > v4+KFG > fc")
+    nb.derived(g, "apxKfTgtTrials", c3[tk[0]]["T"], f_int, f"{CHK} :: c3_counter > {tk[0]} > T")
+    ck = [k for k in c3.keys() if k.startswith("vneg_circuits_noKAT|K-median|") and len(k.split("|")) == 3]
+    worst_c2 = max(ck, key=lambda k: c3[k]["configs"]["frames_only_alarm"]["fc"] / c3[k]["T"])
+    nb.derived(g, "apxKfCTwoEps", float(worst_c2.split("|")[2]), lambda v: f"{v:g}",
+               f"eps of argmax over {CHK} :: c3_counter > vneg_circuits_noKAT|K-median|* of frames_only_alarm fc/T")
+    nb.derived(g, "apxKfCTwoFramePct", c3[worst_c2]["configs"]["frames_only_alarm"]["fc"] / c3[worst_c2]["T"],
+               f_pct(1), f"{CHK} :: c3_counter > {worst_c2} > configs > frames_only_alarm > fc / T (not adopted)")
+
+
+_build_paper_before_appendix_v03 = build_paper
+
+
+def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (see block comment above)
+    _build_paper_before_appendix_v03(nb)
+    build_appendix_v03(nb)
+
+
 if __name__ == "__main__":
     main()
