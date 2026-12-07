@@ -956,6 +956,10 @@ def inventory_files(cfg, campaign):
     out |= {p["circuit"] for p in campaign["calibration_prejob"]["pubs"]}
     for k in ("analyst_view", "allowlist", "manifest"):
         out.add(cfg[k])
+    rd = campaign.get("reblind_derivation") or {}          # w14 PART integrate fix F2: registered re-blind files
+    for k in ("rule_file", "tool_file", "check_file"):
+        if rd.get(k):
+            out.add(rd[k])
     return sorted(out)
 
 

@@ -80,6 +80,10 @@ def check(inst_dir, referee=False):
     res["disallowed_examples"] = [list(map(str, x)) for x in bad[:5]]
     res["reblinding_keys_registered"] = sorted(D["reblinding"]) == sorted(rule["derived_registration"]
                                                                           ["reblinding_block_keys"])
+    rd = F.get("reblind_derivation")                       # w14 PART integrate fix F2: the REGISTERED rule and tool
+    if rd:
+        res["rule_is_the_registered_rule"] = D["reblinding"]["rule_sha256"] == rd.get("rule_sha256") == rule_sha
+        res["tool_is_the_registered_tool"] = D["reblinding"]["tool_sha256"] == rd.get("tool_sha256")
     # IDs
     alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ"
     old_ids, new_ids = set(), {}

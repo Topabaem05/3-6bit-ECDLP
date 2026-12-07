@@ -159,6 +159,12 @@ def prepare(a):
             raise ReblindError(f"REFUSED: not a v4.x registration (no enabled {blk})")
     if F.get("reblinding"):
         raise ReblindError("REFUSED: the registration is already a re-blinded instance")
+    rd = F.get("reblind_derivation")                       # w14 PART integrate fix F2: registered rule and tool only
+    if rd:
+        if rule_sha != rd.get("rule_sha256"):
+            raise ReblindError("REFUSED: the derivation rule file differs from the rule registered in reblind_derivation")
+        if sha_f(os.path.abspath(__file__)) != rd.get("tool_sha256"):
+            raise ReblindError("REFUSED: this re-blind tool differs from the tool registered in reblind_derivation")
     pins = F["pins"]
     RF = load_verified(os.path.join(R6, "w10_tools/referee/referee.py"), pins["w10_tools/referee/referee.py"], "rb_referee")
     po = F["job_b_pub_order"]
