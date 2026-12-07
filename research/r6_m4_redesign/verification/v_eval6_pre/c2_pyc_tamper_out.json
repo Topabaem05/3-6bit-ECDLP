@@ -1,0 +1,894 @@
+{
+  "all_passed": true,
+  "check": "C2_pyc_tamper_independent",
+  "clean_baseline": {
+    "check_user_package": {
+      "rc": 0,
+      "stderr_tail": [],
+      "stdout_tail": [
+        "registration : /tmp/v43_eval6_pre_tamper/repo/research/r6_m4_redesign/w15_campaign_v4_3/campaign_v4_3_DRAFT.json  sha256 0ac88bd3a413797b68ae34caad1e3d4e650e74ecd13516c16adb93d3dded3965  revision v4.3-DRAFT  amendment 0",
+        "files        : 36 regular files checked against 36 pins of this package",
+        "PACKAGE OK: this is the registered user package; every file equals its pin; no bytecode"
+      ]
+    },
+    "reblind_prepare": {
+      "rc": 0,
+      "stderr_tail": [],
+      "stdout_tail": [
+        " },",
+        " \"next\": \"publish public/campaign_reblinded.json, analyst_view.json, analyst_allowlist.json and COMMITMENTS.txt; run derive_check.py --mode public, then --mode psi --mode operator (never --mode sigma before the final verdict); then s0_preflight.py --instance with the derived sha256 read back from the public copy\"",
+        "}"
+      ]
+    },
+    "s0_preflight_direct": {
+      "rc": 0,
+      "stderr_tail": [],
+      "stdout_tail": [
+        "run files          : 60 hashed; set digest 3f8a0b966cb8a8fea5264fbcfdf38e8a0270a9dffde74ba049a3f3f153f665fe",
+        "PUBLISH NOW        : publish/RUN_FILES.sha256 (sha256 dcc688d64a270b8c8fa45ca09d3210d42ba47d12537b2e03734064564df6896c) before any data; then pass the value READ BACK from the public copy as --public-run-files",
+        "PREFLIGHT OK  ->  /tmp/v43_eval6_pre_tamper/ws/operator/preflight.json  sha256 76bcc716f1f2cec3b7e4b4af8421b4c785c757f142bf96261032ff2600f85eba"
+      ]
+    },
+    "s0_recheck_direct": {
+      "rc": 0,
+      "stderr_tail": [],
+      "stdout_tail": [
+        "RECHECK OK: configuration and 60 run files equal the preflight record"
+      ]
+    },
+    "s0_recheck_via_verified_run": {
+      "rc": 0,
+      "stderr_tail": [],
+      "stdout_tail": [
+        "RECHECK OK: configuration and 60 run files equal the preflight record"
+      ]
+    },
+    "s3_probe_offline_direct": {
+      "rc": 0,
+      "stderr_tail": [],
+      "stdout_tail": [
+        "OFFLINE probe P1: PASS failed=[]"
+      ]
+    },
+    "s4g_referee_final_via_verified_run": {
+      "rc": 0,
+      "stderr_tail": [],
+      "stdout_tail": [
+        "CLOSE-OUT: no-conclusion (the attempt ended before any campaign data (no exported job))  -> publish/outcome.json sha256 416998c2982a7a46cfb34cb6b4c5d4a106a970aed9f7c8c314c4ecdd137d6ba0"
+      ]
+    }
+  },
+  "elapsed_s": 7.676,
+  "extra_cases": [
+    {
+      "canary_written": false,
+      "case": "ws_pycache_hwlib",
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): workspace: bytecode __pycache__"
+        ],
+        "stdout_tail": []
+      },
+      "refused_all": true,
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): workspace: bytecode __pycache__"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "inst_pycache_hwlib",
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): instance: bytecode __pycache__"
+        ],
+        "stdout_tail": []
+      },
+      "refused_all": true,
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): instance: bytecode __pycache__"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "poisoned_R6_PYCACHE_prefix",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "files        : 36 regular files checked against 36 pins of this package",
+          "PACKAGE REFUSED:",
+          "  - R5 pycache_prefix directory /tmp/v43_eval6_pre_tamper/poisoned_pycache_prefix is not empty (1 entries; must stay empty)"
+        ]
+      },
+      "refused_by_check_pkg_and_zero_canary": true,
+      "s0_recheck_ignores_poisoned_prefix": {
+        "rc": 0,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "RECHECK OK: configuration and 60 run files equal the preflight record"
+        ]
+      }
+    }
+  ],
+  "n_extra_cases": 3,
+  "n_extra_ok": 3,
+  "n_package_tamper_cases": 24,
+  "n_package_tamper_refused": 24,
+  "package_cases": [
+    {
+      "canary_written": false,
+      "case": "hwlib|timestamp|pycache",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode directory w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__ (delete it; run only through r6py)",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__/hwlib.cpython-311.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "timestamp",
+      "location": "pycache",
+      "refused_all": true,
+      "target": "guide/ref/hwlib.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "hwlib|timestamp|side_by_side",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "files        : 36 regular files checked against 36 pins of this package",
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/guide/ref/hwlib.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/hwlib.pyc"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "timestamp",
+      "location": "side_by_side",
+      "refused_all": true,
+      "target": "guide/ref/hwlib.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/hwlib.pyc"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "hwlib|unchecked_hash|pycache",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode directory w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__ (delete it; run only through r6py)",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__/hwlib.cpython-311.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "unchecked_hash",
+      "location": "pycache",
+      "refused_all": true,
+      "target": "guide/ref/hwlib.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "hwlib|unchecked_hash|side_by_side",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "files        : 36 regular files checked against 36 pins of this package",
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/guide/ref/hwlib.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/hwlib.pyc"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "unchecked_hash",
+      "location": "side_by_side",
+      "refused_all": true,
+      "target": "guide/ref/hwlib.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/hwlib.pyc"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "budget_v42|timestamp|pycache",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode directory w15_campaign_v4_3/USER_PACKAGE/protocol42/__pycache__ (delete it; run only through r6py)",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/protocol42/__pycache__/budget_v42.cpython-311.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/protocol42/__pycache__"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "timestamp",
+      "location": "pycache",
+      "refused_all": true,
+      "target": "protocol42/budget_v42.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/protocol42/__pycache__"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "budget_v42|timestamp|side_by_side",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "files        : 36 regular files checked against 36 pins of this package",
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/protocol42/budget_v42.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/protocol42/budget_v42.pyc"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "timestamp",
+      "location": "side_by_side",
+      "refused_all": true,
+      "target": "protocol42/budget_v42.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/protocol42/budget_v42.pyc"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "budget_v42|unchecked_hash|pycache",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode directory w15_campaign_v4_3/USER_PACKAGE/protocol42/__pycache__ (delete it; run only through r6py)",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/protocol42/__pycache__/budget_v42.cpython-311.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/protocol42/__pycache__"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "unchecked_hash",
+      "location": "pycache",
+      "refused_all": true,
+      "target": "protocol42/budget_v42.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/protocol42/__pycache__"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "budget_v42|unchecked_hash|side_by_side",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "files        : 36 regular files checked against 36 pins of this package",
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/protocol42/budget_v42.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/protocol42/budget_v42.pyc"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "unchecked_hash",
+      "location": "side_by_side",
+      "refused_all": true,
+      "target": "protocol42/budget_v42.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/protocol42/budget_v42.pyc"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "referee_v42|timestamp|pycache",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode directory w15_campaign_v4_3/USER_PACKAGE/protocol42/__pycache__ (delete it; run only through r6py)",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/protocol42/__pycache__/referee_v42.cpython-311.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/protocol42/__pycache__"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "timestamp",
+      "location": "pycache",
+      "refused_all": true,
+      "target": "protocol42/referee_v42.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/protocol42/__pycache__"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "referee_v42|timestamp|side_by_side",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "files        : 36 regular files checked against 36 pins of this package",
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/protocol42/referee_v42.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/protocol42/referee_v42.pyc"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "timestamp",
+      "location": "side_by_side",
+      "refused_all": true,
+      "target": "protocol42/referee_v42.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/protocol42/referee_v42.pyc"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "referee_v42|unchecked_hash|pycache",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode directory w15_campaign_v4_3/USER_PACKAGE/protocol42/__pycache__ (delete it; run only through r6py)",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/protocol42/__pycache__/referee_v42.cpython-311.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/protocol42/__pycache__"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "unchecked_hash",
+      "location": "pycache",
+      "refused_all": true,
+      "target": "protocol42/referee_v42.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/protocol42/__pycache__"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "referee_v42|unchecked_hash|side_by_side",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "files        : 36 regular files checked against 36 pins of this package",
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/protocol42/referee_v42.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/protocol42/referee_v42.pyc"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "unchecked_hash",
+      "location": "side_by_side",
+      "refused_all": true,
+      "target": "protocol42/referee_v42.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/protocol42/referee_v42.pyc"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "rule_v42_extras|timestamp|pycache",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode directory w15_campaign_v4_3/USER_PACKAGE/rule/__pycache__ (delete it; run only through r6py)",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/rule/__pycache__/rule_v42_extras.cpython-311.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/rule/__pycache__"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "timestamp",
+      "location": "pycache",
+      "refused_all": true,
+      "target": "rule/rule_v42_extras.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/rule/__pycache__"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "rule_v42_extras|timestamp|side_by_side",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "files        : 36 regular files checked against 36 pins of this package",
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/rule/rule_v42_extras.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/rule/rule_v42_extras.pyc"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "timestamp",
+      "location": "side_by_side",
+      "refused_all": true,
+      "target": "rule/rule_v42_extras.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/rule/rule_v42_extras.pyc"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "rule_v42_extras|unchecked_hash|pycache",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode directory w15_campaign_v4_3/USER_PACKAGE/rule/__pycache__ (delete it; run only through r6py)",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/rule/__pycache__/rule_v42_extras.cpython-311.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/rule/__pycache__"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "unchecked_hash",
+      "location": "pycache",
+      "refused_all": true,
+      "target": "rule/rule_v42_extras.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/rule/__pycache__"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "rule_v42_extras|unchecked_hash|side_by_side",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "files        : 36 regular files checked against 36 pins of this package",
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/rule/rule_v42_extras.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/rule/rule_v42_extras.pyc"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "unchecked_hash",
+      "location": "side_by_side",
+      "refused_all": true,
+      "target": "rule/rule_v42_extras.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/rule/rule_v42_extras.pyc"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "s3_probe|timestamp|pycache",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode directory w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__ (delete it; run only through r6py)",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__/s3_probe.cpython-311.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "timestamp",
+      "location": "pycache",
+      "refused_all": true,
+      "target": "guide/ref/s3_probe.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "s3_probe|timestamp|side_by_side",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "files        : 36 regular files checked against 36 pins of this package",
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/guide/ref/s3_probe.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/s3_probe.pyc"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "timestamp",
+      "location": "side_by_side",
+      "refused_all": true,
+      "target": "guide/ref/s3_probe.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/s3_probe.pyc"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "s3_probe|unchecked_hash|pycache",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode directory w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__ (delete it; run only through r6py)",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__/s3_probe.cpython-311.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "unchecked_hash",
+      "location": "pycache",
+      "refused_all": true,
+      "target": "guide/ref/s3_probe.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "s3_probe|unchecked_hash|side_by_side",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "files        : 36 regular files checked against 36 pins of this package",
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/guide/ref/s3_probe.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/s3_probe.pyc"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "unchecked_hash",
+      "location": "side_by_side",
+      "refused_all": true,
+      "target": "guide/ref/s3_probe.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/s3_probe.pyc"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "verified_run|timestamp|pycache",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode directory w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__ (delete it; run only through r6py)",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__/verified_run.cpython-311.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "timestamp",
+      "location": "pycache",
+      "refused_all": true,
+      "target": "guide/ref/verified_run.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "verified_run|timestamp|side_by_side",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "files        : 36 regular files checked against 36 pins of this package",
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/guide/ref/verified_run.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/verified_run.pyc"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "timestamp",
+      "location": "side_by_side",
+      "refused_all": true,
+      "target": "guide/ref/verified_run.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/verified_run.pyc"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "verified_run|unchecked_hash|pycache",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode directory w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__ (delete it; run only through r6py)",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__/verified_run.cpython-311.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "unchecked_hash",
+      "location": "pycache",
+      "refused_all": true,
+      "target": "guide/ref/verified_run.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/__pycache__"
+        ],
+        "stdout_tail": []
+      }
+    },
+    {
+      "canary_written": false,
+      "case": "verified_run|unchecked_hash|side_by_side",
+      "check_user_package": {
+        "rc": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "files        : 36 regular files checked against 36 pins of this package",
+          "PACKAGE REFUSED:",
+          "  - R4 bytecode file w15_campaign_v4_3/USER_PACKAGE/guide/ref/verified_run.pyc"
+        ]
+      },
+      "direct_cli": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/verified_run.pyc"
+        ],
+        "stdout_tail": []
+      },
+      "header_kind": "unchecked_hash",
+      "location": "side_by_side",
+      "refused_all": true,
+      "target": "guide/ref/verified_run.py",
+      "verified_run": {
+        "rc": 1,
+        "stderr_tail": [
+          "REFUSED (integrity): 1 problem(s): bytecode w15_campaign_v4_3/USER_PACKAGE/guide/ref/verified_run.pyc"
+        ],
+        "stdout_tail": []
+      }
+    }
+  ],
+  "positive_control": {
+    "timestamp": {
+      "canary_written": true,
+      "pyc_rel": "__pycache__/victim_mod.cpython-311.pyc",
+      "rc": 0
+    },
+    "unchecked_hash": {
+      "canary_written": true,
+      "pyc_rel": "__pycache__/victim_mod.cpython-311.pyc",
+      "rc": 0
+    }
+  },
+  "post_cleanup_clean_recheck": {
+    "rc": 0,
+    "stderr_tail": [],
+    "stdout_tail": [
+      "RECHECK OK: configuration and 60 run files equal the preflight record"
+    ]
+  },
+  "remaining_canary_files": [],
+  "total_canaries_written": 0
+}
