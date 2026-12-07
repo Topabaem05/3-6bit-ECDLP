@@ -61,7 +61,8 @@ def main(argv=None):
             args += ["--set", f"{name}=" + ",".join(paths), "--ws", ws]
         r = subprocess.run([PY, "-I", "-B", *args], capture_output=True, text=True,
                            env={"PATH": "/usr/bin:/bin", "HOME": os.environ.get("HOME", "/tmp"),
-                                "PYTHONDONTWRITEBYTECODE": "1"})
+                                "PYTHONDONTWRITEBYTECODE": "1",
+                                "R6_SIGMA_ENUM_SECRETS": os.path.join(FS, "testchain", "chain", "secrets")})
         d = json.load(open(jp)) if os.path.exists(jp) else dict(error=(r.stdout + r.stderr)[-800:])
         if os.path.exists(jp):
             os.remove(jp)
@@ -82,7 +83,8 @@ def main(argv=None):
         print(k, "exit", v["exit"], "ws", len(v["workspaces"]), "recovered", res.get("n_recovered"),
               "validation_ok", res.get("validation_ok"), "every", res.get("every_assignment_enumerated"),
               "sec", res.get("sec"))
-    return 0
+    return 0 if (all(v["exit"] == 0 for v in out["instances"].values()) and
+                 out["all_every_assignment_enumerated"] and out["all_validation_ok"]) else 1
 
 
 if __name__ == "__main__":

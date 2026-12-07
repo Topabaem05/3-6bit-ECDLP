@@ -15,7 +15,7 @@ Candidates (API facts F15): ibm_kingston, ibm_fez, ibm_marrakesh (Heron r2); ibm
 if __name__ == "__main__" and "__r6_verified__" not in globals():
     import os as _os, sys as _sys
     _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
-        _os.path.realpath(__file__)), "verified_run.py"), _os.path.realpath(__file__)] + _sys.argv[1:])
+        _os.path.abspath(__file__)), "verified_run.py"), _os.path.abspath(__file__)] + _sys.argv[1:])
 import argparse
 import os
 import sys

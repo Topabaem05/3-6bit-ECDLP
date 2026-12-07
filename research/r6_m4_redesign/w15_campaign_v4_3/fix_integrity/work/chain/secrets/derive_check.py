@@ -32,7 +32,7 @@ from __future__ import annotations
 if __name__ == "__main__" and "__r6_verified__" not in globals():
     import os as _os, sys as _sys
     _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(_os.path.dirname(
-        _os.path.realpath(__file__))), "guide", "ref", "verified_run.py"), _os.path.realpath(__file__)]
+        _os.path.abspath(__file__))), "guide", "ref", "verified_run.py"), _os.path.abspath(__file__)]
               + _sys.argv[1:])
 
 import argparse

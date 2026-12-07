@@ -201,9 +201,31 @@ def group_a(ws0, inst):
 
 
 # ============================================================================================ B modified files
-def group_b(ws0):
+def group_b(ws0, inst):
     files = sorted(os.path.relpath(os.path.join(dp, f), MPKG) for dp, _dn, fs in os.walk(MPKG) for f in fs
                    if not os.path.relpath(dp, MPKG).startswith("draft"))
+    reg = os.path.join(MR6, REG_REL)
+    rsha = sha_f(reg)
+    direct_entries = {
+        "guide/ref/api_smoke.py": ("--ws", ws0),
+        "guide/ref/rehearsal_v42.py": ("--registration", reg, "--registration-sha256", rsha),
+        "guide/ref/s0_preflight.py": ("--ws", ws0, "--recheck"),
+        "guide/ref/s2_backend.py": ("--ws", ws0),
+        "guide/ref/s3_probe.py": ("--ws", ws0),
+        "guide/ref/s3c_calib.py": ("--ws", ws0),
+        "guide/ref/s4a_layout.py": ("--ws", ws0),
+        "guide/ref/s4b_prepare.py": ("--ws", ws0),
+        "guide/ref/s4c_audit.py": ("--ws", ws0),
+        "guide/ref/s4d_submit.py": ("--ws", ws0),
+        "guide/ref/s4e_fetch.py": ("--ws", ws0),
+        "guide/ref/s4f_analyst.py": ("--ws", ws0),
+        "guide/ref/s4g_referee.py": ("--ws", ws0),
+        "guide/ref/s4p_order.py": ("--ws", ws0),
+        "guide/ref/s5_publish.py": ("--ws", ws0),
+        "guide/ref/s6_package.py": ("--ws", ws0),
+        "secrets/derive_check.py": ("--instance", inst),
+        "secrets/reblind_v4x.py": ("--instance", inst),
+    }
     rows = []
     for rel in files:
         p = os.path.join(MPKG, rel)
@@ -213,9 +235,8 @@ def group_b(ws0):
             fh.write(b"\n# tamper\n" if rel.endswith(".py") else b"\n")
         try:
             rc, out, _ = entry(os.path.join(MREF, "s0_preflight.py"), "--ws", ws0, "--recheck")
-            direct_rc = None
-            if rel.endswith(".py") and rel.startswith("guide/ref/s"):        # the modified script itself, run directly
-                direct_rc, dout, _ = entry(p, "--ws", ws0) if rel != "guide/ref/s0_preflight.py" else (rc, out, 0)
+            if rel in direct_entries:                                        # the modified entry script itself, run directly
+                direct_rc, dout, _ = entry(p, *direct_entries[rel]) if rel != "guide/ref/s0_preflight.py" else (rc, out, 0)
                 direct_ok = refused(direct_rc, dout)
             else:
                 direct_ok = None
@@ -324,7 +345,7 @@ def group_d(ws0):
 def group_e(ws0, inst, dsha):
     rows = []
 
-    def case(name, path, kind="file"):
+    def case(name, path, kind="file", rm_tree=None):
         if kind == "dir":
             os.makedirs(path)
         else:
@@ -339,14 +360,16 @@ def group_e(ws0, inst, dsha):
             r = subprocess.run([PY, "-I", "-B", "-c", code], capture_output=True, text=True, env=ENV, cwd=SCR)
             lc_ref = "REFUSED (integrity)" in r.stdout
         finally:
-            if os.path.isdir(path):
-                shutil.rmtree(path)
-            else:
-                os.remove(path)
+            target = rm_tree or path
+            if os.path.isdir(target):
+                shutil.rmtree(target)
+            elif os.path.lexists(target):
+                os.remove(target)
         rows.append(dict(case=name, launcher_refused=refused(rc, out), load_config_refused=lc_ref,
                          reason=next((ln for ln in out.splitlines() if "REFUSED" in ln), "")[:200]))
     case("$WS/analyst_A/__pycache__/kfg_v41.cpython-311.pyc",
-         os.path.join(ws0, "analyst_A", "__pycache__", "kfg_v41.cpython-311.pyc"))
+         os.path.join(ws0, "analyst_A", "__pycache__", "kfg_v41.cpython-311.pyc"),
+         rm_tree=os.path.join(ws0, "analyst_A"))
     case("$WS/operator/x.pyc", os.path.join(ws0, "operator", "x.pyc"))
     case("$WS/__pycache__/ (empty)", os.path.join(ws0, "__pycache__"), kind="dir")
     case("instance operator/__pycache__/", os.path.join(inst, "operator", "__pycache__"), kind="dir")
@@ -517,7 +540,7 @@ def main():
     res["S_setup"], inst, dsha, ws0 = setup()
     assert res["S_setup"]["preflight_ok"] and res["S_setup"]["recheck_ok"], res["S_setup"]
     res["A_planted_bytecode"] = group_a(ws0, inst)
-    res["B_modified_files"] = group_b(ws0)
+    res["B_modified_files"] = group_b(ws0, inst)
     res["C_symlinks"] = group_c(ws0)
     res["D_extra_files"] = group_d(ws0)
     res["E_workspace_instance"] = group_e(ws0, inst, dsha)

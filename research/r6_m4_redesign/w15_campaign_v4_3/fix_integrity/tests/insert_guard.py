@@ -12,12 +12,12 @@ G_REF = (MARK + "\n"
          "if __name__ == \"__main__\" and \"__r6_verified__\" not in globals():\n"
          "    import os as _os, sys as _sys\n"
          "    _os.execv(_sys.executable, [_sys.executable, \"-I\", \"-B\", _os.path.join(_os.path.dirname(\n"
-         "        _os.path.realpath(__file__)), \"verified_run.py\"), _os.path.realpath(__file__)] + _sys.argv[1:])\n")
+         "        _os.path.abspath(__file__)), \"verified_run.py\"), _os.path.abspath(__file__)] + _sys.argv[1:])\n")
 G_SEC = (MARK + "\n"
          "if __name__ == \"__main__\" and \"__r6_verified__\" not in globals():\n"
          "    import os as _os, sys as _sys\n"
          "    _os.execv(_sys.executable, [_sys.executable, \"-I\", \"-B\", _os.path.join(_os.path.dirname(_os.path.dirname(\n"
-         "        _os.path.realpath(__file__))), \"guide\", \"ref\", \"verified_run.py\"), _os.path.realpath(__file__)]\n"
+         "        _os.path.abspath(__file__))), \"guide\", \"ref\", \"verified_run.py\"), _os.path.abspath(__file__)]\n"
          "              + _sys.argv[1:])\n")
 targets = [(os.path.join(REF, f), G_REF) for f in sorted(os.listdir(REF))
            if f.endswith(".py") and f not in ("hwlib.py", "stub_runtime_src.py", "verified_run.py")]

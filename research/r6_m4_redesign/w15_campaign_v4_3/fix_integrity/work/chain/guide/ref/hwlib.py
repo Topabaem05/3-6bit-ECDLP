@@ -1290,7 +1290,11 @@ def circuit_bound_keys(cfg, campaign, ids):
     base_map = rp(cfg, "w8_hdirect/referee_sealed/sealed_manifest.json")
     rd = campaign.get("reblind_derivation") or {}
     if rd.get("rule_file"):
-        rule = load_json(rp(cfg, rd["rule_file"]))
+        rf = rp(cfg, rd["rule_file"])
+        rpin = rd.get("rule_sha256") or (campaign.get("pins") or {}).get(rd["rule_file"])
+        if not rpin or sha256_file(rf) != rpin:
+            raise SystemExit("REFUSED (integrity): the reblind derivation rule file differs from its registration pin")
+        rule = load_json(rf)
         base_map = rp(cfg, rule["inputs"]["source_sealed_map"]["file"])
         if sha256_file(base_map) != rule["inputs"]["source_sealed_map"]["sha256"]:
             raise SystemExit("REFUSED: the exposed base map differs from the derivation rule's sha256")

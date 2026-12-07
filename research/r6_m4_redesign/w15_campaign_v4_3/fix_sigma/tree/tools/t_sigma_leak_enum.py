@@ -49,9 +49,12 @@ from multiprocessing import Pool
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 INTEG = os.path.dirname(HERE)
-SEC = os.environ.get("R6_SIGMA_ENUM_SECRETS") or os.path.join(INTEG, "chain", "secrets")
-if not os.path.exists(os.path.join(SEC, "reblind_v4x.py")):
-    SEC = os.path.join(INTEG, "base", "chain", "secrets")
+SEC = next((p for p in (os.environ.get("R6_SIGMA_ENUM_SECRETS"),
+                        os.path.join(INTEG, "chain", "secrets"),
+                        os.path.join(INTEG, "base", "chain", "secrets"),
+                        os.path.join(os.path.dirname(INTEG), "base", "chain", "secrets"))
+            if p and os.path.exists(os.path.join(p, "reblind_v4x.py"))),
+           os.path.join(INTEG, "chain", "secrets"))
 sys.path.insert(0, SEC)
 import reblind_v4x as RB  # noqa: E402  (helpers only: canonical, dump_bytes, ID line regex, R6, load_verified)
 

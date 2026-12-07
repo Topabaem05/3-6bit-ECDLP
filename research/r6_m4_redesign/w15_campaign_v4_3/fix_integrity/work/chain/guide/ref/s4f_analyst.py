@@ -20,7 +20,7 @@ must equal the prepared one.  Both commitments go into publish/commitments_<job>
 if __name__ == "__main__" and "__r6_verified__" not in globals():
     import os as _os, sys as _sys
     _os.execv(_sys.executable, [_sys.executable, "-I", "-B", _os.path.join(_os.path.dirname(
-        _os.path.realpath(__file__)), "verified_run.py"), _os.path.realpath(__file__)] + _sys.argv[1:])
+        _os.path.abspath(__file__)), "verified_run.py"), _os.path.abspath(__file__)] + _sys.argv[1:])
 import argparse
 import os
 import shutil
@@ -162,13 +162,20 @@ def main(argv=None):
         with tarfile.open(tp, "w") as tf:
             for n in sorted(exp):
                 tf.add(os.path.join(d, n), arcname=f"analyst_{a.job}/{n}")
-        cmd = H.load_json(os.path.join(P["operator"], f"analyst_{a.job}_prepared.json"))["command"]
+        prep = H.load_json(os.path.join(P["operator"], f"analyst_{a.job}_prepared.json"))
+        want = analyst_command(a.job, cname, csha)
+        if prep.get("command") != want:
+            raise SystemExit("REFUSED: the prepared analyst command differs from the registered command (v4.3)")
         H.say(f"hand {tp} (sha256 {H.sha256_file(tp)}) to the analyst; they run in the unpacked directory: "
-              + " ".join(cmd) + f"  and return out/decode_{a.job}.json and out/kfg_{a.job}.json")
+              + " ".join(want) + f"  and return out/decode_{a.job}.json and out/kfg_{a.job}.json")
         return 0
     if a.cmd == "record":
         if not (a.decode and a.kfg):
             raise SystemExit("record needs --decode and --kfg")
+        if os.path.exists(d):                          # v4.3 (H6 K26): never file a result from a C3-failing dir
+            probs = c3_check(d, exp, after=os.path.exists(os.path.join(d, "out")), job=a.job)
+            if probs:
+                raise SystemExit(f"REFUSED (C3, before record): {probs}")
         dec, kfg = commit_record(cfg, ws, a.job, a.decode, a.kfg)
         H.say(f"filed; PUBLISH publish/commitments_{a.job}.txt (decode {dec['commitment_sha256']}, KF-G "
               f"{kfg['commitment_sha256']})")

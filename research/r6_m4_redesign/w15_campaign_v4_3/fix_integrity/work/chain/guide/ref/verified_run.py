@@ -40,7 +40,7 @@ registration (pins[<package>/guide/ref/verified_run.py]).
 import os
 import sys
 
-if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "--r6-stage2":
+if __name__ != "__main__" or (len(sys.argv) > 1 and sys.argv[1] == "--r6-stage2"):
     import hashlib                                       # loaded before the import guard is installed (the guard
     import importlib.machinery                           # itself must never trigger an import)
     import json
