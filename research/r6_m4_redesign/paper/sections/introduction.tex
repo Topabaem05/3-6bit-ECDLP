@@ -1,4 +1,4 @@
-% sections/introduction.tex  (v0.2)
+% sections/introduction.tex  (v0.3)
 \section{Introduction}\label{sec:intro}
 
 Dynamic circuits---mid-circuit measurement, classical feed-forward and qubit reset inside one
@@ -16,24 +16,21 @@ statistically certified answer to a question whose answer the analyst does not k
 
 \paragraph{Small elliptic-curve runs already exist.}
 Several recent preprints and public repositories report Shor-type circuits for small
-elliptic-curve discrete-logarithm (ECDLP) instances executed on IBM hardware; we review them in
-Section~\ref{sec:background} and summarise here what their papers, code and data show. As
-described in Tippeconnic's preprint~\citep{Tippeconnic2025}, the group is replaced by arithmetic on
-discrete-log indices, so that the controlled addition of $Q$ carries the key as a constant, and a
-run counts as successful if the key is among the decodings of the most frequent outcomes. A
-Q-Day Prize submission by Lelli runs semiclassical dynamic circuits on IBM devices, by our reading
-of its code with a similar index encoding, and counts a run as successful if any measured
-candidate passes the classical check $[d]G=Q$~\citep{Lelli2026}. Aoki proposes a permutation test
-with a pre-registered confirmation run to separate genuine signal from such check-based recovery,
-and reports no significant signal on an IBM device~\citep{Aoki2026}. A repository by TEYGU
-Security Research, first committed the day before our search, reports recovering all non-zero
-keys of a smaller prime-order curve on an IBM Heron~r2 device with a key-free table oracle and a
-full (not semiclassical) inverse QFT; each key is decided by a likelihood maximum in a script that
-also holds the keys, and no false-certification bound or null control is
-reported~\citep{TEYGU2026}. Gidney argued that a method must be shown to fail when it
-should~\citep{Gidney2026QDay}, and Adam showed that one such pipeline still recovers keys when the
-device output is replaced by operating-system random numbers~\citep{Adam2026urandom}. These five
-sources are self-published and not peer reviewed.
+elliptic-curve discrete-logarithm (ECDLP) instances executed on IBM hardware;
+Section~\ref{sec:background} reviews them. As described in Tippeconnic's
+preprint~\citep{Tippeconnic2025}, the group is replaced by arithmetic on discrete-log indices, so
+that the controlled addition of $Q$ carries the key as a constant, and a run counts as successful
+if the key is among the decodings of the most frequent outcomes. A Q-Day Prize submission by Lelli
+runs dynamic and static circuits on IBM devices, several of them with a similar index encoding,
+and counts a run as successful if any measured candidate passes the classical check
+$[d]G=Q$~\citep{Lelli2026}. Aoki proposes a permutation test with a pre-registered confirmation
+run to separate genuine signal from such check-based recovery, and reports no significant signal
+on an IBM device~\citep{Aoki2026}. A repository by TEYGU Security Research reports recovering all
+non-zero keys of a smaller prime-order curve on an IBM Heron~r2 device with a key-free table
+oracle and a full (not semiclassical) inverse QFT~\citep{TEYGU2026}. Gidney argued that a method
+must be shown to fail when it should~\citep{Gidney2026QDay}, and Adam showed that one such
+pipeline still recovers keys when the device output is replaced by operating-system random
+numbers~\citep{Adam2026urandom}. These sources are self-published and not peer reviewed.
 
 \paragraph{Null pass rates.}
 A success criterion is informative only if it is rarely met when the device output carries no
@@ -41,25 +38,70 @@ information about the key. We call the probability that a criterion is met when 
 is replaced by uniformly random outcomes its \emph{null pass rate}. Our re-computation for two
 published criteria, as we read them, gives substantial values. The criterion
 of~\citep{Tippeconnic2025} (the key is among the decodings of the \icTippTopK{} most frequent
-invertible outcomes) is met in
-\icTippPassUniform{} of \icNullTrialsPrior{} simulated runs with \icTippShots{} uniformly random
-shots. The any-candidate criterion, with \icLelliShots{} uniformly random candidates, includes the
-true key with probability \icLelliPassLo{} and \icLelliPassHi{} for the \icLelliBitsLo- and
-\icLelliBitsHi-bit instances of the Lelli submission. These criteria were not proposed as
-statistical tests, and their null pass rates depend on the shot count and the group size; we quote
-them to motivate calibration against nulls, not to judge the hardware runs. For comparison, when
-the shot count is fixed before the target data, \ruleS{} certifies some key with probability at
-most \boundClassI{} per target under any i.i.d.\ product law, which includes uniform noise
-(Theorem~\ref{thm:rules}(i)), and our final verifier observed no certification in
-\vevalNullUniformTrials{} uniform-noise trials.
+invertible outcomes) is met in \icTippPassUniform{} of \icNullTrialsPrior{} simulated runs with
+\icTippShots{} uniformly random shots. The any-candidate criterion, with \icLelliShots{} uniformly
+random candidates, includes the true key with probability \icLelliPassLo{} and \icLelliPassHi{}
+for the \icLelliBitsLo- and \icLelliBitsHi-bit instances of the Lelli submission. These criteria
+were not proposed as statistical tests, and their null pass rates depend on the shot count and
+the group size; we quote them to motivate calibration against nulls, not to judge the hardware
+runs. For comparison, when the shot count is fixed before the target data, \ruleS{} certifies
+some key with probability at most \boundClassI{} per target under any i.i.d.\ product law, which
+includes uniform noise (Theorem~\ref{thm:rules}(i)), and our final M4R verifier observed no
+certification in \vevalNullUniformTrials{} uniform-noise trials.
+
+\paragraph{What the public data show.}
+In a follow-up study (F1, Section~\ref{sec:results:prior}) we re-evaluated \icReevalClaims{} of
+these claims, from \icReevalSources{} sources, with their public code and data, under the
+standard of this paper: a claimed key counts as certified only if a test fixed before the
+analysis certifies it with false-certification probability at most \icReevalTarget{} per claim.
+We state what the code and data show and mark our interpretations.
+\begin{itemize}
+\item \emph{Tippeconnic, \icTippBitsLo- and \icTippBitsHi-bit
+  keys}~\citep{Tippeconnic2025,Tippeconnic2025exp76}. The oracle adds a hard-coded index constant
+  that carries the discrete logarithm of $Q$: for the \icTippBitsLo-bit run it is the modular
+  inverse of the claimed key, for the \icTippBitsHi-bit run it was computed from the claimed key.
+  Under the authors' own decoding the noiseless circuit gives the claimed key probability
+  \icTippClaimedIdealProb. In the recorded counts we detected no dependence between the two
+  registers (permutation $p$-values \icTippIndepPLo{} and \icTippIndepPHi) and bound the signal
+  fraction by \icTippEtaUpLo{} and \icTippEtaUpHi{} (\icTippEtaUpLevel{} upper confidence
+  limits); no key is certified. On the same data the authors' list criterion is met by
+  \icTippCritPassLo{} of \icTippCritKeysLo{} and \icTippCritPassHi{} of \icTippCritKeysHi{}
+  candidate keys.
+\item \emph{Lelli}~\citep{Lelli2026}. In the index-encoding strategies (dense, permutation,
+  semiclassical and ripple-carry oracles) the circuit constant is the index of $Q$ in an
+  enumeration of $\langle G\rangle$, which is $d$; the coordinate and arithmetic strategies keep
+  $d$ out of the circuit, but their post-processing uses the same enumeration. The repository
+  holds console logs but no bit strings, counts or candidate lists. By our computation of the
+  noiseless law, the published success event is about as likely for a noiseless circuit as for
+  uniform noise at the level of single runs.
+\item \emph{TEYGU}~\citep{TEYGU2026}. The oracle is built from $Q$ alone, with point labels in
+  enumeration order, so the circuit does not use the key. The same script holds the true keys and
+  decides the outcome, and the result file lists each true key next to $Q$. Only per-circuit
+  summaries are published, without counts; from them \icTeyguCertified{} of \icTeyguKeys{} keys
+  can be certified, because the smallest distribution-free $p$-value for all keys jointly is
+  \icTeyguJointP. This does not show that the decoded keys are wrong.
+\item \emph{Aoki (geoAlpine)}~\citep{Aoki2026}. In every run the controlled additions use the index
+  constants of $2^iQ$, that is $2^i d \bmod n$, and the published test statistics read the
+  expected key from the result files. We reproduced the reported test values. In the IBM hardware
+  runs we found no dependence in the direction of the true key; our rule certifies the true key
+  only on emulator data (a noise-model simulation) and only in an index-space analysis chosen after
+  seeing those data, not in the analysis fixed beforehand.
+\end{itemize}
+No claimed key is certifiable under our standard. For Lelli and TEYGU this means that the public
+data cannot show a signal, not that there was none; for the Tippeconnic data, a signal below the
+stated upper limits is not excluded. Separate verifier sessions recomputed these results with
+their own code: they confirmed the Tippeconnic and Lelli re-evaluations and reproduced every
+summary statement on TEYGU and geoAlpine. In our interpretation, a ``true key in a list'' criterion
+is evidence only together with its null pass rate, and a small-key claim can be checked only if
+row-ordered shot data, a statement whether circuit constants depend on $d$, and a test fixed
+before the data are published.
 
 \paragraph{Question and scope.}
 This paper therefore does not ask whether a small ECDLP circuit can be executed on current
 hardware, but whether such a run can be judged by a method whose probability of certifying a wrong
 key is proved small, whose analyst can by design be kept blind, and whose cost fits a free-tier
 budget. We develop such a method and test it, only in classical simulation under an assumed noise
-model, on
-the group of order $r=\numGroupOrder$ of $E(\mathbb{F}_{\numFieldP})\colon
+model, on the group of order $r=\numGroupOrder$ of $E(\mathbb{F}_{\numFieldP})\colon
 y^2=x^3+\numCurveA x+\numCurveB$ for all keys $d=1,\dots,\numKeys$. The target is an IBM
 Heron~r2-class device and the IBM Open Plan allowance of \icOpenPlanMinutes{} QPU minutes per
 rolling \icOpenPlanDays-day window, as stated in IBM's documentation pages on plans and on maximum
@@ -77,15 +119,20 @@ gave a fitted signal fraction $\eta\le\etaPackageMax$ in every setting, and no s
 certification within \nPackageBudget{} shots per key (Section~\ref{sec:results:package}).
 
 \paragraph{What we did.}
-We redesigned the circuit, the certification rule and the campaign, and verified the result
-against a milestone (M4R, criteria A--G, Table~\ref{tab:criteria}) that was defined before the
-first verdict and whose wording was not changed afterwards. Separate agent sessions of the same
-model, which did not write the producer code, checked each criterion with largely separate code;
-the final verifier reused the producer's signal-fraction estimator and the density-matrix code of
-the first-iteration verifier (Section~\ref{sec:results:verify}). All work used the same family of
-AI agents under the author's direction (Acknowledgments). We do not claim priority for running
-small ECDLP circuits on hardware, for key-free small-curve oracles, for the one-qubit
-semiclassical QFT, or for judging such runs statistically; each has antecedents
+We redesigned the circuit, the certification rule and the campaign, and judged the result against
+two simulation milestones whose criteria were fixed before their first verdicts and not changed
+afterwards: M4R (criteria A--G, Table~\ref{tab:criteria}) for the \Ldirect{} design with the
+adaptive campaign v3, and M4H (criteria H1--H8, Table~\ref{tab:m4h}) for the \Hdirect{} design
+with the fixed-$N$ campaign v4. The orchestrating agent set these criteria and the design
+decisions under the user's standing auto-approval; the user has not yet confirmed them. Separate
+agent sessions of the same model, which did not write the producer code, checked each criterion
+with largely separate code. For M4R the final verifier reused the producer's signal-fraction
+estimator and the density-matrix code of the first-iteration verifier
+(Section~\ref{sec:results:verify}); for M4H a single verifier with its own code and a parallel
+panel of criterion verifiers with a judge reached the same verdict (Section~\ref{sec:hardware}).
+All work used the same family of AI agents under the author's direction (Acknowledgments). We do
+not claim priority for running small ECDLP circuits on hardware, for key-free small-curve oracles,
+for the one-qubit semiclassical QFT, or for judging such runs statistically; each has antecedents
 (Section~\ref{sec:background}). In the sources we searched up to \icPriorArtDate{} we did not find
 a study that combines the elements below, a statement limited by the scope of that search. The
 contributions are:
@@ -96,17 +143,27 @@ contributions are:
   \boundPerKey{} for two classes of data laws (Theorem~\ref{thm:rules}), and we report a negative
   result: the statistic first proposed in the specification leaves the protected class under a
   twofold noise increase, and a double-centred statistic repairs this (Section~\ref{sec:cert}).
-\item \textbf{A campaign protocol that is blind by design.} Known-answer tests (KATs) gate the run
-  and, in campaign v3, set the target shot count from KAT data only; bit-pattern canaries detect
-  record-mapping errors, a referee holds the sealed file-to-key map, and \ruleS{} is applied
-  mechanically. Blinding holds only if an isolated analyst receives nothing but allow-listed
-  files. In our repository the current file IDs are exposed and the v3 analysis tools cannot run
-  on allow-listed files alone; analyst isolation is criterion H6 of the running milestone M4H
+  For the whole procedure of campaign v4, including its blocking gates, the per-key bound stays at
+  \MfourHHFiveBound{} under assumption $(C_\tau)$---conditional on the data available before the
+  targets, the target data follow a law of one of the two classes; a separate proof-check session
+  found no error apart from a stale remark on the law of the key-free control circuit. Splitting
+  the error budget over the $r-2$ pair tests of each key keeps the same per-key bound for every
+  prime group order up to \icFrRMax.
+\item \textbf{A campaign protocol that is blind by design.} Known-answer tests (KATs) gate the
+  run; bit-pattern canaries detect record-mapping errors; a key-free control circuit (KF) has the
+  same layout as the targets but no key; a referee holds the sealed file-to-key map; and \ruleS{}
+  is applied mechanically. Campaign v4 fixes the target shot count at \vFourTargetShots{} per key,
+  caps the QPU time of every job, and requires an audit of the transpiled circuits before
+  submission. In simulation the v4 analysis tools ran in an empty directory holding only
+  allow-listed files (criterion H6). Blinding still needs a separation of roles that has not been
+  set up: the circuits and the sealed map of the current delivery are kept in the same repository
   (Section~\ref{sec:limits}).
-\item \textbf{A null-pass-rate lens.} Following the random-substitution controls argued for by
-  Gidney~\citep{Gidney2026QDay} and demonstrated by Adam~\citep{Adam2026urandom}, we propose to report with every success criterion its null
-  pass rate; we compute it for two published criteria and bound it for \ruleS{} by the theorem
-  and by uniform, product-of-marginals and other-key null simulations.
+\item \textbf{A null-pass-rate lens and a re-evaluation of public claims.} Following the
+  random-substitution controls argued for by Gidney~\citep{Gidney2026QDay} and demonstrated by
+  Adam~\citep{Adam2026urandom}, we propose to report with every success criterion its null pass
+  rate; we compute it for two published criteria, bound it for \ruleS{} by the theorem and by
+  null simulations, and apply the same finite-sample standard to \icReevalClaims{} public claims
+  (above and Section~\ref{sec:results:prior}).
 \item \textbf{Key-free, table-keyed compilation.} Each controlled point addition
   $|c\rangle|P\rangle\mapsto|c\rangle|P+cC\rangle$ is a controlled permutation of \numLabels{}
   register labels. A compiler that receives only the coordinates of the curve, $G$ and $Q$ computes
@@ -115,32 +172,68 @@ contributions are:
   (Section~\ref{sec:design}). For \Ldirect{} every block is exact on all \numBlockBasis{} basis
   states and the circuits have \czLdirectMin--\czLdirectMax{} CZ, \czReductionFactor{} times fewer
   than the original circuit for the same key.
-\item \textbf{Reachable-domain blocks (\Hdirect), not yet compiled key-free.} Before stage $k$ of
-  the first register the point register is supported on a set fixed by $G$ alone. Blocks that are
-  exact only on those inputs (in the spirit of the first-stage simplification
-  of~\citep{Monz2016}) cut the first-register cost from about \icARegLdirectFullTFive{} CZ (the best
-  full-domain \Ldirect{} blocks; the original package's full-domain stages cost
-  \aRegPackageTFive{} CZ) to \aRegTotalTFive{} CZ, and give the \Hdirect{} design with
-  \czHdirectMin--\czHdirectMax{} CZ. The \Hdirect{} circuits in this paper were assembled by our
-  first-iteration compiler, which selects blocks by matching constant points against a library
-  named by multiples of $G$; they therefore do not meet the key-free requirement that \Ldirect{}
-  meets, and their first-register blocks are not exact in the sense of
-  Definition~\ref{def:block}. Their table-keyed compilation is criterion H1 of M4H (pending).
+\item \textbf{Reachable-domain blocks (\Hdirect).} Before stage $k$ of the first register the
+  point register is supported on a set fixed by $G$ alone. Blocks that are exact only on those
+  inputs (in the spirit of the first-stage simplification of~\citep{Monz2016}) cut the
+  first-register cost from about \icARegLdirectFullTFive{} CZ (the best full-domain \Ldirect{}
+  blocks; the original package's full-domain stages cost \aRegPackageTFive{} CZ) to
+  \aRegTotalTFive{} CZ, and give the \Hdirect{} design with \czHdirectMin--\czHdirectMax{} CZ. These
+  blocks are not exact in the sense of Definition~\ref{def:block}. For M4H the \Hdirect{} circuits
+  were compiled by the table-keyed compiler (criterion H1); an instrumented trace of the compiler
+  found \MfourHHOneGQOps{} comparisons or mixed operations of values derived from $G$ and $Q$ and
+  detected \MfourHHOneCanaries{} of \MfourHHOneCanariesTotal{} planted violations.
 \item \textbf{Simulation verification.} Under the assumed noise model the \Ldirect{} design
-  meets criteria A--G, judged by a separate verifier session (Section~\ref{sec:results}); the
-  registered adaptive campaign v3 certifies all \numKeys{} keys with probability
-  \pAllTenKmedian{} in \campaignTrials{} simulated campaigns at the median setting, with a
-  modelled worst-case QPU time of \qpuWorstBase~s; from \Kx{\facOnePtFive} on it stops without
-  certifying (and without false certification).
-\item \textbf{An honest account} of what this does not show: hardware laws are not shown to lie
-  in the protected classes; like any test based on outcomes alone, the bound limits the
-  probability of certifying a wrong key but cannot show that a correct key came from a quantum
-  computation, a limit that Aoki also argues~\citep{Aoki2026}; the verdict uses seven interpretation decisions taken
-  without user confirmation; blinding is not implemented; the budget margin depends on a per-shot
-  cost that was never measured, and the only recorded value,
-  \icShotCostRFiveLo--\icShotCostRFiveHi~ms from unsourced job times of the original package,
-  exceeds the \perShotThrOneTwoS~ms break-even of the worst allowed path; campaign v4 is not yet
-  registered; and all verifiers are agents of the same model (Section~\ref{sec:limits}).
+  meets criteria A--G of M4R (Section~\ref{sec:results}); the registered adaptive campaign v3
+  certifies all \numKeys{} keys with probability \pAllTenKmedian{} in \campaignTrials{} simulated
+  campaigns at the median setting. The \Hdirect{} design in campaign v4, revision
+  \MfourHCampaignRev{} (registration sha256 beginning \MfourHCampaignShaShort), meets criteria
+  H1--H8 of M4H (verdict \MfourHVerdict; Section~\ref{sec:hardware},
+  Table~\ref{tab:m4hres}). In \MfourHHThreeTrials{} simulated campaigns per setting, all
+  \numKeys{} targets were certified correctly with probability \MfourHPallKmedian,
+  \MfourHPallKlayered{} and \MfourHPallKmedianXOnePtFive{} at \Kmedian, \Klayered{} and
+  \Kx{\facOnePtFive} (Wilson lower limit \MfourHHThreeWilsonLow); \MfourHFalseCert{} of
+  \MfourHHThreeTrialsAll{} campaigns over all simulated settings and \MfourHHFiveNullFalseCert{}
+  of \MfourHNullTrials{} null tables ended in a false certification. The job caps on the longest
+  allowed path sum to \MfourHCapSumMax~s, below the \critElimitS~s budget, and a job reaches its
+  cap only if a shot costs more than \MfourHHFourBreakEven~ms. An Aer re-simulation of the same
+  noise model agrees with the exact laws within \MfourHAerDeltaEta{} in the signal fraction. At
+  \Kx{\facTwo} the campaign stops without certifying, with probability of success
+  \MfourHHThreePKmedianXTwo{} and no false certification.
+\item \textbf{An honest account} of what this does not show (Section~\ref{sec:limits}).
+  \begin{itemize}
+  \item Hardware laws are not shown to satisfy $(C_\tau)$. Like any test based on outcomes alone,
+    the bound limits the probability of certifying a wrong key but cannot show that a correct key
+    came from a quantum computation, a limit that Aoki also argues~\citep{Aoki2026}.
+  \item Key-free dependence outside the two classes is not covered by the theorem. In our
+    simulations the physical mechanisms we modelled stayed inside the protected classes at the
+    magnitudes we consider plausible, but constructed key-free copy noise of strength
+    \icKfTargetOnlyEps{} acting on target circuits only led to a false certification in
+    \icKfTargetOnlyFalseCert{} of \icKfTargetOnlyCampaigns{} simulated campaigns under v4 with the
+    general-alternative KF gate (KF-G) that revision v4.1 adds. A frame check that blocked this
+    case in simulation was not adopted, because it costs QPU time, lowers the per-shot cost at
+    which the budget is reached, and its proof covers only a narrow class of laws. Revision v4.1
+    (KF-G, randomised order of the second job, a calibration job before the campaign, and fixes
+    to the hardware package) is being re-verified: \icVFourOnePending.
+  \item The pipeline result (H8) holds only if the pre-submission audit is run: transpiling at an
+    optimisation level above \MfourHHEightIsaMaxSafeLevel{} removed CZ gates from
+    \MfourHHEightIsaCzChanged{} of \MfourHHEightIsaFiles{} circuits without changing their law,
+    and without the audit a wrong stage constant in one target led to
+    \MfourHHEightNoAuditFalseCert{} false certifications in \MfourHHEightNoAuditTrials{}
+    simulated campaigns.
+  \item The noise model has no crosstalk, leakage, coherent errors or drift; the Aer check
+    compares two implementations of the same model; in the steep region the first-run difference
+    in certification probability was \MfourHAerDeltaP{} against a tolerance of \hSevenP{}
+    (\MfourHHSevenRecheckDP{} on recomputation); and performance falls sharply between
+    \Kx{\facOnePtFive} and \Kx{\facTwo}.
+  \item Budget: the hard caps of v4 turn a costlier shot into ``no conclusion'' rather than an
+    overrun, but whether IBM enforces the caps as modelled is unverified, and for the adaptive
+    campaign v3 the only recorded per-shot cost, \icShotCostRFiveLo--\icShotCostRFiveHi~ms from
+    unsourced job times of the original package, exceeds the \perShotThrOneTwoS~ms break-even of
+    its worst allowed path.
+  \item The M4R verdict uses seven interpretation decisions and the M4H criteria use design
+    decisions, all taken without user confirmation; blinding is not implemented; all verifiers
+    are agents of the same model, and no human has reviewed the theorem.
+  \end{itemize}
 \end{enumerate}
 
 \paragraph{Benchmark, not cryptanalysis.}
@@ -152,15 +245,17 @@ cryptanalysis, and nothing here bears on the security of elliptic-curve cryptogr
 \Ldirect{} and \Hdirect{} oracles act on lexicographic labels of point coordinates rather than on
 discrete-log indices, so the controlled addition of a stage constant is a label permutation
 computed from that constant's coordinates, not the addition of a key-dependent integer to an
-index register (Section~\ref{sec:design}). We also avoid the structure-exposing compilation class
-criticised
-in~\citep{Smolin2013}: the \Lmerged{} variant, whose transition block reveals $d$, is reported
-only as a lower bound and never used for any verdict.
+index register (Section~\ref{sec:design}). This is the difference from the circuits whose
+constants carry $d$ in the claims above; it does not make our oracle cheaper to build. We also
+avoid the structure-exposing compilation class criticised in~\citep{Smolin2013}: the \Lmerged{}
+variant, whose transition block reveals $d$, is reported only as a lower bound and never used for
+any verdict.
 
 \paragraph{Outline.}
 Section~\ref{sec:background} reviews related work. Section~\ref{sec:problem} fixes the problem
 and its ideal law; Section~\ref{sec:design} describes the circuit designs;
 Section~\ref{sec:cert} defines \ruleS{} and states the theorem; Section~\ref{sec:methods} gives
-the noise model and simulation methods; Section~\ref{sec:results} reports milestone M4R;
-Section~\ref{sec:hardware} states the requirements for campaign v4, which is not yet registered,
-and the criteria of the running milestone M4H; Section~\ref{sec:limits} lists the limitations.
+the noise model and simulation methods; Section~\ref{sec:results} reports milestone M4R and the
+re-evaluation of public claims (Section~\ref{sec:results:prior});
+Section~\ref{sec:hardware} describes campaign v4 and milestone M4H; Section~\ref{sec:limits}
+lists the limitations.
