@@ -190,8 +190,9 @@
   ]
  },
  "kf": {
-  "design": "same template/layout as the targets; each oracle block -> identity on the register + virtual phase kick rz(2 pi 2^(3-s) phi) on the control, phi = 1/32; CZ units V/W with x(1) separators; virtual rz(pi) corrections",
-  "phi": 0.03125,
+  "design": "same template/layout as the targets; each oracle block -> identity on the register; b-stage blocks add a virtual phase kick rz(2 pi 2^(3-s) phi_b) on the control (phi_b = 1/32), a-stage blocks none (phi_a = 0); CZ units V/W with x(1) separators; virtual rz(pi) corrections",
+  "phi_a": 0.0,
+  "phi_b": 0.03125,
   "cz_per_stage": [
    4,
    8,
@@ -218,16 +219,18 @@
   "blocks": [
    {
     "stage": 0,
+    "kick": 0.0,
     "cz": 4,
     "cz_depth": 4,
     "n_x_control": 2,
-    "max_abs_dev": 0.0,
+    "max_abs_dev": 2.4492935982947064e-16,
     "ok": true,
     "edges_ok": true,
     "native_ok": true
    },
    {
     "stage": 1,
+    "kick": 0.0,
     "cz": 8,
     "cz_depth": 8,
     "n_x_control": 2,
@@ -238,6 +241,7 @@
    },
    {
     "stage": 2,
+    "kick": 0.0,
     "cz": 20,
     "cz_depth": 20,
     "n_x_control": 16,
@@ -248,16 +252,18 @@
    },
    {
     "stage": 3,
+    "kick": 0.0,
     "cz": 34,
     "cz_depth": 34,
     "n_x_control": 34,
-    "max_abs_dev": 4.0029660424867215e-16,
+    "max_abs_dev": 3.6739403974420594e-16,
     "ok": true,
     "edges_ok": true,
     "native_ok": true
    },
    {
     "stage": 4,
+    "kick": 1.5707963267948966,
     "cz": 66,
     "cz_depth": 66,
     "n_x_control": 62,
@@ -268,6 +274,7 @@
    },
    {
     "stage": 5,
+    "kick": 0.7853981633974483,
     "cz": 66,
     "cz_depth": 66,
     "n_x_control": 60,
@@ -278,6 +285,7 @@
    },
    {
     "stage": 6,
+    "kick": 0.39269908169872414,
     "cz": 66,
     "cz_depth": 66,
     "n_x_control": 60,
@@ -288,6 +296,7 @@
    },
    {
     "stage": 7,
+    "kick": 0.19634954084936207,
     "cz": 66,
     "cz_depth": 66,
     "n_x_control": 62,
@@ -297,7 +306,7 @@
     "native_ok": true
    }
   ],
-  "block_max_abs_dev": 4.0029660424867215e-16,
+  "block_max_abs_dev": 3.6739403974420594e-16,
   "stage_meas_time_ns_K_median": {
    "kf": [
     400.0,
@@ -425,5 +434,5 @@
    "findings": []
   }
  },
- "seconds": 38.82723379135132
+ "seconds": 38.27116107940674
 }

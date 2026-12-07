@@ -68,7 +68,7 @@ def main():
 
     fl.apply_publication_style(fl.FigureStyle(font_size=14, axes_linewidth=2))
     fig = plt.figure(figsize=(17.5, 10.6))
-    gs = fig.add_gridspec(2, 1, height_ratios=[1.3, 0.85], hspace=0.08)
+    gs = fig.add_gridspec(2, 1, height_ratios=[1.3, 0.85], hspace=0.08, left=0.02, right=0.99)
 
     # ======================= (a) dynamic circuit ==============================
     ax = fig.add_subplot(gs[0])
@@ -146,14 +146,14 @@ def main():
                 color=P["grey_3"])
     items = [(11.0, 1.9, "controlled point addition (5-qubit block)"),
              (11.0, -0.3, "feed-forward phase correction (earlier bits, same register)"),
-             (50.0, 1.9, "mid-circuit measurement"),
-             (50.0, -0.3, "conditional reset of c")]
+             (47.0, 1.9, "mid-circuit measurement"),
+             (47.0, -0.3, "conditional reset of c")]
     for i, (xk, yk, txt) in enumerate(items, start=1):
         callout(xk, yk, i)
         ax.text(xk + 1.0, yk, txt, ha="left", va="center", fontsize=11.5, color=P["grey_2"])
-    ax.text(98.5, 0.8, "one shot → 8-bit record (u, v),  u = Σ ca[i]·2$^i$,  v = Σ cb[i]·2$^i$;\n"
-            "the key d enters only the joint law of (u, v), never one register alone",
-            ha="right", va="center", fontsize=12, color=P["grey_3"], linespacing=1.4)
+    ax.text(99.0, 0.8, "one shot → 8-bit record (u, v)\nu = Σ ca[i]·2$^i$,  v = Σ cb[i]·2$^i$\n"
+            "d enters only the joint law of (u, v)",
+            ha="right", va="center", fontsize=12, color=P["grey_3"], linespacing=1.35)
     fl.panel_label(ax, "(a)", x=0.0, y=0.98)
 
     # ======================= (b) certification pipeline =======================
@@ -188,9 +188,9 @@ def main():
                                      arrowstyle="-|>", mutation_scale=20, lw=2.0, color="black",
                                      zorder=3))
     # STOP branches
-    ax.add_patch(FancyArrowPatch((10.5, yb_ - h / 2 - 0.2), (10.5, 6.4), arrowstyle="-|>",
+    ax.add_patch(FancyArrowPatch((10.5, yb_ - h / 2 - 0.2), (10.5, 7.2), arrowstyle="-|>",
                                  mutation_scale=16, lw=1.6, color=P["red_strong"], zorder=3))
-    box(ax, 10.5, 4.5, 16.0, 3.6, "STOP (no certification): canary\nfailure, swap or pipeline alarm,\nKAT not certified",
+    box(ax, 10.5, 4.6, 16.0, 4.8, "STOP (no certification): canary\nfailure, swap or pipeline alarm,\nKAT not certified",
         fc=P["red_1"], ec=P["red_strong"], fs=10.5)
     ax.text(70.0, yb_ - h / 2 - 1.2,
             f"certify key j only if all its pair tests and the\nindependence test reach log(1/α) = "
