@@ -38,12 +38,19 @@ $PY -I -B f4_e2e.py --phase suite --only I33,I34,I35 --base $SC/s6 --out $SC/f4_
 $PY -I -B f4_e2e.py --phase suite --only I38,I39,I40,I41,I42,I43,I44,I45,I46,I47 --base $SC/s7 --out $SC/f4_suite_7.json &
 wait
 
-# 4. 안내서 §1.2 (a)의 필수 예행연습 명령을 동결 등록에 글자 그대로 (사용자가 하드웨어 전에 할 명령)
-$PY -I -B ../integrate/chain/secrets/reblind_v4x.py prepare --registration ../campaign_v4_2.json \
-    --registration-sha256 $(cut -d' ' -f1 ../campaign_v4_2.sha256) --out $SC/rh/inst
-$PY -I -B ../integrate/chain/guide/ref/rehearsal_v42.py --base $SC/rh/run --registration ../campaign_v4_2.json \
-    --registration-sha256 $(cut -d' ' -f1 ../campaign_v4_2.sha256) --instance $SC/rh/inst --phase all --out $SC/rh/rehearsal.json
-$PY -I -B f6_rehearsal.py --scratch $SC --json $SC/rh/rehearsal.json   # -> out/f6_guide_rehearsal.json (요약만)
+# 4. 안내서 §1.2 (a)의 필수 예행연습 명령을 동결 등록에 그대로 (사용자가 하드웨어 전에 할 명령).
+#    부하 때문에 --only로 두 조각으로 나눴다(각 조각이 정상 경로를 다시 돈다). 조각 둘이 모두 "ok"이면 한 번의 --phase all과 같다
+SHA=$(cut -d' ' -f1 ../campaign_v4_2.sha256); G=../integrate/chain/guide/ref
+$PY -I -B ../integrate/chain/secrets/reblind_v4x.py prepare --registration ../campaign_v4_2.json --registration-sha256 $SHA --out $SC/rh/inst
+$PY -I -B ../integrate/chain/secrets/derive_check.py --instance $SC/rh/inst --mode public --json $SC/rh/dc_public.json
+$PY -I -B ../integrate/chain/secrets/derive_check.py --instance $SC/rh/inst --mode psi --mode operator --json $SC/rh/dc_referee.json
+$PY -I -B $G/rehearsal_v42.py --base $SC/rh/run1 --registration ../campaign_v4_2.json --registration-sha256 $SHA --instance $SC/rh/inst \
+    --phase all --only B01,B02,B03,B04,B05,B06,B07,B08,B09,B10,B11,B12,B13,B14,B15,B16,B17,B18,B34 --out $SC/rh/rehearsal_1.json &
+$PY -I -B $G/rehearsal_v42.py --base $SC/rh/run2 --registration ../campaign_v4_2.json --registration-sha256 $SHA --instance $SC/rh/inst \
+    --phase all --only B19,B20,B21,B23,B24,B25,B26,B27,B27b,B28,B29,B30,B31,B32,B37,B38 --out $SC/rh/rehearsal_2.json &
+wait
+$PY -I -B f6_rehearsal.py --scratch $SC --instance $SC/rh/inst --json $SC/rh/rehearsal_1.json,$SC/rh/rehearsal_2.json \
+    --note "..."                                      # -> out/f6_guide_rehearsal.json (요약만, 임시 경로 가림)
 
 # 5. 수집 + σ 열거(모든 인스턴스, 공개·분석자 파일 전부) + 양성 대조 + 고정 누설 검사 (임시 영역을 지우기 전에)
 $PY -I -B f5_leak.py --scratch $SC \
@@ -57,7 +64,7 @@ $PY -I -B f5_leak.py --scratch $SC \
     --instance s3=$SC/s3/suite/inst:$SC/s3/suite/run/ws/happy/publish --instance s4=$SC/s4/suite/inst:$SC/s4/suite/run/ws/happy/publish \
     --instance s5=$SC/s5/suite/inst:$SC/s5/suite/run/ws/happy/publish --instance s6=$SC/s6/suite/inst:$SC/s6/suite/run/ws/happy/publish \
     --instance s7=$SC/s7/suite/inst:$SC/s7/suite/run/ws/happy/publish \
-    --instance rh=$SC/rh/inst:$SC/rh/run/ws/happy/publish
+    --instance rh1=$SC/rh/inst:$SC/rh/run1/ws/happy/publish --instance rh2=$SC/rh/inst:$SC/rh/run2/ws/happy/publish
 rm -rf $SC
 
 # 6. 보호 트리 비교, 동결 재실행(바뀌지 않음 확인), 결과
@@ -68,4 +75,5 @@ $PY -I -B f9_results.py                              # -> results.json (+ result
 
 - 등록 sha256 확인: `shasum -a 256 ../campaign_v4_2.json` → `../campaign_v4_2.sha256`의 값.
 - `f1_seed.py`는 시드를 한 번만 뽑는다. 봉인 파일이 있으면 약속값이 열리는지만 확인한다. 봉인 파일을 지우고 다시 돌리면 새 시드가 나오고 등록의 약속값과 맞지 않게 된다(그러면 등록 개정이 필요하다). 하드웨어 실행은 이 시드를 쓰지 않는다(사용자의 재블라인드가 새 시드를 뽑는다).
+- 실행 시간(이 기계, 다른 세션의 계산과 함께 돌아 부하 평균 24–52): f4 정직 실행 각 약 27분, 스위트 조각 7–33분, 예행연습 조각 각 25–27분. 15분을 넘긴 조각은 부하 때문이다(같은 조각이 integrate에서는 7–21분).
 - 로그: `logs/*.log`. 출력: `out/*.json`(ID·키·시드 없음, 임시 경로는 `<scratch>`로 가림).
