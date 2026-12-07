@@ -1,1 +1,74 @@
 === [V1] check_user_package + readback-instance + stubenv & UX ===
+[ok] A/C1_real_clean_OK: rc=0
+[ok] A/C2_real_show_numbers: rc=0
+[ok] A/C3_mirror_clean_OK: rc=0
+[ok] A/N1_wrong_reg_sha_R1: rc=1
+[ok] A/N2_v42_reg_R2: rc=1
+[ok] A/N3_extra_unpinned_file_R3: rc=1
+[ok] A/N4_edited_file_R3: rc=1
+[ok] A/N5_pycache_and_pyc_R4: rc=1
+[ok] A/N6_symlink_R4: rc=1
+[ok] A/N7_without_B_and_prefix_R5: rc=1
+[ok] A/N8_nonempty_pycache_prefix_R5: rc=1
+[ok] A/C4_mirror_clean_after_restores: rc=0
+[ok] B/C_campaign_reblinded.json: rc=0
+[ok] B/C_analyst_view.json: rc=0
+[ok] B/C_analyst_allowlist.json: rc=0
+[ok] B/C_COMMITMENTS.txt: rc=0
+[ok] B/N1_changed_download_fails: rc=1
+[ok] B/N2_local_inside_INST_refused: rc=1
+[ok] B/N3_download_inside_repo_refused: rc=1
+[ok] B/N4_unknown_name_refused: rc=1
+[ok] B/N5_missing_instance_refused: rc=1
+[ok] C/G3_stubenv_prints_verified_r6stub: rc=0
+[ok] C/G4_stub_without_rehearsal_clear_refusal: rc=1
+[ok] C/G4_missing_runtime_clear_refusal: rc=1
+[ok] C/G3_r6stub_preflight_rehearsal_OK: rc=0
+[ok] C/G5_s5_publish_list: rc=0
+[ok] C/m3_shots_PRE_readback_record_only: rc=0
+[ok] C/G8_and_F8_probe_P1_fetch: rc=0
+[ok] C/G8_probe_P2_skip: rc=0
+[ok] C/G7_pycache_and_tmpdir_clean
+{
+ "ok": true,
+ "A": "12/12",
+ "B": "9/9",
+ "C": "9/9",
+ "seconds": 7.36
+}
+=== [V3a] bytecode & tamper suite ===
+{
+ "summary": {
+  "A": "52/52 refused (26 modules x 2), forged executed 0",
+  "B": "36/36 refused; modified script run directly 18/18",
+  "C": "9/9 refused",
+  "D": "20/20 refused",
+  "E": "5/5 refused (launcher), load_config 4/4",
+  "F": "8/8 refused + control ok True; temp dirs left 0",
+  "G": "6/6 as expected",
+  "H": {
+   "rows": [
+    {
+     "chain": "v4.2 pinned chain (w14 integrate)",
+     "flags": "-I -B",
+     "forged_hwlib_pyc_executed": true,
+     "refused_integrity": false,
+     "exit": 1
+    },
+    {
+     "chain": "v4.3 integrated USER_PACKAGE",
+     "flags": "-I -B",
+     "forged_hwlib_pyc_executed": false,
+     "refused_integrity": true,
+     "exit": 1
+    }
+   ],
+   "reproduces_H2_c2": true,
+   "fixed": true
+  },
+  "I": "5/5 as expected"
+ },
+ "all_ok": true,
+ "seconds": 15.5
+}
+=== [V3b] p-value exception fallback suite ===
