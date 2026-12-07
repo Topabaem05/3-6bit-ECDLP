@@ -15,10 +15,10 @@
 | 1 | `OPERATOR_GUIDE_KO.md` | §0 전제(등록 rev 1 sha256, 자동승인 결정 7 + 5개, 별도 분석자, 새 결정 U-1–U-11, 열린 문제 처리, v4.1 개정 자리), §1 환경, §2 백엔드 점검, §3 프로브, §4 캠페인(배치 → ISA → job마다 감사 → A → 관문·cap_B → B → 분석·약속값 → 심판 → 보고), §5 예산, §6 반환물·커밋 금지, 부록 A–D. 확인하지 못한 단계마다 [미확인-IBM] 표시 | 문서 |
 | 2 | `CHECKLIST_KO.md` | 한 장 점검표(준비, 백엔드·프로브, 당일, 끝난 뒤) | 문서 |
 | 3 | 참조 스크립트 `ref/` 12개 | 안내서의 모든 명령. 고정 도구만 해시 확인 뒤 호출. IBM 쪽 import는 지연(함수 안). 모든 경로·상수는 `run_config.json`에서 읽어 개정판(v4.1, 재블라인드)은 설정만 바꾼다 | 실행 |
-| 4 | 오프라인 리허설 `ref/selftest_offline.py` | 가짜 heavy-hex 백엔드(qiskit GenericBackendV2, 57큐비트, if_else) + qiskit-aer 무잡음으로 안내서 명령 전체를 하위 프로세스로 실행. 단계 TBD_OFF_STEPS, 모두 기대대로. 캠페인 결과 success(10/10, 거짓 인증 0) | 실행 |
-| 5 | 스텁 시험 `ref/selftest_stub_runtime.py` | IBM 쪽 코드 경로를 가짜 `qiskit_ibm_runtime`(스크래치에 쓴 흉내 모듈)로 실행. TBD_STUB | 실행(흉내) |
+| 4 | 오프라인 리허설 `ref/selftest_offline.py` | 가짜 heavy-hex 백엔드(qiskit GenericBackendV2, 57큐비트, if_else) + qiskit-aer 무잡음으로 안내서 명령 전체를 하위 프로세스로 실행. 26단계(그중 거부가 기대인 음성 단계 7개) 모두 기대대로, 프로브 판정 대조 7/7, 변조 대조 5/5. 캠페인 결과 success(10/10, 거짓 인증 0), 491.8초 | 실행 |
+| 5 | 스텁 시험 `ref/selftest_stub_runtime.py` | IBM 쪽 코드 경로를 가짜 `qiskit_ibm_runtime`(스크래치에 쓴 흉내 모듈)로 실행. 28단계(음성 4개) 모두 기대대로, 결과 success, 인스턴스 식별자가 어떤 파일에도 남지 않음, 231.4초. 이 시험이 버그 1개를 찾아 고쳤다(§5의 5) | 실행(흉내) |
 | 6 | 예산 표 | 고정 budget.py로 등록 파일에서 다시 계산: A cap 133 s, B cap 336 s, 합 469 s ≤ 480 s, 경로 A→B 예측 49.8 / 93.8 / 102.0 / 212.0 s. 프로브 최악 약 45 s, 전체 최악 약 523 s ≤ 600 s | 산술+가정 |
-| 7 | 누설 검사 | 고정 leakscan.py, 봉인 대응표 입력, 이 디렉터리 파일 전부: TBD_LEAK | 실행 |
+| 7 | 누설 검사 | 고정 leakscan.py, 봉인 대응표 입력, 이 디렉터리 파일 23개(results.json 제외, 따로 검사): 발견 0 | 실행 |
 
 ## 1. 안내서의 주요 설계
 
@@ -50,15 +50,67 @@
 
 ## 2. 오프라인 리허설 결과 (`out/selftest_offline.json`)
 
-TBD_OFFLINE_SECTION
+- 실행: 연구 venv(Python 3.11.16, qiskit 2.6.3, qiskit-aer 0.18.4, numpy 2.4.6), 스크래치 작업 공간(저장소 밖). 가짜 백엔드 = qiskit GenericBackendV2, heavy-hex 거리 5(57큐비트), cz/rz/sx/x/id, 제어 흐름 켬. 샘플러 = qiskit-aer SamplerV2(무잡음, 시드 고정). 491.8초.
+
+| 단계 | 결과 |
+|:--|:--|
+| 저장소 안 작업 공간 | 거부, 디렉터리 생성 안 됨 |
+| 사전 점검 | pins 20/20, 납품 회로 13/13, CAL 4/4, 개정 기록 일치 |
+| 백엔드·스냅샷·배치 | 통과. 배치 후보 92개 중 필터 통과 후보에서 1위 선택 |
+| 프로브 P1(오프라인) | PASS: F1–F8, F11 참, F9(사용량)은 오프라인이라 판정 없음 |
+| ISA 준비 | 17/17(표적 10, KAT 2, KF, CAL 4) CZ 수 그대로, 배치 큐비트만 사용, QPY ↔ QASM3 같음. 두 번째 준비 거부 |
+| 감사 A / B | 둘 다 ALL_CIRCUITS_MATCH_SEALED_KEYS. 최대 TVD: 납품 KAT·표적 1.8e-15, ISA KAT·표적 2.6e-15, KF(곱 법칙) 4.7e-16 / 2.8e-16. CAL 4개 점질량 |
+| 제출 순서 검사 | 감사 전 A 제출 거부, 관문 전 B 제출 거부, A 두 번째 제출 거부, 시험 실행은 계획만 출력 |
+| 내보내기 A·B | 고정 export_shots(`require_metadata_id=True`), 샷 수 = 등록 |
+| 분석자 A·B | 빈 디렉터리 파일 6개, `-I -B`, `--campaign-sha256`; job 완전, 카나리아 정상, KF 경보 없음, 순서 가드 0 |
+| 관문 | 공개 확인 플래그 없으면 거부. RUN_B, U_A 미보고(오프라인)라 최악값 133 s로 cap_B = 336 s |
+| 최종 | success, 정답 인증 10/10, 거짓 0 |
+| 반환 묶음 | 파일 74개 + SHA256SUMS, 비밀 패턴 0, public leakscan 0. 두 번째 묶기 거부 |
+
+프로브 판정 대조(같은 정상 결과를 고쳐서 판정 코드에 넣음):
+
+| 경우 | 기대 | 판정 | 실패한 항목 |
+|:--|:--|:--|:--|
+| 정상 | PASS | PASS | — |
+| cb 행만 무작위 순열 | FAIL | FAIL | F5 행 맞춤 |
+| 두 레지스터를 결과별로 정렬 | FAIL | FAIL | F6 순서 가드 |
+| circuit_metadata 제거 | FAIL | FAIL | F3, F4(고정 내보내기 거부) |
+| ca ↔ cb 교환 | FAIL | FAIL | F7(진단 registers_swapped), F8 |
+| 획득 순서 합성 수열(π1 = 0.29) | 통과 | 통과 | "1 다음 1" 0.011 < π1²/3 |
+| 같은 수열을 섞음 | 실패 | 실패 | "1 다음 1" 0.079 |
+
+변조 대조(작업 공간 사본):
+
+| 변조 | 결과 |
+|:--|:--|
+| ISA QASM 파일 한 줄 추가 | 감사가 거부(파일 해시 불일치) |
+| KAT ISA 회로의 첫 CZ 삭제(manifest도 맞춰 고침) | 감사 경보 CIRCUIT_KEY_MISMATCH → 그 영수증으로 제출 거부 |
+| decode의 입력 campaign 해시 변경 | 심판이 봉인을 열기 전에 거부 |
+| decode의 KAT 표 `certified` 뒤집기 | 약속값 재계산 불일치로 거부 |
 
 ## 3. 스텁 시험 결과 (`out/selftest_stub_runtime.json`)
 
-TBD_STUB_SECTION
+- 가짜 `qiskit_ibm_runtime`은 스크래치 디렉터리에만 썼고 `python -I` 실행기에서 그 디렉터리를 sys.path 앞에 넣어 불러왔다(설치하지 않음). 계정 생성자는 토큰 인자를 받으면 오류를 내도록 했다(안내서 코드가 토큰을 넘기지 않음을 확인). 서버 규칙 흉내: cap < 5 s면 제출 거부. 사용량 흉내: P1 4 s, A 21 s, B 47 s. `service.usage()`는 일부러 인스턴스 CRN 문자열을 돌려준다.
+
+| 확인 | 결과 |
+|:--|:--|
+| `--list`, `--backend`(클라이언트 쪽 cap 133·336·20·10·3 설정 가능) | 통과 |
+| 프로브 P1 build → (확인 없는 제출 거부) → submit → fetch | PASS, 사용량 4 s ≤ 예측, cap 수락 |
+| 프로브 P2(cap 3 s < 흉내 최솟값 5 s) | 제출되지 않음, 오류 문구 기록, 종료 코드 1 |
+| ISA 준비, 감사 A, 감사 B(A 제출 전) | 통과 |
+| A 제출(확인 없으면 거부) → fetch | job DONE, U_A = 21 s, cap 133 s로 제출됨 |
+| 관문 | RUN_B, cap_B = min(336, floor(480 − 21 − 5)) = 336 |
+| 사본에서 U_A = 140 s | 관문 파일 STOP("U_A > cap + margin = 138 s"), B 제출 거부 |
+| B 제출 → fetch → 분석 → 최종 | success 10/10, 거짓 0 |
+| 반환 묶음, 인스턴스 CRN 검색 | 묶음 통과, 작업 공간 전체에서 CRN 0건(사용량 원본에서 숫자만 남김) |
+
+- 이 시험은 흉내 모듈이 실제 API와 같은 모양이라는 **가정** 아래의 흐름 확인이다. 첫 실행에서 `s2_backend.py`의 반복 변수가 백엔드 이름 변수를 덮어써 스냅샷 파일 이름이 `calib_probe_P2_…`가 되는 버그를 찾았다. 고친 뒤 두 시험을 처음부터 다시 돌렸다(위 수치는 다시 돌린 값).
 
 ## 4. 누설 검사
 
-TBD_LEAK_SECTION
+- 고정 `w10_tools/leakscan.py`(sha256 = 등록 고정값 `19c98152…c1a9`), 입력 `w8_hdirect/referee_sealed/sealed_manifest.json`(ID 13개, 키 12개), 대상: 이 디렉터리의 파일 23개(문서, 스크립트, out/, logs/). 발견 0(`out/leakscan_guide.json`). results.json은 쓴 뒤 따로 검사했다(§7).
+- 반환 묶음 public 부분(오프라인 74개 파일, 스텁 묶음)도 같은 검사기로 0건이었다(decode 파일은 설계상 ID–인증 키 쌍이라 제외).
+- 이 디렉터리의 문서와 out/에는 파일 ID가 하나도 없다. 키별 수치를 적지 않았다.
 
 ## 5. 다른 파트와 사용자에게 알릴 것
 

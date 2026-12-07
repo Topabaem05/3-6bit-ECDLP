@@ -11,7 +11,9 @@ Refuses unless:
   * the referee audit receipt of THIS job exists, says ALL_CIRCUITS_MATCH_SEALED_KEYS and covers exactly this ISA set;
   * first job: remaining Open Plan usage >= worst sum of caps + safety (469 + 10 = 479 s for v4 rev 1);
     later job: the referee gate file says SUBMIT with a (rolling) cap <= the registered cap;
-  * PUBs come from the PINNED export_shots.prepare_pubs (registered order, shots, metadata {"id"}).
+  * PUBs come from the PINNED export_shots.prepare_pubs (registered order, shots, metadata {"id"});
+  * the placement lies inside the noise region of the registered simulations, or the operator passes
+    --accept-outside-sim-region (user decision U-8; recorded in the job record).
 Sampler options: no twirling, no dynamical decoupling, no other mitigation, init_qubits=True, default rep_delay,
 max_execution_time = cap; one registered job = one sampler.run call = one IBM job.
 """
@@ -33,6 +35,8 @@ def main(argv=None):
     ap.add_argument("--confirm", default=None)
     ap.add_argument("--offline", action="store_true")
     ap.add_argument("--remaining-s", type=float, default=None)
+    ap.add_argument("--accept-outside-sim-region", action="store_true",
+                    help="operator decision U-8: submit although the placement is outside the simulated noise region")
     a = ap.parse_args(argv)
     import qiskit.qasm3 as Q3
     from qiskit import qpy
@@ -108,6 +112,20 @@ def main(argv=None):
         plan["after_2h_deadline"] = late
     H.say(f"job {a.job}: {len(pubs)} PUBs, {sum(shots)} shots, cap {cap} s (registered {job['max_execution_time_s']}), "
           f"backend {isa_man['backend']} placement {isa_man['placement']}")
+    # guide 4.1 / user decision U-8: a placement outside the region covered by the registered simulations is refused
+    # unless the operator explicitly accepts it (recorded in the job record)
+    lc_path = os.path.join(P["operator"], "layout_choice.json")
+    lc = H.load_json(lc_path) if os.path.exists(lc_path) else None
+    inside = None if lc is None else bool(lc["choice"].get("inside_simulated_region"))
+    if lc is not None and list(lc["choice"]["embedding"]) != list(isa_man["placement"]):
+        raise SystemExit("REFUSED: layout_choice.json differs from the placement of the ISA set")
+    plan["placement_inside_simulated_region"] = inside
+    plan["accepted_outside_simulated_region"] = bool(a.accept_outside_sim_region and inside is False)
+    if inside is False:
+        H.say("WARNING: placement OUTSIDE the simulated noise region: " + "; ".join(lc["choice"]["outside_reasons"]))
+        if (a.submit or a.offline) and not a.accept_outside_sim_region:
+            raise SystemExit("REFUSED (U-8): placement outside the simulated region; choose another placement, recompute "
+                             "(report 7.3 step 4), or add --accept-outside-sim-region as a recorded operator decision")
     if plan.get("after_2h_deadline"):
         H.say("WARNING: later than 2 h after Job A's results; record the gap (validity unchanged, power may drop)")
     if a.offline:
