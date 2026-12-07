@@ -3,7 +3,9 @@
   (1) mandatory campaign sha256 (PinnedCampaign only; CLI --campaign-sha256 / --campaign-sha256-file);
   (4) next_job_cap implements the registered rolling-cap sentence and the forecast rule:
         * STOP (do not submit the next job; campaign ends with no conclusion) if a measured job used more than the
-          cap it was submitted with plus the tolerance: U_j > cap_j + tol (tol = rolling_cap.margin_s = 5 s);
+          cap it was submitted with plus the tolerance: U_j > min(cap_j submitted, cap_j registered) + tol
+          (tol = rolling_cap.margin_s = 5 s);
+        * STOP if a job was submitted with a cap above its registered cap (w13 fix: SUBMITTED_CAP_ABOVE_REGISTERED);
         * otherwise   cap_next = min( registered cap,
                                       frozen rolling cap  min(cap, floor(limit - spent - margin - after)),
                                       ceil(factor x forecast),                    factor = 1.5
@@ -93,6 +95,16 @@ def _finite_usage(x):
     return u
 
 
+def _finite_cap(x):
+    """A submitted max_execution_time: a finite positive number of seconds (bool, str and None refused)."""
+    if isinstance(x, (bool, str)) or x is None:
+        raise ValueError("submitted cap must be a number of seconds")
+    c = float(x)
+    if not (math.isfinite(c) and c > 0):
+        raise ValueError("submitted cap must be a finite positive number of seconds")
+    return int(c) if c == int(c) else c
+
+
 def components(campaign, jobs, B):
     """Non-negative cost components of a set of jobs under the R5 family: usage = a * n_jobs + o * n_pubs +
     r * shots + k * sum(shots * duration) for unknown a, o, r, k >= 0 (durations: registered base or pess)."""
@@ -136,7 +148,8 @@ def next_job_cap(campaign, job_name, measured_usage, submitted_caps=None, factor
                  overrun_tolerance_s=None, forecast_s=None, min_cap_s=1, frozen_dir=None):
     """Rolling cap before submitting `job_name`.  measured_usage: {job: MEASURED usage s} of every job already run
     (must be exactly the registered path prefix before job_name).  submitted_caps: {job: max_execution_time the job
-    was submitted with} (default: the registered caps).  Returns dict(cap_s, stop, reasons, ...)."""
+    was submitted with} (default: the registered caps; a submitted cap above the registered cap -> STOP with reason
+    SUBMITTED_CAP_ABOVE_REGISTERED, w13 fix).  Returns dict(cap_s, stop, reasons, ...)."""
     P.require_pinned(campaign)
     B = frozen_budget(campaign, frozen_dir)
     J = B.jobs_by_name(campaign)
@@ -148,13 +161,20 @@ def next_job_cap(campaign, job_name, measured_usage, submitted_caps=None, factor
     if not any(sorted(pre) == sorted(measured) and len(pre) == len(measured) for pre in prefixes):
         raise ValueError("measured jobs are not the registered path prefix before this job")
     prm = rolling_params(campaign, factor, reserve_s, overrun_tolerance_s)
-    caps_sub = {n: int(J[n]["max_execution_time_s"]) for n in measured}
+    caps_reg = {n: int(J[n]["max_execution_time_s"]) for n in measured}
+    caps_sub = dict(caps_reg)
+    reasons = []
+    # w13 fix (check RESULTS 3-1): a job submitted with a cap ABOVE its registered cap is refused (STOP), and the
+    # overrun rule is evaluated against the smaller of the submitted and the registered cap, so an operator deviation
+    # can never move the registered "U > cap + 5 s -> do not submit the next job" threshold upwards.
     for n, c in (submitted_caps or {}).items():
         if n in caps_sub:
-            caps_sub[n] = int(c)
-    reasons = []
+            cv = _finite_cap(c)
+            caps_sub[n] = cv
+            if cv > caps_reg[n]:
+                reasons.append(f"SUBMITTED_CAP_ABOVE_REGISTERED:{n}")
     for n in sorted(measured):
-        if measured[n] > caps_sub[n] + prm["overrun_tolerance_s"]:
+        if measured[n] > min(caps_sub[n], caps_reg[n]) + prm["overrun_tolerance_s"]:
             reasons.append(f"CAP_NOT_HONOURED:{n}")
     spent = sum(measured.values())
     limit = float(campaign["budget"]["limit_s"])
