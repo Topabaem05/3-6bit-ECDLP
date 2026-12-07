@@ -212,6 +212,20 @@ def main():
         print("C", json.dumps(out["C_aer_validation"], indent=1), flush=True)
         json.dump(out, open(path, "w"), indent=1)
         return
+    if len(sys.argv) > 1 and sys.argv[1] == "A":          # re-run only part A (rule cross-check) and merge
+        rng = np.random.default_rng(20261207_71)
+        path = os.path.join(OUT, "s0_validate.json")
+        out = json.load(open(path))
+        roles = campaign_roles()
+        z = np.load(os.path.join(H.W8, "out", "laws_dmsim.npz"))
+        laws_by_role = [(roles[f], z[f"{f}|K-median"].ravel()) for f in sorted(roles)]
+        laws_by_role += [("K-layered:" + roles[f], z[f"{f}|K-layered"].ravel()) for f in sorted(roles)[:4]]
+        laws_by_role += [("x2.5:" + roles[f], z[f"{f}|K-median-x2.5"].ravel()) for f in sorted(roles)[:4]]
+        out["A_rule_crosscheck"] = part_A(rng, laws_by_role)
+        out["A_rule_crosscheck"]["note"] = "re-run after switching the own eta solver to bracketed Newton"
+        print("A", out["A_rule_crosscheck"], flush=True)
+        json.dump(out, open(path, "w"), indent=1)
+        return
     rng = np.random.default_rng(20261207_7)
     roles = campaign_roles()
     t0 = time.time()
