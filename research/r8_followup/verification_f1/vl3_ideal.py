@@ -49,31 +49,46 @@ if mode == "exact":
     merge("exact_" + name, res); print(name, res)
 
 elif mode == "mc":
+    # 조건부 추정량: (j, k) ~ q(j,k) = (1/n) sum_l F_M(j/M - l/n) F_M(k/M - d l/n) (위상 추정 주변분포),
+    # A(z, j, k) 전체(z in Z_n)를 길이 n 순환 합성곱으로 정확히 계산, X = n * |A(w)|^2 / q(j,k) * 1[k mod n != 0],
+    # w = (j + d k) mod n. 가중치 P_exact(j,k)/q(j,k)도 기록한다(1이면 q가 정확한 주변분포).
     name, n, d, M, NS, seed = sys.argv[3], int(sys.argv[4]), int(sys.argv[5]), int(sys.argv[6]), int(sys.argv[7]), int(sys.argv[8])
     rng = np.random.default_rng(seed)
-    k0 = np.arange(M, dtype=np.int64)
-    xs = []
-    B = max(1, int(2 ** 21 // M))
-    done = 0
-    while done < NS:
-        b = min(B, NS - done)
-        z = rng.integers(0, n, b); kk = rng.integers(0, M, b)
-        j0b = (z[:, None] - d * k0[None, :]) % n           # (b, M)
-        has2 = (j0b + n) < M
-        X = np.zeros(b)
-        for which in (0, 1):
-            j1 = (z - d * kk) % n
-            jj = j1 + which * n
-            okj = (jj < M) & (kk % n != 0)
-            ph_k = (k0[None, :] * kk[:, None]) % M
-            amp = np.exp(-2j * np.pi * ((ph_k + j0b * jj[:, None]) % M) / M)
-            amp2 = np.where(has2, np.exp(-2j * np.pi * ((ph_k + (j0b + n) * jj[:, None]) % M) / M), 0)
-            A = (amp + amp2).sum(1) / M ** 2
-            X += np.where(okj, np.abs(A) ** 2, 0.0)
-        xs.append(X * n * n * M)
-        done += b
-    xs = np.concatenate(xs)
-    res = dict(n=n, d=d, M=M, samples=NS, seed=seed, n_P_direct_hit=float(xs.mean()), se=float(xs.std(ddof=1) / math.sqrt(NS)))
+    t = np.arange(M)
+
+    def fejer_vec(phi):
+        x = t / M - phi
+        s_ = np.sin(np.pi * x)
+        small = np.abs(s_) < 1e-13
+        return np.where(small, 1.0, (np.sin(np.pi * M * x) / (M * np.where(small, 1, s_))) ** 2)
+
+    res_k0 = t % n
+    resd_k0 = (d * t) % n
+    Xs = []; Ws = []; Xu = []
+    for it in range(NS):
+        l = int(rng.integers(0, n))
+        pj = fejer_vec(l / n); pk = fejer_vec(((d * l) % n) / n)
+        j = int(rng.choice(M, p=pj / pj.sum())); k = int(rng.choice(M, p=pk / pk.sum()))
+        # q(j,k) 정확값: (1/n) sum_l F(j/M - l/n) F(k/M - d l/n)
+        ls = np.arange(n)
+        xj = j / M - ls / n; xk = k / M - ((d * ls) % n) / n
+        def F(x):
+            s_ = np.sin(np.pi * x); small = np.abs(s_) < 1e-13
+            return np.where(small, 1.0, (np.sin(np.pi * M * x) / (M * np.where(small, 1, s_))) ** 2)
+        q = float(np.mean(F(xj) * F(xk)))
+        g = np.zeros(n, complex); np.add.at(g, res_k0, np.exp(-2j * np.pi * ((t * j) % M) / M))
+        h = np.zeros(n, complex); np.add.at(h, resd_k0, np.exp(-2j * np.pi * ((t * k) % M) / M))
+        A = np.fft.ifft(np.fft.fft(h) * np.fft.fft(g)) / M ** 2      # A(z) = (1/M^2) sum_c h(c) g(z-c)
+        P = np.abs(A) ** 2
+        pjk = float(P.sum())
+        w = (j + d * k) % n
+        ind = 1.0 if (k % n) != 0 else 0.0
+        Xs.append(n * P[w] / q * ind); Ws.append(pjk / q); Xu.append(n * P[w] / pjk * ind)
+    Xs = np.array(Xs); Ws = np.array(Ws); Xu = np.array(Xu)
+    res = dict(n=n, d=d, M=M, samples=NS, seed=seed,
+               n_P_direct_hit=float(Xs.mean()), se=float(Xs.std(ddof=1) / math.sqrt(NS)),
+               weight_min_max=[float(Ws.min()), float(Ws.max())],
+               cond_nP_mean_unweighted=float(Xu.mean()), cond_nP_min_max=[float(Xu.min()), float(Xu.max())])
     merge("mc_" + name, res); print(name, res)
 
 elif mode == "ctl":
