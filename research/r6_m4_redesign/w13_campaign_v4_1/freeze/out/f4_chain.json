@@ -1,0 +1,234 @@
+{
+ "registration_sha256": "ef50bd3bdf0bb0cd68f60a208567c87181887bc99ba0879d20271517f4a56487",
+ "testcopy_differs_only_in": [
+  "job_b_pub_order",
+  "status"
+ ],
+ "sealed_seed_opens_frozen_commitment": true,
+ "scenarios": [
+  "honest K-median",
+  "honest K-layered",
+  "honest K-median-x1.5",
+  "honest K-median-x2",
+  "KF-only copy eps=0.30 (KF-G is the only blocker)",
+  "map:2,8 eps=0.45",
+  "slot copy eps=0.20 on Job B slots 0-9"
+ ],
+ "n_trials": 86,
+ "n_trials_with_B": 77,
+ "mismatches": {
+  "FROZEN": {
+   "kfgA_logE": 0,
+   "kfgB_logE": 0,
+   "gate_v41": 0,
+   "gate_frozen_rules": 0,
+   "outcome": 0,
+   "n_ok": 0,
+   "n_false": 0,
+   "validity": 0,
+   "frozen_rules_validity": 0,
+   "order_check": 0
+  },
+  "TESTCOPY": {
+   "kfgA_logE": 0,
+   "kfgB_logE": 0,
+   "gate_v41": 0,
+   "gate_frozen_rules": 0,
+   "outcome": 0,
+   "n_ok": 0,
+   "n_false": 0,
+   "validity": 0,
+   "frozen_rules_validity": 0,
+   "order_check": 0
+  }
+ },
+ "max_abs_delta_kfg_logE": 0.0,
+ "testcopy_identical_to_simulator": true,
+ "frozen_job_b_always_invalid_by_commitment": true,
+ "frozen_invalid_reasons": {
+  "PUB_ORDER_COMMITMENT_MISMATCH": 58,
+  "REPLICA_KAT_WRONG_KEY": 10,
+  "REPLICA_KAT_NOT_CERTIFIED_STRICT": 5
+ },
+ "outcomes": {
+  "FROZEN": {
+   "honest K-median": {
+    "no-conclusion": 24
+   },
+   "honest K-layered": {
+    "no-conclusion": 12
+   },
+   "honest K-median-x1.5": {
+    "no-conclusion": 12
+   },
+   "honest K-median-x2": {
+    "no-conclusion": 8
+   },
+   "KF-only copy eps=0.30 (KF-G is the only blocker)": {
+    "no-conclusion": 10
+   },
+   "map:2,8 eps=0.45": {
+    "no-conclusion": 10
+   },
+   "slot copy eps=0.20 on Job B slots 0-9": {
+    "no-conclusion": 10
+   }
+  },
+  "TESTCOPY": {
+   "honest K-median": {
+    "success": 24
+   },
+   "honest K-layered": {
+    "success": 12
+   },
+   "honest K-median-x1.5": {
+    "success": 12
+   },
+   "honest K-median-x2": {
+    "no-conclusion": 8
+   },
+   "KF-only copy eps=0.30 (KF-G is the only blocker)": {
+    "no-conclusion": 10
+   },
+   "map:2,8 eps=0.45": {
+    "no-conclusion": 10
+   },
+   "slot copy eps=0.20 on Job B slots 0-9": {
+    "no-conclusion": 10
+   }
+  }
+ },
+ "tamper": {
+  "honest": {
+   "outcome": "success",
+   "blocked": false,
+   "reasons": []
+  },
+  "registered_order_submitted": {
+   "outcome": "no-conclusion",
+   "blocked": true,
+   "reasons": [
+    "PUB_ORDER_MISMATCH"
+   ]
+  },
+  "submission_record_missing": {
+   "outcome": "no-conclusion",
+   "blocked": true,
+   "reasons": [
+    "PUB_ORDER_RECORD_MISSING"
+   ]
+  },
+  "real_frozen_commitment_with_test_seed": {
+   "outcome": "no-conclusion",
+   "blocked": true,
+   "reasons": [
+    "KF_G_FILE_INCONSISTENT"
+   ]
+  },
+  "seal_missing": {
+   "outcome": "no-conclusion",
+   "blocked": true,
+   "reasons": [
+    "PUB_ORDER_SEAL_MISSING"
+   ]
+  },
+  "kfg_A_missing": {
+   "outcome": "no-conclusion",
+   "blocked": true,
+   "reasons": [
+    "KF_G_FILE_MISSING"
+   ]
+  },
+  "kfg_B_missing": {
+   "outcome": "no-conclusion",
+   "blocked": true,
+   "reasons": [
+    "KF_REPLICA_KF_G_FILE_MISSING"
+   ]
+  },
+  "published_record_missing": {
+   "outcome": "no-conclusion",
+   "blocked": true,
+   "reasons": [
+    "KF_G_PUBLISHED_RECORD_MISSING"
+   ]
+  }
+ },
+ "tamper_all_as_expected": true,
+ "prejob": {
+  "cases": {
+   "nominal K-median": {
+    "START:": 20
+   },
+   "corner C* K-median": {
+    "START:": 20
+   },
+   "leak_cz 1e-2": {
+    "DO_NOT_START:P1_MODAL_CELL_MISMATCH,P2_LEAKAGE": 10
+   },
+   "nonQND 3.3%/6.3%": {
+    "DO_NOT_START:P3_NONQND_Q0,P4_NONQND_Q1": 10
+   },
+   "record bits reversed": {
+    "DO_NOT_START:P1_MODAL_CELL_MISMATCH": 3
+   },
+   "one PUB missing": {
+    "DO_NOT_START:P0_PUB_LIST_OR_ORDER_MISMATCH,P0_PUB_MISSING": 3
+   },
+   "usage 40 s > cap 30 + 5": {
+    "DO_NOT_START:P5_CAP_NOT_HONOURED": 3
+   },
+   "remaining after pre-job 470 s < 479": {
+    "DO_NOT_START:P5_USAGE_WINDOW": 3
+   }
+  },
+  "summary": {
+   "nominal K-median": {
+    "n": 20,
+    "start": 20,
+    "expected": "START"
+   },
+   "corner C* K-median": {
+    "n": 20,
+    "start": 20,
+    "expected": "START"
+   },
+   "leak_cz 1e-2": {
+    "n": 10,
+    "start": 0,
+    "expected": "DO_NOT_START"
+   },
+   "nonQND 3.3%/6.3%": {
+    "n": 10,
+    "start": 0,
+    "expected": "DO_NOT_START"
+   },
+   "record bits reversed": {
+    "n": 3,
+    "start": 0,
+    "expected": "DO_NOT_START"
+   },
+   "one PUB missing": {
+    "n": 3,
+    "start": 0,
+    "expected": "DO_NOT_START"
+   },
+   "usage 40 s > cap 30 + 5": {
+    "n": 3,
+    "start": 0,
+    "expected": "DO_NOT_START"
+   },
+   "remaining after pre-job 470 s < 479": {
+    "n": 3,
+    "start": 0,
+    "expected": "DO_NOT_START"
+   }
+  },
+  "all_as_expected": true,
+  "block": "calibration_prejob of the FROZEN registration"
+ },
+ "pins_rehashed": 38,
+ "pins_bad": [],
+ "sec": 22.7,
+ "note": "FROZEN: Job B is submitted in a throwaway test order (the real order stays sealed), so every Job B is INVALID by design (negative control); TESTCOPY differs from the frozen file only in the order commitment and the status text"
+}

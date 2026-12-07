@@ -260,7 +260,7 @@ def main():
     r["returned_metadata_ids"] = list(regB)
     tam["registered_order_submitted"] = walk(recB=r)
     tam["submission_record_missing"] = walk(recB="MISSING")
-    tam["real_frozen_commitment_with_test_seed"] = RF41.campaign_referee_v41(
+    tam["testcopy_files_replayed_to_frozen_referee"] = RF41.campaign_referee_v41(
         variants["FROZEN"]["ctx"], {"A": ex["decA"], "B": ex["decB"]}, {"A": ex["kfgA"], "B": ex["kfgB"]},
         sealed_keys, {"A": ex["spA"], "B": ex["spB"]}, ex["recB"], so_test,
         {j: dict(decode=ex[f"dec{j}"]["commitment_sha256"], kfg=ex[f"kfg{j}"]["commitment_sha256"]) for j in "AB"})
