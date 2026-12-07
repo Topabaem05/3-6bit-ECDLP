@@ -32,8 +32,12 @@ pins_add = {rel: sha(rel) for rel in files.values()}
 for f in sorted(os.listdir(os.path.join(PKG, "guide", "probe_circuits"))):
     if f.endswith((".qasm", ".json")):
         pins_add[f"{P}/guide/probe_circuits/{f}"] = sha(f"{P}/guide/probe_circuits/{f}")
+MISSING = []
 for f in ("reblind_v4x.py", "derive_check.py", "REBLIND_V4X_RULE.json"):
-    pins_add[f"{P}/secrets/{f}"] = sha(f"{P}/secrets/{f}")
+    if os.path.exists(os.path.join(R6, P, "secrets", f)):
+        pins_add[f"{P}/secrets/{f}"] = sha(f"{P}/secrets/{f}")
+    else:
+        MISSING.append(f)
 
 settings = json.loads(json.dumps(H.DEFAULT_SETTINGS))
 frag = {
@@ -172,6 +176,8 @@ frag = {
         "re-run package/guide/ref/rehearsal_v42.py on the frozen registration (stub runtime + Aer)"
     ]
 }
+if MISSING:
+    frag["status"] += f"; INCOMPLETE: missing {MISSING}"
 out = os.path.join(HERE, "campaign_v4_2_chain_fragment.json")
 with open(out, "w") as fh:
     json.dump(frag, fh, indent=1)
