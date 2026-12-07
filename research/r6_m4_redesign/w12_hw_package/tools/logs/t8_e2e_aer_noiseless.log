@@ -1,1 +1,19 @@
 [   72.7s] aer job A pubs 7 sec 11.3
+[  135.9s] aer job B pubs 17 sec 63.0
+[  142.2s] hardened success refused False None
+[  142.5s] frozen success
+[  142.5s] honest True {'A': True, 'B': True} {'A': True, 'B': True}
+[  142.9s] T01/T02 done
+Traceback (most recent call last):
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w12_hw_package/tools/tests/t8_e2e_aer.py", line 167, in <module>
+    h3 = H.run_hardened_chain(fx3, get, os.path.join(d3, "hard"))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w12_hw_package/tools/tests/hwlib.py", line 408, in run_hardened_chain
+    campaign = pinned(fx)
+               ^^^^^^^^^^
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w12_hw_package/tools/tests/hwlib.py", line 247, in pinned
+    return P.load_campaign(fx["campaign"], fx["sha"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/topamini/code/양자연구/research/r6_m4_redesign/w12_hw_package/tools/common/pinning.py", line 113, in load_campaign
+    raise PinError(f"campaign sha256 {sha} != expected {exp} (refused)")
+w12_common_pinning.PinError: campaign sha256 f31d87385491e5b0fcdbf654a16bb978f29c0bfb128131e1ae3aacbef8287b51 != expected 06c33c8e667cb130932622fd93ad3682f3980cba3ee0640013e8fd1d5cb85d20 (refused)
