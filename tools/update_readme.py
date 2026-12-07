@@ -533,6 +533,37 @@ FIG_KO = {
         "중 하나는 늘 문턱 아래였습니다. 거짓 인증은 V-eval2 {vevalNullTrialsTotal}회 중 "
         "{ev_vevalFalse}회, W6a {nullTrialsWSixA}회 중 {ev_w6aFalse}회입니다.",
     ),
+    "fig8_reeval": (
+        "공개 소형 키 주장 재평가 (후속 연구 F1)",
+        "다른 연구의 공개 데이터와 코드를 다시 분석한 결과입니다(그들의 코드는 텍스트로만 읽고 실행하지 "
+        "않았습니다). (a) 키 정보가 없는 데이터(균일 결과, 관측 주변분포 안의 치환, 키 무작위화 귀무, 키와 "
+        "무관한 공통 복사 잡음)에서 각 주장의 성공 기준이 통과할 확률입니다. 음영은 우리 기준(주장당 "
+        "{critFbound} 이하)이고, 실선은 규칙 S의 키당 상한 {boundPerKey}입니다(클래스 (i)/(ii)에서만 "
+        "성립). 균일 결과에서 Tippeconnic의 상위 {apxTippTopK}개 기준은 {apxTippFivePassUnif}, Lelli의 "
+        "{icLelliBitsHi}비트 실행 기준은 {apxLelliPassSeventeen}의 확률로 통과합니다. TEYGU의 전체 정답은 "
+        "균일 결과에서 나오지 않지만, 공개 요약으로 얻을 수 있는 가장 작은 p 값은 {apxTeyguRandP}입니다. "
+        "마지막 행은 KAT 관문이 없는 규칙 S형 검정도 같은 복사 잡음에서 틀린 키를 {apxGeoRuleSCopy}의 "
+        "확률로 인증함을 보입니다(생산자 값 {apxGeoRuleSCopyProd}). (b) 공개 데이터에서 키 정보를 찾는 "
+        "검정의 순열 p 값입니다. Tippeconnic은 {apxTippBitsLo}비트 {apxTippFivePerm}, {apxTippBitsHi}비트 "
+        "{apxTippSixPerm}입니다. IBM 하드웨어 데이터에서는 참 키 방향의 신호를 찾지 못했습니다. ibm_fez "
+        "실행 하나는 두 레지스터가 의존하지만 가장 잘 맞는 키가 참 키가 아닙니다. Quantinuum H2-1E 자료는 "
+        "에뮬레이터 출력입니다. Lelli와 TEYGU는 샷 단위 데이터를 공개하지 않아 신호 유무를 판단할 수 "
+        "없습니다. 채운 표시는 검증자(V-F1, V-F1b), 빈 표시는 생산자 값입니다.",
+    ),
+    "fig9_kfgap": (
+        "키 무관 의존 스트레스 (캠페인 v4)",
+        "동결한 캠페인 v4 개정 {rhRevOne}(H-direct, N_T = {vFourTargetShots})에 키와 무관한 잡음을 넣고, "
+        "캠페인이 거짓 인증을 보고할 확률을 그렸습니다. (a) 모든 PUB에 걸리는 공통 복사 잡음(K-median)입니다. "
+        "KAT 관문이 없으면 이 확률이 최대 {apxKfNoKatMax}까지 오릅니다. 동결 v4와 v4 + KF-G "
+        "(α_KF = {apxKfAlphaKF})는 거짓 인증을 보고하지 않았습니다. (b) 모든 PUB에 걸리는 구성한 기록 "
+        "사상입니다. 찾은 최악 칸(K-good, 세기 {apxKfWorstEps})에서 동결 v4는 캠페인 {apxKfWorstTrials}회 "
+        "중 {apxKfWorstFc}회({apxKfWorstPct}) 거짓 인증을 보고했고, KF-G를 더하면 보고하지 않았습니다. "
+        "(c) 표적 회로에만 걸리는 잡음입니다. 세기 {apxKfTgtEps}에서 이미 v4와 v4 + KF-G 모두 캠페인 "
+        "{apxKfTgtTrials}회 중 {apxKfTgtFc}회 거짓 인증을 보고했습니다. 프레임 검사(채택하지 않음)는 이를 "
+        "막지만, 회로에 묶인 반례를 캠페인의 최대 {apxKfCTwoFramePct}에서 통과시킵니다. 점선은 V-proof2의 "
+        "캠페인 상한 {apxKfCampBound}이며 클래스 (i)/(ii)에만 해당합니다. 잡음 형태는 가정이고 일부는 "
+        "관문을 피하도록 구성했습니다. 하드웨어 근거는 없습니다. v4.1 자체는 그리지 않았습니다.",
+    ),
 }
 
 
@@ -640,12 +671,29 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
         warn("could not confirm how the M4H criteria were approved")
         m4h_auto = "기준과 결정의 승인 상태는 MILESTONE_H.md를 보십시오."
     if final:
-        L.append(t("- **M4H 최종 판정: {m4h_verdict}.** M4H는 하드웨어 실행 준비가 시뮬레이션에서 "
-                   "증명되었는지를 판정합니다. 주 설계는 {m4h_design}, 고정 N_T = {m4h_nt}입니다. 기준은 "
-                   "{m4h_crit} {m4h_crit_n}개입니다. {m4h_auto} 근거는 `verification/v_eval3/results.json`과 "
-                   "MILESTONE_H.md의 판정 기록입니다.", m4h_auto=m4h_auto))
-        L.append(t("- **H-direct의 위치.** H-direct는 M4R 판정 대상이 아닙니다. 규칙 S 아래의 독립 검증은 "
-                   "M4H에서 했습니다. 결과는 위 M4H 최종 판정입니다."))
+        met = ("기준을 모두 충족했습니다" if ex.get("m4h_verdict") == "도달"
+               else "충족하지 못한 기준이 있습니다(MILESTONE_H.md 참조)")
+        L.append(t("- **M4H 최종 판정: {m4h_verdict} (시뮬레이션).** M4H는 하드웨어 실행 준비가 "
+                   "시뮬레이션에서 증명되었는지를 판정합니다. 판정 대상은 캠페인 v4 개정 {MfourHCampaignRev}"
+                   "(등록 파일 sha256 `{MfourHCampaignShaShort}…`)이고, 주 설계는 {m4h_design}, 고정 N_T = "
+                   "{m4h_nt}입니다. 기준 {m4h_crit} {m4h_crit_n}개 가운데 {met}. 단일 검증자(V-eval3)와 병렬 "
+                   "판정(기준별 검증자와 판정자)이 같은 결론을 냈고, MILESTONE_H.md의 최종 판정 기록도 "
+                   "같습니다. 수치는 세 기록이 일치할 때만 채워지는 논문 매크로에서 가져옵니다. {m4h_auto}",
+                   m4h_auto=m4h_auto, met=met))
+        cond = ("- **M4H의 조건과 남은 일.** H5(키당 거짓 인증 상한)는 가정 (C_τ) 아래에서만 성립하고, "
+                "하드웨어 법칙이 이 가정을 따르는지는 보이지 않았습니다. H8은 제출 전에 변환(ISA) 회로 감사와 "
+                "CZ 수 확인을 실제로 할 때만 성립합니다. 표적 회로에만 걸리는 키 무관 잡음(구성한 시뮬레이션 "
+                "법칙)은 v4와 v4.1의 어느 관문도 막지 못합니다.")
+        if ex.get("m4h_review_pending"):
+            cond += " 사용자가 요청한 최종 판정과 수식의 추가 평가는 아직 하지 않았습니다."
+        L.append(cond)
+        if ex.get("m4h_hd6"):
+            L.append("- **캠페인 v4.1 (결정 H-D6).** 키 무관 의존 위험 조사 뒤에 KF-G 관문, Job B의 PUB 순서 "
+                     "무작위화, 캠페인 전 보정 job, 하드웨어 패키지 수정을 채택했고, 프레임 검사는 채택하지 "
+                     "않았습니다. v4.1의 검증 결과는 여기에 싣지 않습니다(논문에서는 자리표시입니다).")
+        L.append(t("- **H-direct의 위치.** H-direct는 M4R 판정 대상이 아닙니다. M4H에서 치환표 열쇠 "
+                   "컴파일러로 다시 컴파일했고(기준 H1), 규칙 S 아래의 Aer 재시뮬레이션(H7)과 등록 절차 전체의 "
+                   "끝에서 끝까지 성능(H3)을 판정했습니다. 결과는 위 M4H 최종 판정입니다."))
     else:
         L.append(t("- **M4H 진행 중.** M4H는 하드웨어 실행 준비가 시뮬레이션에서 증명되었는지를 판정합니다. "
                    "주 설계는 {m4h_design}, 고정 N_T = {m4h_nt}입니다. 기준은 {m4h_crit} {m4h_crit_n}개입니다. "
@@ -654,6 +702,17 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
         L.append(t("- **H-direct의 위치.** H-direct는 M4R 판정 대상이 아닙니다. 규칙 S 기준의 Aer "
                    "재시뮬레이션이 없습니다(해석 결정 {dec_hd}). 기준 {m4r_crit}의 독립 검증도 없습니다. "
                    "규칙 S 아래의 독립 검증은 M4H에서 진행 중입니다."))
+    L.append(t("- **공개 소형 키 주장 재평가 (후속 연구 F1).** 공개 코드와 데이터로 주장 {icReevalClaims}개"
+               "(출처 {icReevalSources}곳)를 다시 평가했습니다. 우리 기준(미리 정한 검정, 주장당 거짓 인증 확률 "
+               "{icReevalTarget} 이하)으로 인증되는 키는 없습니다. 주장 {icReevalConstD}개에서는 회로 상수가 "
+               "키(이산로그)에서 계산됩니다. 공개된 하드웨어 샷 데이터에서는 키 정보를 찾지 못했고, Lelli와 "
+               "TEYGU는 샷 단위 데이터를 공개하지 않았습니다. 이것은 공개 코드와 데이터에 대한 사실이며, "
+               "하드웨어 실행이 실패했다는 뜻은 아닙니다. 해석은 논문에서 우리 해석으로 표시했습니다."))
+    if final:
+        blind_v4 = ("캠페인 v4는 표적 데이터 전에 동결했고, 분석 도구는 허용 목록 파일만 있는 빈 디렉터리에서 "
+                    "돌았습니다(기준 H6). 역할 분리는 아직 없습니다.")
+    else:
+        blind_v4 = "실제 블라인드는 분석자 격리가 필요하며 캠페인 v4에서 구현합니다."
     L += [
         "- **원본 패키지 대비 핵심 변화.**",
         t("  - 같은 키(d\\* = {numPackageKey}) 회로의 CZ 수: 원본 {czPackage}개 → L-direct "
@@ -663,7 +722,8 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
         t("  - 재설계 회로(L-direct)를 K-median 잡음, 키당 {nD}샷으로 시뮬레이션했습니다. 키별 인증 확률 "
           "추정값의 최솟값은 {vevalMinPSixK}입니다(키 {numKeys}개, 키당 {vevalTrialsPerKey}회 몬테카를로)."),
         "  - 거짓 인증 상한을 대표본 근사(규칙 R)에서 유한표본 증명(규칙 S)으로 바꿨습니다.",
-        "  - 블라인드로 설계한 절차(KAT 관문, 카나리아, 봉인 대응표를 가진 심판)를 캠페인 v3로 사전 등록했습니다. 실제 블라인드는 분석자 격리가 필요하며 캠페인 v4에서 구현합니다.",
+        "  - 블라인드로 설계한 절차(KAT 관문, 카나리아, 봉인 대응표를 가진 심판)를 캠페인 v3로 사전 "
+        "등록했습니다. " + blind_v4,
         "",
     ]
 
@@ -694,6 +754,12 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
         "계산합니다.",
         "- **W6a, W6b, W7, V-eval2**: 작업 트랙 이름입니다. W6a는 규칙 S의 검정력, W6b는 L-direct 납품, "
         "W7은 캠페인 v3, V-eval2는 M4R 독립 판정을 맡았습니다.",
+        "- **KF, KF-G**: KF는 표적과 배치가 같지만 키가 없는 대조 회로입니다. KF-G는 KF 데이터에 대한 일반 "
+        "대립가설 독립성 e-값 관문으로, 캠페인 v4.1에서 더했습니다. 둘 다 캠페인을 멈추게만 할 수 있습니다.",
+        "- **(C_τ)**: 표적 데이터 전의 정보가 주어졌을 때 표적 데이터가 클래스 (i) 또는 (ii)의 법칙을 따른다는 "
+        "가정입니다. 캠페인 v4 전체의 키당 상한은 이 가정 아래에서 성립합니다.",
+        "- **V-eval3, 병렬 판정, V-proof2, V-F1, V-F1b**: M4H의 단일 독립 검증자, 기준별 검증자와 판정자로 "
+        "이루어진 병렬 판정, v4 증명 검토, 공개 주장 재평가의 검증자입니다. 모두 같은 모델의 별도 세션입니다.",
         t("- 전체 용어는 [보고서 §{rep_term_sec}]({term_link})에 있습니다.", term_link=term_link),
         "",
     ]
@@ -710,7 +776,7 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
         r5 = ""
     if final:
         hd_row_tail = "KAT 관문을 포함한 끝에서 끝까지 값은 아래 M4H 행에 있습니다."
-        aer_hd = "H-direct의 Aer 비교 결과는 M4H 판정 기록에 있습니다."
+        aer_hd = "H-direct의 Aer 비교(M4H 기준 H7)는 아래 M4H 행에 있습니다."
     else:
         hd_row_tail = "KAT 관문을 포함한 끝에서 끝까지 성능은 M4H에서 검증합니다."
         aer_hd = "H-direct는 아직 규칙 S 기준으로 Aer와 비교하지 않았습니다."

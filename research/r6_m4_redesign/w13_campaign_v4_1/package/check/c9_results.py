@@ -29,13 +29,22 @@ def add(item, target, ok, notes):
 
 g = lambda d, *ks: (d or {}).get(ks[0]) if len(ks) == 1 else g((d or {}).get(ks[0]), *ks[1:])  # noqa: E731
 # ------------------------------------------------------------------ 0. integrity
+c0b2, c0a2, c0c2 = j("c0_snapshot_before2.json"), j("c0_snapshot_after2.json"), j("c0_compare_before2_after2.json")
 reg_ok = all(x and x["registration"]["equals_rev1"] and x["registration"]["pins_ok"] == 20 and
-             x["registration"]["design_screens_ok"] == 3 for x in (c0b, c0a))
+             x["registration"]["design_screens_ok"] == 3 for x in (c0b, c0a, c0b2, c0a2))
 pt = (c0c or {}).get("per_tree", {})
 same = {t: v == {"changed": 0, "added": 0, "removed": 0} for t, v in pt.items()}
-add("0", "registration rev 1, read-only trees (w7-w11, verification, kf_gap, w12_hw_package) and the package parts "
-         "unchanged during the check", reg_ok and bool(same) and all(same.values()),
-    f"campaign = rev 1, pins 20/20, design screens 3/3 before and after; per-tree unchanged: {same}")
+pt2 = (c0c2 or {}).get("per_tree", {})
+same2 = {t: v == {"changed": 0, "added": 0, "removed": 0} for t, v in pt2.items()}
+ro = [t for t in same if not t.startswith("w13_")]
+changed_pkg = {t: v for t, v in pt.items() if t.startswith("w13_") and v != {"changed": 0, "added": 0, "removed": 0}}
+add("0", "registration rev 1 and read-only trees (w7-w11, verification, kf_gap, w12_hw_package) unchanged during the "
+         "whole check; package parts unchanged from the last package edit to the end",
+    reg_ok and bool(same) and all(same[t] for t in ro) and bool(same2) and all(same2.values()),
+    f"campaign = rev 1, pins 20/20, design screens 3/3 at all four snapshots; read-only trees unchanged over the whole "
+    f"check: { {t: same[t] for t in ro} }; package changes during the check (deliberate fix of the guide KF-G test "
+    f"dependence and of the guide wording, after which the guide self-tests, c3/c3b/c3c/c4/c4b/c5/c7 were repeated on "
+    f"byte-identical mirrors): {changed_pkg}; second snapshot pair (after that edit): every tree unchanged {same2}")
 # ------------------------------------------------------------------ 1. the five w12 findings, re-tested
 cs1 = (c1 or {}).get("cases", {})
 cs7 = (c7 or {}).get("cases", {})
