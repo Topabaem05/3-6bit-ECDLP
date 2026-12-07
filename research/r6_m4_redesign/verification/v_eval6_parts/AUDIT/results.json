@@ -1,0 +1,398 @@
+{
+  "format": "r6-v-eval6-audit/1",
+  "audit_date": "2026-12-08",
+  "auditor": {
+    "model": "Antigravity (Gemini 4)",
+    "role": "Independent Adversarial Auditor (cross-model review after Claude Opus 5.5 / Fable 5.2 Max weekly limit on 2026-12-08 03:03 KST)",
+    "human_review": false,
+    "fable_5_2_max_rereview_on_v4_3": false,
+    "read_only_targets_verified_unchanged": true
+  },
+  "targets": {
+    "campaign_v4_3.json": {
+      "path": "/Users/topamini/code/양자연구/research/r6_m4_redesign/w15_campaign_v4_3/campaign_v4_3.json",
+      "sha256": "668b8444aa1ed8e2acc5078b9cdb19bd6738a88a9ead205f667c228e5935fb48",
+      "verified": true
+    },
+    "THEOREM_v4_3.md": {
+      "path": "/Users/topamini/code/양자연구/research/r6_m4_redesign/w15_campaign_v4_3/theory/THEOREM_v4_3.md",
+      "sha256": "3763be907a6ed16ca7de5ffd26fec84348abf7394b11bdd4d256af9d2c11fcb0",
+      "verified": true
+    },
+    "THEOREM_v4_2.md": {
+      "path": "/Users/topamini/code/양자연구/research/r6_m4_redesign/w14_campaign_v4_2/theory/THEOREM_v4_2.md",
+      "sha256": "68c9b361da4607534e3371d13757b0cf393cb8f04f237a08c6c1b98838b9ccdb",
+      "verified_untouched": true
+    },
+    "USER_PACKAGE": {
+      "path": "/Users/topamini/code/양자연구/research/r6_m4_redesign/w15_campaign_v4_3/USER_PACKAGE",
+      "n_files": 36,
+      "symlinks": 0,
+      "bytecode": 0,
+      "unpinned": 0,
+      "has_v1_reblind_tool": false,
+      "check_user_package_exit": 0
+    },
+    "REPORT_R9.md": {
+      "path": "/Users/topamini/code/양자연구/research/r9_robustness/REPORT_R9.md",
+      "raw_hashes_verified": "14/14"
+    },
+    "MILESTONE_H.md": {
+      "path": "/Users/topamini/code/양자연구/research/r6_m4_redesign/MILESTONE_H.md",
+      "has_v4_3_freeze_sha": false
+    }
+  },
+  "overall_verdict": "SOUND WITH ISSUES",
+  "counts": {
+    "Blocker": 0,
+    "Major": 9,
+    "Nit": 12
+  },
+  "lenses": {
+    "lens1_theory_and_proof_consistency": {
+      "verdict": "SOUND WITH ISSUES",
+      "counts": {
+        "Blocker": 0,
+        "Major": 4,
+        "Nit": 5
+      },
+      "core_checks": {
+        "pins_matched": "76/76",
+        "design_screens_matched": "52/52",
+        "theory_byte_for_byte_repro_from_v4_2": true,
+        "truncated_hashes_in_U01_U23_H01_H03_matched": "44/44 (including historical v1 draft 2c9eb27e verified in v_theory42/round1_record.json)",
+        "f8_6stat_f0_measurable_and_blocking_only": true,
+        "rule_v42_extras_v3_all_65_reachable_r_M_verified": true,
+        "rule_v42_extras_v3_j_cap_dup_verified": true,
+        "rule_v42_extras_v3_exception_to_NOT_COMPUTED_verified": true,
+        "referee_v42_unseal_compute_p_false_fallback_verified": true,
+        "referee_v42_unseal_broken_status_fail_closed": true,
+        "q3_dumps_transpiled_sigma_invariant": true,
+        "sigma_hygiene_S1_S5_and_use_ledger_verified": true
+      }
+    },
+    "lens2_hardware_package_soundness": {
+      "verdict": "SOUND WITH ISSUES",
+      "counts": {
+        "Blocker": 0,
+        "Major": 2,
+        "Nit": 5
+      },
+      "core_checks": {
+        "user_package_files": 36,
+        "unpinned_or_extra_files": 0,
+        "symlinks_or_bytecode": 0,
+        "v1_reblind_tool_present": false,
+        "check_user_package_show_rc": 0,
+        "pycache_prefix_empty_after": true,
+        "r6env_bash_and_zsh_syntax_rc": [0, 0],
+        "cli_verified_run_bootstrap": "18/18",
+        "guide_cli_commands_argparse_ok": "94/94",
+        "sim_region_176_6_and_90_6_zero_stale": true,
+        "usage_max_reads_30_match": true,
+        "budget_tables_and_min_remaining_match": true,
+        "rep_delay_max_ms": 1.6007,
+        "rehearsal_n_branches": 39
+      }
+    },
+    "lens3_scope_honesty_and_out_of_model_risk": {
+      "verdict": "SOUND WITH ISSUES",
+      "counts": {
+        "Blocker": 0,
+        "Major": 3,
+        "Nit": 2
+      },
+      "core_checks": {
+        "report_r9_raw_hashes_matched": "14/14",
+        "prejob_v41_report_bug_reproduced": true,
+        "no_deceptive_heron_or_cryptanalysis_claims": true,
+        "campaign_v4_3_core_disclosures_present": true,
+        "theorem_v4_3_handoff_and_no_fable_disclosed": true
+      }
+    }
+  },
+  "findings": [
+    {
+      "id": "L1-M1",
+      "lens": "Lens 1",
+      "severity": "Major",
+      "title": "Frozen campaign_v4_3.json retains v4.3-DRAFT id, pending theory wording, wrong n_pins (75 vs 76), and self-contradictory notes",
+      "files": [
+        "w15_campaign_v4_3/campaign_v4_3.json#L18",
+        "w15_campaign_v4_3/campaign_v4_3.json#L29",
+        "w15_campaign_v4_3/campaign_v4_3.json#L1043",
+        "w15_campaign_v4_3/campaign_v4_3.json#L1184",
+        "w15_campaign_v4_3/campaign_v4_3.json#L1289",
+        "w15_campaign_v4_3/campaign_v4_3.json#L1810",
+        "w15_campaign_v4_3/freeze/f3_freeze.py#L639-L651"
+      ],
+      "evidence": "amendment.id == 'v4.3-DRAFT'; amendment.h_d8_items['5'] says 'pending main-session application + Freeze re-hash'; freeze.pins_rehashed.n_pins == 75 while len(pins) == 76 (rehash_claims ran before build() added analyst_allowlist_v4_3.json); pins_note names both v4.2 and v4.3 allowlists as active; theory.v4_2_rule_note.scope points to THEOREM_v4_2.md as theory.supplement; hardware_package.operator_chain says 'chain R v4.2' vs L1371 'chain R v4.3'."
+    },
+    {
+      "id": "L1-M2",
+      "lens": "Lens 1",
+      "severity": "Major",
+      "title": "THEOREM_v4_3.md cites non-existent hwlib.load_isa_audit, forbidden v1 sealed_map_commitment_sha256, and omits AUDIT_BINDING_NOT_SIGMA & F13 from Rep/p non-computation spec",
+      "files": [
+        "w15_campaign_v4_3/theory/THEOREM_v4_3.md#L766",
+        "w15_campaign_v4_3/theory/THEOREM_v4_3.md#L817",
+        "w15_campaign_v4_3/theory/THEOREM_v4_3.md#L822",
+        "w15_campaign_v4_3/theory/THEOREM_v4_3.md#L1228",
+        "w15_campaign_v4_3/USER_PACKAGE/guide/ref/hwlib.py#L1208-L1243",
+        "w15_campaign_v4_3/USER_PACKAGE/secrets/derive_check.py#L207",
+        "w15_campaign_v4_3/USER_PACKAGE/protocol42/referee_v42.py#L312-L317"
+      ],
+      "evidence": "U05 (§A6 #16 L766) names non-existent hwlib.load_isa_audit & 5 files instead of hwlib.load_hardened (7 pinned, 5 required basenames, 3 exec/parsed from bytes); §B0 L817 cites v1 sealed_map_commitment_sha256 forbidden by derive_check.py L207; referee_v42.unseal L312-317 post-SIGMA-open AUDIT_BINDING_NOT_SIGMA -> p='NOT COMPUTED' has 0 occurrences in THEOREM_v4_3.md (and §B3 #7 L1228 omits F13 export_fidelity)."
+    },
+    {
+      "id": "L1-M3",
+      "lens": "Lens 1",
+      "severity": "Major",
+      "title": "THEOREM_v4_3.md omits H-D8 item (1) (6-stat F8 probe redesign & sim_region 176.6/90.6 us)",
+      "files": [
+        "w15_campaign_v4_3/theory/THEOREM_v4_3.md#L13",
+        "w15_campaign_v4_3/theory/THEOREM_v4_3.md#L852",
+        "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s3_probe.py"
+      ],
+      "evidence": "§0.1 L13 explicitly scopes THEOREM_v4_3.md to H-D8 items (2)-(5) and §B0.1 L852 only mentions '탐침 규칙 F1-F12' without documenting H-D8 (1)'s 6-stat F8 exact-count rule or its F_0-measurability (verified independently in this audit to hold)."
+    },
+    {
+      "id": "L1-M4",
+      "lens": "Lens 1",
+      "severity": "Major",
+      "title": "THEOREM_v4_3.md retains leftover 'unregistered draft / unexecuted C1' statements contradicting H01-H03 and U01/U04/U08/U22",
+      "files": [
+        "w15_campaign_v4_3/theory/THEOREM_v4_3.md#L55",
+        "w15_campaign_v4_3/theory/THEOREM_v4_3.md#L839",
+        "w15_campaign_v4_3/theory/THEOREM_v4_3.md#L945",
+        "w15_campaign_v4_3/theory/THEOREM_v4_3.md#L1007",
+        "w15_campaign_v4_3/theory/THEOREM_v4_3.md#L1097",
+        "w15_campaign_v4_3/theory/THEOREM_v4_3.md#L1228"
+      ],
+      "evidence": "§0.3 L55 still calls v4.2 '등록하지 않은 초안' relying on '이 문서가 실행하지 않은 C1 코드', and §B0.1 L839 still says '모든 요소는 초안이다(등록 아님, 동결되지 않음)'."
+    },
+    {
+      "id": "L1-N1",
+      "lens": "Lens 1",
+      "severity": "Nit",
+      "title": "THEOREM_v4_3.md retains 2026-12-07 creation date (L7) and single-model Claude wording (L764, L1396)",
+      "files": [
+        "w15_campaign_v4_3/theory/THEOREM_v4_3.md#L7",
+        "w15_campaign_v4_3/theory/THEOREM_v4_3.md#L764",
+        "w15_campaign_v4_3/theory/THEOREM_v4_3.md#L1396"
+      ],
+      "evidence": "L7 says '작성일은 2026-12-07이다'; §A6 #14 L764 and §B5 #7 L1396 still state single-model Claude authorship without noting v4.3 Antigravity (Gemini 4) edits."
+    },
+    {
+      "id": "L1-N2",
+      "lens": "Lens 1",
+      "severity": "Nit",
+      "title": "Minor dupblock_B.json local-write vs public-publish timing discrepancy between prose and s4g_referee.py final",
+      "files": [
+        "w15_campaign_v4_3/theory/THEOREM_v4_3.md#L1234",
+        "w15_campaign_v4_3/theory/THEOREM_v4_3.md#L1361",
+        "w15_campaign_v4_3/campaign_v4_3.json#L1333",
+        "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s4g_referee.py#L295-L324"
+      ],
+      "evidence": "Prose says SIGMA opens after dupblock_B.json is published, whereas s4g_referee.py final writes local publish/dupblock_B.json and calls open_sigma() in the same command; user publishes dupblock_B.json after final with outcome.json (cryptographically benign because decode_B commitment is already public and dupblock is deterministic from it)."
+    },
+    {
+      "id": "L1-N3",
+      "lens": "Lens 1",
+      "severity": "Nit",
+      "title": "hwlib.submit_job burn guard skips same-attempt user_recorded_release",
+      "files": [
+        "w15_campaign_v4_3/USER_PACKAGE/guide/ref/hwlib.py#L809-L814"
+      ],
+      "evidence": "L810 filters by u.get('attempt_id') != cfg.get('attempt_id'), so a same-attempt --record-burn before Job B submission would not block submit_job in that workspace."
+    },
+    {
+      "id": "L1-N4",
+      "lens": "Lens 1",
+      "severity": "Nit",
+      "title": "s4g_referee.py final / referee_v42.unseal opens SIGMA when verdict_due==True even if Job B fails C1/F13 or is INVALID",
+      "files": [
+        "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s4g_referee.py#L305-L334",
+        "w15_campaign_v4_3/USER_PACKAGE/protocol42/referee_v42.py#L281"
+      ],
+      "evidence": "Security-neutral (instance already burned at Job B submission and Rep already fixed in psi_phase), but opens SIGMA and writes opened_map.json even when Job B has no valid verdict."
+    },
+    {
+      "id": "L1-N5",
+      "lens": "Lens 1",
+      "severity": "Nit",
+      "title": "About 22 residual THEOREM_v4_2 references remain in campaign_v4_3.json inherited rule notes",
+      "files": [
+        "w15_campaign_v4_3/campaign_v4_3.json#L355",
+        "w15_campaign_v4_3/campaign_v4_3.json#L1334",
+        "w15_campaign_v4_3/campaign_v4_3.json#L1345",
+        "w15_campaign_v4_3/campaign_v4_3.json#L1348",
+        "w15_campaign_v4_3/campaign_v4_3.json#L1630",
+        "w15_campaign_v4_3/campaign_v4_3.json#L1741"
+      ],
+      "evidence": "Inherited text still cites THEOREM_v4_2 rather than THEOREM_v4_3 (math unchanged)."
+    },
+    {
+      "id": "L2-M1",
+      "lens": "Lens 2",
+      "severity": "Major",
+      "title": "OPERATOR_GUIDE_KO.md (§0.6) and CHECKLIST_KO.md instruct operator to cross-check registration SHA-256 against nonexistent v4.3 freeze record in MILESTONE_H.md",
+      "files": [
+        "w15_campaign_v4_3/USER_PACKAGE/guide/OPERATOR_GUIDE_KO.md#L184",
+        "w15_campaign_v4_3/USER_PACKAGE/guide/CHECKLIST_KO.md#L7",
+        "MILESTONE_H.md"
+      ],
+      "evidence": "Both require matching shasum -a 256 $REG against 'MILESTONE_H.md의 v4.3 동결 기록', but MILESTONE_H.md contains neither a v4.3 freeze record nor sha256 668b8444... anywhere."
+    },
+    {
+      "id": "L2-M2",
+      "lens": "Lens 2",
+      "severity": "Major",
+      "title": "s4g_referee.py (refetch & final) and s4p_order.py read local publish/submission_B.json instead of downloaded public copy, contradicting campaign_v4_3.json and docstrings",
+      "files": [
+        "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s4g_referee.py#L14-L22",
+        "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s4g_referee.py#L56-L83",
+        "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s4g_referee.py#L154",
+        "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s4g_referee.py#L322",
+        "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s4p_order.py#L74",
+        "w15_campaign_v4_3/campaign_v4_3.json#L1639"
+      ],
+      "evidence": "campaign_v4_3.json L1639 requires 'against the PUBLIC submission record' and s4g_referee.py L21 states 'Local publish/ copies are never used as the public value'; yet public_values() rejects submission_B.json and refetch/final/verify read local publish/submission_B.json. Does not break Theorems B0/B2 (seed commitment + IBM metadata ID + public shots_B.sha256 enforce order), but fails to detect divergence between local and published submission_B.json."
+    },
+    {
+      "id": "L2-N1",
+      "lens": "Lens 2",
+      "severity": "Nit",
+      "title": "OPERATOR_GUIDE_KO.md L580 inverts '85 s counted' into '약 85 s가 남아' (85 s remaining)",
+      "files": [
+        "w15_campaign_v4_3/USER_PACKAGE/guide/OPERATOR_GUIDE_KO.md#L580",
+        "w15_campaign_v4_3/campaign_v4_3.json"
+      ],
+      "evidence": "campaign_v4_3.json budget.rules states 'a failed pre-job (85 s counted)'; OPERATOR_GUIDE_KO.md L580 mistranslates this as '약 85 s가 남아 B 최소 cap을 지킬 수 없음'."
+    },
+    {
+      "id": "L2-N2",
+      "lens": "Lens 2",
+      "severity": "Nit",
+      "title": "Pinned USER_PACKAGE files RULE_V42_NOTE.md and REBLIND_V4X_RULE.json retain v4.2 DRAFT headers and v2 module reference",
+      "files": [
+        "w15_campaign_v4_3/USER_PACKAGE/rule/RULE_V42_NOTE.md#L3-L8",
+        "w15_campaign_v4_3/USER_PACKAGE/secrets/REBLIND_V4X_RULE.json#L4",
+        "w15_campaign_v4_3/USER_PACKAGE/secrets/REBLIND_V4X_RULE.json#L92"
+      ],
+      "evidence": "RULE_V42_NOTE.md says '초안(DRAFT)', '2026-12-07', 'rule_v42_extras.py 판 2' (v4.3 pins v3), 'THEOREM_v4_2.md(v4.2 초안 등록)'; REBLIND_V4X_RULE.json says 'DRAFT rule for the v4.2 freeze' and cites 'integrate/tools/t_sigma_leak_enum.py'."
+    },
+    {
+      "id": "L2-N3",
+      "lens": "Lens 2",
+      "severity": "Nit",
+      "title": "hwlib.py retains stale v4.2 CHAIN label and fallback probe_circuits directory string",
+      "files": [
+        "w15_campaign_v4_3/USER_PACKAGE/guide/ref/hwlib.py#L1",
+        "w15_campaign_v4_3/USER_PACKAGE/guide/ref/hwlib.py#L68",
+        "w15_campaign_v4_3/USER_PACKAGE/guide/ref/hwlib.py#L89"
+      ],
+      "evidence": "CHAIN = 'chain R v4.2 (w14 PART chain)' and DEFAULT_SETTINGS['probe_circuits']['dir'] = 'w14_campaign_v4_2/package/guide/probe_circuits' (overridden at runtime by campaign_v4_3.json)."
+    },
+    {
+      "id": "L2-N4",
+      "lens": "Lens 2",
+      "severity": "Nit",
+      "title": "OPERATOR_GUIDE_KO.md and CHECKLIST_KO.md label unchanged v4.3 budget/rep_delay numbers as 'v4.2 값'",
+      "files": [
+        "w15_campaign_v4_3/USER_PACKAGE/guide/OPERATOR_GUIDE_KO.md#L349",
+        "w15_campaign_v4_3/USER_PACKAGE/guide/OPERATOR_GUIDE_KO.md#L366",
+        "w15_campaign_v4_3/USER_PACKAGE/guide/OPERATOR_GUIDE_KO.md#L492",
+        "w15_campaign_v4_3/USER_PACKAGE/guide/OPERATOR_GUIDE_KO.md#L568",
+        "w15_campaign_v4_3/USER_PACKAGE/guide/CHECKLIST_KO.md#L35"
+      ],
+      "evidence": "All numbers (1.60 ms, 499/465 s, 274 s, §8 table) match v4.3 exactly, but still carry 'v4.2 값' labels."
+    },
+    {
+      "id": "L2-N5",
+      "lens": "Lens 2",
+      "severity": "Nit",
+      "title": "verified_run.py L22 docstring claims sha256 print that does not occur, and 2 script docstring section refs missing from guide §0.8",
+      "files": [
+        "w15_campaign_v4_3/USER_PACKAGE/guide/ref/verified_run.py#L22",
+        "w15_campaign_v4_3/USER_PACKAGE/guide/ref/api_smoke.py#L13",
+        "w15_campaign_v4_3/USER_PACKAGE/guide/ref/s4a_layout.py#L8",
+        "w15_campaign_v4_3/USER_PACKAGE/guide/OPERATOR_GUIDE_KO.md#L206-L220"
+      ],
+      "evidence": "verified_run.py L22 says 'compare the sha256 this prints with the public value' but never prints csha; api_smoke.py ('guide section 3') and s4a_layout.py ('guide 4.1') are unmapped docstring refs."
+    },
+    {
+      "id": "L3-M1",
+      "lens": "Lens 3",
+      "severity": "Major",
+      "title": "OPERATOR_GUIDE_KO.md and THEOREM_v4_3.md omit REPORT_R9.md's key out-of-model risks (35-65%/65-85% success, e01>=0.45 readout-discriminator mixture 0.20-0.80% residual FC, PRE blind spots & prejob_v41.report() bug)",
+      "files": [
+        "w15_campaign_v4_3/USER_PACKAGE/guide/OPERATOR_GUIDE_KO.md",
+        "w15_campaign_v4_3/theory/THEOREM_v4_3.md",
+        "../r9_robustness/REPORT_R9.md",
+        "w13_campaign_v4_1/protocol/prejob_v41.py#L82"
+      ],
+      "evidence": "0 mentions of REPORT_R9, 35-65%/65-85% model-based success probability, localized readout-discriminator mixture (e01>=0.45 breaking class (ii) and surviving v4.2 dup-key block at 0.20-0.80% FC), or confirmed prejob_v41.report() L82 bug (never emits CALZXT_minus_CALZ_err) in either OPERATOR_GUIDE_KO.md or THEOREM_v4_3.md."
+    },
+    {
+      "id": "L3-M2",
+      "lens": "Lens 3",
+      "severity": "Major",
+      "title": "MILESTONE_H.md is stuck at 2026-12-07 (v4.1/v4.2) and omits v4.3 freeze, REPORT_R9.md, and Claude Opus 5.5 -> Antigravity (Gemini 4) handoff",
+      "files": [
+        "MILESTONE_H.md#L3",
+        "MILESTONE_H.md#L158"
+      ],
+      "evidence": "Top status banner still cites v4.1 ef50bd3b... and '결정 H-D7(캠페인 v4.2)에서 고치는 중이다' and single-model Claude; 0 mentions of v4.3 freeze, REPORT_R9.md, or Gemini 4 handoff."
+    },
+    {
+      "id": "L3-M3",
+      "lens": "Lens 3",
+      "severity": "Major",
+      "title": "User-facing package guides (OPERATOR_GUIDE_KO.md, CHECKLIST_KO.md, RULE_V42_NOTE.md) omit Claude Opus 5.5 -> Antigravity (Gemini 4) provenance handoff and lack of Fable 5.2 Max re-review on v4.3",
+      "files": [
+        "w15_campaign_v4_3/USER_PACKAGE/guide/OPERATOR_GUIDE_KO.md",
+        "w15_campaign_v4_3/USER_PACKAGE/guide/CHECKLIST_KO.md",
+        "w15_campaign_v4_3/USER_PACKAGE/rule/RULE_V42_NOTE.md#L3"
+      ],
+      "evidence": "Disclosure matrix shows 0 hits for Claude->Gemini handoff and 0 hits for lack of Fable re-review on v4.3 across OPERATOR_GUIDE_KO.md, CHECKLIST_KO.md, and RULE_V42_NOTE.md."
+    },
+    {
+      "id": "L3-N1",
+      "lens": "Lens 3",
+      "severity": "Nit",
+      "title": "campaign_v4_3.json cites REPORT_R9.md in L7 but leaves CALZXT_minus_CALZ_err in L306 report_only without flagging the prejob_v41.py L82 bug or summarizing R9 bounds",
+      "files": [
+        "w15_campaign_v4_3/campaign_v4_3.json#L7",
+        "w15_campaign_v4_3/campaign_v4_3.json#L306",
+        "w13_campaign_v4_1/protocol/prejob_v41.py#L82"
+      ],
+      "evidence": "L306 lists 'CALZXT - CALZ error rate (crosstalk kappa)' as report_only, but pinned prejob_v41.report() never emits CALZXT_minus_CALZ_err due to wrong key check on L82."
+    },
+    {
+      "id": "L3-N2",
+      "lens": "Lens 3",
+      "severity": "Nit",
+      "title": "REPORT_R9.md omits standalone 'no human review / auto-approved H-D1..H-D8 / benchmark not cryptanalysis' notice",
+      "files": [
+        "../r9_robustness/REPORT_R9.md"
+      ],
+      "evidence": "Covered in campaign_v4_3.json and THEOREM_v4_3.md, but absent from REPORT_R9.md if read standalone."
+    }
+  ],
+  "artifacts_produced": {
+    "results_md": "/Users/topamini/code/양자연구/research/r6_m4_redesign/verification/v_eval6_parts/AUDIT/RESULTS.md",
+    "results_json": "/Users/topamini/code/양자연구/research/r6_m4_redesign/verification/v_eval6_parts/AUDIT/results.json",
+    "commands_md": "/Users/topamini/code/양자연구/research/r6_m4_redesign/verification/v_eval6_parts/AUDIT/COMMANDS.md",
+    "supporting_scripts_and_outputs": [
+      "/Users/topamini/code/양자연구/research/r6_m4_redesign/verification/v_eval6_parts/AUDIT/audit_lens1_theory.py",
+      "/Users/topamini/code/양자연구/research/r6_m4_redesign/verification/v_eval6_parts/AUDIT/lens1_check.json",
+      "/Users/topamini/code/양자연구/research/r6_m4_redesign/verification/v_eval6_parts/AUDIT/audit_lens2_package.py",
+      "/Users/topamini/code/양자연구/research/r6_m4_redesign/verification/v_eval6_parts/AUDIT/lens2_check.json",
+      "/Users/topamini/code/양자연구/research/r6_m4_redesign/verification/v_eval6_parts/AUDIT/audit_lens3_scope.py",
+      "/Users/topamini/code/양자연구/research/r6_m4_redesign/verification/v_eval6_parts/AUDIT/lens3_check.json",
+      "/Users/topamini/code/양자연구/research/r6_m4_redesign/verification/v_eval6_parts/AUDIT/audit_targeted_deepchecks.py",
+      "/Users/topamini/code/양자연구/research/r6_m4_redesign/verification/v_eval6_parts/AUDIT/deepchecks.json"
+    ]
+  }
+}
