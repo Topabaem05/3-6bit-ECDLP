@@ -465,6 +465,8 @@ def classify_dyld(stderr_text, roots, adir):
         if not line.startswith("dyld["):
             continue
         p = line.split("]", 1)[1].lstrip(":").strip()
+        if p.startswith("<") and ">" in p:
+            p = p.split(">", 1)[1].strip()
         if not p.startswith("/"):
             other_msgs += 1
             continue
