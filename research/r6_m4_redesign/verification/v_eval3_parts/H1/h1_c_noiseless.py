@@ -69,6 +69,19 @@ def main():
         meas = [o for o in opsA if o[0] == "measure"]
         struct["files"] += 1
         struct["roundtrip_ops_identical"] += int(opsA == opsB)
+
+        def flat(o):
+            res = []
+            for x in o:
+                res += [x] if x[0] != "if" else [("if", x[1])] + list(x[2])
+            return res
+        fa, fb = flat(opsA), flat(opsB)
+        same_struct = len(fa) == len(fb) and all(x[0] == y[0] and x[1] == y[1] and
+                                                 (x[0] != "rz" or abs(x[2] - y[2]) < 1e-12) for x, y in zip(fa, fb))
+        struct["roundtrip_structure_identical_angles_within_1e-12"] += int(same_struct)
+        if same_struct:
+            dmax = max([abs(x[2] - y[2]) for x, y in zip(fa, fb) if x[0] == "rz"] + [0.0])
+            agg["roundtrip_max_angle_diff"].append(dmax)
         struct["eight_measurements_on_control"] += int(len(meas) == 8 and all(o[1] == H.CTRL for o in meas))
         struct["record_order_ca0_3_cb0_3"] += int([o[2] for o in meas] == [("ca", i) for i in range(4)] +
                                                   [("cb", i) for i in range(4)])
@@ -104,6 +117,8 @@ def main():
     out["targets_cover_1_to_10"] = sorted(tkeys) == list(range(1, 11))
     out["kat_keys"] = sorted(kkeys)
     out["tvd"] = {k_: dict(max=max(v), min=min(v)) for k_, v in agg.items() if not k_.endswith("_cz")}
+    out["roundtrip_note"] = ("qiskit.qasm3.dumps rewrites angles close to pi fractions symbolically (e.g. pi/4); "
+                             "max angle change over all files = %.2e rad" % max(agg["roundtrip_max_angle_diff"]))
     out["max_tvd_all_targets_kats_all_paths"] = max(max(v) for k_, v in agg.items()
                                                     if "_tvd_" in k_)
     out["cz_range_targets"] = [min(agg["target_cz"]), max(agg["target_cz"])]
