@@ -145,12 +145,9 @@ def main(outp):
         perms = np.array(list(itertools.permutations(range(8))))
         cells = np.arange(256)
         bits = np.stack([(cells >> 4 >> i) & 1 for i in range(4)] + [(cells & 15) >> i & 1 for i in range(4)], 1)
-        # record bit position p: p<4 -> ca[p], p>=4 -> cb[p-4]; new record has bit perm[p] = old bit p
-        newbits = np.zeros((len(perms), 256, 8), np.int64)
-        for p in range(8):
-            newbits[np.arange(len(perms))[:, None], cells[None, :], perms[:, p][:, None]] = bits[None, :, p]
+        # record bit position p: p<4 -> ca[p], p>=4 -> cb[p-4]; the new record has bit perm[p] = old bit p
         w = np.array([1 << (4 + i) for i in range(4)] + [1 << i for i in range(4)])
-        newcell = newbits @ w                                          # (n_perm, 256)
+        newcell = (bits @ w[perms].T).T                                # (n_perm, 256)
         EfP = P @ rs.f.T
         acc = dict(n_maps=len(perms), n_flip=0, n_kappa_pos=0, n_kappa_pos_kat_blind=0, max_kappa_over_9=0.0,
                    max_kappa_kat_blind_over_9=0.0, min_eps_kappa_pos_kat_blind=None, examples=[])

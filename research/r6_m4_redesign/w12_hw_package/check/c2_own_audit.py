@@ -135,7 +135,7 @@ def _stmt(t, cregs):
     m = re.fullmatch(r"reset\s+\$(\d+)", st)
     if m:
         return ("reset", int(m.group(1)))
-    m = re.fullmatch(r"(rz|sx|x|cz|id)(\(([^)]*)\))?\s+(\$\d+(\s*,\s*\$\d+)*)", st)
+    m = re.fullmatch(r"(rz|sx|x|cz|id)(\((.*)\))?\s+(\$\d+(\s*,\s*\$\d+)*)", st)
     if not m:
         raise ValueError(f"unsupported statement {st[:40]!r}")
     name, theta = m.group(1), (_angle(m.group(3)) if m.group(3) is not None else None)
@@ -413,9 +413,10 @@ def fault_variants(text, role, rng, placement, other_texts):
     sxs = [i for i, l in enumerate(L) if l.strip().startswith("sx ")]
     ctrl = f"${placement[CONTROL]}"
     # benign
+    g1 = [i for i, l in enumerate(L) if re.match(r"\s*(rz\(|sx |x )", l)]
     for fam, ins in (("benign_xx", "x {q};\nx {q};"), ("benign_rz2pi", "rz(2*pi) {q};"),
                      ("benign_barrier", "barrier {q};"), ("benign_sx4", "sx {q};\nsx {q};\nsx {q};\nsx {q};")):
-        i = rng.choice(rz)
+        i = rng.choice(g1)
         q = re.findall(r"\$\d+", L[i])[0]
         M = L[:i + 1] + [ins.format(q=q)] + L[i + 1:]
         out.append((fam, "benign", "\n".join(M)))
@@ -424,9 +425,9 @@ def fault_variants(text, role, rng, placement, other_texts):
         out.append(("drop_cz", "fault", "\n".join(L[:i] + L[i + 1:])))
     if rz:
         i = rng.choice(rz)
-        m = re.match(r"(\s*)rz\(([^)]*)\)(.*)", L[i])
+        m = re.match(r"(\s*)rz\((.*)\)(\s+\$\d+;)", L[i])
         M = list(L)
-        M[i] = f"{m.group(1)}rz(-({m.group(2)})){m.group(3)}"
+        M[i] = f"{m.group(1)}rz({-_angle(m.group(2))!r}){m.group(3)}"
         out.append(("rz_sign", "fault", "\n".join(M)))
     if sxs:
         i = rng.choice(sxs)
