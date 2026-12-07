@@ -1,0 +1,285 @@
+{
+ "format": "w15-fix-sigma-registration-changes/1",
+ "role": "FIXER sigma (w15 campaign v4.3, decision H-D8 item 3)",
+ "base_registration": {
+  "file": "w14_campaign_v4_2/campaign_v4_2.json",
+  "sha256": "6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3"
+ },
+ "theory_supplement": {
+  "file": "w14_campaign_v4_2/theory/THEOREM_v4_2.md",
+  "sha256": "68c9b361da4607534e3371d13757b0cf393cb8f04f237a08c6c1b98838b9ccdb",
+  "modified_by_fixer": false
+ },
+ "patch_file": {
+  "file": "w15_campaign_v4_3/fix_sigma/patch.diff",
+  "sha256": "dd99950cdaba4335217eef539666153f3d9d0fb68dacd90906d65744dbb99e5a"
+ },
+ "changed_pinned_files": [
+  {
+   "file": "w14_campaign_v4_2/integrate/chain/guide/CHECKLIST_KO.md",
+   "tree_path": "tree/chain/guide/CHECKLIST_KO.md",
+   "old_sha256": "34a60c1696c2195903888cdee5b921c2820b716cc2bee95bc698f8bacf6f4367",
+   "new_sha256": "b1a7e6acc76a7625fa4c932575a3c60b695ce1e6b626daea82678e45589e0e2c",
+   "summary": "S3/S4/S5: close-out keeps SIGMA closed, instance reuse/burn rule (§2), return package publishable-only split and sigma hygiene 0-finding check (§9, §10)"
+  },
+  {
+   "file": "w14_campaign_v4_2/integrate/chain/guide/OPERATOR_GUIDE_KO.md",
+   "tree_path": "tree/chain/guide/OPERATOR_GUIDE_KO.md",
+   "old_sha256": "d00d1021857a37036e3afa6e6b7f440f776a71a295e475eb53625ef1b0ba9fe7",
+   "new_sha256": "6623b87a99e0831234854051d31e056a0d10a2c14201d263616f4bbdd9644ad4",
+   "summary": "S1–S5: document public-only run-file inventory, instance burn/reuse rule & USE_LEDGER.jsonl (§2), SIGMA closed without verdict due (§7.3, §9), return package publishable/private split, --record-burn and sigma hygiene scan (§10.1, §10.4)"
+  },
+  {
+   "file": "w14_campaign_v4_2/integrate/chain/guide/ref/hwlib.py",
+   "tree_path": "tree/chain/guide/ref/hwlib.py",
+   "old_sha256": "fd825c81637f9447c36bdd074ea9ebd7964e65245bfcd0ae4d35e5dbc7da0dca",
+   "new_sha256": "b6440a9468da9a4b9de05949deb9469ee6b00298220c8c3acd972183500c0565",
+   "summary": "S1 (manifest_commitment_now, INVENTORY_FORMAT r6-hw-run-files/3 public-only inventory), S3 (targets_job, verdict_due, load_sigma_checked guard + pre-read burn), S4 (USE_LEDGER.jsonl, instance_record/uses/burn_reasons, submit_job foreign-burn guard + intent burn), S5 (sigma_dependent_digests, hygiene_scan)"
+  },
+  {
+   "file": "w14_campaign_v4_2/integrate/chain/guide/ref/rehearsal_v42.py",
+   "tree_path": "tree/chain/guide/ref/rehearsal_v42.py",
+   "old_sha256": "6957278dfddd125b53b4c7739710738b5f1bd5a0a79077c0ea7777d43334f565",
+   "new_sha256": "a46ed27aec93da86ac5d743b35532c26fbc831ec27e46651b3cf24abae246e1b",
+   "summary": "Add package phase (package_all closes out & packages every branch with referee_sigma chmod 000), update B34 for burned-instance refusal + fresh instance, add B39 (instance reuse / burn rule)"
+  },
+  {
+   "file": "w14_campaign_v4_2/integrate/chain/guide/ref/s0_preflight.py",
+   "tree_path": "tree/chain/guide/ref/s0_preflight.py",
+   "old_sha256": "28eee00be0ebe692e2092d45a296ea3c8b19bad1649947fe8194455bb7fdcb34",
+   "new_sha256": "4bf9bbde20bd8a3d3078edb58a2a7936acd5486486c0a0960301deba50ff9dec",
+   "summary": "S1 (run_files_form public only in preflight.json), S4 (refuse new workspace on burned instance via USE_LEDGER.jsonl + --prior-attempt-ws before writing; record attempt_started)"
+  },
+  {
+   "file": "w14_campaign_v4_2/integrate/chain/guide/ref/s4c_audit.py",
+   "tree_path": "tree/chain/guide/ref/s4c_audit.py",
+   "old_sha256": "42f86e6ccea898ff32c1b74c478561ab3ece6a1c83b9a19cbb937e846bc1f325",
+   "new_sha256": "4a046d252d1af228fec6517d97bf6fac86c4232ebe31c5c886d2d7955a7f1e1d",
+   "summary": "S2: remove isa_manifest_sha256 from public audit_receipt_{A,B}.json and move it to private operator/isa/audit_binding_{A,B}.json and referee_sealed/audit_{A,B}.json (keep for public PRE)"
+  },
+  {
+   "file": "w14_campaign_v4_2/integrate/chain/guide/ref/s4d_submit.py",
+   "tree_path": "tree/chain/guide/ref/s4d_submit.py",
+   "old_sha256": "af67a886244bc8941e3e9af06006e301ee4459f8f2f2585bffc630c818c57493",
+   "new_sha256": "c9c15bcc94408a86bf5d932fcafb41094ac8f4c9ca58f2aacaeb9f1b31105e03",
+   "summary": "S2: verify operator/isa/audit_binding_{job}.json (isa_manifest_sha256, job, receipt_time_utc, job_isa_digest) alongside audit_receipt_{job}.json"
+  },
+  {
+   "file": "w14_campaign_v4_2/integrate/chain/guide/ref/s4g_referee.py",
+   "tree_path": "tree/chain/guide/ref/s4g_referee.py",
+   "old_sha256": "ae19d58fc1c0eb9a91264b1d2d8fcb1eb44677afe37376f02448b7b0c6c79018",
+   "new_sha256": "f426a2232bdcf75e30006723236280169dfebda2eb88444bedcd060ed1b6260a",
+   "summary": "S3: open SIGMA only when verdict_due (Job B exported+analysed); return empty sigma map when not due, fail closed if trail reaches targets, omit opened_map.json, record closeout_sigma_closed and outcome.json sigma_seal=closed"
+  },
+  {
+   "file": "w14_campaign_v4_2/integrate/chain/guide/ref/s6_package.py",
+   "tree_path": "tree/chain/guide/ref/s6_package.py",
+   "old_sha256": "6c9ba77064761522cee8e6a6df61f926f21ded07728536b0e98d9c00776ab272",
+   "new_sha256": "7ceaec7c7f5b807f14673a51fdadd6885bfdfeb735b18d9bf32a27e56c495d23",
+   "summary": "S3 (never open SIGMA; temporary 0700 scan map from PSI + label-invariant binding when no opened_map.json), S4 (--record-burn CLI), S5 (separate publishable SHA256SUMS from private operator_side/ & referee_sealed/ SHA256SUMS; run hygiene_scan; write sigma_hygiene.json; fail closed on any finding or unexpected SIGMA open)"
+  }
+ ],
+ "changed_unpinned_tools": [
+  {
+   "file": "w14_campaign_v4_2/integrate/tools/t_sigma_leak_enum.py",
+   "tree_path": "tree/tools/t_sigma_leak_enum.py",
+   "old_sha256": "2050cd4696a34a7983acaf090b95ab9b3e142e74ec12336726117420bc1f1f8e",
+   "new_sha256": "d3554ebdb9c1ee0af1266c8d6bda683ffb0703b96c2e5b7d4582f27878ad5052",
+   "summary": "v2 regression enumerator: named publishable sets, run_files_digest_v42 second-order templates, opened_map_{s4g,s6v42} templates, isa_hash_next_to_id, >=12-hex prefix matching, per-set attribution, template validation against real operator/referee digests"
+  }
+ ],
+ "n_pin_and_document_field_changes": 11,
+ "pin_and_document_field_changes": [
+  {
+   "path": "pins.w14_campaign_v4_2/integrate/chain/guide/CHECKLIST_KO.md",
+   "frozen_v4_2": "34a60c1696c2195903888cdee5b921c2820b716cc2bee95bc698f8bacf6f4367",
+   "with_this_fix": "b1a7e6acc76a7625fa4c932575a3c60b695ce1e6b626daea82678e45589e0e2c"
+  },
+  {
+   "path": "pins.w14_campaign_v4_2/integrate/chain/guide/OPERATOR_GUIDE_KO.md",
+   "frozen_v4_2": "d00d1021857a37036e3afa6e6b7f440f776a71a295e475eb53625ef1b0ba9fe7",
+   "with_this_fix": "6623b87a99e0831234854051d31e056a0d10a2c14201d263616f4bbdd9644ad4"
+  },
+  {
+   "path": "pins.w14_campaign_v4_2/integrate/chain/guide/ref/hwlib.py",
+   "frozen_v4_2": "fd825c81637f9447c36bdd074ea9ebd7964e65245bfcd0ae4d35e5dbc7da0dca",
+   "with_this_fix": "b6440a9468da9a4b9de05949deb9469ee6b00298220c8c3acd972183500c0565"
+  },
+  {
+   "path": "pins.w14_campaign_v4_2/integrate/chain/guide/ref/rehearsal_v42.py",
+   "frozen_v4_2": "6957278dfddd125b53b4c7739710738b5f1bd5a0a79077c0ea7777d43334f565",
+   "with_this_fix": "a46ed27aec93da86ac5d743b35532c26fbc831ec27e46651b3cf24abae246e1b"
+  },
+  {
+   "path": "pins.w14_campaign_v4_2/integrate/chain/guide/ref/s0_preflight.py",
+   "frozen_v4_2": "28eee00be0ebe692e2092d45a296ea3c8b19bad1649947fe8194455bb7fdcb34",
+   "with_this_fix": "4bf9bbde20bd8a3d3078edb58a2a7936acd5486486c0a0960301deba50ff9dec"
+  },
+  {
+   "path": "pins.w14_campaign_v4_2/integrate/chain/guide/ref/s4c_audit.py",
+   "frozen_v4_2": "42f86e6ccea898ff32c1b74c478561ab3ece6a1c83b9a19cbb937e846bc1f325",
+   "with_this_fix": "4a046d252d1af228fec6517d97bf6fac86c4232ebe31c5c886d2d7955a7f1e1d"
+  },
+  {
+   "path": "pins.w14_campaign_v4_2/integrate/chain/guide/ref/s4d_submit.py",
+   "frozen_v4_2": "af67a886244bc8941e3e9af06006e301ee4459f8f2f2585bffc630c818c57493",
+   "with_this_fix": "c9c15bcc94408a86bf5d932fcafb41094ac8f4c9ca58f2aacaeb9f1b31105e03"
+  },
+  {
+   "path": "pins.w14_campaign_v4_2/integrate/chain/guide/ref/s4g_referee.py",
+   "frozen_v4_2": "ae19d58fc1c0eb9a91264b1d2d8fcb1eb44677afe37376f02448b7b0c6c79018",
+   "with_this_fix": "f426a2232bdcf75e30006723236280169dfebda2eb88444bedcd060ed1b6260a"
+  },
+  {
+   "path": "pins.w14_campaign_v4_2/integrate/chain/guide/ref/s6_package.py",
+   "frozen_v4_2": "6c9ba77064761522cee8e6a6df61f926f21ded07728536b0e98d9c00776ab272",
+   "with_this_fix": "7ceaec7c7f5b807f14673a51fdadd6885bfdfeb735b18d9bf32a27e56c495d23"
+  },
+  {
+   "path": "operator_chain.documents.guide/OPERATOR_GUIDE_KO.md",
+   "frozen_v4_2": "d00d1021857a37036e3afa6e6b7f440f776a71a295e475eb53625ef1b0ba9fe7",
+   "with_this_fix": "6623b87a99e0831234854051d31e056a0d10a2c14201d263616f4bbdd9644ad4"
+  },
+  {
+   "path": "operator_chain.documents.guide/CHECKLIST_KO.md",
+   "frozen_v4_2": "34a60c1696c2195903888cdee5b921c2820b716cc2bee95bc698f8bacf6f4367",
+   "with_this_fix": "b1a7e6acc76a7625fa4c932575a3c60b695ce1e6b626daea82678e45589e0e2c"
+  }
+ ],
+ "n_policy_and_text_field_changes": 10,
+ "policy_and_text_field_changes": [
+  {
+   "path": "operator_procedure[8]",
+   "frozen_v4_2": "IDEMPOTENT SUBMISSION: intent record before sampler.run; any error -> reconcile (adopt / void after the dashboard check / earliest of duplicates); no-data close-out: s4g final without commitments.",
+   "with_this_fix": "IDEMPOTENT SUBMISSION: intent record before sampler.run; any error -> reconcile (adopt / void after the dashboard check / earliest of duplicates); no-data / Job-A-only close-out: s4g final never opens the SIGMA seal (sigma_seal: closed)."
+  },
+  {
+   "path": "operator_procedure[9]",
+   "frozen_v4_2": "SEALED MATERIAL: PSI seal (referee_psi/) and SIGMA seal (referee_sigma/) outside the repository; the SIGMA seal is opened only by the final verdict; no public or analyst file holds an ID -> key pairing or an unkeyed function of sigma (RUN_FILES.sha256 lists the operator manifest by its salted commitment).",
+   "with_this_fix": "SEALED MATERIAL & INSTANCE REUSE: PSI seal (referee_psi/) and SIGMA seal (referee_sigma/) outside the repository; SIGMA opens ONLY inside s4g_referee.py final when a verdict on the targets is due (Job B exported and analysed), never by close-out or s6_package; no file that can become public (RUN_FILES.sha256, preflight.json, audit receipts, events, return/public/*, top-level return/SHA256SUMS, return/leakscan_public.json, return/sigma_hygiene.json across ALL attempts including stopped attempts) holds an ID->key pairing or an unsalted sigma-dependent digest (s6_package enforces hygiene_scan and splits private SHA256SUMS); opening SIGMA, Job B submission intent, or releasing private material (--record-burn) BURNS the instance ($INST/USE_LEDGER.jsonl) and a new attempt requires a new re-blind."
+  },
+  {
+   "path": "operator_chain.run_files_rule",
+   "frozen_v4_2": "s0_preflight builds run_config.json from this registration (and the re-blinded instance), validates it BEFORE writing, refuses a different configuration in an existing workspace (one workspace = one attempt) and writes RUN_FILES.sha256 = registration sha256 + every chain file + run_config.json; published before any data; every later step re-hashes and refuses on a difference; the first QPU job and every later one need the sha256 READ BACK from the public copy.",
+   "with_this_fix": "s0_preflight builds run_config.json from this registration (and the re-blinded instance), validates it BEFORE writing, refuses a burned instance (USE_LEDGER.jsonl and --prior-attempt-ws) and refuses a different configuration in an existing workspace (one workspace = one attempt), and records the run-file inventory in PUBLIC FORM ONLY (r6-hw-run-files/3: operator manifest listed strictly as its salted commitment computed over current bytes, never its plain sha256 or a digest over one) in both operator/preflight.json and publish/RUN_FILES.sha256; published before any data; every later step re-hashes in public form and refuses on a difference; the first QPU job and every later one need the sha256 READ BACK from the public copy."
+  },
+  {
+   "path": "operator_chain.attempt_rules",
+   "frozen_v4_2": "one workspace = one attempt; usage of earlier attempts of the same base registration inside the 28-day window enters rule H through s0_preflight --prior-attempt-ws; a new attempt after any QPU usage is allowed only when rules H and W hold; a pre-data failure never changes a cap or a rule; every attempt is published",
+   "with_this_fix": "one workspace = one attempt; usage of earlier attempts of the same base registration inside the 28-day window enters rule H through s0_preflight --prior-attempt-ws; a new attempt after any QPU usage is allowed only when rules H and W hold; a pre-data failure never changes a cap or a rule; every attempt is published (publishable part of return package only). INSTANCE REUSE / BURN RULE (H-D8 item 3, S4): an instance is BURNED as soon as (a) its SIGMA seal is opened (load_sigma_checked, recorded before reading), or (b) sigma-dependent material leaves the operator side (targets-job submission intent recorded before sampler.run, or user-recorded release of operator_side/, referee_sealed/, circuit or ISA files via s6_package.py --record-burn). Burn records live in $INST/USE_LEDGER.jsonl (mode 0600, no ID, no key); s0_preflight refuses a new workspace on a burned instance (checking both USE_LEDGER.jsonl and --prior-attempt-ws) and hwlib.submit_job refuses targets-job submission on an instance burned by another attempt; a burned instance requires a NEW re-blind. An attempt stopped before (a) and (b) leaves the instance reusable provided private files stay unshared."
+  },
+  {
+   "path": "operator_chain.close_out",
+   "frozen_v4_2": "an attempt that ends before any campaign data (probe / pre-job DO_NOT_START, audit alarm, refused export, cut job) is closed by s4g_referee final without commitments: outcome.json 'no-conclusion' with the recorded stop reason; published like any outcome",
+   "with_this_fix": "an attempt that ends without exported and analysed Job B data (probe / pre-job DO_NOT_START, audit alarm, gate STOP, rule U2 / H, Job B window, refused export, cut / failed Job A or B) is closed by s4g_referee final without opening the SIGMA seal (outcome.json 'no-conclusion', sigma_seal 'closed', no opened_map.json written; if Job A has data, decided from the PSI seal alone with fail-closed guard against reaching targets); s6_package never opens SIGMA (uses a temporary 0700 scan map from PSI + label-invariant target binding, deleted immediately) and publishes only the publishable part after both leakscan and sigma-hygiene scan report 0 findings."
+  },
+  {
+   "path": "operator_chain.seals.sigma",
+   "frozen_v4_2": "referee_sigma/: sigma_map.json (target IDs -> key), sigma_secret.json (salt); opened ONLY by s4g_referee.py final (hwlib.load_sigma_checked refuses before the decode commitments are public); referee_v42.unseal fixes Rep (gate RUN_B, Job B VALID) from the PSI seal BEFORE opening it and requires the merged-map v4.1 walk to agree",
+   "with_this_fix": "referee_sigma/: sigma_map.json (target IDs -> key), sigma_secret.json (salt); opened ONLY by s4g_referee.py final when a verdict on the targets is due (hwlib.verdict_due: targets job has exported and analysed data; load_sigma_checked refuses otherwise and before decode commitments are public, and burns the instance in USE_LEDGER.jsonl BEFORE reading); referee_v42.unseal fixes Rep (gate RUN_B, Job B VALID) from the PSI seal BEFORE opening SIGMA and requires the merged-map v4.1 walk to agree; close-out of stopped attempts and s6_package NEVER open SIGMA."
+  },
+  {
+   "path": "operator_chain.sigma_hygiene",
+   "frozen_v4_2": "<absent>",
+   "with_this_fix": {
+    "decision": "H-D8 item 3 (V-eval5 H2-f; THEOREM_v4_2 section B4 requirements 3, 6, 12)",
+    "S1_public_only_run_files": "INVENTORY_FORMAT r6-hw-run-files/3: hwlib.inventory / preflight.json / RUN_FILES.sha256 / events.jsonl store the operator manifest ONLY as its salted commitment over current bytes (manifest_commitment_now); no plain manifest sha256 and no digest over one",
+    "S2_audit_receipt_split": "s4c_audit removes isa_manifest_sha256 from public audit_receipt_{A,B}.json and writes it to private operator/isa/audit_binding_{A,B}.json (checked by s4d_submit together with the receipt) and referee_sealed/audit_{A,B}.json; receipt keeps sigma-invariant job_isa_digest (ISA texts/QPY carry no ID); PRE keeps public calib_plan sha256",
+    "S3_sigma_only_when_verdict_due": "hwlib.verdict_due (targets job has decode_<T>.json and shots_<T>.json); load_sigma_checked refuses otherwise; s4g_referee final runs unseal with empty sigma when not due (fail-closed guard) and writes no opened_map.json; s6_package never opens SIGMA (uses temporary 0700 PSI + label-invariant scan map)",
+    "S4_instance_reuse_and_burn": "$INST/USE_LEDGER.jsonl (mode 0600, no ID, no key); BURN_KINDS = [sigma_seal_opened, targets_job_submission_intent, user_recorded_release]; enforced by s0_preflight (ledger + --prior-attempt-ws defense in depth), hwlib.submit_job (foreign-burn refusal), and s6_package --record-burn",
+    "S5_return_package_split_and_hygiene": "publishable = return/public/, return/SHA256SUMS (publishable files only), return/leakscan_public.json, return/sigma_hygiene.json; private = return/operator_side/ and return/referee_sealed/ (each with own internal SHA256SUMS); s6_package runs hwlib.hygiene_scan against hwlib.sigma_dependent_digests (full 64-hex and >=12-hex prefix) and exits 1 on any finding or unexpected SIGMA open"
+   }
+  },
+  {
+   "path": "reblind_derivation.public_digest_policy",
+   "frozen_v4_2": "THEOREM_v4_2 section B4 requirements 6 and 7: no public or analyst file may hold an UNKEYED function of sigma-dependent material, per-ID or aggregate (per-ID circuit hash, hash of the operator manifest, hash of a sealed map, hash of a set of circuits in ID order).  Every 64-hex value in a public file is one of: a value of the frozen registration; a function of the public sorted ID lists W (analyst view / allow-list sha256, Job B IDs digest, derived-registration sha256 of the public file itself); the registered SALTED commitments sigma_commitment_sha256, psi_commitment_sha256, operator_manifest_commitment_sha256 (32-byte OS-CSPRNG salts in sealed files) or the Job B order commitment (256-bit sealed seed).  reblind_v4x.py refuses to write an instance whose public part fails its leak scan (forbidden-digest list + variation test); derive_check.py --mode public fails on any unclassified 64-hex value and on any reblinding key outside this list",
+   "with_this_fix": "THEOREM_v4_2 section B4 requirements 3, 6, 7 and 12 (H-D8 item 3): no file that can become public -- instance public files, analyst files, preflight.json, RUN_FILES.sha256, audit_receipt_{A,B}.json, events.jsonl, or the publishable return package (return/public/, return/SHA256SUMS, return/leakscan_public.json, return/sigma_hygiene.json) of ANY attempt including stopped attempts and no-data close-outs -- may hold an UNKEYED function of sigma-dependent material, per-ID or aggregate (per-ID circuit/ISA/QPY hash, plain or canonical hash of operator manifest or ISA manifest, v4.2-style run-file digest over a plain manifest hash, hash of a sealed map or any referee_sealed file, full 64-hex or >=12-hex prefix). Every 64-hex value in a publishable file is one of: a frozen registration value, a function of the public sorted ID lists W or ID-free ISA set, a registered SALTED commitment (32-byte OS-CSPRNG salt in a sealed/operator secret file), the Job B order commitment, or a public run-artefact hash derived strictly from the foregoing. Enforced by reblind_v4x leak scan + variation test, derive_check --mode public, s6_package sigma-hygiene scan, and tools/t_sigma_leak_enum.py v2."
+  },
+  {
+   "path": "reblind_derivation.checks.regression_test",
+   "frozen_v4_2": "integrate/tools/t_sigma_leak_enum.py enumerates all 10! x 2! assignments against the public files of an instance (attacker model: exposed old circuits / map / manifest)",
+   "with_this_fix": "integrate/tools/t_sigma_leak_enum.py v2 enumerates all 10! x 2! = 7,257,600 assignments across instance public files AND the publishable return package of every rehearsal branch (happy + stopped + failure branches), covering operator manifest (v1/v2 dump & canonical), v4.2 second-order run-file digests, joint/sigma/psi/opened maps (s4g & s6v42 dump & canonical), per-ID circuit hashes, ISA hashes next to IDs, and >=12-hex prefixes, with template validation against real operator/referee digests"
+  },
+  {
+   "path": "randomisation_statistic.requires_from_other_parts.item_4_reblind",
+   "frozen_v4_2": "sigma drawn uniformly (OS CSPRNG), independently of the KAT key assignment and the Job B order seed; no unkeyed function of sigma in any public or analyst file (reblind_v4x v2, REBLIND_V4X_RULE.json v2); sealed outside the repository in two seals (PSI, SIGMA); the derivation rule pinned in the registration",
+   "with_this_fix": "sigma drawn uniformly (OS CSPRNG), independently of the KAT key assignment and the Job B order seed; no unkeyed function of sigma in any file that can become public (instance public files, preflight, run records, or return packages of any attempt, stopped or not; H-D8 item 3 S1-S5); sealed outside the repository in two seals (PSI, SIGMA) with SIGMA opened only when a verdict on Job B is due; burned instances (SIGMA opened, targets-job submission intent, or private release) refused for new attempts via $INST/USE_LEDGER.jsonl and require a new re-blind; derivation rule pinned in the registration"
+  }
+ ],
+ "package_tree_changes": "hardware_package.package_tree (root, n_files, digest) must be recomputed over the final merged v4.3 chain tree after combining all H-D8 fixers; fix_sigma modifies 9 existing chain files and adds 0 files to chain/ (and updates the unpinned regression tool tools/t_sigma_leak_enum.py).",
+ "n_theorem_b4_edits": 8,
+ "theorem_b4_edits": [
+  {
+   "id": "B4-1",
+   "section": "B4 (두 도구)",
+   "line_range": "1292",
+   "reason": "v1 초안 도구 외에 고정된 v2 재블라인드 도구와 v4.3 체인 R σ 위생 수정(H-D8 (3))을 함께 기록한다.",
+   "old_text": "- v4.x용 초안 도구는 `w14_campaign_v4_2/package/secrets/reblind_v4x.py`(sha256 `5a939ec4…0235cb`)와 규칙 파일 `REBLIND_V4X_RULE.json`(sha256 `380ca6be…3cb791`)이다(결정 H-D7 항목 (4)). PART B를 쓸 때 이 도구는 없었다. 편집 세션은 규칙 파일과 코드 일부를 읽었다. 실행하지 않았다.",
+   "new_text": "- v4.x용 도구는 두 판이 있다(결정 H-D7 항목 (4), H-D8 항목 (3)). (i) 초안 판 1 `w14_campaign_v4_2/package/secrets/reblind_v4x.py`(sha256 `5a939ec4…0235cb`)와 규칙 파일 `REBLIND_V4X_RULE.json`(sha256 `380ca6be…3cb791`)은 아래 결함 때문에 쓰지 않는다. (ii) 등록된 판 2는 `reblind_v4x.py`(sha256 `e3b11324…37e68`), `REBLIND_V4X_RULE.json`(sha256 `38ca4205…bb34e`), `derive_check.py`(sha256 `5d0950dc…2fae`)이며, v4.3(H-D8 항목 (3))에서 체인 R의 반환 묶음·종료 기록 σ 위생(S1–S5)과 인스턴스 소각 규칙을 더했다.",
+   "occurrences_in_THEOREM_v4_2": 1
+  },
+  {
+   "id": "B4-2",
+   "section": "B4 (reblind_v4x.py 초안 → 판 1 결함과 판 2·v4.3 해소)",
+   "line_range": "1303-1314",
+   "reason": "판 1의 솔트 없는 operator_manifest_sha256 누설과 단일 봉인 기록은 역사로 남기되, 판 2(솔트 약속값 + PSI/SIGMA 분리)와 v4.3(V-eval5 H2-f 반환 묶음·종료 기록 해소 S1–S5)의 현재 상태를 정확히 서술한다.",
+   "old_text": "**reblind_v4x.py 초안 (규칙 파일과 코드 일부 읽기).**\n- σ: 새 표적 ID 10개를 정렬하고, 표적 키 10개를 `secrets.SystemRandom().shuffle`로 섞어 차례로 붙인다. 그래서 σ는 균일한 전단사이고 ID, KAT 추첨, 순서 씨앗과 독립이다(CSPRNG가 이상적일 때).\n- KAT 키는 정렬된 새 KAT ID 위에서 따로 섞는다.\n- Job B 순서 씨앗은 `pub_order_v41.new_seed`(`secrets.token_hex(32)`)로 새로 뽑는다. 솔트는 `secrets.token_bytes(32)`다.\n- ID별 회로 해시는 운영자 매니페스트에만 둔다. 그러나 그 매니페스트 전체의 sha256(`operator_manifest_sha256`)은 파생 등록의 `reblinding` 블록에 들어가 공개된다(`reblind_v4x.py` 289–292행, `public/campaign_reblinded.json`, 모드 0644).\n- 매니페스트에는 솔트가 없다. 매니페스트는 새 ID(공개), 역할(공개), 옛 회로에서 ID 주석 줄만 바꾼 회로의 sha256, 이미 드러난 w8 매니페스트 필드로 이루어진다. 그래서 누구나 가능한 배정 10! × 2! = 7,257,600개를 해시해 σ를 찾을 수 있다. 검증 회차 V-theory42의 합성 재현(같은 구성)은 42,095번째 후보에서 1.3 s 만에 σ를 찾았다(최악 약 4분, `verification/v_theory42/code/out/c2_opman_leak_demo.json`).\n- 도구의 누설 검사(300–301행)는 ID와 ID별 해시만 찾고 이 집계 해시는 찾지 않는다. 옛 도구는 운영자 매니페스트를 봉인 쪽에 쓰고 그 해시를 금지 공개 해시에 넣는다(w12 사본 866, 896행).\n- 그래서 이 초안 도구는 요구 6과 7을 어긴다. 이 도구로 만든 인스턴스에서는 파생 등록을 공개하는 순간 σ가 사실상 공개된다. 요구 12에 따라 그런 인스턴스의 무작위화 p는 무효다.\n- 도구를 고치기 전에는 이 도구를 쓰지 않는다. 고칠 것은 공개 블록에서 `operator_manifest_sha256`을 빼거나 봉인 비밀로 솔트를 넣은 약속값으로 바꾸는 것, 누설 검사가 운영자 쪽 자료의 모든 솔트 없는 다이제스트를 찾게 하는 것, `REBLIND_V4X_RULE.json`과 `derive_check.py`를 함께 고치는 것이다. 이 문서는 도구를 고치지 않는다.\n- 키당 상한(정리 B0)은 σ의 비밀성을 쓰지 않으므로 이 결함은 그 수학적 상한을 바꾸지 않는다.\n- 출력 디렉터리가 git 작업 트리 안이면 도구가 거부한다.\n- 봉인 사상은 표적과 KAT를 함께 담은 `referee_sealed/sealed_map.json` 하나다. v4.2 초안 심판의 관문 단계(`referee_v42.gate` → `gate_decision_v41`)는 이 파일 경로를 받아 KAT 판정에 쓴다. 그래서 심판은 Job B 전에 σ에 사적으로 접근할 수 있다.",
+   "new_text": "**reblind_v4x.py (판 1 결함과 판 2·v4.3 해소).**\n- σ: 새 표적 ID 10개를 정렬하고, 표적 키 10개를 `secrets.SystemRandom().shuffle`로 섞어 차례로 붙인다. 그래서 σ는 균일한 전단사이고 ID, KAT 추첨, 순서 씨앗과 독립이다(CSPRNG가 이상적일 때).\n- KAT 키는 정렬된 새 KAT ID 위에서 따로 섞는다.\n- Job B 순서 씨앗은 `pub_order_v41.new_seed`(`secrets.token_hex(32)`)로 새로 뽑는다. 솔트는 약속값마다 독립인 `secrets.token_bytes(32)`다.\n- 출력 디렉터리가 git 작업 트리 안이면 도구가 거부한다.\n- **초안 판 1의 결함(V-theory42 B-1, 폐기):** 판 1(`5a939ec4…`)은 솔트 없는 운영자 매니페스트 해시(`operator_manifest_sha256`)를 공개 파생 등록에 실었고, 표적과 KAT를 한 봉인 사상(`referee_sealed/sealed_map.json`)에 두었다. 매니페스트는 새 ID·역할(공개)과 ID 주석 줄만 바꾼 옛 회로의 sha256으로 이루어지므로 10! × 2! = 7,257,600개 배정 열거로 σ를 복원할 수 있었다(합성 재현 42,095번째 후보, 1.3 s, `c2_opman_leak_demo.json`; 판 1 인스턴스 실측 1/7,257,600 일치). 판 1은 쓰지 않는다.\n- **판 2의 해소(w14 integrate F8·F9):** 등록된 판 2(`e3b11324…`)는 `operator_manifest_sha256`을 없애고 운영자 쪽 32바이트 솔트(`operator/manifest_secret.json`)로 만든 `operator_manifest_commitment_sha256`만 공개한다. 쓰기 전에 금지 해시 목록 + 변이 시험(다른 배정 4개 대 새 솔트)을 통과해야 하며, `derive_check.py --mode public`은 공개 파일의 모든 64-hex 값을 등록 값·W 함수·솔트 약속값으로 분류한다. 봉인도 PSI(`referee_psi/`: KAT 키, KF, Job B 순서 씨앗 = S₀)와 SIGMA(`referee_sigma/`: 표적 ID → 키) 둘로 나누었다.\n- **v4.2 체인 R의 반환 묶음 누설(V-eval5 H2-f)과 v4.3 해소(H-D8 항목 (3), S1–S5):** v4.2에서는 판 2 인스턴스 자체의 공개 4파일은 깨끗했으나, 체인 R의 `operator/preflight.json`(솔트 없는 운영자 매니페스트 sha256과 그것을 넣은 실행 파일 다이제스트), `audit_receipt_{A,B}.json`(`isa_manifest_sha256`), 반환 묶음의 단일 최상위 `SHA256SUMS`(비공개 `operator_side/`·`referee_sealed/` 파일의 sha256 나열)가 공개 부분에 들어가 멈춘 시도 반환 묶음에서도 7,257,600개 열거로 σ를 복원할 수 있었고, `s4g_referee.py final`과 `s6_package.py`가 표적 데이터 없는 종료에서도 SIGMA를 열었다. v4.3(S1–S5)은 실행 파일 목록을 공개 형식만으로(`r6-hw-run-files/3`, S1), `isa_manifest_sha256`을 비공개 `operator/isa/audit_binding_{A,B}.json`으로 옮기고(S2), 표적 데이터가 없을 때 SIGMA 개봉을 금지하고(S3), 인스턴스 소각 규칙(`USE_LEDGER.jsonl`, S4)과 반환 묶음 공개/비공개 분리 + σ 위생 검사(`sigma_hygiene.json`, S5)를 강제한다.\n- 키당 상한(정리 B0)은 σ의 비밀성을 쓰지 않으므로 위 누설 이력과 수정은 그 수학적 상한을 바꾸지 않는다.",
+   "occurrences_in_THEOREM_v4_2": 1
+  },
+  {
+   "id": "B4-3",
+   "section": "B4 (보조정리 B4.1 뒤 서술)",
+   "line_range": "1330",
+   "reason": "판 1과 v4.2 반환 묶음에서는 마지막 문장이 깨졌으나, 판 2 + v4.3(S1–S5)에서는 공개 가능 파일 전체에 대해 솔트 없는 σ 의존이 없음을 정확히 구분해 적는다.",
+   "old_text": "- 그러나 \"σ-약속값을 뺀 모든 공개 파일은 W와 고정 기반 파일의 함수다\"는 reblind_v4x.py에서 거짓이다. 파생 등록이 솔트 없는 `operator_manifest_sha256`을 담기 때문이다(위). `derive_check.py`(143행)는 그 값이 운영자 매니페스트와 맞는지만 보고, 그 값이 σ에 의존하는지는 보지 않는다. 그래서 보조정리 B4.1의 마지막 문장은 옛 도구(reblind.py)에 대해서만 증명된다.",
+   "new_text": "- 판 1(`5a939ec4…`)에서는 공개 파생 등록의 `operator_manifest_sha256` 때문에, v4.2 체인 R에서는 반환 묶음의 `preflight.json`·`audit_receipt_{A,B}.json`·단일 `SHA256SUMS`(V-eval5 H2-f) 때문에 \"약속값을 뺀 모든 공개 파일이 W와 고정 기반 파일의 함수다\"라는 진술이 깨졌다. 등록된 판 2(`e3b11324…`)에서는 세 솔트 약속값(`sigma`, `psi`, `operator_manifest`)과 Job B 순서 약속값을 뺀 인스턴스 공개 파일 전체가 W와 기반 파일의 함수이며(변이 시험과 `derive_check --mode public` 검사), v4.3 체인 R(S1–S5)에서는 멈춘 시도를 포함한 모든 시도의 반환 묶음 공개 부분도 솔트 없는 σ 의존 값을 담지 않는다(`s6_package` σ 위생 검사와 7,257,600개 배정 전수 열거로 확인).",
+   "occurrences_in_THEOREM_v4_2": 1
+  },
+  {
+   "id": "B4-4",
+   "section": "B4 (요구 조건 3: 인스턴스 재사용·소각 규칙)",
+   "line_range": "1338",
+   "reason": "H-D8 (3)의 명시적 인스턴스 재사용·소각 규칙(SIGMA 개봉 또는 σ 의존 자료의 운영자 쪽 이탈 시 소각, USE_LEDGER.jsonl과 s0_preflight/submit_job 강제, 새 재블라인드 필수)을 요구 3에 명시한다.",
+   "old_text": "3. σ는 한 데이터 묶음에 한 번만 쓴다. 봉인을 연 σ나 이미 드러난 σ(W8 배정)는 새 데이터에 쓰지 않는다.",
+   "new_text": "3. σ는 한 데이터 묶음에 한 번만 쓴다. 봉인을 연 σ나 이미 드러난 σ(W8 배정)는 새 데이터에 쓰지 않는다.\n   - **인스턴스 재사용·소각 규칙(H-D8 항목 (3), S4):** 인스턴스는 (a) SIGMA 봉인을 열었거나(`hwlib.load_sigma_checked`, 열기 전에 기록), (b) σ 의존 자료가 운영자 쪽을 떠난 순간(Job B 제출 의도 기록 — 표적 회로가 ID와 함께 IBM으로 나감, `sampler.run` 전에 기록 — 또는 사용자가 반환 묶음의 비공개 부분 `operator_side/`·`referee_sealed/`, 회로·ISA 파일 등을 공개·전달함, `s6_package.py --record-burn`) 즉시 **소각(burned)**된다.\n   - 소각 기록은 `$INST/USE_LEDGER.jsonl`(모드 `0600`, ID·키 없음)에 남는다. `s0_preflight.py`는 소각된 인스턴스의 새 작업 공간을 쓰기 전에 거부하고(`USE_LEDGER.jsonl`과 `--prior-attempt-ws`의 이벤트·의도·job 기록·`opened_map.json`을 함께 검사), `hwlib.submit_job`은 다른 시도가 소각한 인스턴스로의 Job B 제출을 거부한다. 소각된 뒤의 새 시도에는 반드시 새 재블라인드가 필요하다.\n   - (a)와 (b) 이전에 멈춘 시도는 SIGMA를 열지 않고 종료되며(요구 12), 반환 묶음의 공개 부분에 솔트 없는 σ 의존 값이 없으므로(요구 6) 비공개 부분을 공개하지 않은 한 같은 인스턴스를 다음 시도에 다시 쓸 수 있다.",
+   "occurrences_in_THEOREM_v4_2": 1
+  },
+  {
+   "id": "B4-5",
+   "section": "B4 (요구 조건 6: 모든 공개 가능 파일의 솔트 없는 σ 의존 금지)",
+   "line_range": "1345",
+   "reason": "범위를 멈춘 시도·데이터 없는 종료의 반환 묶음과 preflight/실행 기록/감사 영수증/SHA256SUMS까지 명시적으로 넓히고, 구식 판 1 위반 문장을 v4.3 S1·S2·S5 상태로 고친다.",
+   "old_text": "6. 파생 등록과 판정 전의 모든 공개 기록은 σ-약속값을 통해서만 σ에 의존한다. 위 `excluded_by_design` 항목은 싣지 않는다. ID별 감사 영수증과 트랜스파일 통계도 판정 전에 공개하지 않는다. σ에 의존하는 운영자 쪽 자료의 솔트 없는 함수는 ID별 해시든 집계 해시(매니페스트 전체의 sha256 등)든 공개 파일에 싣지 않는다. 현재 reblind_v4x.py 초안은 이 요구를 어긴다(`operator_manifest_sha256`).",
+   "new_text": "6. 파생 등록과 판정 전의 모든 공개 기록, 그리고 **멈춘 시도와 데이터 없는 종료를 포함한 모든 시도의 반환 묶음 공개 부분**(`RUN_FILES.sha256`, `preflight.json`, `audit_receipt_{A,B}.json`, `events.jsonl`, 최상위 `return/SHA256SUMS`, `return/public/*`, `return/leakscan_public.json`, `return/sigma_hygiene.json`)은 솔트가 든 약속값(`sigma`, `psi`, `operator_manifest`, Job B 순서 약속값)을 통해서만 σ에 의존한다. 위 `excluded_by_design` 항목은 싣지 않는다. ID별 감사 영수증과 트랜스파일 통계, 비공개 `operator_side/`·`referee_sealed/` 파일의 sha256도 공개 파일에 싣지 않는다. σ에 의존하는 운영자·심판 쪽 자료의 솔트 없는 함수는 ID별 해시든 집계 해시(운영자 매니페스트·ISA 매니페스트의 sha256, 평문 매니페스트 해시를 넣은 v4.2 실행 파일 다이제스트, `referee_sealed/` 파일의 sha256 등)든 전체 값이나 12자 이상 접두 모두 공개 가능 파일에 싣지 않는다. 판 1 초안(`operator_manifest_sha256`)과 v4.2 반환 묶음(V-eval5 H2-f)은 이 요구를 어겼으나, 등록된 판 2와 v4.3 체인 R(S1 공개 전용 실행 파일 목록 `r6-hw-run-files/3`, S2 `isa_manifest_sha256`의 비공개 `audit_binding_{A,B}.json` 분리, S5 공개/비공개 `SHA256SUMS` 분리 및 `s6_package` σ 위생 검사)은 이를 코드로 강제한다(감사 영수증의 `job_isa_digest`는 ISA 텍스트·QPY에 새 ID가 없으므로 σ 불변).",
+   "occurrences_in_THEOREM_v4_2": 1
+  },
+  {
+   "id": "B4-6",
+   "section": "B4 (요구 조건 8: PSI/SIGMA 봉인 분리 반영)",
+   "line_range": "1349",
+   "reason": "단일 봉인 사상 전체를 읽는다는 구식 문장을 PSI/SIGMA 분리 구현에 맞게 고친다.",
+   "old_text": "8. 판정 함수 φ, ψ의 값은 사영된 𝒵_dec만의 함수다. φ, ψ는 σ-약속값과 등록 유도 다이제스트를 같음 검사에만 쓴다. ψ가 봉인 사상에서 쓰는 것은 S₀(KAT 키, 씨앗)뿐이다. ψ가 회로를 쓰는 곳은 라벨 불변이고 데이터 전에 정해지는 캠페인 단위 비트(감사 경보 등)뿐이다. 현재 코드는 봉인 사상 파일 전체를 읽으므로, 읽기 범위는 요구 10과 12의 절차에 기댄다.",
+   "new_text": "8. 판정 함수 φ, ψ의 값은 사영된 𝒵_dec만의 함수다. φ, ψ는 σ-약속값과 등록 유도 다이제스트를 같음 검사에만 쓴다. ψ가 봉인에서 읽는 것은 PSI 봉인 `referee_psi/`(= S₀: KAT 키, KF, Job B 순서 씨앗)뿐이며, `referee_v42`는 관문·Job B 유효성 단계에 표적 항목이 들어오면 거부하고(`_psi_only`) SIGMA를 열기 전에 Rep을 PSI만으로 고정한다. ψ가 회로를 쓰는 곳은 라벨 불변이고 데이터 전에 정해지는 캠페인 단위 비트(감사 경보·표적 결합 전단사 확인 등)뿐이다.",
+   "occurrences_in_THEOREM_v4_2": 1
+  },
+  {
+   "id": "B4-7",
+   "section": "B4 (요구 조건 10: 심판·감사의 봉인 분리 반영 및 잔여 절차적 한계 유지)",
+   "line_range": "1353-1354",
+   "reason": "관문·감사가 SIGMA 봉인을 읽지 않음을 반영하되, 회로를 가진 운영자·감사가 r=11에서 σ를 계산할 수 있다는 정직한 절차적 한계는 그대로 유지한다.",
+   "old_text": "    - 심판은 KAT 판정에 봉인 사상을 쓰므로(`w10_tools/referee/referee.py` `referee_kat`, v4.2 초안 `referee_v42.gate`) σ를 볼 수 있다.\n    - 강화 ISA 감사는 봉인 사상과 ID별 트랜스파일 회로를 읽는다.",
+   "new_text": "    - 심판의 관문·Job B 유효성(`referee_v42.gate`, `unseal` PSI 단계)은 PSI 봉인(`referee_psi/`)만 읽으며 데이터 전에 SIGMA 봉인을 읽지 않는다.\n    - 강화 ISA 감사(`s4c_audit.py`)도 SIGMA 봉인을 읽지 않고 PSI 봉인과 라벨 불변 표적 결합(공개된 w8 기반 회로와의 대조)만 쓰지만, ID별 전달·트랜스파일 회로를 읽으므로(r = 11, KAT 회로 = 키 2·3 표적 회로) 감사 주체는 여전히 σ를 계산할 수 있다.",
+   "occurrences_in_THEOREM_v4_2": 1
+  },
+  {
+   "id": "B4-8",
+   "section": "B4 (요구 조건 12: 두 봉인 분리 + 표적 데이터 없는 종료/패키징의 SIGMA 비개봉)",
+   "line_range": "1360-1363",
+   "reason": "단일 봉인이라는 구식 서술을 PSI/SIGMA 분리(방법 (i))와 v4.3 S3(verdict_due 없을 때 SIGMA 비개봉, s6_package 임시 스캔 사상) 구현에 맞게 고친다.",
+   "old_text": "12. 사적 접근과 공개 열기를 나눈다.\n    - 공개 열기는 표적 봉인의 솔트와 사상을 공개하는 것이다. 공개 열기는 decode 약속값, decode 무결성 확인, 규칙 (a)의 결과가 공개된 뒤에 한다. 그 전에 σ가 공개되면 그 데이터의 p는 무효다.\n    - 사적 접근(심판의 KAT 판정, 강화 감사)은 다음 둘 중 하나로 줄인다. (i) KAT·KF 봉인과 표적 봉인을 나눈다. 표적 봉인은 공개 열기 때만 연다. (ii) 심판 도구가 KAT 항목만 꺼내 읽고, 그 접근을 기록한다.\n    - 현재 두 도구는 표적과 KAT를 한 봉인 사상에 쓴다. 그래서 이 요구는 아직 지켜지지 않는다. 그동안 (FIX)의 심판 부분은 요구 10의 절차에만 기댄다.",
+   "new_text": "12. 사적 접근과 공개 열기를 나눈다.\n    - 공개 열기는 표적 봉인의 솔트와 사상을 공개하는 것이다. 공개 열기는 decode 약속값, decode 무결성 확인, 규칙 (a)의 결과가 공개된 뒤에 한다. 그 전에 σ가 공개되면 그 데이터의 p는 무효다.\n    - 사적 접근(심판의 KAT 판정, 강화 감사)은 방법 (i)로 구현된다: 등록된 판 2 도구와 체인 R은 KAT·KF·순서 씨앗 봉인(PSI, `referee_psi/`)과 표적 봉인(SIGMA, `referee_sigma/`)을 서로 다른 파일과 독립 32바이트 솔트로 분리한다. 관문·Job B 유효성·감사·순서 도구는 PSI만 읽는다.\n    - **판정 대상이 있을 때만 SIGMA 개봉(H-D8 항목 (3), S3):** SIGMA 봉인은 `s4g_referee.py final` 안에서 표적 job(Job B)이 내보내지고 분석된 경우(`hwlib.verdict_due`)에 한해, decode 약속값과 중복 키 차단 결과가 공개되고 PSI 단계에서 Rep이 고정된 뒤에만 연다(`hwlib.load_sigma_checked`가 그 외의 경우 거부하며, 열기 전에 `$INST/USE_LEDGER.jsonl`에 소각 기록을 남긴다). 표적 데이터가 없는 멈춘 시도의 종료 기록(`s4g_referee.py final`)은 빈 SIGMA 사상으로 PSI만으로 판정하고(`outcome.json` `sigma_seal: closed`, `opened_map.json` 미생성, 표적 단계 도달 시 닫힌 쪽 실패), `s6_package.py`는 SIGMA를 절대 열지 않고(`opened_map.json`이 없으면 `referee_sealed/` 안 `0700` 임시 디렉터리에 PSI + 라벨 불변 결합으로 임시 누설 검사 사상을 만들었다가 검사 직후 삭제) 공개 부분만 검증한다. 다만 회로를 보유한 운영자·감사 주체의 지식은 방법 (i)로 제거되지 않으므로 그 부분은 여전히 요구 10의 절차에 기댄다.",
+   "occurrences_in_THEOREM_v4_2": 1
+  }
+ ]
+}
