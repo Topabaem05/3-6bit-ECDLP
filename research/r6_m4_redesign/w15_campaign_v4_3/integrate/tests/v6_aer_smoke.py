@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""v6_aer_smoke.py -- Real offline Qiskit Aer P1 + circuit smoke check on integrated USER_PACKAGE.
+"""v6_aer_smoke.py -- Real offline Qiskit Aer P1 + PRE + Job A/B circuit smoke check
+on integrated USER_PACKAGE/ and campaign_v4_3_DRAFT.json.
 
 Tests (all scratch in --scratch outside the repository, e.g. /tmp/v43_integrate_aer):
-  1. api_smoke.py offline (real Qiskit Aer transpilation + SamplerV2 execution through verified_run.py)
-  2. s3_probe.py offline --job P1 (real Qiskit Aer P1 probe execution & v4.3 F8 6-stat analysis)
-  3. Real Qiskit Aer execution of PRE + Job A circuits built from a throwaway re-blinded instance
-     via integrated USER_PACKAGE (s4a_layout + s4b_prepare + hwlib.make_sampler(..., offline=True))
-  4. hwlib.score_layout exact K-median-x1.5 (176.6 / 90.6 us) verification against integrated DRAFT.
+  1. s2_backend.py --fake  (fake_heavy_hex calibration snapshot via verified_run)
+  2. s4a_layout.py         (T5 placement ranking & sim_region check via verified_run)
+  3. s3_probe.py offline --job P1 (real Qiskit Aer P1 execution + v4.3 F8 6-stat check via verified_run)
+  4. s3c_calib.py offline  (real Qiskit Aer PRE 4-circuit execution + prejob_v41 START verdict via verified_run)
+  5. s4b_prepare.py --fake + s4c_audit.py --job A & B (transpile all 20 circuits + hardened ISA audit via verified_run)
+  6. Real Qiskit Aer SamplerV2 execution of the transpiled Job A ISA circuits (QPY)
+  7. hwlib.score_layout exact K-median-x1.5 (176.6 / 90.6 us) boundary check on integrated DRAFT
 """
 from __future__ import annotations
 
 import argparse
+import glob
 import hashlib
 import importlib.util
 import json
@@ -24,11 +28,15 @@ PY = sys.executable
 HERE = os.path.dirname(os.path.abspath(__file__))
 INT = os.path.dirname(HERE)
 W15 = os.path.dirname(INT)
-R6 = os.path.dirname(W15)
 PKG = os.path.join(W15, "USER_PACKAGE")
 G = os.path.join(PKG, "guide", "ref")
 REG = os.path.join(W15, "campaign_v4_3_DRAFT.json")
 REG_SHA_FILE = os.path.join(W15, "campaign_v4_3_DRAFT.sha256")
+
+
+def sha_file(p: str) -> str:
+    with open(p, "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()
 
 
 def load_py(path, name):
@@ -76,7 +84,6 @@ def main() -> int:
     reg_sha = open(REG_SHA_FILE).read().split()[0]
     reg = json.load(open(REG))
 
-    # Create throwaway re-blinded instance + rehearsal workspace for verified CLI execution
     inst = os.path.join(scr, "inst")
     rc, out = run_cli(os.path.join(PKG, "secrets", "reblind_v4x.py"), "prepare",
                       "--registration", REG, "--registration-sha256", reg_sha, "--out", inst)
@@ -87,18 +94,31 @@ def main() -> int:
     rc, out = run_cli(os.path.join(G, "s0_preflight.py"), "--ws", ws, "--rehearsal",
                       "--instance", inst, "--campaign-sha256", derived_sha)
     assert rc == 0 and "PREFLIGHT OK" in out, out[-1200:]
+    rf_sha = sha_file(os.path.join(ws, "publish", "RUN_FILES.sha256"))
 
     res = {}
 
-    # 1. api_smoke.py offline (real Qiskit Aer via verified_run)
-    rc, out = run_cli(os.path.join(G, "api_smoke.py"), "--ws", ws, "offline")
-    ok_api = rc == 0 and "OFFLINE SMOKE PASS" in out
-    res["api_smoke_offline"] = dict(ok=ok_api, rc=rc, tail=out.strip().splitlines()[-4:])
-    print(f"[{'ok' if ok_api else 'FAIL'}] api_smoke offline: rc={rc}")
+    # 1. s2_backend.py --fake
+    rc, out = run_cli(os.path.join(G, "s2_backend.py"), "--ws", ws, "--fake")
+    snaps = sorted(glob.glob(os.path.join(ws, "operator", "calib_fake_heavy_hex_*.json")))
+    ok_s2 = rc == 0 and len(snaps) == 1
+    res["s2_backend_fake"] = dict(ok=ok_s2, rc=rc, tail=out.strip().splitlines()[-3:])
+    print(f"[{'ok' if ok_s2 else 'FAIL'}] s2_backend --fake: rc={rc}")
+    assert ok_s2, out[-1200:]
 
-    # 2. s3_probe.py offline --job P1 (real Qiskit Aer P1 probe via verified_run)
+    # 2. s4a_layout.py on fake_heavy_hex snapshot
+    rc, out = run_cli(os.path.join(G, "s4a_layout.py"), "--ws", ws, "--snapshot", snaps[0])
+    lc_path = os.path.join(ws, "operator", "layout_choice.json")
+    lc = json.load(open(lc_path)) if os.path.exists(lc_path) else {}
+    ok_s4a = rc == 0 and (lc.get("choice") or {}).get("ok") is True and (lc.get("choice") or {}).get("inside_simulated_region") is True
+    res["s4a_layout_fake"] = dict(ok=ok_s4a, rc=rc, embedding=(lc.get("choice") or {}).get("embedding"),
+                                  tail=out.strip().splitlines()[-3:])
+    print(f"[{'ok' if ok_s4a else 'FAIL'}] s4a_layout: rc={rc}")
+    assert ok_s4a, out[-1200:]
+
+    # 3. s3_probe.py offline --job P1 (real Qiskit Aer P1 probe + v4.3 F8 6-stat)
     rc, out = run_cli(os.path.join(G, "s3_probe.py"), "--ws", ws, "offline", "--job", "P1")
-    p1_off_path = os.path.join(ws, "operator", "probe", "P1_offline_report.json")
+    p1_off_path = os.path.join(ws, "operator", "probe", "P1_report_offline.json")
     p1_rep = json.load(open(p1_off_path)) if os.path.exists(p1_off_path) else {}
     f8 = ((p1_rep.get("report") or {}).get("checks") or {}).get("F8_mcm_readout_control") or {}
     ok_p1 = (
@@ -109,57 +129,70 @@ def main() -> int:
         and sorted((f8.get("counts") or {}).keys()) == ["first_0", "first_1", "fresh_0", "fresh_1", "pooled_0", "pooled_1"]
         and all(v == 0 for v in (f8.get("counts") or {}).values())
     )
-    res["s3_probe_offline_P1"] = dict(
+    res["s3_probe_offline_P1_aer"] = dict(
         ok=ok_p1, rc=rc, verdict=(p1_rep.get("report") or {}).get("verdict"),
         f8_counts=f8.get("counts"), f8_do_not_start_counts=f8.get("do_not_start_counts"),
         tail=out.strip().splitlines()[-3:],
     )
-    print(f"[{'ok' if ok_p1 else 'FAIL'}] s3_probe offline P1: rc={rc}")
+    print(f"[{'ok' if ok_p1 else 'FAIL'}] s3_probe offline P1 (Aer): rc={rc}")
 
-    # 3. Real Qiskit Aer circuit transpilation + execution of Job A (KAT2, KAT3, KF, CALA..CALD) via integrated USER_PACKAGE
+    # 4. s3c_calib.py offline (real Qiskit Aer PRE 4 circuits x 2048 shots + prejob_v41 START)
+    rc, out = run_cli(os.path.join(G, "s3c_calib.py"), "--ws", ws, "offline", "--public-run-files", rf_sha)
+    ok_pre = rc == 0 and "OFFLINE PRE: START" in out
+    res["s3c_calib_offline_PRE_aer"] = dict(ok=ok_pre, rc=rc, tail=out.strip().splitlines()[-3:])
+    print(f"[{'ok' if ok_pre else 'FAIL'}] s3c_calib offline PRE (Aer): rc={rc}")
+
+    # 5. s4b_prepare.py --fake + s4c_audit.py --job A & B (all 20 circuits transpiled + hardened audit)
+    rc_b, out_b = run_cli(os.path.join(G, "s4b_prepare.py"), "--ws", ws, "--fake")
+    rc_aA, out_aA = run_cli(os.path.join(G, "s4c_audit.py"), "--ws", ws, "--job", "A")
+    rc_aB, out_aB = run_cli(os.path.join(G, "s4c_audit.py"), "--ws", ws, "--job", "B")
+    isa_man = json.load(open(os.path.join(ws, "operator", "isa", "isa_manifest.json"))) if rc_b == 0 else {}
+    ok_prep_audit = (
+        rc_b == 0 and rc_aA == 0 and rc_aB == 0
+        and isa_man.get("ok") is True and len(isa_man.get("circuits") or {}) == 20
+        and "SUBMIT_ALLOWED" in out_aA and "SUBMIT_ALLOWED" in out_aB
+    )
+    res["s4b_prepare_and_s4c_audit_AB"] = dict(
+        ok=ok_prep_audit, rc_prepare=rc_b, rc_audit_A=rc_aA, rc_audit_B=rc_aB,
+        n_circuits=len(isa_man.get("circuits") or {}),
+        audit_A_tail=out_aA.strip().splitlines()[-2:],
+        audit_B_tail=out_aB.strip().splitlines()[-2:],
+    )
+    print(f"[{'ok' if ok_prep_audit else 'FAIL'}] s4b_prepare + s4c_audit A/B: rc=({rc_b},{rc_aA},{rc_aB})")
+
+    # 6. Real Qiskit Aer SamplerV2 execution of transpiled Job A ISA circuits (QPY)
+    from qiskit import qpy
     hw = load_py(os.path.join(G, "hwlib.py"), "hwlib")
-    s4b = load_py(os.path.join(G, "s4b_prepare.py"), "s4b_prepare")
     cfg = hw.load_config(ws, verify=False)
     camp, _, _ = hw.load_campaign(cfg)
     backend = hw.fake_heavy_hex_backend()
-    # Pick a valid 5-qubit T5 layout from the fake heavy-hex backend using hw.find_t5_layouts
-    snap = hw.snapshot_backend(backend, "aer_fake_heavy_hex")
-    w = hw.edge_weights_from_qasm(os.path.join(inst, "operator", "circuits"),
-                                  [p["id"] for j in camp["jobs"] if j["name"] == "A" for p in j["pubs"]])
-    layouts = hw.find_t5_layouts(backend, snap, w, hw.settings(camp))
-    assert layouts and layouts[0]["ok"], f"no valid T5 layout found: {layouts[:2]}"
-    best_emb = tuple(layouts[0]["physical_qubits"])
-
-    # Transpile Job A circuits to ISA and run through Aer SamplerV2 (shots=256 smoke for fast exact check)
     jobA = next(j for j in camp["jobs"] if j["name"] == "A")
     isa_pubs = []
     for pub in jobA["pubs"]:
-        qasm_path = os.path.join(inst, "operator", "circuits", f"{pub['id']}.qasm")
-        qc = hw.load_qasm_circuit(qasm_path, pub["id"])
-        isa_qc = s4b.transpile_circuit(qc, backend, list(best_emb), hw.settings(camp))
-        isa_pubs.append((isa_qc, None, 256))
-    sampler, opts = hw.make_sampler(backend, camp, 30, {}, offline=True)
+        with open(os.path.join(ws, "operator", "isa", f"{pub['id']}.qpy"), "rb") as fh:
+            qc = qpy.load(fh)[0]
+        qc.metadata = dict(qc.metadata or {}, id=pub["id"])
+        isa_pubs.append((qc, None, 256))
+    sampler, _opts = hw.make_sampler(backend, camp, 30, {}, offline=True)
     aer_res = sampler.run(isa_pubs).result()
     pub_checks = []
     for pub, pr in zip(jobA["pubs"], aer_res):
         regs = [k for k in ("ca", "cb") if hasattr(pr.data, k)]
-        n_sh = pr.data.ca.num_shots if hasattr(pr.data, "ca") else 0
+        n_sh = int(pr.data.ca.num_shots) if hasattr(pr.data, "ca") else 0
         pub_checks.append(dict(role=pub["role"], regs=regs, shots=n_sh, ok=(regs == ["ca", "cb"] and n_sh == 256)))
-    ok_circ = len(pub_checks) == len(jobA["pubs"]) and all(c["ok"] for c in pub_checks)
-    res["aer_jobA_circuits_smoke"] = dict(
-        ok=ok_circ, n_pubs=len(pub_checks), layout_ok=layouts[0]["ok"],
-        layout_inside_sim_region=layouts[0]["inside_simulated_region"],
-        all_pubs_have_ca_cb_256=ok_circ,
-    )
-    print(f"[{'ok' if ok_circ else 'FAIL'}] aer_jobA_circuits_smoke: {len(pub_checks)} pubs")
+    ok_aer_A = len(pub_checks) == len(jobA["pubs"]) and all(c["ok"] for c in pub_checks)
+    res["aer_jobA_isa_circuits_smoke"] = dict(ok=ok_aer_A, n_pubs=len(pub_checks), all_pubs_ca_cb_256=ok_aer_A)
+    print(f"[{'ok' if ok_aer_A else 'FAIL'}] aer_jobA_isa_circuits_smoke: {len(pub_checks)} pubs")
 
-    # 4. hwlib.score_layout exact K-median-x1.5 (176.6 / 90.6) check on integrated DRAFT
+    # 7. hwlib.score_layout exact K-median-x1.5 (176.6 / 90.6) check on integrated DRAFT
     emb = (2, 3, 4, 16, 23)
     wt = {"2-3": 100.0, "3-4": 100.0, "3-16": 100.0, "16-23": 30.0}
+
     def mk_snap(t1, t2):
         qs = {str(q): dict(t1_us=t1, t2_us=t2, measure_error=0.0225, sx_error=3.75e-4, x_error=3.75e-4) for q in emb}
         es = {k: dict(error=3.345e-3, duration_s=68e-9) for k in wt}
         return dict(qubits=qs, edges=es)
+
     r_x15 = hw.score_layout(mk_snap(265.0 / 1.5, 136.0 / 1.5), emb, wt, hw.settings(reg))
     r_edge = hw.score_layout(mk_snap(176.6, 90.6), emb, wt, hw.settings(reg))
     r_below = hw.score_layout(mk_snap(176.59, 90.59), emb, wt, hw.settings(reg))
