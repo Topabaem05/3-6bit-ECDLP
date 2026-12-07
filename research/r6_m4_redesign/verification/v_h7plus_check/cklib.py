@@ -379,13 +379,13 @@ def build_aer(ops, prm, variant="ok"):
             qc.reset(5)
             if theta > 0:
                 qc.ry(theta, 5)
-            qc.cx(q, 5)
-            qc.measure(5, rec[b])
-            qc.append(deph, [q])
             if variant == "wrong_post":
-                with qc.if_test((rec[b], 1)):
-                    qc.x(q)
-                qc.measure(q, rec[b])     # overwrite record with the (flipped) system bit -> record == post state
+                qc.cx(5, q)               # coin flips the SYSTEM bit and the record reads it: post state == record
+                qc.measure(q, rec[b])
+            else:
+                qc.cx(q, 5)
+                qc.measure(5, rec[b])
+                qc.append(deph, [q])
             clk[q] += prm["t_meas"]
             bt[b] = clk[q]
         elif k == "if":
