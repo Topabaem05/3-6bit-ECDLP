@@ -38,7 +38,7 @@ def delivered_r11():
             if s != st or fid.startswith("CAL"):
                 continue
             Q = np.asarray(z[name], float).ravel()
-            tv = {d: 0.5 * np.abs(Q - P).sum() for d in Pid}
+            tv = {d: 0.5 * np.abs(Q - Pd).sum() for d, Pd in Pid.items()}
             best = min(tv, key=tv.get)
             Qm = Q.reshape(16, 16)
             mi = float((Q * np.log(np.clip(Q, 1e-300, None) / np.outer(Qm.sum(1), Qm.sum(0)).ravel())).sum())
