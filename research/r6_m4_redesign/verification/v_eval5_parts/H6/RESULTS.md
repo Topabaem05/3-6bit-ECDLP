@@ -27,6 +27,7 @@
 | 시작 2026-12-07T16:47:33Z | `6a727ddac8c7ee1c7619869e24a977f2681a53b5a1e8ab922ef6bca896527df3` | `start_sha.json` (공개 파일 `campaign_v4_2.sha256`과 같음) |
 | 각 실행 끝 | 같음 | `out/*.json`의 `registration_sha256_end` |
 | 끝 2026-12-07T17:00:31Z | 같음 | `end_sha.json` (`equal_start` true) |
+| 문서 작성과 scratch 정리 뒤 2026-12-07T17:03:01Z | 같음 | `shasum -a 256` (COMMANDS.md §9 뒤) |
 
 ## 2. 정적 확인 (`h6_static.py` → `out/static.json`)
 
