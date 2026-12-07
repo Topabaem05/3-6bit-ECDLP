@@ -130,6 +130,26 @@ def main():
     # canaries: per-bit error 6 % (K-median x2 readout 3 % + relaxation 3 %), 8 and 10 record bits
     out["canary_log10_bound"] = {"8bits_p0.06": canary_log10_bound(8, 0.06), "10bits_p0.06": canary_log10_bound(10, 0.06)}
     print("canary", out["canary_log10_bound"])
+    # order guard on honest i.i.d. row order at the selected N (x1.5): KF and the weakest key, 100 tables each
+    import c2_margins as C2
+    og = {}
+    rng = np.random.default_rng(CL.seed_of("c4|order_guard"))
+    for name, keys, N, r, m in (("r13_m44_K-median_x1.5_B80.5", ["KF", 2, 5, 11], 12288, 13, 4),
+                                ("r13_m44_K-good_x1.5_B80.5", ["KF", 2, 5], 2048, 13, 4)):
+        laws = C2.load_group(name)
+        for k in keys:
+            Q = np.clip(laws[k], 0, None)
+            Q = Q / Q.sum()
+            fl = sum(order_guard(rng.choice(len(Q), size=N, p=Q), 1 << m, 1 << m) for _ in range(100))
+            og[f"{name}|{k}|N{N}"] = f"{fl}/100"
+    dl = C2.delivered_r11()["K-median-x1.5"]
+    for k in ("KF", 7, 2):
+        Q = np.clip(dl[k], 0, None)
+        Q = Q / Q.sum()
+        fl = sum(order_guard(rng.choice(256, size=6144, p=Q), 16, 16) for _ in range(100))
+        og[f"r11_delivered_x1.5|{k}|N6144"] = f"{fl}/100"
+    out["order_guard_flags"] = og
+    print("order guard", og)
     json.dump(out, open(os.path.join(CL.OUT, "c4_budget.json"), "w"), indent=1)
 
 
