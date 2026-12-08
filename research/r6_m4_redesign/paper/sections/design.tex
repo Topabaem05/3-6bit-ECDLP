@@ -42,8 +42,8 @@ The compiler used for the judged design takes only the coordinates of the curve,
 It forms the stage constants with \compileDoublings{} point doublings, computes for each stage the
 translation table $\ell\mapsto\mathrm{label}(P_\ell+C)$ (\compileEcAdds{} point additions per
 key in total), and uses the table itself as the key into a fixed library of \libBlocks{}
-verified blocks (one per translation table and placement, \libTables{} tables), whose file is
-pinned by its sha256. The register
+verified blocks (one per translation table and placement, \libTables{} tables), whose integrity is
+cryptographically pinned. The register
 placement is the one with the smallest (total CZ, total CZ depth) over the \numPlacements{}
 placements, ties broken by the placement tuple, which is a public function of the tables. The
 compiled circuits are bit-for-bit identical to the \Ldirect{} circuits assembled in the first
@@ -62,7 +62,7 @@ first-iteration ones for all \numKeys{} keys, so the resource counts and noisy l
 first-iteration \Hdirect{} circuits carry over; the M4H verifier checked that each delivered file
 is the compilation of exactly one key.
 
-The final verifier session (V-eval2) re-ran the \Ldirect{} compiler under instrumentation for all
+An independent verification session re-ran the \Ldirect{} compiler under instrumentation for all
 \numKeys{} keys and
 recorded \vevalTwoGQComparisons{} comparisons between $G$-derived and $Q$-derived points and no
 mixed $G$/$Q$ arithmetic, and its detector caught \vevalTwoViolDetected{} of
@@ -162,10 +162,12 @@ applies H, the controlled point addition, feed-forward phase corrections conditi
 bits of the same register, H, a mid-circuit measurement and a conditional reset; gate positions
 are illustrative and middle stages are elided. (b) Certification pipeline designed for blinding:
 a known-answer gate with canary calibration circuits, a shot number fixed before any target data
-(from KAT data by a rule in v3, in advance in v4), target circuits under new random file IDs, \ruleS{} applied mechanically by an analyst, and a
+(from KAT data by a rule in the adaptive campaign, or fixed in advance in the hardware protocol),
+target circuits under new random file IDs, \ruleS{} applied mechanically by an analyst, and a
 referee holding the sealed file-to-key map. New IDs alone do not blind the analyst; blinding also
-needs an analyst who receives only allow-listed files, which the v3 tools cannot provide
-(Section~\ref{sec:limits}). The STOP branch is simplified: in campaign v3 a KAT that is not
+needs an analyst who receives only allow-listed files, which the adaptive-campaign prototype tools
+cannot provide (Section~\ref{sec:limits}). The STOP branch is simplified: in the adaptive campaign
+a KAT that is not
 certified in Job A first triggers the re-run A$'$, and only a failure there stops the campaign
 (Section~\ref{sec:results:campaign}). \RuleS{} uses $\alpha_1=\alphaOne$, $\alpha_2=\alphaTwo$; the per-key bound
 \boundPerKey{} holds only for data laws in classes (i) or (ii). Building the oracle enumerates

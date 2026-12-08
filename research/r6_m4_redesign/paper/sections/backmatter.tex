@@ -1,63 +1,45 @@
-% sections/backmatter.tex -- v1.1 concise acknowledgments and data/code availability
+% sections/backmatter.tex -- clean acknowledgments and data/code availability (no software/commit version tags)
 \section*{Acknowledgments}
-Early simulation engineering, independent verification tracks, figure generation, and drafting
-used cross-model AI-agent sessions under the first author's direction: \vfrAuthorModel{} through
-campaign v4.2 (with a read-only \fblModel{} review of v4.1 and \path{THEOREM_v4_2.md}),
-\vfrVerifierModel{} for v4.3--v4.3.2 and R9 after a usage-limit handoff on \vfrDate{}, and
-cross-model \texttt{Claude Sonnet}, \texttt{Codex}, and \texttt{Gemini} sessions (zero same-model
-self-verification) for R10 physics closure, A2 reconciliation, and V-eval9 (full provenance in
-Appendix~\ref{app:history}). The v1.1 manuscript, all three live hardware return archives, and the
-\LeanFour{} formalization have been reviewed by the first author (Choi Min Wook); independent
-external peer review has not yet occurred. The figure style follows the conventions of
-figures4papers by Chen Liu (CC BY-NC 4.0) via an independent implementation. Public-claim code was
-read as text and never executed. The only jobs submitted to quantum hardware are the three live
-\Kingston{} executions of Section~\ref{sec:hardware:live} (\hwAllCumUsage~s cumulative QPU time),
-run under the author's operator account with credentials kept outside the repository.
+Simulation engineering, independent verification tracks, figure generation, and drafting used
+cross-model AI-agent sessions under the first author's direction. The manuscript, all three live
+hardware return archives, and the \LeanFour{} formalization have been reviewed by the first author
+(Choi Min Wook); independent external peer review has not yet occurred. The figure style follows
+the conventions of figures4papers by Chen Liu (CC BY-NC 4.0) via an independent implementation.
+Public-claim code was read as text and never executed. The only jobs submitted to quantum hardware
+are the three live \Kingston{} executions of Section~\ref{sec:hardware:live} (\hwAllCumUsage~s
+cumulative QPU time), run under the author's operator account with credentials kept outside the
+repository.
 
 \section*{Data and code availability}
 All public code, sanitized hardware archives, simulation evidence, and the \LeanFour{}
-formalization reside in the project repository (paths below are relative to \path{research/}); an
-archival persistent identifier will be minted upon journal submission.
+formalization reside in the project repository; an archival persistent identifier will be minted
+upon journal submission.
 \begin{itemize}
-\item \emph{Live hardware runs on \Kingston{} (Section~\ref{sec:hardware:live}):} frozen
-  registrations \path{r6_m4_redesign/w19_campaign_v4_4_1/} (v4.4.1),
-  \path{r6_m4_redesign/w21_campaign_v4_4_2/} (\AmendTwo{}, v4.4.2; with
-  \path{theory/THEOREM_v4_4_2.md}), and \path{r6_m4_redesign/w23_campaign_v4_4_2_conf/}
-  (prospective confirmatory v4.4.2-conf); sanitized public return archives
-  \path{r6_m4_redesign/w20_hardware_attempt1_v4_4_1/},
-  \path{r6_m4_redesign/w22_hardware_run_v4_4_2/}, and
-  \path{r6_m4_redesign/w24_hardware_replication_v4_4_2/}, each with \texttt{SHA256SUMS},
-  \texttt{leakscan\_public.json}, and \texttt{sigma\_hygiene.json}. Public timestamped GitHub Gist
-  records (instance and attempt pairs):
+\item \emph{Live hardware runs on \Kingston{} (Section~\ref{sec:hardware:live}):} frozen protocol
+  registrations and sanitized public return archives (each verified by file checksums, leak scan,
+  and $\sigma$-hygiene scan) reside under \path{research/r6_m4_redesign/}. Public timestamped
+  GitHub Gist records (instance and attempt pairs):
   \url{https://gist.github.com/Topabaem05/bf4759b363d6e7c8746db7d1a15816be} and
-  \url{https://gist.github.com/Topabaem05/c8826c5380f52c79703ef7611b1c8892} (v4.4.1);
+  \url{https://gist.github.com/Topabaem05/c8826c5380f52c79703ef7611b1c8892} (initial execution);
   \url{https://gist.github.com/Topabaem05/db91742ceaea70d3e0a4c213623cc120} and
-  \url{https://gist.github.com/Topabaem05/39ff7f5efbad4142b7eb0d4fdc92bc90} (v4.4.2);
+  \url{https://gist.github.com/Topabaem05/39ff7f5efbad4142b7eb0d4fdc92bc90} (amended execution);
   \url{https://gist.github.com/Topabaem05/9338a9f6fa977b8c623ba14021f8351f} and
-  \url{https://gist.github.com/Topabaem05/e3986988522244b9f4068520be3b489b} (v4.4.2-conf).
-\item \emph{Machine-checked \LeanFour{} formalization:} \path{r6_m4_redesign/formal_paper/}
-  (\texttt{formal-papers} layout, four independent Lean modules, statement-to-declaration map in
-  \path{README.md}, \path{formalization.yaml}).
-\item \emph{Simulation campaigns, circuit synthesis, and robustness studies:} specifications and
-  milestone records \path{r6_m4_redesign/SPEC.md}, \path{r6_m4_redesign/SPEC_v4.md},
-  \path{r6_m4_redesign/MILESTONE.md}, and \path{r6_m4_redesign/MILESTONE_H.md};
-  device data and QPU model \path{r5_context/}; baseline audit \path{r1_qasm_audit/}; synthesis and
-  M4R tracks \path{r6_m4_redesign/w1a_direct/}--\path{w7_campaign/};
-  M4H and v4.1--v4.4 frozen tracks \path{r6_m4_redesign/w8_hdirect/}--\path{w18_campaign_v4_4/}
-  and \path{r6_m4_redesign/kf_gap/};
-  verification tracks \path{r6_m4_redesign/verification/}; out-of-model studies
-  \path{r9_robustness/} and \path{r10_physics_closure/}.
+  \url{https://gist.github.com/Topabaem05/e3986988522244b9f4068520be3b489b} (confirmatory
+  replication).
+\item \emph{Machine-checked \LeanFour{} formalization:} \path{research/r6_m4_redesign/formal_paper/}
+  (four independent Lean modules and statement-to-declaration map).
+\item \emph{Simulation campaigns, circuit synthesis, and robustness studies:}
+  \path{research/r6_m4_redesign/} (specifications, block synthesis, adaptive and fixed-shot
+  campaigns, verification tracks), \path{research/r5_context/} (device calibration and QPU model),
+  \path{research/r1_qasm_audit/} (baseline circuit audit), \path{research/r9_robustness/}, and
+  \path{research/r10_physics_closure/}.
 \item \emph{Public-claim re-evaluation, frontier, and literature verification:}
-  \path{r8_followup/} (\path{REPORT_F1.md}, \path{DATA_SOURCES.md},
-  \path{reconcile_f1b_geoalpine/}, \path{frontier_curves/}, \path{frontier_stats/},
-  \path{verification_f1/}, \path{verification_f1b/}); \path{r7_literature/}
-  (\path{refs.json}, \litDoiVerified/\litCount{} DOI-verified; \path{PRIOR_ART_CHECK.md};
-  \path{prior_art/}).
-\item \emph{Reproducible manuscript pipeline:} \path{r6_m4_redesign/paper/}
-  (\path{scripts/make_numbers.py}, \path{numbers.tex}, \path{numbers_manifest.json},
-  \path{figures/manifest.json}, \path{scripts/build_all.sh}).
+  \path{research/r8_followup/} and \path{research/r7_literature/}
+  (\litDoiVerified/\litCount{} entries DOI-verified).
+\item \emph{Reproducible manuscript pipeline:} \path{research/r6_m4_redesign/paper/}
+  (automated evidence extraction, figure scripts, and static LaTeX checks).
 \end{itemize}
 Operator-side and referee-sealed directories of the live runs remain outside the repository; earlier
-simulation directories that pair simulation IDs with keys are treated as exposed and are never used
-for hardware blinding. The manuscript directory records only key paths and aggregate values with no
-file-ID-to-key mapping.
+simulation directories that pair simulation identifiers with keys are treated as exposed and are
+never used for hardware blinding. The manuscript directory records only key paths and aggregate
+values with no file-ID-to-key mapping.

@@ -6,9 +6,9 @@ For every circuit and noise setting we compute the exact law of the \numCells{} 
 a branch density-matrix simulator that follows each mid-circuit outcome as a separate branch
 (\path{r1_qasm_audit/dmsim.py}, written in an earlier audit track of this project). Monte Carlo
 enters only when certification is simulated: shot tables are drawn multinomially from the exact
-law and \ruleS{} is applied to each table. The final verifier session (V-eval2) recomputed the
-exact laws from the exported circuit files with its own circuit walker and schedule and with the
-density-matrix code of the first verifier session (V-eval), not with dmsim.
+law and \ruleS{} is applied to each table. An independent verification session recomputed the
+exact laws from the exported circuit files with its own circuit walker and schedule and with a
+separate density-matrix implementation, not with dmsim.
 
 \paragraph{Noise model (assumptions).}
 All parameters are assumptions based on public calibration data for an IBM Heron~r2 device
@@ -67,12 +67,12 @@ For each design, setting and key we estimate $\Pcert(N)$ from independent tables
 verifier's fixed-$N$ runs) and report the worst-key $\NNinety$ and $\NNinetyNine$, the smallest
 $N$ at which every key reaches $\Pcert\ge\critDpcert$ or $\Pcert\ge\pNNinetyNine$, located by
 bisection. Campaign
-operating characteristics simulate the whole registered campaign-v3 procedure (KAT gate, shot
+operating characteristics simulate the whole registered adaptive-campaign procedure (KAT gate, shot
 rule, budget cap, target job) \campaignTrials{} times per scenario, drawing every table from the
 exact laws.
 
 \paragraph{Aer cross-check.}
-The verifier session V-eval2 re-simulated the delivered circuits with \texttt{qiskit-aer}
+An independent verification session re-simulated the delivered circuits with \texttt{qiskit-aer}
 (density-matrix method with \texttt{if\_else}) from the exported OpenQASM~3 files, with its own
 circuit loader, schedule and readout-error construction. While building its own Aer path for
 criterion G, the producer found that Aer's shot branching combined with a \texttt{NoiseModel}

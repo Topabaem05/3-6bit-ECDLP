@@ -11,8 +11,8 @@ Section~\ref{sec:hardware:live}).
 Sections~\ref{sec:results:package}--\ref{sec:results:verify} report milestone M4R. The last two
 subsections report follow-up F1, outside milestone M4R: a re-evaluation of published small-key
 claims (Section~\ref{sec:results:prior}) and an initial, not independently verified prediction of
-how far the method could scale (Section~\ref{sec:results:frontier}). Milestone M4H for campaign
-v4 through frozen v4.4 is reported in Section~\ref{sec:hardware}.
+how far the method could scale (Section~\ref{sec:results:frontier}). The fixed-shot hardware
+protocol is reported in Section~\ref{sec:hardware}.
 
 \subsection{Why the original circuit cannot be certified}\label{sec:results:package}
 
@@ -43,7 +43,7 @@ reached}: criteria C, D, E and G held (Aer agreement within \vevalOneDEtaHdirect
 were only conditional because the R-variant blocks do not meet the ``all basis states''
 wording. The orchestrating agent then changed the judged design to \Ldirect{} and the
 certification rule to \ruleS{} (decisions 1--4 of Appendix~\ref{app:decisions}), and the second
-iteration produced the evidence below. A separate verifier session (V-eval2), which rebuilt the
+iteration produced the evidence below. An independent verification session, which rebuilt the
 circuit loader, ideal laws, schedule, \ruleS{} and the Aer circuits with its own code, judged all
 seven criteria met (Table~\ref{tab:criteria}). Its code was not fully separate from earlier code:
 it reused the producer's signal-fraction estimator, and it computed the exact noisy laws with the
@@ -53,7 +53,7 @@ simulator dmsim.
 \begin{table}[t]
 \centering
 \caption{Milestone M4R criteria (abridged) and the values that decided the second verdict for
-\Ldirect{}~\TFive{}~\cfg{} with \ruleS, as judged by the verifier session V-eval2. \simcaveat}
+\Ldirect{}~\TFive{}~\cfg{} with \ruleS, as judged by independent verification. \simcaveat}
 \label{tab:criteria}
 \small
 \begin{tabular}{p{0.04\linewidth}p{0.38\linewidth}p{0.5\linewidth}}
@@ -73,7 +73,7 @@ C & Noiseless record law within total variation distance \critCtvd{} of~\eqref{e
   \numDelivered{} files and three simulation paths \\
 D & At \Kmedian, every key certified with $\Pcert\ge\critDpcert$ within the budget of E;
   $\ge\critDtrials$ trials per key & smallest $\Pcert$ over keys \vevalMinPSixK{} at
-  $N=\rlNDevalVevalTwo$ (\vevalTrialsPerKey{} trials per key); the registered v3 campaign
+  $N=\rlNDevalVevalTwo$ (\vevalTrialsPerKey{} trials per key); the registered adaptive campaign
   certifies all keys with probability \vevalProtocolPAll{} (decision 3) \\
 E & Modelled QPU time of targets, KATs and calibration $\le$ \critEpct\% of \critEtotalS~s &
   worst allowed path \rlVevalQpuWorstBase~s including \calShotsWorst{} calibration shots
@@ -106,7 +106,8 @@ list of curve points remain, and a literal reading of ``no $Q$ comparison'' woul
 Decision~7 reads ``the recommended design'' in G as the judged design \Ldirect, whereas this
 paper recommends \Hdirect{} for hardware; \Hdirect{} met G under \ruleR{} in the first
 iteration, and its Aer comparison under \ruleS{} was not part of M4R. For the newly compiled
-\Hdirect{} circuits of campaign v4 that comparison is criterion H7 of milestone M4H, judged
+\Hdirect{} circuits of the fixed-shot hardware protocol, that comparison is criterion H7 of
+milestone M4H, judged
 \MfourHHSevenVerdict{} (Section~\ref{sec:hardware:results}).
 
 \subsection{Power of rule S}\label{sec:results:power}
@@ -151,16 +152,16 @@ Setting & $\NNinety$ & $\NNinetyNine$ & $\NNinety$ & $\NNinetyNine$ \\
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig3_power.pdf}
-\caption{Power of \ruleS{} (frozen pre-registration v2, $\alpha_1=\alphaOne$, $\alpha_2=\alphaTwo$):
+\caption{Power of \ruleS{} (baseline pre-registration, $\alpha_1=\alphaOne$, $\alpha_2=\alphaTwo$):
 probability that the true key is certified versus shots per key under (a) \Kmedian{} and (b)
 \Klayered{} noise. Thin lines join each key's Monte Carlo estimates (\powerTrialsPerPoint{}
 trials per point), interpolated linearly in $\log N$; bold lines are the pointwise minimum of
 these interpolated curves over keys, without extrapolation beyond the simulated points. Diamonds
 mark the worst-key $\NNinety$ (\Ldirect{} \nNinetyLdirectKmedian{} and \nNinetyLdirectKlayered;
 \Hdirect{} \nNinetyHdirectKmedian{} and \nNinetyHdirectKlayered). Dashed line: criterion D
-($\Pcert\ge\critDpcert$); dotted line: the fixed $\NT=\numHDirectFixedNT$ that decision H-D1
-chose for the \Hdirect{} campaign v4 (registered; Section~\ref{sec:hardware:protocol}); triangles: $\NT$ values
-chosen by the \Ldirect{} campaign-v3 rule in \campaignTrials{} simulated campaigns; stars: the
+($\Pcert\ge\critDpcert$); dotted line: the fixed $\NT=\numHDirectFixedNT$ chosen for the
+\Hdirect{} hardware protocol (Section~\ref{sec:hardware:protocol}); triangles: $\NT$ values
+chosen by the \Ldirect{} adaptive rule in \campaignTrials{} simulated campaigns; stars: the
 verifier's independent worst-key estimates for \Ldirect{} at \Kmedian. In-sample power.
 \simcaveat}
 \label{fig:power}
@@ -182,7 +183,7 @@ not shown to lie in class (i) or (ii). \simcaveat}
 \label{fig:margins}
 \end{figure}
 
-\subsection{Campaign v3: procedure, operating characteristic and budget}\label{sec:results:campaign}
+\subsection{Adaptive campaign: procedure, operating characteristic and budget}\label{sec:results:campaign}
 
 \paragraph{Procedure.}
 The registered adaptive campaign for \Ldirect{} has an optional usage-probe stage (jobs P1--P3),
@@ -231,19 +232,19 @@ only, no KAT gate; \rlFixedTrialsLdirect{} simulated runs) \Ldirect{} certifies 
 
 \begin{table}[t]
 \centering
-\caption{Probability that all \numKeys{} targets are certified. ``v3'' is the registered
+\caption{Probability that all \numKeys{} targets are certified. ``Adaptive'' is the registered
 adaptive \Ldirect{} campaign including the KAT gate, shot rule and cap (\campaignTrials{}
 campaigns per scenario). ``Fixed'' columns simulate the targets only, without a KAT gate, at a
 fixed $N$ per key, with \rlFixedTrialsLdirect{} (\Ldirect) and \rlFixedTrialsHdirect{}
 (\Hdirect) simulated runs per scenario, so the four printed decimals overstate their
-resolution. The \Hdirect{} column uses the fixed $\NT$ of campaign v4 and the first-iteration
-\Hdirect{} circuits; the end-to-end value of the registered v4 procedure with the newly compiled
-circuits is milestone criterion H3 (Section~\ref{sec:hardware:results}). \simcaveat}
+resolution. The \Hdirect{} column uses the fixed $\NT$ of the hardware protocol and the
+first-iteration \Hdirect{} circuits; the end-to-end value of the fixed-shot procedure with the
+newly compiled circuits is milestone criterion H3 (Section~\ref{sec:hardware:results}). \simcaveat}
 \label{tab:oc}
 \small
 \begin{tabular}{lccc}
 \toprule
-Scenario & \Ldirect{} v3 & \Ldirect, $N=\nGridOneSixThreeEightFour$ & \Hdirect, $N=\numHDirectFixedNT$ \\
+Scenario & \Ldirect{} adaptive & \Ldirect, $N=\nGridOneSixThreeEightFour$ & \Hdirect, $N=\numHDirectFixedNT$ \\
 \midrule
 \Kmedian & \pAllTenKmedian & \pAllTenFixedLdirectKmedianNOneSixThreeEightFour & \pAllTenFixedHdirectKmedian \\
 \Klayered & \pAllTenKlayered & \pAllTenFixedLdirectKlayeredNOneSixThreeEightFour & \pAllTenFixedHdirectKlayered \\
@@ -271,14 +272,16 @@ and \perShotThrPubFiveS~ms at \qpuOverheadPess~s, the worst path exceeds the lim
 per-shot cost on record, \rlShotCostRFiveLo--\rlShotCostRFiveHi~ms, exceeds all four thresholds.
 It is neither a measurement nor a model value: it is implied by the per-job seconds of the
 original package's job plan, whose origin the context audit (R5) could not trace. If it applied,
-the worst allowed v3 path would exceed the limit. Moreover, the per-job
-\texttt{max\_execution\_time} caps registered in v3, which are what actually stops spending, were
+the worst allowed adaptive path would exceed the limit. Moreover, the per-job
+\texttt{max\_execution\_time} caps registered in the adaptive campaign, which are what actually
+stops spending, were
 set with a margin above the pessimistic per-PUB prediction: \maxExecPOne, \maxExecPTwo,
 \maxExecPThree, \maxExecA{} and \maxExecAprime~s for the probes, A and A$'$ (\maxExecPreBSum~s in
 total) and \maxExecJobBMin~s to \maxExecJobBFortyK~s for Job B, depending on $\NT$. Summed over
 the probes, A, A$'$ and B, the caps reach \capSumAtTwentyK~s at $\NT=\nGridTwoZeroFourEightZero$,
 above the \critElimitS~s limit, and \capSumAtCap~s at the cap, above the whole \critEtotalS~s
-budget. Campaign v4 makes the caps the binding budget: its two caps sum to \rhCapSum~s
+budget. The fixed-shot hardware protocol makes the caps the binding budget: its two baseline caps
+sum to \rhCapSum~s
 (criterion H4, judged \MfourHHFourVerdict; Section~\ref{sec:hardware:protocol}).
 
 \paragraph{Fixed-$N$ alternatives.}
@@ -297,7 +300,8 @@ per PUB, with \durHdirectMax~$\mu$s and \durHdirectPess~$\mu$s circuits). That p
 with \rlKatShotsHdirPlan{} shots; at \xf{\facOnePtFive} KAT key \rlKatWeakKey{} is then
 certified with probability \rlKatWeakP, so a gate that requires both KATs to pass would let only
 about \rlKatGatePassPct{} of such campaigns through (estimate in the internal report). Campaign
-v4 runs the KATs with \vFourJobAShots{} shots (Section~\ref{sec:hardware:protocol}). These
+the fixed-shot protocol runs the KATs with \vFourJobAShots{} shots
+(Section~\ref{sec:hardware:protocol}). These
 \Hdirect{} rows simulate the targets only and use the first-iteration \Hdirect{} circuits; the
 end-to-end behaviour with the KAT gate is criterion H3 of milestone M4H
 (Section~\ref{sec:hardware:results}).
@@ -307,9 +311,9 @@ end-to-end behaviour with the KAT gate is criterion H3 of milestone M4H
 \includegraphics[width=\linewidth]{figures/fig5_campaign.pdf}
 \caption{Campaign operating characteristic and budget (simulated on exact laws). (a) Probability
 that all \numKeys{} targets are certified per scenario for the registered \Ldirect{} adaptive
-campaign v3 (\campaignTrials{} campaigns per scenario), for \Ldirect{} with fixed $N$, and for
-\Hdirect{} with the fixed $\NT=\numHDirectFixedNT$ that decision H-D1 chose and campaign v4
-registered; fixed-$N$ rows simulate the targets only (\rlFixedTrialsLdirect{} runs
+adaptive campaign (\campaignTrials{} campaigns per scenario), for \Ldirect{} with fixed $N$, and
+for \Hdirect{} with the fixed $\NT=\numHDirectFixedNT$ registered in the fixed-shot hardware
+protocol; fixed-$N$ rows simulate the targets only (\rlFixedTrialsLdirect{} runs
 per scenario for \Ldirect, \rlFixedTrialsHdirect{} for \Hdirect). The adaptive campaign stops
 without certifying (no false certification) from \xf{\facOnePtFive} on, mainly because the KAT
 escalation does not certify. The false-certification
@@ -334,7 +338,8 @@ separation is partial (Section~\ref{sec:results:verdict}).
 by line and the rule re-implemented, with \vproofDecisionDisagree{} frozen-decision disagreements
 on \vproofTables{} tables, and the bound was probed at loose levels without violation.
 
-\paragraph{Final verifier (V-eval2).} Besides the criteria of Table~\ref{tab:criteria}, V-eval2
+\paragraph{Independent evaluation.} Besides the criteria of Table~\ref{tab:criteria}, the
+independent verifier
 computed exact noisy laws with the first verifier's density-matrix code (not dmsim) and
 re-simulated all \numDelivered{} delivered files with its own Aer circuits. At the campaign shot
 counts the certification probabilities from Aer tables and from exact laws differ by at most
@@ -629,7 +634,7 @@ $r=\rnrFrMaxROpt$ (\Kmedian: $N=\rnrFrROptN$, break-even $c^*=\rnrFrROptCStarS$~
 \Kgood: $N=\rnrFrROptKgoodN$, $c^*=\rnrFrROptKgoodCStar$~ms), dropping to $r=\rnrFrMaxRCStar$ on
 \Kmedian{} if $c^*\ge\rnrFrCStarThr$~ms is required; verified blocks ($B_{\mathrm{cons}}$) are
 infeasible even at $r=\rnrFrMaxROpt$ (limiting to $r=\rnrFrMaxRCStar$), and $r\ge\rnrFrRInfeas$ is
-infeasible across all designs. The same R9 study also ruled out fixed-$N$ \Ldirect{} (Decision H-D3)
+infeasible across all designs. The same robustness study also ruled out fixed-$N$ \Ldirect{}
 as a practical fallback: at $N=\numHDirectFixedNT$ it fails two of three H3 thresholds (\Klayered{}
 \rnrLdKlayChk{} checker / \rnrLdKlayProd{} producer; \Kx{\facOnePtFive} \rnrLdX), and the first
 shot count meeting \Kx{\facOnePtFive} ($N=\rnrLdFirstN$, success \rnrLdFirstPChk) yields a

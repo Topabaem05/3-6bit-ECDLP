@@ -68,11 +68,11 @@ def main():
     kfa3 = [t for t in tables(rec, W24 + "decode_A.json") if t["role"] == "kf"][0]
 
     cb0 = [
-        ("v4.4.1\nJob A\n(q71)", kfa1["marginal_collapse_guard"]["bit_rates"][4], fl.PALETTE["red_strong"]),
-        ("v4.4.2\nJob A\n(q71)", kfa2["marginal_collapse_guard"]["bit_rates"][4], fl.PALETTE["blue_secondary"]),
-        ("v4.4.2\nJob B\n(q71)", kfb2["marginal_collapse_guard"]["bit_rates"][4], fl.PALETTE["blue_secondary"]),
-        ("v4.4.2-conf\nJob A\n(q3)", kfa3["marginal_collapse_guard"]["bit_rates"][4], fl.PALETTE["green_3"]),
-        ("v4.4.2-conf\nJob B\n(q3)", kfb3["marginal_collapse_guard"]["bit_rates"][4], fl.PALETTE["green_3"]),
+        ("Initial run\nJob A\n(q71)", kfa1["marginal_collapse_guard"]["bit_rates"][4], fl.PALETTE["red_strong"]),
+        ("Amended run\nJob A\n(q71)", kfa2["marginal_collapse_guard"]["bit_rates"][4], fl.PALETTE["blue_secondary"]),
+        ("Amended run\nJob B\n(q71)", kfb2["marginal_collapse_guard"]["bit_rates"][4], fl.PALETTE["blue_secondary"]),
+        ("Confirmatory\nJob A\n(q3)", kfa3["marginal_collapse_guard"]["bit_rates"][4], fl.PALETTE["green_3"]),
+        ("Confirmatory\nJob B\n(q3)", kfb3["marginal_collapse_guard"]["bit_rates"][4], fl.PALETTE["green_3"]),
     ]
 
     g = rec.json(GC)
@@ -121,7 +121,7 @@ def main():
         color="#1A237E",
         ms=5.2,
         zorder=5,
-        label="min pair log e-value (v4.4.2, q71)",
+        label="min pair log e-value (amended, q71)",
     )
     axa.plot(
         [x + w / 2 for x, v in zip(xs, pw3) if v == v],
@@ -130,7 +130,7 @@ def main():
         color=fl.PALETTE["violet"],
         ms=5.2,
         zorder=5,
-        label="min pair log e-value (v4.4.2-conf, q3)",
+        label="min pair log e-value (confirmatory, q3)",
     )
     axa.axhline(
         THR2,
@@ -160,9 +160,9 @@ def main():
     hl = [h for h in axa.get_lines() if h.get_label() and not h.get_label().startswith("_")]
     axa.legend(
         handles=[
-            Patch(facecolor=fl.PALETTE["blue_secondary"], label="v4.4.2 targets (58,71,72,70,69): 10/10"),
-            Patch(facecolor=fl.PALETTE["green_3"], label="v4.4.2-conf targets (4,3,16,2,1): 10/10"),
-            Patch(facecolor=fl.PALETTE["teal"], label="KATs (left: v4.4.2, right: v4.4.2-conf)"),
+            Patch(facecolor=fl.PALETTE["blue_secondary"], label="Amended targets (58,71,72,70,69): 10/10"),
+            Patch(facecolor=fl.PALETTE["green_3"], label="Confirmatory targets (4,3,16,2,1): 10/10"),
+            Patch(facecolor=fl.PALETTE["teal"], label="KATs (left: amended, right: confirmatory)"),
             Patch(facecolor=fl.PALETTE["grey_2"], label="KF control (not certified in either run)"),
             *hl,
         ],
@@ -194,11 +194,11 @@ def main():
     sub.axhline(old_max, color=fl.PALETTE["red_strong"], ls="--", lw=1.8, zorder=4)
     sub.axhline(qref, color=fl.PALETTE["violet"], ls="-.", lw=1.8, zorder=4)
     sub.axhline(new_max, color=fl.PALETTE["green_3"], ls=":", lw=2.1, zorder=4)
-    sub.text(4.85, old_max - 0.010, f"v4.4.1 envelope {old_max:.4f}", ha="right", va="top",
+    sub.text(4.85, old_max - 0.010, f"unamended envelope {old_max:.4f}", ha="right", va="top",
              color=fl.PALETTE["red_strong"], fontsize=9.8)
     sub.text(4.85, qref + 0.008, f"qutrit leakage ref {qref:.4f}", ha="right", va="bottom",
              color=fl.PALETTE["violet"], fontsize=9.8)
-    sub.text(4.85, new_max + 0.008, f"Amendment 2 envelope {new_max:.2f}", ha="right", va="bottom",
+    sub.text(4.85, new_max + 0.008, f"amended envelope {new_max:.2f}", ha="right", va="bottom",
              color=fl.PALETTE["green_3"], fontsize=9.8)
     sub.set_xticks(range(len(vals)))
     sub.set_xticklabels(names, fontsize=9.8)
@@ -210,7 +210,7 @@ def main():
     sub.text(
         -0.48,
         0.695,
-        "v4.4.1 stopped cleanly at Gate A; disjoint patch (q3) clears even the unamended v4.4.1 envelope",
+        "Initial run stopped cleanly at Gate A; disjoint patch (q3) clears even the unamended envelope",
         fontsize=9.8,
         color="#333333",
     )
@@ -219,9 +219,9 @@ def main():
     # ---- Panel (b) bottom: QPU charge time across all three live runs
     bot = axb.inset_axes([0.0, 0.0, 1.0, 0.39])
     rows = [
-        ("v4.4.1 Attempt #1\n(q71, STOP)", led1),
-        ("v4.4.2 Amendment 2\n(q71, 10/10)", led2),
-        ("v4.4.2-conf Replication\n(q3, 10/10)", led3),
+        ("Initial run\n(q71, Gate A STOP)", led1),
+        ("Amended run\n(q71, 10/10)", led2),
+        ("Confirmatory replication\n(q3, 10/10)", led3),
     ]
     for yi, (lab, led) in enumerate(rows):
         x = 0.0

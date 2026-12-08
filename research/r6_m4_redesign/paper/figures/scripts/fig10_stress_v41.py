@@ -158,12 +158,12 @@ def main():
         ax.plot([xb / 1.06, xb * 1.06], [-0.012, 0.012], transform=xt, color="black", lw=1.6, clip_on=False, zorder=6)
     ax.axvspan(XLIM[0], 4.6e-5, color=fl.PALETTE["neutral"], alpha=0.25, lw=0, zorder=0)
     ax.set_xlabel("share of simulated campaigns that report a false certification")
-    ax.text(XLIM[1] * 1.35, -0.45, "false certifications\nrev 1 → v4.1", va="bottom", ha="left", fontsize=11.5,
+    ax.text(XLIM[1] * 1.35, -0.45, "false certifications\nbefore → after", va="bottom", ha="left", fontsize=11.5,
             fontweight="bold", color=fl.PALETTE["grey_3"])
     handles = [Line2D([], [], marker="o", color=C_R1, mec="black", lw=1.6, ms=8.5,
-                      label="frozen v4 rev 1 (KAT gate, strict replicas, frozen KF gate, canaries)"),
+                      label="baseline fixed-shot gates (KAT gate, strict replicas, KF gate, canaries)"),
                Line2D([], [], marker="D", color=C_V41, mec="black", lw=1.6, ms=8.5,
-                      label=f"v4.1 = rev 1 + KF-G ($\\alpha_{{\\mathrm{{KF}}}}$ = {alpha:g}) + random Job B PUB order"),
+                      label=f"with KF-G ($\\alpha_{{\\mathrm{{KF}}}}$ = {alpha:g}) + random Job B PUB order"),
                Line2D([], [], marker="|", color=C_RAW, ls="none", ms=13, mew=2.2,
                       label="rule S alone, before any gate (wrong key certified)")]
     ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(-0.02, -0.09), fontsize=11.5, ncol=1,

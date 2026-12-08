@@ -1,4 +1,4 @@
-% sections/limitations.tex -- v1.1 concise, consistent scientific limitations
+% sections/limitations.tex -- clean scientific limitations (no software/commit version tags)
 \section{Limitations}\label{sec:limits}
 
 \paragraph{Benchmark, not cryptanalysis.}
@@ -19,27 +19,27 @@ re-fetch, and role separation narrow this gap procedurally rather than cryptogra
 The per-key bound \vfdAlphaTwo{} (and two-campaign cumulative FWER \hwTwoCampFwer{}) holds under
 assumptions $(C_\tau)$ and (INT), which are not proved for physical hardware. Moreover, the
 \LeanFour{} formalization (Section~\ref{sec:cert:lean}) verifies logical deductions from the stated
-hypotheses, not physical modelling assumptions. Out-of-model simulations (R9 and R10;
-Section~\ref{sec:hardware:rnine}) show that coherent controlled-phase errors are
+hypotheses, not physical modelling assumptions. Out-of-model simulations
+(Section~\ref{sec:hardware:rnine}) show that coherent controlled-phase errors are
 \rnrCohCpDmgLo--\rnrCohCpDmgHi{} times as damaging as incoherent noise, plausible crosstalk
 ($f_{\mathrm{eq}}=\rnrXtPlausFeq$) shrinks the \Kx{\facOnePtFive} margin to
 $\approx\rnrXtPlausMargin\times$, and localized readout-discriminator faults
-($e_{01}\ge\rnrDrfEThr$) exit Class~(ii); while v4.4 guards reduce localized false certifications
-to \rtenLocRepNew/\rtenMcTot{} in four-axis MC and \vfdGuardsStressPost/\vfdGuardsStressTot{} in
-stress, that suppression is an empirical simulation bound rather than a theorem.
+($e_{01}\ge\rnrDrfEThr$) exit Class~(ii); while the hardened guards reduce localized false
+certifications to \rtenLocRepNew/\rtenMcTot{} in four-axis MC and
+\vfdGuardsStressPost/\vfdGuardsStressTot{} in stress, that suppression is an empirical simulation
+bound rather than a theorem.
 
 \paragraph{Key-free $u$--$v$ dependence and target-only noise.}\label{sec:limits:keyfree}\label{sec:limits:vfourone}
 Theorem~\ref{thm:rules} gives no guarantee when key-free dependence moves a target law outside
 classes~(i) and~(ii) (Remark~\ref{rem:uncovered}b); only campaign gates then protect. In our
-key-free dependence study (\path{r6_m4_redesign/kf_gap/}; Appendix~\ref{app:history}), plausible
-physical mechanisms stayed inside Class~(ii) (only control leakage above \lcKfLeakWorst{} per CZ
-exited), and adding \texttt{KF-G} eliminated all \lcVfoKfgTrials{} common-mode key-free stress
-campaigns (\lcVfoKfgFc{} false certifications). However, \emph{target-only} key-free noise that
-spares KAT, \texttt{KF}, and canary circuits remains unblocked by single-key gates
-(\vfrHEightTgtMirrorFc/\vfrHEightTgtMirrorT{} false certifications in V-eval6 H8, though
-\vfrHEightTgtMirrorJFc{} achieved a joint randomisation reading $p\le\thqReadThr$), because
-frame-consistency compilation exceeds the free-tier QPU budget margin (lowering break-even cost
-from \lcVfoBreakEvenVFour{} to \lcVfoBreakEvenFrame~ms/shot).
+key-free dependence study (Appendix~\ref{app:history}), plausible physical mechanisms stayed inside
+Class~(ii) (only control leakage above \lcKfLeakWorst{} per CZ exited), and adding \texttt{KF-G}
+eliminated all \lcVfoKfgTrials{} common-mode key-free stress campaigns (\lcVfoKfgFc{} false
+certifications). However, \emph{target-only} key-free noise that spares KAT, \texttt{KF}, and
+canary circuits remains unblocked by single-key gates (\vfrHEightTgtMirrorFc/\vfrHEightTgtMirrorT{}
+false certifications in simulation, though \vfrHEightTgtMirrorJFc{} achieved a joint randomisation
+reading $p\le\thqReadThr$), because frame-consistency compilation exceeds the free-tier QPU budget
+margin (lowering break-even cost from \lcVfoBreakEvenVFour{} to \lcVfoBreakEvenFrame~ms/shot).
 
 \paragraph{Live hardware scope: one backend family, one operator, and pre-job limits.}
 The three live executions on \Kingston{} (Section~\ref{sec:hardware:live}) resolved runtime
@@ -56,7 +56,7 @@ removed the post-hoc amendment concern from the second execution. Four empirical
   separation was enforced procedurally and cryptographically (isolated analyst directory, public
   timestamped commitments read back before unsealing, IBM-cloud re-fetch), not by three independent
   parties.
-\item \emph{Pre-job power limits.} At \AmendTwo{} thresholds, \texttt{R6} (\vffPreCporThr) has a
+\item \emph{Pre-job power limits.} At the amended thresholds, \texttt{R6} (\vffPreCporThr) has a
   modelled worst-corner false-stop rate of \vffPreCporFa{} and conditional-phase TPR
   \vffPreCporTprCp{} (over-rotation \vffPreCporTprOr), and \texttt{R7} (\vffPreZzThr) detects $ZZ$
   coupling (\vffPreZzTprZz) but not mid-measurement decay (\vffPreZzTprPmd). Pre-job checks only
@@ -67,12 +67,12 @@ removed the post-hoc amendment concern from the second execution. Four empirical
 \end{itemize}
 
 \paragraph{Pipeline audits, reachable-domain blocks, and scaling.}
-Pipeline protection (criterion H8) holds only when the pre-submission ISA delivery audit is run:
-optimisation above level \MfourHHEightIsaMaxSafeLevel{} altered CZ counts on
+Pipeline protection holds only when the pre-submission ISA delivery audit is run: optimisation
+above level \MfourHHEightIsaMaxSafeLevel{} altered CZ counts on
 \MfourHHEightIsaCzChanged/\MfourHHEightIsaFiles{} circuits, and omitting the audit allowed an
 injected stage-constant error to cause \MfourHHEightNoAuditFalseCert/\MfourHHEightNoAuditTrials{}
 false certifications. In \Hdirect{}, register-$a$ blocks are exact only on reachable inputs; while
-R10 qutrit leakage simulations confirm positive Class-(ii) margin (\rtenQutritHMarginMin{} at
+qutrit leakage simulations confirm positive Class-(ii) margin (\rtenQutritHMarginMin{} at
 $p_{\mathrm{leak}}=\rtenQutritPLeak$), behaviour outside the simulated leakage regime is not
 bounded analytically. For larger prime orders (Section~\ref{sec:cert:general}), the
 $r\le\icFrRMax$ power estimates assume fixed $r=\numGroupOrder$ visibilities and have not been
@@ -80,9 +80,8 @@ pre-registered or executed on hardware, and we claim no gate-count minimality fo
 \Hdirect{}.
 
 \paragraph{Review provenance and literature search date.}
-Earlier simulation milestones and verification tracks (M4R, M4H rev~\MfourHCampaignRev{} through
-v4.4 / V-eval9) used cross-model AI-agent sessions under the author's direction
-(Appendix~\ref{app:history}, Acknowledgments). The v1.1 manuscript, all three live hardware return
-archives, and the \LeanFour{} formalization have been reviewed by the first author, while
-independent external peer review has not yet occurred. The prior-art literature search concluded on
-\icPriorArtDate{} and should be refreshed prior to journal submission.
+Simulation engineering and cross-checks used AI-agent sessions under the author's direction
+(Acknowledgments). The manuscript, all three live hardware return archives, and the \LeanFour{}
+formalization have been reviewed by the first author, while independent external peer review has
+not yet occurred. The prior-art literature search concluded on \icPriorArtDate{} and should be
+refreshed prior to journal submission.

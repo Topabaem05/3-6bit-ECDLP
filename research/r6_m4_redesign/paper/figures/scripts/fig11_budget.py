@@ -55,10 +55,10 @@ def main():
     caps = {k: bud["caps"][k] for k in ("P1", "P1b", "P2", "PRE", "A", "B")}
     res = {k: bud["reserves"][k] for k in caps}
     c_star = bud["v4_4_acceptance"]["c_star_ms"]
-    rows = [("v4.1 registered: A", [("A", ca, 0)]),
-            ("v4.1 registered: A→B", [("A", ca, 0), ("B", cb, 0)]),
-            ("v4.1, pre-job counted: PRE→A", [("PRE", cpre, 0), ("A", ca, 0)]),
-            ("v4.1, pre-job counted: PRE→A→B", [("PRE", cpre, 0), ("A", ca, 0), ("B", cb, 0)])]
+    rows = [("Baseline fixed-shot: A", [("A", ca, 0)]),
+            ("Baseline fixed-shot: A→B", [("A", ca, 0), ("B", cb, 0)]),
+            ("Baseline + pre-job: PRE→A", [("PRE", cpre, 0), ("A", ca, 0)]),
+            ("Baseline + pre-job: PRE→A→B", [("PRE", cpre, 0), ("A", ca, 0), ("B", cb, 0)])]
     tab = bud["paths"]["table"]
     for i in range(len(tab)):
         path = tab[i]["path"]
@@ -66,7 +66,7 @@ def main():
         segs = [(j, caps[j], res[j] - caps[j]) for j in jobs]
         if sum(c for _, c, _ in segs) != tab[i]["cap_sum_s"] or sum(c + r for _, c, r in segs) != tab[i]["reserve_sum_s"]:
             raise ValueError(f"path table inconsistent for {path}")
-        rows.append((f"v4.4 frozen: {path.replace('->', '→')}", segs))
+        rows.append((f"Hardened protocol: {path.replace('->', '→')}", segs))
 
     fl.apply_publication_style(fl.FigureStyle(font_size=14, axes_linewidth=1.8))
     fig, axes = fl.create_subplots(1, 1, figsize=(15.5, 7.8))
@@ -113,7 +113,7 @@ def main():
     handles = [Patch(facecolor=COL[j], edgecolor="white", label=JOB_LABEL[j]) for j in COL]
     handles.append(Patch(facecolor="white", edgecolor=COL["P2"], hatch="///", label="P2 reserve above its cap"))
     ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(-0.02, -0.12), ncol=4, fontsize=11.5)
-    fl.add_caveat(fig, f"Arithmetic on registered (v4.1) and frozen (v4.4, uniform shots, c* = {c_star:.3f} ms/shot) "
+    fl.add_caveat(fig, f"Arithmetic on baseline and hardened (uniform shots, c* = {c_star:.3f} ms/shot) "
                   "caps; the R5 cost model behind them is an assumption. Nothing was submitted to IBM.", y=-0.1, x=0.02)
     outs = fl.finalize_figure(fig, PAPER / "figures" / NAME, formats=["png", "pdf"], dpi=300)
     worst = max(tab[i]["cap_sum_s"] for i in range(len(tab)))

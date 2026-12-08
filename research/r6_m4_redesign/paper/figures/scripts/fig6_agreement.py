@@ -75,11 +75,11 @@ def main():
     # ---------------- (a) |dP_cert| vs N ---------------------------------------
     ax = axes[0]
     series = [
-        (("own", "K-median"), "V-eval2 Aer, paired, K-median", fl.ROLE["L-direct"], "o", "-"),
-        ("direct", "V-eval2 Aer, direct tables, K-median", fl.PALETTE["violet"], "s", "--"),
-        (("w6b", "K-median"), "W6b Aer, K-median", fl.PALETTE["grey_1"], "^", ":"),
-        (("w6b_1e7", "K-median"), "W6b Aer 10× shots, K-median", fl.PALETTE["teal"], "v", ":"),
-        (("own", "K-layered"), "V-eval2 Aer, paired, K-layered", fl.PALETTE["blue_secondary"], "D", "-"),
+        (("own", "K-median"), "Verifier Aer, paired, K-median", fl.ROLE["L-direct"], "o", "-"),
+        ("direct", "Verifier Aer, direct tables, K-median", fl.PALETTE["violet"], "s", "--"),
+        (("w6b", "K-median"), "Producer Aer, K-median", fl.PALETTE["grey_1"], "^", ":"),
+        (("w6b_1e7", "K-median"), "Producer Aer 10× shots, K-median", fl.PALETTE["teal"], "v", ":"),
+        (("own", "K-layered"), "Verifier Aer, paired, K-layered", fl.PALETTE["blue_secondary"], "D", "-"),
     ]
     jit = {0: -0.06, 1: -0.02, 2: 0.02, 3: 0.06, 4: 0.0}
     maxima = {}
@@ -130,9 +130,9 @@ def main():
 
     # ---------------- (b) eta agreement ----------------------------------------
     ax = axes[1]
-    groups = [("own", "V-eval2 own Aer", fl.ROLE["L-direct"], "o", 46),
-              ("w6b", "W6b Aer (9 noise settings)", fl.PALETTE["grey_1"], "^", 34),
-              ("w6b_1e7", "W6b Aer, 10× shots", fl.PALETTE["teal"], "v", 40)]
+    groups = [("own", "Verifier own Aer", fl.ROLE["L-direct"], "o", 46),
+              ("w6b", "Producer Aer (9 noise settings)", fl.PALETTE["grey_1"], "^", 34),
+              ("w6b_1e7", "Producer Aer, 10× shots", fl.PALETTE["teal"], "v", 40)]
     max_by_src = {}
     for src, lab, col, mk, size in groups:
         pts = [(r["eta_star_dmsim"], r["d_eta"]) for r in g["rows"] if r["source"] == src]

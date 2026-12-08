@@ -103,7 +103,7 @@ def main():
                 fontsize=11, color=fl.ROLE["limit"], va="bottom", ha="right")
         # H-direct fixed N_T chosen by decision H-D1 and registered in campaign v4 (frozen; v0.3)
         ax.axvline(hd1, color=fl.ROLE["H-direct-line"], lw=1.8, ls=(0, (2, 2)), zorder=1)
-        ax.text(hd1 * 1.07, 0.04, f"H-direct fixed\nN_T = {fl.fmt_int(hd1)}\n(decision H-D1)", fontsize=11,
+        ax.text(hd1 * 1.07, 0.04, f"H-direct fixed\nN_T = {fl.fmt_int(hd1)}\n(hardware protocol)", fontsize=11,
                 color=fl.ROLE["H-direct-line"], va="bottom")
         # L-direct campaign v3: N_T chosen by the registered rule (share of runs)
         prow = [r for r in oc["protocol_rows"] if r["scenario"] == scen and r["tag"] == "main"][0]
@@ -119,7 +119,7 @@ def main():
                 lines.append(f"{n_t:>6,}: {share}")
             else:
                 lines.append(f"STOP: {100 * frac:.1f}%")
-        txt = (f"L-direct campaign v3,\nN_T chosen in {total:,} runs\n" + "\n".join(lines))
+        txt = (f"L-direct adaptive,\nN_T chosen in {total:,} runs\n" + "\n".join(lines))
         ax.text(12500, 0.68, txt, fontsize=10.5, color=fl.ROLE["L-direct"], va="top",
                 ha="left", linespacing=1.25)
         ax.set_xscale("log", base=2)
@@ -152,10 +152,10 @@ def main():
                Line2D([], [], ls="-", lw=0.9, marker="o", ms=4, color=fl.PALETTE["grey_1"],
                       alpha=0.6, label=f"each key: MC points ({fl.fmt_int(trials)} trials)"),
                Line2D([], [], ls="none", marker="*", ms=13, mfc="white",
-                      mec=fl.PALETTE["grey_3"], label=f"V-eval2 independent, worst key "
+                      mec=fl.PALETTE["grey_3"], label=f"Independent verifier, worst key "
                                                       f"({fl.fmt_int(min(vtr))} trials/key)"),
                Line2D([], [], ls="none", marker="v", ms=10, color=fl.ROLE["L-direct"],
-                      label="L-direct campaign v3: N_T chosen by registered rule (share of runs)")]
+                      label="L-direct adaptive campaign: N_T chosen by rule (share of runs)")]
     fig.legend(handles=handles, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.13),
                fontsize=12, columnspacing=1.6)
     fl.add_caveat(fig, fl.SIM_CAVEAT, y=-0.17)

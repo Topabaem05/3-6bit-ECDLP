@@ -172,7 +172,7 @@ def main():
          f"known-answer circuits\n(keys {kat_keys[0]} and {kat_keys[1]}) + canary\ncalibration circuits",
          P["neutral"], "black"),
         (30.0, "Fix N per key",
-         "from KAT data only,\nbefore any target data\n(v3: rule; v4: fixed N)", "white", "black"),
+         "from KAT data only,\nbefore any target data\n(adaptive rule or fixed N)", "white", "black"),
         (50.0, f"Job B: {n_targets} targets",
          "new random file IDs;\nKAT replicas + canaries;\nblind only with an isolated analyst",
          P["blue_light"], "black"),
@@ -199,7 +199,7 @@ def main():
     # v3: a KAT that is not certified at Job A leads to the escalation job A'; only a KAT still
     # not certified after A' stops the campaign (audit v0.1 m12).
     box(ax, 10.5, 3.9, 16.0, 6.2, "STOP (no certification):\ncanary failure, swap or pipeline\n"
-        "alarm; KAT not certified\n(v3: only after escalation job A')",
+        "alarm; KAT not certified\n(adaptive: after escalation job A')",
         fc=P["red_1"], ec=P["red_strong"], fs=10.5)
     ax.text(70.0, yb_ - h / 2 - 1.2,
             f"certify key j only if all its pair tests and the\nindependence test reach log(1/α) = "

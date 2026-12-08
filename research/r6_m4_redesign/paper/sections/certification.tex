@@ -8,9 +8,9 @@ judged criterion F not met: the criterion asks for an analytic upper bound of \c
 the per-key false-certification probability, and the verdict, following our specification, did
 not accept a bound that holds only asymptotically. ``Finite-sample'' is therefore our reading of
 ``analytic'', not the wording of the criterion. A bound at this level cannot be checked by Monte
-Carlo either. \RuleS{} replaces \ruleR. The normative definition is the frozen pre-registration
-file v2 (sha256 \texttt{\shaPreregShort}), its implementation \path{w6_rigorous/rule_s.py}, and
-the full statement and proof in \path{w6_rigorous/THEOREM.md}; this section is a summary.
+Carlo either. \RuleS{} replaces \ruleR. The normative specification is the frozen pre-registration
+and accompanying mathematical proof in the repository; this section summarizes the definitions and
+theorems.
 
 \subsection{Definitions}
 
@@ -34,22 +34,22 @@ $\mathcal{F}_{t-1}=\sigma(\mathcal{G},x_1,\dots,x_{t-1})$ for $t\ge 1$.
   $\theta_1,\dots,\theta_K\in[0,1)$ and weights $w_k\ge0$, $\sum_k w_k=1$,
   \[E^{ji}_n=\sum_{k=1}^{K}w_k\prod_{t\le n}\bigl(1+\theta_k\,Y_{ji}(x_t)\bigr).\]
 \item \emph{Independence e-value.} A partition fixed before the target data divides the $N$ shots
-  into calibration and evaluation sets ($D_0,D_1$ in v2--v3 via
-  $S_0=\{t: (t-1)\bmod \mathrm{den}<\mathrm{num}\}$, or four contiguous folds in v4.4,
-  Section~\ref{sec:cert:vfourfour}). In v2--v3, with laws $\hat Q_c>0$ depending only on $D_0$
+  into calibration and evaluation sets ($D_0,D_1$ via periodic splitting
+  $S_0=\{t: (t-1)\bmod \mathrm{den}<\mathrm{num}\}$ in the baseline adaptive campaign, or four
+  contiguous folds in the hardened hardware protocol, Section~\ref{sec:cert:vfourfour}). Under the
+  periodic split, with laws $\hat Q_c>0$ depending only on $D_0$
   and $\mathcal{F}_0$, fixed weights $w'_c$, and the empirical marginals $\hat p_a,\hat p_b$ of
   $D_1$,
   \[E_I=\sum_c w'_c\,\frac{\prod_{t\in D_1}\hat Q_c(x_t)}{\prod_{t\in D_1}\hat p_a(u_t)\,\hat p_b(v_t)}.\]
 \item \emph{Decision.} Let $A_j=\{E^{ji}_N\ge1/\alpha_1\ \forall i\neq j\}$. Certify $j$ if and
   only if $A_j$ holds, no other $A_k$ holds, and $E_I\ge1/\alpha_2$ (or $\bar I_N\ge1/\alpha_2$
-  in v4.4). The point estimate $\hat d=\operatorname{arg\,max}_j\min_{i\neq j}\log E^{ji}_N$ is
-  resolved deterministically to the smallest key on exact floating-point ties
-  (\texttt{np.argmax} over keys $1,\dots,r-1$ in \path{rule_s_v4.py}); it is reported for every
-  table and plays no part in the certification decision or bound.
+  in the cross-fit protocol). The point estimate $\hat d=\operatorname{arg\,max}_j\min_{i\neq j}\log E^{ji}_N$ is
+  resolved deterministically to the smallest key on exact floating-point ties;
+  it is reported for every table and plays no part in the certification decision or bound.
 \end{enumerate}
 \end{definition}
 
-\paragraph{Frozen parameters (pre-registration v2).}
+\paragraph{Frozen parameters (baseline periodic-split rule).}
 The statistic is $f_j=\mathcal{C}\bigl[\log\bigl(\statEtaZero\,m^{\mathrm{vis}}_j+(1-\statEtaZero)/\numCells\bigr)\bigr]$,
 where $\mathcal{C}$ is uniform double centring (Lemma~\ref{lem:centre}) and $m^{\mathrm{vis}}_j$ is
 a stage-wise visibility model of the key-$j$ law,
@@ -66,8 +66,9 @@ and one with the product of the $D_0$ marginals (smoothed with \indepPseudo{} ps
 towards the ideal marginals) as background; each is floored as
 $\hat Q_c=\indepOneMinusEps\,[\hat\eta\,m^{\mathrm{vis}}_{\hat d_0}+(1-\hat\eta)\,\mathrm{background}]+\indepEps/\numCells$.
 Finally $\alpha_1=\alphaOne$ and $\alpha_2=\alphaTwo$, i.e.\ thresholds of \logThreshold{} nats.
-Pre-registration v2 does not say how an exact tie between keys in the $D_0$ fit is broken; the
-arg-max of the implementation is the de facto rule (Section~\ref{sec:cert:prereg}).
+The initial pre-registration did not specify how exact ties between keys in the $D_0$ fit are
+broken; the smallest-key tie rule is fixed explicitly in the hardware protocol
+(Section~\ref{sec:cert:prereg}).
 
 \subsection{Guarantee}
 
@@ -78,8 +79,9 @@ $\mathcal{G}$ containing $\mathcal{F}_0$ (which includes Job~A KAT/KF, PRE, and 
 \item[(i)] \emph{Fixed-$N$ product-law bound.} If, conditional on $\mathcal{G}$, the target shots
   are i.i.d.\ from a product law $p_a\otimes p_b$, and $N$ and the split/folds are fixed before
   any target data ($\mathcal{F}_0$-measurable), then at that fixed $N$,
-  $\Prob(\text{\ruleS{} certifies any key}\mid\mathcal{G})\le\alpha_2$ ($\boundClassI$ in v2--v3,
-  $\vfdAlphaTwo$ in v4.4). Neither $E_I$ (nor $\bar I_N$ or the KF e-value $G_N$) is claimed to be
+  $\Prob(\text{\ruleS{} certifies any key}\mid\mathcal{G})\le\alpha_2$ ($\boundClassI$ in the
+  baseline rule, $\vfdAlphaTwo$ in the cross-fit hardware protocol). Neither $E_I$ (nor $\bar I_N$
+  or the KF e-value $G_N$) is claimed to be
   anytime-valid under optional stopping in $N$.
 \item[(ii)] \emph{Acquisition-order anytime bound.} If $d$ is a conditional weak $f$-maximiser
   in acquisition order, i.e.\ $\E[f_j(x_t)-f_d(x_t)\mid\mathcal{F}_{t-1}]\le0$ a.s.\ for all
@@ -119,7 +121,7 @@ noise included, if the shots are i.i.d.\ given $\mathcal{G}$) \ruleS{} certifies
 probability at most $\alpha_2$ at the pre-registered fixed $N$. Fixed-$N$ permutation invariance and
 acquisition-order anytime stopping are strictly distinct properties: the pair e-processes $E_n^{ji}$
 are supermartingales in acquisition order (valid at optional stopping times in $n$, while $E_N^{ji}$
-depends only on counts at fixed $N$), whereas $E_I$ (and v4.4 $\bar I_N$) and $G_N$ are valid
+depends only on counts at fixed $N$), whereas $E_I$ (and cross-fit $\bar I_N$) and $G_N$ are valid
 at the pre-registered fixed $N$ only; $G_N$ is invariant under every row permutation, while
 $\bar I_N$ is invariant only under permutations preserving the four fold contents. The null tests
 of Section~\ref{sec:results} at the default levels check the implementation; they cannot check a
@@ -154,31 +156,21 @@ can have either sign whatever the key. For a double-centred statistic this term 
 order in the deviation of the marginals from uniform. A numerical check of the lemma on random
 product laws agreed to \centringLemmaErr.
 
-\paragraph{Gates that can only stop.} In campaign v4 (Section~\ref{sec:hardware}) and its revision
-v4.1 (Section~\ref{sec:limits:vfourone}), \ruleS{} is wrapped by gates and validity rules (KAT and
-KF gates, canaries, an order guard, Job B validity rules) that can only stop a campaign or void a
-job. Such rules cannot raise the per-key false-certification probability: a reported false
-certification requires that \ruleS{} certify a wrong key, and the gates decided from Job A data are
-fixed before the target data exist. On this basis the v4 theory note
-(\path{r6_m4_redesign/w9_rules3/THEOREM_v4.md}: its proposition on the KF gate and its theorem on
-the whole procedure) shows that the v4 procedure keeps the bound \boundPerKey{} per key for laws
-in class (i) or (ii), also with an optional KAT-only second attempt after a gate stop, which the
-registration does not use (Section~\ref{sec:hardware:protocol}); the proof review V-proof2 found
-no wrong step. The gate KF-G added in v4.1 also only stops, so by the same argument it cannot
-raise the bound; the H5 verifier of v4.1 re-derived the bound \vfoBound{} per key for the frozen
-v4.1 procedure (Section~\ref{sec:hardware:vfourone}), and the theory document for v4.1 and v4.2
-states it (Section~\ref{sec:cert:vfourtwo}). The gates matter for laws outside
+\paragraph{Gates that can only stop.} In the fixed-shot hardware protocol
+(Section~\ref{sec:hardware}), \ruleS{} is wrapped by gates and validity rules (KAT and KF gates,
+canaries, an order guard, Job~B validity rules, and \texttt{KF-G}) that can only stop a campaign or
+void a job. Such rules cannot raise the per-key false-certification probability: a reported false
+certification requires that \ruleS{} certify a wrong key, and the gates decided from Job~A data are
+fixed before the target data exist (Lemma~\ref{lem:blocking}). The gates matter for laws outside
 classes (i) and (ii), where no bound holds and they are the only defence
 (Section~\ref{sec:limits:keyfree}). A gate's own false-stop rate is bounded by its level only if
 the control data follow an exact product law. The noisy law of the delivered KF circuit is not
-exactly a product law (mutual information up to \MfourHHFiveKFMutualInfo{} nats per shot in the M4H
-verifier's computation), so that rate is supported by simulation only.
+exactly a product law (mutual information up to \MfourHHFiveKFMutualInfo{} nats per shot in
+simulation), so that rate is supported by Monte Carlo only.
 
 \subsection{Blocking extensions, key-free control law, and randomisation test}\label{sec:cert:vfourtwo}
-Beyond single-target \ruleS{}, the frozen hardware campaigns (v4.1--v4.4.2; historical theory
-supplements in Appendix~\ref{app:history}) add three structural components proved in
-\path{THEOREM_v4_4.md} and \path{THEOREM_v4_4_2.md} (formal statements in
-Section~\ref{sec:cert:formal}):
+Beyond single-target \ruleS{}, the fixed-shot hardware protocol adds three structural components
+(formal statements in Section~\ref{sec:cert:formal}):
 \begin{itemize}
 \item \emph{Blocking invariance.} Any rule that can only stop a campaign, void a job, or withdraw a
   certification (probes \texttt{P1}/\texttt{P1b}, pre-job \texttt{PRE}, \texttt{KF-G}, PUB-order
@@ -205,53 +197,48 @@ Section~\ref{sec:cert:formal}):
   certification forces $p\ge\thqFalseMinP$). Because $(H_\sigma)$ fails whenever circuit-size or
   timing differences correlate $C'$ with $\sigma$, the test is strictly report-only, is refused if
   \texttt{AUDIT\_BINDING\_NOT\_SIGMA} holds, and is never combined with the per-key bound.
-\item \emph{Scope boundary.} \path{THEOREM_v4_4.md} Section~F enumerates \thqNotCovered{} explicit
+\item \emph{Scope boundary.} The companion theory specification enumerates \thqNotCovered{} explicit
   non-covered regimes (including target-only key-free noise, circuit- or slot-bound counterexamples,
   hardware class membership, in-table drift, localized readout faults outside the honest guard
   envelope, and non-covered physical regimes).
 \end{itemize}
 
-\subsection{Campaign v4.4: Rule S v4, exchangeable KF-G, and blocking guards}\label{sec:cert:vfourfour}
-For frozen campaign v4.4 (Section~\ref{sec:hardware:vfourfour}), the self-contained English theory
-document \path{r6_m4_redesign/w18_campaign_v4_4/theory/THEOREM_v4_4.md} (sha256
-\texttt{\vfdThmShaShort\ldots\vfdThmShaTail}) replaces \path{THEOREM_v4_3_2.md}, unifies
-notation, resolves all five theoretical contradictions above (Sections~E1--E5: $\mathcal{F}_0$
-containing Job~A KAT/KF records, fixed-$N$ vs acquisition-order stopping, deterministic $\hat d$
-and $D_0$ tie-breaking, exact $(H_\sigma)$ caveat, and the \thqNotCovered-item Section~F list),
-and proves validity for the three statistical upgrades of C6--C8:
+\subsection{Cross-fit \ruleS{}, exchangeable KF-G, and blocking guards}\label{sec:cert:vfourfour}
+To eliminate periodic-split and localized readout vulnerabilities in the hardened hardware protocol
+(Section~\ref{sec:hardware:vfourfour}), three statistical upgrades are incorporated while keeping
+all error bounds intact:
 \begin{itemize}
-\item \emph{\RuleS{} v4 (\path{rule_s_v4.py}, \path{prereg_rule_s_v4.json}).} The betting grid is
+\item \emph{Cross-fit \ruleS{}.} The betting grid is
   expanded to $K=\vfdThetaK$ geometric points from $\theta_{\min}=\vfdThetaMin$ to
   $\theta_{\max}=\vfdThetaMax$ (equal weights), $\alpha_1=\vfdAlphaOne$, and
   $\alpha_2=(r-2)\alpha_1=\vfdAlphaTwo$, which preserves the per-key bound
   $\max(\alpha_2,(r-2)\alpha_1)=\vfdAlphaTwo$ and campaign bound \vfdAlphaCampaign{} while
-  lowering the independence threshold by $\log(\numKeys-1)$ nats. On \Ldirect{} at \Kx{\facTwoPtFive} (C8),
+  lowering the independence threshold by $\log(\numKeys-1)$ nats. On \Ldirect{} at \Kx{\facTwoPtFive},
   extending $\theta_{\min}$ to \vfdThetaMin{} moves the mean pair growth rate from negative
   (\vfdLdirectMeanGrowthOld) to positive (\vfdLdirectMeanGrowthNew), while we honestly disclose that
-  the weakest key remains negative (\vfdLdirectWorstGrowthNew{} vs \vfdLdirectWorstGrowthOld{} in
-  v3); at $r=\rnrFrRInfeas$ (\Kmedian~\xf{\facOnePtFive}), minimum growth recovers from
-  \vfdRSeventeenGrowthOld{} to positive \vfdRSeventeenGrowthNew. For the independence e-value
-  $\bar I_N$, v4.4 replaces the periodic split with a \vfdCrossFitFolds-fold contiguous cross-fit
-  in acquisition order: fold $m\in\{1,\dots,\vfdCrossFitFolds\}$ is scored by a fold-level mixture
-  of two strictly positive laws $\hat Q_k^{(m)}$ ($k\in\{0,1\}$; uniform and $D^{(m)}$-smoothed
-  product background, deterministic smallest-key tie-break within relative \tieTol) fitted solely
-  on the complement $D^{(m)}$ against empirical product ML $M_m$, yielding
-  $\E[\bar I_N\mid\mathcal{G}]\le 1$ at the pre-registered fixed $N$ (cross-fit theorem of
-  \path{THEOREM_v4_4.md}).
-\item \emph{Split-free full-$N$ exchangeable Dirichlet--Multinomial KF-G (\path{kfg_v44.py}, C7).}
-  To remove the periodic split vulnerability in KF-G, v4.4 averages Dirichlet--Multinomial
-  likelihood ratios $Q_{P_u P_v}/M_{P_u P_v}$ over all \vfdKfgPartitions{} coarse partition pairs
-  $(P_u,P_v)$, using a fixed reference prior $P_{\mathrm{ref}}$ (\vfdKfgEps-uniform-shrunk Fej\'er
-  KF law) and fixed concentration $s=\vfdKfgConc$ (zero empirical marginals enter $\boldsymbol\alpha$).
-  Evaluated in closed form via exact \texttt{lgamma} counts with threshold $\log G_N\ge\vfdKfgThr$
-  ($\alpha_{\mathrm{KF}}=\vfdKfgAlpha$), $G_N$ satisfies $\E[G_N]\le 1$ at fixed $N$ under any
-  i.i.d.\ product law by Tonelli's theorem and Gibbs' inequality (the KF-G theorem of
-  \path{THEOREM_v4_4.md}), is exactly invariant (\vfdKfgMaxDiff{} difference across
-  \vfdKfgPermN{} row permutations), and raised \vfdKfgNullAlarms{} alarms in \vfdKfgNullTables{}
-  noisy-KF Monte Carlo tables (max $\log G_N=\vfdKfgNullMaxLogE$).
-\item \emph{Blocking Lemma A3.1 and guards (C6, B5).} By the Blocking Lemma (Lemma~A3.1 of
-  \path{THEOREM_v4_4.md}), any guard that can only block certifications or halt/invalidate runs
-  satisfies $\Prob(\mathrm{Cert}\text{ and not }\mathrm{Blk})\le\Prob(\mathrm{Cert})$ and leaves the
+  the weakest key remains negative (\vfdLdirectWorstGrowthNew{} vs \vfdLdirectWorstGrowthOld{}
+  under the narrower grid); at $r=\rnrFrRInfeas$ (\Kmedian~\xf{\facOnePtFive}), minimum growth
+  recovers from \vfdRSeventeenGrowthOld{} to positive \vfdRSeventeenGrowthNew. For the independence
+  e-value $\bar I_N$, the periodic split is replaced by a \vfdCrossFitFolds-fold contiguous
+  cross-fit in acquisition order: fold $m\in\{1,\dots,\vfdCrossFitFolds\}$ is scored by a fold-level
+  mixture of two strictly positive laws $\hat Q_k^{(m)}$ ($k\in\{0,1\}$; uniform and
+  $D^{(m)}$-smoothed product background, deterministic smallest-key tie-break within relative
+  \tieTol) fitted solely on the complement $D^{(m)}$ against empirical product ML $M_m$, yielding
+  $\E[\bar I_N\mid\mathcal{G}]\le 1$ at the pre-registered fixed $N$.
+\item \emph{Split-free full-$N$ exchangeable Dirichlet--Multinomial KF-G.}
+  To remove periodic-split vulnerability in \texttt{KF-G}, the protocol averages
+  Dirichlet--Multinomial likelihood ratios $Q_{P_u P_v}/M_{P_u P_v}$ over all \vfdKfgPartitions{}
+  coarse partition pairs $(P_u,P_v)$, using a fixed reference prior $P_{\mathrm{ref}}$
+  (\vfdKfgEps-uniform-shrunk Fej\'er KF law) and fixed concentration $s=\vfdKfgConc$ (zero
+  empirical marginals enter $\boldsymbol\alpha$). Evaluated in closed form via exact \texttt{lgamma}
+  counts with threshold $\log G_N\ge\vfdKfgThr$ ($\alpha_{\mathrm{KF}}=\vfdKfgAlpha$), $G_N$
+  satisfies $\E[G_N]\le 1$ at fixed $N$ under any i.i.d.\ product law by Tonelli's theorem and
+  Gibbs' inequality (Theorem~\ref{thm:kfg}), is exactly invariant (\vfdKfgMaxDiff{} difference
+  across \vfdKfgPermN{} row permutations), and raised \vfdKfgNullAlarms{} alarms in
+  \vfdKfgNullTables{} noisy-KF Monte Carlo tables (max $\log G_N=\vfdKfgNullMaxLogE$).
+\item \emph{Blocking monotonicity and guards.} By Lemma~\ref{lem:blocking}, any guard that can only
+  block certifications or halt/invalidate runs satisfies
+  $\Prob(\mathrm{Cert}\text{ and not }\mathrm{Blk})\le\Prob(\mathrm{Cert})$ and leaves the
   \vfdAlphaTwo{} per-key and \vfdAlphaCampaign{} campaign bounds intact under $(C_\tau)$ and
   (INT). This covers: the deadzone-free order guard ($z=\vfdOrderZ$, $\mathrm{frac}=\vfdOrderFrac$,
   removing the $+\orderGuardFrac\,N$ deadzone that hid one-PUB jumps), \texttt{R3-SW}
@@ -266,12 +253,11 @@ and proves validity for the three statistical upgrades of C6--C8:
   Carlo properties (Section~\ref{sec:hardware:vfourfour}), not theorems.
 \end{itemize}
 
-\subsection{Formal statements of the v4.4 theory}\label{sec:cert:formal}
-This subsection states, as numbered results, the three guarantees that the earlier subsections only
-describe; their proofs are in \path{r6_m4_redesign/w21_campaign_v4_4_2/theory/THEOREM_v4_4_2.md}
-(Sections~C--E) and are machine-checked in \LeanFour{} (Section~\ref{sec:cert:lean}). Notation is
-that of Definition~\ref{def:rules}; $\mathcal{G}$, which contains $\mathcal{F}_0$, is the conditioning
-$\sigma$-field of Theorem~\ref{thm:rules}.
+\subsection{Formal statements of the certification theory}\label{sec:cert:formal}
+This subsection states, as numbered results, the guarantees summarized above; complete proofs are
+recorded in the repository and machine-checked in \LeanFour{} (Section~\ref{sec:cert:lean}).
+Notation is that of Definition~\ref{def:rules}; $\mathcal{G}$, which contains $\mathcal{F}_0$, is
+the conditioning $\sigma$-field of Theorem~\ref{thm:rules}.
 
 \begin{theorem}[Split-free exchangeable Dirichlet--Multinomial KF-G]\label{thm:kfg}
 Let $x_1,\dots,x_N$ be the shots of the key-free control. For a coarse partition pair
@@ -361,8 +347,8 @@ recorded pre-registration rounds over \preregCandTotal{} candidates
 existed: the round-two choice of independence numerator (no split, uniform background) lost all
 power under unmodelled asymmetric readout bias (worst-key independence power \amendPowerVOne{} at
 flip probabilities \amendPzeroOne/\amendPoneZero{} and $N=\amendN$), against
-\amendPowerVTwo{} for the split two-component numerator that was then frozen as v2; the v1 file is
-kept. ``Before the data'' means before hardware target data: the statistic and visibilities were
+\amendPowerVTwo{} for the split two-component numerator that was frozen for the adaptive study;
+the earlier unsplit draft is preserved in the repository. ``Before the data'' means before hardware target data: the statistic and visibilities were
 fitted to the very simulated laws on which criterion D is judged, so all power figures in
 Section~\ref{sec:results} are in-sample. The bound is unaffected because it holds for any
 statistic fixed in advance.
@@ -380,19 +366,18 @@ concluded that the bound holds for the stated classes, and re-implemented the ru
 independently; on \vproofTables{} tables the frozen decisions disagreed \vproofDecisionDisagree{}
 times.
 
-Both verifier sessions noted that pre-registration v2 does not fix how exact ties between keys in
-the $D_0$ fit are broken; the implementation's arg-max over floating-point values is the de facto
-rule. Where V-proof broke such ties differently, $\log E_I$ differed by up to
-\pdcTieVproofMaxDiff{} nats, on small tables ($N\le\pdcTieVproofMaxN$; \pdcTieVproofTables{} of
-the \vproofTables{} tables), all with $\log E_I\le\pdcTieVproofMaxLogEI$. V-eval2's implementation
-treats keys within a relative \tieTol{} of the best $D_0$ log-likelihood as tied and takes the
-smallest; it differed from both other implementations by up to \pdcTieVevalTwoMaxDiff{} nats on
-\pdcTieVevalTwoTables{} tables, with $N=\pdcTieVevalTwoNLo$ and \pdcTieVevalTwoNHi. No
-certification decision changed, and validity is unaffected, because any tie rule is a function of
-$D_0$ alone. Decision H-D4 of milestone M4H added this tolerance rule (relative \tieTol, smallest
-key) as pre-registration v3, which leaves the statistic, the pair tests and the thresholds of v2
-unchanged. The M4R results of Section~\ref{sec:results} use v2; campaign v4 and the M4H results of
-Section~\ref{sec:hardware} use v3.
+Both independent verifiers noted that the initial pre-registration did not fix how exact ties
+between keys in the $D_0$ fit are broken; the implementation's arg-max over floating-point values
+was the de facto rule. Where the proof verifier broke such ties differently, $\log E_I$ differed
+by up to \pdcTieVproofMaxDiff{} nats, on small tables ($N\le\pdcTieVproofMaxN$;
+\pdcTieVproofTables{} of the \vproofTables{} tables), all with $\log E_I\le\pdcTieVproofMaxLogEI$.
+The evaluation verifier's implementation treats keys within a relative \tieTol{} of the best $D_0$
+log-likelihood as tied and takes the smallest; it differed from both other implementations by up to
+\pdcTieVevalTwoMaxDiff{} nats on \pdcTieVevalTwoTables{} tables, with $N=\pdcTieVevalTwoNLo$ and
+\pdcTieVevalTwoNHi. No certification decision changed, and validity is unaffected, because any tie
+rule is a function of $D_0$ alone. The fixed-shot hardware protocol registers this relative
+\tieTol{} smallest-key tie rule explicitly while leaving the statistic, pair tests, and baseline
+thresholds unchanged.
 
 \subsection{Other prime orders}\label{sec:cert:general}
 

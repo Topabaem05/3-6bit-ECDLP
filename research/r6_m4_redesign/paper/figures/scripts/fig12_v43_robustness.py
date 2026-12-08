@@ -173,11 +173,11 @@ def main():
         cats_a,
         [p432_succ, p44_succ, cond44],
         labels=[
-            "v4.3.2 unconditional P(success)",
-            "v4.4 unconditional P(success)",
-            "v4.4 conditional P(success | START)",
+            "Pre-hardening unconditional P(success)",
+            "Hardened unconditional P(success)",
+            "Hardened conditional P(success | START)",
         ],
-        ylabel="Campaign probability (0 false certs in v4.4)",
+        ylabel="Campaign probability (0 false certs)",
         colors=[fl.PALETTE["blue_secondary"], fl.ROLE["H-direct"], fl.PALETTE["teal"]],
         hatches=["//", None, None],
         width=0.72,
@@ -212,10 +212,10 @@ def main():
     ax_a.set_ylim(0.0, 1.33)
     ax_a.set_xlim(-0.52, 2.52)
     ax_a.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax_a.set_title("R10 4-axis JointBranchDM: v4.3.2 vs frozen v4.4", fontsize=13.0, fontweight="bold", pad=10)
+    ax_a.set_title("4-axis JointBranchDM: pre-hardening vs hardened protocol", fontsize=13.0, fontweight="bold", pad=10)
     ax_a.legend(loc="upper center", bbox_to_anchor=(0.50, 0.995), fontsize=9.3, ncol=1, frameon=True,
                 facecolor="white", framealpha=0.95, edgecolor=fl.PALETTE["neutral"])
-    ax_a.text(0.97, 0.56, f"v4.4: 0/{4 * n_jmc:,} false certs\nacross 4 regimes; 0 R3-MG alerts",
+    ax_a.text(0.97, 0.56, f"Hardened: 0/{4 * n_jmc:,} false certs\nacross 4 regimes; 0 R3-MG alerts",
               transform=ax_a.transAxes, ha="right", va="center", fontsize=8.7, color=fl.PALETTE["grey_3"],
               bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=fl.PALETTE["neutral"], lw=0.8, alpha=0.95),
               zorder=7)
@@ -264,7 +264,7 @@ def main():
         ax_b2,
         loc_cats,
         [pct_432, pct_44],
-        labels=["v4.3.2 (old order guard / raw)", "frozen v4.4 (order_frac=0 + R3-SW + R3-MG)"],
+        labels=["Pre-hardening (old order guard / raw)", "Hardened (deadzone-free + R3-SW + R3-MG)"],
         ylabel="False-cert rate (%)",
         colors=[fl.PALETTE["red_strong"], fl.ROLE["H-direct"]],
         hatches=["//", None],
@@ -284,15 +284,15 @@ def main():
                        ha="center", va="bottom", fontsize=9.0, color=fl.PALETTE["grey_3"])
     ax_b2.set_ylim(0.0, 38.0)
     ax_b2.set_yticks([0, 10, 20, 30])
-    ax_b2.set_title("Localized 1-PUB readout fault (e01 >= 0.45): v4.3.2 -> v4.4 (0 false certs)",
+    ax_b2.set_title("Localized 1-PUB readout fault (e01 >= 0.45): pre-hardening -> hardened (0 false certs)",
                     fontsize=11.4, fontweight="bold", pad=7)
     ax_b2.legend(loc="upper left", fontsize=9.2, frameon=True, facecolor="white",
                  framealpha=0.94, edgecolor=fl.PALETTE["neutral"])
 
     fl.add_caveat(
         fig,
-        "Simulation only; nothing was run on hardware. *PARTLY CONFIRMED R9 tracks (device-clustered 95% CIs on H8/H9s; "
-        "Wilson 95% CIs on panel (a) and localized fault; 360k stress v4 raw = 101,625 -> 0 post-guards).",
+        "Simulation only; nothing was run on hardware. *Partly confirmed tracks (device-clustered 95% CIs on H8/H9s; "
+        "Wilson 95% CIs on panel (a) and localized fault; 360k stress raw = 101,625 -> 0 post-guards).",
         y=0.01, x=0.02, fontsize=8.6,
     )
 

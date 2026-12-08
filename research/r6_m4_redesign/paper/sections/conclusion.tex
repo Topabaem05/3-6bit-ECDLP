@@ -1,4 +1,4 @@
-% sections/conclusion.tex -- v1.1 concise journal conclusion
+% sections/conclusion.tex -- clean journal conclusion (no software/commit version tags)
 \section{Conclusion}\label{sec:conclusion}
 
 Small Shor-type elliptic-curve discrete-logarithm circuits have already been executed on cloud
@@ -20,25 +20,25 @@ by known-answer tests, canaries, an exchangeable key-free control test, sealed P
 randomisation, pre-submission ISA audits, and hard free-tier QPU caps. All core definitions and
 theorems of Sections~\ref{sec:design}--\ref{sec:cert} are machine-checked in \LeanFour{} without
 \texttt{sorry} and using standard axioms only (Section~\ref{sec:cert:lean}), and out-of-model
-simulations (R9 and R10) quantify coherent, crosstalk, leakage, and drift margins while placing the
+simulations quantify coherent, crosstalk, leakage, and drift margins while placing the
 hardware-standard certifiable frontier at $r\le\rnrFrMaxROpt$ (or $r\le\rnrFrMaxRCStar$ with
 verified blocks).
 
 Executed three times on IBM Heron~r2 (\Kingston{}, Section~\ref{sec:hardware:live}), the protocol
 behaved as designed in both failure and certification modes:
 \begin{enumerate}
-\item Campaign v4.4.1 (\hwaUsageTot~s) stopped cleanly at Gate~A on patch $(\hwbPlacement)$ with
-  the target seal closed when $|2\rangle$ leakage pushed the key-free control marginal above its
-  qubit-only envelope ($c_b[0]=\hwaAKfCbZero>\vffKfOldCbZeroMax$).
-\item After freezing \AmendTwo{} (v4.4.2; updating only the key-free envelope and pre-job
-  thresholds before any target data existed), \hwbNCertOk/\hwbNTargets{} blind targets were
+\item The initial execution (\hwaUsageTot~s) stopped cleanly at Gate~A on patch $(\hwbPlacement)$
+  with the target seal closed when $|2\rangle$ leakage pushed the key-free control marginal above
+  its qubit-only envelope ($c_b[0]=\hwaAKfCbZero>\vffKfOldCbZeroMax$).
+\item After freezing a targeted amendment updating only the key-free envelope and pre-job
+  thresholds before any target data existed, \hwbNCertOk/\hwbNTargets{} blind targets were
   certified correctly with zero false certifications ($p=\hwbRandP$, \hwbUsageTot~s), though Job~A
   still relied on the amended envelope by \hwbKfExcess.
-\item A zero-modification prospective confirmatory replication (v4.4.2-conf, byte-identical rules
-  and code; \hwcUsageTot~s) on a physically disjoint qubit patch $(\hwcPlacement)$ in a fresh
-  calibration cycle again certified \hwcNCertOk/\hwcNTargets{} blind targets correctly with zero
-  false certifications ($p=\hwcRandP$, \hwcTgtGuardFlags{} guard flags) while clearing even the
-  unamended v4.4.1 key-free envelope by \hwcKfMarginOld{} ($c_b[0]=\hwcAKfCbZero$).
+\item A zero-modification prospective confirmatory replication (byte-identical rules and code;
+  \hwcUsageTot~s) on a physically disjoint qubit patch $(\hwcPlacement)$ in a fresh calibration
+  cycle again certified \hwcNCertOk/\hwcNTargets{} blind targets correctly with zero false
+  certifications ($p=\hwcRandP$, \hwcTgtGuardFlags{} guard flags) while clearing even the
+  unamended key-free envelope by \hwcKfMarginOld{} ($c_b[0]=\hwcAKfCbZero$).
 \end{enumerate}
 Across both completed blind campaigns, \hwTotalCertTargets/\hwTotalCertTargets{} targets were
 certified correctly with zero false certifications (union-bounded cumulative FWER \hwTwoCampFwer{}

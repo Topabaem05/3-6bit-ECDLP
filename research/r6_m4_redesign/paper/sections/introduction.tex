@@ -1,4 +1,4 @@
-% sections/introduction.tex -- v1.1 concise journal introduction
+% sections/introduction.tex -- clean journal introduction (no software/commit version tags)
 \section{Introduction}\label{sec:intro}
 
 Dynamic circuits---mid-circuit measurement, classical feed-forward, and qubit reset within a single
@@ -79,9 +79,9 @@ protocol yields five contributions:
   test (Theorem~\ref{thm:randomisation}) and a prime-order generalisation to $r\le\icFrRMax$
   (Theorem~\ref{thm:generalr}). All definitions and theorems of
   Sections~\ref{sec:design}--\ref{sec:cert} are machine-checked in \LeanFour{}
-  (\path{r6_m4_redesign/formal_paper/}, zero \texttt{sorry}, standard axioms only;
-  Section~\ref{sec:cert:lean}). We also report a negative result: the original specification
-  statistic exits the protected class under twofold noise degradation, repaired by double centring.
+  (zero \texttt{sorry}, standard axioms only; Section~\ref{sec:cert:lean}). We also report a
+  negative result: the original specification statistic exits the protected class under twofold
+  noise degradation, repaired by double centring.
 \item \textbf{Null-pass-rate re-evaluation and hardware-standard frontier
   (Section~\ref{sec:results}).} Beyond re-evaluating the \icReevalClaims{} public claims and
   reconciling Aoki's copy-noise stress across \aokirecMatchedReps{} matched datasets
@@ -92,29 +92,28 @@ protocol yields five contributions:
   (Sections~\ref{sec:hardware:protocol}--\ref{sec:hardware:rnine}).} Known-answer tests (KATs),
   bit-pattern canaries, a key-free control circuit (\texttt{KF}), sealed PUB-order randomisation,
   pre-submission ISA audits, fail-closed analyst isolation, and hard per-job QPU caps summing to
-  \vfdWorstCapSum~s ($\le\vfdHardCap$~s) protect the run. Out-of-model simulations (R9 and R10:
-  four-axis coherent, crosstalk, drift, and heterogeneity Monte Carlo, qutrit $|2\rangle$ leakage,
-  and in-measurement relaxation \texttt{SPEC+}) show that calibrated pre-job probes
+  \vfdWorstCapSum~s ($\le\vfdHardCap$~s) protect the run. Out-of-model simulations (four-axis
+  coherent, crosstalk, drift, and heterogeneity Monte Carlo, qutrit $|2\rangle$ leakage, and
+  in-measurement relaxation \texttt{SPEC+}) show that calibrated pre-job probes
   (\texttt{R4}--\texttt{R7}) and deadzone-free guards eliminate localized readout-discriminator
   false certifications (\rtenLocRepNew/\rtenMcTot{} in four-axis MC;
   \vfdGuardsStressPost/\vfdGuardsStressTot{} in stress) while preserving positive \Hdirect{}
   Class-(ii) margin under $|2\rangle$ leakage (\rtenQutritHMarginMin{} at
-  $p_{\mathrm{leak}}=\rtenQutritPLeak$). The full chronological simulation audit trail across
-  earlier revisions (v4 rev~\MfourHCampaignRev{} through v4.3.2) is preserved in
-  Appendix~\ref{app:history}.
+  $p_{\mathrm{leak}}=\rtenQutritPLeak$). Simulation verification of the fixed-shot hardware
+  protocol is summarized in Appendix~\ref{app:history}.
 \item \textbf{Three live hardware executions on IBM Heron~r2, including an unmodified prospective
-  confirmatory replication (Section~\ref{sec:hardware:live}).} On \Kingston{}, frozen campaign
-  v4.4.1 (\hwaUsageTot~s) stopped cleanly at Gate~A on qubit patch $(\hwbPlacement)$ when
+  confirmatory replication (Section~\ref{sec:hardware:live}).} On \Kingston{}, the initial frozen
+  execution (\hwaUsageTot~s) stopped cleanly at Gate~A on qubit patch $(\hwbPlacement)$ when
   $|2\rangle$ leakage pushed \texttt{KF} $c_b[0]=\hwaAKfCbZero$ above its qubit-only envelope
-  (\vffKfOldCbZeroMax), keeping the assignment seal closed. After freezing \AmendTwo{} (v4.4.2;
-  adjusting only the \texttt{KF} envelope and pre-job thresholds before any target data existed),
-  \hwbNCertOk/\hwbNTargets{} blind targets were certified correctly ($p=\hwbRandP$, \hwbUsageTot~s),
-  though Job~A still exceeded the old envelope by \hwbKfExcess. Finally, a zero-modification
-  prospective confirmatory replication (v4.4.2-conf, byte-identical statistical rules and code;
-  \hwcUsageTot~s) on a physically disjoint qubit patch $(\hwcPlacement)$ in a fresh calibration
-  cycle again certified \hwcNCertOk/\hwcNTargets{} blind targets correctly with zero false
-  certifications ($p=\hwcRandP$, \hwcTgtGuardFlags{} guard flags), clearing even the unamended
-  v4.4.1 \texttt{KF} envelope by \hwcKfMarginOld{} ($c_b[0]=\hwcAKfCbZero$). All three runs
+  (\vffKfOldCbZeroMax), keeping the assignment seal closed. After freezing a targeted amendment
+  that adjusted only the \texttt{KF} envelope and pre-job thresholds before any target data
+  existed, \hwbNCertOk/\hwbNTargets{} blind targets were certified correctly ($p=\hwbRandP$,
+  \hwbUsageTot~s), though Job~A still exceeded the unamended envelope by \hwbKfExcess. Finally, a
+  zero-modification prospective confirmatory replication (byte-identical statistical rules and
+  protocol; \hwcUsageTot~s) on a physically disjoint qubit patch $(\hwcPlacement)$ in a fresh
+  calibration cycle again certified \hwcNCertOk/\hwcNTargets{} blind targets correctly with zero
+  false certifications ($p=\hwcRandP$, \hwcTgtGuardFlags{} guard flags), clearing even the
+  unamended \texttt{KF} envelope by \hwcKfMarginOld{} ($c_b[0]=\hwcAKfCbZero$). All three runs
   together consumed \hwAllCumUsage~s of the \hwAccountLimit~s free-tier allowance
   (\hwAllCumRemaining~s remaining).
 \end{enumerate}
@@ -126,10 +125,10 @@ circuits are dynamic-circuit hardware benchmarks with statistically controlled r
 cryptanalysis, and have no bearing on elliptic-curve cryptography. Moreover, outcome-based tests
 cannot prove quantum provenance against an adversary who knows the key~\citep{Aoki2026}; blinding
 and role separation remain procedural (one operator ran all three live roles with cryptographic
-commitments and IBM cloud re-fetch). Early simulation campaigns and verification tracks used
-cross-model AI agents under the first author's direction (details in Appendix~\ref{app:history} and
-Acknowledgments); the manuscript, live hardware records, and \LeanFour{} formalization have been
-reviewed by the first author, while independent external peer review has not yet occurred.
+commitments and IBM cloud re-fetch). Simulation engineering and cross-checks used AI agents under
+the first author's direction (Acknowledgments); the manuscript, live hardware records, and
+\LeanFour{} formalization have been reviewed by the first author, while independent external peer
+review has not yet occurred.
 
 \paragraph{Outline.}
 Section~\ref{sec:background} reviews related work. Section~\ref{sec:problem} fixes the problem and
@@ -137,9 +136,8 @@ ideal law; Section~\ref{sec:design} presents the key-free circuit designs; Secti
 establishes \ruleS{}, the finite-sample bounds, and the \LeanFour{} formalization;
 Section~\ref{sec:methods} describes the noise model and simulation methodology;
 Section~\ref{sec:results} reports simulation certification, the public-claim re-evaluation, and the
-certifiable frontier; Section~\ref{sec:hardware} presents the final blind hardware protocol,
-out-of-model robustness, and all three live \Kingston{} executions; and Section~\ref{sec:limits}
-and Section~\ref{sec:conclusion} summarize limitations and conclusions. Supplementary Appendices
-preserve the full development and verification history (Appendix~\ref{app:history}) along with
-noise parameters, frozen thresholds, data sources, and reproduction instructions
-(Appendices~\ref{app:noise}--\ref{app:repro}).
+certifiable frontier; Section~\ref{sec:hardware} presents the blind hardware protocol, out-of-model
+robustness, and all three live \Kingston{} executions; and Section~\ref{sec:limits} and
+Section~\ref{sec:conclusion} summarize limitations and conclusions. Appendices summarize simulation
+verification, noise parameters, frozen thresholds, data sources, and reproduction instructions
+(Appendices~\ref{app:history}--\ref{app:repro}).

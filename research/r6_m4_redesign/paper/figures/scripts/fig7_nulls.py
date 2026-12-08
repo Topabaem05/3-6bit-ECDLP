@@ -42,7 +42,7 @@ def main():
     thr = v["threshold_nats"]
     rows = []  # (source, family, laws, N, trials, false, max_logEI, max_wrong_min)
     for gr in v["groups"]:
-        rows.append(("V-eval2", FAMILY[gr["null"]], gr["laws"], gr["N"], gr["trials"],
+        rows.append(("Verifier", FAMILY[gr["null"]], gr["laws"], gr["N"], gr["trials"],
                      gr["false_cert"], gr["max_logEI"], gr["max_wrong_min_logE"]))
     w6_files = sorted(Path(ev.R6 / "w6_rigorous" / "out").glob("s6_nulls_N*.json"),
                       key=lambda p: int(p.stem.split("N")[-1]))
@@ -54,10 +54,10 @@ def main():
             laws_by_kind.setdefault(row["kind"], set()).add(str(row["law"]).split("|")[0])
         for fam, s in w["summary"].items():
             laws = " + ".join(sorted(laws_by_kind[fam], key=lambda t: (t != "K-median", t)))
-            rows.append(("W6a", FAMILY[fam], laws, n,
+            rows.append(("Producer", FAMILY[fam], laws, n,
                          s["trials"], s["false_cert"], s["max_log_EI"], s["max_wrong_key_min_log_e"]))
     fam_order = ["uniform", "product of marginals", "other-key circuit"]
-    rows.sort(key=lambda r: (fam_order.index(r[1]), r[0] != "V-eval2", r[2], r[3]))
+    rows.sort(key=lambda r: (fam_order.index(r[1]), r[0] != "Verifier", r[2], r[3]))
 
     fl.apply_publication_style(fl.FigureStyle(font_size=15, axes_linewidth=2))
     fig, axes = fl.create_subplots(1, 1, figsize=(13.5, 9.6))

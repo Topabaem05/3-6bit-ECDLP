@@ -60,7 +60,7 @@ def main():
     rec = ev.Recorder()
     mg = rec.json("r6_m4_redesign/w6_rigorous/out/s5b_margins.json")
     designs = [("L-direct/T5/(4,4)", "L-direct"), ("H-direct/T5/(4,4)", "H-direct")]
-    stats = [("frozen", "frozen statistic (rule S v2)", fl.ROLE["rule S"], "-", "o"),
+    stats = [("frozen", "frozen double-centred statistic (rule S)", fl.ROLE["rule S"], "-", "o"),
              ("SPEC_default_g", "SPEC default g (not deployed)", fl.ROLE["rule R"], "--", "s")]
 
     fl.apply_publication_style(fl.FigureStyle(font_size=16, axes_linewidth=2))

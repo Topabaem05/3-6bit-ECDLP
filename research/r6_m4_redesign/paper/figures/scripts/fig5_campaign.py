@@ -61,7 +61,7 @@ def main():
     series.append(p)
     errs.append(np.array([[pi - wi[0] for pi, wi in zip(p, w)], [wi[1] - pi for pi, wi in zip(p, w)]]))
     ntr = prot[scen[0]]["trials"]
-    labels.append(f"L-direct, registered adaptive campaign v3 (KAT gate incl.; {ntr:,} runs)")
+    labels.append(f"L-direct, registered adaptive campaign (KAT gate incl.; {ntr:,} runs)")
     colors.append(fl.ROLE["L-direct"])
     hatches.append(None)
     for n, col, hat in zip(nL_show, (fl.PALETTE["blue_secondary"], fl.PALETTE["blue_light"]),
@@ -177,9 +177,9 @@ def main():
     vh = [Line2D([], [], ls="none", marker=mk, ms=8.5, mfc="black" if f else "white", mec="black",
                  mew=1.6, label=lab) for _k, lab, mk, f in variants]
     gh = [Line2D([], [], ls="none", marker="s", ms=10, color=fl.ROLE["L-direct"],
-                 label="L-direct campaign v3, allowed paths"),
+                 label="L-direct adaptive campaign, allowed paths"),
           Line2D([], [], ls="none", marker="s", ms=10, color=fl.ROLE["package"],
-                 label="paths not allowed by the v3 rules"),
+                 label="paths not allowed by adaptive rules"),
           Line2D([], [], ls="none", marker="D", ms=9, color=fl.ROLE["H-direct-line"],
                  label="H-direct fixed-N plans\n(N = " + " / ".join(f"{int(k):,}" for k in sorted(hd["budget_fixed_N"].keys(), key=int)) + ";\ndiamond = base,\n"
                        "down-triangle = pessimistic)")]

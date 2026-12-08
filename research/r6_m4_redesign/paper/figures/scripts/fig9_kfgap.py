@@ -147,10 +147,10 @@ def main():
         if e1 != e0 or max(abs(a - b) for a, b in zip(raw, raw1)) > 1e-12:
             raise ValueError("per-target false certification differs between configurations")
     ax.plot(e0, zfix(raw, 4), ":", color=C_RAW, lw=2.4, label="rule S alone: mean per-target wrong-key rate")
-    spec_a = [("v4_noKAT", C_NOKAT, "s", "-", "v4 without KAT gate (frozen KF only)", 0),
-              ("solo_KFG_a1e-3", C_SOLO, "v", "-", "frozen KF + KF-G, no KAT gate", 1),
-              ("v4", C_V4, "o", "-", "frozen v4 (KAT gate + frozen KF)", 2),
-              ("b_KFG_a1e-3", C_V41, "D", "-", "v4 + KF-G (gate set adopted for v4.1)", 3)]
+    spec_a = [("v4_noKAT", C_NOKAT, "s", "-", "fixed-shot without KAT gate (KF only)", 0),
+              ("solo_KFG_a1e-3", C_SOLO, "v", "-", "KF + KF-G, no KAT gate", 1),
+              ("v4", C_V4, "o", "-", "baseline fixed-shot (KAT gate + KF)", 2),
+              ("b_KFG_a1e-3", C_V41, "D", "-", "fixed-shot + KF-G (adopted baseline)", 3)]
     worst_a = {}
     for c, col, mk, ls, lab, k in spec_a:
         e, v = series(c)
@@ -167,10 +167,10 @@ def main():
     c1 = chk["c1_protocol"]
     keys = sorted((k for k in c1.keys() if k.startswith("K-median|map2_8|")), key=lambda k: float(k.split("|")[2]))
     eps_b = [float(k.split("|")[2]) for k in keys]
-    spec_b = [("v4_noKAT", C_NOKAT, "s", "-", None, "v4 without KAT gate", 0),
-              ("v4_no_canary", C_V4, "o", "--", "white", "frozen v4 without canaries", 1),
-              ("v4", C_V4, "o", "-", None, "frozen v4 (registered canaries)", 2),
-              ("v4+KFG", C_V41, "D", "-", None, "v4 + KF-G", 3)]
+    spec_b = [("v4_noKAT", C_NOKAT, "s", "-", None, "without KAT gate", 0),
+              ("v4_no_canary", C_V4, "o", "--", "white", "baseline without canaries", 1),
+              ("v4", C_V4, "o", "-", None, "baseline fixed-shot (with canaries)", 2),
+              ("v4+KFG", C_V41, "D", "-", None, "fixed-shot + KF-G", 3)]
     trials_b = {c1[k]["T"] for k in keys}
     for c, col, mk, ls, mfc, lab, k in spec_b:
         recs = [c1[kk]["configs"][c] for kk in keys]
@@ -217,7 +217,7 @@ def main():
         if any(a["fc"] != b["fc"] for a, b in zip(v4r, kfg)):
             raise ValueError(f"{pre}: v4 and v4 + KF-G differ; draw them separately")
         recs = [dict(fc=r["fc"], T=c3[k]["T"], fc_wilson95=list(r["fc_wilson95"])) for r, k in zip(v4r, ks)]
-        direct_series(ax, eps, recs, C_V41, mk, "-", f"v4 and v4 + KF-G (identical): {lab}", 2)
+        direct_series(ax, eps, recs, C_V41, mk, "-", f"with and without KF-G (identical): {lab}", 2)
         fr = [c3[k]["configs"]["frames_only_alarm"] for k in ks]
         frecs = [dict(fc=r["fc"], T=c3[k]["T"], fc_wilson95=list(r["fc_wilson95"])) for r, k in zip(fr, ks)]
         direct_series(ax, eps, frecs, C_FRAME, mk, "--", f"frame check, not adopted: {lab}", 0, mfc="white", z=3)

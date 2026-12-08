@@ -1,4 +1,4 @@
-% sections/abstract.tex -- v1.1 concise journal abstract
+% sections/abstract.tex -- clean journal abstract (no software/commit version tags)
 \begin{abstract}
 Self-published reports describe Shor-type circuits for small elliptic-curve discrete-logarithm
 (ECDLP) instances executed on superconducting processors. Re-evaluating \icReevalClaims{} such
@@ -26,20 +26,20 @@ crosstalk, drift, and heterogeneity Monte Carlo plus three-level qutrit $|2\rang
 quantify guard margins and place the hardware-standard certifiable frontier at
 $r\le\rnrFrMaxROpt$ (or $r\le\rnrFrMaxRCStar$ with verified blocks).
 
-We execute the frozen protocol three times on IBM Heron~r2 (\Kingston{}). First, campaign v4.4.1
-(\hwaUsageTot~s QPU time) stopped cleanly at Gate~A on qubit patch $(\hwbPlacement)$ because
-$|2\rangle$ leakage pushed the key-free control marginal $c_b[0]=\hwaAKfCbZero$ above its
-qubit-only envelope (\vffKfOldCbZeroMax), leaving the target assignment sealed. Second, after
-updating only the key-free envelope and pre-job thresholds before any target data existed
-(\AmendTwo{}, v4.4.2; \hwbUsageTot~s), \hwbNCertOk/\hwbNTargets{} blind targets were certified
-correctly with zero false certifications (randomisation $p=\hwbRandP$), though Job~A still
-exceeded the unamended envelope by \hwbKfExcess. Third, a zero-modification prospective
-confirmatory replication (v4.4.2-conf; \hwcUsageTot~s; \hwAllCumUsage~s cumulative across all
-three runs out of \hwAccountLimit~s) on a physically disjoint qubit patch $(\hwcPlacement)$ in a
-fresh calibration cycle again certified \hwcNCertOk/\hwcNTargets{} blind targets correctly with
-zero false certifications ($p=\hwcRandP$, \hwcTgtGuardFlags{} guard flags) while clearing even the
-unamended v4.4.1 key-free envelope by \hwcKfMarginOld{} ($c_b[0]=\hwcAKfCbZero$). Important scope
-limits apply: one operator maintained procedural and cryptographic role separation, the theorem's
-data-law assumptions are not proved for physical devices, and the circuits are dynamic-circuit
-benchmarks on an \numGroupOrder-element group, not cryptanalysis.
+We execute the frozen protocol three times on IBM Heron~r2 (\Kingston{}). First, the initial
+hardware execution (\hwaUsageTot~s QPU time) stopped cleanly at Gate~A on qubit patch
+$(\hwbPlacement)$ because $|2\rangle$ leakage pushed the key-free control marginal
+$c_b[0]=\hwaAKfCbZero$ above its qubit-only envelope (\vffKfOldCbZeroMax), leaving the target
+assignment sealed. Second, after freezing a targeted amendment that updated only the key-free
+envelope and pre-job thresholds before any target data existed (\hwbUsageTot~s),
+\hwbNCertOk/\hwbNTargets{} blind targets were certified correctly with zero false certifications
+(randomisation $p=\hwbRandP$), though Job~A still exceeded the unamended envelope by \hwbKfExcess.
+Third, a zero-modification prospective confirmatory replication (\hwcUsageTot~s; \hwAllCumUsage~s
+cumulative across all three runs out of \hwAccountLimit~s) on a physically disjoint qubit patch
+$(\hwcPlacement)$ in a fresh calibration cycle again certified \hwcNCertOk/\hwcNTargets{} blind
+targets correctly with zero false certifications ($p=\hwcRandP$, \hwcTgtGuardFlags{} guard flags)
+while clearing even the unamended key-free envelope by \hwcKfMarginOld{} ($c_b[0]=\hwcAKfCbZero$).
+Important scope limits apply: one operator maintained procedural and cryptographic role
+separation, the theorem's data-law assumptions are not proved for physical devices, and the
+circuits are dynamic-circuit benchmarks on an \numGroupOrder-element group, not cryptanalysis.
 \end{abstract}
