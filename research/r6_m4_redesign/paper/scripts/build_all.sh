@@ -31,8 +31,12 @@ V41_TEXT_VERDICT="${V41_TEXT_VERDICT:-criteria met in-model, conditionally}"
 # ("REACHED (in-model, conditionally)"); auto keeps placeholders with a WARNING; off is for tests.
 export V43_MODE="${V43_MODE:-require}"
 V43_TEXT_VERDICT="${V43_TEXT_VERDICT:-REACHED (in-model, conditionally)}"
+# v0.5.1: frozen campaign v4.3.2 macros (vfb...) are gated like v4.3 (see make_numbers.py, v0.5.1
+# block).  Default require: V432_TEXT_VERDICT ("REACHED (in-model, conditionally)") + AUDIT SOUND.
+export V432_MODE="${V432_MODE:-require}"
+V432_TEXT_VERDICT="${V432_TEXT_VERDICT:-REACHED (in-model, conditionally)}"
 
-echo "== numbers (M4H mode: $M4H_MODE; v4.1 mode: $V41_MODE; v4.3 mode: $V43_MODE)"
+echo "== numbers (M4H mode: $M4H_MODE; v4.1 mode: $V41_MODE; v4.3 mode: $V43_MODE; v4.3.2 mode: $V432_MODE)"
 "$PY" -I -B "$HERE/make_numbers.py" --m4h "$M4H_MODE"
 if [ "$M4H_MODE" != "off" ]; then
   if grep -Fqx '\newcommand{\MfourHVerdict}{\MfourHPending}' "$PAPER/numbers.tex"; then
@@ -58,6 +62,18 @@ if [ "$V43_MODE" != "off" ]; then
     echo "WARNING: campaign v4.3 macros are placeholders (mode $V43_MODE); the v0.5 prose states v4.3 results" >&2
   elif ! grep -Fqx "\\newcommand{\\vfrVerdict}{$V43_TEXT_VERDICT}" "$PAPER/numbers.tex"; then
     echo "ERROR: the filled v4.3 verdict is not '$V43_TEXT_VERDICT', the wording the v0.5 text is written for" >&2
+    exit 1
+  fi
+fi
+
+if [ "$V432_MODE" != "off" ]; then
+  if grep -Fqx '\newcommand{\vfbVerdict}{\VFourThreeTwoPending}' "$PAPER/numbers.tex"; then
+    echo "WARNING: campaign v4.3.2 macros are placeholders (mode $V432_MODE); the v0.5.1 prose states v4.3.2 results" >&2
+  elif ! grep -Fqx "\\newcommand{\\vfbVerdict}{$V432_TEXT_VERDICT}" "$PAPER/numbers.tex"; then
+    echo "ERROR: the filled v4.3.2 verdict is not '$V432_TEXT_VERDICT', the wording the v0.5.1 text is written for" >&2
+    exit 1
+  elif ! grep -Fqx '\newcommand{\vfbAudVerdict}{SOUND}' "$PAPER/numbers.tex"; then
+    echo "ERROR: the filled v4.3.2 audit verdict is not 'SOUND'" >&2
     exit 1
   fi
 fi

@@ -1,26 +1,32 @@
-# Paper: pre-registered, finitely certified benchmarking method for semiclassical Shor-ECDLP circuits on E(F_7), blind by design (draft v0.5)
+# Paper: pre-registered, finitely certified benchmarking method for semiclassical Shor-ECDLP circuits on E(F_7), blind by design (draft v0.5.1)
 
 English LaTeX draft of the R6 / M4 redesign results. **All results are simulation-only under
 assumed noise models; nothing was run on quantum hardware.** The circuits are hardware benchmarks,
 not cryptanalysis (building the oracle enumerates the 11-point group). Computations, analysis and
 drafting were done with AI agents (Claude Opus 5.5 through v0.4; Antigravity / Gemini 4 from the
-2026-12-08 handoff for frozen v4.3, V-eval6, R9 synthesis, and v0.5) under the author's direction;
-no Fable 5.2 Max re-review was run on v4.3, and the certification theorems have not been reviewed
-by a human expert. Author placeholder: "Anonymous Author(s)".
+2026-12-08 handoff for v4.3, V-eval6, R9 synthesis, v4.3.1, V-eval7, frozen v4.3.2, V-eval8, and
+v0.5--v0.5.1) under the author's direction; no Fable 5.2 Max re-review was run on v4.3--v4.3.2, and
+the certification theorems have not been reviewed by a human expert. Author placeholder:
+"Anonymous Author(s)".
 
-Status of draft v0.5 (2026-12-08): campaign v4.2 was judged **NOT REACHED** by V-eval5 (failing H3
-at x1.5 due to uncalibrated probe rule F8, H2 on bytecode and stopped-attempt sigma leaks, and
-package readiness). Decision H-D8 closed all defects without relaxing criteria in frozen campaign
-v4.3 (`w15_campaign_v4_3/campaign_v4_3.json`, sha256 `668b8444...935fb48`, 36 pinned
-`USER_PACKAGE` files, `THEOREM_v4_3.md` sha256 `3763be90...`). Independent 6-part re-verification
-V-eval6 judged v4.3 **REACHED (in-model, conditionally)** with `package_ready: true` (REHEARSE
-PASS with 0 guesses; 3-lens adversarial AUDIT SOUND WITH ISSUES with 0 blockers / 9 non-blocking
-majors). Independent high-resolution `v_h7plus_check` is **CONFIRMED** (producer Finding F3 not
-confirmed), and parallel R9 out-of-model robustness (`research/r9_robustness/REPORT_R9.md`)
-quantifies coherent, crosstalk, drift (localized Job B readout-discriminator failure residual
-0.20-0.80% after duplicate-key blocking), heterogeneity, L-direct backup infeasibility, the
-hardware-standard frontier, and model-based Heron r2 success bands. Hardware submission remains
-user-only. See `CHANGELOG.md`.
+Status of draft v0.5.1 (2026-12-08): campaign v4.2 was judged **NOT REACHED** by V-eval5; Decision
+H-D8 closed all V-eval5 defects in campaign v4.3 (`w15_campaign_v4_3/campaign_v4_3.json`, sha256
+`668b8444...935fb48`, V-eval6 REACHED in-model conditionally, `package_ready: true`, AUDIT SOUND
+WITH ISSUES 0B/9M/12N); Decision H-D8a hardened v4.3.1 (`w16_campaign_v4_3_1/campaign_v4_3_1.json`,
+sha256 `17bec9b8...93fe4c8`, 77 pins, 37-file `USER_PACKAGE`, closing `H4-F1` 86/86 and
+`prejob_v431.py` 10k parity, while V-eval7 AUDIT caught `V7-L2-M1` and `V7-L3-M1`); and Decision
+H-D8b closed all 10/10 V-eval7 findings in final frozen campaign v4.3.2
+(`w17_campaign_v4_3_2/campaign_v4_3_2.json`, sha256 `cfc2a6b2...13fda95`, 78 pins, 37-file
+`USER_PACKAGE` tree digest `a40e48ce...`, `THEOREM_v4_3_2.md` sha256 `7285321b...`). Independent
+re-verification **V-eval8** judged frozen v4.3.2 **REACHED (in-model, conditionally)** with
+`package_ready: true`, naive-operator rehearsal **PASS** (41/41 branches `B01-B44`, 39/39
+`package_all`, 0B/0M/0N/0 guesses), and 3-lens adversarial audit **SOUND** (0 blockers, 0 majors,
+3 non-exploitable wording/typing nits `V8-L1-N1`, `V8-L2-N1`, `V8-L2-N2`). Independent
+high-resolution `v_h7plus_check` is **CONFIRMED** (producer Finding F3 not confirmed), and parallel
+R9 out-of-model robustness (`research/r9_robustness/REPORT_R9.md`) quantifies coherent, crosstalk,
+drift (localized Job B readout-discriminator failure residual 0.20-0.80% after duplicate-key
+blocking), heterogeneity, L-direct backup infeasibility, the hardware-standard frontier, and
+model-based Heron r2 success bands. Hardware submission remains user-only. See `CHANGELOG.md`.
 
 ## Layout
 
@@ -37,7 +43,7 @@ user-only. See `CHANGELOG.md`.
 | `scripts/make_bib.py` | checks `references.bib` (default; never rewrites it): refs.json keys DOI-verified with matching DOI/year, other keys in the PRIOR_ART_CHECK.md citation table with matching DOI/URL, no stale entries. `--regenerate-from-refs` rewrites it from refs.json and refuses if that would drop entries |
 | `scripts/check_outputs.py` | figures exist, evidence hashes unchanged, leak scan, no Type 3 fonts, macro syntax |
 | `scripts/check_tex.py` | static LaTeX checks (see below) |
-| `scripts/build_all.sh` | runs all of the above (defaults `M4H_MODE=require`, `V41_MODE=require`, and since v0.5 `V43_MODE=require`; filled verdicts must match `M4H_TEXT_VERDICT`, `V41_TEXT_VERDICT`, and `V43_TEXT_VERDICT`) |
+| `scripts/build_all.sh` | runs all of the above (defaults `M4H_MODE=require`, `V41_MODE=require`, `V43_MODE=require`, and since v0.5.1 `V432_MODE=require`; filled verdicts must match `M4H_TEXT_VERDICT`, `V41_TEXT_VERDICT`, `V43_TEXT_VERDICT`, `V432_TEXT_VERDICT`, and `AUDIT SOUND`) |
 | `status/theory_v4_2.json` | verification status of `w14_campaign_v4_2/theory/THEOREM_v4_2.md`, printed by `\thqStatus` (see "Updating" item 4) |
 | `scripts/build_pdf.sh` | compiles the PDF only if an offline engine/cache exists; never downloads |
 
@@ -50,7 +56,7 @@ research/r6_m4_redesign/paper/scripts/build_pdf.sh     # PDF, only if possible o
 
 Python is the project virtual environment (`.venv/bin/python -I` at the repository root, found
 relative to `build_all.sh`; override with `PY=...`), matplotlib backend Agg. Status of the PDF
-build (re-tried for v0.2, v0.3, v0.4, and v0.5 on 2026-12-08 with tectonic): `tectonic --only-cached main.tex`
+build (re-tried for v0.2, v0.3, v0.4, v0.5, and v0.5.1 on 2026-12-08 with tectonic): `tectonic --only-cached main.tex`
 fails because the local tectonic cache has no LaTeX format (`tectonic-format-latex.tex`), and no
 other TeX engine (pdflatex, xelatex, lualatex) is installed, so no PDF was produced. Nothing was downloaded. The sources use only
 standard packages (amsmath, amssymb, amsthm, graphicx, booktabs, xcolor, geometry, natbib with

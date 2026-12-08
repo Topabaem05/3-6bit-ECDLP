@@ -1,4 +1,7 @@
-% sections/hardware.tex  (draft v0.5)
+% sections/hardware.tex  (draft v0.5.1)
+% v0.5.1: post-audit hardening v4.3.1 (Decision H-D8a, V-eval7, \vfa...) and frozen campaign v4.3.2
+% (Decision H-D8b, V-eval8 REACHED in-model conditionally, package_ready: true, REHEARSE PASS
+% 41/41, AUDIT SOUND 0B/0M/3N, gated \vfb...).
 % v0.5: campaign v4.2 (V-eval5 NOT REACHED, \vft...), Decision H-D8, frozen campaign v4.3
 % (V-eval6 REACHED in-model conditionally, package_ready: true, gated \vfr...), high-res
 % v_h7plus_check (\vhp...), and R9 out-of-model robustness (\rnr..., Figure fig12_v43_robustness).
@@ -43,9 +46,12 @@ this is a function of $D_0$ only and leaves the theorem unchanged. (H-D5) These 
 provisionally for the two user decisions that the M4R report lists as prerequisites for
 hardware. A sixth decision (H-D6), taken after M4H, concerns key-free dependence and is
 described in Section~\ref{sec:hardware:kf}; a seventh (H-D7), taken after the final evaluation of
-revision v4.1, fixes the scope of revision v4.2 (Section~\ref{sec:hardware:fable}); and an eighth
-(H-D8), taken after V-eval5 judged v4.2 \vftVerdict{}, fixes the scope of frozen campaign v4.3
-without relaxing any criterion (Section~\ref{sec:hardware:vfourtwo}).
+revision v4.1, fixes the scope of revision v4.2 (Section~\ref{sec:hardware:fable}); an eighth
+(H-D8), taken after V-eval5 judged v4.2 \vftVerdict{}, fixes the scope of campaign v4.3
+without relaxing any criterion (Section~\ref{sec:hardware:vfourtwo}); and two surgical post-audit
+amendments (H-D8a for v4.3.1 and H-D8b for frozen v4.3.2, executed after the user requested a
+re-review and approved the cleanup pass) close every non-blocking audit finding while leaving prior
+frozen directories untouched (Section~\ref{sec:hardware:vfourthreeb}).
 
 \subsection{Campaign v4 as registered}\label{sec:hardware:protocol}
 The registration file of campaign v4 was frozen before any target data existed; no target data
@@ -528,9 +534,9 @@ guide aligned with the frozen registration (conditions C1--C3 and C5), the pre-j
 \critElimitS~s hard budget, the two safeguards above, a re-blinding tool that the user runs
 outside the repository, and IBM runtime facts checked against the official documentation (pinning
 \texttt{qiskit-ibm-runtime} at \texttt{\vfrRuntimePin}). Figure~\ref{fig:budget} shows the budget
-arithmetic of v4.1 and of the draft caps of v4.2 (adopted verbatim in v4.2 and frozen v4.3). The
-v4.2/v4.3 theory is in Section~\ref{sec:cert:vfourtwo}. The user allowed the work to continue
-without further review; this is not a confirmation of decisions H-D1 to H-D8.
+arithmetic of v4.1 and of the draft caps of v4.2 (adopted verbatim in v4.2 through frozen v4.3.2).
+The v4.2--v4.3.2 theory is in Section~\ref{sec:cert:vfourtwo}. The user allowed the work to
+continue without further review; this is not a confirmation of decisions H-D1 to H-D8b.
 
 \begin{figure}[t]
 \centering
@@ -684,6 +690,106 @@ Fisher $\chi^2$ $p=\vhpPreChiP$, rule $p=\vhpPreRuleP$). One secondary producer 
 that common-random-numbers pseudo-Aer scatter underestimates shot-noise standard deviation) was
 explicitly \emph{not confirmed} (pooled ratio \vhpCrnRatioSd{} vs $\mathrm{sd}_\Delta$,
 \vhpCrnRatioInd{} vs independent prediction).
+
+\subsection{Post-audit hardening: v4.3.1 (V-eval7) and frozen campaign v4.3.2 (V-eval8, \vfbAudVerdict)}\label{sec:hardware:vfourthreeb}
+Following a user-requested review of the V-eval6 audit notes, two surgical, append-only patches
+closed every remaining non-blocking finding without mutating frozen v4.3 (\texttt{\vfrShaShort\ldots})
+or relaxing any M4H criterion (Table~\ref{tab:vfourthreeb}):
+\begin{itemize}
+\item \emph{Campaign v4.3.1 (Decision H-D8a, V-eval7).} Frozen in \path{w16_campaign_v4_3_1/}
+  (registration sha256 \texttt{\vfaShaShort\ldots\vfaShaTail}, \vfaPins{} pins re-hashed after
+  allow-list inclusion, \vfaPkgFiles{} pinned \texttt{USER\_PACKAGE} files with tree digest
+  \texttt{\vfaPkgDigestShort\ldots}, \path{THEOREM_v4_3_1.md} sha256
+  \texttt{\vfaThmShaShort\ldots\vfaThmShaTail}), v4.3.1 added external downloaded
+  \texttt{--public-file} verification of \texttt{submission\_B.json} (L2-M2, rehearsal branch B43),
+  direct defense-in-depth cap clamping in \path{budget_v42.py} (H4-F1), the repaired pre-job module
+  \path{prejob_v431.py} (fixing the L82 \texttt{CALZXT\_minus\_CALZ\_err} reporting key and adding
+  finite-value guards on remaining time and usage), stricter burn/SIGMA hygiene (L1-N3, L1-N4), and
+  guide/theory updates (R9 summary box, cross-model provenance). Independent \vfaParts-track
+  re-verification V-eval7 (\vfrVerifierModel{}) returned \vfaVerdict{} with
+  \texttt{package\_ready: true}: H1--H8 all met (direct \vfaHThreeTrialsAll-campaign H3 MC gave
+  \vfaHThreeKmedP/\vfaHThreeKlayP/\vfaHThreeXP{} with \vfaHThreeFalse{} false certifications; H4-F1
+  blocked \vfaHFourFOneCases/\vfaHFourFOneCases{} forged or non-finite cap attacks;
+  \path{prejob_v431.py} had \vfaPreParityDiffs/\vfaPreParityN{} finite parity differences against
+  untouched \path{prejob_v41.py} and blocked \vfaPreGuardCases/\vfaPreGuardCases{} non-finite
+  inputs; tamper tests refused \vfaHTwoTamperOk/\vfaHTwoTamperTotal{}; L2-M2 passed
+  \vfaLTwoMTwoCases/\vfaLTwoMTwoCases{}; \texttt{C++17} SHA-256 $\sigma$-enumeration ran
+  \vfaHTwoEnumHashes{} hashes with \vfaHTwoEnumHits{} real hits and
+  \vfaHTwoEnumCtrlOk/\vfaHTwoEnumCtrlTot{} controls recovered), and naive-operator rehearsal
+  returned \vfaRehVerdict{} (\vfaRehBranchesOk/\vfaRehBranchesTot{} branches,
+  \vfaRehPkgOk/\vfaRehPkgTot{} \texttt{package\_all}, \vfaRehGuesses{} guesses, \vfaRehNits{}
+  cosmetic nit). Crucially, the V-eval7 three-lens adversarial audit returned \vfaAudVerdict{}
+  (\vfaAudBlockers{} blockers, \vfaAudMajors{} majors, \vfaAudNits{} nits;
+  \vfaAudClosedPrior/\vfaAudTotalPrior{} prior V-eval6 items closed), catching two genuine defects:
+  \textbf{V7-L2-M1} (a fail-open gap in \texttt{referee\_v42.export\_check()} ignoring
+  \texttt{refetch\_B['match']} and
+  \texttt{public\_submission\_sha256}, allowing a forged \texttt{ibm\_job\_id} or post-refetch
+  submission swap to reach \texttt{final}, open SIGMA, and output \texttt{success}, while
+  \texttt{s4p\_order} did not compare \texttt{ibm\_job\_id} to the local job record) and
+  \textbf{V7-L3-M1} (three lines in frozen \path{THEOREM_v4_3_1.md} describing not-yet-executed
+  V-eval7 in the past tense).
+\item \emph{Frozen campaign v4.3.2 (Decision H-D8b, V-eval8 \vfbAudVerdict).} Keeping
+  \path{w16_campaign_v4_3_1/} and \path{verification/v_eval7/} untouched, Decision H-D8b closed all
+  \vfbAudClosedOk/\vfbAudClosedTot{} V-eval7 findings (\vfaAudMajors{} audit majors, \vfaAudNits{}
+  audit nits, and \vfaRehNits{} rehearsal nit) in \path{w17_campaign_v4_3_2/}: registration
+  \path{campaign_v4_3_2.json} (sha256 \texttt{\vfbShaShort\ldots\vfbShaTail}, \vfbPins{} pins,
+  \vfbPkgFiles{} pinned \texttt{USER\_PACKAGE} files with tree digest
+  \texttt{\vfbPkgDigestShort\ldots}, \path{THEOREM_v4_3_2.md} sha256
+  \texttt{\vfbThmShaShort\ldots\vfbThmShaTail} replaying \vfbThmEdits{} edits, allow-list sha256
+  \texttt{\vfbAllowShaShort\ldots}, and a fresh out-of-repo Job~B order commitment).
+  \texttt{referee\_v42.export\_check()} now fails closed on \texttt{match: false}, mismatched
+  \texttt{public\_submission\_sha256}, or mismatched \texttt{ibm\_job\_id}, wired from
+  \texttt{s4g\_referee.py final} while keeping SIGMA closed; \texttt{s4p\_order.py} enforces
+  \texttt{ibm\_job\_id} equality against the Job~B record; rehearsal branch B44 covers both attacks
+  (\vfbRehBranchesTot{} branches B01--B44, \vfbRehPkgTot{} \texttt{package\_all}); universal
+  outside-workspace/instance and \texttt{os.path.samefile} hardlink refusals cover all
+  \texttt{--public-file} inputs (V7-L2-N1); and dead code in \texttt{unseal()} plus stale text and
+  freeze-time tense errors were removed. Independent \vfbParts-track re-verification V-eval8
+  (\vfrVerifierModel{}; \vfbIbmSub{} IBM submissions) verified \vfbPins/\vfbPins{} pins,
+  \vfbEmbeddedClaims/\vfbEmbeddedClaims{} embedded hashes, byte identity of all \vfbPkgUnchanged{}
+  unchanged package files and \vfbSharedPins{} shared pins with V-eval7/V-eval6/\texttt{v\_h7plus\_check},
+  \vfbLeakHits/\vfbLeakFiles{} leak-scan hits, \vfbHSixViol{} H6 isolation violations,
+  \vfbUnitAttacks/\vfbUnitAttacks{} \texttt{export\_check()} unit attacks and all CLI
+  \texttt{chmod 000} SIGMA exploits blocked, \vfbPathRefusedOk/\vfbPathRefusedTotal{}
+  (plus \vfbAudPathRefused/\vfbAudPathRefused{} audit) path/hardlink refusals,
+  \vfbTamperOk/\vfbTamperTotal{} tamper/\texttt{.pyc}/symlink refusals (\vfbTamperCanary{} canaries
+  executed), and an independent \texttt{C++17} SHA-256 $\sigma$-enumeration of
+  \vfbEnumTotalHashes{} hashes (\vfbEnumRealHashes{} real plus positive controls) with
+  \vfbEnumHits{} real hits and \vfbEnumCtrlOk/\vfbEnumCtrlTot{} synthetic controls recovered.
+  V-eval8 returned \textbf{\vfbVerdict}, \texttt{package\_ready: true}, naive-operator rehearsal
+  \textbf{\vfbRehVerdict} (\vfbRehBlockers{} blockers, \vfbRehMajors{} majors, \vfbRehNits{} nits,
+  \vfbRehGuesses{} guesses; \vfbRehBranchesOk/\vfbRehBranchesTot{} mandatory branches and
+  \vfbRehPkgOk/\vfbRehPkgTot{} \texttt{package\_all} checks \texttt{ok: true}; verbatim manual
+  stub walk \vfbRehManualCert/\vfbRehManualTgt{} certified, \vfbRehManualFalse{} false,
+  \vfbRehPubLabels/\vfbRehPubLabels{} publish labels matched), and three-lens adversarial audit
+  \textbf{\vfbAudVerdict} (\vfbAudBlockers{} blockers, \vfbAudMajors{} majors, \vfbAudNits{}
+  non-exploitable wording/typing nits V8-L1-N1, V8-L2-N1, V8-L2-N2: \vfbAudLensOneN{} Lens-1,
+  \vfbAudLensTwoN{} Lens-2, \vfbAudLensThreeN{} Lens-3; all \vfbAudClosedOk/\vfbAudClosedTot{}
+  V-eval7 findings closed). No \fblModel{} re-review or human review was run on v4.3--v4.3.2.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Refinement lineage from frozen campaign v4.3 (V-eval6) through v4.3.1 (V-eval7) to frozen
+campaign v4.3.2 (V-eval8, \vfbAudVerdict; \vfrVerifierModel{} sessions; no \fblModel{} re-review, no
+human review). Gated \texttt{vfb...} macros fill only when V-eval8 judge, both part JSONs, disk
+registration/freeze/theorem/tree hashes, and \path{MILESTONE_H.md} agree; otherwise they read
+\VFourThreeTwoPending. \simcaveat}
+\label{tab:vfourthreeb}
+\footnotesize
+\begin{tabular}{p{0.12\linewidth}p{0.12\linewidth}p{0.08\linewidth}p{0.17\linewidth}p{0.43\linewidth}}
+\toprule
+Campaign (Eval) & Reg.\ sha256 & Pins / Pkg & Rehearsal / Audit & Key findings and resolution \\
+\midrule
+v4.3 (V-eval6, H-D8) & \texttt{\vfrShaShort\ldots} & \vfrPins{} / \vfrPkgFiles{} & \vfrRehVerdict{} (\vfrRehBranchesOk/\vfrRehBranchesTot); \vfrAudVerdict{} (\vfrAudBlockers{}B/\vfrAudMajors{}M/\vfrAudNits{}N) &
+  Closed V-eval5 P1--P6 and G1--G8; H3 \vfrHThreeKmedP/\vfrHThreeKlayP/\vfrHThreeXP{} (\vfrHThreeTrialsAll{} campaigns, \vfrHThreeFalse{} false), caps \vfrHFourWorstCap~s ($\le\critElimitS$~s), \vfrHFiveNullTables{} nulls; left \vfrAudMajorsOpen{} non-blocking majors + H4-F1. \\
+v4.3.1 (V-eval7, H-D8a) & \texttt{\vfaShaShort\ldots} & \vfaPins{} / \vfaPkgFiles{} & \vfaRehVerdict{} (\vfaRehBranchesOk/\vfaRehBranchesTot, \vfaRehNits{}N); \vfaAudVerdict{} (\vfaAudBlockers{}B/\vfaAudMajors{}M/\vfaAudNits{}N) &
+  Closed \vfaAudClosedPrior/\vfaAudTotalPrior{} V-eval6 items: H4-F1 (\vfaHFourFOneCases/\vfaHFourFOneCases), \path{prejob_v431.py} (\vfaPreParityN{} parity, \vfaPreGuardCases/\vfaPreGuardCases{} guards), L2-M2 (\vfaLTwoMTwoCases/\vfaLTwoMTwoCases), H3 \vfaHThreeTrialsAll{} MC (\vfaHThreeFalse{} false); audit caught V7-L2-M1 and V7-L3-M1. \\
+\textbf{v4.3.2 (V-eval8, H-D8b)} & \texttt{\vfbShaShort\ldots} & \vfbPins{} / \vfbPkgFiles{} & \textbf{\vfbRehVerdict} (\vfbRehBranchesOk/\vfbRehBranchesTot, \vfbRehNits{}N); \textbf{\vfbAudVerdict} (\vfbAudBlockers{}B/\vfbAudMajors{}M/\vfbAudNits{}N) &
+  Closed \vfbAudClosedOk/\vfbAudClosedTot{} V-eval7 items: fail-closed \texttt{export\_check()} (B44, \vfbUnitAttacks/\vfbUnitAttacks{} attacks), path/hardlink \vfbPathRefusedOk/\vfbPathRefusedTotal, tamper \vfbTamperOk/\vfbTamperTotal, \vfbEnumTotalHashes{} SHA-256 $\sigma$-enum (\vfbEnumHits{} hits, \vfbEnumCtrlOk/\vfbEnumCtrlTot{} ctrls), \path{THEOREM_v4_3_2.md} (\texttt{\vfbThmShaShort\ldots}); \vfbVerdict, \texttt{package\_ready: true}. \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Out-of-model robustness beyond SPEC (R9)}\label{sec:hardware:rnine}
 Because H1--H8 test only the SPEC incoherent noise model, a parallel seven-track study

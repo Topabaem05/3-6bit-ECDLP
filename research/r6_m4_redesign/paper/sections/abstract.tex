@@ -1,4 +1,4 @@
-% sections/abstract.tex  (v0.5: frozen campaign v4.3 V-eval6 headline, v4.2 V-eval5, R9 robustness)
+% sections/abstract.tex  (v0.5.1: frozen campaign v4.3.2 V-eval8 AUDIT SOUND, v4.3->v4.3.1->v4.3.2 lineage, R9)
 \begin{abstract}
 Self-published reports describe Shor-type circuits for small elliptic-curve discrete-logarithm
 (ECDLP) instances on IBM processors. We re-evaluated \icReevalClaims{} such claims
@@ -15,26 +15,36 @@ and $Q$; \ruleS, a pre-registered e-value rule with a proved per-key false-certi
 canaries, a key-free control circuit, duplicate-key blocking, and an exact randomisation test. For
 all \numKeys{} keys of the order-\numGroupOrder{} group of $E(\mathbb{F}_{\numFieldP})$,
 \Hdirect{} circuits (\czHdirectMin--\czHdirectMax{} CZ, one recycled control qubit) progressed
-through four registered campaign revisions under milestone M4H: rev~\MfourHCampaignRev{} (superseded
+through registered campaign revisions under milestone M4H: rev~\MfourHCampaignRev{} (superseded
 after common-mode key-free noise leaks), v4.1 (conditional in-model pass, package judged
 \fblPackageVerdict{} by \fblModel{}), v4.2 (V-eval5: \vftVerdict{}, failing H3 at \xf{\facOnePtFive}
-at \vftXP{} from an uncalibrated probe rule and H2 from bytecode and return-package leaks), and
-frozen v4.3 (Decision H-D8, \vfrPkgFiles{} pinned package files). Independent \vfrParts-part
-re-verification (V-eval6) judged v4.3 \vfrVerdict{} with \texttt{package\_ready: true} inside the
-assumed noise model: full-procedure success is \vfrHThreeKmedP{} at median noise, \vfrHThreeKlayP{}
-at layered noise, and \vfrHThreeXP{} at \xf{\facOnePtFive} (\vfrHThreeTrialsAll{} campaigns,
-\vfrHThreeFalse{} false certifications); hard QPU caps sum to \vfrHFourWorstCap~s within the
-\critElimitS~s budget with the \vfrHFourPreCap~s calibration pre-job counted inside;
+at \vftXP{} from an uncalibrated probe rule and H2 from bytecode and return-package leaks), v4.3
+(Decision H-D8, V-eval6: \vfrVerdict{} with \vfrAudMajors{} non-blocking audit majors), v4.3.1
+(Decision H-D8a, V-eval7: \vfaVerdict{}, audit catching \vfaAudMajors{} majors V7-L2-M1 and
+V7-L3-M1), and finally frozen v4.3.2 (Decision H-D8b, \vfbPins{} pins, \vfbPkgFiles{} pinned
+package files). Independent re-verification (V-eval6--V-eval8) judged frozen v4.3.2 \vfbVerdict{}
+with \texttt{package\_ready: true} inside the assumed noise model: full-procedure success is
+\vfrHThreeKmedP{} at median noise, \vfrHThreeKlayP{} at layered noise, and \vfrHThreeXP{} at
+\xf{\facOnePtFive} (\vfrHThreeTrialsAll{} V-eval6 plus \vfaHThreeTrialsAll{} V-eval7 campaigns,
+\vfrHThreeFalse{} false certifications); hard QPU caps sum to \vfbWorstCap~s within the
+\critElimitS~s budget with the \vfbPreCap~s calibration pre-job counted inside and direct
+\texttt{budget\_v42.py} cap-attack refusal (\vfaHFourFOneCases/\vfaHFourFOneCases);
 \vfrHFiveNullTables{} null tables and \vfrHEightCamp{} fault-injection campaigns gave
-\vfrHFiveNullFalse{} false certifications; naive-operator rehearsal passed with \vfrRehGuesses{}
-guesses; and a three-lens adversarial audit found \vfrAudBlockers{} blockers (\vfrAudMajors{}
-non-blocking majors). Independent out-of-model simulations (R9) show that coherent, crosstalk, and
-heterogeneity failures are fail-safe, estimate model-based Heron~r2 first-attempt success at
-\rnrHeronGoodLoNum--\rnrHeronGoodHi{} on screened days (\rnrHeronTypLoNum--\rnrHeronTypHi{}
-typical, $<$\rnrHeronAdvLoNum--\rnrHeronAdvHi{} adverse), and identify a localized Job~B
-readout-discriminator failure ($e_{01}\ge\rnrDrfEThr$) leaving \rnrDrfESixVFourTwoPct--\rnrDrfESevenVFourTwoPct{}
-residual false certifications even after duplicate-key blocking. Target-only key-free noise remains
-unblocked by single-key gates. Verification was cross-model AI (\vfrAuthorModel{} author,
-\vfrVerifierModel{} handoff/V-eval6; no \fblModel{} re-review on v4.3; no human review). Nothing
-ran on hardware; the circuits are benchmarks, not cryptanalysis.
+\vfrHFiveNullFalse{} false certifications; fail-closed export fidelity, path/hardlink checks
+(\vfbPathRefusedOk/\vfbPathRefusedTotal), tamper tests (\vfbTamperOk/\vfbTamperTotal), and a
+\texttt{C++17} SHA-256 $\sigma$-enumeration sweep (\vfbEnumTotalHashes{} hashes, \vfbEnumHits{}
+real hits, \vfbEnumCtrlOk/\vfbEnumCtrlTot{} controls) all passed; naive-operator rehearsal returned
+\vfbRehVerdict{} (\vfbRehBranchesOk/\vfbRehBranchesTot{} branches, \vfbRehGuesses{} guesses,
+\vfbRehNits{} nits); and the three-lens adversarial audit returned \vfbAudVerdict{}
+(\vfbAudBlockers{} blockers, \vfbAudMajors{} majors, \vfbAudNits{} nits, closing
+\vfbAudClosedOk/\vfbAudClosedTot{} V-eval7 findings). Independent out-of-model simulations (R9)
+show that coherent, crosstalk, and heterogeneity failures are fail-safe, estimate model-based
+Heron~r2 first-attempt success at \rnrHeronGoodLoNum--\rnrHeronGoodHi{} on screened days
+(\rnrHeronTypLoNum--\rnrHeronTypHi{} typical, $<$\rnrHeronAdvLoNum--\rnrHeronAdvHi{} adverse), and
+identify a localized Job~B readout-discriminator failure ($e_{01}\ge\rnrDrfEThr$) leaving
+\rnrDrfESixVFourTwoPct--\rnrDrfESevenVFourTwoPct{} residual false certifications even after
+duplicate-key blocking. Target-only key-free noise remains unblocked by single-key gates.
+Verification was cross-model AI (\vfrAuthorModel{} author, \vfrVerifierModel{} handoff and
+V-eval6--V-eval8; no \fblModel{} re-review on v4.3--v4.3.2; no human review). Nothing ran on
+hardware; the circuits are benchmarks, not cryptanalysis.
 \end{abstract}

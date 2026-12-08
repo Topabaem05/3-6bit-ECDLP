@@ -1231,6 +1231,11 @@ def write(nb: Numbers, m4h: dict):
         + (f" (registration sha256 {V43_STATE.get('registration_sha256_prefix')}...; printed verdict: "
            f"{V43_STATE.get('text_verdict')})" if V43_STATE.get("used") else f" ({V43_STATE.get('reason')})"),
         r"\newcommand{\VFourThreePending}{\textbf{[pending v4.3]}}",
+        f"% v4.3.2 gate: mode={V432_STATE.get('mode')}, used={V432_STATE.get('used')}"
+        + (f" (registration sha256 {V432_STATE.get('registration_sha256_prefix')}...; printed verdict: "
+           f"{V432_STATE.get('text_verdict')}; audit={V432_STATE.get('audit_verdict')})"
+           if V432_STATE.get("used") else f" ({V432_STATE.get('reason')})"),
+        r"\newcommand{\VFourThreeTwoPending}{\textbf{[pending v4.3.2]}}",
     ]
     group = None
     for it in nb.items:
@@ -1254,6 +1259,7 @@ def write(nb: Numbers, m4h: dict):
         "m4h": m4h,
         "v41": dict(V41_STATE),
         "v43": dict(V43_STATE),
+        "v432": dict(V432_STATE),
         "evidence": nb.rec.evidence_list(),
         "macros": [{"name": it["name"], "group": it["group"], "value": jsonable(it["value"]),
                     "tex": it["tex"], "source": it["source"], "note": it["note"]} for it in nb.items],
@@ -5905,6 +5911,558 @@ def add_m4h(nb: Numbers, mode: str) -> dict:  # noqa: F811 -- wrapper (v0.5)
     groups = [gr for gr in SYNONYM_MACROS_V05 if v43["used"] or not any(m.startswith("vfr") for m in gr)]
     _cons_v03_check(tex, groups, [], "v0.5 macros")
     info["v43"] = v43
+    return info
+
+
+# ===========================================================================
+# v0.5.1 block -- campaign v4.3.1 (Decision H-D8a, V-eval7 REACHED in-model
+# conditionally, AUDIT SOUND WITH ISSUES catching V7-L2-M1 & V7-L3-M1) and
+# frozen campaign v4.3.2 (Decision H-D8b, V-eval8 REACHED in-model
+# conditionally, package_ready: true, REHEARSE PASS 41/41 0B/0M/0N/0 guesses,
+# AUDIT SOUND 0B/0M/3N, 10/10 V-eval7 findings closed).  Added 2026-12-08.
+#
+# Macro groups and prefixes:
+#   vfa  (group "V431-eval7") Campaign v4.3.1 (H-D8a) & V-eval7 metrics.
+#   vfb  (group "V432")       Campaign v4.3.2 (H-D8b) frozen registration &
+#        V-eval8 parts.  Gated by V432_MODE (env var, default 'auto';
+#        build_all.sh sets 'require'): every vfb macro fills ONLY if
+#        (1) v_eval8/results.json is REACHED with package_ready=true,
+#            REHEARSE PASS (0B/0M/0N/0 guesses), AUDIT SOUND (0B/0M),
+#        (2) campaign_v4_3_2.json on disk, .sha256, revisions, f3_freeze.json,
+#            j_checks.json, and both v_eval8_parts share the exact same
+#            registration sha256 (cfc2a6b2...),
+#        (3) THEOREM_v4_3_2.md sha256 (7285321b...), USER_PACKAGE tree_digest
+#            (a40e48ce...), and part JSON sha256s match on disk, and
+#        (4) MILESTONE_H.md records the V-eval8 verdict for that exact sha256.
+#        Otherwise all vfb macros print \VFourThreeTwoPending (auto/off) or
+#        stop the build (require).
+#
+# Privacy: NEVER read file-ID-bearing subtrees (jobs/pubs/pins keys or
+# w8_13_qasm_circuits).  Simulation-only results under assumed noise models.
+# ===========================================================================
+
+V431_DIR = "r6_m4_redesign/w16_campaign_v4_3_1/"
+V431_REG = V431_DIR + "campaign_v4_3_1.json"
+V431_SHAFILE = V431_DIR + "campaign_v4_3_1.sha256"
+V431_REVS = V431_DIR + "campaign_v4_3_1_revisions.json"
+V431_FREEZE = V431_DIR + "freeze/out/f3_freeze.json"
+V431_THM = V431_DIR + "theory/THEOREM_v4_3_1.md"
+V_EVAL7 = "r6_m4_redesign/verification/v_eval7/results.json"
+V_EVAL7_H134567 = "r6_m4_redesign/verification/v_eval7_parts/H134567/results.json"
+V_EVAL7_REH = "r6_m4_redesign/verification/v_eval7_parts/REHEARSE_H2H8/results.json"
+V_EVAL7_AUD = "r6_m4_redesign/verification/v_eval7_parts/AUDIT/results.json"
+
+V432_DIR = "r6_m4_redesign/w17_campaign_v4_3_2/"
+V432_REG = V432_DIR + "campaign_v4_3_2.json"
+V432_SHAFILE = V432_DIR + "campaign_v4_3_2.sha256"
+V432_REVS = V432_DIR + "campaign_v4_3_2_revisions.json"
+V432_FREEZE = V432_DIR + "freeze/out/f3_freeze.json"
+V432_THM = V432_DIR + "theory/THEOREM_v4_3_2.md"
+V_EVAL8 = "r6_m4_redesign/verification/v_eval8/results.json"
+V_EVAL8_J = "r6_m4_redesign/verification/v_eval8/out/j_checks.json"
+V_EVAL8_REH = "r6_m4_redesign/verification/v_eval8_parts/REHEARSE_H1H8/results.json"
+V_EVAL8_AUD = "r6_m4_redesign/verification/v_eval8_parts/AUDIT/results.json"
+
+V432_TEXT_VERDICT = "REACHED (in-model, conditionally)"
+V432_STATE: dict = {}
+
+
+def build_v431_v_eval7(nb: Numbers):
+    g = "V431-eval7"
+    E7 = V_EVAL7
+    H17 = V_EVAL7_H134567
+    R7 = V_EVAL7_REH
+    A7 = V_EVAL7_AUD
+    MSH = MILESTONE_H
+
+    def need(cond, msg):
+        if not cond:
+            raise ValueError(f"{g}: check failed: {msg}")
+
+    vd = nb.get(E7, ("verdict",))
+    need(vd == V432_TEXT_VERDICT, f"unexpected V-eval7 verdict {vd!r}")
+    need(nb.get(E7, ("package_ready",)) is True and nb.get(E7, ("simulation_only",)) is True, "V-eval7 flags")
+    crit = nb.node(E7)["criteria"]
+    need(list(crit.keys()) == [f"H{i}" for i in range(1, 9)], "V-eval7 criteria H1..H8")
+    for h in crit.keys():
+        need(str(nb.get(E7, ("criteria", h))).startswith("MET"), f"V-eval7 {h} not MET")
+
+    sha = nb.get(E7, ("target_registration", "sha256"))
+    need(isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha), "V-eval7 reg sha256")
+    # Touch safe leaf of campaign_v4_3_1.json to verify disk sha256 without reading jobs/pubs
+    nb.get(V431_REG, ("operator_chain", "runtime", "pin"))
+    disk = nb.rec.files[ev._rel(ev.RESEARCH / V431_REG)]["sha256"]
+    need(disk == sha, "campaign_v4_3_1.json disk sha mismatch")
+    need(nb.rec.regex(V431_SHAFILE, r"^([0-9a-f]{64})\s", 1, cast=str, flags=re.M) == sha,
+         "campaign_v4_3_1.sha256 mismatch")
+    revs = nb.node(V431_REVS)
+    need(nb.get(V431_REVS, (len(revs) - 1, "new_sha256")) == sha, "campaign_v4_3_1_revisions mismatch")
+    need(nb.get(V431_FREEZE, ("sha256",)) == sha
+         and nb.get(V431_FREEZE, ("after", "read_back", "sha256")) == sha, "w16 f3_freeze sha")
+
+    thm_sha = nb.get(E7, ("target_registration", "theorem_supplement_sha256"))
+    nb.rec.text(V431_THM)
+    thm_disk = nb.rec.files[ev._rel(ev.RESEARCH / V431_THM)]["sha256"]
+    need(thm_disk == thm_sha and nb.get(V431_FREEZE, ("theorem_sha256",)) == thm_sha, "THEOREM_v4_3_1 sha")
+
+    # Part sha256 continuity (also touches each part JSON through recorder)
+    need(nb.get(H17, ("target_registration", "sha256")) == sha
+         and nb.get(H17, ("target_registration", "theory_supplement_sha256")) == thm_sha, "V-eval7 H134567 sha")
+    need(nb.get(R7, ("target", "registration_sha256")) == sha, "V-eval7 REHEARSE sha")
+    need(nb.get(A7, ("target", "registration_sha256")) == sha
+         and nb.get(A7, ("target", "theorem_sha256")) == thm_sha, "V-eval7 AUDIT sha")
+    for pname, ppath in (("H134567", H17), ("REHEARSE_H2H8", R7), ("AUDIT", A7)):
+        need(nb.rec.files[ev._rel(ev.RESEARCH / ppath)]["sha256"] == nb.get(E7, ("parts", pname, "sha256")),
+             f"V-eval7 part {pname} disk sha")
+
+    ms = nb.rec.text(MSH)
+    hd7 = re.search(r"^### V-eval7 판정 — 도달[^\n]*$", ms, re.M)
+    need(hd7 is not None and sha in ms, "MILESTONE_H.md lacks V-eval7 record with sha256")
+
+    # Emit vfa... macros
+    nb.add(g, "vfaVerdict", vd, str, f"{E7} :: verdict")
+    nb.add(g, "vfaShaShort", sha[:8], str, f"{E7} :: target_registration > sha256 (first 8 hex)")
+    nb.add(g, "vfaShaTail", sha[-7:], str, f"{E7} :: target_registration > sha256 (last 7 hex)")
+    nb.add(g, "vfaThmShaShort", thm_sha[:8], str,
+           f"{E7} :: target_registration > theorem_supplement_sha256 (first 8 hex)")
+    nb.add(g, "vfaThmShaTail", thm_sha[-8:], str,
+           f"{E7} :: target_registration > theorem_supplement_sha256 (last 8 hex)")
+    td = nb.get(E7, ("target_registration", "user_package_tree_digest"))
+    need(td == nb.get(V431_FREEZE, ("user_package_tree_digest",)), "w16 tree_digest mismatch")
+    nb.add(g, "vfaPkgDigestShort", td[:8], str,
+           f"{E7} :: target_registration > user_package_tree_digest (first 8 hex)")
+    npins = nb.num(g, "vfaPins", E7, ("target_registration", "n_pins"), f_int)
+    npkg = nb.num(g, "vfaPkgFiles", E7, ("target_registration", "n_user_package_files"), f_int)
+    need(npins == nb.get(V431_FREEZE, ("n_pins",)) and npkg == nb.get(V431_FREEZE, ("n_user_package_files",)),
+         "w16 pins/pkg counts")
+    nb.derived(g, "vfaParts", len(nb.node(E7)["parts"]), f_int, f"len({E7} :: parts)")
+
+    # H3 direct MC (30k)
+    for scen, nm in (("K-median", "Kmed"), ("K-layered", "Klay"), ("K-median-x1.5", "X")):
+        nb.num(g, f"vfaHThree{nm}P", H17, ("details", "H3", "scenarios", scen, "p_success"), f_fix(4))
+        need(nb.get(H17, ("details", "H3", "scenarios", scen, "met")) is True, f"V-eval7 H3 {scen}")
+    nb.num(g, "vfaHThreeTrialsAll", H17, ("details", "H3", "totals", "total_campaigns"), f_int)
+    fc7 = nb.num(g, "vfaHThreeFalse", H17, ("details", "H3", "totals", "total_false_reported_campaigns"), f_int)
+    need(fc7 == 0 and nb.get(H17, ("details", "H3", "totals", "total_false_raw_targets")) == 0, "V-eval7 H3 false")
+
+    # H4-F1 & prejob_v431 parity
+    f1n = nb.num(g, "vfaHFourFOneCases", H17, ("details", "H4", "h4_f1_attack", "n_cases"), f_int)
+    need(nb.get(H17, ("details", "H4", "h4_f1_attack", "failures")) == 0
+         and nb.get(H17, ("details", "H4", "h4_f1_attack", "all_ok")) is True and f1n == 86, "H4-F1 86/86")
+    nb.num(g, "vfaPreParityN", H17, ("details", "H4", "prejob_v431_verification", "mc_parity_n_draws"), f_int)
+    pdiff = nb.num(g, "vfaPreParityDiffs", H17, ("details", "H4", "prejob_v431_verification", "mc_parity_diffs"), f_int)
+    need(pdiff == 0 and nb.get(H17, ("details", "H4", "prejob_v431_verification", "all_ok")) is True, "prejob parity")
+    gnode = nb.node(H17)["details"]["H4"]["prejob_v431_verification"]["guard_checks"]
+    need(nb.get(H17, ("details", "H4", "prejob_v431_verification", "guard_ok")) is True, "prejob guard_ok")
+    nb.derived(g, "vfaPreGuardCases", len(gnode), f_int,
+               f"len({H17} :: details > H4 > prejob_v431_verification > guard_checks)")
+
+    # H2 tamper, sigma enum, L2-M2
+    T2T = ("task2_h2_integrity_and_tamper_resistance", "isolated_tamper_and_bytecode_resistance")
+    tok = nb.num(g, "vfaHTwoTamperOk", R7, T2T + ("n_refused",), f_int)
+    ttot = nb.num(g, "vfaHTwoTamperTotal", R7, T2T + ("n_cases",), f_int)
+    need(tok == ttot and nb.get(R7, T2T + ("n_canaries_executed",)) == 0, "V-eval7 tamper")
+    eh = nb.num(g, "vfaHTwoEnumHashes", E7, ("rehearsal", "cpp_sigma_enum_sha256_total"), f_int)
+    ehits = nb.num(g, "vfaHTwoEnumHits", E7, ("rehearsal", "cpp_sigma_enum_real_hits"), f_int)
+    T3E = ("task3_v431_security_fixes_cpp_enum_and_h8", "cpp_commoncrypto_sigma_enumeration")
+    need(eh == nb.get(R7, T3E + ("total_sha256_computed",)) and ehits == 0
+         and nb.get(R7, T3E + ("total_real_hits",)) == 0, "V-eval7 sigma enum")
+    ec_ok = nb.num(g, "vfaHTwoEnumCtrlOk", R7, T3E + ("total_pos_controls_recovered",), f_int)
+    ec_tot = nb.num(g, "vfaHTwoEnumCtrlTot", R7, T3E + ("total_pos_controls_injected",), f_int)
+    need(ec_ok == ec_tot and f"{ec_ok}/{ec_tot}" == nb.get(E7, ("rehearsal", "cpp_sigma_enum_controls_recovered")),
+         "V-eval7 enum controls")
+    l2ok = nb.num(g, "vfaLTwoMTwoCases", R7,
+                  ("task3_v431_security_fixes_cpp_enum_and_h8", "L2_M2_public_submission_B_verification", "n_passed"),
+                  f_int)
+    need(l2ok == nb.get(R7, ("task3_v431_security_fixes_cpp_enum_and_h8",
+                             "L2_M2_public_submission_B_verification", "n_cases")), "V-eval7 L2-M2")
+
+    # REHEARSE
+    rv = nb.num(g, "vfaRehVerdict", E7, ("rehearsal", "verdict"), str)
+    need(rv == "PASS", "V-eval7 REHEARSE not PASS")
+    rb = nb.num(g, "vfaRehBlockers", E7, ("rehearsal", "blockers"), f_int)
+    rm = nb.num(g, "vfaRehMajors", E7, ("rehearsal", "majors"), f_int)
+    rn = nb.num(g, "vfaRehNits", E7, ("rehearsal", "nits"), f_int)
+    rg = nb.num(g, "vfaRehGuesses", E7, ("rehearsal", "guesses"), f_int)
+    need(rb == 0 and rm == 0 and rg == 0, "V-eval7 REHEARSE counts")
+    mb_ok, mb_tot = _m4h_frac(nb.get(E7, ("rehearsal", "mandatory_branches")))
+    pa_ok, pa_tot = _m4h_frac(nb.get(E7, ("rehearsal", "package_all_sigma_000")))
+    need(mb_ok == mb_tot == nb.get(R7, ("task1_naive_operator_rehearsal", "mandatory_rehearsal_phase_all",
+                                        "n_branches_ok"))
+         and pa_ok == pa_tot == nb.get(R7, ("task1_naive_operator_rehearsal", "mandatory_rehearsal_phase_all",
+                                            "n_package_all_ok")), "V-eval7 branches/pkg")
+    nb.add(g, "vfaRehBranchesOk", mb_ok, f_int, f"{E7} :: rehearsal > mandatory_branches (numerator)")
+    nb.add(g, "vfaRehBranchesTot", mb_tot, f_int, f"{E7} :: rehearsal > mandatory_branches (denominator)")
+    nb.add(g, "vfaRehPkgOk", pa_ok, f_int, f"{E7} :: rehearsal > package_all_sigma_000 (numerator)")
+    nb.add(g, "vfaRehPkgTot", pa_tot, f_int, f"{E7} :: rehearsal > package_all_sigma_000 (denominator)")
+
+    # AUDIT (catching V7-L2-M1 and V7-L3-M1)
+    av = nb.num(g, "vfaAudVerdict", E7, ("audit", "verdict"), str)
+    need(av == "SOUND WITH ISSUES" and av == nb.get(A7, ("verdict",)), "V-eval7 AUDIT verdict")
+    ab = nb.num(g, "vfaAudBlockers", E7, ("audit", "blockers"), f_int)
+    am = nb.num(g, "vfaAudMajors", E7, ("audit", "majors"), f_int)
+    an = nb.num(g, "vfaAudNits", E7, ("audit", "nits"), f_int)
+    need(ab == 0 and ab == nb.get(A7, ("counts", "blocker"))
+         and am == nb.get(A7, ("counts", "major")) == 2
+         and an == nb.get(A7, ("counts", "nit")) == 7, "V-eval7 AUDIT counts")
+    mids = [nb.get(E7, ("audit", "major_ids", i)) for i in range(len(nb.node(E7)["audit"]["major_ids"]))]
+    need(mids == ["V7-L2-M1", "V7-L3-M1"], f"V-eval7 major_ids {mids!r}")
+    nb.num(g, "vfaAudClosedPrior", E7, ("audit", "prior_v_eval6_closed"), f_int)
+    nb.num(g, "vfaAudTotalPrior", A7, ("prior_veval6_closures", "summary", "total"), f_int)
+    nb.derived(g, "vfaAudTotalOpen", am + an + rn, f_int,
+               "vfaAudMajors + vfaAudNits + vfaRehNits (all V-eval7 findings closed in v4.3.2)")
+
+
+def _v432_collect(nb: Numbers) -> list:
+    """All gated v4.3.2 (V-eval8) macros as (name, value, fmt, source, note); raises on any failed check."""
+    out = []
+    names = set()
+
+    def put(name, value, fmt, source, note=""):
+        if name in names:
+            raise ValueError(f"duplicate v4.3.2 macro {name}")
+        names.add(name)
+        out.append((name, value, fmt, source, note))
+        return value
+
+    def need(cond, msg):
+        if not cond:
+            raise ValueError(f"v4.3.2 gate: {msg}")
+
+    E8 = V_EVAL8
+    J8 = V_EVAL8_J
+    R8 = V_EVAL8_REH
+    A8 = V_EVAL8_AUD
+    MSH = MILESTONE_H
+
+    # ---- (1) Final judge record & frozen registration SHA-256 continuity ---------------
+    vd = nb.get(E8, ("verdict",))
+    need(vd == V432_TEXT_VERDICT, f"V-eval8 verdict {vd!r} != {V432_TEXT_VERDICT!r}")
+    need(nb.get(E8, ("package_ready",)) is True and nb.get(E8, ("simulation_only",)) is True, "V-eval8 flags")
+    crit = nb.node(E8)["criteria"]
+    need(list(crit.keys()) == [f"H{i}" for i in range(1, 9)], "V-eval8 criteria keys H1..H8")
+    for h in crit.keys():
+        need(str(nb.get(E8, ("criteria", h))).startswith("MET"), f"V-eval8 {h} not MET")
+        need(str(nb.get(R8, ("criteria_verdicts", h))).startswith("MET"), f"V-eval8 part {h} not MET")
+
+    sha = nb.get(E8, ("target_registration", "sha256"))
+    need(isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha), "V-eval8 reg sha256")
+    # Safe leaves only on campaign_v4_3_2.json (never touch jobs/pubs/pins keys!)
+    rt_pin = nb.get(V432_REG, ("operator_chain", "runtime", "pin"))
+    disk = nb.rec.files[ev._rel(ev.RESEARCH / V432_REG)]["sha256"]
+    need(disk == sha, "campaign_v4_3_2.json on disk differs from V-eval8 registration sha256")
+    need(nb.rec.regex(V432_SHAFILE, r"^([0-9a-f]{64})\s", 1, cast=str, flags=re.M) == sha,
+         "campaign_v4_3_2.sha256 mismatch")
+    revs = nb.node(V432_REVS)
+    need(nb.get(V432_REVS, (len(revs) - 1, "new_sha256")) == sha, "campaign_v4_3_2_revisions last entry mismatch")
+    need(nb.get(V432_FREEZE, ("sha256",)) == sha
+         and nb.get(V432_FREEZE, ("after", "read_back", "sha256")) == sha, "w17 f3_freeze sha mismatch")
+    need(nb.get(J8, ("j1_registration_and_pins", "sha256")) == sha
+         and nb.get(J8, ("j1_registration_and_pins", "bad_pins")) == 0
+         and nb.get(J8, ("j4_bytecode_clean",)) is True, "V-eval8 j_checks mismatch")
+
+    thm_sha = nb.get(E8, ("target_registration", "theorem_supplement_sha256"))
+    nb.rec.text(V432_THM)
+    thm_disk = nb.rec.files[ev._rel(ev.RESEARCH / V432_THM)]["sha256"]
+    need(thm_disk == thm_sha and nb.get(V432_FREEZE, ("theorem_sha256",)) == thm_sha
+         and nb.get(J8, ("j1_registration_and_pins", "theorem_v4_3_2_sha256")) == thm_sha
+         and nb.get(R8, ("target_artifacts", "theorem_supplement_sha256")) == thm_sha
+         and nb.get(A8, ("target", "theorem_sha256")) == thm_sha, "THEOREM_v4_3_2.md sha256 mismatch")
+
+    td = nb.get(E8, ("target_registration", "user_package_tree_digest"))
+    need(td == nb.get(V432_FREEZE, ("user_package_tree_digest",))
+         and td == nb.get(J8, ("j1_registration_and_pins", "user_package_tree_digest"))
+         and td == nb.get(R8, ("target_artifacts", "user_package_tree_digest"))
+         and td == nb.get(A8, ("target", "user_package_tree_digest")), "w17 tree_digest mismatch")
+
+    al_sha = nb.get(V432_FREEZE, ("allowlist_sha256",))
+    need(al_sha == nb.get(R8, ("target_artifacts", "allowlist_sha256"))
+         and al_sha == nb.get(A8, ("target", "allowlist_sha256")), "w17 allowlist sha mismatch")
+
+    # ---- (2) Both V-eval8 parts match disk sha256 & registration sha256 -----------------
+    need(nb.get(R8, ("target_artifacts", "registration_sha256")) == sha
+         and nb.get(R8, ("overall_verdict",)) == "PASS", "REHEARSE_H1H8 sha/verdict")
+    need(nb.get(A8, ("target", "registration_sha256")) == sha
+         and nb.get(A8, ("verdict",)) == "SOUND", "AUDIT sha/verdict")
+    for pname, ppath in (("REHEARSE_H1H8", R8), ("AUDIT", A8)):
+        pdisk = nb.rec.files[ev._rel(ev.RESEARCH / ppath)]["sha256"]
+        need(pdisk == nb.get(E8, ("parts", pname, "sha256"))
+             and pdisk == nb.get(J8, ("j3_parts", pname, "results_json_sha256")),
+             f"V-eval8 part {pname} sha mismatch")
+    need(nb.get(A8, ("hygiene_and_constraints", "baselines_untouched")) is True
+         and nb.get(A8, ("hygiene_and_constraints", "ibm_contacts")) == 0
+         and nb.get(A8, ("hygiene_and_constraints", "credential_reads")) == 0
+         and nb.get(A8, ("hygiene_and_constraints", "git_invocations")) == 0
+         and nb.get(A8, ("hygiene_and_constraints", "new_bytecode_created_in_repo")) == 0,
+         "V-eval8 AUDIT hygiene constraints")
+
+    # ---- (3) MILESTONE_H.md cross-check -------------------------------------------------
+    ms = nb.rec.text(MSH)
+    hd8 = re.search(r"^### V-eval8 판정 — 도달 \(모형 안 조건부 충족 · AUDIT SOUND, 캠페인 v4\.3\.2[^\n]*$",
+                    ms, re.M)
+    need(hd8 is not None, "MILESTONE_H.md lacks V-eval8 heading")
+    rec8 = ms[hd8.start():]
+    nxt = re.search(r"^### ", rec8[3:], re.M)
+    rec8 = rec8[:nxt.start() + 3] if nxt else rec8
+    need(sha in rec8 and "package_ready: true" in rec8 and thm_sha[:8] in rec8
+         and td[:8] in rec8 and "AUDIT SOUND" in rec8, "MILESTONE_H.md V-eval8 record mismatch")
+    need(sha in ms.splitlines()[2] and "V-eval8" in ms.splitlines()[2],
+         "MILESTONE_H.md status banner does not name v4.3.2 sha + V-eval8")
+    need("하드웨어 실행 준비가 끝났다는 뜻이 아니다" in ms, "MILESTONE_H.md missing not-hardware-ready caveat")
+
+    # ---- Emit gated vfb... macros -------------------------------------------------------
+    put("vfbVerdict", vd, str, f"{E8} :: verdict (agreed by parts, disk hashes, and MILESTONE_H.md)")
+    put("vfbVerdictShort", "REACHED", str, f"{E8} :: verdict (short form)")
+    dt_str = str(nb.get(E8, ("date",))).split()[0]
+    need(re.fullmatch(r"\d{4}-\d{2}-\d{2}", dt_str) is not None, f"unexpected date {dt_str!r}")
+    put("vfbDate", dt_str, tex_escape, f"{E8} :: date")
+    put("vfbShaShort", sha[:8], str, f"{E8} :: target_registration > sha256 (first 8 hex; = disk {V432_REG})")
+    put("vfbShaTail", sha[-7:], str, f"{E8} :: target_registration > sha256 (last 7 hex)")
+    put("vfbThmShaShort", thm_sha[:8], str,
+        f"{E8} :: target_registration > theorem_supplement_sha256 (first 8 hex)")
+    put("vfbThmShaTail", thm_sha[-8:], str,
+        f"{E8} :: target_registration > theorem_supplement_sha256 (last 8 hex)")
+    put("vfbPkgDigestShort", td[:8], str,
+        f"{E8} :: target_registration > user_package_tree_digest (first 8 hex)")
+    put("vfbAllowShaShort", al_sha[:8], str, f"{V432_FREEZE} :: allowlist_sha256 (first 8 hex)")
+    npins = put("vfbPins", nb.get(E8, ("target_registration", "n_pins")), f_int,
+                f"{E8} :: target_registration > n_pins")
+    npkg = put("vfbPkgFiles", nb.get(E8, ("target_registration", "n_user_package_files")), f_int,
+               f"{E8} :: target_registration > n_user_package_files")
+    need(npins == nb.get(V432_FREEZE, ("n_pins",)) == nb.get(R8, ("task1_integrity_and_continuity", "pins", "n_matched"))
+         and npins == nb.get(A8, ("target", "n_pins"))
+         and npkg == nb.get(V432_FREEZE, ("n_user_package_files",)) == nb.get(R8, ("target_artifacts", "user_package_n_files")),
+         "v4.3.2 pins/package counts")
+    put("vfbEmbeddedClaims", nb.get(R8, ("task1_integrity_and_continuity", "embedded_claims", "n_checked")), f_int,
+        f"{R8} :: task1_integrity_and_continuity > embedded_claims > n_checked")
+    need(len(nb.node(R8)["task1_integrity_and_continuity"]["embedded_claims"]["mismatches"]) == 0,
+         "V-eval8 embedded_claims mismatches")
+    CONT = ("task1_integrity_and_continuity", "continuity_vs_v_eval7")
+    put("vfbSharedPins", nb.get(R8, CONT + ("n_shared_pins_identical",)), f_int,
+        f"{R8} :: {' > '.join(CONT)} > n_shared_pins_identical")
+    put("vfbPkgUnchanged", nb.get(R8, CONT + ("n_user_package_unchanged",)), f_int,
+        f"{R8} :: {' > '.join(CONT)} > n_user_package_unchanged")
+    put("vfbPkgChanged", nb.get(R8, CONT + ("n_user_package_changed",)), f_int,
+        f"{R8} :: {' > '.join(CONT)} > n_user_package_changed")
+    put("vfbRuntimePin", rt_pin, tex_escape, f"{V432_REG} :: operator_chain > runtime > pin")
+    put("vfbParts", len(nb.node(E8)["parts"]), f_int, f"len({E8} :: parts)")
+    put("vfbIbmSub", nb.get(A8, ("hygiene_and_constraints", "ibm_contacts")), f_int,
+        f"{A8} :: hygiene_and_constraints > ibm_contacts")
+
+    # Budget continuity
+    wcap = put("vfbWorstCap", nb.get(J8, ("j2_budget", "worst_cap_sum_s")), f_int,
+               f"{J8} :: j2_budget > worst_cap_sum_s")
+    pcap = put("vfbPreCap", nb.get(V432_FREEZE, ("before", "budget", "prejob_cap_s")), f_int,
+               f"{V432_FREEZE} :: before > budget > prejob_cap_s")
+    rsaf = put("vfbReserveSafety", nb.get(J8, ("j2_budget", "worst_reserve_plus_safety_s")), f_int,
+               f"{J8} :: j2_budget > worst_reserve_plus_safety_s")
+    need(wcap == nb.get(V432_REG, ("budget", "paths", "worst_cap_sum_s"))
+         and pcap == nb.get(V432_REG, ("budget", "caps", "PRE"))
+         and nb.get(J8, ("j2_budget", "prejob_counted_in_480")) is True
+         and rsaf <= nb.get(J8, ("j2_budget", "limit_s")), "v4.3.2 budget continuity")
+
+    # H2 / H6 / security
+    put("vfbLeakFiles", nb.get(R8, ("task1_integrity_and_continuity", "leakscan", "n_files_scanned")), f_int,
+        f"{R8} :: task1_integrity_and_continuity > leakscan > n_files_scanned")
+    lh = put("vfbLeakHits", nb.get(R8, ("task1_integrity_and_continuity", "leakscan", "n_findings")), f_int,
+             f"{R8} :: task1_integrity_and_continuity > leakscan > n_findings")
+    need(lh == 0, "V-eval8 leakscan findings")
+
+    T3T = ("task3_adversarial_security", "isolated_tamper_pyc_symlink_suite")
+    tok = put("vfbTamperOk", nb.get(R8, T3T + ("total_ok",)), f_int, f"{R8} :: {' > '.join(T3T)} > total_ok")
+    ttot = put("vfbTamperTotal", nb.get(R8, T3T + ("total_cases",)), f_int, f"{R8} :: {' > '.join(T3T)} > total_cases")
+    tcan = put("vfbTamperCanary", nb.get(R8, T3T + ("total_canary_executions",)), f_int,
+               f"{R8} :: {' > '.join(T3T)} > total_canary_executions")
+    need(tok == ttot and tcan == 0 and f"{tok}/{ttot}" == nb.get(E8, ("rehearsal", "tamper_refused")),
+         "V-eval8 tamper suite")
+
+    T3P = ("task3_adversarial_security", "V7_L2_N1_path_and_hardlink_suite")
+    pok = put("vfbPathRefusedOk", nb.get(R8, T3P + ("n_ok",)), f_int, f"{R8} :: {' > '.join(T3P)} > n_ok")
+    ptot = put("vfbPathRefusedTotal", nb.get(R8, T3P + ("n_cases",)), f_int, f"{R8} :: {' > '.join(T3P)} > n_cases")
+    need(pok == ptot and f"{pok}/{ptot}" == nb.get(E8, ("rehearsal", "path_hardlink_refused")),
+         "V-eval8 path/hardlink suite")
+    ap_ok, ap_tot = _m4h_frac(nb.get(A8, ("lenses", "lens2_package_and_readiness", "evidence",
+                                          "v7_l2_n1_path_symlink_hardlink_refused")))
+    need(ap_ok == ap_tot, "V-eval8 AUDIT path/hardlink")
+    put("vfbAudPathRefused", ap_ok, f_int,
+        f"{A8} :: lenses > lens2_package_and_readiness > evidence > v7_l2_n1_path_symlink_hardlink_refused")
+    ua_ok, ua_tot = _m4h_frac(nb.get(A8, ("lenses", "lens2_package_and_readiness", "evidence",
+                                          "export_check_unit_real_attacks_blocked")))
+    need(ua_ok == ua_tot, "V-eval8 AUDIT export_check unit attacks")
+    put("vfbUnitAttacks", ua_ok, f_int,
+        f"{A8} :: lenses > lens2_package_and_readiness > evidence > export_check_unit_real_attacks_blocked")
+
+    T3E = ("task3_adversarial_security", "cpp17_commoncrypto_sigma_enumeration")
+    put("vfbEnumRealHashes", nb.get(R8, T3E + ("total_real_sha256",)), f_int,
+        f"{R8} :: {' > '.join(T3E)} > total_real_sha256")
+    etot = put("vfbEnumTotalHashes", nb.get(E8, ("rehearsal", "cpp_sigma_enum_sha256_total")), f_int,
+               f"{E8} :: rehearsal > cpp_sigma_enum_sha256_total")
+    ehits = put("vfbEnumHits", nb.get(E8, ("rehearsal", "cpp_sigma_enum_real_hits")), f_int,
+                f"{E8} :: rehearsal > cpp_sigma_enum_real_hits")
+    need(etot == nb.get(R8, T3E + ("total_all_sha256_incl_controls",))
+         and ehits == 0 == nb.get(R8, T3E + ("total_real_hits",)), "V-eval8 sigma enum")
+    ec_ok, ec_tot = _m4h_frac(nb.get(E8, ("rehearsal", "cpp_sigma_enum_controls_recovered")))
+    need(ec_ok == ec_tot and f"{ec_ok}/{ec_tot}" == nb.get(R8, T3E + ("total_controls_recovered",)),
+         "V-eval8 sigma enum controls")
+    put("vfbEnumCtrlOk", ec_ok, f_int, f"{E8} :: rehearsal > cpp_sigma_enum_controls_recovered (numerator)")
+    put("vfbEnumCtrlTot", ec_tot, f_int, f"{E8} :: rehearsal > cpp_sigma_enum_controls_recovered (denominator)")
+
+    h6v = 0
+    for jb in ("A", "B"):
+        H6J = ("task1_integrity_and_continuity", "h6_isolated_audit_hook", "jobs", jb)
+        h6v += (nb.get(R8, H6J + ("n_forbidden_opens",))
+                + nb.get(R8, H6J + ("n_forbidden_imports",))
+                + nb.get(R8, H6J + ("n_forbidden_events",))
+                + nb.get(R8, H6J + ("bytecode_in_dir",))
+                + nb.get(R8, H6J + ("pycache_prefix_leftovers",)))
+    need(h6v == 0, "V-eval8 H6 violations")
+    put("vfbHSixViol", h6v, f_int, f"sum of forbidden opens/imports/events/bytecode in {R8} :: H6")
+
+    # REHEARSE
+    rv = put("vfbRehVerdict", nb.get(E8, ("rehearsal", "verdict")), str, f"{E8} :: rehearsal > verdict")
+    need(rv == "PASS" and nb.get(R8, ("rehearsal_verdict", "verdict")) == "PASS"
+         and nb.get(R8, ("task2_naive_operator_rehearsal", "mandatory_rehearsal_all", "ok")) is True,
+         "V-eval8 REHEARSE not PASS")
+    rb = put("vfbRehBlockers", nb.get(E8, ("rehearsal", "blockers")), f_int, f"{E8} :: rehearsal > blockers")
+    rm = put("vfbRehMajors", nb.get(E8, ("rehearsal", "majors")), f_int, f"{E8} :: rehearsal > majors")
+    rn = put("vfbRehNits", nb.get(E8, ("rehearsal", "nits")), f_int, f"{E8} :: rehearsal > nits")
+    rg = put("vfbRehGuesses", nb.get(E8, ("rehearsal", "guesses")), f_int, f"{E8} :: rehearsal > guesses")
+    need(rb == 0 and rm == 0 and rn == 0 and rg == 0, "V-eval8 REHEARSE counts")
+    mb_ok, mb_tot = _m4h_frac(nb.get(E8, ("rehearsal", "mandatory_branches")))
+    pa_ok, pa_tot = _m4h_frac(nb.get(E8, ("rehearsal", "package_all_sigma_000")))
+    MR = ("task2_naive_operator_rehearsal", "mandatory_rehearsal_all")
+    need(mb_ok == mb_tot == nb.get(R8, MR + ("n_branches_ok",)) == nb.get(R8, MR + ("n_branches",))
+         and pa_ok == pa_tot == nb.get(R8, MR + ("n_package_all_ok",)) == nb.get(R8, MR + ("n_package_all",)),
+         "V-eval8 mandatory branches / package_all")
+    put("vfbRehBranchesOk", mb_ok, f_int, f"{E8} :: rehearsal > mandatory_branches (numerator)")
+    put("vfbRehBranchesTot", mb_tot, f_int, f"{E8} :: rehearsal > mandatory_branches (denominator)")
+    put("vfbRehPkgOk", pa_ok, f_int, f"{E8} :: rehearsal > package_all_sigma_000 (numerator)")
+    put("vfbRehPkgTot", pa_tot, f_int, f"{E8} :: rehearsal > package_all_sigma_000 (denominator)")
+    put("vfbRehHappySteps", nb.get(R8, MR + ("happy_n_steps",)), f_int, f"{R8} :: {' > '.join(MR)} > happy_n_steps")
+    MW = ("task2_naive_operator_rehearsal", "manual_stubenv_walk")
+    put("vfbRehManualCert", nb.get(R8, MW + ("n_certified_correct",)), f_int,
+        f"{R8} :: {' > '.join(MW)} > n_certified_correct")
+    put("vfbRehManualTgt", nb.get(R8, MW + ("n_targets",)), f_int,
+        f"{R8} :: {' > '.join(MW)} > n_targets")
+    mf = put("vfbRehManualFalse", nb.get(R8, MW + ("n_false_reported",)), f_int,
+             f"{R8} :: {' > '.join(MW)} > n_false_reported")
+    need(mf == 0 and nb.get(R8, MW + ("outcome",)) == "success", "V-eval8 manual stubenv walk")
+    lbls = nb.node(R8)["task2_naive_operator_rehearsal"]["manual_stubenv_walk"]["s5_publish_list_labels"]
+    n_lbl = sum(1 for k in lbls.keys() if nb.get(R8, MW + ("s5_publish_list_labels", k, "matches_expected")) is True)
+    need(n_lbl == len(lbls) and n_lbl == 4, "V-eval8 s5_publish_list_labels")
+    put("vfbRehPubLabels", n_lbl, f_int, f"count of matched s5_publish_list_labels in {R8}")
+
+    # AUDIT (SOUND: 0B/0M/3N, 10/10 V-eval7 closed)
+    av = put("vfbAudVerdict", nb.get(E8, ("audit", "verdict")), str, f"{E8} :: audit > verdict")
+    need(av == "SOUND" and av == nb.get(A8, ("verdict",)), "V-eval8 AUDIT not SOUND")
+    ab = put("vfbAudBlockers", nb.get(E8, ("audit", "blockers")), f_int, f"{E8} :: audit > blockers")
+    am = put("vfbAudMajors", nb.get(E8, ("audit", "majors")), f_int, f"{E8} :: audit > majors")
+    an = put("vfbAudNits", nb.get(E8, ("audit", "nits")), f_int, f"{E8} :: audit > nits")
+    need(ab == 0 == nb.get(A8, ("counts", "blocker"))
+         and am == 0 == nb.get(A8, ("counts", "major"))
+         and an == nb.get(A8, ("counts", "nit")), "V-eval8 AUDIT counts")
+    for lk in ("lens1_theory_and_registration", "lens2_hardware_package", "lens3_scope_and_honesty"):
+        need(nb.get(E8, ("audit", "lens_verdicts", lk)) == "SOUND", f"V-eval8 judge lens {lk}")
+    l1n = put("vfbAudLensOneN", nb.get(A8, ("lenses", "lens1_theory_and_freeze", "nit")), f_int,
+              f"{A8} :: lenses > lens1_theory_and_freeze > nit")
+    l2n = put("vfbAudLensTwoN", nb.get(A8, ("lenses", "lens2_package_and_readiness", "nit")), f_int,
+              f"{A8} :: lenses > lens2_package_and_readiness > nit")
+    l3n = put("vfbAudLensThreeN", nb.get(A8, ("lenses", "lens3_scope_claims_honesty", "nit")), f_int,
+              f"{A8} :: lenses > lens3_scope_claims_honesty > nit")
+    need(l1n + l2n + l3n == an, "V-eval8 lens nit sum")
+    for lk in ("lens1_theory_and_freeze", "lens2_package_and_readiness", "lens3_scope_claims_honesty"):
+        need(nb.get(A8, ("lenses", lk, "verdict")) == "SOUND"
+             and nb.get(A8, ("lenses", lk, "blocker")) == 0
+             and nb.get(A8, ("lenses", lk, "major")) == 0, f"V-eval8 part lens {lk}")
+    cl_ok, cl_tot = _m4h_frac(nb.get(E8, ("audit", "prior_v_eval7_closed")))
+    v7c = nb.node(A8)["v_eval7_closure"]
+    closed_cnt = sum(1 for k in v7c.keys() if nb.get(A8, ("v_eval7_closure", k)) == "CLOSED")
+    need(cl_ok == cl_tot == closed_cnt == 10, "V-eval8 10/10 prior V-eval7 closed")
+    put("vfbAudClosedOk", cl_ok, f_int, f"{E8} :: audit > prior_v_eval7_closed (numerator)")
+    put("vfbAudClosedTot", cl_tot, f_int, f"{E8} :: audit > prior_v_eval7_closed (denominator)")
+    put("vfbThmEdits", nb.get(A8, ("lenses", "lens1_theory_and_freeze", "evidence", "theory_edits_replayed")), f_int,
+        f"{A8} :: lenses > lens1_theory_and_freeze > evidence > theory_edits_replayed")
+    return out
+
+
+V432_PLACEHOLDER_NAMES = (
+    "vfbVerdict", "vfbVerdictShort", "vfbDate", "vfbShaShort", "vfbShaTail", "vfbThmShaShort", "vfbThmShaTail",
+    "vfbPkgDigestShort", "vfbAllowShaShort", "vfbPins", "vfbPkgFiles", "vfbEmbeddedClaims", "vfbSharedPins",
+    "vfbPkgUnchanged", "vfbPkgChanged", "vfbRuntimePin", "vfbParts", "vfbIbmSub",
+    "vfbWorstCap", "vfbPreCap", "vfbReserveSafety",
+    "vfbLeakFiles", "vfbLeakHits", "vfbTamperOk", "vfbTamperTotal", "vfbTamperCanary",
+    "vfbPathRefusedOk", "vfbPathRefusedTotal", "vfbAudPathRefused", "vfbUnitAttacks",
+    "vfbEnumRealHashes", "vfbEnumTotalHashes", "vfbEnumHits", "vfbEnumCtrlOk", "vfbEnumCtrlTot", "vfbHSixViol",
+    "vfbRehVerdict", "vfbRehBlockers", "vfbRehMajors", "vfbRehNits", "vfbRehGuesses",
+    "vfbRehBranchesOk", "vfbRehBranchesTot", "vfbRehPkgOk", "vfbRehPkgTot", "vfbRehHappySteps",
+    "vfbRehManualCert", "vfbRehManualTgt", "vfbRehManualFalse", "vfbRehPubLabels",
+    "vfbAudVerdict", "vfbAudBlockers", "vfbAudMajors", "vfbAudNits",
+    "vfbAudLensOneN", "vfbAudLensTwoN", "vfbAudLensThreeN", "vfbAudClosedOk", "vfbAudClosedTot", "vfbThmEdits",
+)
+
+
+def add_v432(nb: Numbers, mode: str) -> dict:
+    """Gate for frozen campaign v4.3.2 (V-eval8).  Fills all vfb macros or none."""
+    info = {"mode": mode, "file": V_EVAL8, "used": False, "reason": None,
+            "text_verdict": None, "audit_verdict": None}
+    names = None
+    try:
+        items = _v432_collect(nb)
+        names = [it[0] for it in items]
+    except (KeyError, TypeError, IndexError, ValueError, AttributeError, PermissionError, FileNotFoundError) as e:
+        items = None
+        info["reason"] = f"{type(e).__name__}: {e}"
+    if mode == "off":
+        items = None
+        info["reason"] = "mode off"
+    if items is None:
+        if mode == "require":
+            raise SystemExit(f"V432_MODE=require: campaign v4.3.2 macros cannot be filled: {info['reason']}")
+        print(f"WARNING: campaign v4.3.2 macros kept as placeholders ({info['reason']})")
+        for name in V432_PLACEHOLDER_NAMES:
+            nb.add("V432", name, None, r"\VFourThreeTwoPending", "placeholder (no agreed final v4.3.2 record)")
+        return info
+    if set(names) != set(V432_PLACEHOLDER_NAMES):
+        raise SystemExit("v4.3.2 macro list changed; update V432_PLACEHOLDER_NAMES: "
+                         f"{sorted(set(names) ^ set(V432_PLACEHOLDER_NAMES))}")
+    for name, value, fmt, source, note in items:
+        nb.add("V432", name, value, fmt, source, note)
+    info["used"] = True
+    info["text_verdict"] = V432_TEXT_VERDICT
+    info["audit_verdict"] = next(it[1] for it in items if it[0] == "vfbAudVerdict")
+    info["registration_sha256_prefix"] = next(it[1] for it in items if it[0] == "vfbShaShort")
+    info["theorem_sha256_prefix"] = next(it[1] for it in items if it[0] == "vfbThmShaShort")
+    return info
+
+
+_build_paper_before_v051 = build_paper
+
+
+def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (v0.5.1)
+    _build_paper_before_v051(nb)
+    build_v431_v_eval7(nb)
+
+
+SYNONYM_MACROS_V051 = [
+    ("vfbWorstCap", "vfrHFourWorstCap", "bgtDraftWorstCap"),
+    ("vfbPreCap", "vfrHFourPreCap", "bgtDraftPre"),
+    ("vfbRuntimePin", "vfrRuntimePin"),
+    ("vfbPkgFiles", "vfaPkgFiles"),
+    ("vfbAudClosedTot", "vfaAudTotalOpen"),
+]
+
+_add_m4h_before_v051 = add_m4h
+
+
+def add_m4h(nb: Numbers, mode: str) -> dict:  # noqa: F811 -- wrapper (v0.5.1)
+    info = _add_m4h_before_v051(nb, mode)
+    v432 = add_v432(nb, os.environ.get("V432_MODE", "auto"))
+    V432_STATE.clear()
+    V432_STATE.update(v432)
+    tex = {it["name"]: it["tex"] for it in nb.items}
+    groups = [gr for gr in SYNONYM_MACROS_V051 if v432["used"] or not any(m.startswith("vfb") for m in gr)]
+    _cons_v03_check(tex, groups, [], "v0.5.1 macros")
+    info["v432"] = v432
     return info
 
 

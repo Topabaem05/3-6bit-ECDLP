@@ -1,0 +1,236 @@
+{
+  "audit_id": "V-eval7/AUDIT",
+  "date": "2026-12-08",
+  "auditor": "Antigravity (Gemini 4) independent adversarial audit subagent (no human review; no Fable 5.2 Max re-review on v4.3/v4.3.1)",
+  "target": {
+    "campaign_version": "v4.3.1",
+    "registration_path": "w16_campaign_v4_3_1/campaign_v4_3_1.json",
+    "registration_sha256": "17bec9b8f0bd15da5ff024048c465088f31202ac4cad0969d4d8fc54f93fe4c8",
+    "theorem_path": "w16_campaign_v4_3_1/theory/THEOREM_v4_3_1.md",
+    "theorem_sha256": "29dc689a7c87d5b11f367cbf0d844326ba397a59e94c233e87f029f1b1f56043",
+    "allowlist_path": "w16_campaign_v4_3_1/analyst_allowlist_v4_3_1.json",
+    "allowlist_sha256": "c89d9212a92ab35b22099e33c921f11889f58b58a9cdb83843cc477664154b3d",
+    "user_package_dir": "w16_campaign_v4_3_1/USER_PACKAGE",
+    "user_package_files": 37,
+    "user_package_tree_digest": "cbcc728770bd246a097aa9f6e1d248f168e4f2082b00ed7243872c9bb76846f0"
+  },
+  "verdict": "SOUND WITH ISSUES",
+  "counts": {
+    "blocker": 0,
+    "major": 2,
+    "nit": 7
+  },
+  "lenses": {
+    "lens1_theory_and_registration": {
+      "verdict": "SOUND",
+      "blocker": 0,
+      "major": 0,
+      "nit": 3,
+      "cross_ref_note": "Premature past-tense V-eval7 claims in THEOREM_v4_3_1.md (L55, L764, L1399) contradicting L12 are counted once under Lens 3 as V7-L3-M1 to avoid double-counting."
+    },
+    "lens2_hardware_package_and_readiness": {
+      "verdict": "SOUND WITH ISSUES",
+      "blocker": 0,
+      "major": 1,
+      "nit": 3
+    },
+    "lens3_scope_claims_and_honesty": {
+      "verdict": "SOUND WITH ISSUES",
+      "blocker": 0,
+      "major": 1,
+      "nit": 1
+    }
+  },
+  "integrity_checks": {
+    "registration_sha256_match": true,
+    "theorem_sha256_match": true,
+    "theorem_23_edit_byte_exact_replay": true,
+    "pins_verified": "77/77",
+    "design_screens_verified": "56/56",
+    "user_package_files_verified": "37/37",
+    "user_package_tree_digest_match": true,
+    "user_package_symlinks_or_bytecode": 0,
+    "check_user_package_show_ok": true,
+    "r6env_bash_zsh_ok": true,
+    "cli_scripts_with_verified_run_bootstrap": "18/18",
+    "guide_cli_commands_flags_ok": "92/92",
+    "rehearsal_branches_count": 40,
+    "milestone_h_sha256_verified": "12/12",
+    "report_r9_raw_json_sha256_verified": "14/14",
+    "baselines_untouched": {
+      "w15_campaign_v4_3_json": true,
+      "w15_theorem_v4_3_md": true,
+      "w14_theorem_v4_2_md": true,
+      "w13_prejob_v41_py": true
+    },
+    "rule_v42_extras_reachable_pairs_ok": "65/65",
+    "h4_f1_parity_2000_diffs": 0,
+    "prejob_v431_parity_500_diffs": 0,
+    "prejob_v431_s3c_edge_mismatches": 0,
+    "l1_n3_burn_tests_ok": "4/4",
+    "l1_n4_sigma_closed_sentinel_tests_ok": "4/4"
+  },
+  "prior_veval6_closures": {
+    "summary": {
+      "total": 26,
+      "closed": 23,
+      "partially_closed": 2,
+      "unchanged_out_of_scope": 1
+    },
+    "items": {
+      "L1-M1": "CLOSED",
+      "L1-M2": "CLOSED",
+      "L1-M3": "CLOSED",
+      "L1-M4": "CLOSED",
+      "L1-N1": "CLOSED",
+      "L1-N2": "PARTIALLY_CLOSED",
+      "L1-N3": "CLOSED",
+      "L1-N4": "CLOSED",
+      "L1-N5": "CLOSED",
+      "L2-M1": "CLOSED",
+      "L2-M2": "PARTIALLY_CLOSED",
+      "L2-N1": "CLOSED",
+      "L2-N2": "CLOSED",
+      "L2-N3": "CLOSED",
+      "L2-N4": "CLOSED",
+      "L2-N5": "CLOSED",
+      "H4-F1": "CLOSED",
+      "prejob_v431": "CLOSED",
+      "REHEARSE-N1": "CLOSED",
+      "REHEARSE-N2": "CLOSED",
+      "REHEARSE-N3": "CLOSED",
+      "L3-M1": "CLOSED",
+      "L3-M2": "CLOSED",
+      "L3-M3": "CLOSED",
+      "L3-N1": "CLOSED",
+      "L3-N2": "UNCHANGED"
+    }
+  },
+  "findings": [
+    {
+      "id": "V7-L2-M1",
+      "lens": "Lens 2",
+      "severity": "Major",
+      "title": "Fail-open L2-M2/F13 bug: referee_v42.export_check() ignores refetch_B['match'] and public_submission_sha256, allowing mismatched submission_B ibm_job_id or post-refetch swap to pass final, open SIGMA, and output success",
+      "locations": [
+        "w16_campaign_v4_3_1/USER_PACKAGE/guide/ref/s4g_referee.py:202-203,233-241,358,364-365",
+        "w16_campaign_v4_3_1/USER_PACKAGE/protocol42/referee_v42.py:184-198,201-215",
+        "w16_campaign_v4_3_1/USER_PACKAGE/guide/ref/s4p_order.py:124-128"
+      ],
+      "reproduced": true,
+      "evidence": {
+        "wrong_submission_B_ibm_job_id_bypass": {
+          "refetch_exit": 1,
+          "refetch_match_field": false,
+          "final_exit": 0,
+          "final_export_B_ok": true,
+          "final_sigma_opened": true,
+          "final_outcome": "success"
+        },
+        "post_refetch_submission_B_swap_unchecked": {
+          "refetch_exit": 0,
+          "final_exit": 0,
+          "final_outcome": "success"
+        }
+      }
+    },
+    {
+      "id": "V7-L3-M1",
+      "lens": "Lens 3",
+      "severity": "Major",
+      "title": "Premature past-tense claims in frozen THEOREM_v4_3_1.md asserting V-eval7 already ran and confirmed v4.3.1 (contradicting L12 and freeze-time reality)",
+      "locations": [
+        "w16_campaign_v4_3_1/theory/THEOREM_v4_3_1.md:55",
+        "w16_campaign_v4_3_1/theory/THEOREM_v4_3_1.md:764",
+        "w16_campaign_v4_3_1/theory/THEOREM_v4_3_1.md:1399"
+      ],
+      "reproduced": true,
+      "evidence": "L12 states V-eval7 will audit v4.3.1 (future/pending, matching campaign_v4_3_1.json L7 and MILESTONE_H.md L3/L204), whereas L55 claims F13+public submission_B.json 'V-eval5/V-eval6/V-eval7 스텁·Aer 시험에서 확인되었다' and L764/L1399 claim V-eval7 verification '수행했다' in past tense."
+    },
+    {
+      "id": "V7-L1-N1",
+      "lens": "Lens 1",
+      "severity": "Nit",
+      "title": "Duplicate item number 17 in THEOREM_v4_3_1.md §A6 table causing ambiguous §A6 item 17 references",
+      "locations": [
+        "w16_campaign_v4_3_1/theory/THEOREM_v4_3_1.md:767-768",
+        "w16_campaign_v4_3_1/theory/THEOREM_v4_3_1.md:986,1461",
+        "w16_campaign_v4_3_1/campaign_v4_3_1.json:1292,1788"
+      ]
+    },
+    {
+      "id": "V7-L1-N2",
+      "lens": "Lens 1",
+      "severity": "Nit",
+      "title": "Residual 'dupblock_B published before unsealing' wording remains after partial L1-N2 closure",
+      "locations": [
+        "w16_campaign_v4_3_1/theory/THEOREM_v4_3_1.md:829,1362",
+        "w16_campaign_v4_3_1/campaign_v4_3_1.json:923,1200,1350,1366,1380",
+        "w16_campaign_v4_3_1/USER_PACKAGE/guide/ref/s4g_referee.py:6-7",
+        "w16_campaign_v4_3_1/USER_PACKAGE/protocol42/referee_v42.py:29-30",
+        "w16_campaign_v4_3_1/USER_PACKAGE/secrets/REBLIND_V4X_RULE.json:84",
+        "w16_campaign_v4_3_1/USER_PACKAGE/secrets/reblind_v4x.py:21-22,356-357"
+      ]
+    },
+    {
+      "id": "V7-L1-N3",
+      "lens": "Lens 1",
+      "severity": "Nit",
+      "title": "Minor residual draft/version phrasing and cross-reference gaps in THEOREM_v4_3_1.md and campaign_v4_3_1.json",
+      "locations": [
+        "w16_campaign_v4_3_1/theory/THEOREM_v4_3_1.md:229,445,1231,1650",
+        "w16_campaign_v4_3_1/campaign_v4_3_1.json:1059,1363,1740"
+      ]
+    },
+    {
+      "id": "V7-L2-N1",
+      "lens": "Lens 2",
+      "severity": "Nit",
+      "title": "Path-confinement asymmetry in s4g_referee.public_values() (commitments/shots not checked via H.inside) and hardlink (os.path.samefile) edge case on submission_B.json",
+      "locations": [
+        "w16_campaign_v4_3_1/USER_PACKAGE/guide/ref/s4g_referee.py:27,69-106",
+        "w16_campaign_v4_3_1/USER_PACKAGE/guide/ref/s4p_order.py:43-74"
+      ]
+    },
+    {
+      "id": "V7-L2-N2",
+      "lens": "Lens 2",
+      "severity": "Nit",
+      "title": "Unreachable dead code block in protocol42/referee_v42.py after L1-N4 early return",
+      "locations": [
+        "w16_campaign_v4_3_1/USER_PACKAGE/protocol42/referee_v42.py:296-305,332-342"
+      ]
+    },
+    {
+      "id": "V7-L2-N3",
+      "lens": "Lens 2",
+      "severity": "Nit",
+      "title": "Minor stale version/draft text holdovers in USER_PACKAGE/ RULE_V42_NOTE.md, guide L520, and script docstrings",
+      "locations": [
+        "w16_campaign_v4_3_1/USER_PACKAGE/rule/RULE_V42_NOTE.md:26,57,76",
+        "w16_campaign_v4_3_1/USER_PACKAGE/guide/ref/s4g_referee.py:14",
+        "w16_campaign_v4_3_1/USER_PACKAGE/guide/ref/verified_run.py:1",
+        "w16_campaign_v4_3_1/USER_PACKAGE/protocol42/referee_v42.py:1-3",
+        "w16_campaign_v4_3_1/USER_PACKAGE/guide/ref/s0_preflight.py:236",
+        "w16_campaign_v4_3_1/USER_PACKAGE/guide/OPERATOR_GUIDE_KO.md:520"
+      ]
+    },
+    {
+      "id": "V7-L3-N1",
+      "lens": "Lens 3",
+      "severity": "Nit",
+      "title": "Stale 'same model' reporting boilerplate in THEOREM_v4_3_1.md §B3 L1287 (contradicting Claude->Gemini 4 cross-model provenance) plus unchanged standalone REPORT_R9.md L3-N2",
+      "locations": [
+        "w16_campaign_v4_3_1/theory/THEOREM_v4_3_1.md:1287",
+        "research/r9_robustness/REPORT_R9.md"
+      ]
+    }
+  ],
+  "artifacts": {
+    "results_md": "/Users/topamini/code/양자연구/research/r6_m4_redesign/verification/v_eval7_parts/AUDIT/RESULTS.md",
+    "results_json": "/Users/topamini/code/양자연구/research/r6_m4_redesign/verification/v_eval7_parts/AUDIT/results.json",
+    "commands_md": "/Users/topamini/code/양자연구/research/r6_m4_redesign/verification/v_eval7_parts/AUDIT/COMMANDS.md",
+    "probe_script": "/Users/topamini/code/양자연구/research/r6_m4_redesign/verification/v_eval7_parts/AUDIT/audit_v431_probe.py",
+    "probe_output": "/Users/topamini/code/양자연구/research/r6_m4_redesign/verification/v_eval7_parts/AUDIT/raw_audit_probe.json"
+  }
+}

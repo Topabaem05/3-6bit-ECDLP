@@ -12,11 +12,13 @@ Inputs (read only):
   research/r6_m4_redesign/w6_rigorous/out/s6_nulls_N*.json (aggregate null-test counts)
   the evidence file named in a macro's source path, for one aggregate sibling field
       (the trial count next to a probability), never for per-key fields
-  The M4H status is read from numbers_manifest.json (blocks 'm4h' and 'v43'), not directly from
-      unverified partial files: paper/scripts/make_numbers.py fills the rev-1 M4H macros only if
-      V-eval3, results_parallel.json and MILESTONE_H.md agree, and fills the frozen v4.3 macros
-      only if V-eval6, all six parts, campaign_v4_3.json/freeze/THEOREM_v4_3.md hashes and
-      MILESTONE_H.md agree.  Partial outputs are never used.
+  The M4H status is read from numbers_manifest.json (blocks 'm4h', 'v43', and 'v432'), not directly
+      from unverified partial files: paper/scripts/make_numbers.py fills the rev-1 M4H macros only if
+      V-eval3, results_parallel.json and MILESTONE_H.md agree, fills the v4.3 macros only if V-eval6,
+      all six parts, campaign_v4_3.json/freeze/THEOREM_v4_3.md hashes and MILESTONE_H.md agree, and
+      fills the frozen v4.3.2 macros only if V-eval8, both parts, campaign_v4_3_2.json/freeze/
+      THEOREM_v4_3_2.md/tree_digest hashes and MILESTONE_H.md agree (including AUDIT SOUND).
+      Partial outputs are never used.
 
 Rules:
   * Every number in the block comes from a macro value or an evidence file read here.
@@ -412,6 +414,12 @@ def milestone_info() -> dict:
     out["m4h_v42_not_reached"] = bool(re.search(r"^###\s*V-eval5 판정\s*[—–-]+\s*미도달", rec, re.M))
     out["m4h_v43_reached"] = bool(re.search(r"^###\s*V-eval6 판정\s*[—–-]+\s*도달", rec, re.M))
     out["m4h_v43_pkg_ready"] = "package_ready: true" in rec
+    out["m4h_v431_reached"] = bool(re.search(r"^###\s*V-eval7 판정\s*[—–-]+\s*도달", rec, re.M))
+    out["m4h_v432_reached"] = bool(re.search(r"^###\s*V-eval8 판정\s*[—–-]+\s*도달", rec, re.M))
+    _, rec8 = section(mh, r"^V-eval8 판정")
+    out["m4h_v432_pkg_ready"] = "package_ready: true" in rec8
+    out["m4h_v432_audit_sound"] = "AUDIT SOUND" in rec8 or "적대적 감사 `SOUND`" in rec8
+    out["m4h_v432_rec"] = rec8
     out["m4h_r9"] = bool(re.search(r"^###\s*병렬 강건성", rec, re.M))
 
     rp = read_text(REPORT)
@@ -480,6 +488,20 @@ def v43_from_manifest(nums: dict, macros: dict) -> dict | None:
     vd = (macros.get("vfrVerdict") or {}).get("value")
     if vd != v.get("text_verdict") or vd != "REACHED (in-model, conditionally)":
         raise InputError(f"numbers_manifest.json: v43 verdict mismatch ({vd!r} vs {v.get('text_verdict')!r})")
+    return v
+
+
+def v432_from_manifest(nums: dict, macros: dict) -> dict | None:
+    """Return the v432 gate dict if make_numbers.py filled the gated v4.3.2 macros, else None."""
+    v = nums.get("v432")
+    if not isinstance(v, dict) or not v.get("used"):
+        return None
+    vd = (macros.get("vfbVerdict") or {}).get("value")
+    av = (macros.get("vfbAudVerdict") or {}).get("value")
+    if vd != v.get("text_verdict") or vd != "REACHED (in-model, conditionally)":
+        raise InputError(f"numbers_manifest.json: v432 verdict mismatch ({vd!r} vs {v.get('text_verdict')!r})")
+    if av != v.get("audit_verdict") or av != "SOUND":
+        raise InputError(f"numbers_manifest.json: v432 audit verdict mismatch ({av!r} vs {v.get('audit_verdict')!r})")
     return v
 
 
@@ -694,7 +716,8 @@ def evidence_extras(macros: dict, info: dict, m4h_verdict, figs: dict) -> dict:
 
 
 def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: str,
-                v3_path: Path, n_macros: int, v43_ready: bool = False) -> str:
+                v3_path: Path, n_macros: int, v43_ready: bool = False,
+                v432_ready: bool = False) -> str:
     t = ctx.t
     ex = ctx.extras
     mac = ctx.macros
@@ -730,7 +753,55 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
     else:
         warn("could not confirm how the M4H criteria were approved")
         m4h_auto = "기준과 결정의 승인 상태는 MILESTONE_H.md를 보십시오."
-    if v43_ready:
+    if v432_ready:
+        L.append(t("- **M4H 최신 판정 — 최종 동결 캠페인 v4.3.2 모형 안 조건부 도달 (`V-eval8`, `package_ready: true`, "
+                   "`AUDIT {vfbAudVerdict}`, 시뮬레이션).** 최종 동결 등록 `w17_campaign_v4_3_2/campaign_v4_3_2.json`"
+                   "(sha256 `{vfbShaShort}…{vfbShaTail}`, 총 {vfbPins}핀, 단일 `USER_PACKAGE` {vfbPkgFiles}파일 "
+                   "`tree_digest = {vfbPkgDigestShort}…`, 이론 보충 `THEOREM_v4_3_2.md` sha256 `{vfbThmShaShort}…`)이 "
+                   "독립 재검증 **V-eval8**에서 기준 {m4h_crit} 전원 충족, 소박한 운영자 리허설 `{vfbRehVerdict}`"
+                   "(Blocker {vfbRehBlockers} / Major {vfbRehMajors} / Nit {vfbRehNits} / 추측 {vfbRehGuesses}건, "
+                   "의무 리허설 {vfbRehBranchesOk}/{vfbRehBranchesTot}분기 `B01–B44`·`package_all` "
+                   "{vfbRehPkgOk}/{vfbRehPkgTot} `ok: true`), 세 렌즈 적대적 감사 **`{vfbAudVerdict}`**"
+                   "(Blocker {vfbAudBlockers} / Major {vfbAudMajors} / Nit {vfbAudNits}, 직전 V-eval7 지적 "
+                   "{vfbAudClosedOk}/{vfbAudClosedTot} 전수 해소)으로 **`{vfbVerdict}`** 판정을 받았습니다"
+                   "(IBM 제출 {vfbIbmSub}건). 단, 이는 가정 잡음 모형 안의 시뮬레이션 증명이며, 실제 IBM 장치 성공이나 "
+                   "사용자 전용 준비(runtime `{vfbRuntimePin}` 설치·자격 증명·저장소 밖 재블라인드·공개 기록·제출) 완료를 "
+                   "뜻하지는 않습니다. {m4h_auto}", m4h_auto=m4h_auto))
+        L.append(t("- **M4H 개정 이력 (rev {MfourHCampaignRev} → v4.1 → v4.2 → v4.3 → v4.3.1 → v4.3.2).** "
+                   "캠페인 v4 개정 {MfourHCampaignRev}(`{MfourHCampaignShaShort}…`, V-eval3 도달)은 공통 키 무관 "
+                   "잡음 누설({vfoHEightCamp}캠페인 중 {vfoRevOneFalse}건)로 대체되었고, v4.1(`{vfoShaShort}…`, "
+                   "V-eval4 조건부 충족)은 `{fblModel}` 평가에서 하드웨어 패키지가 **{fblPackageVerdict}**였습니다. "
+                   "이어진 v4.2(`{vftShaShort}…`)는 V-eval5에서 **미도달**했습니다(미보정 탐침 규칙 F8로 "
+                   "K-median ×{facOnePtFive}가 {vftXP}로 하락, 바이트코드 우회 및 멈춘 시도 σ 누설, 패키지 결함 "
+                   "{vftBlockers}건 P1–P6·운영자 추측 {vftGuesses}건 G1–G8). 결정 H-D8의 v4.3(`{vfrShaShort}…`, "
+                   "{vfrPins}핀·{vfrPkgFiles}파일)은 V-eval6에서 기준 완화 없이 모형 안 조건부 도달·`package_ready: true`를 "
+                   "이뤘으나 감사 `{vfrAudVerdict}`(Major {vfrAudMajors}건·`H4-F1`)가 남았습니다. 결정 H-D8a의 "
+                   "v4.3.1(`{vfaShaShort}…`, {vfaPins}핀·{vfaPkgFiles}파일)은 V-eval7에서 `H4-F1` "
+                   "{vfaHFourFOneCases}/{vfaHFourFOneCases}·`prejob_v431.py` {vfaPreParityN}회 패리티 "
+                   "{vfaPreParityDiffs}차이·`L2-M2`를 확인한 한편, 감사가 실제 결함 {vfaAudMajors}건"
+                   "(`V7-L2-M1` fail-open `export_check`, `V7-L3-M1` 동결 전 V-eval7 과거형 서술)을 적발했습니다. "
+                   "결정 H-D8b의 최종 동결 v4.3.2(`{vfbShaShort}…`)는 앞선 디렉터리를 불변 보존한 채 V-eval7 지적 "
+                   "{vfbAudClosedOk}/{vfbAudClosedTot}을 전수 해소해 V-eval8 `AUDIT {vfbAudVerdict}`에 도달했습니다."))
+        L.append(t("- **고해상도 H7+ 독립 검증 (`v_h7plus_check`: {vhpVerdict}) 및 R9 모형 밖 강건성 (`REPORT_R9.md`).** "
+                   "`v_h7plus_check`는 {vhpCfgN}구성({vhpCfgShotsM}M Aer 샷)에서 `|Δη| ≤ {vhpMaxdEta}`, 가파른 "
+                   "{vhpPtsN}점에서 `|ΔP| ≤ {vhpMaxdP}`, N = {numHDirectFixedNT}에서 `|ΔP| = {vhpNEightdP}`, "
+                   "사전 job 문턱 {vhpPreLeak}/{vhpPreQZero}/{vhpPreQOne} 정확 일치를 확인했습니다(생산자 부차 결론 "
+                   "F3는 비확인). R9 독립 검증은 결맞음(`PARTLY CONFIRMED`), 크로스토크(`CONFIRMED`), 장치 편차"
+                   "(`PARTLY CONFIRMED`) 실패가 모두 거짓 인증 없는 안전 실패임을 보이고, 모형 기반 Heron r2 첫 시도 "
+                   "성공률을 선별일 {rnrHeronGoodLoNum}–{rnrHeronGoodHi}·통상 비선별일 "
+                   "{rnrHeronTypLoNum}–{rnrHeronTypHi}·악조건일 <{rnrHeronAdvLoNum}–{rnrHeronAdvHi}로 추정합니다. "
+                   "예외로 Job B 단일 PUB 판독 판별기 고장(e01 ≥ {rnrDrfEThr})은 중복 키 차단 후에도 "
+                   "{rnrDrfESixVFourTwoPct}–{rnrDrfESevenVFourTwoPct} 잔여 거짓 인증을 남기며, 표적 전용 키 무관 "
+                   "잡음({vfrHEightTgtMirrorFc}/{vfrHEightTgtMirrorT}, 결합 무작위화 p ≤ {thqReadThr} 기준 "
+                   "{vfrHEightTgtMirrorJFc})과 함께 알려진 한계로 기록합니다."))
+        L.append(t("- **교차 모델 AI 검증 계보.** v4.2까지 생산과 검증은 {vfrAuthorModel} 별도 세션들이 맡았고"
+                   "(v4.1에 {fblModel} 읽기 전용 평가), {vfrDate} 주간 한도 도달 이후 {vfrVerifierModel}가 "
+                   "인수인계받아 v4.3·V-eval6·`v_h7plus_check`·R9 마무리·v4.3.1·V-eval7·v4.3.2·V-eval8을 "
+                   "완료했습니다(v4.3–v4.3.2에 대한 {fblModel} 재검토와 사람 검토는 없음)."))
+        L.append(t("- **H-direct의 위치.** H-direct는 M4R 판정 대상이 아닙니다. M4H에서 치환표 열쇠 "
+                   "컴파일러로 다시 컴파일했고(기준 H1), 규칙 S 아래의 Aer 재시뮬레이션(H7·`v_h7plus_check`)과 "
+                   "등록 절차 전체의 끝에서 끝까지 성능(H3)을 판정했습니다."))
+    elif v43_ready:
         L.append(t("- **M4H 최신 판정 — 캠페인 v4.3 모형 안 조건부 도달 (`V-eval6`, `package_ready: true`, 시뮬레이션).** "
                    "동결 등록 `w15_campaign_v4_3/campaign_v4_3.json`(sha256 `{vfrShaShort}…{vfrShaTail}`, "
                    "총 {vfrPins}핀, 단일 `USER_PACKAGE` {vfrPkgFiles}파일, 이론 보충 `THEOREM_v4_3.md` sha256 "
@@ -864,9 +935,10 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
         "대립가설 독립성 e-값 관문으로, 캠페인 v4.1에서 더했습니다. 둘 다 캠페인을 멈추게만 할 수 있습니다.",
         "- **(C_τ)**: 표적 데이터 전의 정보가 주어졌을 때 표적 데이터가 클래스 (i) 또는 (ii)의 법칙을 따른다는 "
         "가정입니다. 캠페인 v4 전체의 키당 상한은 이 가정 아래에서 성립합니다.",
-        t("- **V-eval3, V-eval4, V-eval5, V-eval6, V-proof2, V-F1, V-F1b, R9**: 각 개정(v4 rev {MfourHCampaignRev}, "
-          "v4.1, v4.2, 동결 v4.3)의 독립 검증자·증명 검토·공개 주장 재평가 검증자·모형 밖 강건성 연구입니다. "
-          "v4.2까지는 Claude 별도 세션, v4.3 V-eval6·`v_h7plus_check`·R9 마무리는 Antigravity(Gemini) 세션이 수행했습니다."),
+        t("- **V-eval3–V-eval8, V-proof2, V-F1, V-F1b, R9**: 각 개정(v4 rev {MfourHCampaignRev}, "
+          "v4.1, v4.2, v4.3, v4.3.1, 최종 동결 v4.3.2)의 독립 검증자·증명 검토·공개 주장 재평가 검증자·모형 밖 "
+          "강건성 연구입니다. v4.2까지는 Claude 별도 세션, v4.3 V-eval6·`v_h7plus_check`·R9 마무리·v4.3.1 "
+          "V-eval7·v4.3.2 V-eval8은 Antigravity(Gemini) 세션이 수행했습니다."),
         t("- 전체 용어는 [보고서 §{rep_term_sec}]({term_link})에 있습니다.", term_link=term_link),
         "",
     ]
@@ -976,6 +1048,28 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
                    "H1 TVD {vfrHOneTvd}, H6 C3 변이 {vfrHSixCThreeCases}/{vfrHSixCThreeCases} 거부·위반 "
                    "{vfrHSixViol}건, `p = NOT COMPUTED` 안전 폴백 확인. H4는 IBM의 `max_execution_time` "
                    "{vfrHFourTol} s(P2 {vfrHFourPTwoTol} s) 내 준수 가정, H5는 (C_τ)·(INT) 가정. |"))
+        if v432_ready:
+            L.append(t("| 캠페인 v4.3.1 (V-eval7, H-D8a) | H3 직접 {vfaHThreeTrialsAll}캠페인 "
+                       "{vfaHThreeKmedP}/{vfaHThreeKlayP}/{vfaHThreeXP}(거짓 {vfaHThreeFalse}); `H4-F1` "
+                       "{vfaHFourFOneCases}/{vfaHFourFOneCases} 차단; `prejob_v431.py` {vfaPreParityN}회 패리티 "
+                       "{vfaPreParityDiffs}차이·비유한 {vfaPreGuardCases}/{vfaPreGuardCases} 차단; 변조 "
+                       "{vfaHTwoTamperOk}/{vfaHTwoTamperTotal}; 리허설 {vfaRehVerdict}({vfaRehBranchesOk}/{vfaRehBranchesTot}분기); "
+                       "감사 {vfaAudVerdict}(Blocker {vfaAudBlockers} / Major {vfaAudMajors} / Nit {vfaAudNits}) | "
+                       "등록 `{vfaShaShort}…`({vfaPins}핀·{vfaPkgFiles}파일). V-eval6 지적 {vfaAudClosedPrior}/{vfaAudTotalPrior}건 "
+                       "해소 확인, 감사가 실제 결함 `V7-L2-M1`·`V7-L3-M1` 적발 → v4.3.2 패치 근거. |"))
+            L.append(t("| 최종 동결 캠페인 v4.3.2 (V-eval8, H-D8b, AUDIT {vfbAudVerdict}) | 최악 상한 합 "
+                       "{vfbWorstCap} s(사전 job {vfbPreCap} s 포함, 예비+안전 {vfbReserveSafety} s ≤ {critElimitS} s); "
+                       "`V7-L2-M1` 단위 공격 {vfbUnitAttacks}/{vfbUnitAttacks} 차단; 경로·하드링크 "
+                       "{vfbPathRefusedOk}/{vfbPathRefusedTotal}(+감사 {vfbAudPathRefused}/{vfbAudPathRefused}) 거부; "
+                       "변조·`.pyc` {vfbTamperOk}/{vfbTamperTotal} 차단(카나리아 {vfbTamperCanary}); `C++17` SHA-256 "
+                       "σ-열거 {vfbEnumTotalHashes}회 실제 적중 {vfbEnumHits}건(대조군 {vfbEnumCtrlOk}/{vfbEnumCtrlTot}); "
+                       "리허설 {vfbRehVerdict}({vfbRehBranchesOk}/{vfbRehBranchesTot}분기 `B01–B44`, `package_all` "
+                       "{vfbRehPkgOk}/{vfbRehPkgTot}, Blocker {vfbRehBlockers}/Major {vfbRehMajors}/Nit {vfbRehNits}/추측 "
+                       "{vfbRehGuesses}); 감사 **{vfbAudVerdict}**(Blocker {vfbAudBlockers}/Major {vfbAudMajors}/Nit "
+                       "{vfbAudNits}) | 등록 `{vfbShaShort}…`({vfbPins}핀·{vfbPkgFiles}파일 `USER_PACKAGE` "
+                       "`tree_digest = {vfbPkgDigestShort}…`, `THEOREM_v4_3_2.md` `{vfbThmShaShort}…`). 누설 "
+                       "{vfbLeakHits}/{vfbLeakFiles}, H6 위반 {vfbHSixViol}, V-eval7 지적 "
+                       "{vfbAudClosedOk}/{vfbAudClosedTot} 전수 해소(잔여 비악용 Nit `V8-L1-N1`·`V8-L2-N1`·`V8-L2-N2`). |"))
         L.append(t("| 고해상도 H7+ 독립 검증 (`v_h7plus_check`, {vhpVerdict}) | {vhpCfgN}구성({vhpCfgShotsM}M 샷) "
                    "\\|Δη\\| ≤ {vhpMaxdEta}; 가파른 {vhpPtsN}점 \\|ΔP\\| ≤ {vhpMaxdP}; N = {numHDirectFixedNT} "
                    "\\|ΔP\\| = {vhpNEightdP}; 규칙 재채점 불일치 {vhpRuleMismatch}/{vhpRuleTables} | "
@@ -1079,7 +1173,29 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
             budget.append(t("이 값은 한도 {critElimitS} s를 넘을 수 있습니다."))
         if capmax > total:
             budget.append(t("상한의 합이 {critEtotalS} s를 넘는 경우도 있습니다."))
-    if v43_ready:
+    if v432_ready:
+        budget.append(t("최종 동결 캠페인 v4.3.2는 사전 job({vfbPreCap} s)을 포함해 허용 {vfrHFourPaths}경로 최악 상한 합 "
+                        "{vfbWorstCap} s(예비+안전 {vfbReserveSafety} s)로 한도 {critElimitS} s 안이며, 직접 예산 모듈 "
+                        "`H4-F1` 방어({vfaHFourFOneCases}/{vfaHFourFOneCases})를 갖췄습니다(IBM의 상한 준수 가정; V-eval7/V-eval8 H4)."))
+        blind_tail = t("최종 동결 캠페인 v4.3.2는 단일 `USER_PACKAGE`({vfbPkgFiles}파일)와 저장소 밖 "
+                       "재블라인드 도구(`reblind_v4x.py`), SIGMA 분리·소각 원장, fail-closed `export_check()` 및 "
+                       "외부 `--public-file` 경로·하드링크 검증을 갖췄으나, 실제 하드웨어 실행 전 사용자가 저장소 "
+                       "밖에서 새로 재블라인드하고 역할 분리를 유지해야 합니다. [M4H 판정 기록]({mh_link})을 보십시오.",
+                       mh_link=mh_link)
+        prov_line = t("- 검증 계보: v4.2까지 생산과 검증은 {vfrAuthorModel} 별도 세션들이 수행했고"
+                      "(v4.1에 {fblModel} 읽기 전용 평가), {vfrDate} 주간 한도 도달 이후 {vfrVerifierModel}가 "
+                      "v4.3·V-eval6·`v_h7plus_check`·R9 마무리·v4.3.1·V-eval7·v4.3.2·V-eval8을 수행했습니다"
+                      "(교차 모델 AI 검증이지만 v4.3–v4.3.2에 대한 {fblModel} 재검토와 사람 검토는 없음).")
+        thm_line = ("- 규칙 S 증명(`w6_rigorous/THEOREM.md`), 캠페인 v4 확장(`w9_rules3/THEOREM_v4.md`), "
+                    "v4.1/v4.2 정리(`w14_campaign_v4_2/theory/THEOREM_v4_2.md`), v4.3–v4.3.2 보충"
+                    "(`w15_campaign_v4_3/theory/THEOREM_v4_3.md`, `w16_campaign_v4_3_1/theory/THEOREM_v4_3_1.md`, "
+                    "`w17_campaign_v4_3_2/theory/THEOREM_v4_3_2.md`), 다른 소수 위수 일반화"
+                    "(`r8_followup/frontier_stats/THEOREM_F.md`)는 사람이나 외부 기관이 검토하지 않았습니다.")
+        noise_line = t("- 모든 결과는 시뮬레이션입니다. M4R·M4H 기준 모형에는 크로스토크·누설·결맞음·드리프트가 "
+                       "없으며, R9 모형 밖 강건성(`REPORT_R9.md`)은 국소 판독 판별기 고장(e01 ≥ {rnrDrfEThr})의 "
+                       "잔여 거짓 인증({rnrDrfESixVFourTwoPct}–{rnrDrfESevenVFourTwoPct})과 현재 사전 job의 "
+                       "CP·크로스토크 맹점을 명시합니다. 하드웨어 성공을 보장하지 않습니다.")
+    elif v43_ready:
         budget.append(t("동결 캠페인 v4.3은 사전 job({vfrHFourPreCap} s)을 포함해 허용 {vfrHFourPaths}경로 최악 상한 합 "
                         "{vfrHFourWorstCap} s로 한도 {critElimitS} s 안입니다(IBM의 상한 준수 가정; V-eval6 H4)."))
         blind_tail = (f"동결 캠페인 v4.3은 단일 `USER_PACKAGE`와 저장소 밖 재블라인드 도구(`reblind_v4x.py`), "
@@ -1120,10 +1236,11 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
         noise_line = ("- 모든 결과는 가정 잡음 모형의 시뮬레이션입니다. 크로스토크, 누설, 결맞는 오류, 드리프트는 "
                       "모형에 없습니다. 하드웨어 성공을 보장하지 않습니다.")
 
+    m4h_dec_range = "H-D1–H-D8b" if v432_ready else "H-D1–H-D8"
     L += ["### 해석 결정과 한계", "",
-          t("- M4R 판정에는 해석 결정 {dec_n}개를 썼고, M4H에는 자동승인 결정 H-D1–H-D8을 썼습니다. {dec_status} "
+          t("- M4R 판정에는 해석 결정 {dec_n}개를 썼고, M4H에는 자동승인 결정 {m4h_dec_range}를 썼습니다. {dec_status} "
             "M4R 판정에 실질적인 영향을 줄 수 있는 것은 결정 {dec_subst}입니다.{dec_strict} ([결정 보완 표]({dec_link}))",
-            dec_status=dec_status, dec_strict=dec_strict, dec_link=dec_link),
+            m4h_dec_range=m4h_dec_range, dec_status=dec_status, dec_strict=dec_strict, dec_link=dec_link),
           noise_line,
           t("- 암호 해독이 아닙니다. 오라클을 만들려면 점 {numGroupOrder}개를 고전적으로 열거해야 합니다."),
           prov_line,
@@ -1143,7 +1260,28 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
                            "`numbers_manifest.json`), 그림(`figures/`), 생성 스크립트(`scripts/`)"),
         ("REPORT_v5_재검증과_연구진행.md", "원본 패키지 재검증 종합 보고서"),
     ]
-    if v43_ready:
+    if v432_ready:
+        docs[3:3] = [
+            (rel(R6 / "verification" / "v_eval8" / "VERIFICATION.md"),
+             "최종 동결 캠페인 v4.3.2 V-eval8 최종 판정 보고서(`REACHED`, `package_ready: true`, `AUDIT SOUND`)"),
+            (rel(R6 / "w17_campaign_v4_3_2" / "theory" / "THEOREM_v4_3_2.md"),
+             "최종 동결 캠페인 v4.3.2 이론 보충 문서(결정 H-D8b 반영)"),
+            (rel(R6 / "verification" / "v_eval7" / "VERIFICATION.md"),
+             "캠페인 v4.3.1 V-eval7 판정 보고서(`V7-L2-M1`·`V7-L3-M1` 적발, H-D8b의 근거)"),
+            (rel(R6 / "verification" / "v_eval6" / "VERIFICATION.md"),
+             "캠페인 v4.3 V-eval6 판정 보고서(`REACHED`, `package_ready: true`, H-D8a의 근거)"),
+            (rel(R6 / "w15_campaign_v4_3" / "theory" / "THEOREM_v4_3.md"),
+             "캠페인 v4.3 이론 보충 문서(결정 H-D8 반영)"),
+            (rel(R6 / "verification" / "v_h7plus_check" / "RESULTS.md"),
+             "고해상도 H7+ 독립 재시뮬레이션 보고서(`CONFIRMED`, F3 비확인)"),
+            (rel(RESEARCH / "r9_robustness" / "REPORT_R9.md"),
+             "R9 모형 밖 강건성·예비 설계·하드웨어 표준 경계 종합 보고서"),
+            (rel(R6 / "verification" / "v_eval5" / "VERIFICATION.md"),
+             "캠페인 v4.2 V-eval5 판정 보고서(`NOT REACHED`, H-D8의 근거)"),
+            (rel(R6 / "verification" / "v_eval3" / "VERIFICATION.md"),
+             "M4H rev-1 단일 독립 검증자 V-eval3 보고서(대체됨)"),
+        ]
+    elif v43_ready:
         docs[3:3] = [
             (rel(R6 / "verification" / "v_eval6" / "VERIFICATION.md"),
              "동결 캠페인 v4.3 V-eval6 최종 판정 보고서(`REACHED`, `package_ready: true`)"),
@@ -1176,7 +1314,10 @@ def build_block(ctx: Ctx, figs: dict, figs_path: Path, nums_path: Path, date: st
         L.append(f"- [`{label}`]({target}): {desc}.")
     L.append("")
 
-    if v43_ready:
+    if v432_ready:
+        m4h_used = t("반영함(최종 동결 캠페인 v4.3.2 `{vfbShaShort}…`, V-eval8 `{vfbVerdict}`, "
+                     "`package_ready: true`, `AUDIT {vfbAudVerdict}`)")
+    elif v43_ready:
         m4h_used = t("반영함(동결 캠페인 v4.3 `{vfrShaShort}…`, V-eval6 `{vfrVerdict}`, `package_ready: true`)")
     elif final:
         m4h_used = t("반영함(캠페인 v4 개정 {MfourHCampaignRev})")
@@ -1322,15 +1463,30 @@ def main(argv=None) -> int:
               "README left unchanged", file=sys.stderr)
         return 2
 
+    v432_info = None
+    try:
+        v432_info = v432_from_manifest(nums, macros)
+    except InputError as exc:
+        print(f"ERROR: {exc}; README left unchanged", file=sys.stderr)
+        return 2
+    v432_ready = bool(v432_info)
+    if v432_ready:
+        sha8 = (macros.get("vfbShaShort") or {}).get("value") or ""
+        if not (info.get("m4h_v432_reached") and info.get("m4h_v432_pkg_ready")
+                and info.get("m4h_v432_audit_sound") and sha8 and sha8 in info.get("m4h_v432_rec", "")):
+            print("ERROR: v4.3.2 macros are filled but MILESTONE_H.md lacks matching V-eval8 reached/"
+                  "package_ready/AUDIT SOUND record; README left unchanged", file=sys.stderr)
+            return 2
+
     extras = evidence_extras(macros, info, m4h_verdict, figs)
     date = args.date or _dt.date.today().isoformat()
     ctx = Ctx(macros, extras)
     block = build_block(ctx, figs, args.figures, args.numbers, date, args.v_eval3, len(macros),
-                        v43_ready=v43_ready)
+                        v43_ready=v43_ready, v432_ready=v432_ready)
     ctx.audit = True
     saved = list(WARNINGS)
     audit_text = build_block(ctx, figs, args.figures, args.numbers, date, args.v_eval3, len(macros),
-                             v43_ready=v43_ready)
+                             v43_ready=v43_ready, v432_ready=v432_ready)
     WARNINGS[:] = saved
     for snip in audit_digits(audit_text):
         warn(f"literal number in template text (no provenance): ...{snip}...")

@@ -154,29 +154,40 @@ the control data follow an exact product law. The noisy law of the delivered KF 
 exactly a product law (mutual information up to \MfourHHFiveKFMutualInfo{} nats per shot in the M4H
 verifier's computation), so that rate is supported by simulation only.
 
-\subsection{Theory of campaigns v4.1, v4.2, and v4.3}\label{sec:cert:vfourtwo}
+\subsection{Theory of campaigns v4.1 through v4.3.2}\label{sec:cert:vfourtwo}
 The theory document of campaigns v4.1 and v4.2
 (\path{r6_m4_redesign/w14_campaign_v4_2/theory/THEOREM_v4_2.md}) replaces the parts of the v4
 theory note that the proof review asked to correct and adds the theory of the v4.2 safeguards. Its
-verification status is: \emph{\thqStatus}. For frozen campaign v4.3 (Decision H-D8), the frozen
-supplement \path{r6_m4_redesign/w15_campaign_v4_3/theory/THEOREM_v4_3.md} (sha256
-\texttt{\vfrThmShaShort\ldots\vfrThmShaTail}) preserves \path{THEOREM_v4_2.md} untouched and aligns
-module citations, probe calibration, byte-verified execution, and exception handling with the v4.3
-code; its core mathematical bounds are unchanged and were checked by V-eval6 H5 and the
-\vfrVerifierModel{} adversarial audit (\vfrAudBlockers{} blockers, \vfrAudLensOneM{} non-blocking
-theory/documentation majors; no \fblModel{} re-review or human review). We state the main results
-without proof.
+verification status is: \emph{\thqStatus}. For campaign v4.3 (Decision H-D8), the frozen supplement
+\path{r6_m4_redesign/w15_campaign_v4_3/theory/THEOREM_v4_3.md} (sha256
+\texttt{\vfrThmShaShort\ldots\vfrThmShaTail}) preserved \path{THEOREM_v4_2.md} untouched and
+aligned module citations, probe calibration, byte-verified execution, and exception handling with the
+v4.3 code; V-eval6 audited it with \vfrAudBlockers{} blockers and \vfrAudLensOneM{} non-blocking
+theory/documentation majors. Two immutable successor supplements closed every theory and
+documentation finding without altering the core mathematical bounds (\thqPerKey{} per key,
+\thqCampaign{} per campaign, and \thqReadBound{} randomisation level):
+\path{r6_m4_redesign/w16_campaign_v4_3_1/theory/THEOREM_v4_3_1.md} (sha256
+\texttt{\vfaThmShaShort\ldots\vfaThmShaTail}, Decision H-D8a, audited by V-eval7 which flagged
+freeze-time tense defect V7-L3-M1) and the current frozen supplement
+\path{r6_m4_redesign/w17_campaign_v4_3_2/theory/THEOREM_v4_3_2.md} (sha256
+\texttt{\vfbThmShaShort\ldots\vfbThmShaTail}, Decision H-D8b, \vfbThmEdits{} replayed edits), which
+V-eval8 Lens-1 audited as \textbf{\vfbAudVerdict} (\vfbAudBlockers{} blockers, \vfbAudMajors{}
+majors, \vfbAudLensOneN{} non-exploitable wording nit V8-L1-N1; \vfrVerifierModel{} audit, no
+\fblModel{} re-review or human review). We state the main results without proof.
 \begin{itemize}
 \item \emph{Blocking additions keep the per-key bound.} If a procedure differs from another only by
   rules that can stop a campaign, void a job or withdraw a certification, and the target data are
   analysed once, every reported false certification of the first is one of the second (a blocking
   lemma). Under assumption $(C_\tau)$ and an integrity assumption (INT)---each reported key is either
   none or the \ruleS{} output on the target table of the one registered Job B---the per-key
-  false-certification probability of v4.1, v4.2, and frozen v4.3 is at most \thqPerKey, and that of a
+  false-certification probability of v4.1 through frozen v4.3.2 is at most \thqPerKey, and that of a
   campaign at most \thqCampaign. The pre-job, calibrated P1 probe F8, KF-G, the PUB-order check,
   and the duplicate-key rule are blocking rules. While the pinned referee of v4.1 did not itself
-  enforce (INT), v4.3 enforces hash-verified execution, decode-commitment recomputation, and export
-  fidelity inside the pinned operator chain (Section~\ref{sec:hardware:vfourthree}).
+  enforce (INT), v4.3 introduced hash-verified execution, decode-commitment recomputation, and
+  export fidelity inside the pinned operator chain, and v4.3.1--v4.3.2 tightened (INT) further with
+  public \texttt{submission\_B.json} binding, fail-closed \texttt{export\_check()} enforcement
+  (V7-L2-M1), and universal \texttt{--public-file} path/hardlink checks
+  (Section~\ref{sec:hardware:vfourthree}).
 \item \emph{Corrected KF law.} The noiseless law of the delivered KF circuit is not the point mass
   at $(u,v)=(0,0)$ stated in the v4 note but the product law
   $L_{\mathrm{KF}}(u,v)=\mathbf 1[u=0]\,F_{\thqKfM}\bigl(1/\thqKfPhiInv-v/\thqKfM\bigr)$ with the
@@ -184,7 +195,7 @@ without proof.
   distance to the point mass is \thqKfTvd. The proof of the v4 bound does not use the KF law and is
   unchanged. KF-G is an e-value when the KF data follow some product law exactly; the noisy KF law
   is not exactly a product law, so the false-stop rate of KF-G is supported by Monte Carlo only.
-\item \emph{Exact randomisation p-value for the joint outcome (v4.2 and v4.3).} If the sealed
+\item \emph{Exact randomisation p-value for the joint outcome (v4.2--v4.3.2).} If the sealed
   assignment of keys to target files is uniform over the $\numKeys!$ permutations and the
   certifications (after the duplicate-key rule) are independent of it given a reported Job B, the
   number of targets
@@ -195,10 +206,11 @@ without proof.
   most \thqReadBound{} under the null, and any remaining false certification forces
   $p\ge\thqFalseMinP$. This statement needs no class assumption and therefore also covers key-free
   noise on the target circuits only, but it concerns the joint outcome, not single keys; it and the
-  per-key bound refer to different nulls and are not combined into one error rate. In v4.3, any
-  exception during $p$-value calculation degrades safely to \texttt{p = NOT COMPUTED} without
+  per-key bound refer to different nulls and are not combined into one error rate. From v4.3 onward,
+  any exception during $p$-value calculation degrades safely to \texttt{p = NOT COMPUTED} without
   blocking the primary referee verdict (\vfrHFiveNotCompUnit{} unit and \vfrHFiveNotCompRef{}
-  unseal checks passed in V-eval6 H5).
+  unseal checks passed in V-eval6 H5, with byte-identical \path{rule_v42_extras.py} verified
+  through V-eval7 and V-eval8).
 \item \emph{What is not covered.} The document lists \thqNotCovered{} items, among them key-free
   dependence that acts on target circuits only, constructed circuit-bound counterexamples and
   slot-bound noise (for the per-key bound), the KF-law null and KF-G false stops (Monte Carlo

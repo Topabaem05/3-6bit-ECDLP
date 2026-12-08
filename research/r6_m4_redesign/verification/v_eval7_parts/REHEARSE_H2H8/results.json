@@ -1,0 +1,342 @@
+{
+  "part": "REHEARSE_H2H8",
+  "evaluation": "V-eval7",
+  "date": "2026-12-08 KST",
+  "target": {
+    "registration_file": "w16_campaign_v4_3_1/campaign_v4_3_1.json",
+    "registration_sha256": "17bec9b8f0bd15da5ff024048c465088f31202ac4cad0969d4d8fc54f93fe4c8",
+    "registration_sha256_file_match": true,
+    "milestone_h_visual_match_L2_M1": true,
+    "milestone_h_lines": [3, 199],
+    "user_package": "w16_campaign_v4_3_1/USER_PACKAGE",
+    "user_package_files": 37,
+    "user_package_tree_digest": "cbcc728770bd246a097aa9f6e1d248f168e4f2082b00ed7243872c9bb76846f0",
+    "user_package_tree_digest_match": true,
+    "revision": "v4.3.1",
+    "amendment_revision": 1
+  },
+  "verdicts": {
+    "REHEARSE": "PASS",
+    "H2": "MET",
+    "H8": "MET (pin continuity verified + v4.3.1 security/tool fixes independently tested)",
+    "overall": "PASS / MET"
+  },
+  "task1_naive_operator_rehearsal": {
+    "verdict": "PASS",
+    "blockers": 0,
+    "majors": 0,
+    "operator_guesses": 0,
+    "nits": 1,
+    "nit_details": [
+      "N1 (cosmetic, non-blocking): s5_publish.py list prints '--public-file (gate)' for shots_A.sha256 and '--public-file (final)' for shots_B.sha256 whereas both are also passed to s4g_referee.py refetch (and shots_A.sha256 to final); OPERATOR_GUIDE_KO.md, CHECKLIST_KO.md, and Appendix A give exact verbatim commands with 0 guesses needed."
+    ],
+    "r6env_sh": {
+      "zsh_clean": true,
+      "bash_clean": true,
+      "r6py_flags_verified": {
+        "isolated": true,
+        "dont_write_bytecode": true,
+        "pycache_prefix_set": true
+      }
+    },
+    "sha256_match_L2_M1": {
+      "shasum_disk": "17bec9b8f0bd15da5ff024048c465088f31202ac4cad0969d4d8fc54f93fe4c8",
+      "campaign_v4_3_1_sha256_file": "17bec9b8f0bd15da5ff024048c465088f31202ac4cad0969d4d8fc54f93fe4c8",
+      "milestone_h_md_match": true
+    },
+    "check_user_package": {
+      "status": "PACKAGE OK",
+      "regular_files": 37,
+      "pins_checked": 37,
+      "pycache_files": 0,
+      "symlinks": 0,
+      "show_output_ok": true
+    },
+    "deprecated_packages_refused": {
+      "w15_USER_PACKAGE_check_user_package": { "exit": 1, "refused": true, "reasons": ["R2", "R3"] },
+      "w15_USER_PACKAGE_s0_preflight": { "exit": 1, "refused": true, "reason": "REFUSED (integrity): operator_chain.package mismatch" },
+      "w15_USER_PACKAGE_reblind_v4x": { "exit": 1, "refused": true, "reason": "REFUSED (integrity): operator_chain.package mismatch" },
+      "w14_package_s0_preflight_on_v431_reg": { "exit": 1, "refused": true },
+      "w14_package_s0_preflight_on_w16_instance": { "exit": 1, "refused": true, "reason": "REFUSED: not a reblind_v4x instance directory" },
+      "w14_v1_reblind_instance_in_w16_derive_check": { "exit": 1, "refused": true, "reason": "DERIVE CHECK (public): FAIL (instance_format_v2: False, extra unsalted fields)" },
+      "w14_v1_reblind_instance_in_w16_s0_preflight": { "exit": 1, "refused": true, "reason": "REFUSED: not a reblind_v4x v2 instance directory" },
+      "w14_integrate_chain_s0_preflight_on_w16_instance": { "exit": 1, "refused": true, "reason": "PREFLIGHT REFUSED: 20 run file(s) not pinned by the registration" }
+    },
+    "mandatory_rehearsal_phase_all": {
+      "ok": true,
+      "seconds": 418.0,
+      "happy_outcome": "success",
+      "happy_steps_ok": true,
+      "happy_n_steps": 60,
+      "happy_n_certified_correct": 10,
+      "happy_n_false_reported": 0,
+      "happy_randomisation_p": "1/3628800",
+      "happy_randomisation_p_float": 2.755731922398589e-07,
+      "happy_duplicate_flag": false,
+      "happy_c1_ok": { "A": true, "B": true },
+      "n_branches": 40,
+      "n_branches_ok": 40,
+      "includes_B43_public_submission_B_mismatch_refused": true,
+      "B43_result": {
+        "ok": true,
+        "refetch_refused_wrote_nothing": true,
+        "final_refused_wrote_nothing": true,
+        "open_refused_wrote_nothing": true,
+        "then_outcome": "success"
+      },
+      "n_package_all": 38,
+      "n_package_all_ok": 38,
+      "package_all_sigma_chmod_000": true,
+      "failed": [],
+      "errors": []
+    },
+    "manual_naive_operator_walkthrough": {
+      "verdict": "PASS",
+      "probe_set": "P1",
+      "reblind_leak_scan_unkeyed_sigma_dependent": 0,
+      "derive_check_public": "PASS",
+      "derive_check_psi_operator": "PASS",
+      "readback_instance_4_files": "4/4 READ-BACK OK",
+      "preflight": "PREFLIGHT OK (60 run files)",
+      "api_smoke_offline": "PASS",
+      "api_smoke_account": "PASS",
+      "backend_check": "BACKEND CHECK OK",
+      "layout": "CHOSEN rank 1, ok=True, inside_simulated_region=True",
+      "prepare": "PREPARE OK (17/17)",
+      "audit_A_B_PRE": "ALL_CIRCUITS_MATCH / SUBMIT_ALLOWED (0 alarms)",
+      "pub_order_check": "SEED OK",
+      "probe_P1": "PASS (failed=[])",
+      "prejob_PRE": {
+        "verdict": "START",
+        "evaluators_agree": true,
+        "CALZXT_minus_CALZ_err_present": true,
+        "CALZXT_minus_CALZ_err": 0.0
+      },
+      "refetch_A": "MATCH",
+      "gate_A": "RUN_B -> SUBMIT (cap_B'=278 s)",
+      "pub_order_release": "released (17 PUBs)",
+      "pub_order_verify_with_RB_submission_B": "ok=True",
+      "refetch_B_with_RB_submission_B": "MATCH",
+      "final_with_5_public_files": {
+        "outcome": "success",
+        "n_certified_correct": 10,
+        "n_false_reported": 0,
+        "randomisation_p": "1/3628800",
+        "sigma_seal": "opened by this final verdict"
+      },
+      "pub_order_open_with_RB_submission_B": "ok=True",
+      "s6_package": {
+        "total_files": 119,
+        "leakscan_exit": 0,
+        "leakscan_files_scanned": 46,
+        "leakscan_findings": 0,
+        "sigma_hygiene_files": 53,
+        "sigma_hygiene_forbidden_values": 60,
+        "sigma_hygiene_findings": 0,
+        "instance_burned": true
+      },
+      "recheck_at_end": "RECHECK OK (60 run files)"
+    }
+  },
+  "task2_h2_integrity_and_tamper_resistance": {
+    "verdict": "MET",
+    "pins_rehashed": {
+      "n_pins_in_registration": 77,
+      "freeze_pins_rehashed_n_pins": 77,
+      "count_matches_exactly": true,
+      "pins_verified_on_disk": 77,
+      "missing": 0,
+      "mismatches": 0,
+      "user_package_regular_files": 37,
+      "user_package_tree_digest": "cbcc728770bd246a097aa9f6e1d248f168e4f2082b00ed7243872c9bb76846f0",
+      "user_package_tree_digest_matches_freeze_and_hardware_package": true
+    },
+    "leakscan": {
+      "tool": "w10_tools/leakscan.py (pinned)",
+      "frozen_3_json_files": {
+        "files": [
+          "w16_campaign_v4_3_1/campaign_v4_3_1.json",
+          "w16_campaign_v4_3_1/analyst_allowlist_v4_3_1.json",
+          "w16_campaign_v4_3_1/campaign_v4_3_1_revisions.json"
+        ],
+        "n_files_scanned": 3,
+        "n_findings": 0,
+        "exit_code": 0
+      },
+      "user_package_and_theorem": {
+        "n_files_scanned": 38,
+        "n_findings": 0,
+        "exit_code": 0
+      },
+      "total_files_scanned": 41,
+      "total_findings": 0
+    },
+    "isolated_tamper_and_bytecode_resistance": {
+      "n_cases": 66,
+      "n_refused": 66,
+      "n_canaries_executed": 0,
+      "all_passed": true,
+      "targets_covered": [
+        "hwlib.py (7 attacks: forged __pycache__ direct & r6py, stray .pyc, line-1 & direct source edit, identical & poisoned symlinks)",
+        "verified_run.py (7 attacks: forged __pycache__ direct & r6py, stray .pyc, source edit R3 & self-pin check, identical & poisoned symlinks)",
+        "s4g_referee.py (7 attacks)",
+        "s4p_order.py (7 attacks)",
+        "budget_v42.py (7 attacks)",
+        "prejob_v431.py (7 attacks)",
+        "referee_v42.py (7 attacks)",
+        "s4f_analyst.py (7 attacks)",
+        "extra unpinned package files (4 attacks: rogue .py, .pth, .so, .pyo)",
+        "workspace & instance bytecode (3 attacks: $WS/__pycache__, $WS/analyst_A/__pycache__, $INST/__pycache__)",
+        "interpreter flag enforcement (3 attacks: R5 no flags, R5 non-empty pycache_prefix, verified_run without -I)"
+      ]
+    }
+  },
+  "task3_v431_security_fixes_cpp_enum_and_h8": {
+    "verdict": "MET",
+    "L2_M2_public_submission_B_verification": {
+      "n_cases": 29,
+      "n_passed": 29,
+      "commands_tested": [
+        "s4p_order.py verify (7 negative + 1 positive = 8/8)",
+        "s4g_referee.py refetch --job B (6 negative + 1 positive = 7/7)",
+        "s4g_referee.py final (6 negative + 1 positive = 7/7)",
+        "s4p_order.py open (6 negative + 1 positive = 7/7)"
+      ],
+      "failure_modes_refused_without_writes": [
+        "missing --public-file",
+        "in-workspace path ($WS/publish/submission_B.json)",
+        "in-instance path ($INST/submission_B.json)",
+        "tampered submitted_ids (PUBLIC_SUBMISSION_B_MISMATCH)",
+        "tampered ibm_job_id (PUBLIC_SUBMISSION_B_MISMATCH)",
+        "malformed JSON",
+        "wrong basename"
+      ],
+      "no_output_files_written_on_refusal": true,
+      "sigma_not_opened_on_final_refusal": true
+    },
+    "L1_N3_same_attempt_burn_guard": {
+      "n_cases": 4,
+      "n_passed": 4,
+      "cases": [
+        "same-attempt s6_package --record-burn -> submit --job B REFUSED (BURNED / user_recorded_release), 0 intent/job files written",
+        "same-attempt sigma_seal_opened in USE_LEDGER.jsonl -> submit --job B REFUSED (BURNED / sigma_seal_opened), 0 intent/job files written",
+        "identical-attempt targets_job_submission_intent + reconcile --dashboard-shows-none -> retry submit --job B PERMITTED and SUCCEEDS",
+        "different-attempt targets_job_submission_intent in USE_LEDGER.jsonl -> submit --job B REFUSED (BURNED)"
+      ]
+    },
+    "L1_N4_sigma_stays_closed_on_invalid_B": {
+      "n_cases": 11,
+      "n_passed": 11,
+      "direct_unseal_sentinel_cases": {
+        "n_cases": 8,
+        "n_passed": 8,
+        "negative_cases_0_sentinel_calls": [
+          "Job B fails C1 (tampered decode_B cert_key): 0 calls, sigma_opened_after=False",
+          "Job B fails C1 (wrong public decode hex): 0 calls, sigma_opened_after=False",
+          "Job B fails F13 (refetch sha256 mismatch): 0 calls, sigma_opened_after=False",
+          "Job B fails F13 (refetch state FAILED): 0 calls, sigma_opened_after=False",
+          "Job B psi_phase INVALID (wrong PUB submission order): 0 calls, sigma_opened_after=False",
+          "Job B psi_phase INVALID (missing order seed): 0 calls, sigma_opened_after=False",
+          "Job B psi_phase INVALID (KF-G commitment mismatch): 0 calls, sigma_opened_after=False"
+        ],
+        "positive_control_1_sentinel_call": "Job B VALID -> 1 call, sigma_opened_after=True, outcome=success"
+      },
+      "cli_s4g_referee_final_sigma_chmod_000": {
+        "n_cases": 3,
+        "n_passed": 3,
+        "cases": [
+          "C1 failure with SIGMA chmod 000 -> exit 0, outcome=no-conclusion, sigma_seal=closed, no opened_map.json, no sigma_seal_opened event/ledger",
+          "F13 failure with SIGMA chmod 000 -> exit 0, outcome=no-conclusion, sigma_seal=closed, no opened_map.json, no sigma_seal_opened event/ledger",
+          "psi_phase INVALID (wrong PUB order) with SIGMA chmod 000 -> exit 0, outcome=no-conclusion, sigma_seal=closed, no opened_map.json, no sigma_seal_opened event/ledger"
+        ]
+      }
+    },
+    "cpp_commoncrypto_sigma_enumeration": {
+      "tool": "Independent C++17 <CommonCrypto/CommonDigest.h> (CC_SHA256), 4 threads, compiled with clang++ -O3 -std=c++17 -pthread",
+      "hash_families_enumerated": [
+        "opman_dump (10! x 2! = 7,257,600)",
+        "opman_canon (10! x 2! = 7,257,600)",
+        "sigma_dump (10! = 3,628,800)",
+        "sigma_canon (10! = 3,628,800)",
+        "joint_dump (10! x 2! = 7,257,600)",
+        "joint_canon (10! x 2! = 7,257,600)",
+        "v42_inv_digest (10! x 2! = 7,257,600, on return packages)",
+        "per-ID circuit sha256 (105 values)"
+      ],
+      "hex_matching": "every full 64-hex and >=12-hex prefix token",
+      "total_sha256_computed": 333849600,
+      "real_sha256_computed": 166924800,
+      "pos_control_sha256_computed": 166924800,
+      "total_real_files_scanned": 120,
+      "total_real_hex_tokens_scanned": 1095,
+      "total_real_hits": 0,
+      "total_pos_controls_injected": 42,
+      "total_pos_controls_recovered": 42,
+      "targets": {
+        "a_fresh_instance_public": {
+          "n_files": 4,
+          "n_tokens": 178,
+          "real_hits": 0,
+          "real_sha256": 36288000,
+          "real_seconds": 5.19,
+          "pos_controls_recovered": "9/9",
+          "pos_seconds": 5.21
+        },
+        "b1_stopped_gate_stop_return": {
+          "n_files": 53,
+          "n_tokens": 341,
+          "real_hits": 0,
+          "real_sha256": 43545600,
+          "real_seconds": 10.08,
+          "pos_controls_recovered": "11/11",
+          "pos_seconds": 10.06
+        },
+        "b2_stopped_preflight_closeout_return": {
+          "n_files": 9,
+          "n_tokens": 69,
+          "real_hits": 0,
+          "real_sha256": 43545600,
+          "real_seconds": 9.99,
+          "pos_controls_recovered": "11/11",
+          "pos_seconds": 9.93
+        },
+        "c_happy_return_public": {
+          "n_files": 54,
+          "n_tokens": 507,
+          "real_hits": 0,
+          "real_sha256": 43545600,
+          "real_seconds": 9.87,
+          "pos_controls_recovered": "11/11",
+          "pos_seconds": 10.11
+        }
+      }
+    },
+    "H8_continuity_and_v431_module_checks": {
+      "core_9_modules_sha256_identical_to_v_eval6": true,
+      "core_modules": {
+        "w10_tools/operator/export_shots.py": "5391f7403990158ca2fa9737f85d6c6fff3b52bd396587ba48ef3ea84b5994e1",
+        "w10_tools/referee/circuit_audit.py": "6ace7c30d758c7c00ec5a2bafdbb9d9000ae2b5b75df624d3d593b33630a8757",
+        "w13_campaign_v4_1/package/audit_tests/isa_audit.py": "2369d75a765f3589a1d24d40e10a17cb2774c44d6f52bfa20293beffc31866a6",
+        "w10_tools/referee/referee.py": "3acbbaae3e522063bde32e3f7c1a309b868bfb40712a8796de4da497e495e433",
+        "w11_campaign_v4/referee_v4.py": "42bd3f6e87ddb5d598e6a30179b49776712ab2c152d14964f9edec5112f88c1f",
+        "w13_campaign_v4_1/protocol/referee_v41.py": "6f77d3d1c04591061815018ef38315cc940309d3e82d88a5d0bd235367edae54",
+        "w13_campaign_v4_1/protocol/operator_v41.py": "dc41ee842bfab5a5d9efa6c690f257e85ae7ab0508533d4cc7c01adcdcf615da",
+        "w13_campaign_v4_1/protocol/pub_order_v41.py": "83cbd0212256d76de342ff48220fec2c7306210b0484976584fcfd925048264d",
+        "w13_campaign_v4_1/protocol/kfg_v41.py": "e4ecfae1323be93f14a5a6fd6ff7c09e3f59ed3bb15d6ede5c091351c2dd14f4"
+      },
+      "all_shared_pins_v43_to_v431_identical": "39/39",
+      "prejob_v431_L82_CALZXT_minus_CALZ_err_verified": true,
+      "prejob_v431_nonfinite_guards_verified": "8/8",
+      "budget_v42_H4_F1_guards_verified": "5/5 + clamp boundary verified"
+    }
+  },
+  "hygiene": {
+    "simulation_only": true,
+    "ibm_contacted": false,
+    "credentials_read": false,
+    "git_run": false,
+    "repo_referee_sealed_read_directly": false,
+    "tmp_dirs_cleaned": true,
+    "repo_pycache_leftovers": 0
+  }
+}

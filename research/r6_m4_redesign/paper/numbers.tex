@@ -11,6 +11,8 @@
 \newcommand{\VFourTwoPending}{\textbf{[pending v4.2]}}
 % v4.3 gate: mode=require, used=True (registration sha256 668b8444...; printed verdict: REACHED (in-model, conditionally))
 \newcommand{\VFourThreePending}{\textbf{[pending v4.3]}}
+% v4.3.2 gate: mode=require, used=True (registration sha256 cfc2a6b2...; printed verdict: REACHED (in-model, conditionally); audit=SOUND)
+\newcommand{\VFourThreeTwoPending}{\textbf{[pending v4.3.2]}}
 
 % ---- problem -----------------------------------------------------
 % r6_m4_redesign/SPEC.md :: regex /#E = r = (\d+)/ group 1
@@ -2336,6 +2338,90 @@
 % derived: r6_m4_redesign/verification/v_eval6/results.json :: conditions_and_limits > 3 (regex '<N-M% on adverse days')
 \newcommand{\rnrHeronAdvLoNum}{5}
 
+% ---- V431-eval7 --------------------------------------------------
+% r6_m4_redesign/verification/v_eval7/results.json :: verdict
+\newcommand{\vfaVerdict}{REACHED (in-model, conditionally)}
+% r6_m4_redesign/verification/v_eval7/results.json :: target_registration > sha256 (first 8 hex)
+\newcommand{\vfaShaShort}{17bec9b8}
+% r6_m4_redesign/verification/v_eval7/results.json :: target_registration > sha256 (last 7 hex)
+\newcommand{\vfaShaTail}{93fe4c8}
+% r6_m4_redesign/verification/v_eval7/results.json :: target_registration > theorem_supplement_sha256 (first 8 hex)
+\newcommand{\vfaThmShaShort}{29dc689a}
+% r6_m4_redesign/verification/v_eval7/results.json :: target_registration > theorem_supplement_sha256 (last 8 hex)
+\newcommand{\vfaThmShaTail}{b1f56043}
+% r6_m4_redesign/verification/v_eval7/results.json :: target_registration > user_package_tree_digest (first 8 hex)
+\newcommand{\vfaPkgDigestShort}{cbcc7287}
+% r6_m4_redesign/verification/v_eval7/results.json :: target_registration > n_pins
+\newcommand{\vfaPins}{77}
+% r6_m4_redesign/verification/v_eval7/results.json :: target_registration > n_user_package_files
+\newcommand{\vfaPkgFiles}{37}
+% derived: len(r6_m4_redesign/verification/v_eval7/results.json :: parts)
+\newcommand{\vfaParts}{3}
+% r6_m4_redesign/verification/v_eval7_parts/H134567/results.json :: details > H3 > scenarios > K-median > p_success
+\newcommand{\vfaHThreeKmedP}{1.0000}
+% r6_m4_redesign/verification/v_eval7_parts/H134567/results.json :: details > H3 > scenarios > K-layered > p_success
+\newcommand{\vfaHThreeKlayP}{1.0000}
+% r6_m4_redesign/verification/v_eval7_parts/H134567/results.json :: details > H3 > scenarios > K-median-x1.5 > p_success
+\newcommand{\vfaHThreeXP}{1.0000}
+% r6_m4_redesign/verification/v_eval7_parts/H134567/results.json :: details > H3 > totals > total_campaigns
+\newcommand{\vfaHThreeTrialsAll}{30{,}000}
+% r6_m4_redesign/verification/v_eval7_parts/H134567/results.json :: details > H3 > totals > total_false_reported_campaigns
+\newcommand{\vfaHThreeFalse}{0}
+% r6_m4_redesign/verification/v_eval7_parts/H134567/results.json :: details > H4 > h4_f1_attack > n_cases
+\newcommand{\vfaHFourFOneCases}{86}
+% r6_m4_redesign/verification/v_eval7_parts/H134567/results.json :: details > H4 > prejob_v431_verification > mc_parity_n_draws
+\newcommand{\vfaPreParityN}{10{,}000}
+% r6_m4_redesign/verification/v_eval7_parts/H134567/results.json :: details > H4 > prejob_v431_verification > mc_parity_diffs
+\newcommand{\vfaPreParityDiffs}{0}
+% derived: len(r6_m4_redesign/verification/v_eval7_parts/H134567/results.json :: details > H4 > prejob_v431_verification > guard_checks)
+\newcommand{\vfaPreGuardCases}{15}
+% r6_m4_redesign/verification/v_eval7_parts/REHEARSE_H2H8/results.json :: task2_h2_integrity_and_tamper_resistance > isolated_tamper_and_bytecode_resistance > n_refused
+\newcommand{\vfaHTwoTamperOk}{66}
+% r6_m4_redesign/verification/v_eval7_parts/REHEARSE_H2H8/results.json :: task2_h2_integrity_and_tamper_resistance > isolated_tamper_and_bytecode_resistance > n_cases
+\newcommand{\vfaHTwoTamperTotal}{66}
+% r6_m4_redesign/verification/v_eval7/results.json :: rehearsal > cpp_sigma_enum_sha256_total
+\newcommand{\vfaHTwoEnumHashes}{333{,}849{,}600}
+% r6_m4_redesign/verification/v_eval7/results.json :: rehearsal > cpp_sigma_enum_real_hits
+\newcommand{\vfaHTwoEnumHits}{0}
+% r6_m4_redesign/verification/v_eval7_parts/REHEARSE_H2H8/results.json :: task3_v431_security_fixes_cpp_enum_and_h8 > cpp_commoncrypto_sigma_enumeration > total_pos_controls_recovered
+\newcommand{\vfaHTwoEnumCtrlOk}{42}
+% r6_m4_redesign/verification/v_eval7_parts/REHEARSE_H2H8/results.json :: task3_v431_security_fixes_cpp_enum_and_h8 > cpp_commoncrypto_sigma_enumeration > total_pos_controls_injected
+\newcommand{\vfaHTwoEnumCtrlTot}{42}
+% r6_m4_redesign/verification/v_eval7_parts/REHEARSE_H2H8/results.json :: task3_v431_security_fixes_cpp_enum_and_h8 > L2_M2_public_submission_B_verification > n_passed
+\newcommand{\vfaLTwoMTwoCases}{29}
+% r6_m4_redesign/verification/v_eval7/results.json :: rehearsal > verdict
+\newcommand{\vfaRehVerdict}{PASS}
+% r6_m4_redesign/verification/v_eval7/results.json :: rehearsal > blockers
+\newcommand{\vfaRehBlockers}{0}
+% r6_m4_redesign/verification/v_eval7/results.json :: rehearsal > majors
+\newcommand{\vfaRehMajors}{0}
+% r6_m4_redesign/verification/v_eval7/results.json :: rehearsal > nits
+\newcommand{\vfaRehNits}{1}
+% r6_m4_redesign/verification/v_eval7/results.json :: rehearsal > guesses
+\newcommand{\vfaRehGuesses}{0}
+% r6_m4_redesign/verification/v_eval7/results.json :: rehearsal > mandatory_branches (numerator)
+\newcommand{\vfaRehBranchesOk}{40}
+% r6_m4_redesign/verification/v_eval7/results.json :: rehearsal > mandatory_branches (denominator)
+\newcommand{\vfaRehBranchesTot}{40}
+% r6_m4_redesign/verification/v_eval7/results.json :: rehearsal > package_all_sigma_000 (numerator)
+\newcommand{\vfaRehPkgOk}{38}
+% r6_m4_redesign/verification/v_eval7/results.json :: rehearsal > package_all_sigma_000 (denominator)
+\newcommand{\vfaRehPkgTot}{38}
+% r6_m4_redesign/verification/v_eval7/results.json :: audit > verdict
+\newcommand{\vfaAudVerdict}{SOUND WITH ISSUES}
+% r6_m4_redesign/verification/v_eval7/results.json :: audit > blockers
+\newcommand{\vfaAudBlockers}{0}
+% r6_m4_redesign/verification/v_eval7/results.json :: audit > majors
+\newcommand{\vfaAudMajors}{2}
+% r6_m4_redesign/verification/v_eval7/results.json :: audit > nits
+\newcommand{\vfaAudNits}{7}
+% r6_m4_redesign/verification/v_eval7/results.json :: audit > prior_v_eval6_closed
+\newcommand{\vfaAudClosedPrior}{23}
+% r6_m4_redesign/verification/v_eval7_parts/AUDIT/results.json :: prior_veval6_closures > summary > total
+\newcommand{\vfaAudTotalPrior}{26}
+% derived: vfaAudMajors + vfaAudNits + vfaRehNits (all V-eval7 findings closed in v4.3.2)
+\newcommand{\vfaAudTotalOpen}{10}
+
 % ---- M4H ---------------------------------------------------------
 % r6_m4_redesign/verification/v_eval3/results.json :: verdict > overall (anchored); = r6_m4_redesign/verification/v_eval3/results_parallel.json :: verdict; = r6_m4_redesign/MILESTONE_H.md :: 판정 기록 > 최종 판정  [final M4H verdict (V-eval3 = parallel judge = MILESTONE_H.md final record)]
 \newcommand{\MfourHVerdict}{REACHED}
@@ -2989,3 +3075,125 @@
 \newcommand{\vfrAudLensThreeM}{3}
 % vfrAudMajors - 2 (L2-M1 and L3-M2 closed by MILESTONE_H.md update)
 \newcommand{\vfrAudMajorsOpen}{7}
+
+% ---- V432 --------------------------------------------------------
+% r6_m4_redesign/verification/v_eval8/results.json :: verdict (agreed by parts, disk hashes, and MILESTONE_H.md)
+\newcommand{\vfbVerdict}{REACHED (in-model, conditionally)}
+% r6_m4_redesign/verification/v_eval8/results.json :: verdict (short form)
+\newcommand{\vfbVerdictShort}{REACHED}
+% r6_m4_redesign/verification/v_eval8/results.json :: date
+\newcommand{\vfbDate}{2026-12-08}
+% r6_m4_redesign/verification/v_eval8/results.json :: target_registration > sha256 (first 8 hex; = disk r6_m4_redesign/w17_campaign_v4_3_2/campaign_v4_3_2.json)
+\newcommand{\vfbShaShort}{cfc2a6b2}
+% r6_m4_redesign/verification/v_eval8/results.json :: target_registration > sha256 (last 7 hex)
+\newcommand{\vfbShaTail}{13fda95}
+% r6_m4_redesign/verification/v_eval8/results.json :: target_registration > theorem_supplement_sha256 (first 8 hex)
+\newcommand{\vfbThmShaShort}{7285321b}
+% r6_m4_redesign/verification/v_eval8/results.json :: target_registration > theorem_supplement_sha256 (last 8 hex)
+\newcommand{\vfbThmShaTail}{04a589ab}
+% r6_m4_redesign/verification/v_eval8/results.json :: target_registration > user_package_tree_digest (first 8 hex)
+\newcommand{\vfbPkgDigestShort}{a40e48ce}
+% r6_m4_redesign/w17_campaign_v4_3_2/freeze/out/f3_freeze.json :: allowlist_sha256 (first 8 hex)
+\newcommand{\vfbAllowShaShort}{19b833b6}
+% r6_m4_redesign/verification/v_eval8/results.json :: target_registration > n_pins
+\newcommand{\vfbPins}{78}
+% r6_m4_redesign/verification/v_eval8/results.json :: target_registration > n_user_package_files
+\newcommand{\vfbPkgFiles}{37}
+% r6_m4_redesign/verification/v_eval8_parts/REHEARSE_H1H8/results.json :: task1_integrity_and_continuity > embedded_claims > n_checked
+\newcommand{\vfbEmbeddedClaims}{188}
+% r6_m4_redesign/verification/v_eval8_parts/REHEARSE_H1H8/results.json :: task1_integrity_and_continuity > continuity_vs_v_eval7 > n_shared_pins_identical
+\newcommand{\vfbSharedPins}{40}
+% r6_m4_redesign/verification/v_eval8_parts/REHEARSE_H1H8/results.json :: task1_integrity_and_continuity > continuity_vs_v_eval7 > n_user_package_unchanged
+\newcommand{\vfbPkgUnchanged}{22}
+% r6_m4_redesign/verification/v_eval8_parts/REHEARSE_H1H8/results.json :: task1_integrity_and_continuity > continuity_vs_v_eval7 > n_user_package_changed
+\newcommand{\vfbPkgChanged}{15}
+% r6_m4_redesign/w17_campaign_v4_3_2/campaign_v4_3_2.json :: operator_chain > runtime > pin
+\newcommand{\vfbRuntimePin}{0.51.0}
+% len(r6_m4_redesign/verification/v_eval8/results.json :: parts)
+\newcommand{\vfbParts}{2}
+% r6_m4_redesign/verification/v_eval8_parts/AUDIT/results.json :: hygiene_and_constraints > ibm_contacts
+\newcommand{\vfbIbmSub}{0}
+% r6_m4_redesign/verification/v_eval8/out/j_checks.json :: j2_budget > worst_cap_sum_s
+\newcommand{\vfbWorstCap}{458}
+% r6_m4_redesign/w17_campaign_v4_3_2/freeze/out/f3_freeze.json :: before > budget > prejob_cap_s
+\newcommand{\vfbPreCap}{35}
+% r6_m4_redesign/verification/v_eval8/out/j_checks.json :: j2_budget > worst_reserve_plus_safety_s
+\newcommand{\vfbReserveSafety}{479}
+% r6_m4_redesign/verification/v_eval8_parts/REHEARSE_H1H8/results.json :: task1_integrity_and_continuity > leakscan > n_files_scanned
+\newcommand{\vfbLeakFiles}{41}
+% r6_m4_redesign/verification/v_eval8_parts/REHEARSE_H1H8/results.json :: task1_integrity_and_continuity > leakscan > n_findings
+\newcommand{\vfbLeakHits}{0}
+% r6_m4_redesign/verification/v_eval8_parts/REHEARSE_H1H8/results.json :: task3_adversarial_security > isolated_tamper_pyc_symlink_suite > total_ok
+\newcommand{\vfbTamperOk}{45}
+% r6_m4_redesign/verification/v_eval8_parts/REHEARSE_H1H8/results.json :: task3_adversarial_security > isolated_tamper_pyc_symlink_suite > total_cases
+\newcommand{\vfbTamperTotal}{45}
+% r6_m4_redesign/verification/v_eval8_parts/REHEARSE_H1H8/results.json :: task3_adversarial_security > isolated_tamper_pyc_symlink_suite > total_canary_executions
+\newcommand{\vfbTamperCanary}{0}
+% r6_m4_redesign/verification/v_eval8_parts/REHEARSE_H1H8/results.json :: task3_adversarial_security > V7_L2_N1_path_and_hardlink_suite > n_ok
+\newcommand{\vfbPathRefusedOk}{30}
+% r6_m4_redesign/verification/v_eval8_parts/REHEARSE_H1H8/results.json :: task3_adversarial_security > V7_L2_N1_path_and_hardlink_suite > n_cases
+\newcommand{\vfbPathRefusedTotal}{30}
+% r6_m4_redesign/verification/v_eval8_parts/AUDIT/results.json :: lenses > lens2_package_and_readiness > evidence > v7_l2_n1_path_symlink_hardlink_refused
+\newcommand{\vfbAudPathRefused}{19}
+% r6_m4_redesign/verification/v_eval8_parts/AUDIT/results.json :: lenses > lens2_package_and_readiness > evidence > export_check_unit_real_attacks_blocked
+\newcommand{\vfbUnitAttacks}{17}
+% r6_m4_redesign/verification/v_eval8_parts/REHEARSE_H1H8/results.json :: task3_adversarial_security > cpp17_commoncrypto_sigma_enumeration > total_real_sha256
+\newcommand{\vfbEnumRealHashes}{166{,}924{,}812}
+% r6_m4_redesign/verification/v_eval8/results.json :: rehearsal > cpp_sigma_enum_sha256_total
+\newcommand{\vfbEnumTotalHashes}{500{,}774{,}436}
+% r6_m4_redesign/verification/v_eval8/results.json :: rehearsal > cpp_sigma_enum_real_hits
+\newcommand{\vfbEnumHits}{0}
+% r6_m4_redesign/verification/v_eval8/results.json :: rehearsal > cpp_sigma_enum_controls_recovered (numerator)
+\newcommand{\vfbEnumCtrlOk}{82}
+% r6_m4_redesign/verification/v_eval8/results.json :: rehearsal > cpp_sigma_enum_controls_recovered (denominator)
+\newcommand{\vfbEnumCtrlTot}{82}
+% sum of forbidden opens/imports/events/bytecode in r6_m4_redesign/verification/v_eval8_parts/REHEARSE_H1H8/results.json :: H6
+\newcommand{\vfbHSixViol}{0}
+% r6_m4_redesign/verification/v_eval8/results.json :: rehearsal > verdict
+\newcommand{\vfbRehVerdict}{PASS}
+% r6_m4_redesign/verification/v_eval8/results.json :: rehearsal > blockers
+\newcommand{\vfbRehBlockers}{0}
+% r6_m4_redesign/verification/v_eval8/results.json :: rehearsal > majors
+\newcommand{\vfbRehMajors}{0}
+% r6_m4_redesign/verification/v_eval8/results.json :: rehearsal > nits
+\newcommand{\vfbRehNits}{0}
+% r6_m4_redesign/verification/v_eval8/results.json :: rehearsal > guesses
+\newcommand{\vfbRehGuesses}{0}
+% r6_m4_redesign/verification/v_eval8/results.json :: rehearsal > mandatory_branches (numerator)
+\newcommand{\vfbRehBranchesOk}{41}
+% r6_m4_redesign/verification/v_eval8/results.json :: rehearsal > mandatory_branches (denominator)
+\newcommand{\vfbRehBranchesTot}{41}
+% r6_m4_redesign/verification/v_eval8/results.json :: rehearsal > package_all_sigma_000 (numerator)
+\newcommand{\vfbRehPkgOk}{39}
+% r6_m4_redesign/verification/v_eval8/results.json :: rehearsal > package_all_sigma_000 (denominator)
+\newcommand{\vfbRehPkgTot}{39}
+% r6_m4_redesign/verification/v_eval8_parts/REHEARSE_H1H8/results.json :: task2_naive_operator_rehearsal > mandatory_rehearsal_all > happy_n_steps
+\newcommand{\vfbRehHappySteps}{60}
+% r6_m4_redesign/verification/v_eval8_parts/REHEARSE_H1H8/results.json :: task2_naive_operator_rehearsal > manual_stubenv_walk > n_certified_correct
+\newcommand{\vfbRehManualCert}{10}
+% r6_m4_redesign/verification/v_eval8_parts/REHEARSE_H1H8/results.json :: task2_naive_operator_rehearsal > manual_stubenv_walk > n_targets
+\newcommand{\vfbRehManualTgt}{10}
+% r6_m4_redesign/verification/v_eval8_parts/REHEARSE_H1H8/results.json :: task2_naive_operator_rehearsal > manual_stubenv_walk > n_false_reported
+\newcommand{\vfbRehManualFalse}{0}
+% count of matched s5_publish_list_labels in r6_m4_redesign/verification/v_eval8_parts/REHEARSE_H1H8/results.json
+\newcommand{\vfbRehPubLabels}{4}
+% r6_m4_redesign/verification/v_eval8/results.json :: audit > verdict
+\newcommand{\vfbAudVerdict}{SOUND}
+% r6_m4_redesign/verification/v_eval8/results.json :: audit > blockers
+\newcommand{\vfbAudBlockers}{0}
+% r6_m4_redesign/verification/v_eval8/results.json :: audit > majors
+\newcommand{\vfbAudMajors}{0}
+% r6_m4_redesign/verification/v_eval8/results.json :: audit > nits
+\newcommand{\vfbAudNits}{3}
+% r6_m4_redesign/verification/v_eval8_parts/AUDIT/results.json :: lenses > lens1_theory_and_freeze > nit
+\newcommand{\vfbAudLensOneN}{1}
+% r6_m4_redesign/verification/v_eval8_parts/AUDIT/results.json :: lenses > lens2_package_and_readiness > nit
+\newcommand{\vfbAudLensTwoN}{2}
+% r6_m4_redesign/verification/v_eval8_parts/AUDIT/results.json :: lenses > lens3_scope_claims_honesty > nit
+\newcommand{\vfbAudLensThreeN}{0}
+% r6_m4_redesign/verification/v_eval8/results.json :: audit > prior_v_eval7_closed (numerator)
+\newcommand{\vfbAudClosedOk}{10}
+% r6_m4_redesign/verification/v_eval8/results.json :: audit > prior_v_eval7_closed (denominator)
+\newcommand{\vfbAudClosedTot}{10}
+% r6_m4_redesign/verification/v_eval8_parts/AUDIT/results.json :: lenses > lens1_theory_and_freeze > evidence > theory_edits_replayed
+\newcommand{\vfbThmEdits}{22}

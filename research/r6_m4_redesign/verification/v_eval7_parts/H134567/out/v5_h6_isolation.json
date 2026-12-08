@@ -1,0 +1,303 @@
+{
+  "allowlist_sha256": "c89d9212a92ab35b22099e33c921f11889f58b58a9cdb83843cc477664154b3d",
+  "c3_check_tests": {
+    "all_ok": true,
+    "cases": [
+      {
+        "after": false,
+        "mutation": "extra_txt_pre",
+        "probs": [
+          "unexpected file extra.txt"
+        ],
+        "refused": true
+      },
+      {
+        "after": false,
+        "mutation": "extra_sealed_pre",
+        "probs": [
+          "unexpected file sealed_map.json"
+        ],
+        "refused": true
+      },
+      {
+        "after": true,
+        "mutation": "extra_txt_post",
+        "probs": [
+          "unexpected file extra.txt"
+        ],
+        "refused": true
+      },
+      {
+        "after": false,
+        "mutation": "extra_symlink_pre",
+        "probs": [
+          "symlink link.json"
+        ],
+        "refused": true
+      },
+      {
+        "after": false,
+        "mutation": "replace_allowed_with_symlink",
+        "probs": [
+          "symlink analyst.py"
+        ],
+        "refused": true
+      },
+      {
+        "after": true,
+        "mutation": "symlink_in_out_post",
+        "probs": [
+          "out/decode_A.json is not a regular file"
+        ],
+        "refused": true
+      },
+      {
+        "after": false,
+        "mutation": "pycache_dir_pre",
+        "probs": [
+          "bytecode __pycache__",
+          "directory __pycache__"
+        ],
+        "refused": true
+      },
+      {
+        "after": true,
+        "mutation": "pycache_in_out_post",
+        "probs": [
+          "bytecode out/__pycache__",
+          "out/ holds ['__pycache__', 'decode_A.json', 'kfg_A.json']",
+          "out/__pycache__ is not a regular file"
+        ],
+        "refused": true
+      },
+      {
+        "after": false,
+        "mutation": "pyc_file_pre",
+        "probs": [
+          "bytecode analyst.pyc",
+          "unexpected file analyst.pyc"
+        ],
+        "refused": true
+      },
+      {
+        "after": false,
+        "mutation": "pyo_file_pre",
+        "probs": [
+          "bytecode analyst.pyo",
+          "unexpected file analyst.pyo"
+        ],
+        "refused": true
+      },
+      {
+        "after": true,
+        "mutation": "pyc_in_out_post",
+        "probs": [
+          "bytecode out/x.pyc",
+          "out/ holds ['decode_A.json', 'kfg_A.json', 'x.pyc']"
+        ],
+        "refused": true
+      },
+      {
+        "after": false,
+        "mutation": "modified_analyst.py",
+        "probs": [
+          "analyst.py differs from its registered / published sha256"
+        ],
+        "refused": true
+      },
+      {
+        "after": false,
+        "mutation": "modified_analyst_v41.py",
+        "probs": [
+          "analyst_v41.py differs from its registered / published sha256"
+        ],
+        "refused": true
+      },
+      {
+        "after": false,
+        "mutation": "modified_analyst_view.json",
+        "probs": [
+          "analyst_view.json differs from its registered / published sha256"
+        ],
+        "refused": true
+      },
+      {
+        "after": false,
+        "mutation": "modified_campaign_v4_3_1.json",
+        "probs": [
+          "campaign_v4_3_1.json differs from its registered / published sha256"
+        ],
+        "refused": true
+      },
+      {
+        "after": false,
+        "mutation": "modified_kfg_v41.py",
+        "probs": [
+          "kfg_v41.py differs from its registered / published sha256"
+        ],
+        "refused": true
+      },
+      {
+        "after": false,
+        "mutation": "modified_prereg_rule_s_v3.json",
+        "probs": [
+          "prereg_rule_s_v3.json differs from its registered / published sha256"
+        ],
+        "refused": true
+      },
+      {
+        "after": false,
+        "mutation": "modified_rule_s_v3.py",
+        "probs": [
+          "rule_s_v3.py differs from its registered / published sha256"
+        ],
+        "refused": true
+      },
+      {
+        "after": false,
+        "mutation": "modified_shots_A.json",
+        "probs": [
+          "shots_A.json differs from its registered / published sha256"
+        ],
+        "refused": true
+      },
+      {
+        "after": false,
+        "mutation": "missing_kfg_v41",
+        "probs": [
+          "missing kfg_v41.py"
+        ],
+        "refused": true
+      },
+      {
+        "after": false,
+        "mutation": "missing_shots_A",
+        "probs": [
+          "missing shots_A.json"
+        ],
+        "refused": true
+      },
+      {
+        "after": false,
+        "mutation": "unexpected_subdir_pre",
+        "probs": [
+          "directory out"
+        ],
+        "refused": true
+      },
+      {
+        "after": true,
+        "mutation": "unexpected_subdir_post",
+        "probs": [
+          "directory other_dir"
+        ],
+        "refused": true
+      },
+      {
+        "after": false,
+        "mutation": "fifo_special_file",
+        "probs": [
+          "not a regular file pipe_file"
+        ],
+        "refused": true
+      },
+      {
+        "after": true,
+        "mutation": "extra_file_in_out_post",
+        "probs": [
+          "out/ holds ['decode_A.json', 'kfg_A.json', 'leak.json']"
+        ],
+        "refused": true
+      },
+      {
+        "after": true,
+        "mutation": "missing_kfg_in_out_post",
+        "probs": [
+          "out/ holds ['decode_A.json']"
+        ],
+        "refused": true
+      }
+    ],
+    "clean_post_probs": [],
+    "clean_pre_probs": [],
+    "failures": 0,
+    "n_mutations": 26,
+    "n_refused": 26
+  },
+  "campaign_sha256": "17bec9b8f0bd15da5ff024048c465088f31202ac4cad0969d4d8fc54f93fe4c8",
+  "elapsed_seconds": 0.54,
+  "isolated_audit_hook_runs": {
+    "job_A": {
+      "bytecode_in_iso_dir": [],
+      "bytecode_in_pycache_prefix": [],
+      "decode_ok": true,
+      "dir_events_count": 9,
+      "forbidden_dirs": [],
+      "forbidden_imports": [],
+      "forbidden_opens": [],
+      "import_events_count": 140,
+      "iso_dir_opens": [
+        "analyst.py",
+        "analyst_v41.py",
+        "analyst_view.json",
+        "campaign_v4_3_1.json",
+        "kfg_v41.py",
+        "out/decode_A.json",
+        "out/kfg_A.json",
+        "prereg_rule_s_v3.json",
+        "rule_s_v3.py",
+        "shots_A.json"
+      ],
+      "kfg_ok": true,
+      "ok": true,
+      "open_events_count": 255,
+      "out_files": [
+        "decode_A.json",
+        "kfg_A.json"
+      ],
+      "pre_entries_count": 8,
+      "returncode": 0,
+      "socket_events": [],
+      "subprocess_events": [],
+      "total_events": 404
+    },
+    "job_B": {
+      "bytecode_in_iso_dir": [],
+      "bytecode_in_pycache_prefix": [],
+      "decode_ok": true,
+      "dir_events_count": 9,
+      "forbidden_dirs": [],
+      "forbidden_imports": [],
+      "forbidden_opens": [],
+      "import_events_count": 140,
+      "iso_dir_opens": [
+        "analyst.py",
+        "analyst_v41.py",
+        "analyst_view.json",
+        "campaign_v4_3_1.json",
+        "kfg_v41.py",
+        "out/decode_B.json",
+        "out/kfg_B.json",
+        "prereg_rule_s_v3.json",
+        "rule_s_v3.py",
+        "shots_B.json"
+      ],
+      "kfg_ok": true,
+      "ok": true,
+      "open_events_count": 255,
+      "out_files": [
+        "decode_B.json",
+        "kfg_B.json"
+      ],
+      "pre_entries_count": 8,
+      "returncode": 0,
+      "socket_events": [],
+      "subprocess_events": [],
+      "total_events": 404
+    }
+  },
+  "isolated_runs_all_ok": true,
+  "part": "V-eval7 H6 Analyst Isolation & s4f_analyst.py c3_check Verification",
+  "s4f_analyst_sha256": "2734c17936dbcdc9d79042d2e27e06536598a28fffa0a24d217756bffca821a7",
+  "verdict": "MET"
+}
