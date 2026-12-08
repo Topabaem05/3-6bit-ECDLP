@@ -16,9 +16,8 @@ versus the strength eps of a key-free noise family, per gate configuration.  Sim
 
 Configurations: 'v4' = frozen KAT gate (keys 2, 3, strict replicate rule) + frozen KF gate (+ canaries
 where modelled); 'v4 + KF-G' = v4 plus the general-alternative KF independence e-value at
-alpha_KF = 1e-3, the gate set adopted for campaign v4.1 (decision H-D6; v4.1 itself is being
-re-verified and is not shown).  Zero counts are drawn on the '0' row; for direct simulations a thin
-bar shows the Wilson 95 % upper limit.
+alpha_KF = 1e-3, the baseline gate set adopted in v4.1–v4.4.  Zero counts are drawn on the '0' row;
+for direct simulations a thin bar shows the Wilson 95 % upper limit.
 
 Evidence (read-only):
   r6_m4_redesign/kf_gap/mitigation/out/m3_combine.json, kf_gap/mitigation/RESULTS.md
@@ -50,8 +49,8 @@ CHK = KG + "check/results.json"
 VP2 = "r6_m4_redesign/verification/v_proof2/results.json"
 MSH = "r6_m4_redesign/MILESTONE_H.md"
 
-ZERO = 3e-8
-YLIM = (1.3e-8, 2.5)
+ZERO = 2.6e-8
+YLIM = (9.5e-9, 2.5)
 C_V4 = fl.ROLE["L-direct"]            # blue: the judged (frozen) procedure
 C_V41 = fl.ROLE["H-direct-line"]      # green: the adopted improvement
 C_NOKAT = fl.PALETTE["red_strong"]    # red: a gate removed (baseline)
@@ -61,8 +60,8 @@ C_FRAME = fl.PALETTE["grey_1"]
 
 
 def zfix(vals, k=0):
-    """Map exact zeros to the '0' row (with a small per-series offset so series stay visible)."""
-    return [ZERO * 1.12 ** (k - 2) if v == 0 else v for v in vals]
+    """Map exact zeros to the '0' row (spread cleanly across the band so series stay distinct)."""
+    return [ZERO * 1.24 ** (k - 1.5) if v == 0 else v for v in vals]
 
 
 def style_axis(ax, xlabel, xlim):
@@ -74,10 +73,10 @@ def style_axis(ax, xlabel, xlim):
     ax.yaxis.set_minor_locator(NullLocator())
     ax.yaxis.set_minor_formatter(NullFormatter())
     yt = ax.get_yaxis_transform()
-    for yb in (5.6e-8, 6.6e-8):   # axis break between the zero row and the log scale
+    for yb in (6.2e-8, 7.2e-8):   # axis break between the zero row and the log scale
         ax.plot([-0.022, 0.022], [yb / 1.06, yb * 1.06], transform=yt, color="black", lw=1.6, clip_on=False,
                 zorder=6)
-    ax.axhspan(YLIM[0], 7.5e-8, color=fl.PALETTE["neutral"], alpha=0.25, lw=0, zorder=0)
+    ax.axhspan(YLIM[0], 8.2e-8, color=fl.PALETTE["neutral"], alpha=0.25, lw=0, zorder=0)
     ax.set_xlabel(xlabel)
 
 
@@ -182,8 +181,9 @@ def main():
     w_eps = float(wk.split("|")[2])
     for c, col, k in (("v4", C_V4, 2), ("v4+KFG", C_V41, 3)):
         r = wc["configs"][c]
-        y = r["fc_rate"] if r["fc"] > 0 else ZERO * 1.12 ** (k - 2)
-        ax.plot([w_eps], [y], marker="*", ms=17, color=col, mec="black", mew=0.7, zorder=6, ls="none")
+        y = r["fc_rate"] if r["fc"] > 0 else ZERO * 1.24 ** (k - 1.5)
+        ax.plot([w_eps + (0.002 if r["fc"] == 0 else 0.0)], [y], marker="*", ms=16, color=col, mec="black",
+                mew=0.7, zorder=6, ls="none")
         if r["fc"] > 0:
             ax.plot([w_eps, w_eps], list(r["fc_wilson95"]), color=col, lw=1.6, zorder=5)
     worst_v4 = wc["configs"]["v4"]
@@ -228,8 +228,7 @@ def main():
     ax.legend(loc="upper left", bbox_to_anchor=(-0.02, -0.16), fontsize=11.5, ncol=1)
 
     fl.add_caveat(fig, fl.SIM_CAVEAT + "\nThe key-free noise families are assumptions (some constructed to defeat the "
-                  "gates); there is no hardware evidence for them. Campaign v4.1 itself is being re-verified and is "
-                  "not shown.", y=-0.3, x=0.07)
+                  "gates); there is no hardware evidence for them.", y=-0.3, x=0.07)
     outs = fl.finalize_figure(fig, PAPER / "figures" / NAME, formats=["png", "pdf"], dpi=300)
 
     tgt = leak["copy_tgt_only|K-median|"][0]

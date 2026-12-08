@@ -1,4 +1,4 @@
-% sections/introduction.tex  (v0.5.1: frozen campaign v4.3.2 V-eval8 AUDIT SOUND, v4.3->v4.3.1->v4.3.2, R9)
+% sections/introduction.tex  (v0.6: frozen campaign v4.4 V-eval9 AUDIT SOUND, R10 physics closure, A2 reconciliation)
 \section{Introduction}\label{sec:intro}
 
 Dynamic circuits---mid-circuit measurement, classical feed-forward and qubit reset inside one
@@ -79,10 +79,11 @@ We state what the code and data show and mark our interpretations.
 \item \emph{TEYGU}~\citep{TEYGU2026}. The oracle is built from $Q$ alone, with point labels in
   enumeration order, so the circuit does not use the key. The same script holds the true keys and
   decides the outcome, and the result file lists each true key next to $Q$. Only per-circuit
-  summaries are published, without counts; from them \icTeyguCertified{} of \icTeyguKeys{} keys
-  can be certified, because even for all keys jointly the smallest distribution-free $p$-value
-  that this information allows is \icTeyguJointP. This does not show that the decoded keys are
-  wrong.
+  summaries are published, without counts; from them \rhTeyguCertified{} of \rhTeyguKeys{} keys
+  can be certified under our standard solely because shot counts are missing and even for all keys
+  jointly the smallest distribution-free $p$-value that this information allows is \rhTeyguJointP.
+  This is a data-availability limitation of the public archive, not evidence that the decoded keys
+  are wrong.
 \item \emph{Aoki (geoAlpine)}~\citep{Aoki2026}. In every run the controlled additions use the index
   constants of $2^iQ$, that is $2^i d \bmod n$, and the published test statistics read the
   expected key from the result files. We reproduced the reported test values. In the IBM hardware
@@ -103,8 +104,8 @@ the data are published.
 This paper therefore does not ask whether a small ECDLP circuit can be executed on current
 hardware, but whether such a run can be judged by a method whose probability of certifying a wrong
 key is proved small, whose analyst can by design be kept blind, and whose cost fits a free-tier
-budget. We develop such a method and test it, only in classical simulation under an assumed noise
-model, on the group of order $r=\numGroupOrder$ of $E(\mathbb{F}_{\numFieldP})\colon
+budget. We develop such a method and test it, first in classical simulation under an assumed noise
+model and finally in two live executions on IBM Heron~r2 hardware (Section~\ref{sec:hardware:live}), on the group of order $r=\numGroupOrder$ of $E(\mathbb{F}_{\numFieldP})\colon
 y^2=x^3+\numCurveA x+\numCurveB$ for all keys $d=1,\dots,\numKeys$. The target is an IBM
 Heron~r2-class device and the IBM Open Plan allowance of \icOpenPlanMinutes{} QPU minutes per
 rolling \icOpenPlanDays-day window, as stated in IBM's documentation pages on plans and on maximum
@@ -126,8 +127,8 @@ We redesigned the circuit, the certification rule and the campaign, and judged t
 two simulation milestones whose criteria were fixed before their first verdicts and not changed
 afterwards: M4R (criteria A--G, Table~\ref{tab:criteria}) for the \Ldirect{} design with the
 adaptive campaign v3, and M4H (criteria H1--H8, Table~\ref{tab:m4h}) for the \Hdirect{} design
-with the fixed-$N$ campaign v4 and its revisions v4.1, v4.2, v4.3, v4.3.1, and v4.3.2. The
-orchestrating agent defined both sets of criteria in response to
+with the fixed-$N$ campaign v4 and its revisions v4.1, v4.2, v4.3, v4.3.1, v4.3.2, and frozen
+v4.4. The orchestrating agent defined both sets of criteria in response to
 the user's instructions and took the M4H design decisions (H-D1 to H-D8b) under the user's standing
 auto-approval (with user approval to execute the post-V-eval6 hardening pass); the user has not yet
 confirmed these decisions or the seven interpretation
@@ -141,9 +142,13 @@ verdict for rev~\MfourHCampaignRev{}, a second panel re-verified v4.1, V-eval5 j
 \vftVerdict{}, and after a usage-limit handoff on \vfrDate{}, \vfrVerifierModel{} completed frozen
 campaign v4.3 (V-eval6), high-resolution \texttt{v\_h7plus\_check}, the R9 out-of-model robustness
 synthesis, and the surgical hardening revisions v4.3.1 (V-eval7) and frozen v4.3.2 (V-eval8,
-three-lens audit \vfbAudVerdict{}; Section~\ref{sec:hardware}; no \fblModel{} re-review was run on
-v4.3--v4.3.2).
-All work used AI agents under the author's direction without human review (Acknowledgments). We do
+three-lens audit \vfbAudVerdict{}). Subsequent Waves~I--III cross-model engineering and verification
+(\texttt{Claude Sonnet}, \texttt{Codex}, and \texttt{Gemini}, with zero same-model
+self-verification; Section~\ref{sec:hardware}; no \fblModel{} re-review was run on v4.3--v4.4)
+completed the R10 physics closure, the A2 Aoki \ruleS{} reconciliation, and frozen campaign v4.4
+(consolidated V-eval9 verdict \vfdVerdictShort).
+All work used AI agents under the first author's direction and review (Acknowledgments; no
+independent external peer review has yet been performed). We do
 not claim priority for running small ECDLP circuits on hardware, for key-free small-curve oracles,
 for the one-qubit semiclassical QFT, or for judging such runs statistically; each has antecedents
 (Section~\ref{sec:background}). In the sources we searched up to \icPriorArtDate{} we did not find
@@ -197,58 +202,69 @@ contributions are:
   were compiled by the table-keyed compiler (criterion H1); an instrumented trace of the compiler
   found \MfourHHOneGQOps{} comparisons or mixed operations of values derived from $G$ and $Q$ and
   detected \MfourHHOneCanaries{} of \MfourHHOneCanariesTotal{} planted violations.
-\item \textbf{Simulation verification through frozen campaign v4.3.2 and R9 robustness.} Under the
-  assumed noise model the \Ldirect{} design meets criteria A--G of M4R (Section~\ref{sec:results});
-  the registered adaptive campaign v3 certifies all \numKeys{} keys with probability
-  \pAllTenKmedian{} in \campaignTrials{} simulated campaigns at the median setting. For \Hdirect{},
-  campaign v4 rev~\MfourHCampaignRev{} (verdict \MfourHVerdict, Table~\ref{tab:m4hres}) was
-  superseded after common-mode key-free noise leaks (\vfoRevOneFalse{} false certifications in
-  \vfoHEightCamp{} campaigns); v4.1 met H1--H8 conditionally (\vfoVerdict, Table~\ref{tab:vfourone})
-  but left conditions \vfoConds{} unenforced and had its package judged \fblPackageVerdict{} by
-  \fblModel{}; and v4.2 (sha256 prefix \texttt{\vftShaShort}) was judged \vftVerdict{} by V-eval5
-  because an uncalibrated probe rule dropped \Kx{\facOnePtFive} to \vftXP{} and bytecode and
-  stopped-attempt leaks broke H2 (Section~\ref{sec:hardware:vfourtwo}). Decision H-D8 closed those
-  defects without relaxing criteria in frozen campaign v4.3 (sha256 prefix \texttt{\vfrShaShort},
-  \vfrPkgFiles{} pinned package files; Section~\ref{sec:hardware:vfourthree},
-  Table~\ref{tab:vfourthree}, Figure~\ref{fig:vfourthree}): V-eval6 judged v4.3 \vfrVerdict{} with
-  \texttt{package\_ready: true}, full-procedure success \vfrHThreeKmedP, \vfrHThreeKlayP, and
-  \vfrHThreeXP{} at \Kmedian, \Klayered, and \Kx{\facOnePtFive} (\vfrHThreeTrialsAll{} campaigns,
-  \vfrHThreeFalse{} false certifications), hard caps summing to \vfrHFourWorstCap~s within
-  \critElimitS~s with the \vfrHFourPreCap~s pre-job inside, \vfrHFiveNullFalse{} false
-  certifications in \vfrHFiveNullTables{} null tables and \vfrHEightCamp{} fault campaigns, and
-  \vfrAudBlockers{} audit blockers (\vfrAudMajors{} non-blocking majors). Two surgical post-audit
-  patches preserved all prior directories immutably: v4.3.1 (Decision H-D8a, sha256 prefix
-  \texttt{\vfaShaShort}, \vfaPins{} pins, \vfaPkgFiles{} package files) closed H4-F1
-  (\vfaHFourFOneCases/\vfaHFourFOneCases), repaired \path{prejob_v431.py} (\vfaPreParityN{} parity
-  draws, \vfaPreParityDiffs{} differences), and added public \texttt{submission\_B.json} checks,
-  while V-eval7 AUDIT caught \vfaAudMajors{} remaining majors (V7-L2-M1 fail-open export check and
-  V7-L3-M1 freeze-time tense); Decision H-D8b closed all \vfbAudClosedOk/\vfbAudClosedTot{} V-eval7
-  findings in frozen campaign v4.3.2 (sha256 prefix \texttt{\vfbShaShort}, \vfbPins{} pins,
-  \vfbPkgFiles{} package files; Section~\ref{sec:hardware:vfourthree}), where V-eval8 returned
-  \textbf{\vfbVerdict}, \texttt{package\_ready: true}, naive-operator rehearsal \vfbRehVerdict{}
-  (\vfbRehBranchesOk/\vfbRehBranchesTot{} branches, \vfbRehGuesses{} guesses, \vfbRehNits{} nits),
-  and three-lens audit \textbf{\vfbAudVerdict} (\vfbAudBlockers{} blockers, \vfbAudMajors{} majors,
-  \vfbAudNits{} nits). Independent high-resolution Aer checking (\texttt{v\_h7plus\_check},
-  \vhpVerdict) tightened agreement to $|\Delta\eta|\le\vhpMaxdEta$ and steep-region
-  $|\Delta\Pcert|\le\vhpMaxdP$. Parallel out-of-model R9 simulations
-  (\path{r9_robustness/REPORT_R9.md}; Section~\ref{sec:hardware:rnine}) quantify coherent,
-  crosstalk, drift, and heterogeneity margins, rule out fixed-$N$ \Ldirect{} as a backup
-  (\rnrLdKlayChk{} at \Klayered, \rnrLdX{} at \xf{\facOnePtFive}), and tighten the hardware-standard
-  frontier to $r=\rnrFrMaxROpt$ (optimistic blocks) or $r=\rnrFrMaxRCStar$ (verified blocks or
-  $c^*\ge\rnrFrCStarThr$~ms).
+\item \textbf{Simulation verification through frozen campaign v4.4, R9/R10 physics closure, and
+  A2 reconciliation.} Under the assumed noise model the \Ldirect{} design meets criteria A--G of M4R
+  (Section~\ref{sec:results}); the registered adaptive campaign v3 certifies all \numKeys{} keys
+  with probability \pAllTenKmedian{} in \campaignTrials{} simulated campaigns at the median setting.
+  For \Hdirect{}, campaign v4 rev~\MfourHCampaignRev{} (verdict \MfourHVerdict,
+  Table~\ref{tab:m4hres}) was superseded after common-mode key-free noise leaks (\vfoRevOneFalse{}
+  false certifications in \vfoHEightCamp{} campaigns); v4.1 met H1--H8 conditionally (\vfoVerdict,
+  Table~\ref{tab:vfourone}) but left conditions \vfoConds{} unenforced and had its package judged
+  \fblPackageVerdict{} by \fblModel{}; and v4.2 (sha256 prefix \texttt{\vftShaShort}) was judged
+  \vftVerdict{} by V-eval5. Decision H-D8 closed those defects in v4.3 (V-eval6: \vfrVerdict{}),
+  and surgical patches v4.3.1 (V-eval7: \vfaVerdict{}) and v4.3.2 (V-eval8: \textbf{\vfbVerdict},
+  \vfbAudVerdict{}; Table~\ref{tab:vfourthreeb}) closed all V-eval6/V-eval7 audit items.
+  Independent high-resolution Aer checking (\texttt{v\_h7plus\_check}, \vhpVerdict) tightened
+  agreement to $|\Delta\eta|\le\vhpMaxdEta$ and steep-region $|\Delta\Pcert|\le\vhpMaxdP$. Parallel
+  out-of-model R9 simulations (\path{r9_robustness/REPORT_R9.md}; Section~\ref{sec:hardware:rnine})
+  quantified coherent, crosstalk, drift, and heterogeneity margins, ruled out fixed-$N$ \Ldirect{}
+  as a backup (\rnrLdKlayChk{} at \Klayered, \rnrLdX{} at \xf{\facOnePtFive}), and tightened the
+  hardware-standard frontier to $r=\rnrFrMaxROpt$ (optimistic blocks) or $r=\rnrFrMaxRCStar$
+  (verified blocks or $c^*\ge\rnrFrCStarThr$~ms). Building on R9, frozen campaign v4.4
+  (\path{w18_campaign_v4_4/campaign_v4_4.json}, sha256 prefix \texttt{\vfdShaShort}, \vfdPins{}
+  pins, \vfdPkgFiles{} package files; Section~\ref{sec:hardware:vfourfour},
+  Table~\ref{tab:vfourfour}, Figure~\ref{fig:vfourthree}) together with R10 physics closure
+  (\path{r10_physics_closure/REPORT_R10.md}) and Defect A2 reconciliation
+  (\path{r8_followup/reconcile_f1b_geoalpine/RECONCILIATION.md}) resolves all eight tracked defects
+  (A1--A2, B3--B5, C6--C8): fail-closed \texttt{hwlib} and input validation (\vfdMalCases{}
+  adversarial cases), uniform shots per job under \texttt{qiskit-ibm-runtime}
+  $\ge$\texttt{\vfdRuntimeMin} within \vfdWorstCapSum~s ($\le\vfdHardCap$~s), calibrated R4--R7
+  pre-job probes ($\mathrm{AUC}=\vfdPreAuc$, $\mathrm{TPR}=\vfdPreTpr$ at R7), \vfdCrossFitFolds-fold
+  contiguous cross-fit $E_I$ and exchangeable full-$N$ KF-G, $\theta_{\min}=\vfdThetaMin$ with
+  $\alpha_2=\vfdAlphaTwo$, deadzone-free guards eliminating localized $e_{01}\ge\rnrDrfEThr$ false
+  certifications (\rtenLocRepNew/\rtenMcTot{} in four-axis \texttt{JointBranchDM} MC vs
+  \rtenLocRepOld/\rtenMcTot{} in v4.3.2, and \vfdGuardsStressPost/\vfdGuardsStressTot{} in stress),
+  qutrit $|2\rangle$ leakage margin preservation in \Hdirect{} (\rtenQutritHMarginMin{} at
+  $p_{\mathrm{leak}}=\rtenQutritPLeak$), and \aokirecMatchedReps-replicate Aoki reconciliation
+  (\aokirecProdRatePct{} vs \aokirecVerRatePct, \aokirecAgreePct{} paired agreement). Consolidated
+  cross-model review V-eval9 returned \textbf{\vfdVerdict} (\vfdRehBranchesOk/\vfdRehBranchesTot{}
+  rehearsal branches, \vfdRehPkgOk/\vfdRehPkgTot{} package checks).
+\item \textbf{Live hardware certification on \Kingston{}} (Section~\ref{sec:hardware:live}). The frozen
+  campaign v4.4.1 was executed once and stopped cleanly at Gate~A (\hwaOutcome{}; the key-free control
+  rate $c_b[0]=\hwaAKfCbZero$ exceeded the envelope \vffKfOldCbZeroMax{} that had been calibrated on qubit-only
+  laws; the assignment seal stayed closed; \hwaUsageTot~s of QPU time). The registration of
+  \AmendTwo{} (v4.4.2), written after that stop and frozen before any target data existed, changed only
+  the key-free envelope and the pre-job thresholds; under it \hwbNCertOk{} of \hwbNTargets{} blind targets were
+  certified with the correct key, with no false certification and a randomisation $p$-value of $\hwbRandP$
+  (\hwbUsageTot~s of QPU time; \hwCumUsage~s of the \hwAccountLimit~s allowance in total). The result is
+  conditional on the amendment (the unamended rule would have stopped again by \hwbKfExcess), comes from
+  one operator in all roles, and is one run on one backend on one day.
+\item \textbf{Machine-checked theory.} The definitions and theorems of Sections~\ref{sec:design}--\ref{sec:cert}
+  are formalized in \LeanFour{} without \texttt{sorry} and with standard axioms only (Section~\ref{sec:cert:lean}).
 \item \textbf{An honest account} of what this does not show (Section~\ref{sec:limits}).
   \begin{itemize}
   \item Hardware laws are not shown to satisfy $(C_\tau)$. Like any test based on outcomes alone,
     the bound limits the probability of certifying a wrong key but cannot show that a correct key
     came from a quantum computation, a limit that Aoki also argues~\citep{Aoki2026}.
   \item Key-free dependence outside the two classes is not covered by the theorem. Constructed
-    target-only copy or mirror noise still passes every single-key gate in v4.3--v4.3.2
+    target-only copy or mirror noise still passes every single-key gate in v4.3--v4.4
     (\vfrHEightTgtMirrorFc{} of \vfrHEightTgtMirrorT{} campaigns in V-eval6 H8; \vfrHEightTgtMirrorJFc{}
     with a joint randomisation claim $p\le\thqReadThr$), because the unadopted frame check exceeds
-    budget margins. Out-of-model R9 drift simulations further show that a localized Job~B
-    readout-discriminator failure ($e_{01}\ge\rnrDrfEThr$) breaks class (ii) and leaves
-    \rnrDrfESixVFourTwoPct--\rnrDrfESevenVFourTwoPct{} residual false certifications even after
-    v4.2--v4.3.2 duplicate-key blocking.
+    budget margins. Whereas R9 drift simulations left \rnrDrfESixVFourTwoPct--\rnrDrfESevenVFourTwoPct{}
+    residual false certifications under a localized Job~B readout-discriminator failure
+    ($e_{01}\ge\rnrDrfEThr$) in v4.2--v4.3.2, v4.4 guards reduce this to \rtenLocRepNew/\rtenMcTot{}
+    in four-axis MC and \vfdGuardsStressPost/\vfdGuardsStressTot{} in stress (an empirical bound,
+    not a theorem).
   \item The pipeline result (H8) holds only if the pre-submission audit is run: transpiling at an
     optimisation level above \MfourHHEightIsaMaxSafeLevel{} removed CZ gates from
     \MfourHHEightIsaCzChanged{} of \MfourHHEightIsaFiles{} circuits without changing their law,
@@ -257,20 +273,26 @@ contributions are:
     simulated campaigns.
   \item The SPEC noise model omits crosstalk, leakage, coherent errors, and drift; performance falls
     sharply between \Kx{\facOnePtFive} and \Kx{\facTwo} (\vfrHThreeXTwoP{} under the v4.3 layout
-    region). Beyond SPEC, R9 estimates model-based Heron~r2 first-attempt success at
-    \rnrHeronGoodLoNum--\rnrHeronGoodHi{} on screened days, \rnrHeronTypLoNum--\rnrHeronTypHi{} on
-    typical unscreened days, and $<$\rnrHeronAdvLoNum--\rnrHeronAdvHi{} on adverse days; the current
-    pre-job is structurally blind to crosstalk and coherent controlled-phase errors.
-  \item Budget: the hard caps of v4.3--v4.3.2 (\vfbWorstCap~s including the \vfbPreCap~s pre-job)
+    region). Beyond SPEC, R9 estimated first-attempt success at \rnrHeronGoodLoNum--\rnrHeronGoodHi{}
+    on screened days (\rnrHeronTypLoNum--\rnrHeronTypHi{} typical,
+    $<$\rnrHeronAdvLoNum--\rnrHeronAdvHi{} adverse), while R10 four-axis \texttt{JointBranchDM}
+    simulations show v4.4's calibrated PRE probes selectively filter \Kgood-grade days
+    (\rtenGoodCondNew{} conditional success vs \rtenGoodCondOld{} in v4.3.2, with
+    \rtenAdvPStartNew{} adverse starts).
+  \item Budget: the hard caps of v4.4 (\vfdWorstCapSum~s cap sum, \vfdWorstReserveSum~s with P2
+    reserve, inside \vfdHardCap~s including the \vfdCapPre~s PRE job and probes)
     turn a costlier shot into ``no conclusion'' rather than an overrun only if IBM honours
-    \texttt{max\_execution\_time} within \vfrHFourTol~s (\vfrHFourPTwoTol~s for P2), which is
-    unverified on hardware; for adaptive v3 the recorded \icShotCostRFiveLo--\icShotCostRFiveHi~ms
+    \texttt{max\_execution\_time} within \vfrHFourTol~s (\vfrHFourPTwoTol~s for P2); the live runs
+    were accepted with these caps and used far less than every cap (\hwbUsageTot~s in total for the
+    complete v4.4.2 run), but the enforcement itself was never triggered; for adaptive v3 the recorded \icShotCostRFiveLo--\icShotCostRFiveHi~ms
     per-shot cost exceeds the \perShotThrOneTwoS~ms break-even of its worst allowed path.
   \item The M4R verdict uses seven interpretation decisions and M4H uses design decisions
-    H-D1 to H-D8b, all auto-approved without post-hoc user confirmation; blinding requires the user
-    to run re-blinding outside the repository and maintain role separation; verification crossed
-    from \vfrAuthorModel{} to \vfrVerifierModel{} for v4.3--v4.3.2 (with no \fblModel{} re-review on
-    v4.3--v4.3.2), and no human has reviewed the theorems or verdicts.
+    H-D1 to H-D8b plus the v4.4 repairs, all auto-approved without post-hoc user confirmation;
+    blinding requires the user to run re-blinding outside the repository and maintain role
+    separation; verification crossed models (\vfrAuthorModel{}, \vfrVerifierModel{}, and Waves~I--III
+    cross-model \texttt{Claude Sonnet}/\texttt{Codex}/\texttt{Gemini} with no \fblModel{}
+    re-review on v4.3--v4.4); the first author reviewed v1.0, while no independent external
+    peer review has yet been performed.
   \end{itemize}
 \end{enumerate}
 
@@ -296,5 +318,5 @@ and its ideal law; Section~\ref{sec:design} describes the circuit designs;
 Section~\ref{sec:cert} defines \ruleS{} and states the theorem; Section~\ref{sec:methods} gives
 the noise model and simulation methods; Section~\ref{sec:results} reports milestone M4R and the
 re-evaluation of public claims (Section~\ref{sec:results:prior});
-Section~\ref{sec:hardware} describes campaign v4 and milestone M4H; Section~\ref{sec:limits}
+Section~\ref{sec:hardware} describes campaign v4 and milestone M4H and, in Section~\ref{sec:hardware:live}, the live runs; Section~\ref{sec:limits}
 lists the limitations.

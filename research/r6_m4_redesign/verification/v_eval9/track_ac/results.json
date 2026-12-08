@@ -1,0 +1,126 @@
+{
+  "format": "track-ac-wave3-reverification/1",
+  "date": "2026-12-08",
+  "checks": {
+    "A1 fail-closed 60 cases and no exceptions": true,
+    "s3c corrupt and missing SHA return DO_NOT_START": true,
+    "B5 direct spec_plus recalibration, ZZ and p_md AUC/TPR 1.0": true,
+    "Rule-S null 4 x 50k zero certification": true,
+    "fresh Rule-S null 4 x 10k zero certification": true,
+    "KF guard role threshold and 360k stress": true,
+    "C8 weakest-key note reports negative L-direct x2.5 growth": true,
+    "Theorem mixture, filtration, C.2 Remark and §F item 20 present": true,
+    "Rule-S active labels are v4; weakest-key negative case disclosed": true,
+    "theory SHA matches all 3 DRAFT fields": true,
+    "DRAFT values and guide counts synced": true,
+    "unit suite and CLI audit": true,
+    "freeze dry-run has 84 pins, package OK, no home hits": true,
+    "zero bytecode in scope and rehearsal scratch cleaned": true,
+    "rehearsal all phases": true
+  },
+  "finding_counts": {
+    "Blocker": 0,
+    "Major": 0,
+    "Minor": 0,
+    "Nit": 1
+  },
+  "nonblocking_notes": [
+    "2 historical rule_s_v3 source-lineage mentions remain; active module and pre-registration labels are v4."
+  ],
+  "a1": {
+    "adversarial_cases": 60,
+    "failed": 0,
+    "exceptions": 0,
+    "s3c_cases": 2
+  },
+  "b5": {
+    "ZZ_30kHz": {
+      "shots_per_realization": 2048,
+      "clean_realizations": 2000,
+      "fault_realizations": 2000,
+      "AUC": 1.0,
+      "count_threshold": 101,
+      "clean_day_FPR": 0.01,
+      "TPR": 1.0,
+      "alpha_target": 0.01,
+      "score": "nz_nonzero"
+    },
+    "p_md_0.05": {
+      "shots_per_realization": 2048,
+      "clean_realizations": 2000,
+      "fault_realizations": 2000,
+      "AUC": 1.0,
+      "count_threshold": 101,
+      "clean_day_FPR": 0.01,
+      "TPR": 1.0,
+      "alpha_target": 0.01,
+      "score": "nz_nonzero"
+    },
+    "R7_threshold": 101,
+    "schema": "r10-probe-spec-v44/1"
+  },
+  "nulls": {
+    "existing_trials_per_class": 50000,
+    "existing_total": 200000,
+    "existing_post_guard_certs": 0,
+    "fresh_trials_per_class": 10000,
+    "fresh_total": 40000,
+    "fresh_post_guard_certs": 0,
+    "fresh_classes": {
+      "marginal_skewed_product": {
+        "trials": 10000,
+        "certs": 0
+      },
+      "noisy_kf": {
+        "trials": 10000,
+        "certs": 0
+      },
+      "product": {
+        "trials": 10000,
+        "certs": 0
+      },
+      "uniform": {
+        "trials": 10000,
+        "certs": 0
+      }
+    }
+  },
+  "guards": {
+    "kf_p_v15_max": 0.28,
+    "stress_tables": 360000,
+    "wrong_certifications": 0
+  },
+  "theorem_sha256": "a19aee5b9e53a596dc04dadfab36420a5e91c1e5358a58d19af9b699f12d861f",
+  "rehearsal": {
+    "ok": true,
+    "seconds": 712.8,
+    "branches": 41,
+    "branches_ok": 41,
+    "package_cases": 39,
+    "package_cases_ok": 39,
+    "failed": []
+  },
+  "unit_checks": 386,
+  "guide_cli": {
+    "commands": 95,
+    "failed": 0
+  },
+  "freeze_dryrun": {
+    "pins": 84,
+    "package_ok": true,
+    "home_hits": 0
+  },
+  "zero_bytecode_check": {
+    "scoped_pycache_dirs": 0,
+    "scoped_pyc_files": 0,
+    "tmp_v44_w3trackac_dirs": 0,
+    "preexisting_repository_pycache_dirs": 49,
+    "preexisting_repository_pyc_files": 138
+  },
+  "execution_ok": true,
+  "verification_pass": true,
+  "limitations": [
+    "Freeze dry-run was executed in an isolated temporary repository copy; the live DRAFT remains DRAFT.",
+    "The v3 mention in the rule_s_v4.py header describes source lineage; the preregistered active rule and labels are v4."
+  ]
+}

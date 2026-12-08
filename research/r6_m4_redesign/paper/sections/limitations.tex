@@ -18,26 +18,30 @@ that pass \ruleS; a test on output statistics alone cannot exclude this (the rep
 of~\citet{Aoki2026} states a general limit of this kind). Pre-registration, KATs and blinding by
 role separation reduce this risk only procedurally.
 
-\paragraph{Assumed noise and out-of-model limits (R9).} All M4R and M4H headline verdicts rest on
-the assumed incoherent settings of Table~\ref{tab:settings}, which omit crosstalk, leakage,
-coherent errors, drift, and measurement-induced phases. The R-variant blocks of \Hdirect{} act
-arbitrarily outside the reachable domain, which leakage could populate. Our parallel R9 robustness
-study (\path{r9_robustness/REPORT_R9.md}, Section~\ref{sec:hardware:rnine}) directly probes these
-omitted mechanisms in simulation: coherent controlled-phase errors are
-\rnrCohCpDmgLo--\rnrCohCpDmgHi{} times as damaging as incoherent noise; plausible crosstalk
-($f_{\mathrm{eq}}=\rnrXtPlausFeq$) shrinks the \Kx{\facOnePtFive} margin to
-$\approx\rnrXtPlausMargin\times$ and pessimistic crosstalk ($f_{\mathrm{eq}}=\rnrXtPessFeq$) causes
-fail-safe stops at \xf{\facOnePtFive}; the current calibration pre-job is blind to both CP and
-$Z$-eigenstate crosstalk ($\max\Prob(\text{DNS})=\rnrXtPreMaxDns$); the non-blocking
-reporting key-name bug observed in \texttt{prejob\_v41.report()} for v4.1--v4.3 was fixed in
-\path{prejob_v431.py} for v4.3.1--v4.3.2 (\vfaPreParityDiffs/\vfaPreParityN{} finite parity
-differences, \vfaPreGuardCases/\vfaPreGuardCases{} non-finite guards); and localized one-PUB Job~B
-readout-discriminator failure ($e_{01}\ge\rnrDrfEThr$) exits class (ii) and leaves
-\rnrDrfESixVFourTwoPct--\rnrDrfESevenVFourTwoPct{} residual false certifications even after
-v4.2--v4.3.2 duplicate-key blocking. These simulations narrow the model-based Heron~r2 first-attempt
-success band to \rnrHeronGoodLoNum--\rnrHeronGoodHi{} on screened days
-(\rnrHeronTypLoNum--\rnrHeronTypHi{} typical, $<$\rnrHeronAdvLoNum--\rnrHeronAdvHi{} adverse),
-and do not replace real device data.
+\paragraph{Assumed noise and out-of-model limits (R9 and R10).} All M4R and M4H headline verdicts
+rest on the assumed incoherent settings of Table~\ref{tab:settings}, which omit crosstalk,
+leakage, coherent errors, drift, and measurement-induced phases. The R-variant blocks of
+\Hdirect{} act arbitrarily outside the reachable domain, which leakage could populate. Our
+parallel R9 robustness study (\path{r9_robustness/REPORT_R9.md}, Section~\ref{sec:hardware:rnine})
+and R10 physics closure (\path{r10_physics_closure/REPORT_R10.md},
+Section~\ref{sec:hardware:vfourfour}) directly probe these omitted mechanisms in simulation:
+coherent controlled-phase errors are \rnrCohCpDmgLo--\rnrCohCpDmgHi{} times as damaging as
+incoherent noise; plausible crosstalk ($f_{\mathrm{eq}}=\rnrXtPlausFeq$) shrinks the
+\Kx{\facOnePtFive} margin to $\approx\rnrXtPlausMargin\times$ and pessimistic crosstalk
+($f_{\mathrm{eq}}=\rnrXtPessFeq$) causes fail-safe stops at \xf{\facOnePtFive}; whereas v4.1--v4.3.2
+pre-jobs were blind to CP and $Z$-eigenstate crosstalk ($\max\Prob(\text{DNS})=\rnrXtPreMaxDns$)
+and left \rnrDrfESixVFourTwoPct--\rnrDrfESevenVFourTwoPct{} (\rtenLocRepOld/\rtenMcTot{} in
+four-axis MC) residual false certifications under a localized one-PUB Job~B readout-discriminator
+failure ($e_{01}\ge\rnrDrfEThr$), frozen v4.4 closes those gaps in simulation: the calibrated
+R4--R7 probes detect CP/OR, crosstalk, and neighbour-$ZZ$ at $\mathrm{AUC}=\vfdPreAuc$ and
+$\mathrm{TPR}=\vfdPreTpr$ at \vfdPreShotsProbe{} shots, deadzone-free guards eliminate localized
+$e_{01}\ge\rnrDrfEThr$ false certifications to \rtenLocRepNew/\rtenMcTot{} in four-axis MC and
+\vfdGuardsStressPost/\vfdGuardsStressTot{} in stress, \texttt{SPEC+} quantifies in-measurement
+$T_1/T_2$ relaxation across all \rtenSpecPlusCorners{} corners, and qutrit $|2\rangle$ leakage
+simulations confirm that \Hdirect{} preserves a positive Class-(ii) margin
+(\rtenQutritHMarginMin{} at $p_{\mathrm{leak}}=\rtenQutritPLeak$, while \Ldirect{} becomes
+negative at \rtenQutritLMarginMin) with \rtenQutritFalseCerts{} false certifications. These
+simulations remain purely model-based and do not replace real device data.
 
 \paragraph{The recommended design was not judged in M4R.} The design we recommend for hardware,
 \Hdirect, is not the design that reached M4R. The \Hdirect{} circuits of Section~\ref{sec:results}
@@ -242,43 +246,51 @@ tools, the record export and joining, the budget arithmetic and the referee deci
 re-simulated the pipeline-error list and canary detection; the verifier's judgement holds only if
 the registered pre-submission delivery audit (ISA audit and CZ-count check) is actually carried out.
 
-\paragraph{Open items before a hardware run.} Frozen campaign v4.3.2 (Decision H-D8b, sha256
-\texttt{\vfbShaShort\ldots\vfbShaTail}, V-eval8 \vfbVerdict{}, \texttt{package\_ready: true},
-three-lens audit \vfbAudVerdict{} with \vfbAudBlockers{} blockers and \vfbAudMajors{} majors;
-Section~\ref{sec:hardware:vfourthreeb}) closed the earlier open items from rev~\rhRevOne, v4.1
-(conditions \vfoConds), v4.2 (blockers P1--P6 and operator guesses G1--G8), v4.3 (the
-\vfrAudMajorsOpen{} remaining V-eval6 audit majors plus H4-F1 and \path{prejob_v41.py} L82), and
-v4.3.1 (V7-L2-M1, V7-L3-M1, and all \vfbAudClosedOk/\vfbAudClosedTot{} V-eval7 findings):
-load-time byte-verified execution and hash checks are mandatory, the \vfbPreCap~s pre-job sits
-inside the \vfbWorstCap~s hard cap sum with direct \path{budget_v42.py} cap clamping, probe F8 is
-calibrated, export fidelity and external \texttt{--public-file} binding fail closed while keeping
-SIGMA closed, \texttt{v\_h7plus\_check} tightened the steep-region H7 check to
-$|\Delta\Pcert|\le\vhpMaxdP$ (\vhpVerdict), and the naive-operator rehearsal passed with
-\vfbRehBranchesOk/\vfbRehBranchesTot{} branches, \vfbRehGuesses{} guesses, and \vfbRehNits{} nits.
-What remains is strictly hardware-side, user-only, or outside the single-key theorem: real IBM
-Runtime enforcement of \texttt{max\_execution\_time} (assumed within \vfrHFourTol~s, P2
-\vfrHFourPTwoTol~s) and server acceptance of mixed shots per PUB under \texttt{qiskit-ibm-runtime}
-\texttt{\vfbRuntimePin} are unmeasured; the current pre-job leaves one physical qubit and coupler
-unseen and is blind to CP and crosstalk; target-only key-free noise
-(\vfrHEightTgtMirrorFc/\vfrHEightTgtMirrorT{} false certs in V-eval6 H8) and localized Job~B
-readout-discriminator failure ($e_{01}\ge\rnrDrfEThr$,
-\rnrDrfESixVFourTwoPct--\rnrDrfESevenVFourTwoPct{} residual) remain outside the single-key theorem;
-the \vfbAudNits{} non-exploitable wording/typing nits from V-eval8 AUDIT (V8-L1-N1, V8-L2-N1,
-V8-L2-N2) are documented without mutating frozen bytes; and the user must install the runtime, save
-credentials, run re-blinding outside the repository, choose a public record location, and submit.
+\paragraph{What the live runs resolved and what remains.} Frozen campaign v4.4 closed the earlier
+open items through v4.3.2 (V-eval8) and the eight tracked defects (A1--A2, B3--B5, C6--C8) in
+simulation. The live execution on \Kingston{} (Section~\ref{sec:hardware:live}) then resolved several
+hardware items: the pre-job caps were accepted by the service and every job used much less than its cap
+(\hwbUsageTot~s for the complete v4.4.2 run against a worst cap sum of \vfdWorstCapSum~s), the execution
+under \texttt{qiskit-ibm-runtime} $\ge$\texttt{\vfdRuntimeMin} worked end to end, the row order of a
+result was confirmed to be the shot acquisition order by the check F13 in both runs, and the
+re-fetch of each job from the IBM cloud matched the published shot file. What remains open:
+\begin{itemize}
+\item The first attempt (v4.4.1) stopped at Gate~A because an envelope of the key-free control
+  ($c_b[0]\le\vffKfOldCbZeroMax$) had been calibrated on qubit-only laws while the device leaks to the
+  third level; the repair (\AmendTwo{}) was written after seeing the stop, and the v4.4.2 run itself
+  reached $c_b[0]=\hwbAKfCbZero$ in Job~A, \hwbKfExcess{} above the old envelope. The certified result is
+  therefore a result under the amended rule.
+\item The pre-job statistics R6 and R7 have limited power at their v4.4.2 thresholds
+  (Section~\ref{sec:hardware:live}); they decide only whether a run starts.
+\item One operator played operator, analyst and referee. The separation of roles is procedural and
+  cryptographic, not a separation of independent parties, and the public records were made by the same
+  operator. A second operator, a second day, a second backend and repeated runs are needed before any
+  success rate or any statement about the typical behaviour of the device can be made.
+\item The assumptions $(C_\tau)$ and (INT) of the per-key bound are not proved for the device; a
+  certification bounds the probability of a wrong key under them and does not show that a quantum
+  computation produced the data. Target-only key-free noise (\vfrHEightTgtMirrorFc/\vfrHEightTgtMirrorT{}
+  false certs in V-eval6 H8) remains outside the single-key theorem, and the power of the guards on
+  $e_{01}\ge\rnrDrfEThr$ is a simulation statement tied to the honest SPEC envelope.
+\item The \vfdAudMinors{} non-blocking minors and \vfdAudNits{} nits retained across V-eval9 reports
+  remain documented without altering frozen v4.4. The manuscript, live runs, and \LeanFour{}
+  formalization (which checks deductions from the stated hypotheses and not the physical model) have
+  been reviewed by the first author, but no independent external peer review has yet been performed.
+\end{itemize}
 
-\paragraph{Cross-model AI verification and no human review.} Through campaign v4.2, all producer
+\paragraph{Cross-model AI verification and review status.} Through campaign v4.2, all producer
 and verifier sessions (and the v0.1 paper audit) ran on \vfrAuthorModel{} launched by the same
 orchestrating agent, with a read-only \fblModel{} evaluation of v4.1 and formula check of
 \path{THEOREM_v4_2.md}. Following a usage-limit handoff on \vfrDate{}, \vfrVerifierModel{}
 completed v4.3 (V-eval6), high-resolution \texttt{v\_h7plus\_check}, the R9 synthesis, v4.3.1
-(V-eval7), and frozen campaign v4.3.2 (V-eval8). While v4.3--v4.3.2 therefore benefited from
-cross-model AI verification relative to the \vfrAuthorModel{} design and codebase, no \fblModel{}
-re-review was run on v4.3, v4.3.1, or v4.3.2, and every producer, verifier, and auditor remains an
+(V-eval7), and v4.3.2 (V-eval8), and subsequent Waves~I--III cross-model engineering and
+verification (\texttt{Claude Sonnet}, \texttt{Codex}, and \texttt{Gemini}, with zero same-model
+self-verification in V-eval9) completed R10 physics closure, A2 reconciliation, and frozen v4.4.
+No \fblModel{} re-review was run on v4.3--v4.4, and every producer, verifier, and auditor remains an
 AI agent. Criterion F and H5 rest on analytic proofs whose $\alphaOne$ level cannot be verified by
 Monte Carlo, and none of \path{THEOREM.md}, \path{THEOREM_v4.md}, \path{THEOREM_v4_2.md},
-\path{THEOREM_v4_3.md}, \path{THEOREM_v4_3_1.md}, \path{THEOREM_v4_3_2.md}, or \path{THEOREM_F.md}
-has been reviewed by a human expert.
+\path{THEOREM_v4_3.md}, \path{THEOREM_v4_3_1.md}, \path{THEOREM_v4_3_2.md},
+\path{THEOREM_v4_4.md}, or \path{THEOREM_F.md} has been reviewed by an independent external human
+expert (beyond the first author's review of v1.0 and the \LeanFour{} formalization).
 
 \paragraph{Scope of the literature search.} The prior-art search ended on \icPriorArtDate. It did
 not include exhaustive searches of scholarly databases, Chinese- or Japanese-language journals,
@@ -288,17 +300,17 @@ was published the day before the search ended), so the search must be repeated b
 submission.
 
 \paragraph{Unconfirmed decisions.} The M4R verdict uses seven interpretation decisions, and M4H
-uses design decisions H-D1 to H-D8b (H-D6 scoped v4.1, H-D7 v4.2, H-D8 v4.3, H-D8a v4.3.1, and
-H-D8b frozen v4.3.2), all taken under a standing instruction to proceed without approval (with user
-approval to execute the post-V-eval6 cleanup pass) and not yet confirmed post-hoc by the user
-(Appendix~\ref{app:decisions}; H-D6 to H-D8b are recorded in \path{r6_m4_redesign/MILESTONE_H.md}).
-The user later allowed the work to continue without review; this is not a confirmation of the
-decisions. The M4H criteria themselves were defined by the orchestrating agent. Earlier M4H
-verdicts were superseded, failed, or refined (rev~\MfourHCampaignRev{} superseded; v4.1 conditional
-with package \fblPackageVerdict; v4.2 V-eval5 \vftVerdict; v4.3 V-eval6 \vfrVerdict{} with
-\vfrAudMajors{} non-blocking audit majors; v4.3.1 V-eval7 \vfaVerdict{} with \vfaAudMajors{} audit
-majors V7-L2-M1 and V7-L3-M1); frozen campaign v4.3.2 is judged \vfbVerdict{} with
-\texttt{package\_ready: true} and three-lens audit \vfbAudVerdict{} (\vfbAudBlockers{} blockers,
-\vfbAudMajors{} majors, \vfbAudNits{} nits) in simulation only, \path{THEOREM_v4_2.md} is
-\thqStatus{}, and \path{THEOREM_v4_3.md}--\path{THEOREM_v4_3_2.md} were audited by
-\vfrVerifierModel{} without human or \fblModel{} review.
+uses design decisions H-D1 to H-D8b plus the Waves~I--III v4.4 repairs, all taken under a standing
+instruction to proceed without approval (with user approval to execute the post-V-eval6 cleanup
+and Waves~I--III passes) and not yet confirmed post-hoc by the user
+(Appendix~\ref{app:decisions}; H-D6 to H-D8b and v4.4 status are recorded in
+\path{r6_m4_redesign/MILESTONE_H.md}). The user later allowed the work to continue without review;
+this is not a confirmation of the decisions. The M4H criteria themselves were defined by the
+orchestrating agent. Earlier M4H verdicts were superseded, failed, or refined (rev~\MfourHCampaignRev{}
+superseded; v4.1 conditional with package \fblPackageVerdict; v4.2 V-eval5 \vftVerdict; v4.3
+V-eval6 \vfrVerdict{} with \vfrAudMajors{} non-blocking audit majors; v4.3.1 V-eval7 \vfaVerdict{}
+with \vfaAudMajors{} audit majors; v4.3.2 V-eval8 \vfbVerdict{} and \vfbAudVerdict); frozen
+campaign v4.4 is judged \textbf{\vfdVerdict} in simulation only (before the live runs of Section~\ref{sec:hardware:live}),
+\path{THEOREM_v4_2.md} is \thqStatus{}, \path{THEOREM_v4_3.md}--\path{THEOREM_v4_3_2.md} were
+audited by \vfrVerifierModel{}, and \path{THEOREM_v4_4.md} was audited by Gemini against the
+\texttt{Claude Sonnet} author without human or \fblModel{} review.

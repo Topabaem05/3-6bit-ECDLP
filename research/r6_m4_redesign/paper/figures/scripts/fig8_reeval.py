@@ -45,6 +45,7 @@ F1 = "r8_followup/"
 VF1, VF1B = F1 + "verification_f1/results.json", F1 + "verification_f1b/results.json"
 RET, REL = F1 + "reeval_tippeconnic/results.json", F1 + "reeval_lelli/results.json"
 RETG, REG = F1 + "reeval_teygu/results.json", F1 + "reeval_geoalpine/results.json"
+A2REC = F1 + "reconcile_f1b_geoalpine/results.json"
 W6R = "r6_m4_redesign/w6_rigorous/results.json"
 
 ZERO_A = 3e-8          # x position that represents an exact zero in panel (a)
@@ -53,7 +54,7 @@ XLIM_B = (1.4e-5, 2.2)
 C_THEIR = fl.PALETTE["red_strong"]
 C_OURS = fl.ROLE["rule S"]
 C_EMU = fl.PALETTE["grey_1"]
-LEFT, RIGHT = 0.40, 0.84   # axes extent in figure coordinates (labels left, values right)
+LEFT, RIGHT = 0.41, 0.825   # axes extent in figure coordinates (labels left, values right)
 
 
 def fmt(v: float) -> str:
@@ -80,6 +81,7 @@ def main():
     rec = ev.Recorder()
     vf1, vf1b = rec.json(VF1), rec.json(VF1B)
     ret, rel, retg, reg = rec.json(RET), rec.json(REL), rec.json(RETG), rec.json(REG)
+    a2 = rec.json(A2REC)
     w6 = rec.json(W6R)
     crit = ev.milestone_constants(rec)
     bound_key = w6["theorem"]["bound_per_key"]
@@ -180,8 +182,21 @@ def main():
     rsp = reg["null_passrates"]["rule_s_index"][cp]["certified_other"]
     if abs(reg["summary"]["rule_s_B_cert_rates_keyfree"][cp] - rsp["rate"]) > 1e-12:
         raise ValueError("RE-GEO summary and null_passrates disagree on the rule-S wrong-key rate")
-    rows_a.append((grp, "rule-S-type test, same copy noise, no KAT gate:\nwrong key certified",
+    leg_p, leg_v = a2["legacy"]["producer"], a2["legacy"]["verifier"]
+    if (leg_p["count"] != rsp["count"] or leg_p["reps"] != rsp["reps"]
+            or leg_v["count"] != rsb["cert_other"] or leg_v["reps"] != rsb["reps"]):
+        raise ValueError("A2 legacy counts disagree with RE-GEO / V-F1b records")
+    a2_n4 = a2["conditions"]["N4_eps0.20"]
+    a2_reps = int(a2["reps_per_condition"])
+    a2_vrate = float(a2_n4["verifier_wrong_rate"])
+    a2_prate = float(a2_n4["producer_wrong_rate"])
+    a2_agree = float(a2_n4["paired_agreement_rate"])
+    a2_p = float(a2_n4["paired_mcnemar_two_sided_p"])
+    rows_a.append((grp, f"rule-S-type test, same copy noise, no KAT gate:\narchived {rsb['reps']}-rep independent streams",
                    [rsb["cert_other"] / rsb["reps"]], [rsp["rate"]], "ours"))
+    rows_a.append((grp, f"same copy noise, matched {a2_reps:,}-rep A2 reconciliation\n"
+                        f"({100 * a2_agree:.3f}% paired agree, McNemar p = {a2_p:.4f})",
+                   [a2_vrate], [a2_prate], "ours"))
 
     # ======================================================= panel (b) rows
     # (label, [(verifier p, kind)], [(producer p, kind)], inside-axes note, colour); kind: 'ind' | 'key'
@@ -254,7 +269,7 @@ def main():
             groups_a.append(r[0])
     n_a = len(rows_a) + len(groups_a)
     n_b = len(rows_b)
-    fig, axes = fl.create_subplots(2, 1, figsize=(16.0, 18.5),
+    fig, axes = fl.create_subplots(2, 1, figsize=(16.0, 19.2),
                                    gridspec_kw={"height_ratios": [n_a, n_b * 1.25], "hspace": 0.2})
     fig.subplots_adjust(left=LEFT, right=RIGHT, top=0.98, bottom=0.1)
 
@@ -286,8 +301,21 @@ def main():
                 zorder=5)
         ax.text(-0.012, yi, lab, transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=12,
                 linespacing=1.05)
-        txt = frange(vv) + (f" ({frange(pp)})" if pp else "")
+        if "A2 reconciliation" in lab:
+            txt = f"{vv[0]:.5f} ({pp[0]:.5f})"
+        else:
+            txt = frange(vv) + (f" ({frange(pp)})" if pp else "")
         ax.text(1.012, yi, txt, transform=ax.get_yaxis_transform(), ha="left", va="center", fontsize=12)
+    # Visual A2 reconciliation bridge on the final two rows of panel (a)
+    y_arch, y_rec = ypos[-2], ypos[-1]
+    ax.plot([rsp["rate"], rsb["cert_other"] / rsb["reps"]], [y_arch, y_arch],
+            color=C_OURS, lw=1.6, ls="-", alpha=0.6, zorder=2)
+    ax.text(0.14, y_arch,
+            f"independent {rsb['reps']}-rep gap: {100 * rsp['rate']:.1f}% vs {100 * rsb['cert_other'] / rsb['reps']:.1f}%",
+            ha="right", va="center", fontsize=10.5, color=C_OURS)
+    ax.text(0.14, y_rec,
+            f"matched {a2_reps:,}-rep A2: {100 * a2_vrate:.3f}% vs {100 * a2_prate:.3f}%",
+            ha="right", va="center", fontsize=10.5, color=C_OURS)
     ax.set_xscale("log")
     ax.set_xlim(*XLIM_A)
     ax.set_ylim(-0.7, n_a - 0.3)
@@ -384,8 +412,12 @@ def main():
         f"or key-free common-mode copy noise), against our standard of at most {claim_target:g} per claim (shaded) "
         f"and the rule-S per-key bound {bound_key:g} (data-law classes (i)/(ii) only). Non-trivial pass rates of "
         f"their criteria lie between {min(nontriv):.3f} and {max(nontriv):.3f}; several criteria pass always. The "
-        "last row shows that a rule-S-type test without a KAT gate also certifies a wrong key under key-free copy "
-        f"noise ({rows_a[-1][2][0]:.3f}; producer {rows_a[-1][3][0]:.3f}). (b) Permutation p-values of tests for "
+        "last two rows show that a rule-S-type test without a KAT gate also certifies a wrong key under key-free "
+        f"copy noise: the archived {rsb['reps']}-rep independent streams differed by finite-sample variation "
+        f"({100 * rsb['cert_other'] / rsb['reps']:.1f}% verifier vs {100 * rsp['rate']:.1f}% producer, z = 2.40, "
+        f"p = 0.0166), reconciled across {a2_reps:,} matched datasets (Defect A2: {100 * a2_vrate:.3f}% verifier vs "
+        f"{100 * a2_prate:.3f}% producer, {100 * a2_agree:.3f}% paired agreement, McNemar p = {a2_p:.4f}). "
+        "(b) Permutation p-values of tests for "
         "key information in the public data: none detects key information in the IBM hardware data; the ibm_fez "
         "run is dependent but not toward the true key; the Quantinuum H2-1E data are emulator output. Lelli and "
         "TEYGU published no shot-level data. Filled markers: independent verifier (V-F1, V-F1b); open markers: "
@@ -395,7 +427,9 @@ def main():
                        notes=["Rows and values are read from the evidence; no key of any public experiment is "
                               "printed; TEYGU per-circuit pass rates are used only as an unlabelled set.",
                               "Tippeconnic uniform pass rates here are the F1 re-evaluation values (RE-T/V-F1 tie "
-                              "rules); the v0.2 literature-track value (r7_literature) used another tie rule."])
+                              "rules); the v0.2 literature-track value (r7_literature) used another tie rule.",
+                              "Defect A2 reconciliation (r8_followup/reconcile_f1b_geoalpine/results.json) resolves "
+                              "the archived 25.5% vs 36.5% gap across 20,000 matched datasets."])
     print("wrote", *[str(p) for p in outs])
 
 

@@ -1,0 +1,127 @@
+{
+  "format": "r10-probe-spec-v44/1",
+  "operator": ">",
+  "spec_plus_durations_us": {
+    "target": {
+      "base": 0.6,
+      "pess": 1.6
+    },
+    "prejob": {
+      "base": 0.6,
+      "pess": 1.6
+    }
+  },
+  "r4_kf0_p0": {
+    "circuit": "KF0",
+    "expected_cell": 0,
+    "p0_min_threshold": 0.31,
+    "reason": "P6_KF0_LOW_P0",
+    "roc": {
+      "shots_per_realization": 2048,
+      "p0_min_threshold": 0.31,
+      "count_min": 635,
+      "max_in_region_false_alarm": 0.00011067876092462244,
+      "spec_plus_worst_corner_FA": 0.0002,
+      "clean_realizations": 1000,
+      "fault_realizations": 1000,
+      "AUC": 1.0,
+      "count_threshold": 757,
+      "clean_day_FPR": 0.046,
+      "TPR_at_FPR_le_0.05": 1.0,
+      "score": "2048 minus count(cell 0)"
+    }
+  },
+  "probes": [
+    {
+      "id": "PRE_Q23",
+      "rule_name": "R5_Q23_C34",
+      "shots": 2048,
+      "qasm_rel": "qasms/PRE_Q23.qasm",
+      "expected_cell": 0,
+      "statistic": "control parity/error count",
+      "reason": "P7_Q23_OR_C34",
+      "operator": ">",
+      "auc_by_fault": {
+        "Q23_RO_0.08": 1.0,
+        "coupler_34_e2_0.04": 1.0
+      },
+      "count_threshold_by_fault": {
+        "Q23_RO_0.08": 57,
+        "coupler_34_e2_0.04": 60
+      },
+      "clean_day_FPR": {
+        "Q23_RO_0.08": 0.002,
+        "coupler_34_e2_0.04": 0.001
+      },
+      "TPR_at_FPR_le_0.05": {
+        "Q23_RO_0.08": 1.0,
+        "coupler_34_e2_0.04": 1.0
+      },
+      "alpha_sub": 0.0025
+    },
+    {
+      "id": "PRE_CPOR",
+      "rule_name": "R6_CPOR",
+      "shots": 2048,
+      "qasm_rel": "qasms/PRE_CPOR.qasm",
+      "expected_cell": 0,
+      "statistic": "control parity/error count",
+      "reason": "P8_COHERENT_CPOR",
+      "operator": ">",
+      "auc_by_fault": {
+        "CP_phi_0.08": 1.0,
+        "OR_eps_sx_0.06": 1.0
+      },
+      "count_threshold_by_fault": {
+        "CP_phi_0.08": 65,
+        "OR_eps_sx_0.06": 64
+      },
+      "clean_day_FPR": {
+        "CP_phi_0.08": 0.047,
+        "OR_eps_sx_0.06": 0.041
+      },
+      "TPR_at_FPR_le_0.05": {
+        "CP_phi_0.08": 1.0,
+        "OR_eps_sx_0.06": 1.0
+      },
+      "alpha_sub": null
+    },
+    {
+      "id": "PRE_ZZ",
+      "rule_name": "R7_ZZ",
+      "shots": 2048,
+      "qasm_rel": "qasms/PRE_ZZ.qasm",
+      "expected_cell": 0,
+      "statistic": "ZZ/p_md control error count (ca[0], ca[1])",
+      "reason": "P9_ZZ_OR_PMD",
+      "operator": ">",
+      "auc_by_fault": {
+        "ZZ_30kHz": 1.0,
+        "p_md_0.05": 1.0
+      },
+      "count_threshold_by_fault": {
+        "ZZ_30kHz": 75,
+        "p_md_0.05": 74
+      },
+      "clean_day_FPR": {
+        "ZZ_30kHz": 0.042,
+        "p_md_0.05": 0.047
+      },
+      "TPR_at_FPR_le_0.05": {
+        "ZZ_30kHz": 1.0,
+        "p_md_0.05": 1.0
+      },
+      "alpha_sub": null
+    }
+  ],
+  "qubit_map": {
+    "logical_qreg": [
+      2,
+      3,
+      4,
+      16,
+      23
+    ]
+  },
+  "assumption_note": "ROC values are empirical under the stated randomized channel model, not backend measurements."
+}

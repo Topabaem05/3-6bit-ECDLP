@@ -273,7 +273,7 @@ def update_manifest(name: str, script: Path, outputs: list[Path], rec: Recorder,
     data["about"] = {
         "description": "figure -> script -> evidence files (sha256, key paths read) -> caption draft",
         "paths_relative_to": "research/",
-        "caveat": "All results are simulation-only under an assumed noise model; nothing was run on hardware.",
+        "caveat": "Figures 2-12 are simulation-only results under an assumed noise model; Figure 13 shows the live ibm_kingston runs of v4.4.1 Attempt #1 and the Amendment 2 run v4.4.2 (sanitized public return files).",
         "style": "style conventions after figures4papers (Chen Liu), CC BY-NC 4.0",
         "privacy": "no file-ID -> key mapping and no per-key data in file-ID order is stored here",
     }

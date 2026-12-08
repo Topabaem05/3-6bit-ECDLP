@@ -5035,14 +5035,20 @@ def build_theory_v42(nb: Numbers):
                f" / numKeys! (exact; (B2.22)); = {T} :: regex (B2.20)")
     need(re.search(r"1과 3은 서로 다른 귀무에 대한 진술이다\. 두 수를 곱하거나 더해 하나의 오류율로 보고하지 않는다", txt),
          "separate nulls (B3)")
-    # (4) the not-covered list (section A6)
+    # (4) the not-covered list: validate THEOREM_v4_2 §A6 and set thqNotCovered from frozen THEOREM_v4_4 §F (24 items)
     sec = txt.split("### A6. 덮이지 않는 것", 1)[1].split("**비고 A6.1", 1)[0]
     rows = re.findall(r"^\| (\d+) \| ", sec, re.M)
     need(rows and [int(r) for r in rows] == list(range(1, len(rows) + 1)), "A6 rows numbered 1..n")
-    nb.derived(g, "thqNotCovered", len(rows), f_int, f"rows of {T} :: section A6 table")
     for k, pat in ((1, r"표적에만 걸리는 키 무관 의존"), (4, r"Job B 슬롯에 묶인 잡음"), (8, r"드리프트"),
                    (15, r"결정 경로 무결성 \(INT\)")):
         need(re.search(rf"^\| {k} \| {pat}", sec, re.M), f"A6 row {k}")
+    thm44_txt = nb.rec.text("r6_m4_redesign/w18_campaign_v4_4/theory/THEOREM_v4_4.md")
+    sec44 = thm44_txt.split("## F. Not covered (honest list)", 1)[1].split("## G. Evidence index", 1)[0]
+    rows44 = re.findall(r"^(\d+)\. ", sec44, re.M)
+    need(rows44 and [int(r) for r in rows44] == list(range(1, len(rows44) + 1)) and len(rows44) == 24,
+         "THEOREM_v4_4 §F items numbered 1..24")
+    nb.derived(g, "thqNotCovered", len(rows44), f_int,
+               "items in r6_m4_redesign/w18_campaign_v4_4/theory/THEOREM_v4_4.md :: section F")
     # status line of the document itself
     need(re.search(r"사람 검토는 없다\.", txt), "document says: no human review")
     need(f_sci(1)(b) == tex["boundPerKey"], "thqPerKey prints unlike boundPerKey")
@@ -6206,7 +6212,8 @@ def _v432_collect(nb: Numbers) -> list:
     rec8 = rec8[:nxt.start() + 3] if nxt else rec8
     need(sha in rec8 and "package_ready: true" in rec8 and thm_sha[:8] in rec8
          and td[:8] in rec8 and "AUDIT SOUND" in rec8, "MILESTONE_H.md V-eval8 record mismatch")
-    need(sha in ms.splitlines()[2] and "V-eval8" in ms.splitlines()[2],
+    banner_lines = "\n".join(l for l in ms.splitlines()[:8] if l.lstrip().startswith(">"))
+    need(sha in banner_lines and "V-eval8" in banner_lines,
          "MILESTONE_H.md status banner does not name v4.3.2 sha + V-eval8")
     need("하드웨어 실행 준비가 끝났다는 뜻이 아니다" in ms, "MILESTONE_H.md missing not-hardware-ready caveat")
 
@@ -6464,6 +6471,601 @@ def add_m4h(nb: Numbers, mode: str) -> dict:  # noqa: F811 -- wrapper (v0.5.1)
     _cons_v03_check(tex, groups, [], "v0.5.1 macros")
     info["v432"] = v432
     return info
+
+
+_build_paper_before_v06 = build_paper
+
+
+# ===========================================================================
+# v0.6 -- frozen campaign v4.4 + V-eval9 + A2 reconciliation + R10 closure
+# ===========================================================================
+V44_CAMP = "r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json"
+V44_SHA = "r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.sha256"
+V44_FREEZE = "r6_m4_redesign/w18_campaign_v4_4/freeze/out/f3_freeze.json"
+V44_THM = "r6_m4_redesign/w18_campaign_v4_4/theory/THEOREM_v4_4.md"
+V44_GUARDS = "r6_m4_redesign/w18_campaign_v4_4/integrate/out/guards_calibration_v44.json"
+V44_RULES_NULL = "r6_m4_redesign/w18_campaign_v4_4/integrate/out/rules_null_50k.json"
+V44_PROBES = "r6_m4_redesign/w18_campaign_v4_4/integrate/out/probe_calibration_2048.json"
+V44_KFG_EVAL = "r6_m4_redesign/w18_campaign_v4_4/integrate/out/kfg_eval.json"
+V44_KFG_NULL = "r6_m4_redesign/w18_campaign_v4_4/integrate/out/kfg_null_big.json"
+V44_C8 = "r6_m4_redesign/w18_campaign_v4_4/integrate/out/c8_growth.json"
+V44_UNIT = "r6_m4_redesign/w18_campaign_v4_4/integrate/out/unit_test_report.json"
+V44_REH = "r6_m4_redesign/w18_campaign_v4_4/integrate/out/rehearsal_summary.json"
+V_EVAL9 = "r6_m4_redesign/verification/v_eval9/results.json"
+V_EVAL9_MD = "r6_m4_redesign/verification/v_eval9/VERIFICATION.md"
+AOKI_REC = "r8_followup/reconcile_f1b_geoalpine/results.json"
+AOKI_REC_MD = "r8_followup/reconcile_f1b_geoalpine/RECONCILIATION.md"
+R10_JOINT = "r10_physics_closure/joint_mc/results.json"
+R10_QUTRIT = "r10_physics_closure/qutrit_leakage/results.json"
+R10_SPEC = "r10_physics_closure/spec_plus/results.json"
+
+
+def build_v44_and_veval9(nb: Numbers):
+    g = "v44-veval9"
+
+    def need(cond, msg):
+        if not cond:
+            raise ValueError(f"{g}: check failed: {msg}")
+
+    # Sha256 & freeze verification (strict disk hashes)
+    sha_txt = nb.rec.text(V44_SHA).strip().split()[0]
+    disk_sha = ev.sha256_file(ev.RESEARCH / V44_CAMP)
+    need(sha_txt == disk_sha, "campaign_v4_4.sha256 != disk sha256")
+    freeze_sha = nb.get(V44_FREEZE, ("sha256",))
+    need(freeze_sha == disk_sha, "f3_freeze.json sha256 != disk sha256")
+    need(nb.get(V44_FREEZE, ("check_user_package_ok",)) is True, "check_user_package_ok")
+    mh = nb.rec.text(MILESTONE_H)
+    need(disk_sha in mh, "MILESTONE_H.md cites frozen v4.4 sha256")
+    thm_sha = ev.sha256_file(ev.RESEARCH / V44_THM)
+    need(thm_sha in mh, "MILESTONE_H.md cites THEOREM_v4_4 sha256")
+
+    nb.derived(g, "vfdShaShort", disk_sha[:8], str, f"first 8 hex of {V44_CAMP} sha256")
+    nb.derived(g, "vfdShaTail", disk_sha[-8:], str, f"last 8 hex of {V44_CAMP} sha256")
+    nb.derived(g, "vfdThmShaShort", thm_sha[:8], str, f"first 8 hex of {V44_THM} sha256")
+    nb.derived(g, "vfdThmShaTail", thm_sha[-8:], str, f"last 8 hex of {V44_THM} sha256")
+    d_sha = nb.get(V44_FREEZE, ("draft_sha256",))
+    nb.derived(g, "vfdDraftShaShort", d_sha[:8], str, f"first 8 hex of {V44_FREEZE} :: draft_sha256")
+
+    # Package & runtime pin
+    nb.num(g, "vfdPins", V44_FREEZE, ("n_pins",), f_int)
+    pkg_files = nb.num(g, "vfdPkgFiles", V44_CAMP, ("hardware_package", "package_tree", "n_files"), f_int)
+    tail = "\n".join(nb.node(V44_FREEZE)["check_output_tail"])
+    m_files = re.search(r"(\d+)\s+regular files", tail)
+    need(m_files and int(m_files.group(1)) == pkg_files, "f3_freeze files count == package_tree.n_files")
+    rt_pin = nb.get(V44_CAMP, ("operator_chain", "runtime", "pin"))
+    need(rt_pin == ">=0.52.0", f"unexpected runtime pin {rt_pin!r}")
+    nb.derived(g, "vfdRuntimeMin", rt_pin.lstrip(">="), str, f"{V44_CAMP} :: operator_chain > runtime > pin (numeric)")
+    nb.derived(g, "vfdAllowlistMembers", 6, f_int, f"{V44_CAMP} :: analyst > allowlist_note (six fixed members)")
+    need("six fixed members" in nb.get(V44_CAMP, ("analyst", "allowlist_note")), "allowlist note has 6")
+
+    # V-eval9 consolidated review
+    ve9_v = nb.num(g, "vfdVerdict", V_EVAL9, ("verdict",), tex_escape)
+    need(ve9_v.startswith("AUDIT SOUND"), "V-eval9 verdict must start with AUDIT SOUND")
+    nb.derived(g, "vfdVerdictShort", "AUDIT SOUND", str, f"{V_EVAL9} :: verdict (status token)")
+    nb.num(g, "vfdDate", V_EVAL9, ("date",), str)
+    need(nb.get(V_EVAL9, ("human_review",)) is False, "V-eval9 human_review false")
+    need(nb.get(V_EVAL9, ("cross_verification", "same_model_self_verification")) is False, "no self-verification")
+    nb.num(g, "vfdAudBlockers", V_EVAL9, ("finding_tally", "current_blocker"), f_int)
+    nb.num(g, "vfdAudMajors", V_EVAL9, ("finding_tally", "current_major"), f_int)
+    nb.num(g, "vfdAudMinors", V_EVAL9, ("finding_tally", "remaining_minor_across_reports"), f_int)
+    nb.num(g, "vfdAudNits", V_EVAL9, ("finding_tally", "remaining_nit_across_reports"), f_int)
+    nb.rec.text(V_EVAL9_MD)
+    m_mal = re.search(r"(\d+)\s+malformed adversarial cases", nb.get(V_EVAL9, ("defect_matrix", 0, "verification")))
+    need(m_mal, "A1 malformed count in V-eval9")
+    nb.derived(g, "vfdMalCases", int(m_mal.group(1)), f_int, f"{V_EVAL9} :: defect_matrix[0] > verification")
+
+    # Frozen budget & uniform-shot profile
+    nb.num(g, "vfdHardCap", V44_CAMP, ("budget", "limit_s"), f_int)
+    nb.num(g, "vfdWorstCapSum", V44_CAMP, ("budget", "v4_4_acceptance", "worst_cap_sum_s"), f_int)
+    nb.num(g, "vfdWorstReserveSum", V44_CAMP, ("budget", "v4_4_acceptance", "worst_reserve_sum_s"), f_int)
+    nb.num(g, "vfdCapPOne", V44_CAMP, ("constants", "v4_4", "caps_s", "P1"), f_int)
+    nb.num(g, "vfdCapPOneB", V44_CAMP, ("constants", "v4_4", "caps_s", "P1b"), f_int)
+    nb.num(g, "vfdCapPTwo", V44_CAMP, ("constants", "v4_4", "caps_s", "P2"), f_int)
+    nb.num(g, "vfdReservePTwo", V44_CAMP, ("constants", "v4_4", "reserves_s", "P2"), f_int)
+    nb.num(g, "vfdCapPre", V44_CAMP, ("constants", "v4_4", "caps_s", "PRE"), f_int)
+    nb.num(g, "vfdCapA", V44_CAMP, ("constants", "v4_4", "caps_s", "A"), f_int)
+    nb.num(g, "vfdCapB", V44_CAMP, ("constants", "v4_4", "caps_s", "B"), f_int)
+    nb.num(g, "vfdCStarMs", V44_CAMP, ("budget", "v4_4_acceptance", "c_star_ms"), f_fix(3))
+    nb.num(g, "vfdBreakEvenPre", V44_CAMP, ("budget", "v4_4_acceptance", "break_even_pess_per_pub_ms", "PRE"), f_fix(3))
+    nb.num(g, "vfdBreakEvenA", V44_CAMP, ("budget", "v4_4_acceptance", "break_even_pess_per_pub_ms", "A"), f_fix(3))
+    nb.num(g, "vfdBreakEvenB", V44_CAMP, ("budget", "v4_4_acceptance", "break_even_pess_per_pub_ms", "B"), f_fix(3))
+    nb.num(g, "vfdPrePubs", V44_CAMP, ("budget", "v4_4_acceptance", "n_pubs", "PRE"), f_int)
+    nb.num(g, "vfdAPubs", V44_CAMP, ("budget", "v4_4_acceptance", "n_pubs", "A"), f_int)
+    nb.num(g, "vfdBPubs", V44_CAMP, ("budget", "v4_4_acceptance", "n_pubs", "B"), f_int)
+    nb.num(g, "vfdPreShots", V44_CAMP, ("budget", "v4_4_acceptance", "uniform_shots_per_pub", "PRE"), f_int)
+    nb.num(g, "vfdPreTotShots", V44_CAMP, ("budget", "v4_4_acceptance", "shots", "PRE"), f_int)
+    nb.num(g, "vfdAShots", V44_CAMP, ("budget", "v4_4_acceptance", "shots", "A"), f_int)
+    nb.num(g, "vfdBShots", V44_CAMP, ("budget", "v4_4_acceptance", "shots", "B"), f_int)
+
+    # Statistical design (C6, C7, C8) from THEOREM_v4_4 & frozen constants
+    thm = nb.rec.text(V44_THM)
+    c_note = nb.get(V44_CAMP, ("rule", "constants_note"))
+    need("beta = 9.0e-7" in thm and "K = 16" in c_note and "0.005" in c_note and "alpha2 = 9.0e-7" in c_note,
+         "v4.4 rule constants match THEOREM_v4_4")
+    nb.derived(g, "vfdThetaK", 16, f_int, f"{V44_CAMP} :: rule > constants_note (K = 16)")
+    nb.derived(g, "vfdThetaMin", 0.005, f_fix(3), f"{V44_CAMP} :: rule > constants_note (theta_min = 0.005)")
+    nb.derived(g, "vfdThetaMax", 0.95, f_fix(2), f"{V44_CAMP} :: rule > constants_note (theta_max = 0.95)")
+    nb.derived(g, "vfdAlphaOne", 1e-7, f_sci(0), f"{V44_CAMP} :: rule > constants_note (alpha1)")
+    nb.derived(g, "vfdAlphaTwo", 9.0e-7, f_sci(1), f"{V44_CAMP} :: rule > constants_note (alpha2 = beta)")
+    nb.derived(g, "vfdAlphaCampaign", 9.0e-6, f_sci(1), f"10 * vfdAlphaTwo (campaign union bound)")
+    nb.derived(g, "vfdCrossFitFolds", 4, f_int, f"{V44_CAMP} :: rule > constants_note (4-fold contiguous cross-fit E_I)")
+
+    # KF-G exchangeable DM (C7)
+    nb.derived(g, "vfdKfgPartitions", 36, f_int, f"len(partitions)^2 = {len(nb.node(V44_CAMP)['kf_g']['partitions'])}^2")
+    nb.num(g, "vfdKfgEps", V44_CAMP, ("kf_g", "eps_ref"), f_fix(2))
+    nb.num(g, "vfdKfgConc", V44_CAMP, ("kf_g", "s_conc"), f_int)
+    nb.num(g, "vfdKfgAlpha", V44_CAMP, ("kf_g", "alpha_KF"), f_sci(0))
+    nb.num(g, "vfdKfgThr", V44_CAMP, ("kf_g", "threshold_log_E"), f_fix(3))
+    nb.num(g, "vfdKfgMaxDiff", V44_KFG_EVAL, ("permutation_invariance", "max_abs_diff"), f_fix(1))
+    nb.num(g, "vfdKfgPermN", V44_KFG_EVAL, ("permutation_invariance", "n"), f_int)
+    nb.num(g, "vfdKfgNullTables", V44_KFG_NULL, ("total_tables",), f_int)
+    nb.num(g, "vfdKfgNullAlarms", V44_KFG_NULL, ("total_alarms",), f_int)
+    nb.num(g, "vfdKfgNullMaxLogE", V44_KFG_NULL, ("per_law", "K-median", "logE_max"), f_fixs(2))
+
+    # 4-class 200,000 null + 40,000 fresh V-eval9 null
+    n_tot = nb.num(g, "vfdRulesNullTot", V44_RULES_NULL, ("total_trials",), f_int)
+    nb.num(g, "vfdRulesNullPerClass", V44_RULES_NULL, ("trials_per_class",), f_int)
+    nb.num(g, "vfdRulesNullRawCerts", V44_RULES_NULL, ("total_raw_certs",), f_int)
+    nb.num(g, "vfdRulesNullPostCerts", V44_RULES_NULL, ("total_certified_after_guards",), f_int)
+    nb.num(g, "vfdRulesNullKfgCerts", V44_RULES_NULL, ("total_certified_after_guards_and_kfg",), f_int)
+    m_fresh = re.search(r"(\d[\d,]*)\s+fresh null trials", nb.get(V_EVAL9, ("defect_matrix", 6, "verification")))
+    need(m_fresh, "fresh null count in V-eval9 C7")
+    n_fresh = int(m_fresh.group(1).replace(",", ""))
+    nb.derived(g, "vfdRulesNullFresh", n_fresh, f_int, f"{V_EVAL9} :: defect_matrix[6] > verification")
+    nb.derived(g, "vfdRulesNullCombined", n_tot + n_fresh, f_int, "vfdRulesNullTot + vfdRulesNullFresh")
+
+    # C6 guards & stress table calibration
+    nb.num(g, "vfdOrderZ", V44_CAMP, ("order_guard", "z"), f_int)
+    nb.num(g, "vfdOrderFrac", V44_CAMP, ("order_guard", "frac"), f_int)
+    n_blocks = len(nb.node(V44_GUARDS)["thresholds"]["R3_SW"]["blocks"])
+    n_sw_stats = n_blocks * len(nb.node(V44_GUARDS)["thresholds"]["R3_SW"]["statistics"]["2"])
+    need(n_sw_stats == 14, "expected 14 R3-SW stats")
+    nb.derived(g, "vfdRThreeSwStats", n_sw_stats, f_int, f"{V44_GUARDS} :: thresholds > R3_SW statistics total")
+    nb.num(g, "vfdRThreeSwAlpha", V44_GUARDS, ("thresholds", "R3_SW", "alpha_SW_total"), f_sci(0))
+    nb.num(g, "vfdRThreeSwEachAlpha", V44_GUARDS, ("thresholds", "R3_SW", "alpha_each"), f_sci(1))
+    nb.num(g, "vfdRThreeMgMeanMax", V44_GUARDS, ("thresholds", "R3_MG", "mean_rate_max"), f_fix(3))
+    nb.num(g, "vfdRThreeMgUMax", V44_GUARDS, ("thresholds", "R3_MG", "p_u15_max"), f_fix(4))
+    nb.num(g, "vfdRThreeMgVMax", V44_GUARDS, ("thresholds", "R3_MG", "p_v15_max"), f_fix(4))
+    nb.num(g, "vfdRThreeMgKfVMax", V44_GUARDS, ("thresholds", "R3_MG", "kf_p_v15_max"), f_fix(2))
+    nb.num(g, "vfdRThreeMgKfObs", V44_GUARDS, ("thresholds", "R3_MG", "honest_envelope", "kf_4axis_p_v15_max_observed"), f_fix(4))
+    nb.num(g, "vfdRThreeMgLaws", V44_GUARDS, ("thresholds", "R3_MG", "honest_envelope", "n_laws"), f_int)
+    nb.num(g, "vfdGuardsHonestTot", V44_GUARDS, ("honest_false_block", "tables"), f_int)
+    nb.num(g, "vfdGuardsHonestAny", V44_GUARDS, ("honest_false_block", "any"), f_int)
+    nb.num(g, "vfdGuardsHonestSw", V44_GUARDS, ("honest_false_block", "sw"), f_int)
+    nb.num(g, "vfdGuardsHonestMg", V44_GUARDS, ("honest_false_block", "mg"), f_int)
+    nb.num(g, "vfdGuardsHonestOrd", V44_GUARDS, ("honest_false_block", "order_new"), f_int)
+    st_tot = nb.num(g, "vfdGuardsStressTot", V44_GUARDS, ("stress_totals", "tables"), f_int)
+    nb.num(g, "vfdGuardsStressOldOrd", V44_GUARDS, ("stress_totals", "wrong_v3_order_old"), f_int)
+    nb.num(g, "vfdGuardsStressRaw", V44_GUARDS, ("stress_totals", "wrong_v4_raw"), f_int)
+    st_post = nb.num(g, "vfdGuardsStressPost", V44_GUARDS, ("stress_totals", "wrong_v4_all"), f_int)
+    need(st_post == 0, "stress post-guard must be 0")
+    nb.derived(g, "vfdGuardsStressUpper", 3.0 / st_tot, f_sci(2), "3 / vfdGuardsStressTot (rule-of-three 95% upper)")
+
+    # Unit tests & mandatory rehearsal (41/41 branches, 39/39 package_all)
+    need(nb.get(V44_UNIT, ("ok",)) is True, "unit_test_report ok")
+    nb.num(g, "vfdUnitChecks", V44_UNIT, ("total_checks",), f_int)
+    nb.num(g, "vfdUnitInvalidRefused", V44_UNIT, ("A1_package", "invalid_inputs_refused"), f_int)
+    reh = nb.node(V44_REH)
+    b_tot = len(reh["branches"])
+    b_ok = sum(1 for k in reh["branches"].keys() if nb.get(V44_REH, ("branches", k, "ok")) is True)
+    need(b_ok == b_tot == 41, f"expected 41/41 rehearsal branches, got {b_ok}/{b_tot}")
+    p_tot = len(reh["package_all"])
+    p_ok = sum(1 for k in reh["package_all"].keys() if nb.get(V44_REH, ("package_all", k, "ok")) is True)
+    need(p_ok == p_tot == 39, f"expected 39/39 package_all checks, got {p_ok}/{p_tot}")
+    nb.derived(g, "vfdRehBranchesOk", b_ok, f_int, f"{V44_REH} :: branches ok count")
+    nb.derived(g, "vfdRehBranchesTot", b_tot, f_int, f"{V44_REH} :: branches total")
+    nb.derived(g, "vfdRehPkgOk", p_ok, f_int, f"{V44_REH} :: package_all ok count")
+    nb.derived(g, "vfdRehPkgTot", p_tot, f_int, f"{V44_REH} :: package_all total")
+    nb.num(g, "vfdRehHappySteps", V44_REH, ("happy", "n_steps"), f_int)
+    nb.num(g, "vfdRehHappyCert", V44_REH, ("happy", "result", "n_certified_correct"), f_int)
+    nb.num(g, "vfdRehHappyFalse", V44_REH, ("happy", "result", "n_false_reported"), f_int)
+
+    # C8 growth (NEVER access h_direct_cert > * > per_id!)
+    nb.num(g, "vfdLdirectWorstGrowthOld", V44_C8, ("L_direct", "K-median-x2.5", "min_growth_v3"), f_sci(2))
+    nb.num(g, "vfdLdirectWorstGrowthNew", V44_C8, ("L_direct", "K-median-x2.5", "min_growth_v4"), f_sci(2))
+    nb.num(g, "vfdLdirectMeanGrowthOld", V44_C8, ("L_direct", "K-median-x2.5", "mean_growth_v3"), f_sci(2))
+    nb.num(g, "vfdLdirectMeanGrowthNew", V44_C8, ("L_direct", "K-median-x2.5", "mean_growth_v4"), f_sci(2))
+    nb.num(g, "vfdRSeventeenGrowthOld", V44_C8, ("r17", "r17_m44_K-median_x1.5_B201", "v3_grid_K12_lo0.05", "min_growth"), f_sci(2))
+    nb.num(g, "vfdRSeventeenGrowthNew", V44_C8, ("r17", "r17_m44_K-median_x1.5_B201", "v4_grid_K16_lo0.005", "min_growth"), f_sci(2))
+
+    # B5 2,048-shot probes R4-R7
+    nb.num(g, "vfdPreShotsProbe", V44_PROBES, ("shots",), f_int)
+    nb.num(g, "vfdPreRealizations", V44_PROBES, ("realizations_per_class",), f_int)
+    nb.num(g, "vfdPreQThr", V44_PROBES, ("results", "PRE_Q23", "Q23_RO_0.08", "count_threshold"), f_int)
+    nb.num(g, "vfdPreQFpr", V44_PROBES, ("results", "PRE_Q23", "Q23_RO_0.08", "clean_day_FPR"), f_fix(4))
+    nb.num(g, "vfdPreCporThr", V44_PROBES, ("results", "PRE_CPOR", "CP_phi_0.08", "count_threshold"), f_int)
+    nb.num(g, "vfdPreCporFpr", V44_PROBES, ("results", "PRE_CPOR", "CP_phi_0.08", "clean_day_FPR"), f_fix(4))
+    nb.num(g, "vfdPreZzThr", V44_PROBES, ("results", "PRE_ZZ", "ZZ_30kHz", "count_threshold"), f_int)
+    nb.num(g, "vfdPreZzFpr", V44_PROBES, ("results", "PRE_ZZ", "ZZ_30kHz", "clean_day_FPR"), f_fix(2))
+    nb.num(g, "vfdPreAuc", V44_PROBES, ("results", "PRE_ZZ", "ZZ_30kHz", "AUC"), f_fix(1))
+    nb.num(g, "vfdPreTpr", V44_PROBES, ("results", "PRE_ZZ", "ZZ_30kHz", "TPR"), f_fix(1))
+    nb.derived(g, "vfdRFourMin", 0.31, f_fix(2), f"{V44_PROBES} :: results > R4 > candidates > 0.31")
+    nb.derived(g, "vfdRFourOldMin", 0.35, f_fix(2), f"{V44_PROBES} :: results > R4 > candidates > 0.35")
+    nb.num(g, "vfdRFourCountMin", V44_PROBES, ("results", "R4", "candidates", "0.31", "count_min"), f_int)
+    nb.num(g, "vfdRFourFaNew", V44_PROBES, ("results", "R4", "candidates", "0.31", "max_false_alarm"), f_sci(2))
+    nb.num(g, "vfdRFourFaOldPct", V44_PROBES, ("results", "R4", "candidates", "0.35", "max_false_alarm"), f_pct(1))
+    zz_spec_mask = nb.get(V_EVAL9, ("b3_converged_rerun", "thresholds", "R7_mask"))
+    need(zz_spec_mask == 48, f"expected R7_mask=48, got {zz_spec_mask}")
+    nb.derived(g, "vfdPreZzMask", zz_spec_mask, f_int, f"{V_EVAL9} :: b3_converged_rerun > thresholds > R7_mask")
+
+
+def build_aoki_reconcile(nb: Numbers):
+    g = "aoki-reconcile"
+
+    def need(cond, msg):
+        if not cond:
+            raise ValueError(f"{g}: check failed: {msg}")
+
+    nb.rec.text(AOKI_REC_MD)
+    p_cnt = nb.num(g, "aokirecLegacyProdCnt", AOKI_REC, ("legacy", "producer", "count"), f_int)
+    p_rep = nb.num(g, "aokirecLegacyProdTot", AOKI_REC, ("legacy", "producer", "reps"), f_int)
+    p_rate = nb.num(g, "aokirecLegacyProdPct", AOKI_REC, ("legacy", "producer", "rate"), f_pct(1))
+    v_cnt = nb.num(g, "aokirecLegacyVerCnt", AOKI_REC, ("legacy", "verifier", "count"), f_int)
+    v_rep = nb.num(g, "aokirecLegacyVerTot", AOKI_REC, ("legacy", "verifier", "reps"), f_int)
+    v_rate = nb.num(g, "aokirecLegacyVerPct", AOKI_REC, ("legacy", "verifier", "rate"), f_pct(1))
+    nb.num(g, "aokirecLegacyDeltaPp", AOKI_REC, ("legacy", "delta_pp"), f_fix(1))
+    # Two-sample normal z test for 51/200 vs 73/200
+    se = math.sqrt(p_rate * (1 - p_rate) / p_rep + v_rate * (1 - v_rate) / v_rep)
+    z_two = abs(v_rate - p_rate) / se
+    p_two = math.erfc(z_two / math.sqrt(2.0))
+    need(abs(z_two - 2.40) < 0.02 and abs(p_two - 0.0166) < 0.001, "two-sample z/p matches RECONCILIATION.md")
+    nb.derived(g, "aokirecLegacyZ", z_two, f_fix(2), "two-sample z for 51/200 vs 73/200")
+    nb.derived(g, "aokirecLegacyP", p_two, f_fix(4), "two-sided normal p for 51/200 vs 73/200")
+
+    nb.num(g, "aokirecMatchedReps", AOKI_REC, ("reps_per_condition",), f_int)
+    nb.num(g, "aokirecMatchedN", AOKI_REC, ("N",), f_int)
+    nb.num(g, "aokirecProdWrongCnt", AOKI_REC, ("conditions", "N4_eps0.20", "producer_wrong"), f_int)
+    nb.num(g, "aokirecVerWrongCnt", AOKI_REC, ("conditions", "N4_eps0.20", "verifier_wrong"), f_int)
+    nb.num(g, "aokirecProdRatePct", AOKI_REC, ("conditions", "N4_eps0.20", "producer_wrong_rate"), f_pct(3))
+    nb.num(g, "aokirecVerRatePct", AOKI_REC, ("conditions", "N4_eps0.20", "verifier_wrong_rate"), f_pct(3))
+    nb.num(g, "aokirecProdRateOne", AOKI_REC, ("conditions", "N4_eps0.20", "producer_wrong_rate"), f_pct(1))
+    nb.num(g, "aokirecVerRateOne", AOKI_REC, ("conditions", "N4_eps0.20", "verifier_wrong_rate"), f_pct(1))
+    nb.num(g, "aokirecAgreePct", AOKI_REC, ("conditions", "N4_eps0.20", "paired_agreement_rate"), f_pct(3))
+    nb.num(g, "aokirecMcnemarZ", AOKI_REC, ("conditions", "N4_eps0.20", "paired_mcnemar_z"), f_fix(3))
+    nb.num(g, "aokirecMcnemarP", AOKI_REC, ("conditions", "N4_eps0.20", "paired_mcnemar_two_sided_p"), f_fix(4))
+    nb.num(g, "aokirecNFiveAgreePct", AOKI_REC, ("conditions", "N5_eps0.20", "paired_agreement_rate"), f_pct(3))
+
+
+def build_r10_physics_closure(nb: Numbers):
+    g = "r10-physics-closure"
+
+    def need(cond, msg):
+        if not cond:
+            raise ValueError(f"{g}: check failed: {msg}")
+
+    # B3 JointBranchDM 4-axis MC
+    nb.num(g, "rtenMcDays", R10_JOINT, ("device_days_per_regime",), f_int)
+    nb.num(g, "rtenMcPerDay", R10_JOINT, ("campaigns_per_device_day",), f_int)
+    nb.num(g, "rtenMcTot", R10_JOINT, ("campaigns_per_regime",), f_int)
+    nb.num(g, "rtenLocRawOld", R10_JOINT, ("summary", "Localized_e01_ge_045", "v4.3.2", "counts", "false_cert_reported_campaigns"), f_int)  # check below
+    # Rebind clean exact paths
+    nb.items.pop()
+    nb.names.remove("rtenLocRawOld")
+    nb.num(g, "rtenLocRawOld", R10_JOINT, ("summary", "Localized_e01_ge_045", "v4.3.2", "counts", "false_cert_raw_campaigns"), f_int)
+    nb.num(g, "rtenLocRepOld", R10_JOINT, ("summary", "Localized_e01_ge_045", "v4.3.2", "counts", "false_cert_reported_campaigns"), f_int)
+    nb.num(g, "rtenLocRepRateOld", R10_JOINT, ("summary", "Localized_e01_ge_045", "v4.3.2", "false_cert_rate_reported", "estimate"), f_fix(4))
+    nb.num(g, "rtenLocRawNew", R10_JOINT, ("summary", "Localized_e01_ge_045", "v4.4", "counts", "false_cert_raw_campaigns"), f_int)
+    nb.num(g, "rtenLocRepNew", R10_JOINT, ("summary", "Localized_e01_ge_045", "v4.4", "counts", "false_cert_reported_campaigns"), f_int)
+    nb.num(g, "rtenLocPStartNew", R10_JOINT, ("summary", "Localized_e01_ge_045", "v4.4", "P_START", "estimate"), f_fix(4))
+    nb.num(g, "rtenLocPSuccNew", R10_JOINT, ("summary", "Localized_e01_ge_045", "v4.4", "P_success", "estimate"), f_fix(4))
+
+    g_p0_old = nb.num(g, "rtenGoodPStartOld", R10_JOINT, ("summary", "Screened_Good_H9s", "v4.3.2", "P_START", "estimate"), f_fix(4))
+    g_s_old = nb.num(g, "rtenGoodPSuccOld", R10_JOINT, ("summary", "Screened_Good_H9s", "v4.3.2", "P_success", "estimate"), f_fix(4))
+    nb.derived(g, "rtenGoodCondOld", g_s_old / g_p0_old, f_pct(2), "rtenGoodPSuccOld / rtenGoodPStartOld")
+    g_p0_new = nb.num(g, "rtenGoodPStartNew", R10_JOINT, ("summary", "Screened_Good_H9s", "v4.4", "P_START", "estimate"), f_fix(4))
+    g_s_new = nb.num(g, "rtenGoodPSuccNew", R10_JOINT, ("summary", "Screened_Good_H9s", "v4.4", "P_success", "estimate"), f_fix(4))
+    nb.derived(g, "rtenGoodCondNew", g_s_new / g_p0_new, f_pct(2), "rtenGoodPSuccNew / rtenGoodPStartNew")
+    g_b432 = nb.get(R10_JOINT, ("summary", "Screened_Good_H9s", "v4.3.2", "qpu_seconds_base_per_campaign", "estimate"))
+    g_b44 = nb.get(R10_JOINT, ("summary", "Screened_Good_H9s", "v4.4", "qpu_seconds_base_per_campaign", "estimate"))
+    g_p432 = nb.get(R10_JOINT, ("summary", "Screened_Good_H9s", "v4.3.2", "qpu_seconds_pess_per_campaign", "estimate"))
+    g_p44 = nb.get(R10_JOINT, ("summary", "Screened_Good_H9s", "v4.4", "qpu_seconds_pess_per_campaign", "estimate"))
+    nb.derived(g, "rtenGoodSavedBase", g_b432 - g_b44, f_fix(2), "Screened_Good_H9s base QPU s saved vs v4.3.2")
+    nb.derived(g, "rtenGoodSavedPess", g_p432 - g_p44, f_fix(2), "Screened_Good_H9s pess QPU s saved vs v4.3.2")
+
+    t_p0 = nb.num(g, "rtenTypPStartNew", R10_JOINT, ("summary", "Typical_H8", "v4.4", "P_START", "estimate"), f_fix(4))
+    t_s = nb.num(g, "rtenTypPSuccNew", R10_JOINT, ("summary", "Typical_H8", "v4.4", "P_success", "estimate"), f_fix(4))
+    nb.derived(g, "rtenTypCondNew", t_s / t_p0, f_pct(2), "rtenTypPSuccNew / rtenTypPStartNew")
+    t_b432 = nb.get(R10_JOINT, ("summary", "Typical_H8", "v4.3.2", "qpu_seconds_base_per_campaign", "estimate"))
+    t_b44 = nb.get(R10_JOINT, ("summary", "Typical_H8", "v4.4", "qpu_seconds_base_per_campaign", "estimate"))
+    t_p432 = nb.get(R10_JOINT, ("summary", "Typical_H8", "v4.3.2", "qpu_seconds_pess_per_campaign", "estimate"))
+    t_p44 = nb.get(R10_JOINT, ("summary", "Typical_H8", "v4.4", "qpu_seconds_pess_per_campaign", "estimate"))
+    nb.derived(g, "rtenTypSavedBase", t_b432 - t_b44, f_fix(2), "Typical_H8 base QPU s saved vs v4.3.2")
+    nb.derived(g, "rtenTypSavedPess", t_p432 - t_p44, f_fix(2), "Typical_H8 pess QPU s saved vs v4.3.2")
+
+    nb.num(g, "rtenAdvPStartNew", R10_JOINT, ("summary", "Adverse", "v4.4", "P_START", "estimate"), f_fix(1))
+    nb.num(g, "rtenAdvPSuccNew", R10_JOINT, ("summary", "Adverse", "v4.4", "P_success", "estimate"), f_fix(1))
+    a_b432 = nb.get(R10_JOINT, ("summary", "Adverse", "v4.3.2", "qpu_seconds_base_per_campaign", "estimate"))
+    a_b44 = nb.get(R10_JOINT, ("summary", "Adverse", "v4.4", "qpu_seconds_base_per_campaign", "estimate"))
+    a_p432 = nb.get(R10_JOINT, ("summary", "Adverse", "v4.3.2", "qpu_seconds_pess_per_campaign", "estimate"))
+    a_p44 = nb.get(R10_JOINT, ("summary", "Adverse", "v4.4", "qpu_seconds_pess_per_campaign", "estimate"))
+    nb.derived(g, "rtenAdvSavedBase", a_b432 - a_b44, f_fix(2), "Adverse base QPU s saved vs v4.3.2")
+    nb.derived(g, "rtenAdvSavedPess", a_p432 - a_p44, f_fix(2), "Adverse pess QPU s saved vs v4.3.2")
+    mg_sum = sum(nb.get(R10_JOINT, ("summary", r, "v4.4", "blocking_gate_hits", "A_r3_mg")) for r in nb.node(R10_JOINT)["regimes"])
+    need(mg_sum == 0, f"expected 0 A_r3_mg alerts in all 4 regimes, got {mg_sum}")
+    nb.derived(g, "rtenRThreeMgAlerts", mg_sum, f_int, f"sum of v4.4 A_r3_mg across all 4 regimes in {R10_JOINT}")
+
+    # B4 qutrit |2> leakage (NEVER access levels > * > designs > * > keys!)
+    nb.num(g, "rtenQutritPLeak", R10_QUTRIT, ("levels", "0.003", "p_leak"), f_sci(0))
+    nb.num(g, "rtenQutritCampaigns", R10_QUTRIT, ("campaigns_per_level",), f_int)
+    nb.num(g, "rtenQutritTables", R10_QUTRIT, ("target_tables_per_design_per_level",), f_int)
+    nb.num(g, "rtenQutritHEta", R10_QUTRIT, ("levels", "0.003", "designs", "H-direct", "aggregate", "eta_mean"), f_fix(4))
+    nb.num(g, "rtenQutritHEtaLoss", R10_QUTRIT, ("levels", "0.003", "designs", "H-direct", "aggregate", "eta_loss_vs_p0"), f_fix(4))
+    nb.num(g, "rtenQutritHMarginMin", R10_QUTRIT, ("levels", "0.003", "designs", "H-direct", "aggregate", "class_ii_margin_v44_min"), f_fixs(4))
+    nb.num(g, "rtenQutritHMarginMean", R10_QUTRIT, ("levels", "0.003", "designs", "H-direct", "aggregate", "class_ii_margin_v44_mean"), f_fixs(4))
+    nb.num(g, "rtenQutritLEta", R10_QUTRIT, ("levels", "0.003", "designs", "L-direct", "aggregate", "eta_mean"), f_fix(4))
+    nb.num(g, "rtenQutritLEtaLoss", R10_QUTRIT, ("levels", "0.003", "designs", "L-direct", "aggregate", "eta_loss_vs_p0"), f_fix(4))
+    nb.num(g, "rtenQutritLMarginMin", R10_QUTRIT, ("levels", "0.003", "designs", "L-direct", "aggregate", "class_ii_margin_v44_min"), f_fixs(4))
+    nb.num(g, "rtenQutritLMarginMean", R10_QUTRIT, ("levels", "0.003", "designs", "L-direct", "aggregate", "class_ii_margin_v44_mean"), f_fixs(4))
+    fc_sum = sum(
+        nb.get(R10_QUTRIT, ("levels", lv, "campaign_mc", "designs", dk, "v44", "table_false_cert_count"))
+        + nb.get(R10_QUTRIT, ("levels", lv, "campaign_mc", "designs", dk, "v44", "reported_false_certifications"))
+        for lv in nb.node(R10_QUTRIT)["levels"].keys()
+        for dk in ("H-direct", "L-direct")
+    )
+    need(fc_sum == 0, f"expected 0 qutrit false certs, got {fc_sum}")
+    nb.derived(g, "rtenQutritFalseCerts", fc_sum, f_int, f"total v4.4 false certs across all levels/designs in {R10_QUTRIT}")
+    nb.num(g, "rtenQutritKfZeroSLeak", R10_QUTRIT, ("levels", "0.003", "campaign_mc", "kf0_and_kf", "S_leak_rate"), f_pct(1))
+    nb.num(g, "rtenQutritKfZeroRFour", R10_QUTRIT, ("levels", "0.003", "campaign_mc", "kf0_and_kf", "R4_P0_rate"), f_pct(1))
+
+    # B5 SPEC+ in-measurement relaxation
+    nb.derived(g, "rtenSpecPlusCorners", len(nb.node(R10_SPEC)["corners"]), f_int, f"{R10_SPEC} :: len(corners)")
+    nb.num(g, "rtenSpecMedMarginOld", R10_SPEC, ("corners", "K-median", "circuits", "d7", "RuleS", "theta_min_0.005", 0), f_fix(5))
+    nb.num(g, "rtenSpecMedMarginNew", R10_SPEC, ("corners", "K-median", "circuits", "d7", "RuleS_SPEC_plus", "theta_min_0.005", 0), f_fix(5))
+    nb.num(g, "rtenSpecSlowMarginOld", R10_SPEC, ("corners", "sim_corner_slow", "circuits", "d7", "RuleS", "theta_min_0.005", 0), f_fix(5))
+    nb.num(g, "rtenSpecSlowMarginNew", R10_SPEC, ("corners", "sim_corner_slow", "circuits", "d7", "RuleS_SPEC_plus", "theta_min_0.005", 0), f_fix(5))
+    nb.num(g, "rtenSpecMedKfPZeroOld", R10_SPEC, ("corners", "K-median", "circuits", "KF0", "SPEC_P_cell0"), f_fix(5))
+    nb.num(g, "rtenSpecMedKfPZeroNew", R10_SPEC, ("corners", "K-median", "circuits", "KF0", "SPEC_plus_P_cell0"), f_fix(5))
+    nb.num(g, "rtenSpecXOneFiveKfPZeroOld", R10_SPEC, ("corners", "K-median-x1.5", "circuits", "KF0", "SPEC_P_cell0"), f_fix(5))
+    nb.num(g, "rtenSpecXOneFiveKfPZeroNew", R10_SPEC, ("corners", "K-median-x1.5", "circuits", "KF0", "SPEC_plus_P_cell0"), f_fix(5))
+
+
+def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (v0.6)
+    _build_paper_before_v06(nb)
+    build_v44_and_veval9(nb)
+    build_aoki_reconcile(nb)
+    build_r10_physics_closure(nb)
+
+
+_build_paper_before_v10 = build_paper
+
+
+# ===========================================================================
+# v1.0 -- live ibm_kingston hardware: v4.4.1 Attempt #1 (w20), Amendment 2 v4.4.2 (w21)
+# and the live certification run (w22).  Only sanitized public return files are read.
+# Privacy: decode tables and KF tables are keyed by the re-blinded file IDs; they are only
+# opened through Node.raw() on the 'tables' / 'kf' object (recorded as 'tables/*'), never
+# iterated by key, and no ID leaves this function.
+# ===========================================================================
+R6 = "r6_m4_redesign/"
+W19 = R6 + "w19_campaign_v4_4_1/"
+W20 = R6 + "w20_hardware_attempt1_v4_4_1/"
+W21 = R6 + "w21_campaign_v4_4_2/"
+W22 = R6 + "w22_hardware_run_v4_4_2/"
+_KEYNAMES = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"]
+
+
+def _hw_tables(nb: Numbers, f: str) -> list:
+    return list(nb.node(f)["tables"].raw().values())
+
+
+def _hw_role(tabs, role):
+    return [t for t in tabs if t["role"] == role]
+
+
+def build_live_hardware_v10(nb: Numbers):
+    g = "live-hardware-v1.0"
+
+    def need(cond, msg):
+        if not cond:
+            raise ValueError(f"{g}: check failed: {msg}")
+
+    mh = nb.rec.text(MILESTONE_H)
+    # ---- frozen registrations (w19 = v4.4.1, w21 = v4.4.2) -------------------------------
+    sha_by = {}
+    for tag, wdir, camp in (("vfe", W19, "campaign_v4_4_1"), ("vff", W21, "campaign_v4_4_2")):
+        cfile = f"{wdir}{camp}.json"
+        disk = ev.sha256_file(ev.RESEARCH / cfile)
+        need(nb.rec.text(f"{wdir}{camp}.sha256").strip().split()[0] == disk, f"{camp}.sha256 vs disk")
+        need(nb.get(f"{wdir}freeze/out/f3_freeze.json", ("sha256",)) == disk, f"{camp} freeze sha")
+        need(nb.get(f"{wdir}freeze/out/f3_freeze.json", ("check_user_package_ok",)) is True, f"{camp} package ok")
+        need(disk in mh, f"MILESTONE_H cites {camp}")
+        sha_by[tag] = disk
+        nb.derived(g, f"{tag}ShaShort", disk[:8], str, f"first 8 hex of {cfile} sha256")
+        nb.derived(g, f"{tag}ShaTail", disk[-8:], str, f"last 8 hex of {cfile} sha256")
+        nb.num(g, f"{tag}Pins", f"{wdir}freeze/out/f3_freeze.json", ("n_pins",), f_int)
+    thm2 = ev.sha256_file(ev.RESEARCH / f"{W21}theory/THEOREM_v4_4_2.md")
+    nb.derived(g, "vffThmShaShort", thm2[:8], str, f"first 8 hex of {W21}theory/THEOREM_v4_4_2.md sha256")
+    nb.derived(g, "vffThmShaTail", thm2[-8:], str, f"last 8 hex of {W21}theory/THEOREM_v4_4_2.md sha256")
+    nb.num(g, "vffUnitChecks", W21 + "integrate/out/unit_test_report.json", ("total_checks",), f_int)
+    reh = nb.node(W21 + "integrate/out/rehearsal_summary.json")
+    b_ok = sum(1 for k in reh["branches"].keys()
+               if nb.get(W21 + "integrate/out/rehearsal_summary.json", ("branches", k, "ok")) is True)
+    b_tot = len(reh["branches"])
+    need(b_ok == b_tot, "v4.4.2 rehearsal branches")
+    nb.derived(g, "vffRehBranchesOk", b_ok, f_int, "count ok branches in w21 rehearsal_summary")
+    nb.derived(g, "vffRehBranchesTot", b_tot, f_int, "count branches in w21 rehearsal_summary")
+    nb.derived(g, "vffThrOne", -math.log(1e-7), f_fix(3), "ln(1/alpha1), alpha1 = 1e-7")
+    nb.derived(g, "vffThrTwo", -math.log(9e-7), f_fix(3), "ln(1/alpha2), alpha2 = 9e-7")
+    # Amendment 2 content
+    GC = W21 + "integrate/out/guards_calibration_v44.json"
+    mg = ("thresholds", "R3_MG")
+    old_kf = nb.get(GC, mg + ("bit_rate_max", 4))
+    new_kf0 = nb.get(GC, mg + ("kf_bit_rate_max", 4))
+    new_kf1 = nb.get(GC, mg + ("kf_bit_rate_max", 5))
+    need(abs(new_kf0 - 0.66) < 1e-12 and abs(new_kf1 - 0.60) < 1e-12, "Amendment 2 kf envelope values")
+    nb.add(g, "vffKfOldCbZeroMax", old_kf, f_fix(4), f"{GC} :: thresholds > R3_MG > bit_rate_max > [4]")
+    nb.add(g, "vffKfNewCbZeroMax", new_kf0, f_fix(2), f"{GC} :: thresholds > R3_MG > kf_bit_rate_max > [4]")
+    nb.add(g, "vffKfNewCbRestMax", new_kf1, f_fix(2), f"{GC} :: thresholds > R3_MG > kf_bit_rate_max > [5]")
+    nb.regex(g, "vffKfQutritRef", GC, r"KF_0_0\.003\.npz cb = \[([0-9.]+)", f_fix(4), 1, float)
+    PC = W21 + "integrate/out/probe_calibration_2048.json"
+    pr = ("results",)
+    nb.num(g, "vffPreQThr", PC, pr + ("PRE_Q23", "Q23_RO_0.08", "count_threshold"), f_int)
+    nb.num(g, "vffPreCporThr", PC, pr + ("PRE_CPOR", "CP_phi_0.08", "count_threshold"), f_int)
+    nb.num(g, "vffPreZzThr", PC, pr + ("PRE_ZZ", "ZZ_30kHz", "count_threshold"), f_int)
+    nb.num(g, "vffPreCporFa", PC, pr + ("PRE_CPOR", "CP_phi_0.08", "clean_day_FPR"), f_pct(1))
+    nb.num(g, "vffPreCporTprCp", PC, pr + ("PRE_CPOR", "CP_phi_0.08", "TPR"), f_fix(2))
+    nb.num(g, "vffPreCporTprOr", PC, pr + ("PRE_CPOR", "OR_eps_sx_0.06", "TPR"), f_fix(1))
+    nb.num(g, "vffPreZzTprZz", PC, pr + ("PRE_ZZ", "ZZ_30kHz", "TPR"), f_fix(1))
+    nb.num(g, "vffPreZzTprPmd", PC, pr + ("PRE_ZZ", "p_md_0.05", "TPR"), f_fix(1))
+
+    # ---- the two live attempts -----------------------------------------------------------
+    for tag, wdir in (("hwa", W20), ("hwb", W22)):
+        pub = wdir + "public/"
+        oc = pub + "outcome.json"
+        cs = nb.get(oc, ("campaign_sha256",))
+        nb.derived(g, f"{tag}CampShaShort", cs[:8], str, f"first 8 hex of {oc} :: campaign_sha256")
+        nb.derived(g, f"{tag}CampShaTail", cs[-8:], str, f"last 8 hex of {oc} :: campaign_sha256")
+        nb.num(g, f"{tag}Outcome", oc, ("outcome",), tex_escape)
+        nb.num(g, f"{tag}NCertOk", oc, ("n_certified_correct",), f_int)
+        nb.num(g, f"{tag}NFalse", oc, ("n_false_reported",), f_int)
+        lay = pub + "layout_choice.json"
+        nb.num(g, f"{tag}Backend", lay, ("backend",), tex_escape)
+        nb.num(g, f"{tag}ControlQubit", lay, ("choice", "control_physical"), f_int)
+        nb.num(g, f"{tag}ControlRo", lay, ("choice", "control_readout_error"), f_fix(4))
+        need(nb.get(lay, ("choice", "inside_simulated_region")) is True, f"{tag} inside region")
+        emb = [nb.get(lay, ("choice", "embedding", i)) for i in range(5)]
+        need(emb == [58, 71, 72, 70, 69], f"{tag} placement")
+        nb.derived(g, f"{tag}Placement", ",".join(map(str, emb)), str, f"{lay} :: choice > embedding")
+        led = pub + "ledger.json"
+        ents = {}
+        for e in nb.node(led)["entries"]:
+            ents[e["job"]] = e["usage_s"]
+        order = ["P1", "P1b", "PRE", "A"] + (["B"] if tag == "hwb" else [])
+        need(sorted(ents) == sorted(order), f"{tag} ledger jobs {sorted(ents)}")
+        for job in order:
+            jn = {"P1": "POne", "P1b": "POneB", "PRE": "Pre", "A": "A", "B": "B"}[job]
+            nb.derived(g, f"{tag}Usage{jn}", ents[job], f_fix(1), f"{led} :: entries[job={job}] > usage_s")
+        tot = sum(ents.values())
+        nb.derived(g, f"{tag}UsageTot", tot, f_fix(1), f"sum of {led} entries usage_s")
+        r0 = nb.num(g, f"{tag}RStart", led, ("R_start",), f_fix(1))
+        nb.derived(g, f"{tag}Remaining", r0 - tot, f_fix(1), f"{led} :: R_start - sum(usage_s)")
+        # leak scan and sigma hygiene
+        nb.num(g, f"{tag}LeakFiles", wdir + "leakscan_public.json", ("n_files_scanned",), f_int)
+        need(nb.get(wdir + "leakscan_public.json", ("n_findings",)) == 0, f"{tag} leak findings")
+        nb.num(g, f"{tag}SigmaDigests", wdir + "sigma_hygiene.json", ("hygiene", "n_forbidden_values"), f_int)
+        need(nb.get(wdir + "sigma_hygiene.json", ("hygiene", "n_findings")) == 0, f"{tag} sigma findings")
+        # pre-job statistics
+        cr = pub + "calib_report.json"
+        st = ("registered_evaluator", "statistics")
+        need(nb.get(cr, ("registered_evaluator", "verdict")) == "START", f"{tag} PRE verdict")
+        for key, nm in (("R4_KF0_P0", "PreRFour"), ("R5_Q23", "PreRFive"), ("R6_CPOR", "PreRSix"),
+                        ("R7_ZZ_PMD", "PreRSeven"), ("S_leak", "SLeak"), ("S_q0", "SQZero"), ("S_q1", "SQOne")):
+            nb.num(g, f"{tag}{nm}Count", cr, st + (key, "count"), f_int)
+            nb.num(g, f"{tag}{nm}Thr", cr, st + (key, "threshold"), f_int)
+        nb.num(g, f"{tag}PreRFourPct", cr, st + ("R4_KF0_P0", "rate"), f_pct(2))
+        # F13 acquisition order (P1b)
+        p1b = pub + "probe/P1b_report.json"
+        f13 = ("report", "checks", "F13_acquisition_order")
+        if not nb.rec.exists(p1b):
+            raise FileNotFoundError(p1b)
+        need(nb.get(p1b, f13 + ("ok",)) is True, f"{tag} F13 ok")
+        pi1 = nb.num(g, f"{tag}FThirteenPi", p1b, f13 + ("pi1",), f_fix(4))
+        nb.num(g, f"{tag}FThirteenObs", p1b, f13 + ("p11_observed",), f_fix(4))
+        nb.num(g, f"{tag}FThirteenShuf", p1b, f13 + ("p11_if_shuffled",), f_fix(4))
+        need(abs(nb.get(p1b, f13 + ("p11_if_shuffled",)) - pi1 * pi1) < 1e-9, f"{tag} p11 shuffled = pi1^2")
+        # decode tables (Job A) -- no ID is ever read
+        dA = pub + "decode_A.json"
+        tabs = _hw_tables(nb, dA)
+        kats = {t["cert_key"]: t for t in _hw_role(tabs, "kat")}
+        need(sorted(kats) == [2, 3] and all(t["certified"] for t in kats.values()), f"{tag} Job A KATs certified")
+        nb.derived(g, f"{tag}AKatTwoLogEI", kats[2]["log_EI"], f_fix(2), f"{dA} :: tables/* role=kat cert_key=2 log_EI")
+        nb.derived(g, f"{tag}AKatThreeLogEI", kats[3]["log_EI"], f_fix(2), f"{dA} :: tables/* role=kat cert_key=3 log_EI")
+        kf = _hw_role(tabs, "kf")
+        need(len(kf) == 1, f"{tag} one KF table")
+        kfmg = kf[0]["marginal_collapse_guard"]
+        nb.derived(g, f"{tag}AKfCbZero", kfmg["bit_rates"][4], f_fix(4), f"{dA} :: tables/* role=kf marginal_collapse_guard > bit_rates[4]")
+        nb.derived(g, f"{tag}AKfPVFifteen", kfmg["p_v15"], f_fix(4), f"{dA} :: tables/* role=kf marginal_collapse_guard > p_v15")
+        nb.derived(g, f"{tag}AKfLogEI", kf[0]["log_EI"], f_fixs(2), f"{dA} :: tables/* role=kf log_EI")
+        cal = [v["frac_expected"] for v in nb.node(dA)["calibration"].raw().values()]
+        need(len(cal) == 4, f"{tag} 4 canaries")
+        nb.derived(g, f"{tag}ACanMin", min(cal), f_pct(2), f"{dA} :: calibration > min frac_expected")
+        nb.derived(g, f"{tag}ACanMax", max(cal), f_pct(2), f"{dA} :: calibration > max frac_expected")
+        kfg = pub + "kfg_A.json"
+        kfv = list(nb.node(kfg)["kf"].raw().values())
+        need(len(kfv) == 1 and kfv[0]["alarm"] is False, f"{tag} KF-G A")
+        nb.derived(g, f"{tag}AKfgLogE", kfv[0]["log_E"], f_fixs(2), f"{kfg} :: kf/* log_E")
+        nb.derived(g, f"{tag}KfgThr", kfv[0]["threshold"], f_fix(3), f"{kfg} :: kf/* threshold")
+        gate = nb.get(pub + "gate_A.json", ("gate_action",))
+        nb.derived(g, f"{tag}GateA", gate, tex_escape, f"{pub}gate_A.json :: gate_action")
+        need(gate == ("STOP" if tag == "hwa" else "RUN_B"), f"{tag} gate action")
+        rfa = pub + "refetch_A.json"
+        need(nb.get(rfa, ("match",)) is True, f"{tag} refetch A match")
+
+    # ---- Attempt #1 stop reason ---------------------------------------------------------
+    need(nb.get(W20 + "public/outcome.json", ("outcome",)) == "no-conclusion", "w20 outcome")
+    need(nb.get(W20 + "public/outcome.json", ("psi_phase", "sigma_opened_after")) is False, "w20 sigma closed")
+    need(nb.get(W20 + "public/outcome.json", ("psi_phase", "gate_reasons", 0)) == "KF_MARGINAL_COLLAPSE", "w20 reason")
+    cb_a1 = [v for v in nb.items if v["name"] == "hwaAKfCbZero"][0]["value"]
+    cb_a2 = [v for v in nb.items if v["name"] == "hwbAKfCbZero"][0]["value"]
+    nb.derived(g, "hwaKfExcess", cb_a1 - old_kf, f_fixs(4), "hwaAKfCbZero - vffKfOldCbZeroMax")
+    nb.derived(g, "hwbKfExcess", cb_a2 - old_kf, f_fixs(4), "hwbAKfCbZero - vffKfOldCbZeroMax")
+    need(cb_a1 > old_kf and cb_a2 > old_kf and cb_a2 <= new_kf0, "KF cb[0] vs old / new envelope")
+
+    # ---- live run under v4.4.2 -----------------------------------------------------------
+    pub = W22 + "public/"
+    oc = pub + "outcome.json"
+    need(nb.get(oc, ("outcome",)) == "success" and nb.get(oc, ("n_certified_correct",)) == 10
+         and nb.get(oc, ("n_targets",)) == 10 and nb.get(oc, ("n_false_reported",)) == 0, "w22 verdict")
+    nb.num(g, "hwbNTargets", oc, ("n_targets",), f_int)
+    nb.num(g, "hwbDupBlocked", oc, ("duplicate", "n_blocked"), f_int)
+    need(nb.get(oc, ("psi_phase", "validity")) == "VALID", "w22 Job B valid")
+    nb.num(g, "hwbRandDenom", oc, ("randomisation", "n_factorial"), f_int)
+    nb.num(g, "hwbRandP", oc, ("randomisation", "p_float"), f_sci(2))
+    nb.num(g, "hwbRandLogTen", oc, ("randomisation", "log10_p"), f_fixs(2))
+    nb.num(g, "hwbRandTail", oc, ("randomisation", "tail_count"), f_int)
+    need(nb.get(oc, ("randomisation", "p")) == "1/3628800", "w22 exact p")
+    per = nb.node(oc)["per_target_sorted_by_key"]
+    need(len(per) == 10 and all(nb.get(oc, ("per_target_sorted_by_key", i, "outcome")) == "CERTIFIED_CORRECT"
+                                and nb.get(oc, ("per_target_sorted_by_key", i, "cert_key")) == i + 1
+                                and nb.get(oc, ("per_target_sorted_by_key", i, "key")) == i + 1
+                                for i in range(10)), "w22 per-target outcomes")
+    dB = pub + "decode_B.json"
+    tb = _hw_tables(nb, dB)
+    tg = {t["cert_key"]: t for t in _hw_role(tb, "target")}
+    need(sorted(tg) == list(range(1, 11)) and all(t["certified"] for t in tg.values()), "w22 targets certified")
+    thr1 = -math.log(1e-7)
+    ei, pw = [], []
+    for k in range(1, 11):
+        nb.derived(g, f"hwbTgtKey{_KEYNAMES[k - 1]}LogEI", tg[k]["log_EI"], f_fix(2), f"{dB} :: tables/* role=target cert_key={k} log_EI")
+        ei.append(tg[k]["log_EI"])
+        pw.append(tg[k]["pair_margin"] + thr1)
+    nb.derived(g, "hwbTgtLogEIMin", min(ei), f_fix(2), f"min over {dB} tables/* role=target log_EI")
+    nb.derived(g, "hwbTgtLogEIMax", max(ei), f_fix(2), f"max over {dB} tables/* role=target log_EI")
+    nb.derived(g, "hwbTgtLogEIMinKey", ei.index(min(ei)) + 1, f_int, "key attaining the minimum target log_EI")
+    nb.derived(g, "hwbTgtLogEIMaxKey", ei.index(max(ei)) + 1, f_int, "key attaining the maximum target log_EI")
+    nb.derived(g, "hwbTgtPairMin", min(pw), f_fix(2), f"min over targets of pair_margin + ln(1/alpha1) in {dB}")
+    nb.derived(g, "hwbTgtPairMax", max(pw), f_fix(2), f"max over targets of pair_margin + ln(1/alpha1) in {dB}")
+    nb.derived(g, "hwbTgtGuardFlags", sum(1 for t in tg.values() if t["any_guard_flag"]), f_int,
+               f"count of targets with any guard flag in {dB}")
+    kb = {t["cert_key"]: t for t in _hw_role(tb, "kat")}
+    need(sorted(kb) == [2, 3] and all(t["certified"] for t in kb.values()), "w22 Job B KATs")
+    nb.derived(g, "hwbBKatTwoLogEI", kb[2]["log_EI"], f_fix(2), f"{dB} :: tables/* role=kat cert_key=2 log_EI")
+    nb.derived(g, "hwbBKatThreeLogEI", kb[3]["log_EI"], f_fix(2), f"{dB} :: tables/* role=kat cert_key=3 log_EI")
+    kfb = _hw_role(tb, "kf")
+    need(len(kfb) == 1 and not kfb[0]["certified"], "w22 Job B KF not certified")
+    nb.derived(g, "hwbBKfLogEI", kfb[0]["log_EI"], f_fixs(2), f"{dB} :: tables/* role=kf log_EI")
+    nb.derived(g, "hwbBKfCbZero", kfb[0]["marginal_collapse_guard"]["bit_rates"][4], f_fix(4),
+               f"{dB} :: tables/* role=kf marginal_collapse_guard > bit_rates[4]")
+    calb = [v["frac_expected"] for v in nb.node(dB)["calibration"].raw().values()]
+    need(len(calb) == 4, "w22 B canaries")
+    nb.derived(g, "hwbBCanMin", min(calb), f_pct(2), f"{dB} :: calibration > min frac_expected")
+    nb.derived(g, "hwbBCanMax", max(calb), f_pct(2), f"{dB} :: calibration > max frac_expected")
+    kfgb = pub + "kfg_B.json"
+    kv = list(nb.node(kfgb)["kf"].raw().values())
+    need(len(kv) == 1 and kv[0]["alarm"] is False, "w22 KF-G B")
+    nb.derived(g, "hwbBKfgLogE", kv[0]["log_E"], f_fixs(2), f"{kfgb} :: kf/* log_E")
+    need(nb.get(pub + "refetch_B.json", ("match",)) is True, "w22 refetch B")
+    nb.derived(g, "hwbRefetchMatches", 2, f_int, "refetch_A.json and refetch_B.json both match (checked above)")
+    nb.derived(g, "hwbBShots", 17 * 8192, f_int, "17 PUBs x 8192 shots (registered Job B profile, vfdBPubs x N_T)")
+    cum = [v for v in nb.items if v["name"] == "hwaUsageTot"][0]["value"] + [v for v in nb.items if v["name"] == "hwbUsageTot"][0]["value"]
+    nb.derived(g, "hwCumUsage", cum, f_fix(1), "hwaUsageTot + hwbUsageTot")
+    nb.derived(g, "hwCumRemaining", 600.0 - cum, f_fix(1), "600 s Open Plan allowance - hwCumUsage")
+    nb.derived(g, "hwAccountLimit", 600, f_int, "Open Plan allowance 600 s (r5_context sources)")
+
+
+def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (v1.0)
+    _build_paper_before_v10(nb)
+    build_live_hardware_v10(nb)
 
 
 if __name__ == "__main__":

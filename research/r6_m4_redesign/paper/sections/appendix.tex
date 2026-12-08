@@ -3,7 +3,7 @@
 % (gated MfourH* macros), data sources of the F1 re-evaluation with Figure fig8_reeval, key-free
 % dependence stress with Figure fig9_kfgap, full reproduction lists).  Labels for other sections:
 % app:m4h, tab:m4hnum, app:reeval, tab:reevalsrc, fig:reeval, app:kfgap, fig:kfgap.
-% v0.5: campaign v4.2 (V-eval5), frozen campaign v4.3 (V-eval6, Table tab:vfourthree, gated vfr
+% v0.6: frozen campaign v4.4, R10 physics closure, A2 reconciliation, V-eval9 (AUDIT SOUND).
 % macros), v_h7plus_check, and R9 robustness (Figure fig12_v43_robustness) are reported in
 % sections/hardware.tex and sections/results.tex.
 \section{Noise settings}\label{app:noise}
@@ -231,7 +231,9 @@ H5 false certification (per key $\le\critFbound$; at least \hFiveTrials{} trials
   \MfourHHFiveNullTablesMin{} per null; largest upper limit \MfourHHFiveNullWilson); smallest expected
   per-shot margin \MfourHHFiveMarginKmedian{} (\Kmedian), \MfourHHFiveMarginKlayered{} (\Klayered),
   \MfourHHFiveMarginKmedianXOnePtFive{} (\Kx{\facOnePtFive}), \MfourHHFiveMarginMin{} over nine
-  settings; noisy KF mutual information at most \MfourHHFiveKFMutualInfo{} nats per shot &
+  settings; noisy KF mutual information at most \MfourHHFiveKFMutualInfo{} nats per shot (the
+  fourth null, noisy KF, is not an exact product law and departs from classes (i)/(ii), so its
+  null rate rests on Monte Carlo only) &
   \MfourHParHFiveFalseCert{} false certifications in \MfourHParHFiveTables{} null tables &
   \MfourHHFiveVerdict{} (under $C_\tau$) \\
 H6 analyst isolation &
@@ -287,7 +289,7 @@ statements below are facts about the published data and code; our readings are m
 \centering
 \caption{Public material used in the re-evaluation (follow-up F1, part F-A). Commits are shown by
 their first eight hex digits; full hashes, URLs, sizes and sha256 values are in
-\path{r8_followup/DATA_SOURCES.md}. The fourth column records what the published code does; it is
+\texttt{r8\_followup/DATA\_SOURCES.md}. The fourth column records what the published code does; it is
 not a statement about intent.}
 \label{tab:reevalsrc}
 \footnotesize
@@ -348,13 +350,17 @@ outcomes the run-level criteria of Tippeconnic (claimed key among the keys decod
 \apxTippTopK{} most frequent outcomes) and Lelli and the geoAlpine success flag pass with probability
 \apxLelliPassSeventeen{} to \apxLelliPassTen; Lelli's \apxLelliSmallRuns{} smallest runs pass with
 probability at least \apxLelliPassSmallRuns, and the geoAlpine flag for the smallest group always
-passes. TEYGU's all-correct outcome never occurs on uniform outcomes, but the best
-distribution-free p-value that the published summaries allow is \apxTeyguRandP. The preregistered
+passes. TEYGU's all-correct outcome never occurs on uniform outcomes, and the best
+distribution-free p-value that the published summaries allow is \apxTeyguRandP{} (reflecting missing
+counts rather than wrong decoded keys). The preregistered
 geoAlpine test S1 keeps its level on uniform outcomes (\apxGeoSOneUnifLo--\apxGeoSOneUnifHi) but
-passes with probability \apxGeoSOneCopy{} under key-free copy noise, and a \ruleS-type test without
-a KAT gate then certifies a wrong key with probability \apxGeoRuleSCopy{} (producer
-\apxGeoRuleSCopyProd). In our reading this is why a campaign needs a KAT gate
-(Appendix~\ref{app:kfgap}). (b) Permutation p-values of tests for key information in the public
+passes with probability \apxGeoSOneCopy{} under key-free copy noise. Under the same copy noise, a
+\ruleS-type test without a KAT gate certified a wrong key in archived \aokirecLegacyVerTot-rep
+independent streams at \aokirecLegacyVerPct{} (verifier) vs \aokirecLegacyProdPct{} (producer;
+$z=\aokirecLegacyZ$, $p=\aokirecLegacyP$), reconciled across \aokirecMatchedReps{} matched datasets
+(Defect~A2: \aokirecVerRatePct{} verifier vs \aokirecProdRatePct{} producer, \aokirecAgreePct{}
+paired agreement, McNemar $p=\aokirecMcnemarP$). In our reading this is why a campaign needs a KAT
+gate (Appendix~\ref{app:kfgap}). (b) Permutation p-values of tests for key information in the public
 data: Tippeconnic \apxTippBitsLo-bit \apxTippFivePerm{} and \apxTippBitsHi-bit \apxTippSixPerm{}
 (signal fraction at most \apxTippFiveEta{} and \apxTippSixEta, \apxConfLevel{} upper bounds); geoAlpine
 ibm\_kingston runs \apxGeoKingPLo--\apxGeoKingPHi{} (independence) and IBM runs
@@ -394,7 +400,8 @@ certification; exact zeros are drawn on the bottom row labelled zero. (a) Common
 (\Kmedian), combined exactly from per-PUB Monte Carlo distributions (\apxKfTablesPerPub{} tables per
 circuit; canaries not modelled): \ruleS{} alone certifies wrong keys for most targets, and without
 the KAT gate the campaign reports a false certification with probability up to \apxKfNoKatMax; the
-frozen v4 and v4 with KF-G ($\alpha_{\mathrm{KF}}=\apxKfAlphaKF$) report none. (b) A constructed
+frozen v4 and v4 with KF-G ($\alpha_{\mathrm{KF}}=\apxKfAlphaKF$, the baseline gate set
+adopted in v4.1--v4.4) report none. (b) A constructed
 record map on every PUB (\Kmedian), direct simulation of the registered procedure with canaries
 (\apxConfLevel{} Wilson intervals; thin bars from the zero row show upper limits): the frozen v4
 reports a false certification in \apxKfMapFc{} of \apxKfMapTrials{} campaigns at $\varepsilon=\apxKfMapEps$; stars: the worst
@@ -463,8 +470,11 @@ base directory, in \path{../r8_followup/}; its commands are in the reproduction 
 \path{../r8_followup/REPORT_F1.md} and in each track's \path{RESULTS.md}. Campaign v4.2
 (\path{verification/v_eval5/}), frozen campaign v4.3 (\path{w15_campaign_v4_3/},
 \path{verification/v_eval6/}, \path{verification/v_eval6_parts/}), high-resolution H7+
-(\path{verification/v_h7plus_check/}), and the R9 robustness tracks (\path{../r9_robustness/})
-each record their reproduction scripts and command logs in their own \path{COMMANDS.md} or
-\path{VERIFICATION.md}. Figures~\ref{fig:reeval}, \ref{fig:kfgap}, \ref{fig:stressvfourone},
-\ref{fig:budget}, and~\ref{fig:vfourthree} are regenerated from these results by
-\path{paper/scripts/build_all.sh}.
+(\path{verification/v_h7plus_check/}), the R9 robustness tracks (\path{../r9_robustness/}),
+frozen campaign v4.4 (\path{w18_campaign_v4_4/}), Defect~A2 reconciliation
+(\path{../r8_followup/reconcile_f1b_geoalpine/}), R10 physics closure
+(\path{../r10_physics_closure/}), and consolidated cross-model review V-eval9
+(\path{verification/v_eval9/}) each record their reproduction scripts and command logs in their own
+\path{COMMANDS.md}, \path{RECONCILIATION.md}, \path{REPORT_R10.md}, or \path{VERIFICATION.md}.
+Figures~\ref{fig:reeval}, \ref{fig:kfgap}, \ref{fig:stressvfourone}, \ref{fig:budget},
+and~\ref{fig:vfourthree} are regenerated from these results by \path{paper/scripts/build_all.sh}.

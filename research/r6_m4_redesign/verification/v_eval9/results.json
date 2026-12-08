@@ -1,0 +1,218 @@
+{
+  "format": "v-eval9-consolidated-review/1",
+  "date": "2026-12-08",
+  "verdict": "AUDIT SOUND (in-model, simulation-only; 0 Blocker / 0 Major)",
+  "scope": "Wave 3 cross-verification consolidation, simulation-only; zero IBM Quantum shots",
+  "human_review": false,
+  "human_review_claimed": false,
+  "cross_verification": {
+    "reports": [
+      "research/r6_m4_redesign/verification/v_eval9/track_ac/REPORT_PKG_STAT.md",
+      "research/r6_m4_redesign/verification/v_eval9/track_ac/REPORT_THEORY_3LENS.md",
+      "research/r6_m4_redesign/verification/v_eval9/track_ab/REPORT_A2_B5.md",
+      "research/r6_m4_redesign/verification/v_eval9/track_ab/REPORT_B3_B4.md"
+    ],
+    "attribution": [
+      {
+        "report": "track_ac/REPORT_THEORY_3LENS.md",
+        "reviewer": "nonclaude-challenger",
+        "model": "Gemini",
+        "author_distinction": "Report explicitly identifies reviewer as distinct from Claude Sonnet 5.5 author"
+      },
+      {
+        "report": "track_ac/REPORT_PKG_STAT.md",
+        "reviewer": "Track AC independent Wave 3 re-verification",
+        "model": "unspecified in source report"
+      },
+      {
+        "report": "track_ab/REPORT_A2_B5.md",
+        "reviewer": "teamwork_reviewer, cold-start and independent of Codex implementation",
+        "model": "unspecified in source report"
+      },
+      {
+        "report": "track_ab/REPORT_B3_B4.md",
+        "reviewer": "independent cross-verification",
+        "model": "unspecified in source report"
+      }
+    ],
+    "same_model_self_verification": false,
+    "attribution_note": "No same-model self-verification is reported. Model identity is not supplied for all reviewers; unspecified identities are not inferred."
+  },
+  "finding_tally": {
+    "current_blocker": 0,
+    "current_major": 0,
+    "track_ac_package_minor": 0,
+    "track_ac_package_nit": 1,
+    "track_ac_theory_minor": 0,
+    "track_ac_theory_nit": 3,
+    "track_ab_a2_b5_minor": 3,
+    "track_ab_a2_b5_nit": 4,
+    "track_ab_b3_b4_minor": 0,
+    "track_ab_b3_b4_nit": 0,
+    "remaining_minor_across_reports": 3,
+    "remaining_nit_across_reports": 8,
+    "note": "Counts sum report-level Wave 3 residual observations; repeated or related notes may occur in more than one report. Historical findings are retained with their closure dispositions."
+  },
+  "defect_matrix": [
+    {
+      "defect": "A1",
+      "status": "CLOSED",
+      "evidence": [
+        "research/r6_m4_redesign/verification/v_eval9/track_ac/REPORT_PKG_STAT.md",
+        "research/r6_m4_redesign/verification/v_eval9/track_ac/results.json",
+        "research/r6_m4_redesign/w18_campaign_v4_4/integrate/out/unit_test_report.json"
+      ],
+      "verification": "60 malformed adversarial cases; zero failures/exceptions; malformed cell data fail closed"
+    },
+    {
+      "defect": "A2",
+      "status": "RECONCILED",
+      "evidence": [
+        "research/r8_followup/reconcile_f1b_geoalpine/RECONCILIATION.md",
+        "research/r8_followup/reconcile_f1b_geoalpine/results.json",
+        "research/r6_m4_redesign/verification/v_eval9/track_ab/verify_a2_results.json",
+        "research/r6_m4_redesign/verification/v_eval9/track_ab/REPORT_A2_B5.md"
+      ],
+      "verification": "Matched N4 epsilon=0.20 producer/verifier wrong-key rates 30.675% / 30.690% on 20,000 trials each; archived 200-trial difference explained by independent Monte Carlo streams"
+    },
+    {
+      "defect": "B3",
+      "status": "MAJOR CLOSED",
+      "evidence": [
+        "research/r10_physics_closure/joint_mc/RESULTS.md",
+        "research/r10_physics_closure/joint_mc/results.json",
+        "research/r10_physics_closure/joint_mc/run_joint_mc.py",
+        "research/r10_physics_closure/joint_mc/j0_selftest.py",
+        "research/r6_m4_redesign/verification/v_eval9/track_ab/REPORT_B3_B4.md"
+      ],
+      "verification": "A_r3_mg=0 in all four regimes; localized fault reported false certifications 0/10,000 in v4.4 versus 31/10,000 in v4.3.2; self-test PASS within 1e-12"
+    },
+    {
+      "defect": "B4",
+      "status": "MAJOR CLOSED",
+      "evidence": [
+        "research/r10_physics_closure/qutrit_leakage/RESULTS.md",
+        "research/r10_physics_closure/qutrit_leakage/results.json",
+        "research/r6_m4_redesign/verification/v_eval9/track_ab/REPORT_B3_B4.md"
+      ],
+      "verification": "Wave 3 reset-map CPTP and state-behavior checks recorded in the Track AB re-verification; audited campaign circuits do not invoke explicit reset opcode"
+    },
+    {
+      "defect": "B5",
+      "status": "BLOCKING ISSUES CLOSED; NONBLOCKING NOTES RETAINED",
+      "evidence": [
+        "research/r10_physics_closure/spec_plus/RESULTS.md",
+        "research/r10_physics_closure/spec_plus/probe_spec_v44.json",
+        "research/r6_m4_redesign/w18_campaign_v4_4/integrate/out/probe_calibration_2048.json",
+        "research/r6_m4_redesign/w18_campaign_v4_4/integrate/out/guards_calibration_v44.json",
+        "research/r6_m4_redesign/verification/v_eval9/track_ab/REPORT_A2_B5.md",
+        "research/r6_m4_redesign/verification/v_eval9/track_ac/REPORT_PKG_STAT.md"
+      ],
+      "verification": "R4 count_min=635; R5/R6/R7 thresholds=54/69/101; at 2,048 shots ZZ 30 kHz and p_md 0.05 each AUC=1.0 and TPR=1.0"
+    },
+    {
+      "defect": "C6",
+      "status": "CLOSED",
+      "evidence": [
+        "research/r6_m4_redesign/w18_campaign_v4_4/integrate/out/guards_calibration_v44.json",
+        "research/r6_m4_redesign/w18_campaign_v4_4/integrate/out/rules_null_50k.json",
+        "research/r6_m4_redesign/w18_campaign_v4_4/integrate/out/unit_test_report.json",
+        "research/r6_m4_redesign/verification/v_eval9/track_ac/REPORT_THEORY_3LENS.md",
+        "research/r6_m4_redesign/verification/v_eval9/track_ac/results.json"
+      ],
+      "verification": "Guard calibration and null checks recorded; 200,000 null trials had zero post-guard certifications"
+    },
+    {
+      "defect": "C7",
+      "status": "CLOSED",
+      "evidence": [
+        "research/r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4_DRAFT.json",
+        "research/r6_m4_redesign/w18_campaign_v4_4/integrate/out/rules_null_50k.json",
+        "research/r6_m4_redesign/w18_campaign_v4_4/integrate/out/unit_test_report.json",
+        "research/r6_m4_redesign/verification/v_eval9/track_ac/REPORT_THEORY_3LENS.md",
+        "research/r6_m4_redesign/verification/v_eval9/track_ac/results.json"
+      ],
+      "verification": "Split-free exchangeable KF-G and four-fold contiguous cross-fit checked; 200,000 existing and 40,000 fresh null trials had zero post-guard certifications"
+    },
+    {
+      "defect": "C8",
+      "status": "CLOSED WITH LIMITATION DISCLOSED",
+      "evidence": [
+        "research/r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4_DRAFT.json",
+        "research/r6_m4_redesign/verification/v_eval9/track_ac/REPORT_THEORY_3LENS.md",
+        "research/r6_m4_redesign/verification/v_eval9/track_ac/results.json"
+      ],
+      "verification": "Weakest L-direct x2.5 key remains negative at about -1.74e-5; no positive weakest-key claim is made"
+    }
+  ],
+  "b3_converged_rerun": {
+    "selftest": "PASS",
+    "selftest_max_abs_deviation": 3.331e-16,
+    "selftest_tolerance": 1e-12,
+    "cptp_trace_error": 3.331e-16,
+    "minimum_eigenvalue": 1.0105270725708726e-8,
+    "four_axis_trace_error": 1.332e-15,
+    "thresholds": {
+      "R4": 635,
+      "R5": 54,
+      "R6": 69,
+      "R7": 101,
+      "R7_mask": 48,
+      "kf_p_v15_max": 0.28,
+      "role": "kf"
+    },
+    "A_r3_mg_by_regime": {
+      "Screened_Good_H9s": 0,
+      "Typical_H8": 0,
+      "Adverse": 0,
+      "Localized_e01_ge_045": 0
+    },
+    "localized_reported_false_certifications": {
+      "v4.3.2": "31/10000",
+      "v4.4": "0/10000",
+      "criterion_le_9e_6": true
+    },
+    "v4_4_regimes": {
+      "Screened_Good_H9s": {
+        "P_START": 0.1613,
+        "P_success": 0.1569,
+        "P_success_given_START_percent": 97.27
+      },
+      "Typical_H8": {
+        "P_START": 0.0298,
+        "P_success": 0.0277
+      },
+      "Adverse": {
+        "P_START": 0.0,
+        "P_success": 0.0
+      }
+    },
+    "estimated_qpu_seconds_saved_per_campaign_screened_good": {
+      "base": 60.12,
+      "pessimistic": 135.17,
+      "scope": "simulation estimate, not measured hardware usage"
+    }
+  },
+  "live_freeze": {
+    "verified": true,
+    "dry_run": false,
+    "registration_file": "research/r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json",
+    "sha256": "333e16d5eb666a7042bc30c26be0f70ad5ce52eef85198f0f2877575bc083a80",
+    "sha256_file": "research/r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.sha256",
+    "freeze_report": "research/r6_m4_redesign/w18_campaign_v4_4/freeze/out/f3_freeze.json",
+    "n_pins": 84,
+    "check_user_package_ok": true,
+    "user_package_files_checked": 45,
+    "user_package_status": "PACKAGE OK",
+    "theorem_file": "research/r6_m4_redesign/w18_campaign_v4_4/theory/THEOREM_v4_4.md",
+    "theorem_sha256": "a19aee5b9e53a596dc04dadfab36420a5e91c1e5358a58d19af9b699f12d861f",
+    "note": "Track AC Wave 3 reports audited the pre-freeze DRAFT; live freeze was verified post-Wave 3 on disk (simulation-only, zero IBM Quantum shots, no human review)."
+  },
+  "limitations": [
+    "Simulation/model scope only; no IBM Quantum hardware shots.",
+    "No human review was claimed.",
+    "Track AC Wave 3 reports audited the pre-freeze DRAFT; the subsequent live freeze (campaign_v4_4.json, sha256 333e16d5eb666a7042bc30c26be0f70ad5ce52eef85198f0f2877575bc083a80, 84 pins, USER_PACKAGE 45/45 PACKAGE OK, f3_freeze.json dry_run: false) was independently verified on disk.",
+    "B3 estimated QPU-time savings are model outputs, not observed hardware savings.",
+    "Model identity is not stated for every cross-verifier; no missing identity is inferred."
+  ]
+}

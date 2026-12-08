@@ -1,4 +1,4 @@
-% sections/conclusion.tex  (v0.5.1: frozen campaign v4.3.2 V-eval8 AUDIT SOUND, v4.3->v4.3.1->v4.3.2, R9)
+% sections/conclusion.tex  (v0.6: frozen campaign v4.4 V-eval9 AUDIT SOUND, R10 physics closure, A2 reconciliation)
 \section{Conclusion}\label{sec:conclusion}
 
 Shor-type circuits for small elliptic-curve groups have already been executed on IBM hardware. We
@@ -6,72 +6,82 @@ re-evaluated \icReevalClaims{} public claims from their code and data, and none 
 key under a finite-sample standard (false-certification probability at most \icReevalTarget{} per
 claim): in \icReevalConstD{} claims the circuit constants are computed from the discrete logarithm,
 the public hardware shot data show no detectable key information, two claims publish no shot-level
-data, and two published success criteria are met by uniformly random outcomes with substantial
-probability (\icTippPassUniform; \icLelliPassLo{} and \icLelliPassHi). These are statements about
-public code, data and success criteria, not about the devices; for the claims without shot data a
-signal cannot be shown, which is not the same as its absence.
+data (including TEYGU's key-free table oracle, where \rhTeyguCertified{} of \rhTeyguKeys{} keys
+are certifiable solely because shot counts are missing and the joint permutation floor is
+\rhTeyguJointP, not evidence that decoded keys are wrong), and two published success criteria are
+met by uniformly random outcomes with substantial probability (\icTippPassUniform; \icLelliPassLo{}
+and \icLelliPassHi). These are statements about public code, data and success criteria, not about
+the devices; for the claims without shot data a signal cannot be shown, which is not the same as
+its absence. For Aoki's key-free copy-noise stress on a \ruleS-type test without a KAT gate,
+Defect~A2 reconciled the archived \aokirecLegacyProdPct{} vs \aokirecLegacyVerPct{} discrepancy
+($z=\aokirecLegacyZ$, $p=\aokirecLegacyP$) across \aokirecMatchedReps{} matched datasets
+(\aokirecProdRatePct{} vs \aokirecVerRatePct, \aokirecAgreePct{} paired agreement, McNemar
+$p=\aokirecMcnemarP$).
 
 This paper contributes a method that makes the probability of certifying a wrong key explicit and
 provably small---\ruleS, whose per-key false-certification probability is at most \boundPerKey{}
 for two stated classes of data laws, inside a pre-registered campaign that is blind by design---and
-tests the method in simulation on $E(\mathbb{F}_{\numFieldP})$. The circuit we started from
+tests the method in simulation and on hardware on $E(\mathbb{F}_{\numFieldP})$. The circuit we started from
 (\czPackage{} CZ) could not be certified within its shot budget under the assumed Heron~r2-class
 noise model. A key-free table-keyed compiler with verified blocks rebuilt it as \Ldirect{}
 (\czLdirectMin--\czLdirectMax{} CZ), which meets milestone M4R, and as \Hdirect{}
 (\czHdirectMin--\czHdirectMax{} CZ, first-register blocks exact on reachable inputs), which
 progressed through registered M4H campaigns: rev~\MfourHCampaignRev{} (superseded after
 common-mode key-free noise leaks), v4.1 (conditional pass, package judged \fblPackageVerdict{} by
-\fblModel{}), v4.2 (V-eval5: \vftVerdict{}, failing H3 at \Kx{\facOnePtFive} at \vftXP{} and H2 on
-bytecode and stopped-attempt leaks), v4.3 (Decision H-D8, sha256 prefix \texttt{\vfrShaShort},
-V-eval6 \vfrVerdict{} with \vfrAudMajors{} non-blocking audit majors), v4.3.1 (Decision H-D8a,
-sha256 prefix \texttt{\vfaShaShort}, closing H4-F1 and \path{prejob_v431.py}, where V-eval7 AUDIT
-caught V7-L2-M1 and V7-L3-M1), and finally frozen v4.3.2 (Decision H-D8b, sha256 prefix
-\texttt{\vfbShaShort}, \vfbPins{} pins, \vfbPkgFiles{} pinned package files,
-\path{THEOREM_v4_3_2.md} sha256 prefix \texttt{\vfbThmShaShort}). Independent re-verification
-(V-eval6--V-eval8) judged frozen v4.3.2 \textbf{\vfbVerdict} with \texttt{package\_ready: true}
-inside the assumed noise model: full-procedure success is \vfrHThreeKmedP{} (\Kmedian),
-\vfrHThreeKlayP{} (\Klayered), and \vfrHThreeXP{} (\Kx{\facOnePtFive}) with \vfrHThreeFalse{}
-false certifications across \vfrHThreeTrialsAll{} V-eval6 and \vfaHThreeTrialsAll{} V-eval7
-campaigns; hard QPU caps sum to \vfbWorstCap~s within the \critElimitS~s budget with the
-\vfbPreCap~s calibration pre-job counted inside and direct cap-attack refusal
-(\vfaHFourFOneCases/\vfaHFourFOneCases); \vfrHFiveNullTables{} null tables and \vfrHEightCamp{}
-fault-injection campaigns produced \vfrHFiveNullFalse{} false certifications; high-resolution
-\texttt{v\_h7plus\_check} confirmed Aer agreement ($|\Delta\eta|\le\vhpMaxdEta$, steep
-$|\Delta\Pcert|\le\vhpMaxdP$); fail-closed export fidelity, path/hardlink checks
-(\vfbPathRefusedOk/\vfbPathRefusedTotal), tamper tests (\vfbTamperOk/\vfbTamperTotal), and
-\vfbEnumTotalHashes{} \texttt{C++17} SHA-256 $\sigma$-enumeration hashes (\vfbEnumHits{} real hits,
-\vfbEnumCtrlOk/\vfbEnumCtrlTot{} controls) all passed; naive-operator rehearsal returned
-\vfbRehVerdict{} (\vfbRehBranchesOk/\vfbRehBranchesTot{} branches, \vfbRehGuesses{} guesses,
-\vfbRehNits{} nits); and the three-lens adversarial audit returned \textbf{\vfbAudVerdict}
-(\vfbAudBlockers{} blockers, \vfbAudMajors{} majors, \vfbAudNits{} nits, closing
-\vfbAudClosedOk/\vfbAudClosedTot{} V-eval7 findings).
+\fblModel{}), v4.2 (V-eval5: \vftVerdict{}), v4.3 (V-eval6: \vfrVerdict{}), v4.3.1 (V-eval7:
+\vfaVerdict{}), v4.3.2 (Decision H-D8b, sha256 prefix \texttt{\vfbShaShort}, V-eval8 \vfbVerdict{}
+and \vfbAudVerdict{}), and finally frozen v4.4 (\path{w18_campaign_v4_4/campaign_v4_4.json},
+sha256 prefix \texttt{\vfdShaShort}, \vfdPins{} pins, \vfdPkgFiles{} pinned package files,
+\path{THEOREM_v4_4.md} sha256 prefix \texttt{\vfdThmShaShort}). In simulation under assumed
+models, v4.4 and R10 physics closure resolve all eight tracked defects (A1--A2, B3--B5, C6--C8):
+\texttt{hwlib} and \path{s4p_order.py} fail closed (\vfdMalCases{} malformed cases), uniform shots
+per job fit within \vfdWorstCapSum~s ($\le\vfdHardCap$~s) under \texttt{qiskit-ibm-runtime}
+$\ge$\texttt{\vfdRuntimeMin}, calibrated R4--R7 probes achieve $\mathrm{AUC}=\vfdPreAuc$ and
+$\mathrm{TPR}=\vfdPreTpr$ at \vfdPreShotsProbe{} shots, \vfdCrossFitFolds-fold contiguous
+cross-fit $E_I$ and exchangeable full-$N$ KF-G give \vfdRulesNullPostCerts/\vfdRulesNullCombined{}
+null certifications and \vfdKfgNullAlarms/\vfdKfgNullTables{} KF-G alarms, deadzone-free guards
+eliminate localized $e_{01}\ge\rnrDrfEThr$ false certifications (\rtenLocRepNew/\rtenMcTot{} in
+four-axis \texttt{JointBranchDM} MC vs \rtenLocRepOld/\rtenMcTot{} in v4.3.2, and
+\vfdGuardsStressPost/\vfdGuardsStressTot{} in stress) while achieving \rtenGoodCondNew{}
+conditional post-start success on screened days, and \Hdirect{} retains positive Class-(ii) margin
+(\rtenQutritHMarginMin) under qutrit $|2\rangle$ leakage ($p_{\mathrm{leak}}=\rtenQutritPLeak$,
+\rtenQutritFalseCerts{} false certs). Consolidated cross-model review V-eval9 returned
+\textbf{\vfdVerdict} (\vfdRehBranchesOk/\vfdRehBranchesTot{} rehearsal branches,
+\vfdRehPkgOk/\vfdRehPkgTot{} package checks).
 
 The same evidence defines precisely where the simulation claim stops. The per-key bound requires
 $(C_\tau)$ and (INT), which are not proved for physical devices, and it bounds wrong keys without
 establishing quantum provenance. Target-only key-free noise remains unblocked by single-key gates
-(\vfrHEightTgtMirrorFc/\vfrHEightTgtMirrorT{} false certifications in V-eval6 H8, though
-\vfrHEightTgtMirrorJFc{} with a joint randomisation claim $p\le\thqReadThr$), and independent R9
-out-of-model simulations (\path{r9_robustness/REPORT_R9.md}) show that a localized Job~B
-readout-discriminator failure ($e_{01}\ge\rnrDrfEThr$) leaves
-\rnrDrfESixVFourTwoPct--\rnrDrfESevenVFourTwoPct{} residual false certifications even after
-duplicate-key blocking. While coherent, crosstalk, and heterogeneity failures remain fail-safe,
-they tighten the model-based Heron~r2 first-attempt success estimate to
-\rnrHeronGoodLoNum--\rnrHeronGoodHi{} on screened days (\rnrHeronTypLoNum--\rnrHeronTypHi{}
-typical, $<$\rnrHeronAdvLoNum--\rnrHeronAdvHi{} adverse), and fixed-$N$ \Ldirect{} is ruled out as
-a practical fallback (\rnrLdKlayChk{} at \Klayered, \rnrLdX{} at \xf{\facOnePtFive}). For larger
-prime orders, R9 confirms that under the full M4H hardware standard, optimistic blocks reach at
-most $r=\rnrFrMaxROpt$ (or $r=\rnrFrMaxRCStar$ on \Kmedian{} if $c^*\ge\rnrFrCStarThr$~ms or with
-verified blocks), and $r\ge\rnrFrRInfeas$ is infeasible. Verification crossed from
-\vfrAuthorModel{} to \vfrVerifierModel{} for v4.3--v4.3.2 (with no \fblModel{} re-review on
-v4.3--v4.3.2); all decisions (H-D1 to H-D8b and the seven M4R interpretation decisions) await
-post-hoc user confirmation; and no human expert has reviewed the theorems or verdicts.
+(\vfrHEightTgtMirrorFc/\vfrHEightTgtMirrorT{} false certs in V-eval6 H8, though
+\vfrHEightTgtMirrorJFc{} with a joint randomisation claim $p\le\thqReadThr$), guard efficacy on
+$e_{01}\ge\rnrDrfEThr$ depends on the honest SPEC envelope, and C8 leaves the weakest \Ldirect{}
+\xf{\facTwoPtFive} key negative (\vfdLdirectWorstGrowthNew, though mean \vfdLdirectMeanGrowthNew{}
+is positive). While coherent, crosstalk, and heterogeneity failures remain fail-safe, fixed-$N$
+\Ldirect{} is ruled out as a practical fallback (\rnrLdKlayChk{} at \Klayered, \rnrLdX{} at
+\xf{\facOnePtFive}), and under the full M4H hardware standard optimistic blocks reach at most
+$r=\rnrFrMaxROpt$ (or $r=\rnrFrMaxRCStar$ on \Kmedian{} if $c^*\ge\rnrFrCStarThr$~ms or with
+verified blocks), with $r\ge\rnrFrRInfeas$ infeasible. Verification used cross-model AI
+(\vfrAuthorModel{}, \vfrVerifierModel{}, and Waves~I--III \texttt{Claude Sonnet}/\texttt{Codex}/%
+\texttt{Gemini} with zero same-model self-verification and no \fblModel{} re-review on
+v4.3--v4.4); all decisions (H-D1 to H-D8b, the v4.4 repairs, and the seven M4R interpretation
+decisions) await post-hoc user confirmation; and no human expert has reviewed the theorems or
+verdicts.
 
-The remaining steps are user-only: confirming or revising decisions H-D1 to H-D8b in light of the
-R9 out-of-model risk estimates, arranging an independent human review of the proofs and a fresh
-prior-art search before submission, installing \texttt{qiskit-ibm-runtime} \texttt{\vfbRuntimePin} in
-an isolated operator environment with credentials outside the repository, running
-\texttt{reblind\_v4x.py} outside the repository to create a fresh blinded hardware instance,
-publishing the pre-run commitments to an independent public record (optionally with a separate
-analyst), and executing the pre-job, probes, Job~A, and Job~B on IBM hardware. Until real hardware
-data exist, these results should be read as a simulation-verified specification and software
-package for a blind statistical benchmark, not as evidence about any quantum device.
+The registered campaign was then run on IBM hardware (Section~\ref{sec:hardware:live}). The first
+attempt (v4.4.1) stopped cleanly at Gate~A with the assignment seal closed (\hwaUsageTot~s of QPU time).
+The registration of \AmendTwo{} (v4.4.2), written after that stop and frozen before any target data
+existed, changed only the key-free envelope and the pre-job thresholds; under it \hwbNCertOk{} of
+\hwbNTargets{} blind targets were certified with the correct key, with no false certification, no
+duplicate key and a randomisation $p$-value of $\hwbRandP$ (\hwbUsageTot~s of QPU time;
+\hwCumUsage~s of the \hwAccountLimit~s allowance in total). This is the evidence that the method can
+be executed and can certify on a real device: it is not evidence about the typical behaviour of the device.
+The success holds under the amended rule (the unamended rule would have stopped again by \hwbKfExcess),
+one operator played all roles, the run is a single run on a single backend on a single day, the per-key
+bound still rests on $(C_\tau)$ and (INT), and the circuits remain benchmarks on a group of order
+\numGroupOrder{}, not cryptanalysis. The theorems that the certification relies on are machine-checked in
+\LeanFour{} (Section~\ref{sec:cert:lean}).
+
+The remaining steps before archival publication are arranging independent external peer review of
+the proofs, formalization, and hardware records, performing a fresh prior-art search before
+submission, repeating the campaign with a second operator, another day and another backend, and
+publishing an archive with a persistent identifier.

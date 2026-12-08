@@ -1,26 +1,25 @@
-"""Figure 12: Campaign v4.2 vs frozen v4.3 in-model H3 performance and R9 out-of-model robustness
+"""Figure 12: R10 physics closure and frozen v4.4 vs v4.3.2 robustness
 (H-direct / T5 / (4,4), N_T = 8,192, r = 11; simulation only).
 
-Panel (a): Full registered procedure P(all 10 targets certified, 0 false certifications) comparing
-campaign v4.2 (V-eval5, NOT REACHED due to uncalibrated P1 probe rule F8) and frozen campaign v4.3
-(V-eval6, REACHED in-model conditionally) across the three H3 target scenarios (K-median, K-layered,
-K-median x1.5), with Wilson 95% intervals and the H3 thresholds (0.99, 0.95, 0.90).
+Panel (a): R10 4-axis simultaneous JointBranchDM Monte Carlo (10,000 campaigns / 1,000 device-days
+per regime) comparing frozen v4.3.2 vs frozen v4.4 across Screened Good (H9s), Typical (H8), and
+Adverse: unconditional P(START) and P(success), and conditional P(success | START), with crisp x1
+(0.99) and x1.5 (0.90) H3 reference lines. Zero false certifications across all 4 regimes in v4.4.
 
-Panel (b): Out-of-model robustness beyond SPEC (REPORT_R9.md, checker-verified values only):
-  Top: campaign success probability P(all 10 certified, 0 false) under heterogeneity (H9s shared-day
-  placement selection and H8 random day, with device-clustered 95% CIs), crosstalk bundles (plausible
-  f_eq = 1.16 and pessimistic f_eq = 1.42 at K-median x1.5), and coherent controlled-phase error at
-  its p50 cliff (phi = 0.093 rad).  All five out-of-model rows have 0 false certifications (fail-safe).
-  Bottom: localized Job B one-PUB readout-discriminator failure (e01 >= 0.45), which breaks class (ii)
-  and reaches the referee: checker-verified false-certification rate before (v4.1) vs after (v4.2/v4.3)
-  duplicate-key blocking, with Wilson 95% intervals.
+Panel (b) top: Out-of-model & qutrit |2> leakage closure (REPORT_R9 + R10 qutrit_leakage at
+p_leak = 3e-3), excluding any tautological cliff bar: R9 H9s/H8/crosstalk plus R10 qutrit H-direct
+vs L-direct (1,000 campaigns / 10,000 tables: 0 false certs; KF0 R4 100.0% detection vs S_leak 99.3%).
+
+Panel (b) bottom: Localized 1-PUB Job B readout-discriminator failure (e01 >= 0.45) comparing
+v4.3.2 vs v4.4 across both 4-axis joint_mc (10,000 campaigns: 833 raw / 31 reported -> 0 / 0) and
+the 360,000-table stress sweep (103,910 old order guard / 101,625 raw -> 0 / 360,000 post-guards).
 
 Evidence (read-only):
-  r6_m4_redesign/verification/v_eval5/results.json          (V-eval5 verdict & scope check)
-  r6_m4_redesign/verification/v_eval5_parts/H3H5/results.json (v4.2 H3 honest rows; laws not read)
-  r6_m4_redesign/verification/v_eval6_parts/H3H5/results.json (v4.3 H3 required targets & totals)
-  r9_robustness/results.json                                (checker-verified R9 track headlines)
-No file-ID-bearing subtree is read or drawn.  Simulation only; nothing was run on hardware.
+  r9_robustness/results.json                                            (R9 checker headlines)
+  r10_physics_closure/joint_mc/results.json                             (4-axis MC v4.3.2 vs v4.4)
+  r10_physics_closure/qutrit_leakage/results.json                       (aggregate/campaign_mc only; NO keys!)
+  r6_m4_redesign/w18_campaign_v4_4/integrate/out/guards_calibration_v44.json  (360k stress)
+No file-ID-bearing subtree is read or drawn. Simulation only; nothing was run on hardware.
 """
 from __future__ import annotations
 
@@ -37,277 +36,290 @@ import evlib as ev  # noqa: E402
 import figlib as fl  # noqa: E402
 
 NAME = "fig12_v43_robustness"
-VE5 = "r6_m4_redesign/verification/v_eval5/results.json"
-VE5_H3 = "r6_m4_redesign/verification/v_eval5_parts/H3H5/results.json"
-VE6_H3 = "r6_m4_redesign/verification/v_eval6_parts/H3H5/results.json"
 R9 = "r9_robustness/results.json"
-
-
-def _parse_frac(s: str) -> tuple[int, int]:
-    m = re.match(r"^(\d+)/(\d+)", str(s))
-    if not m:
-        raise ValueError(f"cannot parse k/n from {s!r}")
-    return int(m.group(1)), int(m.group(2))
+JOINT = "r10_physics_closure/joint_mc/results.json"
+QUTRIT = "r10_physics_closure/qutrit_leakage/results.json"
+GUARDS = "r6_m4_redesign/w18_campaign_v4_4/integrate/out/guards_calibration_v44.json"
 
 
 def main():
     rec = ev.Recorder()
-    ve5 = rec.json(VE5)
-    ve5_h3 = rec.json(VE5_H3)
-    ve6_h3 = rec.json(VE6_H3)
     r9 = rec.json(R9)
+    jmc = rec.json(JOINT)
+    qut = rec.json(QUTRIT)
+    grd = rec.json(GUARDS)
 
-    if ve5["verdict"] != "NOT REACHED" or ve5["ibm_submissions"] != 0:
-        raise ValueError("unexpected V-eval5 verdict or submission count")
-    if ve6_h3["verdicts"]["H3"] != "MET":
-        raise ValueError("V-eval6 H3 verdict is not MET")
     if r9["simulation_only"] is not True or r9["ibm_run_performed"] is not False:
         raise ValueError("R9 results not marked simulation-only")
 
-    # ---- Panel (a) data: v4.2 vs v4.3 H3 required scenarios -------------------------------
-    scens = [
-        ("K-median", "K-median"),
-        ("K-layered", "K-layered"),
-        ("K-median-x1.5", "K-median\n×1.5"),
+    # ---- Panel (a): 4-axis joint_mc v4.3.2 vs v4.4 ----------------------------------------
+    regimes = [
+        ("Screened_Good_H9s", "Screened\nGood (H9s)"),
+        ("Typical_H8", "Typical\n(H8)"),
+        ("Adverse", "Adverse"),
     ]
-    p42, p43, thr = [], [], []
-    err42_lo, err42_hi, err43_lo, err43_hi = [], [], [], []
-    for key, _ in scens:
-        r42 = ve5_h3["H3"][f"honest|{key}"]
-        r43 = ve6_h3["H3"]["required_targets"][key]
-        v42, v43 = float(r42["P"]), float(r43["p_success"])
-        w42 = [float(r42["wilson95"][0]), float(r42["wilson95"][1])]
-        w43 = [float(r43["wilson95"][0]), float(r43["wilson95"][1])]
-        p42.append(v42)
-        p43.append(v43)
-        thr.append(float(r43["threshold"]))
-        err42_lo.append(max(0.0, v42 - w42[0]))
-        err42_hi.append(max(0.0, w42[1] - v42))
-        err43_lo.append(max(0.0, v43 - w43[0]))
-        err43_hi.append(max(0.0, w43[1] - v43))
+    n_jmc = int(jmc["campaigns_per_regime"])
+    p432_start, p432_succ, p44_start, p44_succ, cond44 = [], [], [], [], []
+    err_432_lo, err_432_hi, err_44_lo, err_44_hi = [], [], [], []
+    for rk, _ in regimes:
+        s432 = jmc["summary"][rk]["v4.3.2"]
+        s44 = jmc["summary"][rk]["v4.4"]
+        st432 = float(s432["P_START"]["estimate"])
+        v432 = float(s432["P_success"]["estimate"])
+        ci432 = [float(s432["P_success"]["ci95"][0]), float(s432["P_success"]["ci95"][1])]
+        st44 = float(s44["P_START"]["estimate"])
+        v44 = float(s44["P_success"]["estimate"])
+        ci44 = [float(s44["P_success"]["ci95"][0]), float(s44["P_success"]["ci95"][1])]
+        p432_start.append(st432)
+        p432_succ.append(v432)
+        p44_start.append(st44)
+        p44_succ.append(v44)
+        cond44.append(v44 / st44 if st44 > 0 else 0.0)
+        err_432_lo.append(max(0.0, v432 - ci432[0]))
+        err_432_hi.append(max(0.0, ci432[1] - v432))
+        err_44_lo.append(max(0.0, v44 - ci44[0]))
+        err_44_hi.append(max(0.0, ci44[1] - v44))
 
-    h3_42_tot = sum(int(ve5_h3["H3"][k]["n"]) for k in ve5_h3["H3"].keys())
-    h3_42_fc = sum(int(ve5_h3["H3"][k]["reported_false"]) for k in ve5_h3["H3"].keys())
-    h3_43_tot = int(ve6_h3["H3"]["totals"]["total_campaigns"])
-    h3_43_fc = int(ve6_h3["H3"]["totals"]["total_false_reported_campaigns"])
-    if h3_42_fc != 0 or h3_43_fc != 0:
-        raise ValueError("unexpected nonzero false certification in H3 totals")
+    g_b432 = float(jmc["summary"]["Screened_Good_H9s"]["v4.3.2"]["qpu_seconds_base_per_campaign"]["estimate"])
+    g_b44 = float(jmc["summary"]["Screened_Good_H9s"]["v4.4"]["qpu_seconds_base_per_campaign"]["estimate"])
+    g_p432 = float(jmc["summary"]["Screened_Good_H9s"]["v4.3.2"]["qpu_seconds_pess_per_campaign"]["estimate"])
+    g_p44 = float(jmc["summary"]["Screened_Good_H9s"]["v4.4"]["qpu_seconds_pess_per_campaign"]["estimate"])
+    saved_base_good = g_b432 - g_b44
+    saved_pess_good = g_p432 - g_p44
+    mg_sum = sum(int(jmc["summary"][r]["v4.4"]["blocking_gate_hits"]["A_r3_mg"]) for r in jmc["regimes"].raw())
+    if mg_sum != 0:
+        raise ValueError("unexpected nonzero A_r3_mg alerts in joint_mc")
 
-    # ---- Panel (b) top data: R9 checker-verified out-of-model P(success) ------------------
+    # ---- Panel (b) top: R9 non-tautological tracks + R10 qutrit |2> leakage ----------------
     xt = r9["tracks"]["crosstalk"]["confirmed_headlines"]["bundles"]
-    xt_plaus_feq = float(xt["plausible"]["f_eq"])
-    xt_plaus_x = float(xt["plausible"]["x1_5_checker"])
-    xt_pess_feq = float(xt["pessimistic"]["f_eq"])
-    xt_pess_x = float(xt["pessimistic"]["x1_5"])
-
+    xt_plaus_feq, xt_plaus_x = float(xt["plausible"]["f_eq"]), float(xt["plausible"]["x1_5_checker"])
+    xt_pess_feq, xt_pess_x = float(xt["pessimistic"]["f_eq"]), float(xt["pessimistic"]["x1_5"])
     het = r9["tracks"]["hetero"]
     h8 = het["confirmed_headlines"]["heron_mix_H8"]["checker_400dev"]
-    h8_p = float(h8["p_success"])
-    h8_ci = [float(h8["cluster_ci95"][0]), float(h8["cluster_ci95"][1])]
+    h8_p, h8_ci = float(h8["p_success"]), [float(h8["cluster_ci95"][0]), float(h8["cluster_ci95"][1])]
     m_h9 = re.search(r"0\.(\d+) \[([0-9.]+), ([0-9.]+)\]", str(het["discrepancies"][0]["checker"]))
     if not m_h9:
         raise ValueError("cannot parse H9s checker CI")
-    h9s_p = float("0." + m_h9.group(1))
-    h9s_ci = [float(m_h9.group(2)), float(m_h9.group(3))]
+    h9s_p, h9s_ci = float("0." + m_h9.group(1)), [float(m_h9.group(2)), float(m_h9.group(3))]
 
-    coh = r9["tracks"]["coherent"]["confirmed_headlines"]["k_median_limits_rad"]["CP_plus"]
-    cp_p50_lo, cp_p50_hi = float(coh["p50_range"][0]), float(coh["p50_range"][1])
-    cp_p50_mid = 0.5 * (cp_p50_lo + cp_p50_hi)
+    qlv = qut["levels"]["0.003"]
+    q_h_raw = float(qlv["campaign_mc"]["designs"]["H-direct"]["v44"]["raw_success_rate"])
+    q_h_succ = float(qlv["campaign_mc"]["designs"]["H-direct"]["v44"]["gated_success_rate"])
+    q_l_succ = float(qlv["campaign_mc"]["designs"]["L-direct"]["v44"]["gated_success_rate"])
+    q_h_margin = float(qlv["designs"]["H-direct"]["aggregate"]["class_ii_margin_v44_min"])
+    q_l_margin = float(qlv["designs"]["L-direct"]["aggregate"]["class_ii_margin_v44_min"])
+    q_kf0_r4 = float(qlv["campaign_mc"]["kf0_and_kf"]["R4_P0_rate"])
+    q_h_eta = float(qlv["designs"]["H-direct"]["aggregate"]["eta_mean"])
+    q_l_eta = float(qlv["designs"]["L-direct"]["aggregate"]["eta_mean"])
 
     oom_rows = [
-        ("Hetero H9s (shared-day sel.)*", h9s_p, h9s_ci, fl.PALETTE["teal"], None),
-        ("Hetero H8 (random day)*", h8_p, h8_ci, fl.PALETTE["blue_secondary"], None),
-        (f"Crosstalk plausible ($f_{{\\mathrm{{eq}}}}$={xt_plaus_feq:.2f}, ×1.5)", xt_plaus_x, None, fl.PALETTE["blue_main"], None),
-        (f"Coherent CP+ cliff ($\\varphi$={cp_p50_mid:.3f} rad)*", 0.50, None, fl.PALETTE["violet"], "//"),
-        (f"Crosstalk pessimistic ($f_{{\\mathrm{{eq}}}}$={xt_pess_feq:.2f}, ×1.5)", xt_pess_x, None, fl.PALETTE["red_strong"], None),
+        ("R10 Qutrit |2> H-direct (p_leak=3e-3)", q_h_raw, None, fl.ROLE["H-direct"], None,
+         f"{q_h_raw:.3f} raw (KF0 R4 {100*q_kf0_r4:.0f}% STOP; margin +{q_h_margin:.4f})"),
+        ("R10 4-axis H9s cond. P(succ | START)", cond44[0], None, fl.PALETTE["teal"], None,
+         f"{cond44[0]:.3f} (saves {saved_base_good:.1f}/{saved_pess_good:.1f} s QPU)"),
+        ("R9 Hetero H9s (shared-day sel.)*", h9s_p, h9s_ci, fl.PALETTE["blue_main"], None, None),
+        ("R9 Hetero H8 (random day)*", h8_p, h8_ci, fl.PALETTE["blue_secondary"], None, None),
+        (f"R9 Crosstalk plausible (f_eq={xt_plaus_feq:.2f}, x1.5)", xt_plaus_x, None, fl.PALETTE["violet"], None, None),
+        (f"R9 Crosstalk pess. (f_eq={xt_pess_feq:.2f}, x1.5)", xt_pess_x, None, fl.PALETTE["red_strong"], None,
+         "0.000 (fail-safe STOP)"),
     ]
 
-    # ---- Panel (b) bottom data: localized Job B readout failure false-cert rate -----------
-    drf = r9["tracks"]["drift"]["confirmed_headlines"]["readout_failure_one_pub_window_job_b"]
-    drf_keys = [("e01_0.5", "$e_{01}$ = 0.5"), ("e01_0.6", "$e_{01}$ = 0.6"), ("e01_0.7", "$e_{01}$ = 0.7")]
-    d41_pct, d42_pct = [], []
-    d41_err_lo, d41_err_hi, d42_err_lo, d42_err_hi = [], [], [], []
-    d_counts = []
-    for k, _ in drf_keys:
-        k41, n41 = _parse_frac(drf[k]["v41_checker"])
-        k42, n42 = _parse_frac(drf[k]["v42_rule_a_checker"])
-        if n41 != n42:
-            raise ValueError(f"drift denominator mismatch at {k}")
-        p1, p2 = k41 / n41, k42 / n42
-        lo1, hi1 = fl.wilson_interval(k41, n41)
-        lo2, hi2 = fl.wilson_interval(k42, n42)
-        d41_pct.append(100.0 * p1)
-        d42_pct.append(100.0 * p2)
-        d41_err_lo.append(100.0 * max(0.0, p1 - lo1))
-        d41_err_hi.append(100.0 * max(0.0, hi1 - p1))
-        d42_err_lo.append(100.0 * max(0.0, p2 - lo2))
-        d42_err_hi.append(100.0 * max(0.0, hi2 - p2))
-        d_counts.append((k41, k42, n41))
+    # ---- Panel (b) bottom: Localized readout fault (joint_mc + 360k stress) ---------------
+    loc_432 = jmc["summary"]["Localized_e01_ge_045"]["v4.3.2"]["counts"]
+    loc_44 = jmc["summary"]["Localized_e01_ge_045"]["v4.4"]["counts"]
+    n_loc = int(jmc["campaigns_per_regime"])
+    st_tot = int(grd["stress_totals"]["tables"])
+    st_old = int(grd["stress_totals"]["wrong_v3_order_old"])
+    st_raw = int(grd["stress_totals"]["wrong_v4_raw"])
+    st_new = int(grd["stress_totals"]["wrong_v4_all"])
+
+    loc_cats = [
+        f"4-axis MC raw\n(e01 >= 0.45, n={n_loc:,})",
+        f"4-axis MC reported\n(e01 >= 0.45, n={n_loc:,})",
+        f"360k stress tables\n(n={st_tot:,})",
+    ]
+    cnt_432 = [int(loc_432["false_cert_raw_campaigns"]), int(loc_432["false_cert_reported_campaigns"]), st_old]
+    den_432 = [n_loc, n_loc, st_tot]
+    cnt_44 = [int(loc_44["false_cert_raw_campaigns"]), int(loc_44["false_cert_reported_campaigns"]), st_new]
+    den_44 = [n_loc, n_loc, st_tot]
+
+    pct_432 = [100.0 * k / n for k, n in zip(cnt_432, den_432)]
+    pct_44 = [100.0 * k / n for k, n in zip(cnt_44, den_44)]
+    err_loc_432_lo, err_loc_432_hi, err_loc_44_lo, err_loc_44_hi = [], [], [], []
+    for k, n, p in zip(cnt_432, den_432, pct_432):
+        lo, hi = fl.wilson_interval(k, n)
+        err_loc_432_lo.append(max(0.0, p - 100.0 * lo))
+        err_loc_432_hi.append(max(0.0, 100.0 * hi - p))
+    for k, n, p in zip(cnt_44, den_44, pct_44):
+        lo, hi = fl.wilson_interval(k, n)
+        err_loc_44_lo.append(max(0.0, p - 100.0 * lo))
+        err_loc_44_hi.append(max(0.0, 100.0 * hi - p))
 
     # ---- Build figure ---------------------------------------------------------------------
     fl.apply_publication_style(fl.FigureStyle(font_size=13, axes_linewidth=1.8))
-    fig = fl.plt.figure(figsize=(16.4, 7.0))
-    outer = gridspec.GridSpec(1, 2, figure=fig, width_ratios=[0.96, 1.24], wspace=0.56,
-                              left=0.055, right=0.985, top=0.90, bottom=0.14)
+    fig = fl.plt.figure(figsize=(16.8, 7.6))
+    outer = gridspec.GridSpec(1, 2, figure=fig, width_ratios=[0.95, 1.32], wspace=0.58,
+                              left=0.055, right=0.985, top=0.89, bottom=0.14)
     ax_a = fig.add_subplot(outer[0, 0])
     right = gridspec.GridSpecFromSubplotSpec(2, 1, subplot_spec=outer[0, 1],
-                                            height_ratios=[1.22, 1.0], hspace=0.52)
+                                            height_ratios=[1.25, 1.0], hspace=0.58)
     ax_b1 = fig.add_subplot(right[0, 0])
     ax_b2 = fig.add_subplot(right[1, 0])
 
     # ---- Draw Panel (a) -------------------------------------------------------------------
-    cats_a = [lab for _, lab in scens]
+    cats_a = [lab for _, lab in regimes]
     containers = fl.make_grouped_bar(
         ax_a,
         cats_a,
-        [p42, p43],
-        labels=["v4.2 (V-eval5; F8 uncalibrated)", "v4.3 (V-eval6; F8 calibrated)"],
-        ylabel="P(all 10 targets certified, 0 false)",
-        colors=[fl.PALETTE["red_2"], fl.ROLE["H-direct"]],
-        hatches=["//", None],
-        width=0.66,
+        [p432_succ, p44_succ, cond44],
+        labels=[
+            "v4.3.2 unconditional P(success)",
+            "v4.4 unconditional P(success)",
+            "v4.4 conditional P(success | START)",
+        ],
+        ylabel="Campaign probability (0 false certs in v4.4)",
+        colors=[fl.PALETTE["blue_secondary"], fl.ROLE["H-direct"], fl.PALETTE["teal"]],
+        hatches=["//", None, None],
+        width=0.72,
         edgecolor="black",
-        linewidth=1.3,
-        yerr=[np.vstack([err42_lo, err42_hi]), np.vstack([err43_lo, err43_hi])],
-        capsize=3.5,
+        linewidth=1.2,
+        yerr=[np.vstack([err_432_lo, err_432_hi]), np.vstack([err_44_lo, err_44_hi]), None],
+        capsize=3.0,
         return_all=True,
     )
-    for bars, vals, hi_errs in zip(containers, (p42, p43), (err42_hi, err43_hi)):
-        for rect, val, eh in zip(bars, vals, hi_errs):
-            ax_a.text(rect.get_x() + rect.get_width() / 2.0, val + eh + 0.018, f"{val:.4f}",
-                      ha="center", va="bottom", fontsize=10.2, color=fl.PALETTE["grey_3"])
+    for b_idx, (bars, vals) in enumerate(zip(containers, (p432_succ, p44_succ, cond44))):
+        hi_errs = err_432_hi if b_idx == 0 else (err_44_hi if b_idx == 1 else [0.0] * len(vals))
+        for j, (rect, val, eh) in enumerate(zip(bars, vals, hi_errs)):
+            if j == 2 and b_idx == 2:
+                lbl = "STOP"
+            elif j == 2 and b_idx == 1:
+                lbl = "0.000"
+            else:
+                lbl = f"{val:.3f}" if val > 0 else "0.000"
+            ax_a.text(rect.get_x() + rect.get_width() / 2.0, val + eh + 0.018, lbl,
+                      ha="center", va="bottom", fontsize=8.8, color=fl.PALETTE["grey_3"])
 
-    # Per-scenario H3 target guide segments with crisp white-backed badges (no bar/panel overlap)
-    for i, t in enumerate(thr):
-        ax_a.plot([i - 0.40, i + 0.40], [t, t], ls="--", lw=1.6, color=fl.PALETTE["grey_3"], zorder=5)
-        y_badge = t - 0.055 if i < 2 else t - 0.06
-        ax_a.text(i, y_badge, f"H3 ≥ {t:.2f}", ha="center", va="top", fontsize=9.2,
-                  color=fl.PALETTE["grey_3"], fontweight="bold",
-                  bbox=dict(boxstyle="round,pad=0.16", fc="white", ec=fl.PALETTE["neutral"], lw=0.8, alpha=0.92),
-                  zorder=6)
+    # Clean H3 x1 (0.99) and x1.5 (0.90) reference lines with non-overlapping labels on right
+    ax_a.axhline(0.99, ls="--", lw=1.3, color=fl.PALETTE["grey_2"], zorder=2)
+    ax_a.axhline(0.90, ls=":", lw=1.4, color=fl.PALETTE["grey_2"], zorder=2)
+    ax_a.text(2.47, 1.005, "H3 x1 (0.99)", ha="right", va="bottom", fontsize=8.8,
+              color=fl.PALETTE["grey_3"], fontweight="bold",
+              bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.9))
+    ax_a.text(2.47, 0.885, "H3 x1.5 (0.90)", ha="right", va="top", fontsize=8.8,
+              color=fl.PALETTE["grey_3"], fontweight="bold",
+              bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.9))
 
-    # Callout highlighting F8 fix on K-median x1.5
-    b42_x = containers[0][2]
-    b43_x = containers[1][2]
-    ax_a.annotate(
-        f"F8 fix:\n{p42[2]:.4f} → {p43[2]:.4f}",
-        xy=(b43_x.get_x() + b43_x.get_width() * 0.12, 0.78),
-        xytext=(b42_x.get_x() + b42_x.get_width() * 0.48, 0.56),
-        ha="center", va="center", fontsize=10.0, fontweight="bold", color=fl.PALETTE["green_4"],
-        bbox=dict(boxstyle="round,pad=0.25", fc="#F3FAF3", ec=fl.PALETTE["green_4"], lw=1.1),
-        arrowprops=dict(arrowstyle="->", color=fl.PALETTE["green_4"], lw=1.7, connectionstyle="arc3,rad=-0.18"),
-        zorder=7,
-    )
-
-    ax_a.set_ylim(0.0, 1.32)
+    ax_a.set_ylim(0.0, 1.33)
     ax_a.set_xlim(-0.52, 2.52)
     ax_a.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax_a.set_title("In-model H3: v4.2 vs frozen v4.3", fontsize=13.5, fontweight="bold", pad=10)
-    ax_a.legend(loc="upper center", bbox_to_anchor=(0.50, 0.995), fontsize=10.0, ncol=1, frameon=True,
+    ax_a.set_title("R10 4-axis JointBranchDM: v4.3.2 vs frozen v4.4", fontsize=13.0, fontweight="bold", pad=10)
+    ax_a.legend(loc="upper center", bbox_to_anchor=(0.50, 0.995), fontsize=9.3, ncol=1, frameon=True,
                 facecolor="white", framealpha=0.95, edgecolor=fl.PALETTE["neutral"])
-    ax_a.text(0.50, 0.04, f"0 false certs: {h3_42_tot:,} (v4.2) & {h3_43_tot:,} (v4.3) campaigns",
-              transform=ax_a.transAxes, ha="center", va="bottom", fontsize=9.2, color=fl.PALETTE["grey_3"],
-              bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=fl.PALETTE["neutral"], lw=0.9, alpha=0.94),
+    ax_a.text(0.97, 0.56, f"v4.4: 0/{4 * n_jmc:,} false certs\nacross 4 regimes; 0 R3-MG alerts",
+              transform=ax_a.transAxes, ha="right", va="center", fontsize=8.7, color=fl.PALETTE["grey_3"],
+              bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=fl.PALETTE["neutral"], lw=0.8, alpha=0.95),
               zorder=7)
     fl.panel_label(ax_a, "(a)", x=-0.14, y=1.03)
 
-    # ---- Draw Panel (b) top: Out-of-model campaign success --------------------------------
+    # ---- Draw Panel (b) top: Non-tautological out-of-model + qutrit closure ----------------
     y_pos = np.arange(len(oom_rows))
-    for i, (lab, val, ci, col, hat) in enumerate(oom_rows):
-        ax_b1.barh(i, val, height=0.60, color=col, edgecolor="black", linewidth=1.1, hatch=hat, zorder=3)
+    for i, (_lab, val, ci, col, hat, custom_txt) in enumerate(oom_rows):
+        ax_b1.barh(i, val, height=0.58, color=col, edgecolor="black", linewidth=1.1, hatch=hat, zorder=3)
         if ci is not None:
             ax_b1.errorbar(val, i, xerr=[[val - ci[0]], [ci[1] - val]], fmt="none",
-                           ecolor="black", elinewidth=1.4, capsize=3.5, zorder=4)
+                           ecolor="black", elinewidth=1.4, capsize=3.2, zorder=4)
             txt = f"{val:.3f} [{ci[0]:.3f}, {ci[1]:.3f}]"
             x_txt = ci[1] + 0.018
-        elif val == 0.0:
-            txt = "0.000 (fail-safe STOP)"
-            x_txt = 0.025
-        elif "CP+" in lab:
-            txt = f"0.500 (cliff p50)"
-            x_txt = val + 0.018
+        elif custom_txt is not None:
+            txt = custom_txt
+            x_txt = (val + 0.022) if val > 0 else 0.022
         else:
             txt = f"{val:.3f}"
             x_txt = val + 0.018
-        ax_b1.text(x_txt, i, txt, va="center", ha="left", fontsize=9.8, color=fl.PALETTE["grey_3"], zorder=5)
+        ax_b1.text(x_txt, i, txt, va="center", ha="left", fontsize=9.0, color=fl.PALETTE["grey_3"],
+                   bbox=dict(boxstyle="square,pad=0.08", fc="white", ec="none", alpha=0.85), zorder=5)
 
-    ax_b1.axvline(0.90, ls="--", lw=1.4, color=fl.PALETTE["grey_2"], zorder=2)
-    ax_b1.text(0.915, len(oom_rows) - 0.50, "H3 ×1.5 (0.90)", ha="left", va="bottom",
-               fontsize=8.8, color=fl.PALETTE["grey_2"],
-               bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.85), zorder=5)
+    # Clean vertical x1 / x1.5 reference lines placed in top header above bars (no bar overlap)
+    ax_b1.axvline(0.99, ls="--", lw=1.2, color=fl.PALETTE["grey_2"], zorder=2)
+    ax_b1.axvline(0.90, ls=":", lw=1.3, color=fl.PALETTE["grey_2"], zorder=2)
+    ax_b1.text(0.89, -0.60, "x1.5\n(0.90)", ha="right", va="bottom", fontsize=8.2, color=fl.PALETTE["grey_2"],
+               linespacing=0.95, bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none", alpha=0.9), zorder=5)
+    ax_b1.text(1.01, -0.60, "x1\n(0.99)", ha="left", va="bottom", fontsize=8.2, color=fl.PALETTE["grey_2"],
+               linespacing=0.95, bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none", alpha=0.9), zorder=5)
+
     ax_b1.set_yticks(y_pos)
-    ax_b1.set_yticklabels([r[0] for r in oom_rows], fontsize=10.3)
+    ax_b1.set_yticklabels([r[0] for r in oom_rows], fontsize=9.8)
     ax_b1.invert_yaxis()
-    ax_b1.set_xlim(0.0, 1.38)
+    ax_b1.set_ylim(len(oom_rows) - 0.35, -1.25)
+    ax_b1.set_xlim(0.0, 2.02)
     ax_b1.set_xticks([0.0, 0.25, 0.50, 0.75, 1.0])
-    ax_b1.set_xlabel("Out-of-model campaign P(all 10 certified, 0 false)  [0 false certs in all 5 rows]", fontsize=10.6)
-    ax_b1.set_title("Out-of-model robustness beyond SPEC (REPORT_R9, checker-verified)",
-                    fontsize=13.0, fontweight="bold", pad=10)
+    ax_b1.set_xlabel(f"Out-of-model success rate [L-direct qutrit margin {q_l_margin:.4f}, η={q_l_eta:.3f}; 0 false certs]",
+                     fontsize=9.8)
+    ax_b1.set_title("R9 + R10 closure: qutrit |2> leakage (p_leak=3e-3) and 4-axis physics",
+                    fontsize=12.4, fontweight="bold", pad=12)
     fl.panel_label(ax_b1, "(b)", x=-0.42, y=1.06)
 
-    # ---- Draw Panel (b) bottom: Drift localized readout failure false-cert rate -----------
-    cats_b2 = [lab for _, lab in drf_keys]
+    # ---- Draw Panel (b) bottom: Localized fault v4.3.2 vs v4.4 ----------------------------
     bars_b2 = fl.make_grouped_bar(
         ax_b2,
-        cats_b2,
-        [d41_pct, d42_pct],
-        labels=["v4.1 (no duplicate-key block)", "v4.2 / v4.3 (duplicate-key block)"],
+        loc_cats,
+        [pct_432, pct_44],
+        labels=["v4.3.2 (old order guard / raw)", "frozen v4.4 (order_frac=0 + R3-SW + R3-MG)"],
         ylabel="False-cert rate (%)",
-        colors=[fl.PALETTE["red_strong"], fl.PALETTE["blue_main"]],
+        colors=[fl.PALETTE["red_strong"], fl.ROLE["H-direct"]],
         hatches=["//", None],
         width=0.62,
         edgecolor="black",
         linewidth=1.2,
-        yerr=[np.vstack([d41_err_lo, d41_err_hi]), np.vstack([d42_err_lo, d42_err_hi])],
+        yerr=[np.vstack([err_loc_432_lo, err_loc_432_hi]), np.vstack([err_loc_44_lo, err_loc_44_hi])],
         capsize=3.0,
         return_all=True,
     )
-    for bars, vals, hi_errs in zip(bars_b2, (d41_pct, d42_pct), (d41_err_hi, d42_err_hi)):
-        for rect, val, eh in zip(bars, vals, hi_errs):
-            ax_b2.text(rect.get_x() + rect.get_width() / 2.0, val + eh + 0.55, f"{val:.2f}%",
-                       ha="center", va="bottom", fontsize=9.8, color=fl.PALETTE["grey_3"])
-    ax_b2.set_ylim(0.0, 20.5)
-    ax_b2.set_yticks([0, 5, 10, 15, 20])
-    ax_b2.set_title("Drift exception: 1-PUB Job B readout-discriminator failure ($e_{01} \\geq 0.45$)",
-                    fontsize=11.5, fontweight="bold", pad=7)
-    ax_b2.legend(loc="upper left", fontsize=9.8, frameon=True, facecolor="white",
+    for b_idx, (bars, cnts, dens, vals, hi_errs) in enumerate(
+        zip(bars_b2, (cnt_432, cnt_44), (den_432, den_44), (pct_432, pct_44), (err_loc_432_hi, err_loc_44_hi))
+    ):
+        for rect, k, n, val, eh in zip(bars, cnts, dens, vals, hi_errs):
+            lbl = f"{val:.2f}% ({k:,})" if k > 0 else "0.00% (0)"
+            ax_b2.text(rect.get_x() + rect.get_width() / 2.0, val + eh + 0.9, lbl,
+                       ha="center", va="bottom", fontsize=9.0, color=fl.PALETTE["grey_3"])
+    ax_b2.set_ylim(0.0, 38.0)
+    ax_b2.set_yticks([0, 10, 20, 30])
+    ax_b2.set_title("Localized 1-PUB readout fault (e01 >= 0.45): v4.3.2 -> v4.4 (0 false certs)",
+                    fontsize=11.4, fontweight="bold", pad=7)
+    ax_b2.legend(loc="upper left", fontsize=9.2, frameon=True, facecolor="white",
                  framealpha=0.94, edgecolor=fl.PALETTE["neutral"])
 
     fl.add_caveat(
         fig,
-        "Simulation only (checker-verified); nothing was run on hardware.  "
-        "*PARTLY CONFIRMED R9 tracks (checker values plotted; device-clustered 95% CIs on H8/H9s; "
-        "Wilson 95% CIs on panels (a) and drift).",
-        y=0.01, x=0.02, fontsize=8.8,
+        "Simulation only; nothing was run on hardware. *PARTLY CONFIRMED R9 tracks (device-clustered 95% CIs on H8/H9s; "
+        "Wilson 95% CIs on panel (a) and localized fault; 360k stress v4 raw = 101,625 -> 0 post-guards).",
+        y=0.01, x=0.02, fontsize=8.6,
     )
 
     outs = fl.finalize_figure(fig, PAPER / "figures" / NAME, formats=["png", "pdf"], dpi=300)
 
     caption = (
-        f"Campaign v4.2 vs frozen v4.3 in-model performance and out-of-model robustness beyond SPEC "
-        f"(simulation only, checker-verified). (a) Full registered procedure P(all 10 targets certified, "
-        f"0 false) in V-eval5 (v4.2, {h3_42_tot:,} campaigns, 0 false) vs V-eval6 (frozen v4.3, "
-        f"{h3_43_tot:,} campaigns, 0 false) across K-median ({p42[0]:.4f} vs {p43[0]:.4f}, threshold "
-        f"{thr[0]:.2f}), K-layered ({p42[1]:.4f} vs {p43[1]:.4f}, threshold {thr[1]:.2f}), and "
-        f"K-median x1.5 ({p42[2]:.4f} vs {p43[2]:.4f}, threshold {thr[2]:.2f}); calibrating probe rule "
-        f"F8 in H-D8 removes the false-stop cliff at x1.5. (b) Out-of-model R9 robustness (REPORT_R9.md, "
-        f"checker-verified). Top: campaign success with 0 false certifications under shared-day placement "
-        f"selection H9s ({h9s_p:.3f}, clustered 95% CI [{h9s_ci[0]:.3f}, {h9s_ci[1]:.3f}], PARTLY CONFIRMED), "
-        f"random-day heterogeneity H8 ({h8_p:.3f}, [{h8_ci[0]:.3f}, {h8_ci[1]:.3f}]), plausible crosstalk "
-        f"(f_eq = {xt_plaus_feq:.2f}, x1.5: {xt_plaus_x:.3f}), coherent CP+ p50 cliff (phi = "
-        f"{cp_p50_lo:.4f}-{cp_p50_hi:.4f} rad, PARTLY CONFIRMED), and pessimistic crosstalk (f_eq = "
-        f"{xt_pess_feq:.2f}, x1.5: {xt_pess_x:.3f}, fail-safe STOP). Bottom: localized 1-PUB Job B "
-        f"readout-discriminator failure (e01 >= 0.45) breaks class (ii) and reaches the referee; "
-        f"duplicate-key blocking cuts reported false certifications from {d41_pct[0]:.2f}%/{d41_pct[1]:.2f}%/"
-        f"{d41_pct[2]:.2f}% (v4.1) to {d42_pct[0]:.2f}%/{d42_pct[1]:.2f}%/{d42_pct[2]:.2f}% (v4.2/v4.3)."
+        f"R10 physics closure and frozen v4.4 vs v4.3.2 robustness (simulation only). (a) R10 4-axis simultaneous "
+        f"JointBranchDM Monte Carlo ({n_jmc:,} campaigns per regime): unconditional P(success) and conditional "
+        f"P(success | START) for v4.3.2 vs frozen v4.4 across Screened Good H9s (v4.4 P(START)={p44_start[0]:.4f}, "
+        f"P(success)={p44_succ[0]:.4f}, conditional {100*cond44[0]:.2f}% vs v4.3.2 {100*p432_succ[0]/p432_start[0]:.2f}%, "
+        f"saving {saved_base_good:.2f} s base / {saved_pess_good:.2f} s pess QPU time), Typical H8 (conditional "
+        f"{100*cond44[1]:.2f}%), and Adverse (v4.4 fail-safe STOP with P(START)=0). Zero false certifications and "
+        f"zero R3-MG alerts occur in v4.4 across all four regimes. (b) Top: R9 non-tautological benchmarks plus R10 "
+        f"qutrit |2> leakage at p_leak = 3e-3 (H-direct η = {q_h_eta:.4f}, min Class (ii) margin +{q_h_margin:.4f}, "
+        f"{100*q_h_raw:.0f}% raw / {100*q_h_succ:.0f}% gated campaign success with KF0 R4 detection {100*q_kf0_r4:.1f}%; "
+        f"vs L-direct η = {q_l_eta:.4f}, negative "
+        f"worst-key margin {q_l_margin:.4f}; 0 false certs in both). Bottom: localized 1-PUB Job B readout fault "
+        f"(e01 >= 0.45): 4-axis joint_mc false certifications drop from {cnt_432[0]:,} raw / {cnt_432[1]:,} "
+        f"reported (v4.3.2) to {cnt_44[0]} / {cnt_44[1]} (v4.4), and {st_tot:,} stress tables drop from "
+        f"{st_old:,} (old order guard) / {st_raw:,} (v4 raw) to {st_new} post-guards."
     )
     ev.update_manifest(
         NAME, Path(__file__), outs, rec, caption,
         notes=[
-            "Panel (a): V-eval5 (v4.2) and V-eval6 (v4.3) independent verifier full-procedure H3 results; "
-            "v_eval5_parts/H3H5 laws subtree is not read.",
-            "Panel (b): checker-verified R9 values only (PARTLY CONFIRMED tracks marked with * and "
-            "device-clustered 95% CIs used for H8/H9s).",
+            "Panel (a) and (b) bottom: R10 joint_mc (10,000 campaigns/regime) and w18 guards_calibration_v44 (360k stress).",
+            "Panel (b) top: qutrit_leakage aggregate and campaign_mc only (no per-key id fields read); Coherent CP+ "
+            "cliff = 0.500 tautology bar removed.",
         ],
     )
     print("wrote", *[str(p) for p in outs])

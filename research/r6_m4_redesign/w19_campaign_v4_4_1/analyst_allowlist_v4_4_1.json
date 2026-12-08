@@ -1,0 +1,76 @@
+{
+ "title": "R6 campaign v4.4 analyst allow-list (v4.4.1; fixed members = analyst_v44 + rule_s_v4 + prereg_rule_s_v4 + kfg_v44 + rule_v44_guards + analyst_view)",
+ "rule": "The analyst receives ONLY these files, copied into an EMPTY directory, and runs analyst_v44.py (decode + guards + split-free KF-G in one pinned entry point) through r6py (python -I -B -X pycache_prefix=<fresh empty 0700 dir>, standard library + numpy).  No sealed map, no seal secret, no circuit file, no operator manifest, no noise model, no law file, no pre-job file, no submission record, no IBM account, no other repository or workspace file.",
+ "directory_check_C3": "V-eval4 condition C3 + H-D8 item 2 (w19_campaign_v4_4_1/USER_PACKAGE/guide/ref/s4f_analyst.py c3_check, before AND after run/pack/record): the directory holds exactly the fixed members below (regular files, sha256 equal to this list), the registration file (sha256 = the registration's) and shots_<job>.json (sha256 = the published value); no symlink, no subdirectory, no __pycache__, no .pyc / .pyo anywhere; after the run only out/ with decode_<job>.json and kfg_<job>.json may be added. Any other entry -> REFUSED.",
+ "fixed_members": [
+  {
+   "file": "analyst_v44.py",
+   "source": "w19_campaign_v4_4_1/analyst/analyst_v44.py",
+   "sha256": "10897224b36b34dfbb9c2c839b59b30c1410aaf917f2ffda0bed59ecc111ab24",
+   "kind": "code"
+  },
+  {
+   "file": "rule_s_v4.py",
+   "source": "w19_campaign_v4_4_1/analyst/rule_s_v4.py",
+   "sha256": "d85b6036905b4ef07a84ad8e09356271fb1d48569111ba5c20b8e554fbb4ae10",
+   "kind": "code"
+  },
+  {
+   "file": "prereg_rule_s_v4.json",
+   "source": "w19_campaign_v4_4_1/analyst/prereg_rule_s_v4.json",
+   "sha256": "a988741c891ae0f991640dc2259d72bb5b035e90e6a84e0ee756dbbb3170a8c7",
+   "kind": "pre-registration"
+  },
+  {
+   "file": "kfg_v44.py",
+   "source": "w19_campaign_v4_4_1/analyst/kfg_v44.py",
+   "sha256": "d4f27eb180da048fde7f0c2d56a9ebd23d7308f7f06d9309d677153da217a9c9",
+   "kind": "code"
+  },
+  {
+   "file": "rule_v44_guards.py",
+   "source": "w19_campaign_v4_4_1/analyst/rule_v44_guards.py",
+   "sha256": "c507bac7f0f6313f18e04c4e1f648422d8adc3ca95337afe03da484bfcb55254",
+   "kind": "code"
+  },
+  {
+   "file": "analyst_view.json",
+   "source": "w11_campaign_v4/analyst_view.json",
+   "sha256": "b9c31ea2ad30e9673778e9db13d4559f3386d9aa0e8225b6fbc03981b8bd859f",
+   "kind": "ids and roles"
+  }
+ ],
+ "per_campaign_members": [
+  {
+   "file": "the registration",
+   "sha256": "hardware: public/campaign_reblinded.json of the user's re-blinded instance (sha256 published and read back before s0_preflight); a rehearsal on the canonical registration: campaign_v4_4_1.json (sha256 in w19_campaign_v4_4_1/campaign_v4_4_1.sha256)"
+  },
+  {
+   "file": "shots_A.json",
+   "sha256": "per-PUB cells_sha256 inside; file sha256 published by the operator before the analyst step and re-checked by the referee's re-fetch (export fidelity, mandatory before gate)"
+  },
+  {
+   "file": "shots_B.json",
+   "sha256": "exported in the REGISTERED order after the operator re-ordered the results by circuit-metadata ID; file sha256 published and re-fetched before final (against downloaded public submission_B.json, bound to refetch_B.json match & public_submission_sha256, L2-M2 + V7-L2-M1)"
+  }
+ ],
+ "reblinded_instance": "a re-blinded instance (reblind_derivation) changes ONLY the analyst_view.json member (its sha256, and source 'INSTANCE:public/analyst_view.json'); derive_check.py --mode public proves no other field changed",
+ "outputs": "out_dir/decode_<job>.json (r6-campaign-v4.4-decode/1) and out_dir/kfg_<job>.json (r6-campaign-v4.4-kfg/1); publish both commitment_sha256 before the referee opens the sealed map",
+ "runtime": {
+  "python": ">= 3.11",
+  "third_party": [
+   "numpy (tested 2.4.6)"
+  ],
+  "not_needed": [
+   "scipy",
+   "qiskit",
+   "qiskit-aer",
+   "W2 decoder",
+   "dmsim"
+  ]
+ },
+ "provenance": {
+  "base_file": "w17_campaign_v4_3_2/analyst_allowlist_v4_3_2.json",
+  "note": "v4.4 replaces the six v4.1-v4.3.2 members by the v4.4 analyst files; analyst_view.json unchanged"
+ }
+}

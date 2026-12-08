@@ -142,7 +142,7 @@ def main():
         ax.text(XLIM[1] * 1.35, yy, f"{d['r1']:,} → {d['v41']:,} of {d['T']:,}", va="center", ha="left",
                 fontsize=11.5, color=fl.PALETTE["grey_3"])
     for g, yy in heads.items():
-        ax.text(0.0, yy, GROUP_TITLE[g], transform=ax.get_yaxis_transform(), ha="left", va="center",
+        ax.text(0.018, yy, GROUP_TITLE[g], transform=ax.get_yaxis_transform(), ha="left", va="center",
                 fontsize=12.5, fontweight="bold", color=fl.PALETTE["grey_3"])
     ax.set_yticks(ys)
     ax.set_yticklabels([d["label"] for d in rows], fontsize=11.5)

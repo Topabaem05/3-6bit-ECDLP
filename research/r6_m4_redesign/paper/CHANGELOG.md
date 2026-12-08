@@ -1,6 +1,30 @@
 # Changelog
 
-All results are simulation-only under an assumed noise model; nothing was run on hardware.
+## v1.0 (2026-12-09) -- live ibm_kingston certification and Lean 4 formalization
+- New Section `hardware:live` (Table `tab:hwlive`, Figure 13 `fig13_hardware`): v4.4.1 Attempt 1 (clean
+  Gate A stop, SIGMA closed, 31 s), Amendment 2 (v4.4.2) registration, and the certification run
+  (10/10 certified correct, p = 1/3,628,800, 76 s); five mandatory disclosures.
+- `scripts/make_numbers.py`: block `build_live_hardware_v10` (macros `vfe*`, `vff*`, `hwa*`, `hwb*`,
+  `hwCum*`) read from the sanitized public return files `w20_...` / `w22_...` and the frozen registrations
+  `w19_...` / `w21_...`; decode tables are read only through `Node.raw()` (no file ID is read or written).
+- Theory: new numbered statements `thm:kfg`, `lem:blocking`, `thm:randomisation`, `cor:randreading`,
+  `thm:generalr` (Section `cert:formal`) and the formalization note (`cert:lean`).
+- Abstract, introduction, results, limitations, conclusion, backmatter, status box: hardware results and
+  limits; all "nothing was run on hardware" statements restricted to the simulation sections.
+- `formal_paper/`: Lean 4 package in the layout of google-deepmind/formal-papers (see its README).
+- `evlib.py` manifest caveat distinguishes simulation figures from the live hardware figure.
+
+
+Versions up to v0.6: all results are simulation-only under an assumed noise model; nothing was run on hardware. Version 1.0 adds the live hardware runs (above).
+
+## v0.6 - 2026-12-08 (frozen campaign v4.4, R10 physics closure, A2 Aoki reconciliation, V-eval9 AUDIT SOUND 0B/0M/3m/8N)
+
+Evidence integrated: frozen campaign v4.4 (`w18_campaign_v4_4/campaign_v4_4.json`, sha256 `333e16d5...bc083a80`, 84 pins, 45-file `USER_PACKAGE`, `THEOREM_v4_4.md` sha256 `a19aee5b...f12d861f`, `rehearsal_summary.json` 41/41 branches and 39/39 `package_all`), R10 physics closure (`r10_physics_closure/REPORT_R10.md`, `joint_mc/results.json`, `qutrit_leakage/results.json`, `spec_plus/results.json`), Defect A2 reconciliation (`r8_followup/reconcile_f1b_geoalpine/{RECONCILIATION.md,results.json}`), and consolidated cross-model review **V-eval9** (`verification/v_eval9/{VERIFICATION.md,results.json}`, `track_ac/{REPORT_THEORY_3LENS.md,REPORT_PKG_STAT.md}`, `track_ab/{REPORT_A2_B5.md,REPORT_B3_B4.md}`: **AUDIT SOUND (in-model, simulation-only; 0 Blocker / 0 Major)**, 3 minors / 8 nits retained). Provenance: cross-model AI (`Claude Sonnet`, `Codex`, `Gemini`, zero same-model self-verification; no Fable 5.2 Max re-review on v4.3--v4.4; zero IBM Quantum shots; no human review).
+
+- **v0.6 evidence-bound macros (`make_numbers.py`).** Synchronized `vfd*` (v4.4 & V-eval9), `aokirec*` (A2 20,000-replicate Aoki reconciliation), `rten*` (R10 B3 4-axis MC, B4 qutrit leakage, B5 `SPEC+`), and `\thqNotCovered` (`24` Section-F items in `THEOREM_v4_4.md`).
+- **Figures (`fig8_reeval`, `fig11_budget`, `fig12_v43_robustness`, `figures/README.md`).** Updated `fig8_reeval.py` to keep the archived 200-rep independent-stream Aoki comparison (`25.5%` vs `36.5%`, `z=2.40`, `p=0.0166`) alongside the 20,000-rep matched-dataset A2 reconciliation (`30.675%` vs `30.690%`, `98.805%` paired agreement, McNemar `p=0.8461`) and record `reconcile_f1b_geoalpine/results.json`. Regenerated `fig9_kfgap`--`fig12_v43_robustness` (with `fig11_budget` showing frozen v4.4 caps `<= 480 s` under uniform shots, and `fig12_v43_robustness` polished so R10 4-axis MC, qutrit `|2>` leakage raw/gated `KF0` behavior, and localized `e01 >= 0.45` `0/10,000` & `0/360,000` closure match cleanly).
+- **Manuscript synchronization.** Updated `main.tex` (Draft v0.6 & status box), `abstract.tex` (v4.4 8/8 defects, R10, A2, V-eval9, fair TEYGU framing), `introduction.tex`, `certification.tex` (resolved all 5 theoretical contradictions: F0 KAT non-independence, fixed-N permutation vs acquisition-order anytime stopping, deterministic `d-hat` and `D_0` `tie_rel_tol=1e-9`, exact `(H_sigma)` caveat on Theorem 7, and 24 not-covered items; added `sec:cert:vfourfour` for Rule S v4, exchangeable DM KF-G, Blocking Lemma A3.1, deadzone-free guards, C8 weakest-key honesty), `results.tex` (A2 reconciliation & fair TEYGU framing), `hardware.tex` (added `sec:hardware:vfourfour` and Table `tab:vfourfour`, updated `fig:budget` and `fig:vfourthree` captions), `limitations.tex`, `conclusion.tex`, `appendix.tex` (updated `fig8`/`fig9` captions, added H5 4th-null Class (i)/(ii) departure disclosure in `tab:m4hnum`, synced `app:repro`), `backmatter.tex`, and `paper/README.md`.
+- **Checks run.** `PYTHONDONTWRITEBYTECODE=1 paper/scripts/build_all.sh` passes cleanly (all macros, `make_bib.py`, all 12 figures, `check_outputs.py`, `check_tex.py`) with zero `__pycache__`/`.pyc`.
 
 ## v0.5.1 - 2026-12-08 (campaign v4.3.1 V-eval7 -> frozen campaign v4.3.2 Decision H-D8b V-eval8 REACHED in-model conditionally, package_ready: true, REHEARSE PASS 41/41, AUDIT SOUND 0B/0M/3N)
 

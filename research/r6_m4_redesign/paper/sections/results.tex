@@ -6,12 +6,13 @@
 \section{Results: milestone M4R and follow-up F1}\label{sec:results}
 
 All results in this section are simulation-only under the assumed noise model of
-Section~\ref{sec:methods}, or re-analyses of published data; nothing was run on hardware.
+Section~\ref{sec:methods}, or re-analyses of published data; no hardware run is involved (the live runs are in
+Section~\ref{sec:hardware:live}).
 Sections~\ref{sec:results:package}--\ref{sec:results:verify} report milestone M4R. The last two
 subsections report follow-up F1, outside milestone M4R: a re-evaluation of published small-key
 claims (Section~\ref{sec:results:prior}) and an initial, not independently verified prediction of
 how far the method could scale (Section~\ref{sec:results:frontier}). Milestone M4H for campaign
-v4 and its revision v4.1 is reported in Section~\ref{sec:hardware}.
+v4 through frozen v4.4 is reported in Section~\ref{sec:hardware}.
 
 \subsection{Why the original circuit cannot be certified}\label{sec:results:package}
 
@@ -318,7 +319,7 @@ campaign path versus total shots under four variants of the usage model; dashed 
 \critElimitS~s limit of criterion E. All allowed paths stay below the limit (worst
 \qpuWorstBase~s base, \qpuWorstPessPerPub~s pessimistic per PUB). Registered per-job caps are not
 drawn and can exceed the limit, and the only recorded per-shot cost lies above the break-even of
-the worst path (text). Assumed noise and QPU-time models; nothing was run on hardware.}
+the worst path (text). Assumed noise and QPU-time models; no hardware run is involved.}
 \label{fig:campaign}
 \end{figure}
 
@@ -389,7 +390,7 @@ under our standard, that is, by a test fixed before the analysis with a false-ce
 probability of at most \critFbound{} per claim, (c) how often the claim's own success criterion
 passes on noise alone, and (d) whether the circuit constants are computed from the answer (code
 evidence). F1 re-analysed public data and simulated; external code was read as text and not
-executed, and nothing was run on hardware. A verifier session (V-F1) recomputed the Tippeconnic
+executed, and no hardware run is involved. A verifier session (V-F1) recomputed the Tippeconnic
 and Lelli re-evaluations with its own code and confirmed them; a second one (V-F1b) reproduced
 every summary statement of the TEYGU and Aoki re-evaluations. Where producer and verifier differ,
 we print the verifier's value. All sessions are AI agents of the same model; there was no human
@@ -488,19 +489,20 @@ coordinate-based strategies the noiseless per-shot hit rate is higher than under
 (V-F1), but their runs have enough shots that both succeed almost surely.
 
 \paragraph{TEYGU.} The repository describes its results as raw results; what is published are
-per-circuit summaries (predicted key, true key and margins) without counts. The circuit
-generator takes only $Q$, and point labels follow the enumeration order rather than group
-indices; the same script holds the true keys, judges the outcomes and publishes the true key
-next to $Q$. Without counts, neither question (a) nor a \ruleS-type certification can be
-computed. From the published information alone, the smallest distribution-free p-value for all
-\rhTeyguKeys{} keys jointly is $1/\rhTeyguPerms=\rhTeyguJointP$, above our per-claim standard,
-and for key \rhTeyguWeakKey{} an upper bound on the log e-value of any data consistent with the
-summaries is \rhTeyguWeakBound{} nats, below the threshold \logThreshold; so \rhTeyguCertified{}
-of the \rhTeyguKeys{} claims can be certified under our standard. Under uniform noise the
-published decoder never returns the true key for \rhTeyguUnifZeroKeys{} of the keys and returns
+per-circuit summaries (predicted key, true key and margins) without counts. Crucially, the circuit
+generator is a key-free table oracle built from $Q$ alone with point labels in enumeration order;
+the same script holds the true keys, judges the outcomes and publishes the true key
+next to $Q$. Without per-shot counts, neither question (a) nor a \ruleS-type certification can be
+computed. From the published information alone, the smallest distribution-free $p$-value for all
+\rhTeyguKeys{} keys jointly is $1/\rhTeyguKeys!=\rhTeyguJointP$ (i.e.\ $1/\rhTeyguPerms$), above our
+per-claim standard, and for key \rhTeyguWeakKey{} an upper bound on the log e-value of any data
+consistent with the summaries is \rhTeyguWeakBound{} nats, below the threshold \logThreshold; so
+\rhTeyguCertified{} of the \rhTeyguKeys{} claims can be certified under our standard solely because
+shot counts are missing and the joint randomisation floor exceeds \critFbound. Under uniform noise
+the published decoder never returns the true key for \rhTeyguUnifZeroKeys{} of the keys and returns
 it with probability \rhTeyguUnifLo--\rhTeyguUnifHi{} for the others; all \rhTeyguKeys{} were never
-correct together in \rhTeyguUnifReps{} replicates. This does not indicate that the results are wrong; the
-public data do not allow a certification under our standard.
+correct together in \rhTeyguUnifReps{} replicates. Non-certifiability here reflects missing raw
+counts and the joint permutation floor, not evidence that TEYGU's decoded keys are wrong.
 
 \paragraph{Aoki.} Aoki's repository builds every circuit with the constant
 $\mathrm{index}([2^i]Q)=2^i d\bmod n$ in round $i$, so the first constant is the key; this holds
@@ -523,14 +525,24 @@ all \rhGeoFlagReps{} uniform-noise replicates (rate \rhGeoFlagThirtyOne{} at ord
 noise (\rhGeoSOneUnifLo--\rhGeoSOneUnifHi) but passes in \rhGeoSOneCopy{} of replicates under
 key-free copy noise of strength \rhGeoCopyEps.
 
-\paragraph{A limitation of our own rule.} The same key-free copy noise also defeats a
-\ruleS-type decision: in that model (the order-\bgAokiN{} index geometry of Aoki's circuits,
-copy strength \rhGeoCopyEps, no KAT gate; not our $r=\numGroupOrder$ design) it certified a
-wrong key in \rhGeoRuleSWrong{} of replicates (V-F1b; producer \rhGeoRuleSWrongProd). Such laws
-lie outside classes (i) and (ii) (Remark~\ref{rem:uncovered}), where the bound of
-Theorem~\ref{thm:rules} does not apply. Our campaigns rely on the KAT gate, canaries and role
-separation against them; Section~\ref{sec:hardware:kf} quantifies the remaining risk for
-campaign v4.
+\paragraph{A limitation of our own rule (reconciled, Defect A2).} The same key-free copy noise also
+defeats a \ruleS-type decision without a KAT gate: in that model (the order-\bgAokiN{} index
+geometry of Aoki's circuits, copy strength \rhGeoCopyEps, $N=\aokirecMatchedN$ shots, no KAT gate;
+not our $r=\numGroupOrder$ design), archived \aokirecLegacyVerTot-replicate runs certified a wrong
+key in \aokirecLegacyVerPct{} (\aokirecLegacyVerCnt/\aokirecLegacyVerTot) for V-F1b vs
+\aokirecLegacyProdPct{} (\aokirecLegacyProdCnt/\aokirecLegacyProdTot) for the producer. A
+dedicated reconciliation (\path{r8_followup/reconcile_f1b_geoalpine/RECONCILIATION.md},
+Defect~A2) shows that this \aokirecLegacyDeltaPp-percentage-point gap was finite-sample variation
+between two short independent Monte Carlo streams ($z=\aokirecLegacyZ$, $p=\aokirecLegacyP$), not
+candidate-set exclusion or a systematic engine discrepancy. Re-running both engines on
+\aokirecMatchedReps{} matched datasets per condition yields \aokirecProdRatePct{}
+(\aokirecProdWrongCnt/\aokirecMatchedReps) for the producer and \aokirecVerRatePct{}
+(\aokirecVerWrongCnt/\aokirecMatchedReps) for the verifier, with \aokirecAgreePct{} paired
+agreement (McNemar $z=\aokirecMcnemarZ$, $p=\aokirecMcnemarP$; and \aokirecNFiveAgreePct{}
+agreement with zero wrong-key certifications on the companion order-\rhGeoFlagOrder{} law). Such
+laws lie outside classes (i) and (ii) (Remark~\ref{rem:uncovered}), where the bound of
+Theorem~\ref{thm:rules} does not apply; our campaigns rely on the KAT gate, canaries, guards, and
+role separation against them (Sections~\ref{sec:hardware:kf}--\ref{sec:hardware:vfourfour}).
 
 \paragraph{Common observations (our interpretation).} Three patterns recur: circuit constants
 computed from the answer (Tippeconnic, the index-encoding strategies of Lelli, Aoki), success
@@ -577,7 +589,7 @@ group order $r$ for which all $r-1$ keys and \numKats{} KATs fit the \critElimit
 base usage model. ``Optimistic'': block costs extrapolated from this paper's optimised blocks;
 ``verified'': blocks synthesised and unitarily verified in F1. Worst-key $\NNinety$ is the
 largest over two or three simulated keys, hence a lower bound. Assumed noise and usage models;
-nothing was run on hardware.}
+no hardware run is involved.}
 \label{tab:frontier}
 \small
 \begin{tabular}{llcp{0.5\linewidth}}

@@ -45,11 +45,11 @@ draft.
 | `fig5_campaign` | (a) P(all 10 certified) per scenario; (b) modelled QPU seconds of campaign paths vs 480 s | w7 s3_oc, s5_hdirect, s2_budget, MILESTONE (E), MILESTONE_H |
 | `fig6_agreement` | independent Aer vs dmsim: abs(Delta P_cert) vs N and Delta eta vs eta* | v_eval2 e9_G, w7 s3_oc (campaign N), MILESTONE (G) |
 | `fig7_nulls` | null tests: max log E_I and max wrong-key pair log E vs threshold | v_eval2 e8_F, w6_rigorous s6_nulls_N{5120,16384,32768} |
-| `fig8_reeval` | re-evaluation of public small-key claims (follow-up F1, part F-A): (a) pass rates of each claim's own success criterion without key information, against our per-claim standard and the rule-S bound; (b) permutation p-values of tests for key information in the public data | r8_followup verification_f1, verification_f1b (verifiers), reeval_{tippeconnic,lelli,teygu,geoalpine} (producers) |
-| `fig9_kfgap` | key-free dependence stress of the frozen campaign v4 rev 1: (a) common-mode copy, (b) constructed record map, (c) noise on target circuits only; gate options incl. KF-G and the frame check (not adopted) | kf_gap mitigation m3_combine, kf_gap check (c1, c3), v_proof2 (campaign bound) |
+| `fig8_reeval` | re-evaluation of public small-key claims (follow-up F1, part F-A) and Defect A2 reconciliation: (a) pass rates of each claim's own success criterion without key information, against our per-claim standard and the rule-S bound, with archived 200-rep vs matched 20,000-rep Aoki reconciliation; (b) permutation p-values of tests for key information in the public data | r8_followup verification_f1, verification_f1b (verifiers), reeval_{tippeconnic,lelli,teygu,geoalpine} (producers), reconcile_f1b_geoalpine (A2) |
+| `fig9_kfgap` | key-free dependence stress of the frozen campaign v4 rev 1: (a) common-mode copy, (b) constructed record map, (c) noise on target circuits only; gate options incl. KF-G (baseline gate set adopted in v4.1--v4.4) and the frame check (not adopted) | kf_gap mitigation m3_combine, kf_gap check (c1, c3), v_proof2 (campaign bound) |
 | `fig10_stress_v41` | key-free stress families under the frozen v4 rev 1 rules and under campaign v4.1 (KF-G and random Job B order): share of campaigns with a reported false certification per stress point, Wilson 95 % intervals, rule S alone as grey ticks; (a) same map on every PUB, (b) slot-bound noise, (c) target-only positive control | w13_campaign_v4_1 protocol results (stress; producer), v_eval4 results (H8 totals, caption note only) |
-| `fig11_budget` | hard QPU budget per allowed path: cap sums of v4.1 (pre-job outside and counted) and of the DRAFT v4.2 caps (variant S, not registered or verified), 480 s and 600 s lines | v_eval4_parts H4 results, w14_campaign_v4_2 caps (results, budget fragment DRAFT) |
-| `fig12_v43_robustness` | (a) full-procedure H3 P(all 10 certified, 0 false) comparing v4.2 (V-eval5, F8 uncalibrated) vs frozen v4.3 (V-eval6, F8 calibrated) across K-median, K-layered, and K-median x1.5 with H3 targets; (b) R9 out-of-model robustness beyond SPEC (checker-verified): campaign success under heterogeneity (H9s/H8), crosstalk bundles, and coherent CP+ p50 cliff (0 false certs), plus localized Job B readout-discriminator failure (e01 >= 0.45) false-certification rate before (v4.1) vs after (v4.2/v4.3) duplicate-key blocking | v_eval5 results, v_eval5_parts H3H5 (H3 only), v_eval6_parts H3H5, r9_robustness results |
+| `fig11_budget` | hard QPU budget per allowed path: cap sums of v4.1 (pre-job outside and counted) and of frozen campaign v4.4 (probes, 7-PUB PRE, Job A, Job B inside 480 s under uniform shots and `qiskit-ibm-runtime >= 0.52.0`), 480 s and 600 s lines | v_eval4_parts H4 results, w18_campaign_v4_4 campaign_v4_4.json |
+| `fig12_v43_robustness` | (a) R10 4-axis `JointBranchDM` MC (10,000 campaigns/regime) comparing frozen v4.3.2 vs frozen v4.4 across Screened Good H9s, Typical H8, and Adverse (0 false certs, 0 R3-MG alerts); (b) top: R9 non-tautological benchmarks plus R10 qutrit `|2>` leakage at `p_leak = 3e-3`; bottom: localized `e01 >= 0.45` fault closure (`31/10,000` -> `0/10,000` in 4-axis MC, `103,910` old order guard / `101,625` raw -> `0/360,000` in stress) | r9_robustness results, r10_physics_closure joint_mc/results.json, qutrit_leakage/results.json, w18_campaign_v4_4 guards_calibration_v44.json |
 
 ## Privacy rules applied
 
@@ -64,9 +64,9 @@ draft.
 - No figure shows the end-to-end M4H results of campaign v4 rev 1 or v4.1; they are in Tables
   `tab:m4hres`, `tab:vfourone` (hardware.tex) and `tab:m4hnum` (appendix), filled from the gated
   `\MfourH...` and `\vfo...` macros. Fig. 10 shows the producer's stress simulation of v4.1 (not the
-  verifier's); Fig. 11 shows the v4.1 H4 comparison and DRAFT v4.2 caps (superseded by the frozen
-  v4.3 caps in Table `tab:vfourthree`). Fig. 12 shows independent verifier results for v4.2 vs frozen
-  v4.3 (V-eval5, V-eval6) and checker-verified R9 out-of-model robustness (`REPORT_R9.md`).
+  verifier's); Fig. 11 compares v4.1 H4 with frozen v4.4 caps (`w18_campaign_v4_4/campaign_v4_4.json`);
+  Fig. 12 shows R10 4-axis MC, qutrit `|2>` leakage, R9 non-tautological benchmarks, and localized
+  `e01 >= 0.45` closure for v4.3.2 vs frozen v4.4.
 - Fig. 3 and Fig. 5a use the first-iteration H-direct circuits; the table-keyed compilation of
   M4H reproduces their gate lists (producer w8_hdirect), but the end-to-end v4 procedure (KAT
   gate, KF, canaries) is not drawn.
@@ -82,6 +82,8 @@ draft.
 
 The figure library, figure scripts, number macros and the underlying computations and analysis
 were produced with AI agents (Claude Opus 5.5 through v0.4; Antigravity / Gemini 4 from the
-2026-12-08 handoff for v0.5, Fig. 12, and V-eval6/R9 synthesis) under the author's direction.
+2026-12-08 handoff for v0.5--v0.5.1; Wave 1--3 cross-model Claude Sonnet, Codex, and Gemini for
+R10, A2, v4.4, V-eval9, and v0.6) under the author's direction.
 The rule-S theorem (`w6_rigorous/THEOREM.md`) and campaign theory supplements (`THEOREM_v4_2.md`,
-`THEOREM_v4_3.md`) have not been reviewed by a human expert.
+`THEOREM_v4_3.md`, `THEOREM_v4_3_1.md`, `THEOREM_v4_3_2.md`, `THEOREM_v4_4.md`) have not been
+reviewed by a human expert.

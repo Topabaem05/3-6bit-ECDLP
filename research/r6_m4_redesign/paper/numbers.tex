@@ -2017,8 +2017,8 @@
 \newcommand{\thqReadBound}{\ensuremath{5.51\times10^{-7}}}
 % derived: min over 1 <= r <= numKeys-1 of (numKeys-r)! (r(numKeys-r)+1) / numKeys! (exact; (B2.22)); = r6_m4_redesign/w14_campaign_v4_2/theory/THEOREM_v4_2.md :: regex (B2.20)
 \newcommand{\thqFalseMinP}{\ensuremath{2.76\times10^{-6}}}
-% derived: rows of r6_m4_redesign/w14_campaign_v4_2/theory/THEOREM_v4_2.md :: section A6 table
-\newcommand{\thqNotCovered}{17}
+% derived: items in r6_m4_redesign/w18_campaign_v4_4/theory/THEOREM_v4_4.md :: section F
+\newcommand{\thqNotCovered}{24}
 
 % ---- fig-stress-v41 ----------------------------------------------
 % derived: len(r6_m4_redesign/w13_campaign_v4_1/protocol/results.json :: stress)
@@ -2421,6 +2421,696 @@
 \newcommand{\vfaAudTotalPrior}{26}
 % derived: vfaAudMajors + vfaAudNits + vfaRehNits (all V-eval7 findings closed in v4.3.2)
 \newcommand{\vfaAudTotalOpen}{10}
+
+% ---- v44-veval9 --------------------------------------------------
+% derived: first 8 hex of r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json sha256
+\newcommand{\vfdShaShort}{333e16d5}
+% derived: last 8 hex of r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json sha256
+\newcommand{\vfdShaTail}{bc083a80}
+% derived: first 8 hex of r6_m4_redesign/w18_campaign_v4_4/theory/THEOREM_v4_4.md sha256
+\newcommand{\vfdThmShaShort}{a19aee5b}
+% derived: last 8 hex of r6_m4_redesign/w18_campaign_v4_4/theory/THEOREM_v4_4.md sha256
+\newcommand{\vfdThmShaTail}{f12d861f}
+% derived: first 8 hex of r6_m4_redesign/w18_campaign_v4_4/freeze/out/f3_freeze.json :: draft_sha256
+\newcommand{\vfdDraftShaShort}{a935115e}
+% r6_m4_redesign/w18_campaign_v4_4/freeze/out/f3_freeze.json :: n_pins
+\newcommand{\vfdPins}{84}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: hardware_package > package_tree > n_files
+\newcommand{\vfdPkgFiles}{45}
+% derived: r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: operator_chain > runtime > pin (numeric)
+\newcommand{\vfdRuntimeMin}{0.52.0}
+% derived: r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: analyst > allowlist_note (six fixed members)
+\newcommand{\vfdAllowlistMembers}{6}
+% r6_m4_redesign/verification/v_eval9/results.json :: verdict
+\newcommand{\vfdVerdict}{AUDIT SOUND (in-model, simulation-only; 0 Blocker / 0 Major)}
+% derived: r6_m4_redesign/verification/v_eval9/results.json :: verdict (status token)
+\newcommand{\vfdVerdictShort}{AUDIT SOUND}
+% r6_m4_redesign/verification/v_eval9/results.json :: date
+\newcommand{\vfdDate}{2026-12-08}
+% r6_m4_redesign/verification/v_eval9/results.json :: finding_tally > current_blocker
+\newcommand{\vfdAudBlockers}{0}
+% r6_m4_redesign/verification/v_eval9/results.json :: finding_tally > current_major
+\newcommand{\vfdAudMajors}{0}
+% r6_m4_redesign/verification/v_eval9/results.json :: finding_tally > remaining_minor_across_reports
+\newcommand{\vfdAudMinors}{3}
+% r6_m4_redesign/verification/v_eval9/results.json :: finding_tally > remaining_nit_across_reports
+\newcommand{\vfdAudNits}{8}
+% derived: r6_m4_redesign/verification/v_eval9/results.json :: defect_matrix[0] > verification
+\newcommand{\vfdMalCases}{60}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: budget > limit_s
+\newcommand{\vfdHardCap}{480}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: budget > v4_4_acceptance > worst_cap_sum_s
+\newcommand{\vfdWorstCapSum}{458}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: budget > v4_4_acceptance > worst_reserve_sum_s
+\newcommand{\vfdWorstReserveSum}{469}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: constants > v4_4 > caps_s > P1
+\newcommand{\vfdCapPOne}{21}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: constants > v4_4 > caps_s > P1b
+\newcommand{\vfdCapPOneB}{10}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: constants > v4_4 > caps_s > P2
+\newcommand{\vfdCapPTwo}{3}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: constants > v4_4 > reserves_s > P2
+\newcommand{\vfdReservePTwo}{14}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: constants > v4_4 > caps_s > PRE
+\newcommand{\vfdCapPre}{57}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: constants > v4_4 > caps_s > A
+\newcommand{\vfdCapA}{107}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: constants > v4_4 > caps_s > B
+\newcommand{\vfdCapB}{260}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: budget > v4_4_acceptance > c_star_ms
+\newcommand{\vfdCStarMs}{1.261}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: budget > v4_4_acceptance > break_even_pess_per_pub_ms > PRE
+\newcommand{\vfdBreakEvenPre}{1.535}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: budget > v4_4_acceptance > break_even_pess_per_pub_ms > A
+\newcommand{\vfdBreakEvenA}{1.256}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: budget > v4_4_acceptance > break_even_pess_per_pub_ms > B
+\newcommand{\vfdBreakEvenB}{1.257}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: budget > v4_4_acceptance > n_pubs > PRE
+\newcommand{\vfdPrePubs}{7}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: budget > v4_4_acceptance > n_pubs > A
+\newcommand{\vfdAPubs}{7}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: budget > v4_4_acceptance > n_pubs > B
+\newcommand{\vfdBPubs}{17}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: budget > v4_4_acceptance > uniform_shots_per_pub > PRE
+\newcommand{\vfdPreShots}{2{,}048}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: budget > v4_4_acceptance > shots > PRE
+\newcommand{\vfdPreTotShots}{14{,}336}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: budget > v4_4_acceptance > shots > A
+\newcommand{\vfdAShots}{57{,}344}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: budget > v4_4_acceptance > shots > B
+\newcommand{\vfdBShots}{139{,}264}
+% derived: r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: rule > constants_note (K = 16)
+\newcommand{\vfdThetaK}{16}
+% derived: r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: rule > constants_note (theta_min = 0.005)
+\newcommand{\vfdThetaMin}{0.005}
+% derived: r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: rule > constants_note (theta_max = 0.95)
+\newcommand{\vfdThetaMax}{0.95}
+% derived: r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: rule > constants_note (alpha1)
+\newcommand{\vfdAlphaOne}{\ensuremath{10^{-7}}}
+% derived: r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: rule > constants_note (alpha2 = beta)
+\newcommand{\vfdAlphaTwo}{\ensuremath{9.0\times10^{-7}}}
+% derived: 10 * vfdAlphaTwo (campaign union bound)
+\newcommand{\vfdAlphaCampaign}{\ensuremath{9.0\times10^{-6}}}
+% derived: r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: rule > constants_note (4-fold contiguous cross-fit E_I)
+\newcommand{\vfdCrossFitFolds}{4}
+% derived: len(partitions)^2 = 6^2
+\newcommand{\vfdKfgPartitions}{36}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: kf_g > eps_ref
+\newcommand{\vfdKfgEps}{0.10}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: kf_g > s_conc
+\newcommand{\vfdKfgConc}{16}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: kf_g > alpha_KF
+\newcommand{\vfdKfgAlpha}{\ensuremath{10^{-3}}}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: kf_g > threshold_log_E
+\newcommand{\vfdKfgThr}{6.908}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/kfg_eval.json :: permutation_invariance > max_abs_diff
+\newcommand{\vfdKfgMaxDiff}{0.0}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/kfg_eval.json :: permutation_invariance > n
+\newcommand{\vfdKfgPermN}{360}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/kfg_null_big.json :: total_tables
+\newcommand{\vfdKfgNullTables}{180{,}000}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/kfg_null_big.json :: total_alarms
+\newcommand{\vfdKfgNullAlarms}{0}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/kfg_null_big.json :: per_law > K-median > logE_max
+\newcommand{\vfdKfgNullMaxLogE}{\ensuremath{-}2.18}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/rules_null_50k.json :: total_trials
+\newcommand{\vfdRulesNullTot}{200{,}000}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/rules_null_50k.json :: trials_per_class
+\newcommand{\vfdRulesNullPerClass}{50{,}000}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/rules_null_50k.json :: total_raw_certs
+\newcommand{\vfdRulesNullRawCerts}{0}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/rules_null_50k.json :: total_certified_after_guards
+\newcommand{\vfdRulesNullPostCerts}{0}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/rules_null_50k.json :: total_certified_after_guards_and_kfg
+\newcommand{\vfdRulesNullKfgCerts}{0}
+% derived: r6_m4_redesign/verification/v_eval9/results.json :: defect_matrix[6] > verification
+\newcommand{\vfdRulesNullFresh}{40{,}000}
+% derived: vfdRulesNullTot + vfdRulesNullFresh
+\newcommand{\vfdRulesNullCombined}{240{,}000}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: order_guard > z
+\newcommand{\vfdOrderZ}{8}
+% r6_m4_redesign/w18_campaign_v4_4/campaign_v4_4.json :: order_guard > frac
+\newcommand{\vfdOrderFrac}{0}
+% derived: r6_m4_redesign/w18_campaign_v4_4/integrate/out/guards_calibration_v44.json :: thresholds > R3_SW statistics total
+\newcommand{\vfdRThreeSwStats}{14}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/guards_calibration_v44.json :: thresholds > R3_SW > alpha_SW_total
+\newcommand{\vfdRThreeSwAlpha}{\ensuremath{10^{-4}}}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/guards_calibration_v44.json :: thresholds > R3_SW > alpha_each
+\newcommand{\vfdRThreeSwEachAlpha}{\ensuremath{7.1\times10^{-6}}}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/guards_calibration_v44.json :: thresholds > R3_MG > mean_rate_max
+\newcommand{\vfdRThreeMgMeanMax}{0.548}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/guards_calibration_v44.json :: thresholds > R3_MG > p_u15_max
+\newcommand{\vfdRThreeMgUMax}{0.1038}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/guards_calibration_v44.json :: thresholds > R3_MG > p_v15_max
+\newcommand{\vfdRThreeMgVMax}{0.1129}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/guards_calibration_v44.json :: thresholds > R3_MG > kf_p_v15_max
+\newcommand{\vfdRThreeMgKfVMax}{0.28}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/guards_calibration_v44.json :: thresholds > R3_MG > honest_envelope > kf_4axis_p_v15_max_observed
+\newcommand{\vfdRThreeMgKfObs}{0.2450}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/guards_calibration_v44.json :: thresholds > R3_MG > honest_envelope > n_laws
+\newcommand{\vfdRThreeMgLaws}{128}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/guards_calibration_v44.json :: honest_false_block > tables
+\newcommand{\vfdGuardsHonestTot}{32{,}000}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/guards_calibration_v44.json :: honest_false_block > any
+\newcommand{\vfdGuardsHonestAny}{2}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/guards_calibration_v44.json :: honest_false_block > sw
+\newcommand{\vfdGuardsHonestSw}{2}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/guards_calibration_v44.json :: honest_false_block > mg
+\newcommand{\vfdGuardsHonestMg}{0}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/guards_calibration_v44.json :: honest_false_block > order_new
+\newcommand{\vfdGuardsHonestOrd}{0}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/guards_calibration_v44.json :: stress_totals > tables
+\newcommand{\vfdGuardsStressTot}{360{,}000}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/guards_calibration_v44.json :: stress_totals > wrong_v3_order_old
+\newcommand{\vfdGuardsStressOldOrd}{103{,}910}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/guards_calibration_v44.json :: stress_totals > wrong_v4_raw
+\newcommand{\vfdGuardsStressRaw}{101{,}625}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/guards_calibration_v44.json :: stress_totals > wrong_v4_all
+\newcommand{\vfdGuardsStressPost}{0}
+% derived: 3 / vfdGuardsStressTot (rule-of-three 95% upper)
+\newcommand{\vfdGuardsStressUpper}{\ensuremath{8.33\times10^{-6}}}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/unit_test_report.json :: total_checks
+\newcommand{\vfdUnitChecks}{386}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/unit_test_report.json :: A1_package > invalid_inputs_refused
+\newcommand{\vfdUnitInvalidRefused}{149}
+% derived: r6_m4_redesign/w18_campaign_v4_4/integrate/out/rehearsal_summary.json :: branches ok count
+\newcommand{\vfdRehBranchesOk}{41}
+% derived: r6_m4_redesign/w18_campaign_v4_4/integrate/out/rehearsal_summary.json :: branches total
+\newcommand{\vfdRehBranchesTot}{41}
+% derived: r6_m4_redesign/w18_campaign_v4_4/integrate/out/rehearsal_summary.json :: package_all ok count
+\newcommand{\vfdRehPkgOk}{39}
+% derived: r6_m4_redesign/w18_campaign_v4_4/integrate/out/rehearsal_summary.json :: package_all total
+\newcommand{\vfdRehPkgTot}{39}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/rehearsal_summary.json :: happy > n_steps
+\newcommand{\vfdRehHappySteps}{60}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/rehearsal_summary.json :: happy > result > n_certified_correct
+\newcommand{\vfdRehHappyCert}{10}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/rehearsal_summary.json :: happy > result > n_false_reported
+\newcommand{\vfdRehHappyFalse}{0}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/c8_growth.json :: L_direct > K-median-x2.5 > min_growth_v3
+\newcommand{\vfdLdirectWorstGrowthOld}{\ensuremath{-2.70\times10^{-4}}}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/c8_growth.json :: L_direct > K-median-x2.5 > min_growth_v4
+\newcommand{\vfdLdirectWorstGrowthNew}{\ensuremath{-1.74\times10^{-5}}}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/c8_growth.json :: L_direct > K-median-x2.5 > mean_growth_v3
+\newcommand{\vfdLdirectMeanGrowthOld}{\ensuremath{-3.80\times10^{-5}}}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/c8_growth.json :: L_direct > K-median-x2.5 > mean_growth_v4
+\newcommand{\vfdLdirectMeanGrowthNew}{\ensuremath{3.73\times10^{-5}}}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/c8_growth.json :: r17 > r17_m44_K-median_x1.5_B201 > v3_grid_K12_lo0.05 > min_growth
+\newcommand{\vfdRSeventeenGrowthOld}{\ensuremath{-1.01\times10^{-4}}}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/c8_growth.json :: r17 > r17_m44_K-median_x1.5_B201 > v4_grid_K16_lo0.005 > min_growth
+\newcommand{\vfdRSeventeenGrowthNew}{\ensuremath{8.38\times10^{-6}}}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/probe_calibration_2048.json :: shots
+\newcommand{\vfdPreShotsProbe}{2{,}048}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/probe_calibration_2048.json :: realizations_per_class
+\newcommand{\vfdPreRealizations}{2{,}000}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/probe_calibration_2048.json :: results > PRE_Q23 > Q23_RO_0.08 > count_threshold
+\newcommand{\vfdPreQThr}{54}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/probe_calibration_2048.json :: results > PRE_Q23 > Q23_RO_0.08 > clean_day_FPR
+\newcommand{\vfdPreQFpr}{0.0065}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/probe_calibration_2048.json :: results > PRE_CPOR > CP_phi_0.08 > count_threshold
+\newcommand{\vfdPreCporThr}{69}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/probe_calibration_2048.json :: results > PRE_CPOR > CP_phi_0.08 > clean_day_FPR
+\newcommand{\vfdPreCporFpr}{0.0075}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/probe_calibration_2048.json :: results > PRE_ZZ > ZZ_30kHz > count_threshold
+\newcommand{\vfdPreZzThr}{101}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/probe_calibration_2048.json :: results > PRE_ZZ > ZZ_30kHz > clean_day_FPR
+\newcommand{\vfdPreZzFpr}{0.01}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/probe_calibration_2048.json :: results > PRE_ZZ > ZZ_30kHz > AUC
+\newcommand{\vfdPreAuc}{1.0}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/probe_calibration_2048.json :: results > PRE_ZZ > ZZ_30kHz > TPR
+\newcommand{\vfdPreTpr}{1.0}
+% derived: r6_m4_redesign/w18_campaign_v4_4/integrate/out/probe_calibration_2048.json :: results > R4 > candidates > 0.31
+\newcommand{\vfdRFourMin}{0.31}
+% derived: r6_m4_redesign/w18_campaign_v4_4/integrate/out/probe_calibration_2048.json :: results > R4 > candidates > 0.35
+\newcommand{\vfdRFourOldMin}{0.35}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/probe_calibration_2048.json :: results > R4 > candidates > 0.31 > count_min
+\newcommand{\vfdRFourCountMin}{635}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/probe_calibration_2048.json :: results > R4 > candidates > 0.31 > max_false_alarm
+\newcommand{\vfdRFourFaNew}{\ensuremath{1.11\times10^{-4}}}
+% r6_m4_redesign/w18_campaign_v4_4/integrate/out/probe_calibration_2048.json :: results > R4 > candidates > 0.35 > max_false_alarm
+\newcommand{\vfdRFourFaOldPct}{55.7\%}
+% derived: r6_m4_redesign/verification/v_eval9/results.json :: b3_converged_rerun > thresholds > R7_mask
+\newcommand{\vfdPreZzMask}{48}
+
+% ---- aoki-reconcile ----------------------------------------------
+% r8_followup/reconcile_f1b_geoalpine/results.json :: legacy > producer > count
+\newcommand{\aokirecLegacyProdCnt}{51}
+% r8_followup/reconcile_f1b_geoalpine/results.json :: legacy > producer > reps
+\newcommand{\aokirecLegacyProdTot}{200}
+% r8_followup/reconcile_f1b_geoalpine/results.json :: legacy > producer > rate
+\newcommand{\aokirecLegacyProdPct}{25.5\%}
+% r8_followup/reconcile_f1b_geoalpine/results.json :: legacy > verifier > count
+\newcommand{\aokirecLegacyVerCnt}{73}
+% r8_followup/reconcile_f1b_geoalpine/results.json :: legacy > verifier > reps
+\newcommand{\aokirecLegacyVerTot}{200}
+% r8_followup/reconcile_f1b_geoalpine/results.json :: legacy > verifier > rate
+\newcommand{\aokirecLegacyVerPct}{36.5\%}
+% r8_followup/reconcile_f1b_geoalpine/results.json :: legacy > delta_pp
+\newcommand{\aokirecLegacyDeltaPp}{11.0}
+% derived: two-sample z for 51/200 vs 73/200
+\newcommand{\aokirecLegacyZ}{2.40}
+% derived: two-sided normal p for 51/200 vs 73/200
+\newcommand{\aokirecLegacyP}{0.0166}
+% r8_followup/reconcile_f1b_geoalpine/results.json :: reps_per_condition
+\newcommand{\aokirecMatchedReps}{20{,}000}
+% r8_followup/reconcile_f1b_geoalpine/results.json :: N
+\newcommand{\aokirecMatchedN}{512}
+% r8_followup/reconcile_f1b_geoalpine/results.json :: conditions > N4_eps0.20 > producer_wrong
+\newcommand{\aokirecProdWrongCnt}{6{,}135}
+% r8_followup/reconcile_f1b_geoalpine/results.json :: conditions > N4_eps0.20 > verifier_wrong
+\newcommand{\aokirecVerWrongCnt}{6{,}138}
+% r8_followup/reconcile_f1b_geoalpine/results.json :: conditions > N4_eps0.20 > producer_wrong_rate
+\newcommand{\aokirecProdRatePct}{30.675\%}
+% r8_followup/reconcile_f1b_geoalpine/results.json :: conditions > N4_eps0.20 > verifier_wrong_rate
+\newcommand{\aokirecVerRatePct}{30.690\%}
+% r8_followup/reconcile_f1b_geoalpine/results.json :: conditions > N4_eps0.20 > producer_wrong_rate
+\newcommand{\aokirecProdRateOne}{30.7\%}
+% r8_followup/reconcile_f1b_geoalpine/results.json :: conditions > N4_eps0.20 > verifier_wrong_rate
+\newcommand{\aokirecVerRateOne}{30.7\%}
+% r8_followup/reconcile_f1b_geoalpine/results.json :: conditions > N4_eps0.20 > paired_agreement_rate
+\newcommand{\aokirecAgreePct}{98.805\%}
+% r8_followup/reconcile_f1b_geoalpine/results.json :: conditions > N4_eps0.20 > paired_mcnemar_z
+\newcommand{\aokirecMcnemarZ}{0.194}
+% r8_followup/reconcile_f1b_geoalpine/results.json :: conditions > N4_eps0.20 > paired_mcnemar_two_sided_p
+\newcommand{\aokirecMcnemarP}{0.8461}
+% r8_followup/reconcile_f1b_geoalpine/results.json :: conditions > N5_eps0.20 > paired_agreement_rate
+\newcommand{\aokirecNFiveAgreePct}{98.775\%}
+
+% ---- r10-physics-closure -----------------------------------------
+% r10_physics_closure/joint_mc/results.json :: device_days_per_regime
+\newcommand{\rtenMcDays}{1{,}000}
+% r10_physics_closure/joint_mc/results.json :: campaigns_per_device_day
+\newcommand{\rtenMcPerDay}{10}
+% r10_physics_closure/joint_mc/results.json :: campaigns_per_regime
+\newcommand{\rtenMcTot}{10{,}000}
+% r10_physics_closure/joint_mc/results.json :: summary > Localized_e01_ge_045 > v4.3.2 > counts > false_cert_raw_campaigns
+\newcommand{\rtenLocRawOld}{833}
+% r10_physics_closure/joint_mc/results.json :: summary > Localized_e01_ge_045 > v4.3.2 > counts > false_cert_reported_campaigns
+\newcommand{\rtenLocRepOld}{31}
+% r10_physics_closure/joint_mc/results.json :: summary > Localized_e01_ge_045 > v4.3.2 > false_cert_rate_reported > estimate
+\newcommand{\rtenLocRepRateOld}{0.0031}
+% r10_physics_closure/joint_mc/results.json :: summary > Localized_e01_ge_045 > v4.4 > counts > false_cert_raw_campaigns
+\newcommand{\rtenLocRawNew}{0}
+% r10_physics_closure/joint_mc/results.json :: summary > Localized_e01_ge_045 > v4.4 > counts > false_cert_reported_campaigns
+\newcommand{\rtenLocRepNew}{0}
+% r10_physics_closure/joint_mc/results.json :: summary > Localized_e01_ge_045 > v4.4 > P_START > estimate
+\newcommand{\rtenLocPStartNew}{0.1549}
+% r10_physics_closure/joint_mc/results.json :: summary > Localized_e01_ge_045 > v4.4 > P_success > estimate
+\newcommand{\rtenLocPSuccNew}{0.0043}
+% r10_physics_closure/joint_mc/results.json :: summary > Screened_Good_H9s > v4.3.2 > P_START > estimate
+\newcommand{\rtenGoodPStartOld}{0.9873}
+% r10_physics_closure/joint_mc/results.json :: summary > Screened_Good_H9s > v4.3.2 > P_success > estimate
+\newcommand{\rtenGoodPSuccOld}{0.7842}
+% derived: rtenGoodPSuccOld / rtenGoodPStartOld
+\newcommand{\rtenGoodCondOld}{79.43\%}
+% r10_physics_closure/joint_mc/results.json :: summary > Screened_Good_H9s > v4.4 > P_START > estimate
+\newcommand{\rtenGoodPStartNew}{0.1613}
+% r10_physics_closure/joint_mc/results.json :: summary > Screened_Good_H9s > v4.4 > P_success > estimate
+\newcommand{\rtenGoodPSuccNew}{0.1569}
+% derived: rtenGoodPSuccNew / rtenGoodPStartNew
+\newcommand{\rtenGoodCondNew}{97.27\%}
+% derived: Screened_Good_H9s base QPU s saved vs v4.3.2
+\newcommand{\rtenGoodSavedBase}{60.12}
+% derived: Screened_Good_H9s pess QPU s saved vs v4.3.2
+\newcommand{\rtenGoodSavedPess}{135.17}
+% r10_physics_closure/joint_mc/results.json :: summary > Typical_H8 > v4.4 > P_START > estimate
+\newcommand{\rtenTypPStartNew}{0.0298}
+% r10_physics_closure/joint_mc/results.json :: summary > Typical_H8 > v4.4 > P_success > estimate
+\newcommand{\rtenTypPSuccNew}{0.0277}
+% derived: rtenTypPSuccNew / rtenTypPStartNew
+\newcommand{\rtenTypCondNew}{92.95\%}
+% derived: Typical_H8 base QPU s saved vs v4.3.2
+\newcommand{\rtenTypSavedBase}{30.41}
+% derived: Typical_H8 pess QPU s saved vs v4.3.2
+\newcommand{\rtenTypSavedPess}{67.07}
+% r10_physics_closure/joint_mc/results.json :: summary > Adverse > v4.4 > P_START > estimate
+\newcommand{\rtenAdvPStartNew}{0.0}
+% r10_physics_closure/joint_mc/results.json :: summary > Adverse > v4.4 > P_success > estimate
+\newcommand{\rtenAdvPSuccNew}{0.0}
+% derived: Adverse base QPU s saved vs v4.3.2
+\newcommand{\rtenAdvSavedBase}{20.88}
+% derived: Adverse pess QPU s saved vs v4.3.2
+\newcommand{\rtenAdvSavedPess}{46.72}
+% derived: sum of v4.4 A_r3_mg across all 4 regimes in r10_physics_closure/joint_mc/results.json
+\newcommand{\rtenRThreeMgAlerts}{0}
+% r10_physics_closure/qutrit_leakage/results.json :: levels > 0.003 > p_leak
+\newcommand{\rtenQutritPLeak}{\ensuremath{3\times10^{-3}}}
+% r10_physics_closure/qutrit_leakage/results.json :: campaigns_per_level
+\newcommand{\rtenQutritCampaigns}{1{,}000}
+% r10_physics_closure/qutrit_leakage/results.json :: target_tables_per_design_per_level
+\newcommand{\rtenQutritTables}{10{,}000}
+% r10_physics_closure/qutrit_leakage/results.json :: levels > 0.003 > designs > H-direct > aggregate > eta_mean
+\newcommand{\rtenQutritHEta}{0.1199}
+% r10_physics_closure/qutrit_leakage/results.json :: levels > 0.003 > designs > H-direct > aggregate > eta_loss_vs_p0
+\newcommand{\rtenQutritHEtaLoss}{0.0457}
+% r10_physics_closure/qutrit_leakage/results.json :: levels > 0.003 > designs > H-direct > aggregate > class_ii_margin_v44_min
+\newcommand{\rtenQutritHMarginMin}{0.0706}
+% r10_physics_closure/qutrit_leakage/results.json :: levels > 0.003 > designs > H-direct > aggregate > class_ii_margin_v44_mean
+\newcommand{\rtenQutritHMarginMean}{0.0883}
+% r10_physics_closure/qutrit_leakage/results.json :: levels > 0.003 > designs > L-direct > aggregate > eta_mean
+\newcommand{\rtenQutritLEta}{0.0529}
+% r10_physics_closure/qutrit_leakage/results.json :: levels > 0.003 > designs > L-direct > aggregate > eta_loss_vs_p0
+\newcommand{\rtenQutritLEtaLoss}{0.0341}
+% r10_physics_closure/qutrit_leakage/results.json :: levels > 0.003 > designs > L-direct > aggregate > class_ii_margin_v44_min
+\newcommand{\rtenQutritLMarginMin}{\ensuremath{-}0.0181}
+% r10_physics_closure/qutrit_leakage/results.json :: levels > 0.003 > designs > L-direct > aggregate > class_ii_margin_v44_mean
+\newcommand{\rtenQutritLMarginMean}{0.0084}
+% derived: total v4.4 false certs across all levels/designs in r10_physics_closure/qutrit_leakage/results.json
+\newcommand{\rtenQutritFalseCerts}{0}
+% r10_physics_closure/qutrit_leakage/results.json :: levels > 0.003 > campaign_mc > kf0_and_kf > S_leak_rate
+\newcommand{\rtenQutritKfZeroSLeak}{99.3\%}
+% r10_physics_closure/qutrit_leakage/results.json :: levels > 0.003 > campaign_mc > kf0_and_kf > R4_P0_rate
+\newcommand{\rtenQutritKfZeroRFour}{100.0\%}
+% derived: r10_physics_closure/spec_plus/results.json :: len(corners)
+\newcommand{\rtenSpecPlusCorners}{9}
+% r10_physics_closure/spec_plus/results.json :: corners > K-median > circuits > d7 > RuleS > theta_min_0.005 > 0
+\newcommand{\rtenSpecMedMarginOld}{0.10344}
+% r10_physics_closure/spec_plus/results.json :: corners > K-median > circuits > d7 > RuleS_SPEC_plus > theta_min_0.005 > 0
+\newcommand{\rtenSpecMedMarginNew}{0.10238}
+% r10_physics_closure/spec_plus/results.json :: corners > sim_corner_slow > circuits > d7 > RuleS > theta_min_0.005 > 0
+\newcommand{\rtenSpecSlowMarginOld}{0.03099}
+% r10_physics_closure/spec_plus/results.json :: corners > sim_corner_slow > circuits > d7 > RuleS_SPEC_plus > theta_min_0.005 > 0
+\newcommand{\rtenSpecSlowMarginNew}{0.02974}
+% r10_physics_closure/spec_plus/results.json :: corners > K-median > circuits > KF0 > SPEC_P_cell0
+\newcommand{\rtenSpecMedKfPZeroOld}{0.48522}
+% r10_physics_closure/spec_plus/results.json :: corners > K-median > circuits > KF0 > SPEC_plus_P_cell0
+\newcommand{\rtenSpecMedKfPZeroNew}{0.48593}
+% r10_physics_closure/spec_plus/results.json :: corners > K-median-x1.5 > circuits > KF0 > SPEC_P_cell0
+\newcommand{\rtenSpecXOneFiveKfPZeroOld}{0.34724}
+% r10_physics_closure/spec_plus/results.json :: corners > K-median-x1.5 > circuits > KF0 > SPEC_plus_P_cell0
+\newcommand{\rtenSpecXOneFiveKfPZeroNew}{0.34836}
+
+% ---- live-hardware-v1.0 ------------------------------------------
+% derived: first 8 hex of r6_m4_redesign/w19_campaign_v4_4_1/campaign_v4_4_1.json sha256
+\newcommand{\vfeShaShort}{54cd866d}
+% derived: last 8 hex of r6_m4_redesign/w19_campaign_v4_4_1/campaign_v4_4_1.json sha256
+\newcommand{\vfeShaTail}{2d40bca2}
+% r6_m4_redesign/w19_campaign_v4_4_1/freeze/out/f3_freeze.json :: n_pins
+\newcommand{\vfePins}{84}
+% derived: first 8 hex of r6_m4_redesign/w21_campaign_v4_4_2/campaign_v4_4_2.json sha256
+\newcommand{\vffShaShort}{b8f00e21}
+% derived: last 8 hex of r6_m4_redesign/w21_campaign_v4_4_2/campaign_v4_4_2.json sha256
+\newcommand{\vffShaTail}{6310bb3f}
+% r6_m4_redesign/w21_campaign_v4_4_2/freeze/out/f3_freeze.json :: n_pins
+\newcommand{\vffPins}{84}
+% derived: first 8 hex of r6_m4_redesign/w21_campaign_v4_4_2/theory/THEOREM_v4_4_2.md sha256
+\newcommand{\vffThmShaShort}{bc1347ee}
+% derived: last 8 hex of r6_m4_redesign/w21_campaign_v4_4_2/theory/THEOREM_v4_4_2.md sha256
+\newcommand{\vffThmShaTail}{568c321c}
+% r6_m4_redesign/w21_campaign_v4_4_2/integrate/out/unit_test_report.json :: total_checks
+\newcommand{\vffUnitChecks}{394}
+% derived: count ok branches in w21 rehearsal_summary
+\newcommand{\vffRehBranchesOk}{41}
+% derived: count branches in w21 rehearsal_summary
+\newcommand{\vffRehBranchesTot}{41}
+% derived: ln(1/alpha1), alpha1 = 1e-7
+\newcommand{\vffThrOne}{16.118}
+% derived: ln(1/alpha2), alpha2 = 9e-7
+\newcommand{\vffThrTwo}{13.921}
+% r6_m4_redesign/w21_campaign_v4_4_2/integrate/out/guards_calibration_v44.json :: thresholds > R3_MG > bit_rate_max > [4]
+\newcommand{\vffKfOldCbZeroMax}{0.5502}
+% r6_m4_redesign/w21_campaign_v4_4_2/integrate/out/guards_calibration_v44.json :: thresholds > R3_MG > kf_bit_rate_max > [4]
+\newcommand{\vffKfNewCbZeroMax}{0.66}
+% r6_m4_redesign/w21_campaign_v4_4_2/integrate/out/guards_calibration_v44.json :: thresholds > R3_MG > kf_bit_rate_max > [5]
+\newcommand{\vffKfNewCbRestMax}{0.60}
+% r6_m4_redesign/w21_campaign_v4_4_2/integrate/out/guards_calibration_v44.json :: regex /KF_0_0\.003\.npz cb = \[([0-9.]+)/ group 1
+\newcommand{\vffKfQutritRef}{0.5681}
+% r6_m4_redesign/w21_campaign_v4_4_2/integrate/out/probe_calibration_2048.json :: results > PRE_Q23 > Q23_RO_0.08 > count_threshold
+\newcommand{\vffPreQThr}{140}
+% r6_m4_redesign/w21_campaign_v4_4_2/integrate/out/probe_calibration_2048.json :: results > PRE_CPOR > CP_phi_0.08 > count_threshold
+\newcommand{\vffPreCporThr}{180}
+% r6_m4_redesign/w21_campaign_v4_4_2/integrate/out/probe_calibration_2048.json :: results > PRE_ZZ > ZZ_30kHz > count_threshold
+\newcommand{\vffPreZzThr}{305}
+% r6_m4_redesign/w21_campaign_v4_4_2/integrate/out/probe_calibration_2048.json :: results > PRE_CPOR > CP_phi_0.08 > clean_day_FPR
+\newcommand{\vffPreCporFa}{14.4\%}
+% r6_m4_redesign/w21_campaign_v4_4_2/integrate/out/probe_calibration_2048.json :: results > PRE_CPOR > CP_phi_0.08 > TPR
+\newcommand{\vffPreCporTprCp}{0.26}
+% r6_m4_redesign/w21_campaign_v4_4_2/integrate/out/probe_calibration_2048.json :: results > PRE_CPOR > OR_eps_sx_0.06 > TPR
+\newcommand{\vffPreCporTprOr}{1.0}
+% r6_m4_redesign/w21_campaign_v4_4_2/integrate/out/probe_calibration_2048.json :: results > PRE_ZZ > ZZ_30kHz > TPR
+\newcommand{\vffPreZzTprZz}{1.0}
+% r6_m4_redesign/w21_campaign_v4_4_2/integrate/out/probe_calibration_2048.json :: results > PRE_ZZ > p_md_0.05 > TPR
+\newcommand{\vffPreZzTprPmd}{0.0}
+% derived: first 8 hex of r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/outcome.json :: campaign_sha256
+\newcommand{\hwaCampShaShort}{a98eabc7}
+% derived: last 8 hex of r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/outcome.json :: campaign_sha256
+\newcommand{\hwaCampShaTail}{3f57cb43}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/outcome.json :: outcome
+\newcommand{\hwaOutcome}{no-conclusion}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/outcome.json :: n_certified_correct
+\newcommand{\hwaNCertOk}{0}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/outcome.json :: n_false_reported
+\newcommand{\hwaNFalse}{0}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/layout_choice.json :: backend
+\newcommand{\hwaBackend}{ibm\_kingston}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/layout_choice.json :: choice > control_physical
+\newcommand{\hwaControlQubit}{71}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/layout_choice.json :: choice > control_readout_error
+\newcommand{\hwaControlRo}{0.0226}
+% derived: r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/layout_choice.json :: choice > embedding
+\newcommand{\hwaPlacement}{58,71,72,70,69}
+% derived: r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/ledger.json :: entries[job=P1] > usage_s
+\newcommand{\hwaUsagePOne}{3.0}
+% derived: r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/ledger.json :: entries[job=P1b] > usage_s
+\newcommand{\hwaUsagePOneB}{3.0}
+% derived: r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/ledger.json :: entries[job=PRE] > usage_s
+\newcommand{\hwaUsagePre}{6.0}
+% derived: r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/ledger.json :: entries[job=A] > usage_s
+\newcommand{\hwaUsageA}{19.0}
+% derived: sum of r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/ledger.json entries usage_s
+\newcommand{\hwaUsageTot}{31.0}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/ledger.json :: R_start
+\newcommand{\hwaRStart}{600.0}
+% derived: r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/ledger.json :: R_start - sum(usage_s)
+\newcommand{\hwaRemaining}{569.0}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/leakscan_public.json :: n_files_scanned
+\newcommand{\hwaLeakFiles}{42}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/sigma_hygiene.json :: hygiene > n_forbidden_values
+\newcommand{\hwaSigmaDigests}{59}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/calib_report.json :: registered_evaluator > statistics > R4_KF0_P0 > count
+\newcommand{\hwaPreRFourCount}{1{,}504}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/calib_report.json :: registered_evaluator > statistics > R4_KF0_P0 > threshold
+\newcommand{\hwaPreRFourThr}{635}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/calib_report.json :: registered_evaluator > statistics > R5_Q23 > count
+\newcommand{\hwaPreRFiveCount}{120}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/calib_report.json :: registered_evaluator > statistics > R5_Q23 > threshold
+\newcommand{\hwaPreRFiveThr}{129}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/calib_report.json :: registered_evaluator > statistics > R6_CPOR > count
+\newcommand{\hwaPreRSixCount}{140}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/calib_report.json :: registered_evaluator > statistics > R6_CPOR > threshold
+\newcommand{\hwaPreRSixThr}{162}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/calib_report.json :: registered_evaluator > statistics > R7_ZZ_PMD > count
+\newcommand{\hwaPreRSevenCount}{237}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/calib_report.json :: registered_evaluator > statistics > R7_ZZ_PMD > threshold
+\newcommand{\hwaPreRSevenThr}{237}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/calib_report.json :: registered_evaluator > statistics > S_leak > count
+\newcommand{\hwaSLeakCount}{10}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/calib_report.json :: registered_evaluator > statistics > S_leak > threshold
+\newcommand{\hwaSLeakThr}{92}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/calib_report.json :: registered_evaluator > statistics > S_q0 > count
+\newcommand{\hwaSQZeroCount}{8}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/calib_report.json :: registered_evaluator > statistics > S_q0 > threshold
+\newcommand{\hwaSQZeroThr}{193}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/calib_report.json :: registered_evaluator > statistics > S_q1 > count
+\newcommand{\hwaSQOneCount}{163}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/calib_report.json :: registered_evaluator > statistics > S_q1 > threshold
+\newcommand{\hwaSQOneThr}{192}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/calib_report.json :: registered_evaluator > statistics > R4_KF0_P0 > rate
+\newcommand{\hwaPreRFourPct}{73.44\%}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/probe/P1b_report.json :: report > checks > F13_acquisition_order > pi1
+\newcommand{\hwaFThirteenPi}{0.3687}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/probe/P1b_report.json :: report > checks > F13_acquisition_order > p11_observed
+\newcommand{\hwaFThirteenObs}{0.0220}
+% r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/probe/P1b_report.json :: report > checks > F13_acquisition_order > p11_if_shuffled
+\newcommand{\hwaFThirteenShuf}{0.1359}
+% derived: r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/decode_A.json :: tables/* role=kat cert_key=2 log_EI
+\newcommand{\hwaAKatTwoLogEI}{236.12}
+% derived: r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/decode_A.json :: tables/* role=kat cert_key=3 log_EI
+\newcommand{\hwaAKatThreeLogEI}{284.33}
+% derived: r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/decode_A.json :: tables/* role=kf marginal_collapse_guard > bit_rates[4]
+\newcommand{\hwaAKfCbZero}{0.5604}
+% derived: r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/decode_A.json :: tables/* role=kf marginal_collapse_guard > p_v15
+\newcommand{\hwaAKfPVFifteen}{0.0936}
+% derived: r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/decode_A.json :: tables/* role=kf log_EI
+\newcommand{\hwaAKfLogEI}{\ensuremath{-}3.52}
+% derived: r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/decode_A.json :: calibration > min frac_expected
+\newcommand{\hwaACanMin}{86.83\%}
+% derived: r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/decode_A.json :: calibration > max frac_expected
+\newcommand{\hwaACanMax}{88.87\%}
+% derived: r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/kfg_A.json :: kf/* log_E
+\newcommand{\hwaAKfgLogE}{0.25}
+% derived: r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/kfg_A.json :: kf/* threshold
+\newcommand{\hwaKfgThr}{6.908}
+% derived: r6_m4_redesign/w20_hardware_attempt1_v4_4_1/public/gate_A.json :: gate_action
+\newcommand{\hwaGateA}{STOP}
+% derived: first 8 hex of r6_m4_redesign/w22_hardware_run_v4_4_2/public/outcome.json :: campaign_sha256
+\newcommand{\hwbCampShaShort}{71024a65}
+% derived: last 8 hex of r6_m4_redesign/w22_hardware_run_v4_4_2/public/outcome.json :: campaign_sha256
+\newcommand{\hwbCampShaTail}{3e027478}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/outcome.json :: outcome
+\newcommand{\hwbOutcome}{success}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/outcome.json :: n_certified_correct
+\newcommand{\hwbNCertOk}{10}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/outcome.json :: n_false_reported
+\newcommand{\hwbNFalse}{0}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/layout_choice.json :: backend
+\newcommand{\hwbBackend}{ibm\_kingston}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/layout_choice.json :: choice > control_physical
+\newcommand{\hwbControlQubit}{71}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/layout_choice.json :: choice > control_readout_error
+\newcommand{\hwbControlRo}{0.0226}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/layout_choice.json :: choice > embedding
+\newcommand{\hwbPlacement}{58,71,72,70,69}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/ledger.json :: entries[job=P1] > usage_s
+\newcommand{\hwbUsagePOne}{3.0}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/ledger.json :: entries[job=P1b] > usage_s
+\newcommand{\hwbUsagePOneB}{3.0}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/ledger.json :: entries[job=PRE] > usage_s
+\newcommand{\hwbUsagePre}{6.0}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/ledger.json :: entries[job=A] > usage_s
+\newcommand{\hwbUsageA}{19.0}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/ledger.json :: entries[job=B] > usage_s
+\newcommand{\hwbUsageB}{45.0}
+% derived: sum of r6_m4_redesign/w22_hardware_run_v4_4_2/public/ledger.json entries usage_s
+\newcommand{\hwbUsageTot}{76.0}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/ledger.json :: R_start
+\newcommand{\hwbRStart}{569.0}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/ledger.json :: R_start - sum(usage_s)
+\newcommand{\hwbRemaining}{493.0}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/leakscan_public.json :: n_files_scanned
+\newcommand{\hwbLeakFiles}{50}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/sigma_hygiene.json :: hygiene > n_forbidden_values
+\newcommand{\hwbSigmaDigests}{60}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/calib_report.json :: registered_evaluator > statistics > R4_KF0_P0 > count
+\newcommand{\hwbPreRFourCount}{1{,}599}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/calib_report.json :: registered_evaluator > statistics > R4_KF0_P0 > threshold
+\newcommand{\hwbPreRFourThr}{635}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/calib_report.json :: registered_evaluator > statistics > R5_Q23 > count
+\newcommand{\hwbPreRFiveCount}{89}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/calib_report.json :: registered_evaluator > statistics > R5_Q23 > threshold
+\newcommand{\hwbPreRFiveThr}{140}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/calib_report.json :: registered_evaluator > statistics > R6_CPOR > count
+\newcommand{\hwbPreRSixCount}{106}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/calib_report.json :: registered_evaluator > statistics > R6_CPOR > threshold
+\newcommand{\hwbPreRSixThr}{180}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/calib_report.json :: registered_evaluator > statistics > R7_ZZ_PMD > count
+\newcommand{\hwbPreRSevenCount}{218}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/calib_report.json :: registered_evaluator > statistics > R7_ZZ_PMD > threshold
+\newcommand{\hwbPreRSevenThr}{305}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/calib_report.json :: registered_evaluator > statistics > S_leak > count
+\newcommand{\hwbSLeakCount}{18}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/calib_report.json :: registered_evaluator > statistics > S_leak > threshold
+\newcommand{\hwbSLeakThr}{92}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/calib_report.json :: registered_evaluator > statistics > S_q0 > count
+\newcommand{\hwbSQZeroCount}{3}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/calib_report.json :: registered_evaluator > statistics > S_q0 > threshold
+\newcommand{\hwbSQZeroThr}{193}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/calib_report.json :: registered_evaluator > statistics > S_q1 > count
+\newcommand{\hwbSQOneCount}{149}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/calib_report.json :: registered_evaluator > statistics > S_q1 > threshold
+\newcommand{\hwbSQOneThr}{192}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/calib_report.json :: registered_evaluator > statistics > R4_KF0_P0 > rate
+\newcommand{\hwbPreRFourPct}{78.08\%}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/probe/P1b_report.json :: report > checks > F13_acquisition_order > pi1
+\newcommand{\hwbFThirteenPi}{0.3022}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/probe/P1b_report.json :: report > checks > F13_acquisition_order > p11_observed
+\newcommand{\hwbFThirteenObs}{0.0073}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/probe/P1b_report.json :: report > checks > F13_acquisition_order > p11_if_shuffled
+\newcommand{\hwbFThirteenShuf}{0.0914}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_A.json :: tables/* role=kat cert_key=2 log_EI
+\newcommand{\hwbAKatTwoLogEI}{246.31}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_A.json :: tables/* role=kat cert_key=3 log_EI
+\newcommand{\hwbAKatThreeLogEI}{264.09}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_A.json :: tables/* role=kf marginal_collapse_guard > bit_rates[4]
+\newcommand{\hwbAKfCbZero}{0.5504}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_A.json :: tables/* role=kf marginal_collapse_guard > p_v15
+\newcommand{\hwbAKfPVFifteen}{0.0765}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_A.json :: tables/* role=kf log_EI
+\newcommand{\hwbAKfLogEI}{\ensuremath{-}12.30}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_A.json :: calibration > min frac_expected
+\newcommand{\hwbACanMin}{85.25\%}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_A.json :: calibration > max frac_expected
+\newcommand{\hwbACanMax}{87.98\%}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/kfg_A.json :: kf/* log_E
+\newcommand{\hwbAKfgLogE}{\ensuremath{-}4.79}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/kfg_A.json :: kf/* threshold
+\newcommand{\hwbKfgThr}{6.908}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/gate_A.json :: gate_action
+\newcommand{\hwbGateA}{RUN\_B}
+% derived: hwaAKfCbZero - vffKfOldCbZeroMax
+\newcommand{\hwaKfExcess}{0.0102}
+% derived: hwbAKfCbZero - vffKfOldCbZeroMax
+\newcommand{\hwbKfExcess}{0.0002}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/outcome.json :: n_targets
+\newcommand{\hwbNTargets}{10}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/outcome.json :: duplicate > n_blocked
+\newcommand{\hwbDupBlocked}{0}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/outcome.json :: randomisation > n_factorial
+\newcommand{\hwbRandDenom}{3{,}628{,}800}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/outcome.json :: randomisation > p_float
+\newcommand{\hwbRandP}{\ensuremath{2.76\times10^{-7}}}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/outcome.json :: randomisation > log10_p
+\newcommand{\hwbRandLogTen}{\ensuremath{-}6.56}
+% r6_m4_redesign/w22_hardware_run_v4_4_2/public/outcome.json :: randomisation > tail_count
+\newcommand{\hwbRandTail}{1}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_B.json :: tables/* role=target cert_key=1 log_EI
+\newcommand{\hwbTgtKeyOneLogEI}{234.84}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_B.json :: tables/* role=target cert_key=2 log_EI
+\newcommand{\hwbTgtKeyTwoLogEI}{232.03}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_B.json :: tables/* role=target cert_key=3 log_EI
+\newcommand{\hwbTgtKeyThreeLogEI}{251.11}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_B.json :: tables/* role=target cert_key=4 log_EI
+\newcommand{\hwbTgtKeyFourLogEI}{280.97}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_B.json :: tables/* role=target cert_key=5 log_EI
+\newcommand{\hwbTgtKeyFiveLogEI}{249.81}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_B.json :: tables/* role=target cert_key=6 log_EI
+\newcommand{\hwbTgtKeySixLogEI}{262.82}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_B.json :: tables/* role=target cert_key=7 log_EI
+\newcommand{\hwbTgtKeySevenLogEI}{253.71}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_B.json :: tables/* role=target cert_key=8 log_EI
+\newcommand{\hwbTgtKeyEightLogEI}{259.50}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_B.json :: tables/* role=target cert_key=9 log_EI
+\newcommand{\hwbTgtKeyNineLogEI}{242.41}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_B.json :: tables/* role=target cert_key=10 log_EI
+\newcommand{\hwbTgtKeyTenLogEI}{241.64}
+% derived: min over r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_B.json tables/* role=target log_EI
+\newcommand{\hwbTgtLogEIMin}{232.03}
+% derived: max over r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_B.json tables/* role=target log_EI
+\newcommand{\hwbTgtLogEIMax}{280.97}
+% derived: key attaining the minimum target log_EI
+\newcommand{\hwbTgtLogEIMinKey}{2}
+% derived: key attaining the maximum target log_EI
+\newcommand{\hwbTgtLogEIMaxKey}{4}
+% derived: min over targets of pair_margin + ln(1/alpha1) in r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_B.json
+\newcommand{\hwbTgtPairMin}{228.46}
+% derived: max over targets of pair_margin + ln(1/alpha1) in r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_B.json
+\newcommand{\hwbTgtPairMax}{306.34}
+% derived: count of targets with any guard flag in r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_B.json
+\newcommand{\hwbTgtGuardFlags}{0}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_B.json :: tables/* role=kat cert_key=2 log_EI
+\newcommand{\hwbBKatTwoLogEI}{220.41}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_B.json :: tables/* role=kat cert_key=3 log_EI
+\newcommand{\hwbBKatThreeLogEI}{239.84}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_B.json :: tables/* role=kf log_EI
+\newcommand{\hwbBKfLogEI}{\ensuremath{-}17.34}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_B.json :: tables/* role=kf marginal_collapse_guard > bit_rates[4]
+\newcommand{\hwbBKfCbZero}{0.5416}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_B.json :: calibration > min frac_expected
+\newcommand{\hwbBCanMin}{84.19\%}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/decode_B.json :: calibration > max frac_expected
+\newcommand{\hwbBCanMax}{86.77\%}
+% derived: r6_m4_redesign/w22_hardware_run_v4_4_2/public/kfg_B.json :: kf/* log_E
+\newcommand{\hwbBKfgLogE}{\ensuremath{-}3.55}
+% derived: refetch_A.json and refetch_B.json both match (checked above)
+\newcommand{\hwbRefetchMatches}{2}
+% derived: 17 PUBs x 8192 shots (registered Job B profile, vfdBPubs x N_T)
+\newcommand{\hwbBShots}{139{,}264}
+% derived: hwaUsageTot + hwbUsageTot
+\newcommand{\hwCumUsage}{107.0}
+% derived: 600 s Open Plan allowance - hwCumUsage
+\newcommand{\hwCumRemaining}{493.0}
+% derived: Open Plan allowance 600 s (r5_context sources)
+\newcommand{\hwAccountLimit}{600}
 
 % ---- M4H ---------------------------------------------------------
 % r6_m4_redesign/verification/v_eval3/results.json :: verdict > overall (anchored); = r6_m4_redesign/verification/v_eval3/results_parallel.json :: verdict; = r6_m4_redesign/MILESTONE_H.md :: 판정 기록 > 최종 판정  [final M4H verdict (V-eval3 = parallel judge = MILESTONE_H.md final record)]

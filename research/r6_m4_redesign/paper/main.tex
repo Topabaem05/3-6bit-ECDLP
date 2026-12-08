@@ -1,12 +1,14 @@
-% main.tex -- paper draft v0.5.1 (R6 / M4 redesign, E(F_7), r = 11; campaign v4.2 V-eval5
-% NOT REACHED; v4.3 V-eval6 -> v4.3.1 V-eval7 -> frozen campaign v4.3.2 Decision H-D8b V-eval8
-% REACHED in-model conditionally with package_ready: true, REHEARSE PASS 41/41, AUDIT SOUND
-% 0 blockers / 0 majors; THEOREM_v4_3_2.md; high-res v_h7plus_check CONFIRMED; R9 out-of-model
-% robustness and hardware-standard frontier; cross-model AI handoff Claude Opus 5.5 ->
-% Antigravity / Gemini 4; no human review; re-evaluation of public small-key claims).
+% main.tex -- paper v1.0 (live ibm_kingston certification: v4.4.1 Attempt 1 stop, Amendment 2 v4.4.2
+% success 10/10; Lean 4 formalization in ../formal_paper).  Earlier: draft v0.6 (R6 / M4 redesign, E(F_7), r = 11; campaign v4.2 V-eval5
+% NOT REACHED; v4.3 V-eval6 -> v4.3.1 V-eval7 -> v4.3.2 V-eval8 -> frozen campaign v4.4
+% (sha256 333e16d5...bc083a80, 84 pins, 45 USER_PACKAGE files, THEOREM_v4_4.md a19aee5b...);
+% R10 physics closure B3/B4/B5; A2 20,000-rep Aoki reconciliation; V-eval9 AUDIT SOUND
+% 0 blockers / 0 majors / 3 minors / 8 nits; cross-model AI verification, zero IBM shots,
+% no human review; re-evaluation of public small-key claims).
 % Build: see README.md.  Every number in the text is a macro from numbers.tex, which is
 % generated from evidence files by scripts/make_numbers.py (never typed by hand).
-% All results are simulation-only under an assumed noise model; nothing was run on hardware.
+% Sections on M4R / M4H / F1 / R9 / R10 are simulation-only under an assumed noise model; the live
+% hardware runs on ibm_kingston are reported in Section hardware:live only.
 % Source is ASCII-only on purpose (accents via LaTeX commands) so that pdfLaTeX, XeLaTeX
 % and tectonic all accept it without inputenc/fontenc settings.
 \documentclass[11pt]{article}
@@ -48,57 +50,77 @@
 \newcommand{\NT}{N_{\mathrm{T}}}
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\Prob}{\mathbb{P}}
-\newcommand{\simcaveat}{Simulation only; assumed noise model; nothing was run on hardware.}
+\newcommand{\simcaveat}{Classical simulation under the assumed noise model (not a hardware measurement; the live hardware runs are reported in Section~\ref{sec:hardware:live}).}
+\newcommand{\LeanFour}{Lean~4}
+\newcommand{\AmendTwo}{Amendment~2}
+\newcommand{\AttemptOne}{Attempt~1}
+\newcommand{\Kingston}{\texttt{ibm\_kingston}}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}
 \newtheorem{remark}{Remark}
 
 \title{A pre-registered, finitely certified benchmarking method for small semiclassical
-Shor-ECDLP dynamic circuits (blind by design), with a null-pass-rate lens and a simulation
-study on $E(\mathbb{F}_{\numFieldP})$\\[0.5em]
-\large Draft v0.5.1 --- simulation-only results under assumed noise models; blinding needs a
-separation of roles that has not been set up; nothing was run on hardware}
-\author{Anonymous Author(s)}
-\date{Draft, research in progress}
+Shor-ECDLP dynamic circuits (blind by design): theory, simulation study on
+$E(\mathbb{F}_{\numFieldP})$, live certification on \Kingston{}, and a machine-checked \LeanFour{}
+formalization\\[0.5em]
+\large Version 1.0 --- the live runs of v4.4.1 (\AttemptOne{}, clean Gate~A stop) and of the
+post-hoc \AmendTwo{} (v4.4.2, \hwbNCertOk{} of \hwbNTargets{} targets certified correct) on IBM
+Heron~r2; one operator, one day, one backend}
+\author{Choi Min Wook\\\texttt{choijjs83@gmail.com}}
+\date{Version 1.0, research record}
 
 \begin{document}
 \maketitle
 
 \begin{center}
-\fbox{\parbox{0.92\linewidth}{\small\textbf{Status of this draft.}
-Every result below comes from classical simulation under an \emph{assumed} noise model
-for an IBM Heron~r2-class device (exact branch density-matrix laws, with an Aer
-cross-check by a separate verifier session under the same noise-model definition). Nothing was
-run on quantum hardware. The circuits are hardware
-benchmarks, not cryptanalysis: building the oracle enumerates the
-\numGroupOrder-point group. ``Independent'' verification means separate AI-agent sessions with largely separate code,
-using the same underlying model definition. Through campaign v4.2, all producer and verifier
-sessions ran on \vfrAuthorModel{} (with a read-only \fblModel{} evaluation of v4.1); after a
-usage-limit handoff on \vfrDate{}, \vfrVerifierModel{} completed v4.3 (V-eval6), high-resolution
-\texttt{v\_h7plus\_check}, the R9 robustness synthesis, and the post-audit hardening patches v4.3.1
-(Decision H-D8a, V-eval7) and frozen campaign v4.3.2 (Decision H-D8b, V-eval8; no \fblModel{}
-re-review was run on v4.3, v4.3.1, or v4.3.2). Neither the certification theorems nor the verdicts
-have been reviewed by a human expert.
-Milestone M4H was judged for campaign v4 rev~\MfourHCampaignRev{} (\MfourHVerdict; superseded),
-v4.1 (\vfoVerdict{}, package \fblPackageVerdict{} by \fblModel{}), v4.2 (V-eval5: \vftVerdict{}),
-v4.3 (Decision H-D8, sha256 \texttt{\vfrShaShort\ldots}, V-eval6: \vfrVerdict{} with
-\vfrAudMajors{} non-blocking audit majors), v4.3.1 (Decision H-D8a, sha256
-\texttt{\vfaShaShort\ldots}, V-eval7: \vfaVerdict{}, audit catching \vfaAudMajors{} majors
-V7-L2-M1 and V7-L3-M1), and finally frozen campaign v4.3.2 (Decision H-D8b, sha256
-\texttt{\vfbShaShort\ldots\vfbShaTail}, \vfbPins{} pins, \vfbPkgFiles{} pinned
-\texttt{USER\_PACKAGE} files, \path{THEOREM_v4_3_2.md} sha256 \texttt{\vfbThmShaShort\ldots}):
-V-eval8 returns \textbf{\vfbVerdict} with \texttt{package\_ready: true}, naive-operator rehearsal
-\vfbRehVerdict{} (\vfbRehBranchesOk/\vfbRehBranchesTot{} branches, \vfbRehGuesses{} guesses), and
-three-lens adversarial audit \textbf{\vfbAudVerdict} (\vfbAudBlockers{} blockers,
-\vfbAudMajors{} majors, \vfbAudNits{} nits) in the assumed noise model, with
-\texttt{v\_h7plus\_check} \vhpVerdict. Out-of-model robustness simulations (R9) quantify coherent,
-crosstalk, drift, and heterogeneity limits beyond the SPEC noise model; hardware preparation and
-submission remain user-only.}}
+\fbox{\parbox{0.92\linewidth}{\small\textbf{Status of this version.}
+Most results below are classical simulations under an \emph{assumed} noise model for an IBM
+Heron~r2-class device (exact branch density-matrix laws, with an Aer cross-check by a separate
+verifier session under the same noise-model definition). The first live hardware results are in
+Section~\ref{sec:hardware:live}: on \Kingston{}, the frozen campaign v4.4.1 (sha256
+\texttt{\vfeShaShort\ldots}) stopped cleanly at Gate~A (\hwaOutcome{}, the assignment seal stayed closed,
+\hwaUsageTot~s of QPU time), and the registration of \AmendTwo{} (v4.4.2, sha256
+\texttt{\vffShaShort\ldots}), written after that stop and frozen before any target data existed,
+certified \hwbNCertOk{} of \hwbNTargets{} targets with the correct key and no false certification
+(randomisation $p=\hwbRandP$; \hwbUsageTot~s of QPU time, \hwCumUsage~s in total of the \hwAccountLimit~s
+allowance). \emph{Read this result with its limits:} the success holds under the amended rule; the unamended
+v4.4.1 rule would have stopped again by \hwbKfExcess{}; one operator played operator, analyst and
+referee (procedural separation only); the data are one run on one backend on one day and give no
+success rate; the assumptions $(C_\tau)$ and (INT) are not shown for the device. The circuits are
+hardware benchmarks, not cryptanalysis: building the oracle enumerates the
+\numGroupOrder-point group. The theorems of Sections~\ref{sec:design}--\ref{sec:cert} are
+machine-checked in \LeanFour{} in \path{r6_m4_redesign/formal_paper/} (no \texttt{sorry}, standard
+axioms only); this checks the deductions from the stated hypotheses, not the physical modelling
+assumptions. ``Independent'' verification of the earlier simulation campaigns means separate AI-agent
+sessions with largely separate code, using the same underlying model definition. Through campaign
+v4.2, all producer and verifier sessions ran on \vfrAuthorModel{} (with a read-only \fblModel{}
+evaluation of v4.1); after a usage-limit handoff on \vfrDate{}, \vfrVerifierModel{} completed v4.3
+(V-eval6), high-resolution \texttt{v\_h7plus\_check}, the R9 robustness synthesis, v4.3.1 (Decision
+H-D8a, V-eval7), and v4.3.2 (Decision H-D8b, V-eval8), and subsequent Waves~I--III cross-model
+engineering and verification (\texttt{Claude Sonnet}, \texttt{Codex}, and \texttt{Gemini}, with zero
+same-model self-verification; no \fblModel{} re-review on v4.3--v4.4) completed R10 physics closure,
+the A2 Aoki reconciliation, and frozen campaign v4.4 (V-eval9: \vfdVerdict{}; \vfdAudBlockers{}
+blockers, \vfdAudMajors{} majors, \vfdAudMinors{} non-blocking minors, \vfdAudNits{} nits).
+The manuscript, live hardware records, and \LeanFour{} formalization have been reviewed by the
+first author (Choi Min Wook); no independent external peer review has yet been performed.
+Milestone M4H was judged for campaign v4 rev~\MfourHCampaignRev{} (\MfourHVerdict; superseded), v4.1
+(\vfoVerdict{}, package \fblPackageVerdict{} by \fblModel{}), v4.2 (V-eval5: \vftVerdict{}), v4.3
+(Decision H-D8, sha256 \texttt{\vfrShaShort\ldots}, V-eval6: \vfrVerdict{} with \vfrAudMajors{}
+non-blocking audit majors), v4.3.1 (Decision H-D8a, sha256 \texttt{\vfaShaShort\ldots}, V-eval7:
+\vfaVerdict{}), v4.3.2 (Decision H-D8b, sha256 \texttt{\vfbShaShort\ldots\vfbShaTail}, V-eval8:
+\vfbVerdict{}, \vfbAudVerdict{}), and frozen campaign v4.4 (\path{w18_campaign_v4_4/campaign_v4_4.json},
+sha256 \texttt{\vfdShaShort\ldots\vfdShaTail}, \vfdPins{} pins, \vfdPkgFiles{} pinned
+\texttt{USER\_PACKAGE} files, \path{THEOREM_v4_4.md} sha256 \texttt{\vfdThmShaShort\ldots}), which
+closed all eight tracked defects (A1--A2, B3--B5, C6--C8) in simulation, alongside R10 physics closure,
+A2 Aoki reconciliation, and \texttt{v\_h7plus\_check} \vhpVerdict. Out-of-model robustness
+simulations (R9 and R10) quantify coherent, crosstalk, leakage, drift, and heterogeneity limits
+beyond the SPEC noise model.}}
 \end{center}
 
 \input{sections/abstract}

@@ -1,32 +1,27 @@
-# Paper: pre-registered, finitely certified benchmarking method for semiclassical Shor-ECDLP circuits on E(F_7), blind by design (draft v0.5.1)
+# Paper: pre-registered, finitely certified benchmarking method for semiclassical Shor-ECDLP circuits on E(F_7), blind by design (version 1.0)
 
-English LaTeX draft of the R6 / M4 redesign results. **All results are simulation-only under
-assumed noise models; nothing was run on quantum hardware.** The circuits are hardware benchmarks,
-not cryptanalysis (building the oracle enumerates the 11-point group). Computations, analysis and
-drafting were done with AI agents (Claude Opus 5.5 through v0.4; Antigravity / Gemini 4 from the
-2026-12-08 handoff for v4.3, V-eval6, R9 synthesis, v4.3.1, V-eval7, frozen v4.3.2, V-eval8, and
-v0.5--v0.5.1) under the author's direction; no Fable 5.2 Max re-review was run on v4.3--v4.3.2, and
-the certification theorems have not been reviewed by a human expert. Author placeholder:
-"Anonymous Author(s)".
+English LaTeX paper of the R6 / M4 redesign. **Version 1.0 (2026-12-09) adds the first live hardware
+results**: on the IBM Heron r2 device `ibm_kingston`, frozen campaign v4.4.1 (Attempt 1, 31 s QPU time)
+stopped cleanly at Gate A (`KF_MARGINAL_COLLAPSE`: key-free control `c_b[0] = 0.5604 > 0.5502`, the
+assignment seal SIGMA stayed closed), and the registration of Amendment 2 (v4.4.2, frozen after that stop
+and before any target data existed; changes only the key-free `kf_bit_rate_max` envelope and the pre-job
+R5-R7 thresholds) certified **10 of 10 blind targets with the correct key, 0 false certifications,
+randomisation p = 1/3,628,800** (76 s QPU time; 107 s of the 600 s allowance in total). Disclosures that
+must accompany the result (also in Section hardware:live of the paper): the amendment was post hoc and was
+needed again (Job A `c_b[0] = 0.5504` is 0.0002 above the old envelope), the pre-job statistics R6/R7 have
+limited power at their thresholds, one operator played all roles (procedural separation only), it is one run
+on one backend on one day (no success rate), and the circuits are benchmarks, not cryptanalysis. The
+theorems are machine-checked in Lean 4 in `../formal_paper/` (formal-papers layout). Sections on M4R, M4H,
+F1, R9 and R10 remain **classical simulations under assumed noise models**. Computations, analysis and
+drafting were done with AI agents (Claude, Antigravity / Gemini, Codex; zero same-model self-verification
+for the Wave 1-3 work) under the first author's direction and review; no independent external peer
+review has yet been performed. First author: Choi Min Wook (`choijjs83@gmail.com`).
 
-Status of draft v0.5.1 (2026-12-08): campaign v4.2 was judged **NOT REACHED** by V-eval5; Decision
-H-D8 closed all V-eval5 defects in campaign v4.3 (`w15_campaign_v4_3/campaign_v4_3.json`, sha256
-`668b8444...935fb48`, V-eval6 REACHED in-model conditionally, `package_ready: true`, AUDIT SOUND
-WITH ISSUES 0B/9M/12N); Decision H-D8a hardened v4.3.1 (`w16_campaign_v4_3_1/campaign_v4_3_1.json`,
-sha256 `17bec9b8...93fe4c8`, 77 pins, 37-file `USER_PACKAGE`, closing `H4-F1` 86/86 and
-`prejob_v431.py` 10k parity, while V-eval7 AUDIT caught `V7-L2-M1` and `V7-L3-M1`); and Decision
-H-D8b closed all 10/10 V-eval7 findings in final frozen campaign v4.3.2
-(`w17_campaign_v4_3_2/campaign_v4_3_2.json`, sha256 `cfc2a6b2...13fda95`, 78 pins, 37-file
-`USER_PACKAGE` tree digest `a40e48ce...`, `THEOREM_v4_3_2.md` sha256 `7285321b...`). Independent
-re-verification **V-eval8** judged frozen v4.3.2 **REACHED (in-model, conditionally)** with
-`package_ready: true`, naive-operator rehearsal **PASS** (41/41 branches `B01-B44`, 39/39
-`package_all`, 0B/0M/0N/0 guesses), and 3-lens adversarial audit **SOUND** (0 blockers, 0 majors,
-3 non-exploitable wording/typing nits `V8-L1-N1`, `V8-L2-N1`, `V8-L2-N2`). Independent
-high-resolution `v_h7plus_check` is **CONFIRMED** (producer Finding F3 not confirmed), and parallel
-R9 out-of-model robustness (`research/r9_robustness/REPORT_R9.md`) quantifies coherent, crosstalk,
-drift (localized Job B readout-discriminator failure residual 0.20-0.80% after duplicate-key
-blocking), heterogeneity, L-direct backup infeasibility, the hardware-standard frontier, and
-model-based Heron r2 success bands. Hardware submission remains user-only. See `CHANGELOG.md`.
+Earlier status (draft v0.6, 2026-12-08): see `CHANGELOG.md`. Campaign v4.4 (`w18_campaign_v4_4/`,
+sha256 `333e16d5...bc083a80`) was judged AUDIT SOUND (0 blockers / 0 majors) by V-eval9; the live-run
+registrations are `w19_campaign_v4_4_1/` (sha256 `54cd866d...`) and `w21_campaign_v4_4_2/`
+(sha256 `b8f00e21...`), with sanitized return files in `w20_hardware_attempt1_v4_4_1/` and
+`w22_hardware_run_v4_4_2/`.
 
 ## Layout
 
@@ -37,7 +32,7 @@ model-based Heron r2 success bands. Hardware submission remains user-only. See `
 | `numbers.tex` | **generated** `\newcommand` macros, one per number, each with its evidence file and key path |
 | `numbers_manifest.json` | **generated** macro -> value, source, evidence sha256 |
 | `references.bib` | **curated** since v0.2: refs.json entries (DOI-verified) with venue strings split into fields, plus the self-published sources of the `r7_literature/PRIOR_ART_CHECK.md` citation table; checked by `make_bib.py` |
-| `figures/` | fig1-fig12 (PDF + PNG), `manifest.json` (figure -> script -> evidence sha256 -> caption draft), `scripts/` |
+| `figures/` | fig1-fig13 (PDF + PNG; fig13 = live hardware runs), `manifest.json` (figure -> script -> evidence sha256 -> caption draft), `scripts/` |
 | `figlib.py`, `evlib.py` | figure style helpers (after figures4papers, CC BY-NC 4.0) and evidence recorder |
 | `scripts/make_numbers.py` | writes `numbers.tex` from evidence files (`build()` figure numbers, `build_paper()` text numbers chained through per-section blocks at the end of the file, `add_m4h()` gated M4H numbers) and stops the build if macros of different sections for the same quantity disagree |
 | `scripts/make_bib.py` | checks `references.bib` (default; never rewrites it): refs.json keys DOI-verified with matching DOI/year, other keys in the PRIOR_ART_CHECK.md citation table with matching DOI/URL, no stale entries. `--regenerate-from-refs` rewrites it from refs.json and refuses if that would drop entries |
@@ -56,7 +51,7 @@ research/r6_m4_redesign/paper/scripts/build_pdf.sh     # PDF, only if possible o
 
 Python is the project virtual environment (`.venv/bin/python -I` at the repository root, found
 relative to `build_all.sh`; override with `PY=...`), matplotlib backend Agg. Status of the PDF
-build (re-tried for v0.2, v0.3, v0.4, v0.5, and v0.5.1 on 2026-12-08 with tectonic): `tectonic --only-cached main.tex`
+build (re-tried for v0.2, v0.3, v0.4, v0.5, v0.5.1, and v0.6 on 2026-12-08 with tectonic): `tectonic --only-cached main.tex`
 fails because the local tectonic cache has no LaTeX format (`tectonic-format-latex.tex`), and no
 other TeX engine (pdflatex, xelatex, lualatex) is installed, so no PDF was produced. Nothing was downloaded. The sources use only
 standard packages (amsmath, amssymb, amsthm, graphicx, booktabs, xcolor, geometry, natbib with
