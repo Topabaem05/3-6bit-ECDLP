@@ -7068,5 +7068,183 @@ def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (v1.0)
     build_live_hardware_v10(nb)
 
 
+_build_paper_before_v11 = build_paper
+
+# ===========================================================================
+# v1.1 -- pure prospective confirmatory replication (w23 = v4.4.2-conf,
+# w24 = live execution on disjoint physical qubit patch (4,3,16,2,1)).
+# Only sanitized public return files are read; decode/KF tables opened solely
+# via Node.raw() so no 8-letter file ID ever enters numbers_manifest.json.
+# ===========================================================================
+W23 = R6 + "w23_campaign_v4_4_2_conf/"
+W24 = R6 + "w24_hardware_replication_v4_4_2/"
+
+
+def build_confirmatory_v11(nb: Numbers):
+    g = "confirmatory-hardware-v1.1"
+
+    def need(cond, msg):
+        if not cond:
+            raise ValueError(f"{g}: check failed: {msg}")
+
+    mh = nb.rec.text(MILESTONE_H)
+    cfile = W23 + "campaign_v4_4_2_conf.json"
+    disk = ev.sha256_file(ev.RESEARCH / cfile)
+    need(nb.rec.text(W23 + "campaign_v4_4_2_conf.sha256").strip().split()[0] == disk, "w23 sha256 vs disk")
+    need(nb.get(W23 + "freeze/out/f3_freeze.json", ("sha256",)) == disk, "w23 freeze sha")
+    need(nb.get(W23 + "freeze/out/f3_freeze.json", ("check_user_package_ok",)) is True, "w23 package ok")
+    need(disk in mh, "MILESTONE_H cites campaign_v4_4_2_conf")
+    nb.derived(g, "vfgShaShort", disk[:8], str, f"first 8 hex of {cfile} sha256")
+    nb.derived(g, "vfgShaTail", disk[-8:], str, f"last 8 hex of {cfile} sha256")
+    nb.num(g, "vfgPins", W23 + "freeze/out/f3_freeze.json", ("n_pins",), f_int)
+
+    pub = W24 + "public/"
+    oc = pub + "outcome.json"
+    cs = nb.get(oc, ("campaign_sha256",))
+    nb.derived(g, "hwcCampShaShort", cs[:8], str, f"first 8 hex of {oc} :: campaign_sha256")
+    nb.derived(g, "hwcCampShaTail", cs[-8:], str, f"last 8 hex of {oc} :: campaign_sha256")
+    nb.num(g, "hwcOutcome", oc, ("outcome",), tex_escape)
+    nb.num(g, "hwcNCertOk", oc, ("n_certified_correct",), f_int)
+    nb.num(g, "hwcNFalse", oc, ("n_false_reported",), f_int)
+    nb.num(g, "hwcNTargets", oc, ("n_targets",), f_int)
+    nb.num(g, "hwcDupBlocked", oc, ("duplicate", "n_blocked"), f_int)
+    need(nb.get(oc, ("outcome",)) == "success" and nb.get(oc, ("n_certified_correct",)) == 10
+         and nb.get(oc, ("n_targets",)) == 10 and nb.get(oc, ("n_false_reported",)) == 0, "w24 verdict")
+    need(nb.get(oc, ("psi_phase", "validity")) == "VALID", "w24 Job B valid")
+    nb.num(g, "hwcRandDenom", oc, ("randomisation", "n_factorial"), f_int)
+    nb.num(g, "hwcRandP", oc, ("randomisation", "p_float"), f_sci(2))
+    nb.num(g, "hwcRandLogTen", oc, ("randomisation", "log10_p"), f_fixs(2))
+    nb.num(g, "hwcRandTail", oc, ("randomisation", "tail_count"), f_int)
+    need(nb.get(oc, ("randomisation", "p")) == "1/3628800", "w24 exact p")
+    per = nb.node(oc)["per_target_sorted_by_key"]
+    need(len(per) == 10 and all(nb.get(oc, ("per_target_sorted_by_key", i, "outcome")) == "CERTIFIED_CORRECT"
+                                and nb.get(oc, ("per_target_sorted_by_key", i, "cert_key")) == i + 1
+                                and nb.get(oc, ("per_target_sorted_by_key", i, "key")) == i + 1
+                                for i in range(10)), "w24 per-target outcomes")
+
+    lay = pub + "layout_choice.json"
+    nb.num(g, "hwcBackend", lay, ("backend",), tex_escape)
+    nb.num(g, "hwcControlQubit", lay, ("choice", "control_physical"), f_int)
+    nb.num(g, "hwcControlRo", lay, ("choice", "control_readout_error"), f_fix(4))
+    need(nb.get(lay, ("choice", "inside_simulated_region")) is True, "w24 inside region")
+    emb = [nb.get(lay, ("choice", "embedding", i)) for i in range(5)]
+    need(emb == [4, 3, 16, 2, 1], "w24 placement")
+    need(set(emb).isdisjoint({58, 71, 72, 70, 69}), "w24 placement physically disjoint from w20/w22")
+    nb.derived(g, "hwcPlacement", ",".join(map(str, emb)), str, f"{lay} :: choice > embedding")
+
+    led = pub + "ledger.json"
+    ents = {}
+    for e in nb.node(led)["entries"]:
+        ents[e["job"]] = e["usage_s"]
+    order = ["P1", "P1b", "PRE", "A", "B"]
+    need(sorted(ents) == sorted(order), f"w24 ledger jobs {sorted(ents)}")
+    for job in order:
+        jn = {"P1": "POne", "P1b": "POneB", "PRE": "Pre", "A": "A", "B": "B"}[job]
+        nb.derived(g, f"hwcUsage{jn}", ents[job], f_fix(1), f"{led} :: entries[job={job}] > usage_s")
+    tot = sum(ents.values())
+    nb.derived(g, "hwcUsageTot", tot, f_fix(1), f"sum of {led} entries usage_s")
+    r0 = nb.num(g, "hwcRStart", led, ("R_start",), f_fix(1))
+    nb.derived(g, "hwcRemaining", r0 - tot, f_fix(1), f"{led} :: R_start - sum(usage_s)")
+
+    nb.num(g, "hwcLeakFiles", W24 + "leakscan_public.json", ("n_files_scanned",), f_int)
+    need(nb.get(W24 + "leakscan_public.json", ("n_findings",)) == 0, "w24 leak findings")
+    nb.num(g, "hwcSigmaDigests", W24 + "sigma_hygiene.json", ("hygiene", "n_forbidden_values"), f_int)
+    need(nb.get(W24 + "sigma_hygiene.json", ("hygiene", "n_findings")) == 0, "w24 sigma findings")
+
+    cr = pub + "calib_report.json"
+    st = ("registered_evaluator", "statistics")
+    need(nb.get(cr, ("registered_evaluator", "verdict")) == "START", "w24 PRE verdict")
+    for key, nm in (("R4_KF0_P0", "PreRFour"), ("R5_Q23", "PreRFive"), ("R6_CPOR", "PreRSix"),
+                    ("R7_ZZ_PMD", "PreRSeven")):
+        nb.num(g, f"hwc{nm}Count", cr, st + (key, "count"), f_int)
+        nb.num(g, f"hwc{nm}Thr", cr, st + (key, "threshold"), f_int)
+    nb.num(g, "hwcPreRFourPct", cr, st + ("R4_KF0_P0", "rate"), f_pct(2))
+
+    p1b = pub + "probe/P1b_report.json"
+    f13 = ("report", "checks", "F13_acquisition_order")
+    need(nb.get(p1b, f13 + ("ok",)) is True, "w24 F13 ok")
+    pi1 = nb.num(g, "hwcFThirteenPi", p1b, f13 + ("pi1",), f_fix(4))
+    nb.num(g, "hwcFThirteenObs", p1b, f13 + ("p11_observed",), f_fix(4))
+    nb.num(g, "hwcFThirteenShuf", p1b, f13 + ("p11_if_shuffled",), f_fix(4))
+    need(abs(nb.get(p1b, f13 + ("p11_if_shuffled",)) - pi1 * pi1) < 1e-9, "w24 p11 shuffled = pi1^2")
+
+    dA = pub + "decode_A.json"
+    tA = _hw_tables(nb, dA)
+    kA = {t["cert_key"]: t for t in _hw_role(tA, "kat")}
+    need(sorted(kA) == [2, 3] and all(t["certified"] for t in kA.values()), "w24 Job A KATs")
+    nb.derived(g, "hwcAKatTwoLogEI", kA[2]["log_EI"], f_fix(2), f"{dA} :: tables/* role=kat cert_key=2 log_EI")
+    nb.derived(g, "hwcAKatThreeLogEI", kA[3]["log_EI"], f_fix(2), f"{dA} :: tables/* role=kat cert_key=3 log_EI")
+    kfA = _hw_role(tA, "kf")
+    need(len(kfA) == 1, "w24 one KF A")
+    cb_c_a = kfA[0]["marginal_collapse_guard"]["bit_rates"][4]
+    nb.derived(g, "hwcAKfCbZero", cb_c_a, f_fix(4), f"{dA} :: tables/* role=kf marginal_collapse_guard > bit_rates[4]")
+    nb.derived(g, "hwcAKfLogEI", kfA[0]["log_EI"], f_fixs(2), f"{dA} :: tables/* role=kf log_EI")
+    calA = [v["frac_expected"] for v in nb.node(dA)["calibration"].raw().values()]
+    need(len(calA) == 4, "w24 4 A canaries")
+    nb.derived(g, "hwcACanMin", min(calA), f_pct(2), f"{dA} :: calibration > min frac_expected")
+    nb.derived(g, "hwcACanMax", max(calA), f_pct(2), f"{dA} :: calibration > max frac_expected")
+    kfgA = pub + "kfg_A.json"
+    kvA = list(nb.node(kfgA)["kf"].raw().values())
+    need(len(kvA) == 1 and kvA[0]["alarm"] is False, "w24 KF-G A")
+    nb.derived(g, "hwcAKfgLogE", kvA[0]["log_E"], f_fixs(2), f"{kfgA} :: kf/* log_E")
+    gate = nb.get(pub + "gate_A.json", ("gate_action",))
+    need(gate == "RUN_B", "w24 gate RUN_B")
+    nb.derived(g, "hwcGateA", gate, tex_escape, f"{pub}gate_A.json :: gate_action")
+    need(nb.get(pub + "refetch_A.json", ("match",)) is True, "w24 refetch A")
+
+    old_kf = [v for v in nb.items if v["name"] == "vffKfOldCbZeroMax"][0]["value"]
+    need(cb_c_a < old_kf, "w24 KF cb[0] below even unamended v4.4.1 envelope")
+    nb.derived(g, "hwcKfMarginOld", old_kf - cb_c_a, f_fix(4), "vffKfOldCbZeroMax - hwcAKfCbZero (margin below unamended v4.4.1 envelope)")
+
+    dB = pub + "decode_B.json"
+    tB = _hw_tables(nb, dB)
+    tg = {t["cert_key"]: t for t in _hw_role(tB, "target")}
+    need(sorted(tg) == list(range(1, 11)) and all(t["certified"] for t in tg.values()), "w24 targets certified")
+    thr1 = -math.log(1e-7)
+    ei, pw = [], []
+    for k in range(1, 11):
+        nb.derived(g, f"hwcTgtKey{_KEYNAMES[k - 1]}LogEI", tg[k]["log_EI"], f_fix(2),
+                   f"{dB} :: tables/* role=target cert_key={k} log_EI")
+        ei.append(tg[k]["log_EI"])
+        pw.append(tg[k]["pair_margin"] + thr1)
+    nb.derived(g, "hwcTgtLogEIMin", min(ei), f_fix(2), f"min over {dB} tables/* role=target log_EI")
+    nb.derived(g, "hwcTgtLogEIMax", max(ei), f_fix(2), f"max over {dB} tables/* role=target log_EI")
+    nb.derived(g, "hwcTgtLogEIMinKey", ei.index(min(ei)) + 1, f_int, "key attaining minimum target log_EI in w24")
+    nb.derived(g, "hwcTgtLogEIMaxKey", ei.index(max(ei)) + 1, f_int, "key attaining maximum target log_EI in w24")
+    nb.derived(g, "hwcTgtPairMin", min(pw), f_fix(2), f"min over targets of pair_margin + ln(1/alpha1) in {dB}")
+    nb.derived(g, "hwcTgtPairMax", max(pw), f_fix(2), f"max over targets of pair_margin + ln(1/alpha1) in {dB}")
+    nb.derived(g, "hwcTgtGuardFlags", sum(1 for t in tg.values() if t["any_guard_flag"]), f_int,
+               f"count of targets with any guard flag in {dB}")
+    kB = {t["cert_key"]: t for t in _hw_role(tB, "kat")}
+    need(sorted(kB) == [2, 3] and all(t["certified"] for t in kB.values()), "w24 Job B KATs")
+    nb.derived(g, "hwcBKatTwoLogEI", kB[2]["log_EI"], f_fix(2), f"{dB} :: tables/* role=kat cert_key=2 log_EI")
+    nb.derived(g, "hwcBKatThreeLogEI", kB[3]["log_EI"], f_fix(2), f"{dB} :: tables/* role=kat cert_key=3 log_EI")
+    kfB = _hw_role(tB, "kf")
+    need(len(kfB) == 1 and not kfB[0]["certified"], "w24 Job B KF not certified")
+    nb.derived(g, "hwcBKfLogEI", kfB[0]["log_EI"], f_fixs(2), f"{dB} :: tables/* role=kf log_EI")
+    nb.derived(g, "hwcBKfCbZero", kfB[0]["marginal_collapse_guard"]["bit_rates"][4], f_fix(4),
+               f"{dB} :: tables/* role=kf marginal_collapse_guard > bit_rates[4]")
+    calB = [v["frac_expected"] for v in nb.node(dB)["calibration"].raw().values()]
+    need(len(calB) == 4, "w24 4 B canaries")
+    nb.derived(g, "hwcBCanMin", min(calB), f_pct(2), f"{dB} :: calibration > min frac_expected")
+    nb.derived(g, "hwcBCanMax", max(calB), f_pct(2), f"{dB} :: calibration > max frac_expected")
+    kfgB = pub + "kfg_B.json"
+    kvB = list(nb.node(kfgB)["kf"].raw().values())
+    need(len(kvB) == 1 and kvB[0]["alarm"] is False, "w24 KF-G B")
+    nb.derived(g, "hwcBKfgLogE", kvB[0]["log_E"], f_fixs(2), f"{kfgB} :: kf/* log_E")
+    need(nb.get(pub + "refetch_B.json", ("match",)) is True, "w24 refetch B")
+
+    cum_all = [v for v in nb.items if v["name"] == "hwCumUsage"][0]["value"] + tot
+    nb.derived(g, "hwAllCumUsage", cum_all, f_fix(1), "hwaUsageTot + hwbUsageTot + hwcUsageTot")
+    nb.derived(g, "hwAllCumRemaining", 600.0 - cum_all, f_fix(1), "600 s Open Plan allowance - hwAllCumUsage")
+    nb.derived(g, "hwTwoCampFwer", 2.0 * 9.0e-6, f_sci(1), "union bound over two completed certification campaigns (2 x 9e-6)")
+    nb.derived(g, "hwTotalCertTargets", 20, f_int, "10/10 in w22 + 10/10 in w24 (both checked above)")
+
+
+def build_paper(nb: Numbers):  # noqa: F811 -- chained wrapper (v1.1)
+    _build_paper_before_v11(nb)
+    build_confirmatory_v11(nb)
+
+
 if __name__ == "__main__":
     main()

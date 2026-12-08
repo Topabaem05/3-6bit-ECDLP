@@ -1,0 +1,143 @@
+{
+ "frozen_date": "2026-12-08 (DRAFT until the w18 freeze)",
+ "implementation": {
+  "module": "rule_s_v4.py (same directory)",
+  "pinning": "rule_s_v4.py embeds the sha256 of this file and refuses to load any other file unless the caller passes the matching expected sha256. The sha256 of rule_s_v4.py itself is pinned in campaign_v4_4.json (and analyst_allowlist_v4_4.json) after it is final (it cannot be inside this file without a circular reference)."
+ },
+ "name": "rule S v4 (campaign v4.4, C7 + C8), frozen with campaign v4.4",
+ "note": "Derived from prereg_rule_s_v3.json (sha256 f579e5e8...297d, preserved untouched in w10_tools/analyst/). Changes: theta_grid K=16 lo=0.005; alpha2 = 9.0e-7 = beta; independence split = 4-fold contiguous cross-fit; explicit d_hat tie rule. Statistic, designs, independence components, eta solver, geometry and reference marginals are unchanged. Any change of any field is a different rule and needs a new registration.",
+ "rule": {
+  "alpha1": 1e-07,
+  "alpha2": 9e-07,
+  "decision_hat": {
+   "d_hat": "smallest key attaining max_j min_i log E_ji (first maximum, exact float comparison); a point estimate only; certification needs exactly one key passing all nine pair tests, so ties never decide a certification"
+  },
+  "designs": {
+   "H-direct/T5/(4,4)": {
+    "Va": [
+     0.797,
+     0.827,
+     0.8869,
+     0.9352
+    ],
+    "Vb": [
+     0.9749,
+     0.7003,
+     0.5269,
+     0.4385
+    ]
+   },
+   "L-direct/T5/(4,4)": {
+    "Va": [
+     0.399,
+     0.5872,
+     0.8343,
+     0.9609
+    ],
+    "Vb": [
+     0.9606,
+     0.7245,
+     0.5273,
+     0.4415
+    ]
+   }
+  },
+  "geometry": {
+   "cell_index": "x = 16*u + v, u = sum ca[i] 2^i, v = sum cb[i] 2^i",
+   "keys": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "ma": 4,
+   "mb": 4,
+   "r": 11
+  },
+  "independence": {
+   "components": [
+    {
+     "Va": "design",
+     "Vb": "design",
+     "background": "uniform",
+     "eps": 0.01,
+     "kind": "fitted_single",
+     "model": "vis",
+     "smooth_pseudocounts": 16,
+     "smooth_reference": "ideal_marginals"
+    },
+    {
+     "Va": "design",
+     "Vb": "design",
+     "background": "product_d0",
+     "eps": 0.01,
+     "kind": "fitted_single",
+     "model": "vis",
+     "smooth_pseudocounts": 16,
+     "smooth_reference": "ideal_marginals"
+    }
+   ],
+   "d0_key_selection": {
+    "applies_to": "every fitted_single component, in every fold fit (training = the other three folds)",
+    "choice": "smallest key in T (the chosen key's profiled eta is used in Qhat)",
+    "note": "Replaces the unregistered v2 behaviour (numpy argmax on floating-point values).  The two differ only when T has two or more keys and the v2 argmax is not the smallest of them.  |L_max| < 1 happens only for n0 = 0 (all L_j = 0, all tied, key 1), so the max(1, .) floor never changes a choice.",
+    "statistic": "L_j = profile log-likelihood of candidate key j on the D0 counts (eta profiled over [0, 1] with the solver in eta_solver), j = 1..10, computed exactly as in v2",
+    "tie_rel_tol": 1e-09,
+    "tied_set": "T = { j : L_j >= L_max - tol }",
+    "tolerance": "tol = tie_rel_tol * max(1, |L_max|),  L_max = max_j L_j"
+   },
+   "eta_solver": {
+    "iters": 40,
+    "method": "safeguarded Newton on the concave profile score with bisection fallback, start 0.5, bracket [0, 1]; eta = 0 if the score at 0 is <= 0, eta = 1 if the score at 1 is >= 0",
+    "note": "explicit statement of the v2 solver (rule_s.py RuleS.profile_eta, iters = 40); unchanged"
+   },
+   "split": {
+    "folds": 4,
+    "kind": "contiguous_crossfit",
+    "min_N": 8,
+    "replaces": "v3 periodic index split t mod 8 < 2",
+    "rule": "rows in acquisition order cut into 4 contiguous blocks; the first N mod 4 blocks have ceil(N/4) rows, the others floor(N/4); fold m is evaluated with the fit made on the other three folds; log E_I = logsumexp_m(log E_I^(m)) - ln 4"
+   }
+  },
+  "reference_marginals": {
+   "formula": "marginals of the ideal law P(u, v | 1) = (1/r) sum_k F_16(k/r - u/16) F_16(k/r - v/16), F_M(x) = (sin(pi M x) / (M sin(pi x)))^2 (W2 decoder.ideal_joint; key-independent marginals)",
+   "implementation": "vendored verbatim as the pure functions fejer() / ideal_joint() in rule_s_v4.py",
+   "what": "smoothing reference of the 'product_d0' background (smooth_reference = ideal_marginals)"
+  },
+  "statistic": {
+   "Va": "design",
+   "Vb": "design",
+   "center": "uniform",
+   "eta0": 0.5,
+   "family": "llr_etamix",
+   "model": "vis"
+  },
+  "theta_grid": {
+   "K": 16,
+   "hi": 0.95,
+   "kind": "geometric",
+   "lo": 0.005
+  }
+ },
+ "rule_canonical_sha256": "ce4de4d7524bde3724834d92dc81432e23836c6160e7da423bee66b14fc39ef0",
+ "v4_changes": {
+  "base_v3_file_sha256": "f579e5e86a787014c5846b6491b0872a82f5faac54503eede167866f5a7d297d",
+  "changed_fields": [
+   "rule.alpha2",
+   "rule.theta_grid",
+   "rule.independence.split",
+   "rule.decision_hat (new)",
+   "version",
+   "name",
+   "note"
+  ],
+  "validity": "per-key bound max(alpha2, 9 alpha1) = 9.0e-7 and campaign bound 9.0e-6 unchanged (THEOREM_v4_4 sections C.3, C.4)"
+ },
+ "version": 4
+}

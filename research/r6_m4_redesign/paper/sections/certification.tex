@@ -174,80 +174,41 @@ the control data follow an exact product law. The noisy law of the delivered KF 
 exactly a product law (mutual information up to \MfourHHFiveKFMutualInfo{} nats per shot in the M4H
 verifier's computation), so that rate is supported by simulation only.
 
-\subsection{Theory of campaigns v4.1 through v4.3.2}\label{sec:cert:vfourtwo}
-The theory document of campaigns v4.1 and v4.2
-(\path{r6_m4_redesign/w14_campaign_v4_2/theory/THEOREM_v4_2.md}) replaces the parts of the v4
-theory note that the proof review asked to correct and adds the theory of the v4.2 safeguards. Its
-verification status is: \emph{\thqStatus}. For campaign v4.3 (Decision H-D8), the frozen supplement
-\path{r6_m4_redesign/w15_campaign_v4_3/theory/THEOREM_v4_3.md} (sha256
-\texttt{\vfrThmShaShort\ldots\vfrThmShaTail}) preserved \path{THEOREM_v4_2.md} untouched and
-aligned module citations, probe calibration, byte-verified execution, and exception handling with the
-v4.3 code; V-eval6 audited it with \vfrAudBlockers{} blockers and \vfrAudLensOneM{} non-blocking
-theory/documentation majors. Two immutable successor supplements closed every theory and
-documentation finding without altering the core mathematical bounds (\thqPerKey{} per key,
-\thqCampaign{} per campaign, and \thqReadBound{} randomisation level):
-\path{r6_m4_redesign/w16_campaign_v4_3_1/theory/THEOREM_v4_3_1.md} (sha256
-\texttt{\vfaThmShaShort\ldots\vfaThmShaTail}, Decision H-D8a, audited by V-eval7 which flagged
-freeze-time tense defect V7-L3-M1) and the current frozen supplement
-\path{r6_m4_redesign/w17_campaign_v4_3_2/theory/THEOREM_v4_3_2.md} (sha256
-\texttt{\vfbThmShaShort\ldots\vfbThmShaTail}, Decision H-D8b, \vfbThmEdits{} replayed edits), which
-V-eval8 Lens-1 audited as \textbf{\vfbAudVerdict} (\vfbAudBlockers{} blockers, \vfbAudMajors{}
-majors, \vfbAudLensOneN{} non-exploitable wording nit V8-L1-N1; \vfrVerifierModel{} audit, no
-\fblModel{} re-review or human review). We state the main results without proof.
+\subsection{Blocking extensions, key-free control law, and randomisation test}\label{sec:cert:vfourtwo}
+Beyond single-target \ruleS{}, the frozen hardware campaigns (v4.1--v4.4.2; historical theory
+supplements in Appendix~\ref{app:history}) add three structural components proved in
+\path{THEOREM_v4_4.md} and \path{THEOREM_v4_4_2.md} (formal statements in
+Section~\ref{sec:cert:formal}):
 \begin{itemize}
-\item \emph{Blocking additions keep the per-key bound.} If a procedure differs from another only by
-  rules that can stop a campaign, void a job or withdraw a certification, and the target data are
-  analysed once, every reported false certification of the first is one of the second (a blocking
-  lemma). Under assumption $(C_\tau)$ and an integrity assumption (INT)---each reported key is either
-  none or the \ruleS{} output on the target table of the one registered Job B---the per-key
-  false-certification probability of v4.1 through frozen v4.3.2 is at most \thqPerKey, and that of a
-  campaign at most \thqCampaign. The pre-job, calibrated P1 probe F8, KF-G, the PUB-order check,
-  and the duplicate-key rule are blocking rules. While the pinned referee of v4.1 did not itself
-  enforce (INT), v4.3 introduced hash-verified execution, decode-commitment recomputation, and
-  export fidelity inside the pinned operator chain, and v4.3.1--v4.3.2 tightened (INT) further with
-  public \texttt{submission\_B.json} binding, fail-closed \texttt{export\_check()} enforcement
-  (V7-L2-M1), and universal \texttt{--public-file} path/hardlink checks
-  (Section~\ref{sec:hardware:vfourthree}).
-\item \emph{Corrected KF law.} The noiseless law of the delivered KF circuit is not the point mass
-  at $(u,v)=(0,0)$ stated in the v4 note but the product law
-  $L_{\mathrm{KF}}(u,v)=\mathbf 1[u=0]\,F_{\thqKfM}\bigl(1/\thqKfPhiInv-v/\thqKfM\bigr)$ with the
-  Fej\'er kernel $F_M(x)=\bigl(\sin(\pi Mx)/(M\sin\pi x)\bigr)^2$, so $\Prob(v=0)=\thqKfPZero$ and its
-  distance to the point mass is \thqKfTvd. The proof of the v4 bound does not use the KF law and is
-  unchanged. KF-G is an e-value when the KF data follow some product law exactly; the noisy KF law
-  is not exactly a product law, so the false-stop rate of KF-G is supported by Monte Carlo only.
-\item \emph{Exact randomisation p-value for the joint outcome (v4.2--v4.4).} Let
-  $\mathcal{Z}_{\mathrm{dec}}$ denote the projected decision input (published decode inputs with
-  $\sigma$-dependent commitments removed), and assume $(H_\sigma)$:
-  $\mathcal{L}(\mathcal{Z}_{\mathrm{dec}}\mid\sigma=s)=\mathcal{L}(\mathcal{Z}_{\mathrm{dec}})$
-  for every bijection $s\in S_{\numKeys}$, together with (FIX) (post-block certifications $C'$
-  and reporting event $\mathrm{Rep}$ are deterministic functions of $\mathcal{Z}_{\mathrm{dec}}$).
-  Under $(H_\sigma)$ and (FIX), conditional on $\mathrm{Rep}$, the sealed uniform bijection
-  $\sigma$ remains uniform given $\mathcal{Z}_{\mathrm{dec}}$, so the match count
-  $M(C',\sigma)$ has an exactly computable conditional survival function $G_{C'}(\ell)$ via
-  inclusion--exclusion, giving $\Prob(p\le q\mid\mathrm{Rep})\le q$ for all $q\in[0,1]$, and
-  all targets are certified correctly with probability at most $1/\numKeys!=\thqRandAll$. The
-  pre-fixed reading $p\le\thqReadThr$ holds exactly when no false certification remains and at
-  least \thqReadMinR{} targets are certified; it has null probability at most \thqReadBound{},
-  and any remaining false certification forces $p\ge\thqFalseMinP$. \emph{Crucial caveat on
-  $(H_\sigma)$:} $(H_\sigma)$ fails---voiding the conditional randomisation $p$-value and
-  potentially making it anti-conservative---if a target-only signal or any CZ-count, depth, or
-  duration difference across key circuits makes $\mathcal{L}(\mathcal{Z}_{\mathrm{dec}})$ depend
-  on which key a target carries, correlating $C'$ with $\sigma$. The test is therefore strictly
-  report-only and is refused whenever \texttt{AUDIT\_BINDING\_NOT\_SIGMA} holds. It and the
-  per-key bound refer to different nulls and are never combined into one error rate. From v4.3
-  onward, any exception during $p$-value calculation degrades safely to \texttt{p = NOT COMPUTED}
-  without blocking the primary referee verdict (\vfrHFiveNotCompUnit{} unit and
-  \vfrHFiveNotCompRef{} unseal checks passed in V-eval6 H5, with byte-identical
-  \path{rule_v42_extras.py} / \path{rule_v44_extras.py} verified through V-eval9).
-\item \emph{What is not covered.} \path{THEOREM_v4_4.md} Section~F lists \thqNotCovered{} items
-  (expanded from the earlier v4.2 list), including target-only key-free dependence, constructed
-  circuit-bound counterexamples and slot-bound noise, the noisy KF law null and KF-G false-stop
-  rate (Monte Carlo only), laws with another key as $f$-maximiser, hardware class membership,
-  in-table drift and contiguous-fold stationarity, leakage and non-QND outside the pre-job region,
-  the unadopted frame check, single-register maps, BitArray row order, re-analysis/re-runs,
-  (INT) and submission enforcement, localized $e_{01}\ge\rnrDrfEThr$ readout faults and their
-  honest-envelope guard dependence, qutrit $|2\rangle$ leakage, coherent/$ZZ$ regimes, provisional
-  R5--R7 probe thresholds, and the absence of human review.
+\item \emph{Blocking invariance.} Any rule that can only stop a campaign, void a job, or withdraw a
+  certification (probes \texttt{P1}/\texttt{P1b}, pre-job \texttt{PRE}, \texttt{KF-G}, PUB-order
+  verification, duplicate-key blocking, and marginal/order guards) leaves the per-key bound
+  \thqPerKey{} and campaign bound \thqCampaign{} intact under $(C_\tau)$ and integrity assumption
+  (INT) (Lemma~\ref{lem:blocking}).
+\item \emph{Exact noiseless KF law.} The noiseless law of the delivered key-free control circuit is
+  the product law
+  $L_{\mathrm{KF}}(u,v)=\mathbf 1[u=0]\,F_{\thqKfM}\bigl(1/\thqKfPhiInv-v/\thqKfM\bigr)$ with
+  Fej\'er kernel $F_M(x)=\bigl(\sin(\pi Mx)/(M\sin\pi x)\bigr)^2$ ($\Prob(v=0)=\thqKfPZero$, total
+  variation distance \thqKfTvd{} from a point mass at $(0,0)$). \texttt{KF-G} is an exact e-value
+  under any product law; because the noisy KF law has small residual dependence, its false-stop
+  rate is verified by Monte Carlo.
+\item \emph{Exact conditional randomisation $p$-value (report-only).} Let
+  $\mathcal{Z}_{\mathrm{dec}}$ be the projected public decode input (with $\sigma$-dependent
+  commitments removed). Under $(H_\sigma)$---that
+  $\mathcal{L}(\mathcal{Z}_{\mathrm{dec}}\mid\sigma=s)$ does not depend on the sealed uniform
+  bijection $s\in S_{\numKeys}$---and deterministic post-block reporting (FIX), the match count
+  $M(C',\sigma)$ has an exact conditional survival function $G_{C'}(\ell)$ via inclusion--exclusion
+  (Theorem~\ref{thm:randomisation}), giving $\Prob(p\le q\mid\mathrm{Rep})\le q$ and
+  $p=1/\numKeys!=\thqRandAll$ when all \numKeys{} targets are certified correctly. The pre-fixed
+  reading $p\le\thqReadThr$ holds exactly when zero false certifications remain and at least
+  \thqReadMinR{} targets are certified (null probability $\le\thqReadBound{}$; any false
+  certification forces $p\ge\thqFalseMinP$). Because $(H_\sigma)$ fails whenever circuit-size or
+  timing differences correlate $C'$ with $\sigma$, the test is strictly report-only, is refused if
+  \texttt{AUDIT\_BINDING\_NOT\_SIGMA} holds, and is never combined with the per-key bound.
+\item \emph{Scope boundary.} \path{THEOREM_v4_4.md} Section~F enumerates \thqNotCovered{} explicit
+  non-covered regimes (including target-only key-free noise, circuit- or slot-bound counterexamples,
+  hardware class membership, in-table drift, localized readout faults outside the honest guard
+  envelope, and non-covered physical regimes).
 \end{itemize}
 
 \subsection{Campaign v4.4: Rule S v4, exchangeable KF-G, and blocking guards}\label{sec:cert:vfourfour}

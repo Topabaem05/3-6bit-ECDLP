@@ -1,148 +1,63 @@
-% sections/backmatter.tex  (v0.6: frozen campaign v4.4, V-eval9 AUDIT SOUND, THEOREM_v4_4,
-% R10 physics closure, A2 reconciliation; cross-model Claude Sonnet / Codex / Gemini)
+% sections/backmatter.tex -- v1.1 concise acknowledgments and data/code availability
 \section*{Acknowledgments}
-The computations, analysis, figures and drafting of this work were carried out with AI agents under
-the author's direction. Through campaign v4.2 and paper draft v0.4, producer and verifier roles
-were separate sessions of \vfrAuthorModel{} with largely separate code (the final M4R verifier
-reused the producer's signal-fraction estimator and the first verifier's density-matrix code), with
-a read-only evaluation of campaign v4.1 (\path{r6_m4_redesign/verification/fable_egm_v41/}) and
-formula review of \path{THEOREM_v4_2.md} run on \fblModel. After a usage-limit handoff on
-\vfrDate{}, \vfrVerifierModel{} completed frozen campaign v4.3 (V-eval6), high-resolution
-\texttt{v\_h7plus\_check}, the R9 robustness synthesis, post-audit hardening v4.3.1 (V-eval7) and
-frozen campaign v4.3.2 (V-eval8, three-lens audit \vfbAudVerdict{}), and paper drafts v0.5 and
-v0.5.1 (no \fblModel{} re-review was run on v4.3, v4.3.1, or v4.3.2). Subsequent Waves~I--III
-physics closure (R10), A2 Aoki reconciliation, and frozen campaign v4.4 (consolidated review
-V-eval9 \textbf{\vfdVerdict}) were produced and cross-verified across \texttt{Claude Sonnet},
-\texttt{Codex}, and \texttt{Gemini} with zero same-model self-verification and no \fblModel{}
-re-review, and synced into draft v0.6, and the v1.0 manuscript, live hardware records, and
-\LeanFour{} formalization were reviewed by the first author (Choi Min Wook). No external third party
-has reviewed the certification theorems (\path{r6_m4_redesign/w6_rigorous/THEOREM.md},
-\path{r6_m4_redesign/w9_rules3/THEOREM_v4.md},
-\path{r6_m4_redesign/w14_campaign_v4_2/theory/THEOREM_v4_2.md},
-\path{r6_m4_redesign/w15_campaign_v4_3/theory/THEOREM_v4_3.md},
-\path{r6_m4_redesign/w16_campaign_v4_3_1/theory/THEOREM_v4_3_1.md},
-\path{r6_m4_redesign/w17_campaign_v4_3_2/theory/THEOREM_v4_3_2.md},
-\path{r6_m4_redesign/w18_campaign_v4_4/theory/THEOREM_v4_4.md},
-\path{r8_followup/frontier_stats/THEOREM_F.md}) or the verdicts. The adversarial audit of draft
-v0.1 (\path{r6_m4_redesign/paper/AUDIT_v0.1.md}) was also done by an agent session and is not a
-human review. The figure style follows the conventions of figures4papers by Chen Liu (CC BY-NC 4.0);
-the plotting helpers are an independent implementation and no upstream code was copied. The
-re-evaluation of public claims read other groups' code as text and never executed it. The only
-jobs submitted to a quantum-computing service are the live runs of Section~\ref{sec:hardware:live}
-(\hwCumUsage~s of QPU time in total); they were executed by the user's operator account, with credentials
-kept outside the repository, and only sanitized public return files are archived here.
+Early simulation engineering, independent verification tracks, figure generation, and drafting
+used cross-model AI-agent sessions under the first author's direction: \vfrAuthorModel{} through
+campaign v4.2 (with a read-only \fblModel{} review of v4.1 and \path{THEOREM_v4_2.md}),
+\vfrVerifierModel{} for v4.3--v4.3.2 and R9 after a usage-limit handoff on \vfrDate{}, and
+cross-model \texttt{Claude Sonnet}, \texttt{Codex}, and \texttt{Gemini} sessions (zero same-model
+self-verification) for R10 physics closure, A2 reconciliation, and V-eval9 (full provenance in
+Appendix~\ref{app:history}). The v1.1 manuscript, all three live hardware return archives, and the
+\LeanFour{} formalization have been reviewed by the first author (Choi Min Wook); independent
+external peer review has not yet occurred. The figure style follows the conventions of
+figures4papers by Chen Liu (CC BY-NC 4.0) via an independent implementation. Public-claim code was
+read as text and never executed. The only jobs submitted to quantum hardware are the three live
+\Kingston{} executions of Section~\ref{sec:hardware:live} (\hwAllCumUsage~s cumulative QPU time),
+run under the author's operator account with credentials kept outside the repository.
 
 \section*{Data and code availability}
-All code, evidence files and reports are in the project repository. Every path below is relative
-to its \path{research/} directory. A public archive with a persistent identifier will be added
-before submission; until then the repository and the four public timestamped records below are the
-reference.
+All public code, sanitized hardware archives, simulation evidence, and the \LeanFour{}
+formalization reside in the project repository (paths below are relative to \path{research/}); an
+archival persistent identifier will be minted upon journal submission.
 \begin{itemize}
-\item Specification, milestones and internal report (Korean): \path{r6_m4_redesign/SPEC.md},
-  \path{r6_m4_redesign/SPEC_v4.md}, \path{r6_m4_redesign/MILESTONE.md},
-  \path{r6_m4_redesign/MILESTONE_H.md}, \path{r6_m4_redesign/REPORT_M4_*.md}; hashes of the
-  evidence at the M4R verdict: \path{r6_m4_redesign/HASHES_2026-12-07.sha256}.
-\item Public device data, noise-setting sources and the QPU-time model: \path{r5_context/}.
-\item Original-circuit audit and exact simulator: \path{r1_qasm_audit/}
-  (\path{r1_qasm_audit/dmsim.py}).
-\item Block synthesis: \path{r6_m4_redesign/w1a_direct/}, \path{r6_m4_redesign/w1b_conj/},
-  \path{r6_m4_redesign/w1c_reachable/}; first-iteration decoder and \ruleR:
-  \path{r6_m4_redesign/w2_decoder/}; assembly and noise evaluation: \path{r6_m4_redesign/w4_eval/};
-  campaign v2 and the degradation scenarios: \path{r6_m4_redesign/w5_campaign/}.
-\item \RuleS{} (theorem, pre-registration, implementation, power, margins):
-  \path{r6_m4_redesign/w6_rigorous/}; key-free table-keyed delivery of \Ldirect:
-  \path{r6_m4_redesign/w6_ldirect/}; campaign v3: \path{r6_m4_redesign/w7_campaign/}.
-\item Verification of milestone M4R: \path{r6_m4_redesign/verification/v_synth/},
-  \path{r6_m4_redesign/verification/v_eval/}, \path{r6_m4_redesign/verification/v_proof/},
-  \path{r6_m4_redesign/verification/v_eval2/}, \path{r6_m4_redesign/verification/orch_recheck/}.
-\item Milestone M4H (campaign v4 rev~\MfourHCampaignRev): producers
-  \path{r6_m4_redesign/w8_hdirect/}, \path{r6_m4_redesign/w9_rules3/},
-  \path{r6_m4_redesign/w10_tools/}, \path{r6_m4_redesign/w11_campaign_v4/}; proof review
-  \path{r6_m4_redesign/verification/v_proof2/}; single verifier
-  \path{r6_m4_redesign/verification/v_eval3/} (\path{VERIFICATION.md}, \path{results.json});
-  parallel judge \path{r6_m4_redesign/verification/v_eval3/VERIFICATION_PARALLEL.md},
-  \path{results_parallel.json} and \path{r6_m4_redesign/verification/v_eval3_parts/}; orchestrator
-  re-check \path{r6_m4_redesign/verification/orch_recheck_m4h/}; verdict records in
-  \path{r6_m4_redesign/MILESTONE_H.md}.
-\item Key-free dependence study (stress, mitigation, physics, recommendation and its check):
-  \path{r6_m4_redesign/kf_gap/}; hardware package (operator guide, tools, tests of the delivery
-  audit, re-blinding before submission): \path{r6_m4_redesign/w12_hw_package/}.
-\item Campaign v4.1: registration, protocol and freeze records \path{r6_m4_redesign/w13_campaign_v4_1/}
-  (\path{campaign_v4_1.json}, \path{protocol/results.json}, \path{freeze/results.json}); judge
-  \path{r6_m4_redesign/verification/v_eval4/} (\path{VERIFICATION.md}, \path{results.json}) and
-  criterion verifiers \path{r6_m4_redesign/verification/v_eval4_parts/}; final evaluation
-  \path{r6_m4_redesign/verification/fable_egm_v41/} (\path{REPORT_KO.md}, \path{egm_v41_raw.json});
-  verdict records in \path{r6_m4_redesign/MILESTONE_H.md}.
-\item Campaign v4.2 and V-eval5 (\vftVerdict): \path{r6_m4_redesign/w14_campaign_v4_2/}
-  (\path{campaign_v4_2.json}, \path{theory/THEOREM_v4_2.md} with status file
-  \path{r6_m4_redesign/paper/status/theory_v4_2.json}, \path{caps/}),
-  \path{r6_m4_redesign/verification/v_eval5/} (\path{VERIFICATION.md}, \path{results.json}) and
-  \path{r6_m4_redesign/verification/v_eval5_parts/}.
-\item Frozen campaign v4.3, V-eval6 (\vfrVerdict, \texttt{package\_ready: true}), and
-  high-resolution H7+: \path{r6_m4_redesign/w15_campaign_v4_3/} (\path{campaign_v4_3.json},
-  \path{campaign_v4_3.sha256}, \path{freeze/out/f3_freeze.json}, \path{theory/THEOREM_v4_3.md},
-  \path{USER_PACKAGE/}), \path{r6_m4_redesign/verification/v_eval6/} (\path{VERIFICATION.md},
-  \path{results.json}), \path{r6_m4_redesign/verification/v_eval6_parts/} (\texttt{H1H2},
-  \texttt{H3H5}, \texttt{H4H6}, \texttt{H8}, \texttt{REHEARSE}, \texttt{AUDIT}), and
-  \path{r6_m4_redesign/verification/v_h7plus_check/}.
-\item Campaign v4.3.1 (H-D8a, V-eval7) and final frozen campaign v4.3.2 (H-D8b, V-eval8
-  \vfbVerdict, \texttt{package\_ready: true}, \vfbAudVerdict):
-  \path{r6_m4_redesign/w16_campaign_v4_3_1/} (\path{campaign_v4_3_1.json},
-  \path{theory/THEOREM_v4_3_1.md}, \path{USER_PACKAGE/}),
-  \path{r6_m4_redesign/verification/v_eval7/} and \path{v_eval7_parts/} (\texttt{H134567},
-  \texttt{REHEARSE\_H2H8}, \texttt{AUDIT}); \path{r6_m4_redesign/w17_campaign_v4_3_2/}
-  (\path{campaign_v4_3_2.json}, \path{campaign_v4_3_2.sha256}, \path{freeze/out/f3_freeze.json},
-  \path{theory/THEOREM_v4_3_2.md}, \path{USER_PACKAGE/}),
-  \path{r6_m4_redesign/verification/v_eval8/} (\path{VERIFICATION.md}, \path{results.json},
-  \path{out/j_checks.json}), and \path{r6_m4_redesign/verification/v_eval8_parts/}
-  (\texttt{REHEARSE\_H1H8}, \texttt{AUDIT}).
-\item Frozen campaign v4.4 (\path{r6_m4_redesign/w18_campaign_v4_4/}:
-  \path{campaign_v4_4.json}, \path{campaign_v4_4.sha256}, \path{freeze/out/f3_freeze.json},
-  \path{theory/THEOREM_v4_4.md}, \path{integrate/out/}, \path{USER_PACKAGE/}) and consolidated
-  cross-model review V-eval9 (\path{r6_m4_redesign/verification/v_eval9/}:
-  \path{VERIFICATION.md}, \path{results.json}, \path{track_ab/}, \path{track_ac/}).
-\item Out-of-model robustness, \Ldirect{} backup, and hardware-standard frontier (R9):
-  \path{r9_robustness/REPORT_R9.md}, \path{r9_robustness/results.json}, producer and checker
-  tracks \path{r9_robustness/*/}, and \path{r8_followup/frontier_std*/} (checker-verified); R10
-  physics closure (\path{r10_physics_closure/REPORT_R10.md}, \path{joint_mc/},
-  \path{qutrit_leakage/}, \path{spec_plus/}).
-\item Follow-up F1 (re-evaluation of public claims and frontier prediction) and A2 reconciliation:
-  \path{r8_followup/REPORT_F1.md}, \path{r8_followup/DATA_SOURCES.md} (pinned commits, URLs,
-  sizes and sha256 of the public material), the producer tracks \path{r8_followup/reeval_*/},
-  \path{r8_followup/reconcile_f1b_geoalpine/} (\path{RECONCILIATION.md}, \path{results.json}),
-  \path{r8_followup/frontier_curves/} and \path{r8_followup/frontier_stats/}, and the verifier
-  sessions \path{r8_followup/verification_f1/} and \path{r8_followup/verification_f1b/}.
-\item Literature survey and prior-art check: \path{r7_literature/LITERATURE.md};
-  \path{r7_literature/refs.json} (\litDoiVerified{} of \litCount{} entries DOI-verified; only
-  verified entries are cited); \path{r7_literature/PRIOR_ART_CHECK.md} (prior-art check; its
-  citation table is the source of the self-published repositories, web pages and the blog post
-  cited here, which are not in \path{refs.json}); \path{r7_literature/prior_art/}
-  (recomputed noise pass rates of published success criteria). \path{paper/scripts/make_bib.py}
-  checks every cited entry against one of these two files.
-\item Live hardware runs on \Kingston{} (Section~\ref{sec:hardware:live}): frozen registrations
-  \path{r6_m4_redesign/w19_campaign_v4_4_1/} (v4.4.1) and \path{r6_m4_redesign/w21_campaign_v4_4_2/}
-  (\AmendTwo{}, v4.4.2, with \path{theory/THEOREM_v4_4_2.md}); sanitized public return files
-  \path{r6_m4_redesign/w20_hardware_attempt1_v4_4_1/} (\AttemptOne{}, stopped at Gate~A) and
-  \path{r6_m4_redesign/w22_hardware_run_v4_4_2/} (certification run), each with \texttt{SHA256SUMS},
-  a leak scan and a $\sigma$-hygiene scan; the public timestamped records of the instances and attempts:
+\item \emph{Live hardware runs on \Kingston{} (Section~\ref{sec:hardware:live}):} frozen
+  registrations \path{r6_m4_redesign/w19_campaign_v4_4_1/} (v4.4.1),
+  \path{r6_m4_redesign/w21_campaign_v4_4_2/} (\AmendTwo{}, v4.4.2; with
+  \path{theory/THEOREM_v4_4_2.md}), and \path{r6_m4_redesign/w23_campaign_v4_4_2_conf/}
+  (prospective confirmatory v4.4.2-conf); sanitized public return archives
+  \path{r6_m4_redesign/w20_hardware_attempt1_v4_4_1/},
+  \path{r6_m4_redesign/w22_hardware_run_v4_4_2/}, and
+  \path{r6_m4_redesign/w24_hardware_replication_v4_4_2/}, each with \texttt{SHA256SUMS},
+  \texttt{leakscan\_public.json}, and \texttt{sigma\_hygiene.json}. Public timestamped GitHub Gist
+  records (instance and attempt pairs):
   \url{https://gist.github.com/Topabaem05/bf4759b363d6e7c8746db7d1a15816be} and
-  \url{https://gist.github.com/Topabaem05/c8826c5380f52c79703ef7611b1c8892} (v4.4.1),
+  \url{https://gist.github.com/Topabaem05/c8826c5380f52c79703ef7611b1c8892} (v4.4.1);
   \url{https://gist.github.com/Topabaem05/db91742ceaea70d3e0a4c213623cc120} and
-  \url{https://gist.github.com/Topabaem05/39ff7f5efbad4142b7eb0d4fdc92bc90} (v4.4.2).
-\item Machine-checked \LeanFour{} formalization in the layout of the \texttt{formal-papers}
-  collection: \path{r6_m4_redesign/formal_paper/} (\path{README.md} with the statement-to-declaration map).
-\item This paper: \path{r6_m4_redesign/paper/}, containing \path{numbers.tex} (a source key path for
-  every macro), \path{numbers_manifest.json}, \path{figures/manifest.json} and \path{AUDIT_v0.1.md}.
+  \url{https://gist.github.com/Topabaem05/39ff7f5efbad4142b7eb0d4fdc92bc90} (v4.4.2);
+  \url{https://gist.github.com/Topabaem05/9338a9f6fa977b8c623ba14021f8351f} and
+  \url{https://gist.github.com/Topabaem05/e3986988522244b9f4068520be3b489b} (v4.4.2-conf).
+\item \emph{Machine-checked \LeanFour{} formalization:} \path{r6_m4_redesign/formal_paper/}
+  (\texttt{formal-papers} layout, four independent Lean modules, statement-to-declaration map in
+  \path{README.md}, \path{formalization.yaml}).
+\item \emph{Simulation campaigns, circuit synthesis, and robustness studies:} specifications and
+  milestone records \path{r6_m4_redesign/SPEC.md}, \path{r6_m4_redesign/SPEC_v4.md},
+  \path{r6_m4_redesign/MILESTONE.md}, and \path{r6_m4_redesign/MILESTONE_H.md};
+  device data and QPU model \path{r5_context/}; baseline audit \path{r1_qasm_audit/}; synthesis and
+  M4R tracks \path{r6_m4_redesign/w1a_direct/}--\path{w7_campaign/};
+  M4H and v4.1--v4.4 frozen tracks \path{r6_m4_redesign/w8_hdirect/}--\path{w18_campaign_v4_4/}
+  and \path{r6_m4_redesign/kf_gap/};
+  verification tracks \path{r6_m4_redesign/verification/}; out-of-model studies
+  \path{r9_robustness/} and \path{r10_physics_closure/}.
+\item \emph{Public-claim re-evaluation, frontier, and literature verification:}
+  \path{r8_followup/} (\path{REPORT_F1.md}, \path{DATA_SOURCES.md},
+  \path{reconcile_f1b_geoalpine/}, \path{frontier_curves/}, \path{frontier_stats/},
+  \path{verification_f1/}, \path{verification_f1b/}); \path{r7_literature/}
+  (\path{refs.json}, \litDoiVerified/\litCount{} DOI-verified; \path{PRIOR_ART_CHECK.md};
+  \path{prior_art/}).
+\item \emph{Reproducible manuscript pipeline:} \path{r6_m4_redesign/paper/}
+  (\path{scripts/make_numbers.py}, \path{numbers.tex}, \path{numbers_manifest.json},
+  \path{figures/manifest.json}, \path{scripts/build_all.sh}).
 \end{itemize}
-Some files link file IDs to keys and must be given neither to an analyst nor to a public archive in
-their present form: the sealed and referee-side directories (\path{r6_m4_redesign/w5_campaign/referee_sealed/},
-\path{r6_m4_redesign/w6_ldirect/referee_sealed/}, \path{r6_m4_redesign/w7_campaign/referee_sim/}, and
-in the M4H tracks \path{r6_m4_redesign/w8_hdirect/referee_sealed/} and
-\path{r6_m4_redesign/w11_campaign_v4/referee_sealed/}, and for v4.1
-\path{r6_m4_redesign/w13_campaign_v4_1/protocol/referee_sealed/}) and, as discussed in
-Section~\ref{sec:limits}, several verifier outputs, result files, logs and scripts, a review record
-and the registered campaign-v3 file; the v4.1 registration check found per-file circuit hashes in
-the public outputs of another v4.1 verifier, from which the keys can be recomputed with the public
-compiler (condition C4 requires re-blinding). The current file IDs are therefore treated as exposed; a
-hardware campaign must use new IDs and give the analyst allow-listed files only. The paper directory itself records key paths and
-aggregates only, with no file-ID to key mapping.
+Operator-side and referee-sealed directories of the live runs remain outside the repository; earlier
+simulation directories that pair simulation IDs with keys are treated as exposed and are never used
+for hardware blinding. The manuscript directory records only key paths and aggregate values with no
+file-ID-to-key mapping.

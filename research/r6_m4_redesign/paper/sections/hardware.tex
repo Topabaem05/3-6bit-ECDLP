@@ -1,1002 +1,182 @@
-% sections/hardware.tex  (draft v0.6)
-% v0.6: frozen campaign v4.4 (sha256 333e16d5...bc083a80, 84 pins, 45 package files), R10 physics
-% closure (B3/B4/B5, \rten...), A2 reconciliation, and V-eval9 AUDIT SOUND (0B/0M/3m/8N, \vfd...).
-% v0.5.1: post-audit hardening v4.3.1 (Decision H-D8a, V-eval7, \vfa...) and frozen campaign v4.3.2
-% (Decision H-D8b, V-eval8 REACHED in-model conditionally, package_ready: true, REHEARSE PASS
-% 41/41, AUDIT SOUND 0B/0M/3N, gated \vfb...).
-% v0.5: campaign v4.2 (V-eval5 NOT REACHED, \vft...), Decision H-D8, frozen campaign v4.3
-% (V-eval6 REACHED in-model conditionally, package_ready: true, gated \vfr...), high-res
-% v_h7plus_check (\vhp...), and R9 out-of-model robustness (\rnr..., Figure fig12_v43_robustness).
-% v0.4: campaign v4.1 (V-eval4; gated \vfo... macros), Fable 5.2 Max evaluation (\fbl...),
-% Figures fig10_stress_v41 and fig11_budget.  The rev-1 M4H record below is kept as a record.
-% Milestone M4H for campaign v4 revision 1.  The \MfourH... macros are filled by
-% scripts/make_numbers.py only if the single verifier (verification/v_eval3/results.json), the
-% parallel judge (results_parallel.json) and the final-verdict record of MILESTONE_H.md agree on
-% a final verdict for the same registration; otherwise every \MfourH... macro prints
-% [pending M4H].  Registration facts (\rh...) are read from the frozen registration file
-% w11_campaign_v4/campaign_v4.json and its revision record.  Simulation only; nothing was run on
-% hardware.
-\section{Toward hardware: campaign v4 and milestone M4H}\label{sec:hardware}
+% sections/hardware.tex -- v1.1 clean journal section: final blind protocol (v4.4/v4.4.2),
+% out-of-model robustness (R9/R10), and all three live ibm_kingston executions including
+% the unmodified prospective confirmatory replication on disjoint qubit patch (4,3,16,2,1).
+% Chronological M4H revision history (v4 rev 1 through v4.3.2) is in Appendix app:history.
+\section{Blind hardware protocol, robustness, and live IBM Heron~r2 execution}\label{sec:hardware}
 
-\subsection{Why a second milestone}\label{sec:hardware:why}
-Milestone M4R was reached with \Ldirect, but under the assumed noise model the design most likely
-to survive a real device is \Hdirect: about a third of the shots, larger class-(ii) margins at
-every degradation factor examined, and target-only success at \Kx{\facOnePtFive} with a fixed $N$
-(Section~\ref{sec:results}). \Hdirect{} was not judged in M4R, however. The \Hdirect{} circuits
-used there were assembled by the first-iteration compiler, which selects blocks by constant point
-from a library that names multiples of $G$, so the narrow reading of criterion A (decision 2) is
-not shown for them; their register-$a$ blocks are exact only on reachable inputs; and their Aer
-comparison under \ruleS{} was not done. Campaign v3 was also not ready for hardware: its
-registered per-job caps can exceed the budget, and the only recorded per-shot cost lies above the
-break-even of its worst path (Section~\ref{sec:results:campaign}); the blinding leaked in the
-repository and the analysis tools import modules that can compute keys
-(Section~\ref{sec:limits}); there was no key-free control circuit, the $D_0$ tie rule was not
-registered, and not every file on the decision path was pinned by a hash. Milestone M4H
-(``hardware readiness shown in simulation'') addresses these points for a fixed-$N$ \Hdirect{}
-campaign with newly compiled circuits. Like M4R it is a statement about the assumed noise model
-only.
+While \Ldirect{} meets the initial simulation milestone M4R under adaptive campaign v3
+(Section~\ref{sec:results}), \Hdirect{} requires roughly one third as many shots, maintains wider
+Class-(ii) margins across noise degradation, and allows a fixed-shot campaign whose per-job QPU
+time caps strictly respect the free-tier budget. This section presents the final hardened blind
+protocol (frozen campaign v4.4 and its live \AmendTwo{} registration v4.4.2), summarizes
+out-of-model physics robustness beyond the incoherent SPEC model (R9 and R10), and reports all
+three live executions on IBM Heron~r2 (\Kingston{}). The chronological development and verification
+audit trail from campaign v4 rev~\MfourHCampaignRev{} through v4.3.2 (milestone M4H criteria
+H1--H8 and decisions H-D1--H-D8b) is preserved in Appendix~\ref{app:history}.
 
-\subsection{Decisions}\label{sec:hardware:decisions}
-The orchestrating agent fixed the following decisions under the same standing instruction as
-before; the user can change them and has not yet confirmed them. (H-D1) The primary design is
-\Hdirect~\TFive~\cfg{} with a fixed $\NT=\numHDirectFixedNT$. (H-D2) R-variant blocks are
-explicitly allowed for register $a$; the effect of leaving the reachable domain is simulated with
-the actual full block action. (H-D3) \Ldirect{} with fixed $N$ may be registered as a fallback.
-(H-D4) Pre-registration v3 equals v2 plus an explicit $D_0$ tie rule: keys whose profile
-log-likelihoods lie within a relative \tieTol{} of the best are resolved to the smallest key;
-this is a function of $D_0$ only and leaves the theorem unchanged. (H-D5) These decisions stand in
-provisionally for the two user decisions that the M4R report lists as prerequisites for
-hardware. A sixth decision (H-D6), taken after M4H, concerns key-free dependence and is
-described in Section~\ref{sec:hardware:kf}; a seventh (H-D7), taken after the final evaluation of
-revision v4.1, fixes the scope of revision v4.2 (Section~\ref{sec:hardware:fable}); an eighth
-(H-D8), taken after V-eval5 judged v4.2 \vftVerdict{}, fixes the scope of campaign v4.3
-without relaxing any criterion (Section~\ref{sec:hardware:vfourtwo}); and two surgical post-audit
-amendments (H-D8a for v4.3.1 and H-D8b for frozen v4.3.2, executed after the user requested a
-re-review and approved the cleanup pass) close every non-blocking audit finding while leaving prior
-frozen directories untouched (Section~\ref{sec:hardware:vfourthreeb}), and a subsequent Waves~I--III
-physics-closure and statistical-hardening pass yields frozen campaign v4.4
-(Section~\ref{sec:hardware:vfourfour}).
+\subsection{Final blind campaign architecture (v4.4 / v4.4.2)}\label{sec:hardware:protocol}
 
-\subsection{Campaign v4 as registered}\label{sec:hardware:protocol}
-The registration file of campaign v4 was frozen before any target data existed; no target data
-existed at that time; live runs came only with the later registrations v4.4.1 and v4.4.2
-(Section~\ref{sec:hardware:live}). It was revised once during verification
-(below). The judged registration is revision \rhRevOne{} (sha256
-\texttt{\rhRevOneSha\ldots\rhRevOneShaTail}); revision \rhRevZero{} had sha256
-\texttt{\rhRevZeroSha\ldots}. The file pins the sha256 of \rhPins{} code and data files on the
-decision path and of the \rhDesignScreens{} pre-freeze design screens described below. The
-analysis code checks the pinned hashes at load time and reads every constant from the
-registration or from the frozen pre-registration v3 of \ruleS{} ($\alpha_1=\alpha_2=\alphaOne$,
-with the tie rule of H-D4). Table~\ref{tab:v4jobs} lists the jobs.
+The frozen hardware protocol (\path{w18_campaign_v4_4/campaign_v4_4.json}, sha256
+\texttt{\vfdShaShort\ldots\vfdShaTail}, \vfdPins{} pinned files, \vfdPkgFiles{} pinned
+\texttt{USER\_PACKAGE} files; theory document \path{THEOREM_v4_4.md} sha256
+\texttt{\vfdThmShaShort\ldots\vfdThmShaTail}) separates an execution into five sequentially gated
+stages under \texttt{qiskit-ibm-runtime} $\ge$\texttt{\vfdRuntimeMin} with uniform shot counts per
+job (Table~\ref{tab:v4jobs}):
+\begin{enumerate}
+\item \emph{Re-blinding, layout screening, and pre-submission ISA audit.} Outside the repository, a
+  fresh instance assigns new random file identifiers to all \numKeys{} targets, seals the
+  file-to-key map $\sigma$ and a Job~B PUB-order seed, and publishes the derived registration and
+  public commitments to an external timestamped record before any QPU job is submitted. Candidate
+  \TFive{} five-qubit placements are filtered fail-closed by \texttt{hwlib.score\_layout()}
+  (refusing \vfdMalCases{} malformed adversarial inputs across \vfdUnitChecks{} unit checks) to lie
+  inside the simulated calibration region. Delivered OpenQASM~3 circuits are transpiled at
+  optimisation level at most \rhTranspileLevelMax{} with no twirling, dynamical decoupling, or error
+  mitigation, preserving every delivered CZ count. Before submission, a referee audit verifies both
+  delivered and transpiled QPY/QASM circuits against the sealed keys; any mismatch halts submission.
+\item \emph{Single-qubit probes (\texttt{P1}, \texttt{P1b}) and calibration pre-job (\texttt{PRE}).}
+  Probe \texttt{P1} verifies readout alignment and mid-circuit measurement fidelity on the control
+  qubit; optional probe \texttt{P1b} (\texttt{F13}) checks empirically that result rows are returned
+  in shot acquisition order rather than shuffled or grouped. The pre-job \texttt{PRE}
+  (\vfdPrePubs{} PUBs $\times$ \vfdPreShots{} = \vfdPreTotShots{} shots) evaluates key-free cell
+  retention (\texttt{R4}) and control-only fault probes for leakage/readout (\texttt{R5}),
+  coherent controlled-phase and over-rotation errors (\texttt{R6}), and neighbour-$ZZ$/mid-measurement
+  decay (\texttt{R7}). Probes and \texttt{PRE} can only block a start (\texttt{DO\_NOT\_START}) and
+  never create a certification.
+\item \emph{Gate job (Job~A) and blind target job (Job~B).} Job~A (\vfdAPubs{} PUBs $\times$
+  \vFourJobAShots{} = \vfdAShots{} shots: \numKats{} known-answer tests for keys \katKeyA{} and
+  \katKeyB{}, one key-free control \texttt{KF}, and four bit-pattern canaries \texttt{CALA}--\texttt{CALD})
+  gates submission of Job~B. Gate~A stops the run with $\sigma$ unopened if any canary fails, either
+  KAT is not certified, \texttt{KF} is certified or triggers \texttt{KF-G} or blocking guards, or
+  the referee's independent IBM-cloud re-fetch fails to match the published shot digest. Only after
+  Gate~A returns \texttt{RUN\_B} is the sealed Job~B PUB permutation released and Job~B submitted
+  (\vfdBPubs{} PUBs $\times$ \vFourTargetShots{} = \vfdBShots{} shots: \numKeys{} blind targets,
+  \numKats{} replica KATs, one replica \texttt{KF}, and four canaries).
+\item \emph{Isolated blind analysis and referee verdict.} The analyst runs \texttt{analyst\_v44.py}
+  in a clean directory containing only \vfdAllowlistMembers{} hash-verified allow-listed files plus
+  the shot file, publishes SHA-256 commitments to \texttt{decode} and \texttt{kfg} outputs, and
+  reads them back from the public record before the referee checks Job~B validity, applies the
+  duplicate-key block, and opens $\sigma$ only inside \texttt{final} when Job~B is valid.
+\item \emph{Hard per-job QPU caps.} Registered \texttt{max\_execution\_time} caps (\texttt{P1}
+  \vfdCapPOne~s, \texttt{P1b} \vfdCapPOneB~s, \texttt{P2} \vfdCapPTwo~s with reserve
+  \vfdReservePTwo~s, \texttt{PRE} \vfdCapPre~s, Job~A \vfdCapA~s, Job~B \vfdCapB~s) sum to
+  \vfdWorstCapSum~s (\vfdWorstReserveSum~s with \texttt{P2} reserve), inside the \vfdHardCap~s
+  hard cap (global break-even $c^\ast=\vfdCStarMs$~ms/shot; Figure~\ref{fig:budget}). Before Job~B,
+  its cap is rolled down to remaining budget minus a safety margin.
+\end{enumerate}
 
 \begin{table}[t]
 \centering
-\caption{Jobs of campaign v4, registration revision \rhRevOne{} (read from the registration
-file). Caps are the registered \texttt{max\_execution\_time} values; the KATs are keys
-\katKeyA{} and \katKeyB; target and KAT circuits carry new random file IDs. \simcaveat}
+\caption{Registered uniform-shot jobs of frozen campaign v4.4 / v4.4.2 (and v4.4.2-conf). Caps are
+the registered \texttt{max\_execution\_time} limits; worst cap sum across \texttt{P1},
+\texttt{P1b}, \texttt{PRE}, Job~A, and Job~B is \vfdWorstCapSum~s ($\le\vfdHardCap$~s). KAT keys
+are \katKeyA{} and \katKeyB{}.}
 \label{tab:v4jobs}
 \small
-\begin{tabular}{p{0.13\linewidth}p{0.5\linewidth}rrr}
+\begin{tabular}{p{0.15\linewidth}p{0.48\linewidth}rrr}
 \toprule
 Job & PUBs (circuit $\times$ shots) & PUBs & Shots & Cap (s) \\
 \midrule
-A (gate) & \numKats{} KATs and KF $\times$ \vFourJobAShots; CALA, CALB $\times$ \rhCalABShots;
-  CALC, CALD $\times$ \rhCanaryShots & \rhJobAPubs & \rhJobAShots & \rhJobACap \\
-B (targets) & \numKeys{} targets, \numKats{} KAT replicas and a KF replica $\times$
-  \vFourTargetShots; CALA--CALD $\times$ \rhCanaryShots & \rhJobBPubs & \rhJobBShots & \rhJobBCap \\
+PRE (calib.) & \texttt{KF0}, \texttt{CALZ}, \texttt{CALT}, \texttt{CALZ-XT}, \texttt{PRE\_Q23},
+  \texttt{PRE\_CPOR}, \texttt{PRE\_ZZ} $\times$ \vfdPreShots & \vfdPrePubs & \vfdPreTotShots & \vfdCapPre \\
+Job~A (gate) & \numKats{} KATs, \texttt{KF}, and \texttt{CALA}--\texttt{CALD} $\times$
+  \vFourJobAShots & \vfdAPubs & \vfdAShots & \vfdCapA \\
+Job~B (targets) & \numKeys{} blind targets, \numKats{} KAT replicas, \texttt{KF} replica, and
+  \texttt{CALA}--\texttt{CALD} $\times$ \vFourTargetShots & \vfdBPubs & \vfdBShots & \vfdCapB \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Decision rules.} The allowed paths are A alone and A followed by B
-(\rhPaths{} paths); no usage probes and no second attempt are registered. The gate stops the
-campaign after Job A if the job is incomplete or malformed, on a canary failure (the modal cell
-of a calibration circuit is not its pattern cell), on SWAP\_ALARM or PIPELINE\_ERROR, if KF is
-missing, certified by \ruleS{} or has an independence e-value of at least $1/\alpha_2$, on any
-order-guard flag, and unless both KATs pass. Job B is invalid if it is incomplete, on a canary
-failure, if a replica KAT certifies a wrong key, if a replica KAT is not certified (the strict
-replica rule of revision \rhRevOne), on a KF replica alarm, or on an order-guard flag of a
-non-target PUB. Each target is reported as CERTIFIED\_CORRECT, FALSE\_CERTIFICATION,
-NOT\_CERTIFIED or NOT\_ANALYZED; the campaign succeeds only if Job B is valid and all \numKeys{}
-targets are certified correctly, any false certification in a valid Job B makes it a failure,
-and every other ending (an audit alarm before submission, a gate stop, an invalid or cut job, a
-refused export) is ``no conclusion''.
+\subsection{Out-of-model robustness beyond SPEC (R9 and R10)}\label{sec:hardware:rnine}
+\label{sec:hardware:vfourfour}
 
-\paragraph{Budget.} The two caps sum to \rhCapSum~s, at least \rhCapSafety~s below the
-\critElimitS~s limit, and give both jobs the same per-shot break-even, \rhCStar~ms per shot under
-the pessimistic per-PUB overhead. Before Job B the operator lowers its cap to the remaining
-budget minus \rhRollMargin~s, and does not submit Job B if Job A used more than
-\rhNoBThreshold~s (which would mean that the platform did not honour the cap).
-
-\paragraph{Operator procedure.} Circuits are transpiled with optimisation level at most
-\rhTranspileLevelMax{} and must keep their delivered CZ count. Before \emph{each} job the referee
-runs a delivery audit on the delivered OpenQASM~3 files and on exactly the transpiled circuits of
-that job (revision \rhRevOne); any mismatch means no submission. No twirling, dynamical
-decoupling or other error mitigation is used; shots are exported in row order; the analyst runs
-in an empty directory with allow-listed files only and publishes commitments before the referee
-opens the sealed record; Job B is to be submitted within \rhSubmitHours~h of Job A's results
-(validity does not depend on the gap; power may drop with drift).
-
-\paragraph{Pre-freeze design screens.} Three simulations were run before the first freeze; their
-result files are pinned in the registration. (a) CALA and CALB give each record bit one of only
-two signatures, so \rhScreenInvisibleTwo{} of the \rhScreenPerms{} non-identity permutations of
-the joined record are invisible to them. Of the \rhScreenDangerous{} such permutations that keep
-both KAT limits but send some target to a wrong key, \rhScreenDangerousFc{} produced false
-certifications at \Kgood{} (at most a share \rhScreenDangerousMaxP{} of campaigns per
-permutation). CALC and CALD were therefore added; with CALA, CALC and CALD every bit position has
-a distinct signature and \rhScreenInvisibleFour{} permutations are invisible. (b) A compile error
-that uses a wrong constant in a single stage can leave the KATs correct and steer \ruleS{} to a
-wrong key, which no statistic on the data can detect. The referee's noiseless-law audit raised an
-alarm on \rhScreenStageAlarms{} of \rhScreenStageCircuits{} such circuits (the others implement
-exactly the correct law), and \rhScreenStageDangerous{} single-target error circuits are
-dangerous at \Kmedian; the audit was therefore made mandatory. (c) A second attempt after a gate
-stop cannot raise the success probability in the three H3 scenarios, where the gate passes in
-nearly all simulated campaigns, and the smallest one considered ($N=\rhScreenSecondNTwo$) would
-need caps summing to \rhScreenSecondCapSum~s, above the \critElimitS~s limit; it was not
-registered.
-
-\paragraph{Revision \rhRevZero{} to \rhRevOne{} and why.} Under revision \rhRevZero{} a Job B in
-which a replica KAT was not certified stayed valid with a warning, and the delivery audit was not
-required before each job. The producer's pipeline-error simulation of that revision found a false certification in
-\rhRevZeroSwapFalse{} of \rhRevZeroSwapTrials{} campaigns when a compile error that swaps $G$ and
-$Q$ appeared in Job B only (\Klayered): the swapped target was certified as $d^{-1}$ while both
-replica KATs remained uncertified. Revision \rhRevOne{} makes such a Job B invalid (strict
-replica rule) and requires the delivery audit before each job on exactly the submitted circuits;
-in the same simulation it gives \rhRevOneSwapFalse{} false certifications. The parallel judge of
-M4H later found that the same gap also let Job-B-only single-stage constant errors through
-(\MfourHRhParRevZeroFc{} false certifications in \MfourHRhParRevZeroTrials{} simulated campaigns,
-swap errors included), a cause that the revision record does not list; revision \rhRevOne{}
-blocks both. Both new rules can only stop a campaign or invalidate Job B, so the per-key bound is
-unchanged (the monotonicity step of the v4 bound; checked by the proof reviewer V-proof2). The
-revision was chosen after simulation results were seen. Because no target data existed, this
-does not affect validity, but the judged registration is not the one first frozen, and any
-further revision requires criteria H2--H6 and H8 to be checked again.
-
-\subsection{Milestone criteria}\label{sec:hardware:criteria}
-Table~\ref{tab:m4h} lists the M4H criteria, which the orchestrating agent defined before
-campaign v4 was built.
-
-\begin{table}[t]
-\centering
-\caption{Milestone M4H criteria (all must hold; abridged). Defined in advance by the
-orchestrating agent; simulation-only under the assumed noise model.}
-\label{tab:m4h}
-\small
-\begin{tabular}{p{0.05\linewidth}p{0.87\linewidth}}
-\toprule
-H1 & Delivery: \Hdirect{} circuits from a coordinate-only, table-keyed compiler with new random IDs;
-  register-$b$ blocks exact on all basis states and register-$a$ blocks exact on reachable inputs
-  (two code paths); noiseless distance $\le\critCtvd$ including OpenQASM~3 re-parsing; KF
-  delivered. \\
-H2 & Registration frozen before target data, every decision-path file pinned by sha256 and
-  checked at load; no file-ID/key linkage in registered, analyst or public files (leak scan). \\
-H3 & End-to-end performance of the whole registered procedure (gate, KF, canaries, KAT replicas),
-  $\ge\hThreeTrials$ simulated campaigns per scenario on exact laws: probability of a fully
-  correct campaign $\ge\hThreeKmedian$ (\Kmedian), $\ge\hThreeKlayered$ (\Klayered),
-  $\ge\hThreeXOnePtFive$ (\Kx{\facOnePtFive}); no false certification in any scenario. \\
-H4 & Hard budget: on every allowed path the sum of per-job caps $\le\critElimitS$~s; base and
-  pessimistic expected costs also $\le\critElimitS$~s. \\
-H5 & Analytic per-key bound $\le\critFbound$ for the whole v4 procedure; four nulls (uniform,
-  product of marginals, other-key circuit, KF law) with $\ge\hFiveTrials$ trials each and no
-  false certification. \\
-H6 & Analyst isolation: the analysis tool runs in an empty directory holding only allow-listed
-  files; an import/open closure audit finds no sealed file, key-computing code or dmsim. \\
-H7 & Non-dmsim re-simulation of the \Hdirect{} v4 and KF circuits: $|\Delta\eta|\le\hSevenEta$,
-  $|\Delta\Pcert|\le\hSevenP$ at the campaign $N$ and where $\Pcert\in[\steepLo,\steepHi]$. \\
-H8 & User tools (row-order-preserving export, row-wise record joining, budget arithmetic, referee)
-  tested by a verifier; KAT pipeline errors and canary detection re-simulated with no false
-  certification for any simulated error type. \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Results of milestone M4H for revision \MfourHCampaignRev{} (superseded)}\label{sec:hardware:results}
-This subsection keeps the record of the first M4H verdict. Revision \MfourHCampaignRev{} was
-replaced by revision v4.1 before any target data (decision H-D6, Section~\ref{sec:hardware:kf}),
-and the milestone record marks the verdict below as superseded: on the samples of the v4.1
-pipeline verifier, the rev-\MfourHCampaignRev{} rules reported \vfoRevOneFalse{} false
-certifications in \vfoHEightCamp{} simulated campaigns with common-mode key-free noise
-(Section~\ref{sec:hardware:vfourone}), so its H8 evidence does not cover those noise families.
-Two verifications judged campaign v4 revision \MfourHCampaignRev{} (sha256 prefix
-\texttt{\MfourHCampaignShaShort}). The single verifier V-eval3 rewrote the circuit reader, exact
-noisy laws, \ruleS{} v3, the campaign procedure and the Aer circuits with its own code and ran
-the producer's compiler, analyst, referee, export and budget tools only as objects under test.
-The parallel judge combined seven criterion verifiers, each with its own code and sample sizes.
-Both returned the verdict \MfourHVerdict{}, with the criterion judgements of
-Table~\ref{tab:m4hres}; the final-verdict record of the milestone file agrees, and the numbers
-in this section are filled in only because the three records agree. Two judgements carry
-conditions. H5 holds under assumption $(C_\tau)$: given the gate data, each target's data are
-independent draws from a product law or have the true key as weak $f$-maximiser, that is,
-classes (i) and (ii) of Theorem~\ref{thm:rules}; the proof reviewer V-proof2 found no error in
-the v4 bound but asked for a correction of how the theory document describes the noiseless KF
-law. H8 holds only if the registered delivery audit and the CZ-count check are actually carried
-out before each job: without the audit, a single-target stage-constant error gave
-\MfourHHEightNoAuditFalseCert{} false certifications in \MfourHHEightNoAuditTrials{} simulated
-campaigns, whereas the audit raised an alarm on all \MfourHHEightDangerous{} dangerous circuits.
-
-\begin{table}[p]
-\centering
-\caption{Milestone M4H results for campaign v4 revision \MfourHCampaignRev{} (sha256 prefix
-\texttt{\MfourHCampaignShaShort}). ``V-eval3'': single verifier; ``parallel'': parallel judge
-(own code, different sample sizes, so some values differ). All values are filled automatically
-from the agreed final verdict; otherwise they read \MfourHPending. \simcaveat}
-\label{tab:m4hres}
-\footnotesize
-\begin{tabular}{p{0.05\linewidth}p{0.06\linewidth}p{0.55\linewidth}p{0.25\linewidth}}
-\toprule
-& Judged & V-eval3: deciding values & Parallel judge \\
-\midrule
-H1 & \MfourHHOneVerdict & Compiler provenance trace: \MfourHHOneGQOps{} $G$--$Q$ comparisons or
-  mixed operations (default rule), \MfourHHOneCanaries/\MfourHHOneCanariesTotal{} planted
-  violations detected. \MfourHHOneBlocks{} blocks (\MfourHHOneBlocksA{} $a$, \MfourHHOneBlocksB{}
-  $b$) exact on two unitary paths, largest deviation \MfourHHOneBlockDevA{} ($a$, reachable
-  columns) and \MfourHHOneBlockDevB{} ($b$, all basis states); \MfourHHOneQcec{} $b$-blocks
-  equivalent under \texttt{mqt.qcec}; \MfourHHOneMutations/\MfourHHOneMutationsTotal{} mutated
-  blocks rejected. Noiseless distance $\le\MfourHHOneTvdMax$ for \MfourHHOneFiles{} files on three
-  paths (including OpenQASM~3 re-parsing); noiseless KF law a product law (mutual information
-  \MfourHHOneKFMutualInfo); sealed-record check \MfourHHOneRefereeMatch/\MfourHHOneFiles{}
-  (counts only) & \MfourHRhParHOneMutations{} mutated blocks rejected; noiseless distance
-  $\le\MfourHRhParHOneTvd$ \\
-H2 & \MfourHHTwoVerdict & Pins \MfourHHTwoPins/\MfourHHTwoPinsTotal{} and further checks
-  \MfourHHTwoChecks/\MfourHHTwoChecksTotal; \MfourHHTwoTamperRefused{} tampered pinned files
-  refused at load. Leak search: \MfourHHTwoRegLeaks{} hits in \MfourHHTwoRegFiles{} registration
-  and analyst files, \MfourHHTwoPublicLeaks{} in \MfourHHTwoPublicFiles{} public-side files &
-  \MfourHRhParHTwoPins{} pins match; \MfourHRhParHTwoTamper{} tamper cases as expected; no leak in
-  \MfourHRhParHTwoLeakFiles{} files \\
-H3 & \MfourHHThreeVerdict & $\Prob$(success) \MfourHPallKmedian, \MfourHPallKlayered,
-  \MfourHPallKmedianXOnePtFive{} at \Kmedian, \Klayered, \Kx{\facOnePtFive}
-  (\MfourHHThreeTrials{} campaigns each; smallest Wilson lower limit \MfourHHThreeWilsonLow;
-  thresholds \hThreeKmedian, \hThreeKlayered, \hThreeXOnePtFive). Report only
-  (\MfourHHThreeTrialsReport{} each): \Kgood{} \MfourHHThreePKgood, \Kslow{}
-  \MfourHHThreePKslow, \Kmcm{3} \MfourHHThreePKmcmThree, \Kmcm{5} \MfourHHThreePKmcmFive,
-  \Kx{\facTwo} \MfourHHThreePKmedianXTwo, \Kx{\facTwoPtFive} \MfourHHThreePKmedianXTwoPtFive.
-  \MfourHFalseCert{} false certifications in \MfourHHThreeTrialsAll{} campaigns &
-  \MfourHParHThreeFalseCert{} false certifications in \MfourHParHThreeCampaigns{} campaigns;
-  \Kx{\MfourHRhParCliffFactor}: \MfourHRhParCliffP \\
-H4 & \MfourHHFourVerdict & \MfourHHFourPaths{} allowed paths; caps \MfourHHFourCapA~s (A) and
-  \MfourHHFourCapB~s (B), largest sum \MfourHCapSumMax~s; largest expected cost over paths and
-  four cost variants \MfourHHFourWorstCost~s; a job reaches its cap only above
-  \MfourHHFourBreakEven~ms per shot & largest cap sum \MfourHParHFourCapSumMax~s \\
-H5 & \MfourHHFiveVerdict & Per-key bound \MfourHHFiveBound{} under $(C_\tau)$ (V-proof2), union
-  over the targets \MfourHHFiveBoundCampaign. \MfourHHFiveNullFalseCert{} false certifications
-  in \MfourHNullTrials{} null tables (four nulls, $\ge\MfourHHFiveNullTablesMin$ each,
-  $N=\MfourHHFiveNullN$; largest Wilson upper limit per null \MfourHHFiveNullWilson). Smallest
-  class-(ii) margin over nine settings \MfourHHFiveMarginMin{} (positive) &
-  \MfourHParHFiveFalseCert{} false certifications in \MfourHParHFiveTables{} null tables \\
-H6 & \MfourHHSixVerdict & \MfourHHSixForbidden{} forbidden modules loaded or imported;
-  \MfourHHSixOutside{} paths opened outside the allow-list, standard library and numpy; analyst
-  decisions equal the verifier's in \MfourHHSixDecisions{} cases (\MfourHHSixDecisionDiffs{}
-  differences) & \MfourHRhParHSixRuns{} audited runs without violation \\
-H7 & \MfourHHSevenVerdict & Own Aer circuits, \MfourHHSevenRuns{} runs (\MfourHHSevenCircuits{}
-  circuits, \MfourHHSevenSettings{} settings, \MfourHHSevenShots{} shots each):
-  $\max|\Delta\eta|=\MfourHAerDeltaEta$; $|\Delta\Pcert|=\MfourHHSevenDPCampaignN$ at the
-  campaign $N$; steep region (\MfourHHSevenSteepPoints{} points): largest $|\Delta\Pcert|$
-  \MfourHAerDeltaP{} with \MfourHHSevenTables{} tables per point, \MfourHHSevenRecheckDP{} after
-  recomputing the \MfourHHSevenRecheckPoints{} largest points with \MfourHHSevenRecheckTables{}
-  tables; resampled exact laws give up to \MfourHHSevenPseudoDP{} at the same points &
-  \Kmedian{} only, \MfourHParHSevenFiles{} files $\times$ \MfourHParHSevenShots{} shots:
-  $\max|\Delta\eta|=\MfourHParHSevenEta$; steep $|\Delta\Pcert|\le\MfourHParHSevenDPPaired$
-  (paired), \MfourHParHSevenDPDirect{} (direct) \\
-H8 & \MfourHHEightVerdict & Referee: \MfourHHEightRefereeMismatch{} disagreements in
-  \MfourHHEightRefereeCases{} cases. Export: \MfourHHEightExportRows{} Aer SamplerV2 rows joined
-  correctly, \MfourHHEightRefusals/\MfourHHEightRefusalsTotal{} malformed exports refused.
-  Pipeline errors: \MfourHHEightFalseCert{} reported false certifications in
-  \MfourHHEightCampaigns{} campaigns over \MfourHHEightScenarios{} scenarios with the registered
-  defences. Canaries: \MfourHHEightCanaryInvisibleFour{} of \MfourHHEightCanaryPerms{}
-  permutations invisible to CALA--CALD (\MfourHHEightCanaryInvisibleTwo{} to CALA, CALB) &
-  \MfourHParHEightFalseCert{} false certifications in \MfourHParHEightCampaigns{} campaigns \\
-KF & & \MfourHKFAlarms{} KF alarms in the H3 campaigns and H7 tables; noisy KF law not an exact
-  product law (mutual information up to \MfourHHFiveKFMutualInfo{} nats per shot) & \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{Margins.} The success probability falls steeply beyond the H3 scenarios: it is
-\MfourHPallKmedianXOnePtFive{} at \Kx{\facOnePtFive}, \MfourHRhParCliffP{} at
-\Kx{\MfourHRhParCliffFactor} (parallel judge, report only) and \MfourHHThreePKmedianXTwo{} at
-\Kx{\facTwo}, where campaigns end without a conclusion and without false certification. The
-parallel judge reports a smallest correct-key pair-test margin of \MfourHRhParCliffMargin{} nats
-at \Kx{\facOnePtFive}. The steep-region agreement of H7 has little room: the largest first-run
-difference, \MfourHAerDeltaP, is close to the tolerance \hSevenP; recomputed with more tables it
-is \MfourHHSevenRecheckDP, and resampling the exact laws at the same shot count alone produces
-differences up to \MfourHHSevenPseudoDP, so most of the difference is finite-sample error. Both
-re-simulations compare two implementations of the same noise-model definition; they check the
-simulators, not the model.
-
-\paragraph{Findings that do not change the verdict.} The verifiers recorded items to settle
-before hardware: the expected registration hash is an optional argument of the analysis tool, so
-the hash check must be made mandatory in the procedure; the budget tool lowers the cap of Job B
-even above the ``do not submit'' usage of Job A, so the operator must apply the registered rule;
-the export tool requires the circuit metadata only when asked to; transpiling with optimisation
-level \MfourHHEightIsaTopLevel{} removes CZ gates in \MfourHHEightIsaCzChanged{} of
-\MfourHHEightIsaFiles{} circuits without changing the law, so the CZ-count check is essential;
-the audit of transpiled circuits was tested only by the producer, on a synthetic coupling map;
-the KF circuit leaves one physical qubit of the layout and the coupler to it unused, so it cannot see
-key-free dependence that arises there; the blinding rests on role separation only, because
-circuits, laws indexed by file ID and the sealed record lie in the same automatically
-synchronised repository; and the behaviour of the cloud runtime (row order of shot records,
-returned metadata, enforcement of \texttt{max\_execution\_time}) is unverified. The final
-evaluation that the user requested was done for the successor revision v4.1
-(Section~\ref{sec:hardware:fable}).
-
-\subsection{Key-free dependence and revision v4.1 (decision H-D6)}\label{sec:hardware:kf}
-The per-key bound of Theorem~\ref{thm:rules} covers classes (i) and (ii). Noise that creates
-dependence between $u$ and $v$ independently of the key can leave these classes
-(Remark~\ref{rem:uncovered}). A separate investigation, by producer sessions and an independent
-check session of the same model, simulated such noise for the frozen campaign v4 with assumed
-noise families and magnitudes; its results are simulation-only.
-
-\paragraph{Findings (simulated).} (a) All simulated physical mechanisms (reset failure,
-non-QND measurement, leakage, crosstalk, Stark shifts, initialisation errors, drift) keep the
-target laws in class (ii) at plausible magnitudes, so the per-key bound applies to them. (b) When
-the same key-free record map acts on every PUB, physically motivated maps lead to at most
-\rhKfPhysUpper{} false certifications per campaign (combined upper confidence bound); the worst
-constructed map found (at \Kgood, strength \rhKfWorstEps) led to \rhKfWorstFc{} false
-certifications in \rhKfWorstTrials{} campaigns (\rhKfWorstPct). In those campaigns the KAT gate
-fired in \rhKfWorstKatShare{} and the registered KF gate in only \rhKfWorstKfShare; the KF gate
-fired in \rhKfCopyKfAlarm{} of \rhKfCopyKfTrials{} campaigns with a key-free copy map at \Kmedian{} and
-never on the \rhKfPhysLaws{} simulated mechanism laws. (c) Key-free noise that acts on the target
-circuits only is invisible to every gate, because the KAT, KF and calibration circuits do not
-carry it: in the constructed control (copy strength \rhKfTargetsOnlyEps, \Kmedian) all
-\rhKfTargetsOnlyTrials{} simulated campaigns ended in a false certification. The constructed maps
-are test laws; there is no evidence that hardware has such defects. Our interpretation is that
-outside classes (i) and (ii) the protection of v4 comes from the KAT gate rather than from KF,
-and partly depends on the choice of the KAT keys.
-
-\paragraph{Decision H-D6.} The orchestrating agent decided (auto-approved, not yet confirmed by
-the user) to register a revision v4.1 before any target data, with the following changes.
-\begin{itemize}
-\item A general-alternative KF independence e-value (KF-G) at level \rhKfgAlpha{} that can only
-  stop the campaign or invalidate Job B (\rhKfgHonestAlarms{} alarms on \rhKfgHonestTables{}
-  simulated tables of the KF law in \rhKfgHonestSettings{} assumed noise settings).
-\item A random PUB order in Job B, committed before submission.
-\item A calibration job outside the campaign (KF0, CALZ, CALT and CALZ-XT with \rhPreJobShots{}
-  shots each) whose results can only lead to ``do not start'', with starting thresholds of
-  \rhPreJobLeak{} control leakage per CZ and \rhPreJobNonQndLo/\rhPreJobNonQndHi{} non-QND
-  measurement.
-\item \rhPackageFixes{} fixes to the hardware package and a stronger audit of transpiled circuits
-  that includes the KF and calibration circuits.
-\item A correction of the KF-law statement in the v4 theory document (not included in the frozen
-  v4.1; Section~\ref{sec:hardware:vfourone}).
-\end{itemize}
-A frame-consistency check, in which every target is also run in a second, secretly scaled frame,
-stopped the target-only noise of finding (c) in simulation but was not adopted: it raises the
-pessimistic cost of the path A$\to$B from \rhKfPessVFour~s to \rhKfPessFrames~s and lowers the
-per-shot break-even from \rhKfCStarVFour{} to \rhKfCStarFrames~ms, inside the recorded but
-unsourced range of \rlShotCostRFiveLo--\rlShotCostRFiveHi~ms (Section~\ref{sec:results:campaign});
-its theorem covers only label-constant laws; and two constructed counterexamples passed the full
-procedure with frames in \rhKfCTwoPct{} and \rhKfCThreePct{} of simulated campaigns. Consequently
-v4.1 does not protect against key-free noise that acts on the target circuits only: with the
-gates adopted for v4.1 (v4 with KF-G), all \rhKfTargetsOnlyFcKfg{} of \rhKfTargetsOnlyTrials{}
-simulated campaigns of finding (c) still ended in a false certification. The certification is
-therefore conditional on the assumption that such noise is absent (Section~\ref{sec:limits}).
-
-\subsection{Campaign v4.1: re-verification and its conditions}\label{sec:hardware:vfourone}
-\paragraph{Registration.} Campaign v4.1 was frozen before any target data (sha256
-\texttt{\vfoShaShort\ldots\vfoShaTail}; base registration rev~\rhRevOne{}, sha256
-\texttt{\vfoBaseShaShort\ldots}). It pins \vfoPins{} files on the decision path, among them all
-\vfoPinsRevOne{} files pinned by revision \rhRevOne, which are unchanged, so the circuits, the
-target shot count, the jobs and \ruleS{} v3 are those of revision \rhRevOne. The freeze step ran
-\vfoFreezeChecks{} checks without a failure. It contains the first four items of decision H-D6 (KF-G, the
-committed random PUB order of Job B, the calibration pre-job, the package fixes with a hardened
-audit of transpiled circuits). The fifth item, the corrected theory document, is missing: in that step
-an automatic safety check of the agent environment stopped the agent from writing the file and
-the agent did not retry. The per-key bound of v4.1 was therefore re-derived by the H5 verifier from
-the v4 theory note and the registration; the theory document written later is described, with
-its verification status, in Section~\ref{sec:cert:vfourtwo}.
-
-\paragraph{Verification.} V-eval4 used \vfoParts{} criterion verifiers (H1--H6 and H8), each with
-its own code, and a judge that checked their records and the registration hashes. H7 was carried
-over from revision \rhRevOne, because the circuits and every input of H7 are unchanged; the judge
-also ran the pinned KF-G on the KF laws of the rev-\rhRevOne{} Aer runs (\vfoJThreeAlarms{} alarms
-in \vfoJThreeTables{} tables). The judge's record ends with ``\vfoJudgeLine''. We report the outcome
-as \emph{\vfoVerdict}: the criteria were met in the assumed noise model, and \vfoCondCritCount{} of
-the eight judgements hold only under an assumption or under conditions that nothing enforces yet
-(Table~\ref{tab:vfourone}). The verifiers are sessions of the same model as the producers, and
-unlike revision \rhRevOne{}, v4.1 was verified by one layer of verifiers only (the judge did not
-re-run the Monte Carlo).
-
-\begin{table}[t]
-\centering
-\caption{Criteria of milestone M4H for campaign v4.1 (sha256 prefix \texttt{\vfoShaShort}) as
-judged by V-eval4. Values are filled automatically only if the judge's final record, the
-criterion verifiers, the registration file on disk and the milestone record agree; otherwise they
-read \VFourOnePending. Conditions \vfoConds{} are listed in the text. \simcaveat}
-\label{tab:vfourone}
-\footnotesize
-\begin{tabular}{p{0.05\linewidth}p{0.2\linewidth}p{0.67\linewidth}}
-\toprule
-& Judgement & Deciding values (criterion verifiers) \\
-\midrule
-H1 & \vfoHOneJ & Delivery unchanged from rev~\rhRevOne; \vfoHOneFiles{} delivered files re-parsed,
-  noiseless distance at most \vfoHOneTvd{} on three paths, nearest wrong-key law at distance at least
-  \vfoHOneSecondTvd; KF law equal to the corrected statement within \vfoHOneKfTvd; pre-job circuits
-  correct \\
-H2 & \vfoHTwoJ & \vfoHTwoHashOk{} hash checks over \vfoHTwoFields{} pinned fields and \vfoHTwoConsts{}
-  constant checks agree; \vfoHTwoLeakHits{} linkage findings in \vfoHTwoLeakFiles{} scanned files;
-  the referee accepts a decode whose input hashes differ from the registration (C1) \\
-H3 & \vfoHThreeJ & Fully correct campaigns: \vfoHThreeKmedS/\vfoHThreeKmedT{} (\Kmedian),
-  \vfoHThreeKlayS/\vfoHThreeKlayT{} (\Klayered), \vfoHThreeXS/\vfoHThreeXT{} (\Kx{\facOnePtFive});
-  smallest Wilson lower limit \vfoHThreeWilsonLow; \vfoHThreeFalse{} false certifications in
-  \vfoHThreeTrialsAll{} campaigns over all scenarios; KF-G: \vfoKfgAlarms{} alarms in \vfoKfgTables{}
-  honest KF tables (largest $\log E$ \vfoKfgMaxLogE{} against \lcVfoKfgThr) \\
-H4 & \vfoHFourJ & Caps \vfoCapA~s (A) and \vfoCapB~s (B), sum \vfoCapSum~s on the path A$\to$B; the
-  pre-job (cap \vfoPreCap~s) is counted outside the \critElimitS~s by decision H-D6 (with it:
-  \vfoCapSumPre~s); allowance needed before the pre-job \vfoAllowPre~s of \vfoAllowLimit~s
-  (\vfoAllowProbes~s with the package probes) \\
-H5 & \vfoHFiveJ & Per-key bound \vfoBound{} (campaign \vfoBoundCampaign), re-derived for v4.1;
-  \vfoNullFalse{} false certifications in \vfoNullTables{} null tables (\vfoNullCount{} nulls of
-  \vfoNullEach); no monotonicity violation in \vfoChain{} pinned-chain campaigns \\
-H6 & \vfoHSixJ & \vfoHSixRuns{} clean analyst runs (\vfoHSixAudited{} audited) without violation;
-  \vfoHSixTamper{} in-code tamper cases fail; \vfoHSixPrecond{} attacks on the run preconditions
-  caught only by the pre-run directory check (C3) \\
-H7 & \vfoHSevenJ & Circuits and H7 inputs unchanged; see Table~\ref{tab:m4hres} \\
-H8 & \vfoHEightJ & \vfoHEightFalse{} reported false certifications in \vfoHEightCamp{} campaigns over
-  \vfoHEightScen{} scenarios (rev-\rhRevOne{} rules on the same samples: \vfoRevOneFalse); hardened
-  audit: \vfoIsaMissed{} of \vfoIsaHarm{} harmful circuit faults missed, \vfoIsaBenignAlarm{} alarms
-  on \vfoIsaBenign{} correct transpilations; referee agrees in \vfoRefStates{} random states \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{Conditions before any hardware run.} The judge lists \vfoCondCount{} conditions
-(\vfoConds); none is enforced by the frozen code. (C1) Referee integrity: the decode commitments
-must be recomputed from the published files and the decode inputs compared with the registration
-before the referee runs; the pinned referee alone accepted a decode changed after publication and
-then reported \vfoDecodeTamperFalse{} false certification. (C2) The hardened audit files are pinned
-but not hash-checked at load (a modified audit file allowed submission), and the audits must run
-on exactly the transpiled circuits of the pre-job and of Jobs A and B; the referee does not check
-the audit receipts. (C3) The analyst directory must be checked immediately before the run (exact
-allow-list, no cached bytecode). (C4) The sealed file-to-key maps lie inside the automatically
-synchronised repository, so the delivery must be re-blinded before hardware with the sealed maps
-kept outside the repository, as the registration's own operator procedure requires. (C5) The
-operator chain must be aligned with the registered modules and the rehearsals repeated with the
-registration that will be used. (C6) The fifth item of H-D6, the corrected theory document, must
-be pinned by a revision before any data. (C7) Any fix of a pinned file, or a change of the pre-job cap,
-needs a revision before any data and renewed verification.
-
-\paragraph{What v4.1 still does not stop.} On key-free noise that is not common to all PUBs,
-v4.1 behaves as predicted in Section~\ref{sec:hardware:kf}: copy noise on the target circuits only
-led to a false certification in \vfoTgtFc{} of \vfoTgtT{} simulated campaigns; the constructed
-circuit-bound counterexample C2 in \vfoCTwoFc{} of \vfoCTwoT{} (\vfoCTwoPct); copy noise tied to
-the first ten or the first five Job B slots in \vfoSlotNinePct{} and \vfoSlotFourPct{} of the
-campaigns. KF-G detects
-only strong dependence: for a crosstalk-type copy between two record bits it raised an alarm in
-\vfoKfgPowLo{} of the tables at strength \vfoKfgPowEpsLo{} and in \vfoKfgPowHi{} at
-\vfoKfgPowEpsHi. A compile or transcription error that exchanges the two registers in the target
-circuits of Job B only, a type that no statistic can detect, led to a false certification in
-\vfoSwapFc{} of \vfoSwapT{} campaigns; only the audit of the submitted circuits (C2) addresses it.
-At \Kx{\facOnePtFive} one campaign in \vfoHThreeXT{} had a negative correct-key pair margin
-(\vfoHThreeXMargin{} nats), and at \Kx{\facTwo} \vfoHThreeXTwoS{} of \vfoHThreeXTwoT{} campaigns
-succeeded (all ended without a conclusion and without a false certification).
-Figure~\ref{fig:stressvfourone} compares the false-certification rates of the two revisions on the
-stress families of the key-free dependence study.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{figures/fig10_stress_v41.pdf}
-\caption{Key-free stress families under the frozen v4 rev~\rhRevOne{} rules and under v4.1
-(producer simulation of \sfvPoints{} stress points, same simulated records for both rule sets;
-slot rows use separate Job B draws for the registered and the random order). Horizontal axis: share
-of campaigns that report a false certification; exact zeros in the column labelled zero; bars:
-Wilson intervals at level \sfvConfLevel; grey ticks: \ruleS{} alone before any gate. (a) The same key-free map on
-every PUB: rev~\rhRevOne{} leaks at \sfvLeakPoints{} points, at worst \sfvMulRevOne{} of \sfvMulT{} campaigns
-(constructed map, \Kgood), where \ruleS{} alone certified a wrong key in \sfvMulRaw{} campaigns;
-v4.1 reports \sfvMulVFourOne, because KF-G fires in both jobs. (b) Noise tied to Job B slots:
-\sfvSlotRevOne{} of \sfvSlotT{} campaigns under rev~\rhRevOne{} (targets always first) and
-\sfvSlotVFourOne{} under v4.1 (random order and KF-G in Job B): reduced, not removed. (c) Noise on
-the target circuits only: \sfvTgtRevOne{} and \sfvTgtVFourOne{} of \sfvTgtT{}; no gate sees it.
-The noise families are assumptions without hardware evidence. \simcaveat}
-\label{fig:stressvfourone}
-\end{figure}
-
-\subsection{Final evaluation of v4.1 and the revision v4.2}\label{sec:hardware:fable}
-At the user's request the verdict, the formulas, the hardware package and the scope of v4.1 were
-evaluated by \fblReviewers{} read-only reviewer sessions run with \fblModel{}
-(Table~\ref{tab:fable}); like all other sessions of this work they are AI agents, not human
-reviewers. Our summary of their findings: the simulated numbers and the formulas
-that could be read were found correct, but the evidence supports ``criteria met in the assumed
-model, conditionally, for this registration'' and not ``hardware readiness shown''. The reviewer of
-the hardware package judged it \emph{\fblPackageVerdict}: the operator guide and its reference
-scripts were written before the freeze and implement a rehearsal variant of four registered steps
-(a run-time PUB-order draw, the rev-\rhRevOne{} analyst and referee path, an own pre-job
-evaluator), so the user could not run the frozen registration from them without writing glue
-code; the registration itself records the re-verification and the fifth H-D6 item as open. The formula
-reviewer could not finish, because the v4.1 theory document did not exist. The verdict reviewer
-noted that the feasibility conclusion tolerates noise-model errors of only about a factor
-\fblTolerance{} (success probability \fblCliffP{} at \Kx{\fblCliffFactor}), that crosstalk,
-coherent errors, drift and leakage are outside the model, that the H4 budget holds only because
-the pre-job is counted outside the \critElimitS~s by an auto-approved decision, and that criteria,
-decisions and verdict came from sessions of one model without human review. The scope reviewer
-proposed two safeguards that cost no QPU time: blocking duplicate certified keys, and an exact
-randomisation test of the joint outcome over the sealed key assignment, which needs no class
-assumption.
-
-\begin{table}[t]
-\centering
-\caption{Final evaluation of campaign v4.1 by \fblReviewers{} \fblModel{} reviewer sessions
-(read-only). B/M/N: numbers of blocker, major and minor findings.}
-\label{tab:fable}
-\small
-\begin{tabular}{p{0.3\linewidth}p{0.36\linewidth}r}
-\toprule
-Reviewer (object) & Verdict & B / M / N \\
-\midrule
-Formulas (theory documents) & \fblFormulaVerdict{} (v4.1 document missing) & \fblFormulaB{} /
-  \fblFormulaM{} / \fblFormulaN \\
-Verdict (milestone record, V-eval3, V-eval4) & \fblVerdictVerdict & \fblVerdictB{} / \fblVerdictM{} /
-  \fblVerdictN \\
-Hardware package (implementation readiness) & \textbf{\fblPackageVerdict} & \fblPackageB{} /
-  \fblPackageM{} / \fblPackageN \\
-Scope (reports, milestone record) & \fblScopeVerdict & \fblScopeB{} / \fblScopeM{} / \fblScopeN \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{Decision H-D7 and the transition to v4.2.} After the evaluation the orchestrating agent
-decided (auto-approved, H-D7) to prepare a revision v4.2 that only tightens: an operator chain and
-guide aligned with the frozen registration (conditions C1--C3 and C5), the pre-job inside the
-\critElimitS~s hard budget, the two safeguards above, a re-blinding tool that the user runs
-outside the repository, and IBM runtime facts checked against the official documentation (pinning
-\texttt{qiskit-ibm-runtime} at \texttt{\vfrRuntimePin} in v4.2--v4.3.2, updated to
-$\ge$\texttt{\vfdRuntimeMin} with uniform shots per job in v4.4). Figure~\ref{fig:budget}
-contrasts the budget arithmetic of v4.1 with the frozen v4.4 caps (the v4.2--v4.3.2 caps had the
-same \vfbWorstCap~s worst cap sum with a \vfbPreCap~s pre-job). The v4.2--v4.3.2 theory is in
-Section~\ref{sec:cert:vfourtwo}, and v4.4 theory in Section~\ref{sec:cert:vfourfour}. The user
-allowed the work to continue without further review; this is not a confirmation of decisions H-D1
-to H-D8b or the v4.4 repairs.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{figures/fig11_budget.pdf}
-\caption{Hard QPU budget per allowed path: sums of per-job caps (\texttt{max\_execution\_time}).
-Campaign v4.1 as registered meets the \bgtLimit~s limit only because the calibration pre-job is
-counted outside it (decision H-D6); counted inside, the path PRE$\to$A$\to$B needs
-\bgtVFourOnePre~s. Frozen campaign v4.4 (\texttt{w18\_campaign\_v4\_4/campaign\_v4\_4.json}, uniform shots
-per job under \texttt{qiskit-ibm-runtime} $\ge$\texttt{\vfdRuntimeMin}) counts the probes
-(P1 \vfdCapPOne~s, P1b \vfdCapPOneB~s, P2 \vfdCapPTwo~s), the seven-PUB R4--R7 pre-job
-(\vfdCapPre~s), Job~A (\vfdCapA~s), and Job~B (\vfdCapB~s) inside \vfdHardCap~s on every allowed
-path (largest cap sum \vfdWorstCapSum~s, \vfdWorstReserveSum~s with the hatched P2 reserve above
-its cap; break-even $c^\ast=\vfdCStarMs$~ms per shot). Dashed: \bgtLimit~s hard budget; dotted:
-\bgtAllow~s allowance. Arithmetic only; the R5 cost model behind the caps is an assumption.}
-\label{fig:budget}
-\end{figure}
-
-\subsection{Campaign v4.2: V-eval5 (\vftVerdict) and Decision H-D8}\label{sec:hardware:vfourtwo}
-Campaign v4.2 (registration sha256 \texttt{\vftShaShort\ldots\vftShaTail}) closed the v4.1 budget
-accounting (bringing the \vftPreCap~s pre-job inside the \vftCapWorst~s cap sum), pinned
-\path{THEOREM_v4_2.md}, implemented conditions C1--C5, and added duplicate-key blocking and the
-randomisation $p$-value. Independent re-verification by V-eval5 (\vfrAuthorModel{} separate
-sessions) nevertheless returned \textbf{\vftVerdict} with \texttt{package\_ready: false}:
-\begin{itemize}
-\item \emph{H3 failed at \Kx{\facOnePtFive}.} Full-procedure success was \vftKmedP{} (\Kmedian) and
-  \vftKlayP{} (\Klayered) but fell to \vftXP{} at \Kx{\facOnePtFive} (below the \hThreeXOnePtFive{}
-  target; \vftXFEightFails{} of \vftKmedN{} campaigns stopped at probe P1), with \vftFalse{} false
-  certifications across \vftTrialsAll{} campaigns. The cause was probe rule F8 comparing a
-  reset-carryover-inflated error rate against a raw single-shot readout limit, which also raised
-  spurious ``choose another placement'' advisories in \vftKmedAdvPct{} of \Kmedian{} runs (without
-  the probe, \Kx{\facOnePtFive} reached \vftXNoProbeP).
-\item \emph{H2 failed on bytecode and stopped-attempt $\sigma$ hygiene.} Forged \texttt{.pyc}
-  bytecode bypassed load-time hash verification of \texttt{hwlib} and chain~R (H2-c2), and a
-  stopped attempt's public return package exposed an unsalted operator-manifest hash that allowed
-  exhaustive recovery of the sealed assignment $\sigma$ (H2-f).
-\item \emph{Hardware package not ready.} V-eval5 logged \vftBlockers{} package blockers (P1--P6:
-  stale unpinned guide and leaking v1 re-blind copy alongside the pinned guide, mandatory rehearsal
-  failing, bytecode bypass, stopped-attempt leak, F8 defect) and \vftGuesses{} points (G1--G8)
-  where a naive operator had to guess undocumented flags or paths.
-\end{itemize}
-Decision H-D8 (auto-approved) scoped revision v4.3 solely to close P1--P6 and G1--G8 without
-relaxing any criterion: (a) recalibrate probe rule F8 using exact density-matrix convolution powers
-so the worst-corner false-stop union bound stays at most \vfrFEightAlpha{} and fix simulated-region
-rounding ($T_1\ge\vfrSimTOneMin~\mu$s, $T_2\ge\vfrSimTTwoMin~\mu$s); (b) enforce byte-verified
-execution with \texttt{-I -B} and an empty \texttt{pycache\_prefix}, refusing any \texttt{.pyc} or
-\texttt{\_\_pycache\_\_}; (c) strip unsalted $\sigma$-dependent digests from all public and
-return-package outputs, keep the $\sigma$ seal closed on non-verdict close-outs, and enforce a
-burn/reuse ledger; (d) consolidate all user-facing material into one pinned \texttt{USER\_PACKAGE}
-directory of \vfrPkgFiles{} regular files, resolving G1--G8; and (e) route all $p$-value exceptions
-to \texttt{p = NOT COMPUTED} and freeze the aligned supplement \path{THEOREM_v4_3.md}.
-
-\subsection{Frozen campaign v4.3: V-eval6 (\vfrVerdict) and high-resolution H7+}\label{sec:hardware:vfourthree}
-After \vfrAuthorModel{} reached its weekly usage limit on \vfrDate{}, \vfrVerifierModel{} completed
-the H-D8 fixes, froze campaign v4.3 (registration sha256 \texttt{\vfrShaShort\ldots\vfrShaTail},
-\vfrPins{} pinned hashes, \vfrPkgFiles{} pinned \texttt{USER\_PACKAGE} files with tree digest
-\texttt{\vfrPkgDigestShort\ldots}, \path{THEOREM_v4_3.md} sha256
-\texttt{\vfrThmShaShort\ldots\vfrThmShaTail}, analyst allow-list sha256
-\texttt{\vfrAllowShaShort\ldots}, and a fresh out-of-repo Job~B order commitment), and executed the
-\vfrParts-part independent verification suite V-eval6.
-
-V-eval6 returned \textbf{\vfrVerdict} with \texttt{package\_ready: true} (\vfrIbmSub{} IBM
-submissions; Table~\ref{tab:vfourthree}). Calibrating probe F8 lifted \Kx{\facOnePtFive}
-full-procedure success from \vftXP{} (v4.2) to \vfrHThreeXP{} (v4.3) with \vfrHThreeFalse{} false
-certifications across \vfrHThreeTrialsAll{} campaigns (Figure~\ref{fig:vfourthree}a). Every
-V-eval5 blocker (P1--P6) and operator guess (G1--G8) was closed: \vfrHTwoTamperOk/\vfrHTwoTamperTotal{}
-bytecode/tamper tests were defeated with \vfrHTwoTamperCanary{} canaries executed, an independent
-C++ SHA-256 sweep over all \vfrHTwoEnumPerms{} joint permutations (\vfrHTwoEnumHashes{} hashes
-across instance-public, stopped-return, and happy-return packages) yielded \vfrHTwoEnumHits{} hits,
-naive-operator rehearsal returned \vfrRehVerdict{} (\vfrRehBranchesOk/\vfrRehBranchesTot{} mandatory
-branches, \vfrRehPkgOk/\vfrRehPkgTot{} packaging checks, \vfrRehGuesses{} guesses), and a
-three-lens adversarial audit returned \vfrAudVerdict{} with \vfrAudBlockers{} blockers,
-\vfrAudMajors{} non-blocking majors (\vfrAudLensOneM{} theory, \vfrAudLensTwoM{} package,
-\vfrAudLensThreeM{} scope; L2-M1 and L3-M2 subsequently closed by the \path{MILESTONE_H.md} update,
-leaving \vfrAudMajorsOpen{} documented non-blocking metadata/documentation majors plus one
-defense-in-depth note H4-F1), and \vfrAudNits{} nits. No \fblModel{} re-review was run on v4.3.
-
-\begin{table}[p]
-\centering
-\caption{Independent \vfrParts-part re-verification V-eval6 of frozen campaign v4.3 (registration
-sha256 prefix \texttt{\vfrShaShort}, \vfrPkgFiles{} pinned package files, \vfrVerifierModel{}
-verifier sessions; no \fblModel{} re-review, no human review). Macros fill only when judge,
-all six parts, disk registration/freeze/theorem hashes, and \texttt{MILESTONE\_H.md} agree; otherwise
-they read \VFourThreePending. \simcaveat}
-\label{tab:vfourthree}
-\footnotesize
-\begin{tabular}{p{0.10\linewidth}p{0.17\linewidth}p{0.65\linewidth}}
-\toprule
-Part / ID & Verdict & Deciding values (V-eval6 independent verifiers) \\
-\midrule
-H1 & MET & \vfrHOneBlocks{} delivery blocks/pins identical to v4.2; fresh coordinate-only compile
-  and OpenQASM~3 re-parse max noiseless TVD \vfrHOneTvd{} ($\le\critCtvd$); KF product-law TVD
-  \vfrHOneKfTvd. \\
-H2 & MET & \vfrPins/\vfrPins{} pins and \vfrPkgFiles/\vfrPkgFiles{} \texttt{USER\_PACKAGE} files
-  match; \vfrHTwoLeakHits/\vfrHTwoLeakFiles{} leak-scan hits; \vfrHTwoTamperOk/\vfrHTwoTamperTotal{}
-  \texttt{.pyc}/tamper attacks defeated (\vfrHTwoTamperCanary{} canaries executed); C++ SHA-256
-  sweep of \vfrHTwoEnumHashes{} hashes (\vfrHTwoEnumPerms{} joint permutations) gives
-  \vfrHTwoEnumHits{} $\sigma$-recovery hits; burn ledger enforced. \\
-H3 & MET & Full procedure (\vfrHThreeKmedN{} per setting; \vfrHThreeTrialsAll{} total,
-  \vfrHThreeFalse{} false reported, \vfrHThreeFalseRaw{} raw): \Kmedian{} \vfrHThreeKmedP{}
-  (Wilson $\ge\vfrHThreeKmedWLo$), \Klayered{} \vfrHThreeKlayP, \Kx{\facOnePtFive} \vfrHThreeXP{}
-  (Wilson $\ge\vfrHThreeXWLo$; up from \vftXP{} in v4.2), \Kx{\facTwo} \vfrHThreeXTwoP. F8 worst
-  corner exact UB \vfrFEightCornerUb{} ($\le\vfrFEightAlpha$, MC \vfrFEightCornerMc); out-of-region
-  power \vfrFEightOutEroP{} ($e_{\mathrm{ro}}=\vfrFEightOutEroVal$) and \vfrFEightOutResetP{}
-  ($p_{\mathrm{reset}}=\vfrFEightOutResetVal$). \\
-H4 & MET (HONOUR) & Pre-job (\vfrHFourPreCap~s) inside \critElimitS~s; caps A \vfrHFourCapA~s, B
-  \vfrHFourCapB~s (min \vfrHFourCapBMin~s); worst cap sum \vfrHFourWorstCap~s over \vfrHFourPaths{}
-  paths; reserve plus safety \vfrHFourReserveSafety~s; R5 pessimistic per-PUB \vfrHFourPessPub~s;
-  break-even \vfrHFourBreakEven~ms/shot; \vfrHFourMcViol/\vfrHFourMcTrials{} violations (assumes
-  IBM honours caps within \vfrHFourTol~s, P2 \vfrHFourPTwoTol~s; note H4-F1). \\
-H5 & MET ($(C_\tau)$, INT) & Analytic per-key \vfrHFiveBound, campaign \vfrHFiveBoundCamp,
-  randomisation $\le\thqReadBound$; \vfrHFiveNullFalse/\vfrHFiveNullTables{} null tables (one-sided
-  \apxConfLevel{} upper bound \vfrHFiveNullCpUb); \vfrHFiveKfgAlarms/\vfrHFiveKfgTables{} KF-G
-  alarms; \texttt{p = NOT COMPUTED} fallback \vfrHFiveNotCompUnit{} unit + \vfrHFiveNotCompRef{}
-  unseal checks. \\
-H6 & MET & Isolated empty-dir Job~A/B \texttt{sys.addaudithook} closure: \vfrHSixViol{} forbidden
-  opens or \texttt{.pyc} files; C3 refuses \vfrHSixCThreeCases/\vfrHSixCThreeCases{} mutations plus
-  \vfrHSixKReg/\vfrHSixKReg{} regressions. \\
-H7 & MET (carry + H7+) & Circuit/module pins identical to v4.1 and \texttt{v\_h7plus\_check}
-  (\vhpVerdict): \vhpCfgN{} configs (\vhpCfgShotsM~M Aer shots) $|\Delta\eta|\le\vhpMaxdEta$
-  (CI \vhpMaxdEtaCi), \vhpPtsN{} steep points $|\Delta\Pcert|\le\vhpMaxdP$ (CI \vhpMaxdPCi),
-  $N=\numHDirectFixedNT$ $|\Delta\Pcert|=\vhpNEightdP$, \vhpRuleMismatch/\vhpRuleTables{} rule
-  mismatches, pre-job thresholds \vhpPreLeak/\vhpPreQZero/\vhpPreQOne{} exact (\vhpPreConfigs{}
-  configs, $\chi^2$ $p=\vhpPreChiP$). Producer Finding F3 not confirmed. \\
-H8 & MET (scoped) & \vfrHEightFalse/\vfrHEightCamp{} in-scope fault campaigns (\vfrHEightScen{}
-  scenarios; counterfactual \vfrHEightVFourOneFalse{} v4.1, \vfrHEightRevOneFalse{} rev~\rhRevOne);
-  frozen E2E \vfrHEightHappySteps/\vfrHEightHappySteps{} steps pass. Known out-of-$(C_\tau)$
-  target-only mirror noise: \vfrHEightTgtMirrorFc/\vfrHEightTgtMirrorT{} false certs
-  (\vfrHEightTgtMirrorJFc{} with joint claim $p\le\thqReadThr$). \\
-REHEARSE & \vfrRehVerdict & \vfrRehBlockers{} blockers, \vfrRehMajors{} majors, \vfrRehGuesses{}
-  guesses (\vfrRehClosedBlockers{} blockers and \vfrRehClosedGuesses{} guesses closed from V-eval5);
-  mandatory rehearsal \vfrRehBranchesOk/\vfrRehBranchesTot{} branches and
-  \vfrRehPkgOk/\vfrRehPkgTot{} packaging checks \texttt{ok: true}; verbatim guide stub walk passes. \\
-AUDIT & \vfrAudVerdict & Three-lens adversarial audit (\vfrVerifierModel{}; not \fblModel):
-  \vfrAudBlockers{} blockers, \vfrAudMajors{} non-blocking majors (\vfrAudMajorsOpen{} open after
-  \path{MILESTONE_H.md} update), \vfrAudNits{} nits; core math, security, and package sound. \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{Independent high-resolution H7+ verification (\texttt{v\_h7plus\_check}).}
-Because the original rev-\rhRevOne{} steep-region difference (\MfourHAerDeltaP) lay close to the
-\hSevenP{} tolerance, a high-resolution follow-up (\path{verification/v_h7plus_check/results.json},
-finished after the handoff) independently simulated \vhpCfgShotsM~million Aer shots across
-\vhpCfgN{} circuit--setting configurations and \vhpPtsN{} steep-region points. It returned
-\textbf{\vhpVerdict} on \vhpAgreeCount{} of \vhpTotalChecks{} checked items:
-$\max|\Delta\eta|=\vhpMaxdEta$ (upper \apxConfLevel{} bound \vhpMaxdEtaCi{} vs limit \hSevenEta;
-producer counts \vhpProdMaxdEta), steep-region $\max|\Delta\Pcert|=\vhpMaxdP$ (upper bound
-\vhpMaxdPCi{} vs limit \hSevenP; producer \vhpProdMaxdP), campaign-$N$ difference \vhpNEightdP,
-\vhpRuleMismatch{} mismatches across \vhpRuleTables{} re-scored tables, and exact recovery of all
-three pre-job thresholds (\vhpPreLeak/\vhpPreQZero/\vhpPreQOne{} across \vhpPreConfigs{} configs,
-Fisher $\chi^2$ $p=\vhpPreChiP$, rule $p=\vhpPreRuleP$). One secondary producer claim (Finding F3,
-that common-random-numbers pseudo-Aer scatter underestimates shot-noise standard deviation) was
-explicitly \emph{not confirmed} (pooled ratio \vhpCrnRatioSd{} vs $\mathrm{sd}_\Delta$,
-\vhpCrnRatioInd{} vs independent prediction).
-
-\subsection{Post-audit hardening: v4.3.1 (V-eval7) and frozen campaign v4.3.2 (V-eval8, \vfbAudVerdict)}\label{sec:hardware:vfourthreeb}
-Following a user-requested review of the V-eval6 audit notes, two surgical, append-only patches
-closed every remaining non-blocking finding without mutating frozen v4.3 (\texttt{\vfrShaShort\ldots})
-or relaxing any M4H criterion (Table~\ref{tab:vfourthreeb}):
-\begin{itemize}
-\item \emph{Campaign v4.3.1 (Decision H-D8a, V-eval7).} Frozen in \path{w16_campaign_v4_3_1/}
-  (registration sha256 \texttt{\vfaShaShort\ldots\vfaShaTail}, \vfaPins{} pins re-hashed after
-  allow-list inclusion, \vfaPkgFiles{} pinned \texttt{USER\_PACKAGE} files with tree digest
-  \texttt{\vfaPkgDigestShort\ldots}, \path{THEOREM_v4_3_1.md} sha256
-  \texttt{\vfaThmShaShort\ldots\vfaThmShaTail}), v4.3.1 added external downloaded
-  \texttt{--public-file} verification of \texttt{submission\_B.json} (L2-M2, rehearsal branch B43),
-  direct defense-in-depth cap clamping in \path{budget_v42.py} (H4-F1), the repaired pre-job module
-  \path{prejob_v431.py} (fixing the L82 \texttt{CALZXT\_minus\_CALZ\_err} reporting key and adding
-  finite-value guards on remaining time and usage), stricter burn/SIGMA hygiene (L1-N3, L1-N4), and
-  guide/theory updates (R9 summary box, cross-model provenance). Independent \vfaParts-track
-  re-verification V-eval7 (\vfrVerifierModel{}) returned \vfaVerdict{} with
-  \texttt{package\_ready: true}: H1--H8 all met (direct \vfaHThreeTrialsAll-campaign H3 MC gave
-  \vfaHThreeKmedP/\vfaHThreeKlayP/\vfaHThreeXP{} with \vfaHThreeFalse{} false certifications; H4-F1
-  blocked \vfaHFourFOneCases/\vfaHFourFOneCases{} forged or non-finite cap attacks;
-  \path{prejob_v431.py} had \vfaPreParityDiffs/\vfaPreParityN{} finite parity differences against
-  untouched \path{prejob_v41.py} and blocked \vfaPreGuardCases/\vfaPreGuardCases{} non-finite
-  inputs; tamper tests refused \vfaHTwoTamperOk/\vfaHTwoTamperTotal{}; L2-M2 passed
-  \vfaLTwoMTwoCases/\vfaLTwoMTwoCases{}; \texttt{C++17} SHA-256 $\sigma$-enumeration ran
-  \vfaHTwoEnumHashes{} hashes with \vfaHTwoEnumHits{} real hits and
-  \vfaHTwoEnumCtrlOk/\vfaHTwoEnumCtrlTot{} controls recovered), and naive-operator rehearsal
-  returned \vfaRehVerdict{} (\vfaRehBranchesOk/\vfaRehBranchesTot{} branches,
-  \vfaRehPkgOk/\vfaRehPkgTot{} \texttt{package\_all}, \vfaRehGuesses{} guesses, \vfaRehNits{}
-  cosmetic nit). Crucially, the V-eval7 three-lens adversarial audit returned \vfaAudVerdict{}
-  (\vfaAudBlockers{} blockers, \vfaAudMajors{} majors, \vfaAudNits{} nits;
-  \vfaAudClosedPrior/\vfaAudTotalPrior{} prior V-eval6 items closed), catching two genuine defects:
-  \textbf{V7-L2-M1} (a fail-open gap in \texttt{referee\_v42.export\_check()} ignoring
-  \texttt{refetch\_B['match']} and
-  \texttt{public\_submission\_sha256}, allowing a forged \texttt{ibm\_job\_id} or post-refetch
-  submission swap to reach \texttt{final}, open SIGMA, and output \texttt{success}, while
-  \texttt{s4p\_order} did not compare \texttt{ibm\_job\_id} to the local job record) and
-  \textbf{V7-L3-M1} (three lines in frozen \path{THEOREM_v4_3_1.md} describing not-yet-executed
-  V-eval7 in the past tense).
-\item \emph{Frozen campaign v4.3.2 (Decision H-D8b, V-eval8 \vfbAudVerdict).} Keeping
-  \path{w16_campaign_v4_3_1/} and \path{verification/v_eval7/} untouched, Decision H-D8b closed all
-  \vfbAudClosedOk/\vfbAudClosedTot{} V-eval7 findings (\vfaAudMajors{} audit majors, \vfaAudNits{}
-  audit nits, and \vfaRehNits{} rehearsal nit) in \path{w17_campaign_v4_3_2/}: registration
-  \path{campaign_v4_3_2.json} (sha256 \texttt{\vfbShaShort\ldots\vfbShaTail}, \vfbPins{} pins,
-  \vfbPkgFiles{} pinned \texttt{USER\_PACKAGE} files with tree digest
-  \texttt{\vfbPkgDigestShort\ldots}, \path{THEOREM_v4_3_2.md} sha256
-  \texttt{\vfbThmShaShort\ldots\vfbThmShaTail} replaying \vfbThmEdits{} edits, allow-list sha256
-  \texttt{\vfbAllowShaShort\ldots}, and a fresh out-of-repo Job~B order commitment).
-  \texttt{referee\_v42.export\_check()} now fails closed on \texttt{match: false}, mismatched
-  \texttt{public\_submission\_sha256}, or mismatched \texttt{ibm\_job\_id}, wired from
-  \texttt{s4g\_referee.py final} while keeping SIGMA closed; \texttt{s4p\_order.py} enforces
-  \texttt{ibm\_job\_id} equality against the Job~B record; rehearsal branch B44 covers both attacks
-  (\vfbRehBranchesTot{} branches B01--B44, \vfbRehPkgTot{} \texttt{package\_all}); universal
-  outside-workspace/instance and \texttt{os.path.samefile} hardlink refusals cover all
-  \texttt{--public-file} inputs (V7-L2-N1); and dead code in \texttt{unseal()} plus stale text and
-  freeze-time tense errors were removed. Independent \vfbParts-track re-verification V-eval8
-  (\vfrVerifierModel{}; \vfbIbmSub{} IBM submissions) verified \vfbPins/\vfbPins{} pins,
-  \vfbEmbeddedClaims/\vfbEmbeddedClaims{} embedded hashes, byte identity of all \vfbPkgUnchanged{}
-  unchanged package files and \vfbSharedPins{} shared pins with V-eval7/V-eval6/\texttt{v\_h7plus\_check},
-  \vfbLeakHits/\vfbLeakFiles{} leak-scan hits, \vfbHSixViol{} H6 isolation violations,
-  \vfbUnitAttacks/\vfbUnitAttacks{} \texttt{export\_check()} unit attacks and all CLI
-  \texttt{chmod 000} SIGMA exploits blocked, \vfbPathRefusedOk/\vfbPathRefusedTotal{}
-  (plus \vfbAudPathRefused/\vfbAudPathRefused{} audit) path/hardlink refusals,
-  \vfbTamperOk/\vfbTamperTotal{} tamper/\texttt{.pyc}/symlink refusals (\vfbTamperCanary{} canaries
-  executed), and an independent \texttt{C++17} SHA-256 $\sigma$-enumeration of
-  \vfbEnumTotalHashes{} hashes (\vfbEnumRealHashes{} real plus positive controls) with
-  \vfbEnumHits{} real hits and \vfbEnumCtrlOk/\vfbEnumCtrlTot{} synthetic controls recovered.
-  V-eval8 returned \textbf{\vfbVerdict}, \texttt{package\_ready: true}, naive-operator rehearsal
-  \textbf{\vfbRehVerdict} (\vfbRehBlockers{} blockers, \vfbRehMajors{} majors, \vfbRehNits{} nits,
-  \vfbRehGuesses{} guesses; \vfbRehBranchesOk/\vfbRehBranchesTot{} mandatory branches and
-  \vfbRehPkgOk/\vfbRehPkgTot{} \texttt{package\_all} checks \texttt{ok: true}; verbatim manual
-  stub walk \vfbRehManualCert/\vfbRehManualTgt{} certified, \vfbRehManualFalse{} false,
-  \vfbRehPubLabels/\vfbRehPubLabels{} publish labels matched), and three-lens adversarial audit
-  \textbf{\vfbAudVerdict} (\vfbAudBlockers{} blockers, \vfbAudMajors{} majors, \vfbAudNits{}
-  non-exploitable wording/typing nits V8-L1-N1, V8-L2-N1, V8-L2-N2: \vfbAudLensOneN{} Lens-1,
-  \vfbAudLensTwoN{} Lens-2, \vfbAudLensThreeN{} Lens-3; all \vfbAudClosedOk/\vfbAudClosedTot{}
-  V-eval7 findings closed). No \fblModel{} re-review or human review was run on v4.3--v4.3.2.
-\end{itemize}
-
-\begin{table}[t]
-\centering
-\caption{Refinement lineage from frozen campaign v4.3 (V-eval6) through v4.3.1 (V-eval7) to frozen
-campaign v4.3.2 (V-eval8, \vfbAudVerdict; \vfrVerifierModel{} sessions; no \fblModel{} re-review, no
-human review). Gated \texttt{vfb...} macros fill only when V-eval8 judge, both part JSONs, disk
-registration/freeze/theorem/tree hashes, and \texttt{MILESTONE\_H.md} agree; otherwise they read
-\VFourThreeTwoPending. \simcaveat}
-\label{tab:vfourthreeb}
-\footnotesize
-\begin{tabular}{p{0.12\linewidth}p{0.12\linewidth}p{0.08\linewidth}p{0.17\linewidth}p{0.43\linewidth}}
-\toprule
-Campaign (Eval) & Reg.\ sha256 & Pins / Pkg & Rehearsal / Audit & Key findings and resolution \\
-\midrule
-v4.3 (V-eval6, H-D8) & \texttt{\vfrShaShort\ldots} & \vfrPins{} / \vfrPkgFiles{} & \vfrRehVerdict{} (\vfrRehBranchesOk/\vfrRehBranchesTot); \vfrAudVerdict{} (\vfrAudBlockers{}B/\vfrAudMajors{}M/\vfrAudNits{}N) &
-  Closed V-eval5 P1--P6 and G1--G8; H3 \vfrHThreeKmedP/\vfrHThreeKlayP/\vfrHThreeXP{} (\vfrHThreeTrialsAll{} campaigns, \vfrHThreeFalse{} false), caps \vfrHFourWorstCap~s ($\le\critElimitS$~s), \vfrHFiveNullTables{} nulls; left \vfrAudMajorsOpen{} non-blocking majors + H4-F1. \\
-v4.3.1 (V-eval7, H-D8a) & \texttt{\vfaShaShort\ldots} & \vfaPins{} / \vfaPkgFiles{} & \vfaRehVerdict{} (\vfaRehBranchesOk/\vfaRehBranchesTot, \vfaRehNits{}N); \vfaAudVerdict{} (\vfaAudBlockers{}B/\vfaAudMajors{}M/\vfaAudNits{}N) &
-  Closed \vfaAudClosedPrior/\vfaAudTotalPrior{} V-eval6 items: H4-F1 (\vfaHFourFOneCases/\vfaHFourFOneCases), \path{prejob_v431.py} (\vfaPreParityN{} parity, \vfaPreGuardCases/\vfaPreGuardCases{} guards), L2-M2 (\vfaLTwoMTwoCases/\vfaLTwoMTwoCases), H3 \vfaHThreeTrialsAll{} MC (\vfaHThreeFalse{} false); audit caught V7-L2-M1 and V7-L3-M1. \\
-\textbf{v4.3.2 (V-eval8, H-D8b)} & \texttt{\vfbShaShort\ldots} & \vfbPins{} / \vfbPkgFiles{} & \textbf{\vfbRehVerdict} (\vfbRehBranchesOk/\vfbRehBranchesTot, \vfbRehNits{}N); \textbf{\vfbAudVerdict} (\vfbAudBlockers{}B/\vfbAudMajors{}M/\vfbAudNits{}N) &
-  Closed \vfbAudClosedOk/\vfbAudClosedTot{} V-eval7 items: fail-closed \texttt{export\_check()} (B44, \vfbUnitAttacks/\vfbUnitAttacks{} attacks), path/hardlink \vfbPathRefusedOk/\vfbPathRefusedTotal, tamper \vfbTamperOk/\vfbTamperTotal, \vfbEnumTotalHashes{} SHA-256 $\sigma$-enum (\vfbEnumHits{} hits, \vfbEnumCtrlOk/\vfbEnumCtrlTot{} ctrls), \path{THEOREM_v4_3_2.md} (\texttt{\vfbThmShaShort\ldots}); \vfbVerdict, \texttt{package\_ready: true}. \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Out-of-model robustness beyond SPEC (R9)}\label{sec:hardware:rnine}
-Because H1--H8 test only the SPEC incoherent noise model, a parallel seven-track study
-(\path{r9_robustness/REPORT_R9.md}, \path{r9_robustness/results.json}; each producer track paired
-with an independent checker) probed mechanisms omitted from SPEC. Below we quote checker-verified
-values and flag tracks judged \emph{partly confirmed} where checker and producer grids differed
-(Figure~\ref{fig:vfourthree}b).
-\begin{itemize}
-\item \emph{Coherent errors (partly confirmed).} Controlled-phase (CP) errors on CZ gates are
-  \rnrCohCpDmgLo--\rnrCohCpDmgHi{} times as damaging per unit infidelity as incoherent depolarising
-  noise: at \Kmedian{}, campaign success falls to $p_{99}$ at $\varphi=\rnrCohCpPlusPNineNine$~rad
-  (CP$+$) / \rnrCohCpMinusPNineNine~rad (CP$-$) and $p_{50}$ at
-  \rnrCohCpPlusPFiftyLo--\rnrCohCpPlusPFiftyHi~rad / \rnrCohCpMinusPFifty~rad; over-rotation (OR$+$)
-  reaches $p_{99}$ at \rnrCohOrPlusPNineNine~rad and $p_{50}$ at \rnrCohOrPlusPFifty~rad. For a
-  combined OR+CP+RB sweep, the checker's finer grid gives $s_{99}=\rnrCohCombSNineNineChk$,
-  $s_{50}=\rnrCohCombSFiftyChk$ (vs producer \rnrCohCombSNineNineProd/\rnrCohCombSFiftyProd). All
-  failures are fail-safe (\rnrCohFalse{} false certifications), but the current calibration pre-job
-  is completely blind to CP up to $\varphi=\pi$.
-\item \emph{Crosstalk (confirmed).} Plausible crosstalk ($f_{\mathrm{eq}}=\rnrXtPlausFeq$) leaves
-  \Kmedian{} at unity but drops \Kx{\facOnePtFive} to \rnrXtPlausXChk{} (producer \rnrXtPlausXProd;
-  effective margin $\approx\rnrXtPlausMargin\times$); pessimistic crosstalk
-  ($f_{\mathrm{eq}}=\rnrXtPessFeq$) drops \Kx{\facOnePtFive} to \rnrXtPessX{} (margin
-  $\approx\rnrXtPessMargin\times$), stress crosstalk ($f_{\mathrm{eq}}=\rnrXtStressFeq$) reduces
-  \Kmedian{} to \rnrXtStressKmedChk, and four-edge $ZZ$ at \rnrXtZzThirtyVal~kHz yields
-  \rnrXtZzThirtyChk. All failures are fail-safe (\rnrXtFalse{} false certifications), but the
-  current $Z$-eigenstate pre-job is structurally blind ($\max\Prob(\text{DNS})=\rnrXtPreMaxDns$).
-\item \emph{Drift and localized readout-discriminator failure (confirmed with minor corrections).}
-  In-class drift produced \rnrDrfInClassFalse{} false certifications (exact Markov bound
-  $\le\rnrDrfMarkovUb$). However, a localized one-PUB Job~B mixture combining normal shots with a
-  readout-discriminator failure ($e_{01}\ge\rnrDrfEThr$) exits class (ii) and reaches the referee:
-  without duplicate-key blocking (v4.1), checker false-certification rates are
-  \rnrDrfEFiveVFourOnePct{} (\rnrDrfEFiveVFourOneK/\rnrDrfEFiveN{} at $e_{01}=\rnrDrfEFiveVal$),
-  \rnrDrfESixVFourOnePct{} (\rnrDrfESixVFourOneK/\rnrDrfESixN{} at $e_{01}=\rnrDrfESixVal$), and
-  \rnrDrfESevenVFourOnePct{} (\rnrDrfESevenVFourOneK/\rnrDrfESevenN{} at
-  $e_{01}=\rnrDrfESevenVal$). The v4.2/v4.3 duplicate-key block cuts these to
-  \rnrDrfEFiveVFourTwoPct{} (\rnrDrfEFiveVFourTwoK/\rnrDrfEFiveN), \rnrDrfESixVFourTwoPct{}
-  (\rnrDrfESixVFourTwoK/\rnrDrfESixN), and \rnrDrfESevenVFourTwoPct{}
-  (\rnrDrfESevenVFourTwoK/\rnrDrfESevenN)---a major reduction, but a nonzero residual that remains
-  outside the class-(ii) theorem.
-\item \emph{Device heterogeneity (partly confirmed).} Realistic Heron-like day-to-day and qubit
-  spread (H8) gives campaign success \rnrHetHEightChk{} (device-clustered \apxConfLevel{} CI
-  [\rnrHetHEightCiLo, \rnrHetHEightCiHi]; producer \rnrHetHEightProd{} with narrower campaign-level
-  Wilson CIs), dropping to \rnrHetHTenChk{} with A$\to$B drift (H10) and \rnrHetHTwelveChk{} in a
-  pessimistic mix (H12). Same-day placement selection under a shared day factor (checker H9s)
-  lifts success to \rnrHetHNineSChk{} (CI [\rnrHetHNineSCiLo, \rnrHetHNineSCiHi], vs producer
-  independent-day H9 \rnrHetHNineProd). Existing \texttt{KF0} $P(\text{cell }0)$ predicts bad days
-  with AUC \rnrHetKfAuc{} (catching \rnrHetKfCatchLo--\rnrHetKfCatchHi{} of bad days at threshold
-  \rnrHetKfThr{} with \rnrHetKfFaLo--\rnrHetKfFaHi{} false alarms), with \rnrHetFalse{} false
-  certifications.
-\item \emph{Model-based Heron~r2 probability bands.} Combining the verified R9 tracks (purely
-  model-based, not an empirical IBM QPU measurement), first-attempt campaign success on a Heron~r2
-  device is estimated at \rnrHeronGoodLoNum--\rnrHeronGoodHi{} on a screened/good day,
-  \rnrHeronTypLoNum--\rnrHeronTypHi{} on a typical unscreened day, and
-  $<$\rnrHeronAdvLoNum--\rnrHeronAdvHi{} on an adverse day. Section~\ref{sec:results:frontier}
-  summarises the companion R9 results ruling out fixed-$N$ \Ldirect{} backup and bounding the
-  hardware-standard frontier.
-\end{itemize}
-
-\subsection{Frozen campaign v4.4, R10 physics closure, and V-eval9}\label{sec:hardware:vfourfour}
-To resolve the eight defects identified across R9, F1b, and internal theory audits (A1--A2,
-B3--B5, C6--C8) without altering earlier frozen directories, Waves~I--III engineering produced
-\path{w18_campaign_v4_4/campaign_v4_4.json} (sha256 \texttt{\vfdShaShort\ldots\vfdShaTail},
-frozen from draft \texttt{\vfdDraftShaShort\ldots}, \vfdPins{} pins, \vfdPkgFiles{} pinned
-\texttt{USER\_PACKAGE} files, \path{THEOREM_v4_4.md} sha256
-\texttt{\vfdThmShaShort\ldots\vfdThmShaTail}), the companion R10 physics-closure suite
-(\path{r10_physics_closure/REPORT_R10.md}), and Defect~A2 reconciliation
-(\path{r8_followup/reconcile_f1b_geoalpine/RECONCILIATION.md}, Section~\ref{sec:results:prior}).
-All results remain simulation-only under assumed models; Table~\ref{tab:vfourfour} summarises the
-key values.
+Because the baseline SPEC model omits coherent errors, crosstalk, leakage, drift, and
+in-measurement relaxation, two companion simulation suites probed these mechanisms directly:
+a seven-track stress study (\path{r9_robustness/REPORT_R9.md}, R9) and a physics-closure suite
+(\path{r10_physics_closure/REPORT_R10.md}, R10) consolidated in cross-model verification V-eval9
+(\textbf{\vfdVerdict}: \vfdAudBlockers{} blockers, \vfdAudMajors{} majors, \vfdAudMinors{}
+non-blocking minors, \vfdAudNits{} nits; rehearsal \vfdRehBranchesOk/\vfdRehBranchesTot{} branches,
+\vfdRehPkgOk/\vfdRehPkgTot{} package checks; Table~\ref{tab:vfourfour}, Figure~\ref{fig:vfourthree}).
 
 \begin{itemize}
-\item \emph{Package hardening and uniform-shot budget (A1).} \texttt{hwlib.score\_layout()}
-  refuses \vfdMalCases{} adversarial malformed inputs fail-closed (\vfdUnitInvalidRefused{} invalid
-  package inputs refused across \vfdUnitChecks{} unit checks); \path{s4p_order.py} fails closed on
-  \texttt{job\_B.json}; \path{s4b_prepare.py} allows the \texttt{id} gate; and the analyst
-  allow-list is fixed at \vfdAllowlistMembers{} members. Under \texttt{qiskit-ibm-runtime}
-  $\ge$\texttt{\vfdRuntimeMin}, v4.4 replaces mixed-shot PUBs with uniform shots per job
-  (\vfdPrePubs{} PRE PUBs $\times$ \vfdPreShots{} = \vfdPreTotShots{} shots; \vfdAPubs{} Job~A
-  PUBs $\times$ \vFourJobAShots{} = \vfdAShots{} shots; \vfdBPubs{} Job~B PUBs $\times$
-  \vFourTargetShots{} = \vfdBShots{} shots). Per-job caps (P1 \vfdCapPOne~s, P1b \vfdCapPOneB~s,
-  P2 \vfdCapPTwo~s with reserve \vfdReservePTwo~s, PRE \vfdCapPre~s, A \vfdCapA~s, B \vfdCapB~s)
-  give worst cap sum \vfdWorstCapSum~s (\vfdWorstReserveSum~s with P2 reserve) inside
-  \vfdHardCap~s (Figure~\ref{fig:budget}), with global break-even $c^\ast=\vfdCStarMs$~ms/shot
-  (PRE/A/B pessimistic per-PUB break-evens \vfdBreakEvenPre/\vfdBreakEvenA/\vfdBreakEvenB~ms/shot).
-\item \emph{\texttt{SPEC+} in-measurement relaxation and calibrated R4--R7 probes (B5).}
-  Modelling exact $T_1/T_2$ relaxation during measurement (\texttt{SpecPlusBranchDM}) across all
-  \rtenSpecPlusCorners{} SPEC corners reduces \Kmedian{} Class-(ii) margin slightly from
-  \rtenSpecMedMarginOld{} to \rtenSpecMedMarginNew{} (\texttt{sim\_corner\_slow}:
-  \rtenSpecSlowMarginOld{} to \rtenSpecSlowMarginNew) and raises \texttt{KF0} $P(\text{cell }0)$ via
-  $|1\rangle\to|0\rangle$ decay (\rtenSpecMedKfPZeroOld{} to \rtenSpecMedKfPZeroNew{} at \Kmedian;
-  \rtenSpecXOneFiveKfPZeroOld{} to \rtenSpecXOneFiveKfPZeroNew{} at \Kx{\facOnePtFive}). Because
-  \vfdRFourOldMin{} would falsely stop \vfdRFourFaOldPct{} of valid \texttt{sim\_corner} days, R4
-  is calibrated to $P(\text{cell }0)\ge\vfdRFourMin$ ($\texttt{count\_min}=\vfdRFourCountMin$ at
-  \vfdPreShotsProbe{} shots, worst in-region \texttt{SPEC+} FPR \vfdRFourFaNew). Control-only
-  probes \texttt{PRE\_Q23} (R5, threshold \vfdPreQThr, clean-day FPR \vfdPreQFpr),
-  \texttt{PRE\_CPOR} (R6, threshold \vfdPreCporThr, FPR \vfdPreCporFpr), and \texttt{PRE\_ZZ}
-  (R7, \texttt{mask\_any} \vfdPreZzMask, threshold \vfdPreZzThr, FPR \vfdPreZzFpr) each achieve
-  $\mathrm{AUC}=\vfdPreAuc$ and $\mathrm{TPR}=\vfdPreTpr$ at \vfdPreShotsProbe{} shots across all
-  six physical fault stresses in \vfdPreRealizations{} \texttt{JointBranchDM(..., spec\_plus=True)}
-  realizations per class.
-\item \emph{Guards, exchangeable KF-G, and null/stress closure (C6--C8).} Across
-  \vfdRulesNullTot{} four-class null trials (\vfdRulesNullPerClass{} per class) plus
-  \vfdRulesNullFresh{} fresh V-eval9 trials (\vfdRulesNullCombined{} combined), \ruleS{} v4
-  produced \vfdRulesNullRawCerts{} raw and \vfdRulesNullPostCerts{} post-guard
-  (\vfdRulesNullKfgCerts{} post-KF-G) certifications; exchangeable full-$N$ KF-G produced
-  \vfdKfgNullAlarms/\vfdKfgNullTables{} alarms (max $\log G_N=\vfdKfgNullMaxLogE$) and
-  \vfdKfgMaxDiff{} difference over \vfdKfgPermN{} row permutations. Stationary honest tables
-  (\vfdGuardsHonestTot) triggered \vfdGuardsHonestAny{} false blocks (\vfdGuardsHonestSw{} R3-SW,
-  \vfdGuardsHonestMg{} R3-MG, \vfdGuardsHonestOrd{} order guard). Across \vfdGuardsStressTot{}
-  localized $e_{01}\ge\rnrDrfEThr$ stress tables, false certifications dropped from
-  \vfdGuardsStressOldOrd{} (old order guard) and \vfdGuardsStressRaw{} (\ruleS{} v4 raw) to
-  \vfdGuardsStressPost{} post-guards (empirical \apxConfLevel{} rule-of-three upper bound
-  \vfdGuardsStressUpper{} per stressed table). For C8, \Ldirect{} \Kx{\facTwoPtFive} mean pair
-  growth becomes positive (\vfdLdirectMeanGrowthOld{} to \vfdLdirectMeanGrowthNew) while the
-  weakest key remains \vfdLdirectWorstGrowthNew{} (honestly disclosed), and $r=\rnrFrRInfeas$
-  (\Kmedian~\xf{\facOnePtFive}) recovers positive \vfdRSeventeenGrowthNew{} (from
-  \vfdRSeventeenGrowthOld).
-\item \emph{Four-axis simultaneous \texttt{JointBranchDM} Monte Carlo (B3).} Across
-  \rtenMcDays{} device-days $\times$ \rtenMcPerDay{} campaigns = \rtenMcTot{} paired campaigns per
-  regime, converged v4.4 achieves \rtenRThreeMgAlerts{} R3-MG false alarms across all four regimes
-  (\texttt{role="kf"}, \texttt{kf\_p\_v15\_max} $=\vfdRThreeMgKfVMax$) and eliminates localized
-  $e_{01}\ge\rnrDrfEThr$ false certifications (\rtenLocRawOld{} raw / \rtenLocRepOld{} reported
-  [\rtenLocRepRateOld] in v4.3.2 to \rtenLocRawNew{} raw / \rtenLocRepNew{} reported in v4.4, with
-  \texttt{P(START)} $=\rtenLocPStartNew$ and \texttt{P(success)} $=\rtenLocPSuccNew$). Because
-  R5--R7 are calibrated at \Kgood{}, PRE selectively admits \Kgood-grade days: on
-  \texttt{Screened\_Good\_H9s}, \texttt{P(START)} $=\rtenGoodPStartNew$ and
-  \texttt{P(success)} $=\rtenGoodPSuccNew$ give conditional \rtenGoodCondNew{} (vs \rtenGoodCondOld{}
-  from \rtenGoodPSuccOld/\rtenGoodPStartOld{} in v4.3.2, saving \rtenGoodSavedBase~s base /
-  \rtenGoodSavedPess~s pessimistic QPU per campaign); on \texttt{Typical\_H8},
-  \texttt{P(START)} $=\rtenTypPStartNew$, \texttt{P(success)} $=\rtenTypPSuccNew$, conditional
-  \rtenTypCondNew{} (saving \rtenTypSavedBase~s / \rtenTypSavedPess~s); and on \texttt{Adverse},
-  \texttt{P(START)} $=\rtenAdvPStartNew$ and \texttt{P(success)} $=\rtenAdvPSuccNew$ (saving
-  \rtenAdvSavedBase~s / \rtenAdvSavedPess~s).
-\item \emph{Qutrit $|2\rangle$ leakage and conditional-reset closure (B4).} Exact
-  qutrit-control density-matrix simulations (\texttt{QutritLeakageDM}; $|0\rangle,|1\rangle,|2\rangle$
-  control $\times$ \numLabels-state work register) with verified CPTP \texttt{reset()} maps
-  (\rtenQutritCampaigns{} campaigns / \rtenQutritTables{} target tables per design per level) show
-  that at $p_{\mathrm{leak}}=\rtenQutritPLeak$, \Hdirect{} retains $\eta=\rtenQutritHEta$ (loss
-  \rtenQutritHEtaLoss) and positive Class-(ii) margin (min \rtenQutritHMarginMin, mean
-  \rtenQutritHMarginMean), whereas \Ldirect{} drops to $\eta=\rtenQutritLEta$ (loss
-  \rtenQutritLEtaLoss) and violates Class (ii) (min \rtenQutritLMarginMin, mean
-  \rtenQutritLMarginMean). Both designs have \rtenQutritFalseCerts{} false certifications across all
-  levels, and \texttt{KF0} detects $p_{\mathrm{leak}}=\rtenQutritPLeak$ at \rtenQutritKfZeroSLeak{}
-  (\texttt{S\_leak}) and \rtenQutritKfZeroRFour{} (\texttt{R4}).
-\item \emph{Consolidated cross-model review V-eval9.} Consolidating four Wave~III reports
-  (\path{track_ac/REPORT_THEORY_3LENS.md}, \path{track_ac/REPORT_PKG_STAT.md},
-  \path{track_ab/REPORT_A2_B5.md}, \path{track_ab/REPORT_B3_B4.md}; \texttt{Claude Sonnet},
-  \texttt{Codex}, and \texttt{Gemini}, zero same-model self-verification, zero IBM hardware shots,
-  no human review), \path{verification/v_eval9/VERIFICATION.md} (\vfdDate) returns
-  \textbf{\vfdVerdict} (\vfdAudBlockers{} blockers, \vfdAudMajors{} majors, \vfdAudMinors{}
-  non-blocking minors, \vfdAudNits{} nits), alongside frozen rehearsal
-  \vfdRehBranchesOk/\vfdRehBranchesTot{} branches and \vfdRehPkgOk/\vfdRehPkgTot{} package checks
-  (\vfdRehHappySteps{} happy steps, \vfdRehHappyCert/\numKeys{} certified, \vfdRehHappyFalse{}
-  false).
+\item \emph{Coherent, crosstalk, and heterogeneity margins (R9).} Controlled-phase (CP) errors on
+  CZ gates are \rnrCohCpDmgLo--\rnrCohCpDmgHi{} times as damaging per unit infidelity as incoherent
+  depolarising noise ($p_{99}$ at $\varphi=\rnrCohCpPlusPNineNine$~rad CP$+$ /
+  \rnrCohCpMinusPNineNine~rad CP$-$; over-rotation $p_{99}$ at \rnrCohOrPlusPNineNine~rad), and
+  plausible crosstalk ($f_{\mathrm{eq}}=\rnrXtPlausFeq$) leaves \Kmedian{} at unity while lowering
+  \Kx{\facOnePtFive} to \rnrXtPlausXChk{} (effective margin $\approx\rnrXtPlausMargin\times$). All
+  coherent, crosstalk, and device-heterogeneity failures remained fail-safe (\rnrCohFalse{},
+  \rnrXtFalse{}, \rnrHetFalse{} false certifications). Under realistic day-to-day spread, R9
+  estimated first-attempt success at \rnrHeronGoodLoNum--\rnrHeronGoodHi{} on screened days
+  (\rnrHeronTypLoNum--\rnrHeronTypHi{} typical, $<$\rnrHeronAdvLoNum--\rnrHeronAdvHi{} adverse).
+\item \emph{Eliminating localized readout-discriminator faults and four-axis MC (B3, C6--C7).}
+  R9 found that a localized one-PUB Job~B readout-discriminator failure ($e_{01}\ge\rnrDrfEThr$)
+  exited Class~(ii) and left \rnrDrfESixVFourTwoPct--\rnrDrfESevenVFourTwoPct{} residual false
+  certifications in v4.2--v4.3.2 (\rtenLocRepOld/\rtenMcTot{} in four-axis \texttt{JointBranchDM}
+  Monte Carlo). In v4.4, \vfdCrossFitFolds-fold contiguous cross-fit $E_I$, exchangeable full-$N$
+  \texttt{KF-G} (\vfdKfgNullAlarms/\vfdKfgNullTables{} honest alarms; \vfdKfgMaxDiff{} difference
+  across \vfdKfgPermN{} permutations), a deadzone-free order guard ($\mathrm{frac}=\vfdOrderFrac$),
+  and \texttt{R3-SW}/\texttt{R3-MG} reduce localized $e_{01}\ge\rnrDrfEThr$ false certifications to
+  \rtenLocRepNew/\rtenMcTot{} in four-axis MC and \vfdGuardsStressPost/\vfdGuardsStressTot{} across
+  stress tables (rule-of-three upper bound \vfdGuardsStressUpper{}), with
+  \vfdGuardsHonestAny/\vfdGuardsHonestTot{} honest false blocks and
+  \vfdRulesNullPostCerts/\vfdRulesNullCombined{} combined null certifications. Simultaneously,
+  calibrated \texttt{PRE} probes selectively filter \Kgood-grade days (\rtenGoodCondNew{}
+  conditional post-start success on \texttt{Screened\_Good\_H9s} vs \rtenGoodCondOld{} in v4.3.2,
+  saving \rtenGoodSavedBase~s base / \rtenGoodSavedPess~s pessimistic QPU time per campaign, with
+  \rtenAdvPStartNew{} adverse starts).
+\item \emph{Three-level qutrit $|2\rangle$ leakage and \texttt{SPEC+} in-measurement decay (B4, B5).}
+  Exact qutrit-control density-matrix simulations (\texttt{QutritLeakageDM}, \rtenQutritCampaigns{}
+  campaigns / \rtenQutritTables{} target tables per design per level) show that at
+  $p_{\mathrm{leak}}=\rtenQutritPLeak$, \Hdirect{} retains $\eta=\rtenQutritHEta$ and a positive
+  Class-(ii) margin (min \rtenQutritHMarginMin), whereas \Ldirect{} drops to $\eta=\rtenQutritLEta$
+  with negative margin (\rtenQutritLMarginMin), with \rtenQutritFalseCerts{} false certifications in
+  both and \rtenQutritKfZeroRFour{} \texttt{KF0} \texttt{R4} detection. Across all
+  \rtenSpecPlusCorners{} \texttt{SPEC+} corners modelling in-measurement $T_1/T_2$ relaxation,
+  calibrated \texttt{R4}--\texttt{R7} probes achieve $\mathrm{AUC}=\vfdPreAuc$ and
+  $\mathrm{TPR}=\vfdPreTpr$ at \vfdPreShotsProbe{} shots.
 \end{itemize}
 
 \begin{table}[t]
 \centering
 \caption{Frozen campaign v4.4 (\texttt{\vfdShaShort\ldots\vfdShaTail}, \vfdPins{} pins,
-\vfdPkgFiles{} package files), R10 physics closure, and consolidated cross-model review V-eval9
-(\textbf{\vfdVerdictShort}: \vfdAudBlockers{}B/\vfdAudMajors{}M/\vfdAudMinors{}m/\vfdAudNits{}N;
-zero IBM hardware shots, no human review). \simcaveat}
+\vfdPkgFiles{} package files), R10 physics closure, and V-eval9 verification
+(\textbf{\vfdVerdictShort}: \vfdAudBlockers{}B/\vfdAudMajors{}M/\vfdAudMinors{}m/\vfdAudNits{}N).
+\simcaveat}
 \label{tab:vfourfour}
 \footnotesize
-\begin{tabular}{p{0.18\linewidth}p{0.22\linewidth}p{0.52\linewidth}}
+\begin{tabular}{p{0.18\linewidth}p{0.20\linewidth}p{0.54\linewidth}}
 \toprule
 Track / Defect & Status & Key deciding values (simulation / model only) \\
 \midrule
 A1 Package \& Budget & CLOSED &
-  \vfdMalCases{} malformed cases refused (\vfdUnitChecks{} unit checks, \vfdUnitInvalidRefused{} invalid refused);
-  \texttt{runtime} $\ge$\texttt{\vfdRuntimeMin} uniform shots; caps sum \vfdWorstCapSum~s
-  (\vfdWorstReserveSum~s reserve) $\le\vfdHardCap$~s, $c^\ast=\vfdCStarMs$~ms/shot; rehearsal
-  \vfdRehBranchesOk/\vfdRehBranchesTot{} branches, \vfdRehPkgOk/\vfdRehPkgTot{} pkg. \\
+  \vfdMalCases{} malformed cases refused (\vfdUnitChecks{} unit checks); \texttt{runtime}
+  $\ge$\texttt{\vfdRuntimeMin} uniform shots; caps sum \vfdWorstCapSum~s ($\le\vfdHardCap$~s),
+  $c^\ast=\vfdCStarMs$~ms/shot; rehearsal \vfdRehBranchesOk/\vfdRehBranchesTot{} branches,
+  \vfdRehPkgOk/\vfdRehPkgTot{} pkg. \\
 A2 Aoki Reconciliation & RECONCILED &
-  Archived \aokirecLegacyProdPct{} vs \aokirecLegacyVerPct{} ($z=\aokirecLegacyZ, p=\aokirecLegacyP$)
-  reconciled over \aokirecMatchedReps{} matched datasets: \aokirecProdRatePct{} vs
-  \aokirecVerRatePct{} (\aokirecAgreePct{} agree, McNemar $p=\aokirecMcnemarP$). \\
-B3 four-axis MC & MAJOR CLOSED &
+  Archived \aokirecLegacyProdPct{} vs \aokirecLegacyVerPct{} ($p=\aokirecLegacyP$) reconciled over
+  \aokirecMatchedReps{} matched datasets: \aokirecProdRatePct{} vs \aokirecVerRatePct{}
+  (\aokirecAgreePct{} agree, McNemar $p=\aokirecMcnemarP$). \\
+B3 Four-axis MC & MAJOR CLOSED &
   \rtenMcTot{} campaigns/regime: localized $e_{01}\ge\rnrDrfEThr$ false certs
   \rtenLocRawOld/\rtenLocRepOld{} (v4.3.2) $\to$ \rtenLocRawNew/\rtenLocRepNew{} (v4.4);
-  \rtenRThreeMgAlerts{} R3-MG alerts; H9s cond.\ succ.\ \rtenGoodCondNew{} (saves
-  \rtenGoodSavedBase/\rtenGoodSavedPess~s QPU); H8 cond.\ \rtenTypCondNew; Adverse
-  \texttt{P(START)} \rtenAdvPStartNew. \\
+  \rtenRThreeMgAlerts{} R3-MG alerts; H9s cond.\ succ.\ \rtenGoodCondNew; Adverse
+  $\Prob(\text{START})=\rtenAdvPStartNew$. \\
 B4 Qutrit $|2\rangle$ & MAJOR CLOSED &
-  $p_{\mathrm{leak}}=\rtenQutritPLeak$ (\rtenQutritCampaigns{} campaigns / \rtenQutritTables{} tables):
-  \Hdirect{} $\eta=\rtenQutritHEta$, min margin \rtenQutritHMarginMin{} vs \Ldirect{}
-  $\eta=\rtenQutritLEta$, min margin \rtenQutritLMarginMin; \rtenQutritFalseCerts{} false certs;
-  \texttt{KF0} R4 detection \rtenQutritKfZeroRFour{} (\texttt{S\_leak} \rtenQutritKfZeroSLeak). \\
+  $p_{\mathrm{leak}}=\rtenQutritPLeak$ (\rtenQutritTables{} tables): \Hdirect{}
+  $\eta=\rtenQutritHEta$, min margin \rtenQutritHMarginMin{} vs \Ldirect{} $\eta=\rtenQutritLEta$,
+  min margin \rtenQutritLMarginMin; \rtenQutritFalseCerts{} false certs; \texttt{KF0} R4
+  \rtenQutritKfZeroRFour. \\
 B5 \texttt{SPEC+} \& Probes & BLOCKING CLOSED &
-  \rtenSpecPlusCorners{} corners ($T_1/T_2$ in-meas.); R4 $\ge\vfdRFourMin$ (\texttt{count\_min}
-  \vfdRFourCountMin, worst FPR \vfdRFourFaNew); R5/R6/R7 (\vfdPreQThr/\vfdPreCporThr/\vfdPreZzThr,
-  mask \vfdPreZzMask): $\mathrm{AUC}=\vfdPreAuc$, $\mathrm{TPR}=\vfdPreTpr$ at \vfdPreShotsProbe{} shots. \\
-C6--C8 Guards \& Rule S v4 & CLOSED (C8 disclosed) &
+  \rtenSpecPlusCorners{} corners; R4 $\ge\vfdRFourMin$ (\texttt{count\_min} \vfdRFourCountMin,
+  worst FPR \vfdRFourFaNew); R5--R7: $\mathrm{AUC}=\vfdPreAuc$, $\mathrm{TPR}=\vfdPreTpr$ at
+  \vfdPreShotsProbe{} shots. \\
+C6--C8 Guards \& Rule S & CLOSED (C8 noted) &
   \vfdCrossFitFolds-fold $E_I$, exchangeable KF-G (\vfdKfgMaxDiff{} diff / \vfdKfgPermN{} perms,
-  \vfdKfgNullAlarms/\vfdKfgNullTables{} alarms), deadzone-free order guard ($\mathrm{frac}=\vfdOrderFrac$),
-  R3-SW/MG: \vfdGuardsStressPost/\vfdGuardsStressTot{} stress false certs (\vfdGuardsHonestAny/\vfdGuardsHonestTot{}
-  honest blocks), \vfdRulesNullPostCerts/\vfdRulesNullCombined{} null certs; C8 weakest \Ldirect{}
-  \xf{\facTwoPtFive} \vfdLdirectWorstGrowthNew{} (mean \vfdLdirectMeanGrowthNew), $r=\rnrFrRInfeas$
+  \vfdKfgNullAlarms/\vfdKfgNullTables{} alarms), deadzone-free order guard, R3-SW/MG:
+  \vfdGuardsStressPost/\vfdGuardsStressTot{} stress false certs,
+  \vfdRulesNullPostCerts/\vfdRulesNullCombined{} null certs; C8 weakest \Ldirect{} \xf{\facTwoPtFive}
+  \vfdLdirectWorstGrowthNew{} (mean \vfdLdirectMeanGrowthNew), $r=\rnrFrRInfeas$
   \vfdRSeventeenGrowthNew. \\
 \bottomrule
 \end{tabular}
@@ -1006,149 +186,196 @@ C6--C8 Guards \& Rule S v4 & CLOSED (C8 disclosed) &
 \centering
 \includegraphics[width=\linewidth]{figures/fig12_v43_robustness.pdf}
 \caption{R10 physics closure and frozen v4.4 vs v4.3.2 robustness beyond SPEC (simulation only).
-(a) R10 four-axis simultaneous \texttt{JointBranchDM} Monte Carlo (\rtenMcTot{} campaigns per regime):
-unconditional $\Prob(\text{success})$ for v4.3.2 vs v4.4 and conditional
-$\Prob(\text{success}\mid\text{START})$ for v4.4 across Screened Good H9s (v4.4
-$\Prob(\text{START})=\rtenGoodPStartNew$, $\Prob(\text{success})=\rtenGoodPSuccNew$, conditional
-\rtenGoodCondNew{} vs \rtenGoodCondOld{} in v4.3.2, saving \rtenGoodSavedBase~s base /
-\rtenGoodSavedPess~s pessimistic QPU time), Typical H8 (conditional \rtenTypCondNew), and Adverse
-(fail-safe STOP with $\Prob(\text{START})=\rtenAdvPStartNew$). Across all four regimes v4.4 gives
-zero false certifications and \rtenRThreeMgAlerts{} R3-MG alerts. (b) Top: R9 non-tautological
-benchmarks plus R10 qutrit $|2\rangle$ leakage at $p_{\mathrm{leak}}=\rtenQutritPLeak$ (\Hdirect{}
-$\eta=\rtenQutritHEta$, min Class-(ii) margin \rtenQutritHMarginMin, raw campaign success unity
-with \texttt{KF0} R4 detection \rtenQutritKfZeroRFour{} fail-safe STOP; vs \Ldirect{}
-$\eta=\rtenQutritLEta$, negative min margin \rtenQutritLMarginMin; \rtenQutritFalseCerts{} false
-certs in both). Bottom: localized one-PUB Job~B readout fault ($e_{01}\ge\rnrDrfEThr$) drops from
-\rtenLocRawOld{} raw / \rtenLocRepOld{} reported (v4.3.2) to \rtenLocRawNew{} / \rtenLocRepNew{}
-(v4.4) in four-axis MC and from \vfdGuardsStressOldOrd{} (old order guard) / \vfdGuardsStressRaw{}
-(v4 raw) to \vfdGuardsStressPost{} across \vfdGuardsStressTot{} stress tables. \simcaveat}
+(a) R10 four-axis simultaneous \texttt{JointBranchDM} Monte Carlo (\rtenMcTot{} campaigns per
+regime): unconditional $\Prob(\text{success})$ for v4.3.2 vs v4.4 and conditional
+$\Prob(\text{success}\mid\text{START})$ for v4.4 across Screened Good H9s (\rtenGoodCondNew{} vs
+\rtenGoodCondOld{} in v4.3.2, saving \rtenGoodSavedBase~s base / \rtenGoodSavedPess~s pessimistic
+QPU time), Typical H8 (\rtenTypCondNew), and Adverse ($\Prob(\text{START})=\rtenAdvPStartNew$),
+with zero false certifications and \rtenRThreeMgAlerts{} R3-MG alerts. (b) Top: R9 benchmarks plus
+R10 qutrit $|2\rangle$ leakage at $p_{\mathrm{leak}}=\rtenQutritPLeak$ (\Hdirect{} positive min
+margin \rtenQutritHMarginMin{} vs \Ldirect{} \rtenQutritLMarginMin; \rtenQutritFalseCerts{} false
+certs). Bottom: localized one-PUB Job~B readout fault ($e_{01}\ge\rnrDrfEThr$) drops from
+\rtenLocRawOld/\rtenLocRepOld{} (v4.3.2) to \rtenLocRawNew/\rtenLocRepNew{} (v4.4) in four-axis MC
+and to \vfdGuardsStressPost/\vfdGuardsStressTot{} in stress. \simcaveat}
 \label{fig:vfourthree}
 \end{figure}
 
-\subsection{Live execution on \Kingston{}: \AttemptOne{} of v4.4.1 and \AmendTwo{} (v4.4.2)}\label{sec:hardware:live}
-Everything in the preceding subsections is classical simulation. This subsection reports the
-first and only live hardware executions of the frozen campaigns, on the IBM Heron~r2 device
-\Kingston{} (placement of the five physical qubits $\hwbPlacement$ in registration order, control
-qubit \hwbControlQubit{} with readout error \hwbControlRo{}, inside the simulated layout region).
-Only the sanitized public return files are used
-(\path{w20_hardware_attempt1_v4_4_1/} and \path{w22_hardware_run_v4_4_2/}, each with a
-\texttt{SHA256SUMS} file); the operator-side and referee-sealed directories are not part of the
-repository. Before any shot, the pre-job code path was checked offline (for the
-\texttt{SamplerV2} class of the installed runtime) in a step that used no QPU time, and the
-registration of v4.4.1 (\path{w19_campaign_v4_4_1/}, sha256 \texttt{\vfeShaShort\ldots\vfeShaTail},
-\vfePins{} pins) was frozen.
+\subsection{Live execution on \Kingston{}: Gate~A stop, \AmendTwo{}, and prospective confirmatory replication}\label{sec:hardware:live}
 
-\paragraph{\AttemptOne{} under v4.4.1: a clean stop at Gate~A.}
-The re-blinded derived registration (sha256 prefix \texttt{\hwaCampShaShort}) and the instance were
-published to a public timestamped record before the first QPU job. The probes P1 and P1b passed;
-P1b confirmed on the device that the rows of a result are returned in shot acquisition order (the
-frequency of adjacent ones was $\hwaFThirteenObs$ against $\hwaFThirteenShuf$ expected for a shuffled
-order, with $\pi_1=\hwaFThirteenPi$; check F13). The pre-job returned START (the key-free
-control \texttt{KF0} kept its expected cell in \hwaPreRFourCount{} of the registered shots,
-\hwaPreRFourPct, against the minimum \hwaPreRFourThr). Job~A certified both known-answer tests
-exactly (keys \katKeyA{} and \katKeyB{}, $\log\bar I_N=\hwaAKatTwoLogEI$ and $\hwaAKatThreeLogEI$ nats), all
-four canaries passed (\hwaACanMin--\hwaACanMax{} of the shots in the expected cell) and KF-G did not
-alarm ($\log G_N=\hwaAKfgLogE$ against $\hwaKfgThr$). Gate~A nevertheless returned STOP with the
-reason \texttt{KF\_MARGINAL\_COLLAPSE}: the first bit of the second register of the key-free control
-had rate $c_b[0]=\hwaAKfCbZero$, above the registered envelope $\vffKfOldCbZeroMax$ by
-\hwaKfExcess. That envelope had been calibrated on two-level (qubit-only) laws; the frozen
-three-level leakage laws of R10 already predict $c_b[0]=\vffKfQutritRef$ for the key-free control at a
-leakage probability of \rtenQutritPLeak. No Job~B shot was submitted, the assignment seal
-$\sigma$ stayed closed, and the referee verdict is \hwaOutcome{} (\hwaUsageTot~s of QPU time
-were used: P1 \hwaUsagePOne, P1b \hwaUsagePOneB, PRE \hwaUsagePre, Job~A \hwaUsageA~s).
+Everything in the preceding subsections is classical simulation. Here we report all three live
+hardware executions of the frozen protocol on IBM Heron~r2 (\Kingston{}). Only sanitized public
+return archives are read (\path{w20_hardware_attempt1_v4_4_1/}, \path{w22_hardware_run_v4_4_2/},
+and \path{w24_hardware_replication_v4_4_2/}, each verified by \texttt{SHA256SUMS}, leak scan, and
+$\sigma$-hygiene scan); operator-side and referee-sealed directories remain outside the repository.
+Before any QPU job, the pre-job code path for the installed \texttt{SamplerV2} runtime was checked
+offline at zero QPU cost, and v4.4.1 (\path{w19_campaign_v4_4_1/}, sha256
+\texttt{\vfeShaShort\ldots\vfeShaTail}, \vfePins{} pins) was frozen.
 
-\paragraph{\AmendTwo{} (v4.4.2), frozen before any target data existed.}
-After this stop, and before any target data existed, the user approved a second registration
-(\path{w21_campaign_v4_4_2/}, sha256 \texttt{\vffShaShort\ldots\vffShaTail}, \vffPins{} pins; theory
-document sha256 prefix \texttt{\vffThmShaShort}). It changes exactly two things: (A) the R3-MG
-envelope of the key-free control role only, to $c_b[0]\le\vffKfNewCbZeroMax$ and
-$c_b[j]\le\vffKfNewCbRestMax$ for the other three bits $j\ge1$ of the register, grounded in the frozen leakage laws; and (B) the
-thresholds of the pre-job statistics R5, R6, R7 to \vffPreQThr, \vffPreCporThr{} and \vffPreZzThr,
-recalibrated for the measure duration of Heron~r2. The statistic, the thresholds for targets and
-known-answer tests, rule~S, KF-G and every other number are byte-identical to v4.4.1; both changes
-only block, so by Lemma~\ref{lem:blocking} the per-key bound $\vfdAlphaTwo$ is unchanged. The package
-passed \vffUnitChecks{} unit checks and \vffRehBranchesOk/\vffRehBranchesTot{} rehearsal branches.
+\paragraph{First execution --- \AttemptOne{} under v4.4.1 on patch $(\hwbPlacement)$: clean Gate~A stop.}
+After publishing the fresh re-blinded registration (sha256 prefix \texttt{\hwaCampShaShort}) to a
+public timestamped record, \Kingston{} placement $(\hwbPlacement)$ (control qubit
+\hwbControlQubit{}, readout error \hwbControlRo{}, inside the simulated region) passed probes
+\texttt{P1} and \texttt{P1b}---confirming empirically that result rows arrive in shot acquisition
+order (adjacent-one frequency $\hwaFThirteenObs$ vs $\hwaFThirteenShuf$ expected under shuffling,
+$\pi_1=\hwaFThirteenPi$; check \texttt{F13})---and passed \texttt{PRE} with \texttt{START}
+(\texttt{R4} \hwaPreRFourCount{} shots, \hwaPreRFourPct, against \hwaPreRFourThr). Job~A certified
+both KATs (\katKeyA{} and \katKeyB{}, $\log\bar I_N=\hwaAKatTwoLogEI$ and $\hwaAKatThreeLogEI$
+nats), passed all four canaries (\hwaACanMin--\hwaACanMax), and triggered no \texttt{KF-G} alarm
+($\log G_N=\hwaAKfgLogE$ against $\hwaKfgThr$). Gate~A nonetheless returned \texttt{STOP} with
+reason \texttt{KF\_MARGINAL\_COLLAPSE}: the first bit of the second register of \texttt{KF} reached
+$c_b[0]=\hwaAKfCbZero$, exceeding the qubit-only calibrated envelope $\vffKfOldCbZeroMax$ by
+\hwaKfExcess. Frozen three-level leakage laws from R10 already predicted $c_b[0]=\vffKfQutritRef$
+for \texttt{KF} at $p_{\mathrm{leak}}=\rtenQutritPLeak$. No Job~B shot was submitted, the
+assignment seal $\sigma$ stayed closed, and the referee recorded \hwaOutcome{} (\hwaUsageTot~s QPU
+time: \texttt{P1} \hwaUsagePOne, \texttt{P1b} \hwaUsagePOneB, \texttt{PRE} \hwaUsagePre, Job~A
+\hwaUsageA~s).
 
-\paragraph{The v4.4.2 run: \hwbNCertOk{} of \hwbNTargets{} targets certified correct.}
-A fresh re-blinded instance (sha256 prefix \texttt{\hwbCampShaShort}) was published to a public
-record before the first job, and the files of the attempt were published and read back before the
-sealed assignment was opened. The probes and the pre-job passed (the key-free control kept its expected
-cell in \hwbPreRFourCount{} shots, \hwbPreRFourPct; R5, R6, R7 counts \hwbPreRFiveCount, \hwbPreRSixCount,
-\hwbPreRSevenCount{} against the thresholds \hwbPreRFiveThr, \hwbPreRSixThr, \hwbPreRSevenThr; check
-F13 again confirmed the acquisition order). Job~A passed Gate~A (RUN\_B): known-answer tests
-$\log\bar I_N=\hwbAKatTwoLogEI$ and $\hwbAKatThreeLogEI$, canaries \hwbACanMin--\hwbACanMax, KF-G
-$\hwbAKfgLogE$, and $c_b[0]=\hwbAKfCbZero$ for the key-free control. Job~B ran \vfdBPubs{} PUBs in
-the sealed random order (\hwbBShots{} shots in total); the order check and the re-fetch from the
-IBM cloud matched, the known-answer tests were certified again ($\hwbBKatTwoLogEI$ and
-$\hwbBKatThreeLogEI$ nats), KF-G did not alarm ($\hwbBKfgLogE$), and the key-free control was not
-certified ($\log\bar I_N=\hwbBKfLogEI$, $c_b[0]=\hwbBKfCbZero$). Every one of the \hwbNTargets{} targets
-was certified with its correct key, with $\log\bar I_N$ between \hwbTgtLogEIMin{} (key
-\hwbTgtLogEIMinKey) and \hwbTgtLogEIMax{} (key \hwbTgtLogEIMaxKey) and minimum pair log e-value
-between \hwbTgtPairMin{} and \hwbTgtPairMax{}, against the thresholds \vffThrTwo{} and \vffThrOne{}
-(Table~\ref{tab:hwlive}, Figure~\ref{fig:hwlive}). No false certification was reported,
-\hwbDupBlocked{} certifications were removed by the duplicate-key rule, and the randomisation test of
-Theorem~\ref{thm:randomisation} gives $p=1/\numKeys!=\hwbRandP$ (\hwbRandDenom{} equally likely
-assignments, of which \hwbRandTail{} gives all targets correct). The run used \hwbUsageTot~s of QPU time (\hwCumUsage~s
-together with \AttemptOne{}, of the \hwAccountLimit~s allowance; \hwCumRemaining~s were left), and
-no sealed or key-linked file is in the public return (leak scan: \hwbLeakFiles{} files, no finding;
-$\sigma$ hygiene against \hwbSigmaDigests{} forbidden digests, no finding).
+\paragraph{Second execution --- \AmendTwo{} (v4.4.2) on patch $(\hwbPlacement)$: \hwbNCertOk/\hwbNTargets{} certified.}
+After that stop and before any target data existed, a second registration
+(\path{w21_campaign_v4_4_2/}, sha256 \texttt{\vffShaShort\ldots\vffShaTail}, \vffPins{} pins;
+theory sha256 prefix \texttt{\vffThmShaShort}; \vffUnitChecks{} unit checks,
+\vffRehBranchesOk/\vffRehBranchesTot{} rehearsal branches) modified exactly two items: (A) a
+\texttt{KF}-role-only envelope $c_b[0]\le\vffKfNewCbZeroMax$ and
+$c_b[j]\le\vffKfNewCbRestMax$ ($j\ge1$) grounded in the frozen leakage laws, and (B) recalibrated
+\texttt{PRE} thresholds (\texttt{R5} \vffPreQThr, \texttt{R6} \vffPreCporThr, \texttt{R7}
+\vffPreZzThr) for the Heron~r2 measurement duration. Every target/KAT rule, \ruleS{}, and
+\texttt{KF-G} stayed byte-identical, preserving the \vfdAlphaTwo{} per-key bound by
+Lemma~\ref{lem:blocking}.
+
+Under a fresh re-blinded instance (sha256 prefix \texttt{\hwbCampShaShort}) published and read back
+before execution, \texttt{P1}, \texttt{P1b} (\texttt{F13} confirmed), and \texttt{PRE}
+(\texttt{R4} \hwbPreRFourCount{} shots, \hwbPreRFourPct; \texttt{R5}--\texttt{R7}
+\hwbPreRFiveCount/\hwbPreRFiveThr, \hwbPreRSixCount/\hwbPreRSixThr,
+\hwbPreRSevenCount/\hwbPreRSevenThr) all passed. Job~A passed Gate~A (\texttt{RUN\_B}: KATs
+$\hwbAKatTwoLogEI$ and $\hwbAKatThreeLogEI$, canaries \hwbACanMin--\hwbACanMax, \texttt{KF-G}
+$\hwbAKfgLogE$, and \texttt{KF} $c_b[0]=\hwbAKfCbZero$---note that this still exceeded the
+unamended v4.4.1 envelope by \hwbKfExcess). Job~B ran \vfdBPubs{} PUBs (\hwbBShots{} shots) in
+sealed random order; cloud re-fetch and PUB-order verification matched, KAT replicas certified
+again ($\hwbBKatTwoLogEI$, $\hwbBKatThreeLogEI$), \texttt{KF-G} did not alarm ($\hwbBKfgLogE$),
+and \texttt{KF} was not certified ($\log\bar I_N=\hwbBKfLogEI$, $c_b[0]=\hwbBKfCbZero$). All
+\hwbNCertOk{} of \hwbNTargets{} blind targets were certified with the correct key
+($\log\bar I_N$ from \hwbTgtLogEIMin{} [key \hwbTgtLogEIMinKey] to \hwbTgtLogEIMax{} [key
+\hwbTgtLogEIMaxKey]; minimum pair log e-value \hwbTgtPairMin--\hwbTgtPairMax, against thresholds
+\vffThrTwo{} and \vffThrOne), with \hwbNFalse{} false certifications, \hwbDupBlocked{}
+duplicate-key removals, and exact randomisation $p=1/\numKeys!=\hwbRandP$ (\hwbRandTail{} of
+\hwbRandDenom{} assignments). The run consumed \hwbUsageTot~s (\hwCumUsage~s cumulative with
+\AttemptOne{}; leak scan \hwbLeakFiles{} files / zero findings, $\sigma$-hygiene zero findings over
+\hwbSigmaDigests{} digests).
+
+\paragraph{Third execution --- Unmodified prospective confirmatory replication (v4.4.2-conf) on disjoint patch $(\hwcPlacement)$.}
+Because the v4.4.2 run operated under a post-hoc amendment that Job~A needed by \hwbKfExcess, we executed a
+zero-modification prospective confirmatory replication in a fresh calibration cycle. Pre-run layout
+screening across available Heron~r2 devices at zero QPU cost found zero in-region \TFive{}
+placements on \texttt{ibm\_fez} and \texttt{ibm\_marrakesh} under the registered filter, and
+selected the top-ranked \Kingston{} placement $(\hwcPlacement)$ (control qubit \hwcControlQubit{},
+readout error \hwcControlRo{}, inside the simulated region)---physically disjoint from the patch
+$(\hwbPlacement)$ used in the first two executions. Because the single-registration ledger enforces a
+\vfdHardCap~s worst-case cap sum across attempts of the same registration, the replication was
+frozen as a separate confirmatory registration (\path{w23_campaign_v4_4_2_conf/}, sha256
+\texttt{\vfgShaShort\ldots\vfgShaTail}, \vfgPins{} pins) whose statistical rules, thresholds,
+circuits, guards, analyst, referee, pre-job, budget, and probe modules are byte-identical to
+v4.4.2, evaluated against the live remaining allowance (\hwcRStart~s). Across the two completed
+certification campaigns, the union-bounded cumulative family-wise error rate under $(C_\tau)$ and
+(INT) is \hwTwoCampFwer.
+
+With a fresh re-blinded instance (sha256 prefix \texttt{\hwcCampShaShort}) committed to new public
+timestamped records and read back before execution, \texttt{P1} and \texttt{P1b} passed
+(\texttt{F13} confirmed again: $\hwcFThirteenObs$ vs $\hwcFThirteenShuf$, $\pi_1=\hwcFThirteenPi$),
+and \texttt{PRE} returned \texttt{START} (\texttt{R4} \hwcPreRFourCount{} shots, \hwcPreRFourPct;
+\texttt{R5} \hwcPreRFiveCount/\hwcPreRFiveThr, \texttt{R6} \hwcPreRSixCount/\hwcPreRSixThr,
+\texttt{R7} \hwcPreRSevenCount/\hwcPreRSevenThr). Job~A passed Gate~A (\texttt{RUN\_B}: KATs
+$\hwcAKatTwoLogEI$ and $\hwcAKatThreeLogEI$, canaries \hwcACanMin--\hwcACanMax, \texttt{KF-G}
+$\hwcAKfgLogE$, refetch match). Notably, on this lower-readout-error disjoint patch, the key-free
+control reached $c_b[0]=\hwcAKfCbZero$ in Job~A and $\hwcBKfCbZero$ in Job~B---clearing even the
+unamended v4.4.1 qubit-only envelope ($\vffKfOldCbZeroMax$) with a margin of \hwcKfMarginOld.
+Job~B ran \vfdBPubs{} PUBs (\hwbBShots{} shots) in sealed random order; cloud re-fetch and
+PUB-order verification matched, KAT replicas certified again ($\hwcBKatTwoLogEI$,
+$\hwcBKatThreeLogEI$), canaries held (\hwcBCanMin--\hwcBCanMax), \texttt{KF-G} did not alarm
+($\hwcBKfgLogE$), and \texttt{KF} was not certified ($\log\bar I_N=\hwcBKfLogEI$). All
+\hwcNCertOk{} of \hwcNTargets{} blind targets were again certified with the correct key
+($\log\bar I_N$ from \hwcTgtLogEIMin{} [key \hwcTgtLogEIMinKey] to \hwcTgtLogEIMax{} [key
+\hwcTgtLogEIMaxKey]; minimum pair log e-value \hwcTgtPairMin--\hwcTgtPairMax; \hwcTgtGuardFlags{}
+guard flags; \hwcNFalse{} false certifications; \hwcDupBlocked{} duplicate-key blocks; exact
+randomisation $p=1/\numKeys!=\hwcRandP$; Table~\ref{tab:hwlive}, Figure~\ref{fig:hwlive}). The
+confirmatory run used \hwcUsageTot~s, bringing cumulative usage across all three live runs to
+\hwAllCumUsage~s of the \hwAccountLimit~s Open Plan allowance (\hwAllCumRemaining~s remaining),
+with zero leak-scan findings (\hwcLeakFiles{} files) and zero $\sigma$-hygiene findings
+(\hwcSigmaDigests{} forbidden digests). Across both completed blind campaigns, \hwTotalCertTargets{}
+of \hwTotalCertTargets{} targets were certified correctly with zero false certifications.
 
 \begin{table}[t]
 \centering
-\caption{Live execution on \Kingston{}: measured QPU charge time per job and result. Job~B of
-v4.4.1 was not submitted (Gate~A stop).}
+\caption{All three live executions on \Kingston{}: measured QPU charge time per job and outcome.
+The v4.4.1 and v4.4.2 executions used qubit patch $(\hwbPlacement)$ (control \hwbControlQubit,
+readout error \hwbControlRo); the unmodified prospective confirmatory replication (v4.4.2-conf)
+used physically disjoint patch $(\hwcPlacement)$ (control \hwcControlQubit, readout error
+\hwcControlRo) in a fresh calibration cycle. Cumulative usage is \hwAllCumUsage~s of
+\hwAccountLimit~s.}
 \label{tab:hwlive}
 \footnotesize
-\begin{tabular}{p{0.11\linewidth}p{0.08\linewidth}p{0.32\linewidth}p{0.08\linewidth}p{0.30\linewidth}}
+\begin{tabular}{p{0.08\linewidth}p{0.27\linewidth}p{0.28\linewidth}p{0.30\linewidth}}
 \toprule
-Job & v4.4.1 (s) & v4.4.1 result & v4.4.2 (s) & v4.4.2 result \\
+Job & v4.4.1 (q\hwbControlQubit, \AttemptOne) & v4.4.2 (q\hwbControlQubit, \AmendTwo) &
+  v4.4.2-conf (q\hwcControlQubit, conf.) \\
 \midrule
-P1 & \hwaUsagePOne & pass & \hwbUsagePOne & pass \\
-P1b & \hwaUsagePOneB & pass; F13 order $\hwaFThirteenObs$ & \hwbUsagePOneB & pass; F13 order $\hwbFThirteenObs$ \\
-PRE & \hwaUsagePre & START; R4 \hwaPreRFourPct & \hwbUsagePre & START; R4 \hwbPreRFourPct \\
-Job~A & \hwaUsageA & KATs certified; Gate~A STOP ($c_b[0]=\hwaAKfCbZero$) & \hwbUsageA &
-  KATs certified; Gate~A RUN\_B ($c_b[0]=\hwbAKfCbZero$) \\
-Job~B & --- & not submitted; $\sigma$ closed & \hwbUsageB &
-  \hwbNCertOk{} of \hwbNTargets{} targets certified correct, $p=\hwbRandP$ \\
-Total & \hwaUsageTot & \hwaOutcome & \hwbUsageTot & \hwbOutcome \\
+P1 & \hwaUsagePOne~s: pass & \hwbUsagePOne~s: pass & \hwcUsagePOne~s: pass \\
+P1b & \hwaUsagePOneB~s: pass (F13 $\hwaFThirteenObs$) &
+  \hwbUsagePOneB~s: pass (F13 $\hwbFThirteenObs$) &
+  \hwcUsagePOneB~s: pass (F13 $\hwcFThirteenObs$) \\
+PRE & \hwaUsagePre~s: START (R4 \hwaPreRFourPct) &
+  \hwbUsagePre~s: START (R4 \hwbPreRFourPct) &
+  \hwcUsagePre~s: START (R4 \hwcPreRFourPct; R5--R7 \hwcPreRFiveCount/\hwcPreRSixCount/\hwcPreRSevenCount) \\
+Job~A & \hwaUsageA~s: KATs OK; Gate~A STOP ($c_b[0]=\hwaAKfCbZero$) &
+  \hwbUsageA~s: KATs OK; RUN\_B ($c_b[0]=\hwbAKfCbZero$) &
+  \hwcUsageA~s: KATs OK; RUN\_B ($c_b[0]=\hwcAKfCbZero$) \\
+Job~B & not submitted; $\sigma$ closed &
+  \hwbUsageB~s: \hwbNCertOk/\hwbNTargets{} correct, $p=\hwbRandP$ &
+  \hwcUsageB~s: \hwcNCertOk/\hwcNTargets{} correct, $p=\hwcRandP$ \\
+Total & \hwaUsageTot~s: \hwaOutcome & \hwbUsageTot~s: \hwbOutcome & \hwcUsageTot~s: \hwcOutcome \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.92\linewidth]{figures/fig13_hardware.pdf}
-\caption{Live hardware execution on \Kingston{}. (a) Campaign v4.4.2 Job~B: $\log\bar I_N$ of the
-\hwbNTargets{} targets (green), the two known-answer tests (blue) and the key-free control (grey), with
-the minimum pair log e-value (diamonds), against the registered thresholds \vffThrTwo{} and
-\vffThrOne{}. (b) Top: the key-free control rate $c_b[0]$ in Job~A of the stopped v4.4.1 attempt
-(\hwaAKfCbZero) and in Job~A and Job~B of the v4.4.2 run (\hwbAKfCbZero, \hwbBKfCbZero), against the
-v4.4.1 envelope \vffKfOldCbZeroMax, the leakage reference \vffKfQutritRef{} and the
-\AmendTwo{} envelope \vffKfNewCbZeroMax. Bottom: measured QPU time per job. Live hardware; one
-operator, one day, one backend.}
+\includegraphics[width=0.96\linewidth]{figures/fig13_hardware.pdf}
+\caption{Live hardware executions on \Kingston{} across all three frozen runs. (a) Job~B
+$\log\bar I_N$ and minimum pair log e-value (markers) for all \numKeys{} blind targets, two KATs,
+and the \texttt{KF} control in v4.4.2 (patch $(\hwbPlacement)$, blue) and in the unmodified
+prospective confirmatory replication v4.4.2-conf (disjoint patch $(\hwcPlacement)$, green) against
+thresholds \vffThrTwo{} and \vffThrOne{}. Both runs certify all \numKeys{} targets correctly with
+zero false certifications ($p=\hwbRandP$ each). (b) Top: \texttt{KF} control marginal $c_b[0]$
+across all five Job~A/B observations against the v4.4.1 envelope (\vffKfOldCbZeroMax), qutrit
+reference (\vffKfQutritRef), and \AmendTwo{} envelope (\vffKfNewCbZeroMax); the disjoint patch
+clears even the unamended v4.4.1 envelope. Bottom: measured QPU charge time per job across all
+three runs (\hwAllCumUsage~s cumulative of \hwAccountLimit~s).}
 \label{fig:hwlive}
 \end{figure}
 
-\paragraph{Disclosures that must accompany this result.}
+\paragraph{Disclosures accompanying the live hardware results.}
 \begin{enumerate}
-\item \emph{Post-hoc amendment.} \AmendTwo{} was written after \AttemptOne{} had stopped at Gate~A. It was
-  frozen before any target data existed and the seal $\sigma$ was still closed, but it was chosen with
-  the knowledge of the stop. Targets, known-answer tests, rule~S and KF-G are unchanged.
-\item \emph{The amendment was needed again.} In the v4.4.2 run the control rate was $\hwbAKfCbZero$ in
-  Job~A, which is above the v4.4.1 envelope $\vffKfOldCbZeroMax$ by \hwbKfExcess; the unamended rule
-  would have stopped again. The success is therefore a success under \AmendTwo{}, not under v4.4.1.
-\item \emph{Pre-job power limits.} At the threshold \vffPreCporThr, the statistic R6 has a modelled worst-corner
-  false-stop rate of \vffPreCporFa{} and detects a conditional-phase error of the registered size with
-  probability only \vffPreCporTprCp{} (a single-qubit rotation error: \vffPreCporTprOr); R7 at \vffPreZzThr{}
-  detects the registered $ZZ$ coupling (probability \vffPreZzTprZz) but not a mid-measurement
-  decay probability of the registered size (\vffPreZzTprPmd). These statistics only decide whether a run
-  starts; they cannot create a certification.
-\item \emph{One run, one operator.} A single operator played the operator, analyst and referee roles;
-  the separation is procedural and cryptographic (sealed assignment, public timestamped commitments,
-  IBM-cloud re-fetch), not three independent parties. This is one run on one backend on one day. It is
-  not an estimate of a success rate, and the assumptions $(C_\tau)$ and (INT) of
-  Theorem~\ref{thm:rules} are not shown to hold for the device.
-\item \emph{Benchmark scope.} The group has order \numGroupOrder{}; building the oracle enumerates it.
-  This is a hardware benchmark of dynamic-circuit execution with a statistically controlled readout, not
-  cryptanalysis.
+\item \emph{Post-hoc amendment vs prospective replication.} The v4.4.2 execution succeeded under
+  \AmendTwo{}, written after \AttemptOne{} stopped at Gate~A, and its Job~A control rate
+  ($c_b[0]=\hwbAKfCbZero$) still exceeded the v4.4.1 envelope by \hwbKfExcess. The confirmatory
+  replication (v4.4.2-conf) removes that post-hoc dependency: it froze zero rule or threshold
+  changes before data collection on a disjoint physical patch and cleared both \AmendTwo{} and the
+  unamended v4.4.1 \texttt{KF} envelope ($c_b[0]=\hwcAKfCbZero$, margin \hwcKfMarginOld).
+\item \emph{Separate confirmatory registration and cumulative FWER.} Campaign v4.4.2-conf was
+  frozen as a separate confirmatory registration (byte-identical code and rules) because the
+  single-registration \icOpenPlanDays-day cap ledger rejects a second full attempt after a
+  \hwbUsageTot~s run. Across both completed campaigns, the union-bounded cumulative FWER under
+  $(C_\tau)$ and (INT) is \hwTwoCampFwer.
+\item \emph{Pre-job power limits.} At threshold \vffPreCporThr, \texttt{R6} has a modelled
+  worst-corner false-stop rate of \vffPreCporFa{} and detects the registered conditional-phase error
+  with probability \vffPreCporTprCp{} (over-rotation: \vffPreCporTprOr); \texttt{R7} at
+  \vffPreZzThr{} detects $ZZ$ coupling (\vffPreZzTprZz) but not mid-measurement decay
+  (\vffPreZzTprPmd). Both affect only whether a run starts and cannot create a certification.
+\item \emph{Single backend family and procedural role separation.} Pre-run screening eliminated
+  \texttt{ibm\_fez} and \texttt{ibm\_marrakesh} (zero in-region placements), so both completed runs
+  used disjoint patches of \Kingston{}. One operator executed operator, analyst, and referee steps
+  with cryptographic commitments, isolated directories, and IBM cloud re-fetch rather than three
+  independent parties. Two completed runs do not estimate a long-run hardware success rate, and the
+  assumptions $(C_\tau)$ and (INT) are not proved for the device.
+\item \emph{Benchmark scope.} The circuits benchmark dynamic-circuit execution on an
+  \numGroupOrder-element group and do not constitute cryptanalysis.
 \end{enumerate}

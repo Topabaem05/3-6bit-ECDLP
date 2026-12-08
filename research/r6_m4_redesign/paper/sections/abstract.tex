@@ -1,60 +1,45 @@
-% sections/abstract.tex  (v0.6: frozen campaign v4.4 V-eval9 AUDIT SOUND, R10 physics closure, A2 reconciliation)
+% sections/abstract.tex -- v1.1 concise journal abstract
 \begin{abstract}
 Self-published reports describe Shor-type circuits for small elliptic-curve discrete-logarithm
-(ECDLP) instances on IBM processors. We re-evaluated \icReevalClaims{} such claims
-(\icReevalSources{} sources) from public code and data. In \icReevalConstD{} claims the oracle
-constants are computed from the discrete logarithm; for both Tippeconnic circuits the noiseless law
-gives the claimed key probability \icTippClaimedIdealProb{} under the authors' decoding; the public
-hardware shot data show no detectable key information; two claims publish no shot-level data,
-including TEYGU's per-circuit key-free table oracle, where \rhTeyguCertified{} of
-\rhTeyguKeys{} keys are certifiable under our standard solely because per-shot counts are missing
-and the joint permutation floor is \rhTeyguJointP{} (not evidence that decoded keys are wrong). No
-claimed key can be certified by a pre-fixed test with false-certification probability at most
-\icReevalTarget{} per claim. We describe a benchmarking method for that standard, tested in
-classical simulation only under assumed Heron~r2-class noise models: a key-free compiler that
-selects verified point-addition blocks by permutation tables computed from the coordinates of $G$
-and $Q$; \ruleS, a pre-registered e-value rule with a proved per-key false-certification bound of
-\boundPerKey{} for two stated classes of data laws; and a campaign with known-answer tests,
-canaries, a key-free control circuit, duplicate-key blocking, and an exact randomisation test. For
-all \numKeys{} keys of the order-\numGroupOrder{} group of $E(\mathbb{F}_{\numFieldP})$,
-\Hdirect{} circuits (\czHdirectMin--\czHdirectMax{} CZ, one recycled control qubit) progressed
-through registered campaign revisions under milestone M4H: rev~\MfourHCampaignRev{} (superseded
-after common-mode key-free noise leaks), v4.1 (conditional in-model pass, package judged
-\fblPackageVerdict{} by \fblModel{}), v4.2 (V-eval5: \vftVerdict{}), v4.3 (V-eval6: \vfrVerdict{}),
-v4.3.1 (V-eval7: \vfaVerdict{}), v4.3.2 (Decision H-D8b, V-eval8: \vfbVerdict{}, \vfbAudVerdict{}),
-and finally frozen v4.4 (sha256 \texttt{\vfdShaShort\ldots\vfdShaTail}, \vfdPins{} pins,
-\vfdPkgFiles{} pinned package files, \path{THEOREM_v4_4.md} \texttt{\vfdThmShaShort\ldots}),
-closing all eight defects (A1--A2, B3--B5, C6--C8). Specifically, v4.4 hardens \texttt{hwlib}
-and input parsing fail-closed (\vfdMalCases{} adversarial cases refused), mandates uniform shots per
-job under \texttt{qiskit-ibm-runtime} $\ge$\texttt{\vfdRuntimeMin} within hard caps summing to
-\vfdWorstCapSum~s ($\le\vfdHardCap$~s), adds calibrated R4--R7 pre-job probes (\vfdPreShotsProbe{}
-shots, $\mathrm{AUC}=\vfdPreAuc$, $\mathrm{TPR}=\vfdPreTpr$ at R7), replaces periodic splitting
-with \vfdCrossFitFolds-fold contiguous cross-fit $E_I$ and split-free exchangeable
-Dirichlet--Multinomial KF-G, extends the betting grid to $\theta_{\min}=\vfdThetaMin$ with
-$\alpha_2=\vfdAlphaTwo$, and adds R3-SW, R3-MG, and a deadzone-free order guard
-($\mathrm{frac}=\vfdOrderFrac$). In R10 four-axis \texttt{JointBranchDM} Monte Carlo and stress
-simulations, v4.4 eliminates localized $e_{01}\ge\rnrDrfEThr$ false certifications
-(\rtenLocRepNew/\rtenMcTot{} vs \rtenLocRepOld/\rtenMcTot{} in v4.3.2, and
-\vfdGuardsStressPost/\vfdGuardsStressTot{} in stress), achieves \rtenGoodCondNew{} conditional
-post-start success on screened days, keeps \Hdirect{} Class-(ii) margin positive
-(\rtenQutritHMarginMin) under qutrit $|2\rangle$ leakage ($p_{\mathrm{leak}}=\rtenQutritPLeak$,
-\rtenQutritFalseCerts{} false certs), and reconciles the archived Aoki \ruleS{} copy-noise gap
-(\aokirecLegacyProdPct{} vs \aokirecLegacyVerPct) across \aokirecMatchedReps{} matched datasets
-(\aokirecProdRatePct{} vs \aokirecVerRatePct, \aokirecAgreePct{} paired agreement, McNemar
-$p=\aokirecMcnemarP$). Consolidated cross-model review V-eval9 returned \textbf{\vfdVerdictShort}
-(\vfdAudBlockers{} blockers, \vfdAudMajors{} majors, \vfdAudMinors{} minors, \vfdAudNits{} nits;
-rehearsal \vfdRehBranchesOk/\vfdRehBranchesTot{} branches, \vfdRehPkgOk/\vfdRehPkgTot{} package
-checks). Target-only key-free noise remains unblocked by single-key gates. Verification of the
-simulation campaigns was cross-model AI (\texttt{Claude Sonnet}, \texttt{Codex}, \texttt{Gemini}; zero
-same-model self-verification; no human review). The registered campaign was then executed on IBM
-Heron~r2 (\Kingston{}). The first attempt (v4.4.1, \hwaUsageTot~s of QPU time) stopped cleanly at
-Gate~A because the key-free control rate $c_b[0]=\hwaAKfCbZero$ exceeded an envelope that had been
-calibrated on qubit-only laws (\vffKfOldCbZeroMax), with the assignment seal still closed. A second
-registration (\AmendTwo{}, v4.4.2, sha256 \texttt{\vffShaShort\ldots}), frozen after that stop and
-before any target data existed, changed only the key-free envelope and the pre-job thresholds.
-Under it, \hwbNCertOk{} of \hwbNTargets{} blind targets were certified with the correct key, with no
-false certification and a randomisation $p$-value of $\hwbRandP$ (\hwbUsageTot~s of QPU time).
-The limits are essential: the unamended v4.4.1 rule would have stopped again by \hwbKfExcess, one
-operator played all roles, and the data are one run on one backend on one day, not a success rate. The
-theorems are machine-checked in \LeanFour{}. The circuits are benchmarks, not cryptanalysis.
+(ECDLP) instances executed on superconducting processors. Re-evaluating \icReevalClaims{} such
+claims (\icReevalSources{} sources) from their public code and data under a finite-sample standard
+(per-claim false-certification probability at most \icReevalTarget) yields no certified key:
+\icReevalConstD{} encode the discrete logarithm inside oracle constants, public hardware shot data
+show no detectable register dependence, two claims omit shot-level records (including a key-free
+table oracle whose summary-only archive allows at best a joint permutation floor of
+\rhTeyguJointP), and two published success criteria have substantial null pass rates under
+uniformly random outcomes (\icTippPassUniform{}; \icLelliPassLo--\icLelliPassHi).
+
+We develop a pre-registered, blind-by-design benchmarking protocol that enforces this standard
+within a free-tier QPU budget on the order-\numGroupOrder{} group of
+$E(\mathbb{F}_{\numFieldP})$. It combines (i) key-free, table-keyed compilation of verified
+point-addition blocks into one-recycled-qubit dynamic circuits (\Ldirect:
+\czLdirectMin--\czLdirectMax{} CZ; reachable-domain \Hdirect: \czHdirectMin--\czHdirectMax{} CZ);
+(ii) \ruleS{}, a non-asymptotic e-value certification rule (pair betting e-processes,
+\vfdCrossFitFolds-fold contiguous cross-fit independence e-value, exchangeable full-$N$ key-free
+control test, and blocking guards) with proved per-key false-certification probability at most
+\vfdAlphaTwo{} (\vfdAlphaCampaign{} per campaign) for two explicit classes of data laws, whose
+core theorems are machine-checked in \LeanFour{} without \texttt{sorry} and using standard axioms
+only; and (iii) sealed target blinding, known-answer tests, bit-pattern canaries, pre-submission
+ISA audits, and an exact randomisation test. Out-of-model simulations (four-axis coherent,
+crosstalk, drift, and heterogeneity Monte Carlo plus three-level qutrit $|2\rangle$ leakage)
+quantify guard margins and place the hardware-standard certifiable frontier at
+$r\le\rnrFrMaxROpt$ (or $r\le\rnrFrMaxRCStar$ with verified blocks).
+
+We execute the frozen protocol three times on IBM Heron~r2 (\Kingston{}). First, campaign v4.4.1
+(\hwaUsageTot~s QPU time) stopped cleanly at Gate~A on qubit patch $(\hwbPlacement)$ because
+$|2\rangle$ leakage pushed the key-free control marginal $c_b[0]=\hwaAKfCbZero$ above its
+qubit-only envelope (\vffKfOldCbZeroMax), leaving the target assignment sealed. Second, after
+updating only the key-free envelope and pre-job thresholds before any target data existed
+(\AmendTwo{}, v4.4.2; \hwbUsageTot~s), \hwbNCertOk/\hwbNTargets{} blind targets were certified
+correctly with zero false certifications (randomisation $p=\hwbRandP$), though Job~A still
+exceeded the unamended envelope by \hwbKfExcess. Third, a zero-modification prospective
+confirmatory replication (v4.4.2-conf; \hwcUsageTot~s; \hwAllCumUsage~s cumulative across all
+three runs out of \hwAccountLimit~s) on a physically disjoint qubit patch $(\hwcPlacement)$ in a
+fresh calibration cycle again certified \hwcNCertOk/\hwcNTargets{} blind targets correctly with
+zero false certifications ($p=\hwcRandP$, \hwcTgtGuardFlags{} guard flags) while clearing even the
+unamended v4.4.1 key-free envelope by \hwcKfMarginOld{} ($c_b[0]=\hwcAKfCbZero$). Important scope
+limits apply: one operator maintained procedural and cryptographic role separation, the theorem's
+data-law assumptions are not proved for physical devices, and the circuits are dynamic-circuit
+benchmarks on an \numGroupOrder-element group, not cryptanalysis.
 \end{abstract}

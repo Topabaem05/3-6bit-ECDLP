@@ -1,0 +1,45 @@
+OPENQASM 3.0;
+include "stdgates.inc";
+qubit[5] q;
+bit[4] ca;
+bit[4] cb;
+// PRE_CPOR (control-only readout): sixteen sx on the control q[1] ($3) = identity (over-rotation witness); sx on q[1], q[2] ($3, $4), eight CZ
+// (conditional-phase witness), sx^3 each, then CNOT(q2->q1) transfers the parity onto the control; only the control is measured.
+// Ideal record: all zero.
+sx q[1];
+sx q[1];
+sx q[1];
+sx q[1];
+sx q[1];
+sx q[1];
+sx q[1];
+sx q[1];
+sx q[1];
+sx q[1];
+sx q[1];
+sx q[1];
+sx q[1];
+sx q[2];
+cz q[1], q[2];
+cz q[1], q[2];
+cz q[1], q[2];
+cz q[1], q[2];
+cz q[1], q[2];
+cz q[1], q[2];
+cz q[1], q[2];
+cz q[1], q[2];
+sx q[1];
+sx q[1];
+sx q[1];
+sx q[2];
+sx q[2];
+sx q[2];
+rz(1.5707963267948966) q[1];
+sx q[1];
+rz(1.5707963267948966) q[1];
+cz q[2], q[1];
+rz(1.5707963267948966) q[1];
+sx q[1];
+rz(1.5707963267948966) q[1];
+barrier q;
+ca[0] = measure q[1];

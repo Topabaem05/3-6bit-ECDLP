@@ -1,18 +1,18 @@
 # Pre-Registered Finitely Certified Benchmarking for Small Semiclassical Shor-ECDLP Dynamic Circuits (`shor-ecdlp-f7-benchmark-2026`)
 
-> This package formalizes Version 1.0 of the companion manuscript (`../paper/main.tex`, compiled to `../paper/main.pdf`) and its frozen theory specification (`../w21_campaign_v4_4_2/theory/THEOREM_v4_4_2.md`) in the standalone package layout of [`google-deepmind/formal-papers`](https://github.com/google-deepmind/formal-papers). See [`formalization.yaml`](formalization.yaml) for package metadata.
+> This package formalizes Version 1.1 of the companion manuscript (`../paper/main.tex`, compiled to `../paper/main.pdf`) and its frozen theory specification (`../w21_campaign_v4_4_2/theory/THEOREM_v4_4_2.md`) in the standalone package layout of [`google-deepmind/formal-papers`](https://github.com/google-deepmind/formal-papers). See [`formalization.yaml`](formalization.yaml) for package metadata.
 
 Machine-checked formalization in **Lean 4** (`leanprover/lean4:v4.36.0`, built on `Mathlib` and `PaperLib` `v4.36.0`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with `0` `sorry`s and `0` custom axioms or `megatheorem`s.
 
 ## Source & Attribution
 
-- **Title**: *A pre-registered, finitely certified benchmarking method for small semiclassical Shor-ECDLP dynamic circuits (blind by design): theory, simulation study on $E(\mathbb{F}_7)$, live certification on `ibm_kingston`, and a machine-checked Lean 4 formalization*
+- **Title**: *A Pre-Registered, Blind-by-Design Certification Protocol for Small Semiclassical Shor-ECDLP Dynamic Circuits: Theory, Live Certification and Prospective Replication on IBM Heron r2, and Machine-Checked Lean 4 Formalization*
 - **Author(s)**: Choi Min Wook (`choijjs83@gmail.com`)
-- **Version**: Version 1.0 (2026-12-09), paired with frozen Amendment 2 campaign registration `v4.4.2` (`w21_campaign_v4_4_2/campaign_v4_4_2.json`, sha256 `b8f00e215b333d7e95e80e4992ade7cad3d1fd4f6d70a991a59531326310bb3f`) and live IBM Heron r2 (`ibm_kingston`) public timestamped record <https://gist.github.com/Topabaem05/39ff7f5efbad4142b7eb0d4fdc92bc90>
+- **Version**: Version 1.1 (2026-12-09), paired with frozen Amendment 2 campaign registration `v4.4.2` (`w21_campaign_v4_4_2/campaign_v4_4_2.json`, sha256 `b8f00e215b333d7e95e80e4992ade7cad3d1fd4f6d70a991a59531326310bb3f`), unmodified prospective confirmatory replication `v4.4.2-conf` (`w23_campaign_v4_4_2_conf/campaign_v4_4_2_conf.json`, sha256 `8fd1127f1f1981bef7ce648efbec23a0b82553c484068c43fa4fb4a84bda1d3e`), and live IBM Heron r2 (`ibm_kingston`) public timestamped records <https://gist.github.com/Topabaem05/39ff7f5efbad4142b7eb0d4fdc92bc90> and <https://gist.github.com/Topabaem05/e3986988522244b9f4068520be3b489b>
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (<https://creativecommons.org/licenses/by/4.0/>, legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Formalization Code License**: Apache License, Version 2.0 ([LICENSE](LICENSE))
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see <https://creativecommons.org/licenses/by/4.0/legalcode>).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from Version 1.0 of the source manuscript and `THEOREM_v4_4_2.md`, reviewed by the first author (Choi Min Wook); no independent external peer review has yet been performed.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from Version 1.1 of the source manuscript and `THEOREM_v4_4_2.md`, reviewed by the first author (Choi Min Wook); no independent external peer review has yet been performed.
 
 ## Scope & Mathematical Framework
 

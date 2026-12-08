@@ -1,316 +1,88 @@
-% sections/limitations.tex
+% sections/limitations.tex -- v1.1 concise, consistent scientific limitations
 \section{Limitations}\label{sec:limits}
 
-\paragraph{Not cryptanalysis.} Every oracle is a lookup that needs the enumeration of the group;
-criterion A is met formally (Section~\ref{sec:design:compile}). The work benchmarks dynamic
-circuits and certification, nothing more.
+\paragraph{Benchmark, not cryptanalysis.}
+Every oracle in this work is a lookup table that requires enumerating the \numGroupOrder-element
+group; key-free compilation (Section~\ref{sec:design:compile}) keeps $d$ out of the compiler and
+circuit constants without reducing classical oracle-construction cost. The work benchmarks dynamic
+circuits and statistical certification, not cryptanalysis.
 
-\paragraph{No hardware data.} Several public small-curve Shor-type experiments report runs on IBM
-devices~\citep{Tippeconnic2025,Lelli2026,Aoki2026,TEYGU2026} (Section~\ref{sec:background}). This
-work has no hardware data at all: every result is a
-simulation under the assumed model, and the hardware campaign has not been run.
+\paragraph{Correct key, not quantum provenance.}
+Theorem~\ref{thm:rules} bounds the probability of certifying a wrong key when the data law lies in
+class~(i) or~(ii). It does not prove that a quantum computation generated the data. At this group
+size, the noisy law of every circuit can be computed classically (Section~\ref{sec:methods}), so an
+adversary who knows the key can generate classical data that pass \ruleS{}; output statistics alone
+cannot exclude this~\citep{Aoki2026}. Pre-registration, KATs, public commitments, IBM-cloud
+re-fetch, and role separation narrow this gap procedurally rather than cryptographically.
 
-\paragraph{Correct key, not quantum provenance.} Theorem~\ref{thm:rules} bounds the probability
-that a certified key is wrong when the data law lies in class (i) or (ii). It does not show that
-a quantum computation produced the data. At this size the noisy law of every circuit can be
-computed classically (Section~\ref{sec:methods}), so anyone who knows the key can generate data
-that pass \ruleS; a test on output statistics alone cannot exclude this (the repository
-of~\citet{Aoki2026} states a general limit of this kind). Pre-registration, KATs and blinding by
-role separation reduce this risk only procedurally.
+\paragraph{Data-law assumptions and out-of-model hardware limits.}
+The per-key bound \vfdAlphaTwo{} (and two-campaign cumulative FWER \hwTwoCampFwer{}) holds under
+assumptions $(C_\tau)$ and (INT), which are not proved for physical hardware. Moreover, the
+\LeanFour{} formalization (Section~\ref{sec:cert:lean}) verifies logical deductions from the stated
+hypotheses, not physical modelling assumptions. Out-of-model simulations (R9 and R10;
+Section~\ref{sec:hardware:rnine}) show that coherent controlled-phase errors are
+\rnrCohCpDmgLo--\rnrCohCpDmgHi{} times as damaging as incoherent noise, plausible crosstalk
+($f_{\mathrm{eq}}=\rnrXtPlausFeq$) shrinks the \Kx{\facOnePtFive} margin to
+$\approx\rnrXtPlausMargin\times$, and localized readout-discriminator faults
+($e_{01}\ge\rnrDrfEThr$) exit Class~(ii); while v4.4 guards reduce localized false certifications
+to \rtenLocRepNew/\rtenMcTot{} in four-axis MC and \vfdGuardsStressPost/\vfdGuardsStressTot{} in
+stress, that suppression is an empirical simulation bound rather than a theorem.
 
-\paragraph{Assumed noise and out-of-model limits (R9 and R10).} All M4R and M4H headline verdicts
-rest on the assumed incoherent settings of Table~\ref{tab:settings}, which omit crosstalk,
-leakage, coherent errors, drift, and measurement-induced phases. The R-variant blocks of
-\Hdirect{} act arbitrarily outside the reachable domain, which leakage could populate. Our
-parallel R9 robustness study (\path{r9_robustness/REPORT_R9.md}, Section~\ref{sec:hardware:rnine})
-and R10 physics closure (\path{r10_physics_closure/REPORT_R10.md},
-Section~\ref{sec:hardware:vfourfour}) directly probe these omitted mechanisms in simulation:
-coherent controlled-phase errors are \rnrCohCpDmgLo--\rnrCohCpDmgHi{} times as damaging as
-incoherent noise; plausible crosstalk ($f_{\mathrm{eq}}=\rnrXtPlausFeq$) shrinks the
-\Kx{\facOnePtFive} margin to $\approx\rnrXtPlausMargin\times$ and pessimistic crosstalk
-($f_{\mathrm{eq}}=\rnrXtPessFeq$) causes fail-safe stops at \xf{\facOnePtFive}; whereas v4.1--v4.3.2
-pre-jobs were blind to CP and $Z$-eigenstate crosstalk ($\max\Prob(\text{DNS})=\rnrXtPreMaxDns$)
-and left \rnrDrfESixVFourTwoPct--\rnrDrfESevenVFourTwoPct{} (\rtenLocRepOld/\rtenMcTot{} in
-four-axis MC) residual false certifications under a localized one-PUB Job~B readout-discriminator
-failure ($e_{01}\ge\rnrDrfEThr$), frozen v4.4 closes those gaps in simulation: the calibrated
-R4--R7 probes detect CP/OR, crosstalk, and neighbour-$ZZ$ at $\mathrm{AUC}=\vfdPreAuc$ and
-$\mathrm{TPR}=\vfdPreTpr$ at \vfdPreShotsProbe{} shots, deadzone-free guards eliminate localized
-$e_{01}\ge\rnrDrfEThr$ false certifications to \rtenLocRepNew/\rtenMcTot{} in four-axis MC and
-\vfdGuardsStressPost/\vfdGuardsStressTot{} in stress, \texttt{SPEC+} quantifies in-measurement
-$T_1/T_2$ relaxation across all \rtenSpecPlusCorners{} corners, and qutrit $|2\rangle$ leakage
-simulations confirm that \Hdirect{} preserves a positive Class-(ii) margin
-(\rtenQutritHMarginMin{} at $p_{\mathrm{leak}}=\rtenQutritPLeak$, while \Ldirect{} becomes
-negative at \rtenQutritLMarginMin) with \rtenQutritFalseCerts{} false certifications. These
-simulations remain purely model-based and do not replace real device data.
+\paragraph{Key-free $u$--$v$ dependence and target-only noise.}\label{sec:limits:keyfree}\label{sec:limits:vfourone}
+Theorem~\ref{thm:rules} gives no guarantee when key-free dependence moves a target law outside
+classes~(i) and~(ii) (Remark~\ref{rem:uncovered}b); only campaign gates then protect. In our
+key-free dependence study (\path{r6_m4_redesign/kf_gap/}; Appendix~\ref{app:history}), plausible
+physical mechanisms stayed inside Class~(ii) (only control leakage above \lcKfLeakWorst{} per CZ
+exited), and adding \texttt{KF-G} eliminated all \lcVfoKfgTrials{} common-mode key-free stress
+campaigns (\lcVfoKfgFc{} false certifications). However, \emph{target-only} key-free noise that
+spares KAT, \texttt{KF}, and canary circuits remains unblocked by single-key gates
+(\vfrHEightTgtMirrorFc/\vfrHEightTgtMirrorT{} false certifications in V-eval6 H8, though
+\vfrHEightTgtMirrorJFc{} achieved a joint randomisation reading $p\le\thqReadThr$), because
+frame-consistency compilation exceeds the free-tier QPU budget margin (lowering break-even cost
+from \lcVfoBreakEvenVFour{} to \lcVfoBreakEvenFrame~ms/shot).
 
-\paragraph{The recommended design was not judged in M4R.} The design we recommend for hardware,
-\Hdirect, is not the design that reached M4R. The \Hdirect{} circuits of Section~\ref{sec:results}
-come from the first-iteration compiler, which selects blocks by constant point from a library that
-names multiples of $G$, so the narrow reading of criterion A is not shown for them, and their shot
-counts, margins and fixed-$N$ success rates are results for circuits without an M4R verdict.
-Milestone M4H (Section~\ref{sec:hardware}) judged a new \Hdirect{} delivery for campaign v4
-instead: it judged table-keyed compilation (criterion H1), an Aer re-simulation under \ruleS{} (H7)
-and the end-to-end campaign (H3) as \MfourHHOneVerdict, \MfourHHSevenVerdict{} and
-\MfourHHThreeVerdict, respectively, and the milestone as \MfourHVerdictWord. The register-$a$
-blocks are still exact only on reachable inputs, so criterion B as worded does not hold (decision
-H-D2 allows this for M4H), and every M4H statement holds only within the same assumed noise model.
-
-\paragraph{Class membership on hardware.} Theorem~\ref{thm:rules} holds only for data laws in
-class (i) or (ii). We showed membership only for simulated laws, through their margins. On
-hardware, a passing KAT is partial evidence of class (ii) for the KAT circuits only; the targets
-remain unchecked. Campaign v3 has no key-free control circuit. Campaign v4 adds one (KF), but in
-simulation it barely detects key-free dependence of the copy, carry or reset-failure type (next
-paragraph). Recomputing margins with device calibration data is a check within the model and
-cannot settle membership.
-
-\paragraph{Key-free $u$--$v$ dependence (campaign v4, simulation).}\label{sec:limits:keyfree}
-Theorem~\ref{thm:rules} gives no bound when key-free dependence moves the data law out of classes
-(i) and (ii) (Remark~\ref{rem:uncovered}b); then only the campaign gates protect. A separate study
-(\path{r6_m4_redesign/kf_gap/}) simulated this for the frozen campaign v4 (sha256
-\texttt{\lcKfCampaignSha}, the registration judged in M4H; \Hdirect, $\NT=\lcKfNT$). It applied
-families of key-free dependence (record copies, mirrors and other record maps, bit carries, failed
-conditional resets, mixtures with a fixed contaminating law) as exact transformations of the laws
-of all circuits of the campaign alike, ran the registered procedure end to end, and counted which
-gate stopped each would-be false certification. All of it is simulation under assumed noise
-families, produced and checked by agents of one model; the independent check re-implemented
-\ruleS{} v3 and found \lcKfCheckMismatch{} decision differences on \lcKfCheckTables{} tables.
-Four findings bound what the gates achieve.
-\emph{Physical mechanisms at plausible magnitudes stay in class (ii).} In an extended branch
-density-matrix simulation, imperfect conditional resets, non-QND measurement, leakage, readout
-crosstalk, Stark phases, initialisation errors and drift kept every key's class-(ii) margin
-positive at the magnitudes we estimate as plausible (smallest margin at \Kmedian{}
-\lcKfComboPlausible{} for the combined plausible set and \lcKfComboPess{} for the pessimistic set),
-so the per-key bound \boundPerKey{} applies to them. Of the \lcKfPhysFamilies{} mechanism scans run
-up to stress magnitudes, only the two of control leakage per CZ left class (ii) at \Kmedian, from
-a leakage probability of \lcKfLeakWorst{} (worst-case leakage model) or \lcKfLeakDef{} (default
-model), that is \lcKfLeakRatioLo{} or \lcKfLeakRatioHi{} times the upper end of our plausible range
-(\lcKfLeakPlausHi). These magnitudes are estimates: the study found no direct measurement on
-Heron~r2 devices of mid-circuit leakage, non-QND flips, crosstalk or Stark phases.
-\emph{The KF gate barely sees key-free dependence; the KAT gate does the work.} With record copies
-at $\epsilon=\lcKfCopyEps$ on every circuit at \Kmedian, the KF gate raised \lcKfCopyKfAlarms{}
-alarms in \lcKfCopyTrials{} campaigns, while the KAT gate stopped all of them; without the KAT gate
-and its replicas, \lcKfCopyNoKat{} of them would have reported a false certification. The KF gate
-also stayed silent on all \lcKfPhysLaws{} simulated physical-mechanism laws. How well the KAT gate
-protects depends partly on which keys are the KAT keys.
-\emph{Common-mode noise: no event on the grid, a small rate in a constructed worst case.} On a grid
-of noise strengths $\epsilon\le\lcKfGridEpsMax$ (\lcKfGridCells{} cells at \Kmedian{} and
-\Klayered) no false certification was reported in \lcKfGridCampaigns{} simulated campaigns, and the
-analytic and factorised bound per campaign is at most \lcKfGridUpper{} in every cell. For record
-maps with a plausible physical origin (copies, mirrors, bit reversal, one-position wiring shifts,
-carries, reset failures) up to $\epsilon=\lcKfFactEpsMax$, the largest combined \lcConfLevel{}
-upper bound per campaign is \lcKfPhysMapsUpper. A constructed record map, which replaces $v$ by a
-fixed multiple of $u$ modulo $M_b$ with probability $\epsilon=\lcKfWorstEps$ at \Kgood, gave
-\lcKfWorstFc{} false certifications in \lcKfWorstTrials{} campaigns (\lcKfWorstRate, \lcConfLevel{}
-Wilson interval \lcKfWorstLo--\lcKfWorstHi; \lcKfWorstStressRate{} in a separate run of the study),
-always of a KAT key. In those campaigns the KAT gate fired in \lcKfWorstKatFire, the canaries in
-\lcKfWorstCanA{} (Job A) and \lcKfWorstCanB{} (Job B), and the KF gate in \lcKfWorstKfFire; without
-the KAT gate the rate would have been \lcKfWorstNoKat. At \Kmedian{} the largest rate found was
-\lcKfMedWorstFc{} in \lcKfMedWorstTrials{} campaigns (another constructed map,
-$\epsilon=\lcKfMedWorstEps$). Zero events in a cell of \lcKfCopyTrials{} campaigns bound its rate
-only to about \lcKfZeroCellUpper{} (\lcConfLevel{} Wilson); the smaller values above rest on class
-analysis, Ville and Markov bounds and a per-PUB factorisation, and they are not a simultaneous
-confidence statement over the \lcKfFactCells{} cells examined. We have no evidence that hardware has
-such a defect; the case shows that the gates do not guarantee protection against key-free
-dependence in general.
-\emph{Target-only key-free noise is not covered.} If the same record copy acts only on the target
-circuits ($\epsilon=\lcKfCopyEps$), no gate can see it, because the KAT, KF and canary circuits do
-not carry it: none fired, and \lcKfTgtFc{} of \lcKfTgtTrials{} campaigns reported a false
-certification. Constructed dependence that is tied to circuits or slots and spares the KAT circuits
-behaves alike (\lcKfCTwoFc{} of \lcKfCTwoTrials{} campaigns at $\epsilon=\lcKfCTwoEps$;
-\lcKfCThreeFc{} of \lcKfCThreeTrials{} at $\epsilon=\lcKfCThreeEps$).
-
-\paragraph{Campaign v4.1 (decision H-D6).}\label{sec:limits:vfourone} No
-target data exist yet, so the campaign can still be revised without splitting $\alpha$. Decision
-H-D6 (recorded in \path{r6_m4_redesign/MILESTONE_H.md}) adopts for campaign v4.1: (a) KF-G, an
-independence e-value against general alternatives on the KF data, at level
-$\alpha_{\mathrm{KF}}=\lcVfoAlphaKF$, which can only stop the campaign or void Job B and costs no
-shots; (b) a randomised PUB order in Job B, with the seed sealed and committed before submission;
-(c) a calibration job outside the campaign (circuits KF0, CALZ, CALT and CALZ-XT with
-\lcVfoCalShots{} shots each) whose result can only lead to ``do not start'', with registered limits
-of \lcVfoLeakMax{} for control leakage per CZ and \lcVfoNqZero{} and \lcVfoNqOne{} for non-QND
-flips of the two outcomes, limits at which class (ii) held, for each mechanism alone, in all
-\lcVfoRobustSettings{} simulated noise settings; (d) mandatory fixes of the hardware package and a
-strengthened ISA audit; and (e) a corrected description of the KF law in the v4 theory note. In the
-independent check, the v4 procedure with KF-G reported \lcVfoKfgFc{} false certifications in
-\lcVfoKfgTrials{} campaigns with key-free noise on every circuit; KF-G fired in
-\lcVfoKfgWorstFire{} of the campaigns of the constructed worst case and stopped them all. On honest
-KF data it raised \lcVfoKfgHonestAlarms{} alarms in \lcVfoKfgHonestTables{} tables over
-\lcVfoKfgHonestSettings{} settings (largest $\log E$ \lcVfoKfgHonestMaxLogE{} against a threshold
-of \lcVfoKfgThr). Used alone, without the KAT gate, KF-G left a false-certification probability of
-up to \lcVfoKfgSoloLeak{} per campaign in one family (bitwise copies). Its false-stop rate is at
-most $\alpha_{\mathrm{KF}}$ only if the KF law is exactly a product law, which the noisy KF law is
-not, so that rate is supported by simulation only (Section~\ref{sec:cert}). Not adopted: frame
-consistency, which compiles every target a second time for a sealed random multiple of $Q$ and
-raises an alarm when the two certified keys are inconsistent with the multiplier. In simulation it
-blocked target-only copies (alarm in \lcVfoFrameAlarm{} of \lcVfoFrameTrials{} campaigns), but it
-adds \lcVfoFramePessS~s of pessimistic QPU time and lowers the break-even per-shot cost, at which a
-job would reach its cap, from \lcVfoBreakEvenVFour{} to \lcVfoBreakEvenFrame~ms, inside the range
-of the per-shot cost on record (\rlShotCostRFiveLo--\rlShotCostRFiveHi~ms); its theorem covers only
-laws whose wrong maximiser is the same label in both frames, and two constructed counterexamples
-passed the full procedure with frames in \lcVfoCTwoRec{} and \lcVfoCThreeRec{} of the campaigns.
-Its hooks are kept so that it can be switched on later. Hence v4.1 does not cover target-only
-key-free noise: in the same check, v4 with KF-G (the gates of v4.1) still reported a false
-certification in \lcVfoTgtKfgFc{} of \lcVfoTgtKfgTrials{} target-only campaigns. Campaign v4.1
-was frozen before any target data without the corrected theory document and verified again
-(V-eval4; Section~\ref{sec:hardware:vfourone}): \vfoVerdict, under conditions \vfoConds{} that the
-frozen code does not enforce. Its own verifiers confirmed the gap: target-only copy noise led to a
-false certification in \vfoTgtFc{} of \vfoTgtT{} campaigns.
-
-\paragraph{Small margins and a conservative procedure.} The class-(ii) margin of \Ldirect{} stays
-positive up to \Kx{\facThree} but is already tiny at \xf{\facTwo} (\marginFrozenLdirectXTwo), and
-at \xf{\facFour} \negKeysFrozenLdirectXFour{} keys are outside class (ii), where no bound holds.
-The registered adaptive procedure stops from \Kx{\facOnePtFive} on, and no plan after a stop was
-registered in v3. In the fixed-$\NT$ campaign v4 the probability that every target is certified
-correctly falls from \MfourHPallKmedianXOnePtFive{} at \Kx{\facOnePtFive} to
-\MfourHHThreePKmedianXTwo{} at \xf{\facTwo} (Section~\ref{sec:hardware}).
-
-\paragraph{Pipeline errors that KATs and canaries miss.} Of the \canaryPerms{} non-identity
-permutations of the \numStages-bit record, \canaryMissed{} (those exchanging equal bits of the
-canary patterns) evade the canaries. Errors that leave the results of the \numKats{} KAT keys intact but
-change other keys, such as a single wrong stage constant, are neither detected nor in the
-simulated error list of the M4R campaign. Such errors can make another key the $f$-maximiser, and
-\ruleS{} would then certify a wrong key with confidence (Remark~\ref{rem:uncovered}a). The
-detection results for the simulated M4R error types come from the campaign producer alone (see
-below). For campaign v4 the verifier simulated wrong stage constants in single targets: without the
-registered pre-submission delivery audit they produced \MfourHHEightNoAuditFalseCert{} false
-certifications in \MfourHHEightNoAuditTrials{} campaigns, and the audit flagged all
-\MfourHHEightDangerous{} dangerous cases, so this protection is procedural and holds only if the
-audit is carried out.
-
-\paragraph{Shot order and drift.} The independence test assumes i.i.d.\ shots and an
-outcome-independent row order. Aer's shot branching returns outcome-grouped rows, which we had to
-shuffle before splitting; the row order of IBM Runtime results was not checked. The order guard
-catches sorted or grouped orders but not subtle order dependence. Drift within a job also breaks
-the i.i.d.\ assumption of part (i). In the adaptive campaign the target job may run long after the
-KAT job that fixed $\NT$, under another calibration, and v3 registers no maximum delay between
-Jobs A and B.
-
-\paragraph{Budget model and hard caps.} Criterion E is a statement about an assumed usage model,
-and actual billing was not observed. If the true cost per shot exceeds \perShotThrOneTwoS~ms the
-worst allowed v3 path exceeds the limit, and even within the model its pessimistic per-PUB margin
-is only \rlPessPubMargin~s. The only per-shot cost on record, \rlShotCostRFiveLo--\rlShotCostRFiveHi~ms,
-is above that threshold; it is implied by the per-job seconds of the original package's job plan,
-whose origin is unknown (Section~\ref{sec:results:campaign}). At such a cost the registered budget
-guard would cap $\NT$ at \rlGuardCap{} or less (its table at \rlGuardCms~ms per shot), whereas at
-\Klayered{} the shot table asks for more in \rlShareKlayeredAboveGuardCap{} of the simulated
-campaigns, which would then stop. The guard extrapolates from small probe jobs; what actually
-stops spending are the per-job caps, and the registered v3 caps sum to \capSumAtTwentyK~s at
-$\NT=\nGridTwoZeroFourEightZero$ (above the \critElimitS~s limit) and to \capSumAtCap~s at the cap
-(above the whole \critEtotalS~s budget). In campaign v4 the caps themselves respect the limit:
-their largest sum over the allowed paths is \MfourHCapSumMax~s (criterion H4,
-\MfourHHFourVerdict). A job that reaches its cap ends the campaign without a conclusion.
-
-\paragraph{In-sample power.} Visibilities, the $\theta$ grid and the shot table were fitted to the
-simulated laws used for judging. On hardware only validity carries over; power must be re-estimated
-from KAT data.
-
-\paragraph{Blinding and leaks.} In the repository the M4R file IDs are linked to keys in several
-places: verifier reports, result files, logs and scripts, a review record, and the registered v3
-campaign file itself, which lists per-key results in file-ID order. We therefore treat all M4R IDs
-as exposed. Campaign v4 uses new IDs and new tools, and its registration and analyst files passed
-the verifier's leak scan (criterion H2, \MfourHHTwoVerdict); the circuit files themselves are
-operator-side material. Renaming is not enough: anyone holding a circuit, its gate list or its law
-can find the key by enumeration or noiseless simulation, per-file CZ counts pair the keys, and the
-KAT files equal the target files of the KAT keys. Blinding can hold only by role separation, giving
-the analyst nothing but allow-listed files. The v3 analysis tool imports modules that can compute
-keys and contain absolute paths, and the v3 isolation test recorded opened files but not imports,
-so the v3 tools cannot run on allow-listed files alone; for campaign v4 the analyst tool ran in an
-empty directory on allow-listed files alone (criterion H6, \MfourHHSixVerdict). If the user is both
-operator and analyst, the campaign is pre-registered but not blind. Because \ruleS{} is
-pre-registered and applied mechanically, knowledge of the key cannot change a verdict; blinding is
-a second safeguard. This paper and its generated files contain no file-ID-to-key mapping and no
-per-key data in file-ID order.
-
-\paragraph{Campaign-wide bound.} Criterion F is per key. The bound for any false certification
-among the \numKeys{} targets is \boundCampaign; a campaign-wide \critFbound{} would need
-re-registration at $\alpha_1=\alpha_2=\rlAlphaWide$ and about \rlShotFactorWide{} times as many
-shots (estimated in the internal report, not run).
-
-\paragraph{Rule S for other prime orders.} The generalisation of Section~\ref{sec:cert:general} is
-a proposal: it is not pre-registered and has not been applied to any data. Its power figures come
-from model laws whose stage visibilities and signal fraction were fixed at the
-$r=\numGroupOrder$ fit, with an assumed extension to \lcGenMLarge{} stages per register; real
-circuits for larger $r$ need larger oracles and would have lower visibilities. The statistic was
-chosen in-sample at $r=\numGroupOrder$ and would have to be chosen and frozen again for each $r$.
-
-\paragraph{No minimality.} We do not claim that \czLdirectMin--\czLdirectMax{} CZ is minimal; the
-proved lower bounds are far below.
-
-\paragraph{Hardware-path components not independently verified in M4R.} The KAT pipeline-error list
-and canary detection power were simulated only by the campaign producer (the verifier confirmed
-only the absence of canary false alarms); the end-to-end user tools, their record export and
-joining, and the budget guard were not re-verified; layout and preparation were tested only on a
-synthetic heavy-hex backend; and a conversion path to the fast mid-circuit measurement
-instruction was not tested. For campaign v4, criterion H8 (\MfourHHEightVerdict) re-tested the user
-tools, the record export and joining, the budget arithmetic and the referee decisions, and
-re-simulated the pipeline-error list and canary detection; the verifier's judgement holds only if
-the registered pre-submission delivery audit (ISA audit and CZ-count check) is actually carried out.
-
-\paragraph{What the live runs resolved and what remains.} Frozen campaign v4.4 closed the earlier
-open items through v4.3.2 (V-eval8) and the eight tracked defects (A1--A2, B3--B5, C6--C8) in
-simulation. The live execution on \Kingston{} (Section~\ref{sec:hardware:live}) then resolved several
-hardware items: the pre-job caps were accepted by the service and every job used much less than its cap
-(\hwbUsageTot~s for the complete v4.4.2 run against a worst cap sum of \vfdWorstCapSum~s), the execution
-under \texttt{qiskit-ibm-runtime} $\ge$\texttt{\vfdRuntimeMin} worked end to end, the row order of a
-result was confirmed to be the shot acquisition order by the check F13 in both runs, and the
-re-fetch of each job from the IBM cloud matched the published shot file. What remains open:
+\paragraph{Live hardware scope: one backend family, one operator, and pre-job limits.}
+The three live executions on \Kingston{} (Section~\ref{sec:hardware:live}) resolved runtime
+compatibility, empirical shot-acquisition ordering (\texttt{F13} confirmed in all three runs),
+cloud re-fetch fidelity, and free-tier budget margins (\hwAllCumUsage~s cumulative of
+\hwAccountLimit~s), and the unmodified confirmatory replication on disjoint patch $(\hwcPlacement)$
+removed the post-hoc amendment concern from the second execution. Four empirical limits remain:
 \begin{itemize}
-\item The first attempt (v4.4.1) stopped at Gate~A because an envelope of the key-free control
-  ($c_b[0]\le\vffKfOldCbZeroMax$) had been calibrated on qubit-only laws while the device leaks to the
-  third level; the repair (\AmendTwo{}) was written after seeing the stop, and the v4.4.2 run itself
-  reached $c_b[0]=\hwbAKfCbZero$ in Job~A, \hwbKfExcess{} above the old envelope. The certified result is
-  therefore a result under the amended rule.
-\item The pre-job statistics R6 and R7 have limited power at their v4.4.2 thresholds
-  (Section~\ref{sec:hardware:live}); they decide only whether a run starts.
-\item One operator played operator, analyst and referee. The separation of roles is procedural and
-  cryptographic, not a separation of independent parties, and the public records were made by the same
-  operator. A second operator, a second day, a second backend and repeated runs are needed before any
-  success rate or any statement about the typical behaviour of the device can be made.
-\item The assumptions $(C_\tau)$ and (INT) of the per-key bound are not proved for the device; a
-  certification bounds the probability of a wrong key under them and does not show that a quantum
-  computation produced the data. Target-only key-free noise (\vfrHEightTgtMirrorFc/\vfrHEightTgtMirrorT{}
-  false certs in V-eval6 H8) remains outside the single-key theorem, and the power of the guards on
-  $e_{01}\ge\rnrDrfEThr$ is a simulation statement tied to the honest SPEC envelope.
-\item The \vfdAudMinors{} non-blocking minors and \vfdAudNits{} nits retained across V-eval9 reports
-  remain documented without altering frozen v4.4. The manuscript, live runs, and \LeanFour{}
-  formalization (which checks deductions from the stated hypotheses and not the physical model) have
-  been reviewed by the first author, but no independent external peer review has yet been performed.
+\item \emph{Single backend family.} Pre-run layout screening eliminated \texttt{ibm\_fez} and
+  \texttt{ibm\_marrakesh} (zero in-region placements), so both completed runs used physically
+  disjoint patches of \Kingston{} across fresh calibration cycles. Two completed runs do not
+  estimate a long-run success rate across backends or calendar weeks.
+\item \emph{Single operator.} One person executed operator, analyst, and referee steps. Role
+  separation was enforced procedurally and cryptographically (isolated analyst directory, public
+  timestamped commitments read back before unsealing, IBM-cloud re-fetch), not by three independent
+  parties.
+\item \emph{Pre-job power limits.} At \AmendTwo{} thresholds, \texttt{R6} (\vffPreCporThr) has a
+  modelled worst-corner false-stop rate of \vffPreCporFa{} and conditional-phase TPR
+  \vffPreCporTprCp{} (over-rotation \vffPreCporTprOr), and \texttt{R7} (\vffPreZzThr) detects $ZZ$
+  coupling (\vffPreZzTprZz) but not mid-measurement decay (\vffPreZzTprPmd). Pre-job checks only
+  prevent starts and cannot create certifications.
+\item \emph{Cap enforcement never triggered.} All live jobs finished far below their registered
+  \texttt{max\_execution\_time} caps (\hwcUsageTot~s vs \vfdWorstCapSum~s worst cap sum), so IBM
+  Runtime's hard-cap cutoff behaviour was not exercised directly.
 \end{itemize}
 
-\paragraph{Cross-model AI verification and review status.} Through campaign v4.2, all producer
-and verifier sessions (and the v0.1 paper audit) ran on \vfrAuthorModel{} launched by the same
-orchestrating agent, with a read-only \fblModel{} evaluation of v4.1 and formula check of
-\path{THEOREM_v4_2.md}. Following a usage-limit handoff on \vfrDate{}, \vfrVerifierModel{}
-completed v4.3 (V-eval6), high-resolution \texttt{v\_h7plus\_check}, the R9 synthesis, v4.3.1
-(V-eval7), and v4.3.2 (V-eval8), and subsequent Waves~I--III cross-model engineering and
-verification (\texttt{Claude Sonnet}, \texttt{Codex}, and \texttt{Gemini}, with zero same-model
-self-verification in V-eval9) completed R10 physics closure, A2 reconciliation, and frozen v4.4.
-No \fblModel{} re-review was run on v4.3--v4.4, and every producer, verifier, and auditor remains an
-AI agent. Criterion F and H5 rest on analytic proofs whose $\alphaOne$ level cannot be verified by
-Monte Carlo, and none of \path{THEOREM.md}, \path{THEOREM_v4.md}, \path{THEOREM_v4_2.md},
-\path{THEOREM_v4_3.md}, \path{THEOREM_v4_3_1.md}, \path{THEOREM_v4_3_2.md},
-\path{THEOREM_v4_4.md}, or \path{THEOREM_F.md} has been reviewed by an independent external human
-expert (beyond the first author's review of v1.0 and the \LeanFour{} formalization).
+\paragraph{Pipeline audits, reachable-domain blocks, and scaling.}
+Pipeline protection (criterion H8) holds only when the pre-submission ISA delivery audit is run:
+optimisation above level \MfourHHEightIsaMaxSafeLevel{} altered CZ counts on
+\MfourHHEightIsaCzChanged/\MfourHHEightIsaFiles{} circuits, and omitting the audit allowed an
+injected stage-constant error to cause \MfourHHEightNoAuditFalseCert/\MfourHHEightNoAuditTrials{}
+false certifications. In \Hdirect{}, register-$a$ blocks are exact only on reachable inputs; while
+R10 qutrit leakage simulations confirm positive Class-(ii) margin (\rtenQutritHMarginMin{} at
+$p_{\mathrm{leak}}=\rtenQutritPLeak$), behaviour outside the simulated leakage regime is not
+bounded analytically. For larger prime orders (Section~\ref{sec:cert:general}), the
+$r\le\icFrRMax$ power estimates assume fixed $r=\numGroupOrder$ visibilities and have not been
+pre-registered or executed on hardware, and we claim no gate-count minimality for \Ldirect{} or
+\Hdirect{}.
 
-\paragraph{Scope of the literature search.} The prior-art search ended on \icPriorArtDate. It did
-not include exhaustive searches of scholarly databases, Chinese- or Japanese-language journals,
-unindexed blogs and social media, or all prize submissions, and several sources were read only as
-abstracts or metadata. Closely related self-published work appears quickly (one such repository
-was published the day before the search ended), so the search must be repeated before
-submission.
-
-\paragraph{Unconfirmed decisions.} The M4R verdict uses seven interpretation decisions, and M4H
-uses design decisions H-D1 to H-D8b plus the Waves~I--III v4.4 repairs, all taken under a standing
-instruction to proceed without approval (with user approval to execute the post-V-eval6 cleanup
-and Waves~I--III passes) and not yet confirmed post-hoc by the user
-(Appendix~\ref{app:decisions}; H-D6 to H-D8b and v4.4 status are recorded in
-\path{r6_m4_redesign/MILESTONE_H.md}). The user later allowed the work to continue without review;
-this is not a confirmation of the decisions. The M4H criteria themselves were defined by the
-orchestrating agent. Earlier M4H verdicts were superseded, failed, or refined (rev~\MfourHCampaignRev{}
-superseded; v4.1 conditional with package \fblPackageVerdict; v4.2 V-eval5 \vftVerdict; v4.3
-V-eval6 \vfrVerdict{} with \vfrAudMajors{} non-blocking audit majors; v4.3.1 V-eval7 \vfaVerdict{}
-with \vfaAudMajors{} audit majors; v4.3.2 V-eval8 \vfbVerdict{} and \vfbAudVerdict); frozen
-campaign v4.4 is judged \textbf{\vfdVerdict} in simulation only (before the live runs of Section~\ref{sec:hardware:live}),
-\path{THEOREM_v4_2.md} is \thqStatus{}, \path{THEOREM_v4_3.md}--\path{THEOREM_v4_3_2.md} were
-audited by \vfrVerifierModel{}, and \path{THEOREM_v4_4.md} was audited by Gemini against the
-\texttt{Claude Sonnet} author without human or \fblModel{} review.
+\paragraph{Review provenance and literature search date.}
+Earlier simulation milestones and verification tracks (M4R, M4H rev~\MfourHCampaignRev{} through
+v4.4 / V-eval9) used cross-model AI-agent sessions under the author's direction
+(Appendix~\ref{app:history}, Acknowledgments). The v1.1 manuscript, all three live hardware return
+archives, and the \LeanFour{} formalization have been reviewed by the first author, while
+independent external peer review has not yet occurred. The prior-art literature search concluded on
+\icPriorArtDate{} and should be refreshed prior to journal submission.
