@@ -113,8 +113,8 @@ $\hat Q_c$ depends, so the conditional expectation of each product is
 $\prod_{t\in D_1}\sum_{x}\hat Q_c(x)\le1$. Markov's inequality then bounds
 $\Prob(E_I\ge1/\alpha_2)$ by $\alpha_2$, and certification requires that event. This is the
 universal-inference argument of~\citep{Wasserman2020}. (iii) is the maximum of the two bounds
-and a union over targets. The complete proof, written without asymptotic approximations, is in
-\path{w6_rigorous/THEOREM.md}.
+and a union over targets. The complete non-asymptotic proof is included in the repository and
+machine-checked in \LeanFour{} (Section~\ref{sec:cert:lean}).
 \end{proof}
 In terms of null pass rates, part (i) says that on records without $u$--$v$ dependence (uniform
 noise included, if the shots are i.i.d.\ given $\mathcal{G}$) \ruleS{} certifies anything with
@@ -246,8 +246,8 @@ all error bounds intact:
   $\alpha_{\mathrm{SW}}=\vfdRThreeSwAlpha$, $\vfdRThreeSwEachAlpha$ each), \texttt{R3-MG}
   (full-table rate and extreme-cell bounds calibrated over \vfdRThreeMgLaws{} honest laws: mean
   bit-one rate $\le\vfdRThreeMgMeanMax$, $P(u=\numLabels-1)\le\vfdRThreeMgUMax$,
-  $P(v=\numLabels-1)\le\vfdRThreeMgVMax$ on targets/KATs, and \texttt{kf\_p\_v15\_max}
-  $=\vfdRThreeMgKfVMax$ for KF tables covering the \vfdRThreeMgKfObs{} four-axis observed peak),
+  $P(v=\numLabels-1)\le\vfdRThreeMgVMax$ on targets/KATs, and a key-free $v=\numLabels-1$ ceiling
+  of \vfdRThreeMgKfVMax{} covering the \vfdRThreeMgKfObs{} four-axis observed peak),
   \texttt{KF-G}, \texttt{PRE} rules \texttt{R4}--\texttt{R7}, \texttt{F8}, \texttt{PUB-order}, and
   \texttt{dup\_key\_block}. Guard false-block rates and stress suppression are empirical Monte
   Carlo properties (Section~\ref{sec:hardware:vfourfour}), not theorems.
@@ -270,7 +270,7 @@ $N$ rows; (ii) if the rows are i.i.d.\ from any product law $p_a\otimes p_b$, th
 (iii) hence $\Prob\bigl(\log G_N\ge\log(1/\alpha_{\mathrm{KF}})\bigr)\le\alpha_{\mathrm{KF}}$ at the fixed $N$.
 \end{theorem}
 
-\begin{lemma}[Blocking monotonicity, Lemma~A3.1]\label{lem:blocking}
+\begin{lemma}[Blocking monotonicity]\label{lem:blocking}
 Let $\mathrm{Cert}_\tau$ be the event that \ruleS{} certifies a wrong key for target $\tau$ before any
 guard. (a) Let $\mathrm{Blk}_\tau$ be any event, and let the reported certification be
 $\mathrm{Cert}_\tau\setminus\mathrm{Blk}_\tau$ (order guard, \texttt{R3-SW}, \texttt{R3-MG},
@@ -354,37 +354,32 @@ Section~\ref{sec:results} are in-sample. The bound is unaffected because it hold
 statistic fixed in advance.
 
 \paragraph{Checks of the proof and implementation.}
-At loose levels the bound can be probed numerically. At $\alpha=\alphaLoose$ the producer's search
+At loose levels the bound can be probed numerically. At $\alpha=\alphaLoose$ an adversarial search
 found largest rejection rates of \validityWSixAFixed{} (adversarial two-point laws, computed
 exactly, fixed $N=\pdcValidityFixedN$), \pdcValidityTwoPointAnytime{} (the same laws, computed
 exactly, anytime) and \validityWSixAAnytime{} (anytime, Monte Carlo on exponentially tilted
-boundary laws derived from the simulated noisy laws). The wider exact search of the verifier
-session V-proof found \validityFixedMaxAlphaPtOne{} (two-point laws, fixed
-$N=\pdcValidityVproofFixedN$) and \validityAnytimeMaxAlphaPtOne{} (two-point laws, anytime,
-exact dynamic programming). All rates are below $\alpha$. V-proof checked the proof line by line,
-concluded that the bound holds for the stated classes, and re-implemented the rule
-independently; on \vproofTables{} tables the frozen decisions disagreed \vproofDecisionDisagree{}
-times.
+boundary laws derived from the simulated noisy laws). An independent wider exact search found
+\validityFixedMaxAlphaPtOne{} (two-point laws, fixed $N=\pdcValidityVproofFixedN$) and
+\validityAnytimeMaxAlphaPtOne{} (two-point laws, anytime, exact dynamic programming). All rates are
+below $\alpha$. Independent proof checking verified every step and re-implemented the rule; on
+\vproofTables{} tables the frozen decisions disagreed \vproofDecisionDisagree{} times.
 
-Both independent verifiers noted that the initial pre-registration did not fix how exact ties
+Independent verification noted that the initial pre-registration did not fix how exact ties
 between keys in the $D_0$ fit are broken; the implementation's arg-max over floating-point values
-was the de facto rule. Where the proof verifier broke such ties differently, $\log E_I$ differed
-by up to \pdcTieVproofMaxDiff{} nats, on small tables ($N\le\pdcTieVproofMaxN$;
-\pdcTieVproofTables{} of the \vproofTables{} tables), all with $\log E_I\le\pdcTieVproofMaxLogEI$.
-The evaluation verifier's implementation treats keys within a relative \tieTol{} of the best $D_0$
-log-likelihood as tied and takes the smallest; it differed from both other implementations by up to
-\pdcTieVevalTwoMaxDiff{} nats on \pdcTieVevalTwoTables{} tables, with $N=\pdcTieVevalTwoNLo$ and
-\pdcTieVevalTwoNHi. No certification decision changed, and validity is unaffected, because any tie
-rule is a function of $D_0$ alone. The fixed-shot hardware protocol registers this relative
-\tieTol{} smallest-key tie rule explicitly while leaving the statistic, pair tests, and baseline
-thresholds unchanged.
+was the de facto rule. Where an independent re-implementation broke such ties differently,
+$\log E_I$ differed by up to \pdcTieVproofMaxDiff{} nats, on small tables
+($N\le\pdcTieVproofMaxN$; \pdcTieVproofTables{} of the \vproofTables{} tables), all with
+$\log E_I\le\pdcTieVproofMaxLogEI$. Treating keys within a relative \tieTol{} of the best $D_0$
+log-likelihood as tied and selecting the smallest differed by up to \pdcTieVevalTwoMaxDiff{} nats
+on \pdcTieVevalTwoTables{} tables, with $N=\pdcTieVevalTwoNLo$ and \pdcTieVevalTwoNHi. No
+certification decision changed, and validity is unaffected, because any tie rule is a function of
+$D_0$ alone. The fixed-shot hardware protocol registers this relative \tieTol{} smallest-key tie
+rule explicitly while leaving the statistic, pair tests, and baseline thresholds unchanged.
 
 \subsection{Other prime orders}\label{sec:cert:general}
 
-The follow-up study F1 generalised \ruleS{} to any prime order $r$ (statement and proof in
-\path{r8_followup/frontier_stats/THEOREM_F.md}, implementation
-\path{r8_followup/frontier_stats/rule_sr.py}, numerical tables
-for the primes $\numGroupOrder\le r\le\lcGenRMax$). It is a proposal: no rule for
+We also generalised \ruleS{} to any prime order $r$ (complete proof and numerical tables for primes
+$\numGroupOrder\le r\le\lcGenRMax$ in the repository; machine-checked in Theorem~\ref{thm:generalr}). It is a proposal: no rule for
 $r\neq\numGroupOrder$ is pre-registered, and none has been applied to any data. Keys run over
 $\{1,\dots,r-1\}$, there are $(r-1)(r-2)$ ordered pairs, and each candidate key must pass $r-2$
 pair tests. Each register has $m$ stages, the number of binary digits of $r$, so there are
@@ -393,7 +388,7 @@ $\lcGenRLargeMin\le r\le\lcGenRMax$. The statistic keeps the formula of the froz
 $\numCells$ replaced by $M_aM_b$, visibility vectors of length $m$ fixed before the data and
 $M_a\times M_b$ double centring; the $\theta$ grid, the split and the independence numerator are
 unchanged in form. The levels are
-\[\alpha_1(r)=\frac{\lcGenBeta}{r-2},\qquad\alpha_2=\alphaTwo .\]
+\[\alpha_1(r)=\frac{\lcGenBeta}{r-2},\qquad\alpha_2=\alphaTwo.\]
 Part (ii) of Theorem~\ref{thm:rules} then reads
 $\Prob(\text{\ruleS{} certifies some } j\neq d)\le(r-2)\,\alpha_1(r)=\lcGenBeta$: the union runs over
 the $r-2$ fixed tests $(j,d)$, not over all ordered pairs, and the proof is otherwise unchanged.

@@ -178,7 +178,7 @@ def main():
          P["blue_light"], "black"),
         (70.0, "Analyst: rule S",
          f"{n_targets - 1} pair e-processes per key\n+ independence e-value\n"
-         f"(rows t mod {split['den']} < {split['num']} vs rest)", fl.ROLE["rule S"], "white"),
+         "(4-fold contiguous cross-fit)", fl.ROLE["rule S"], "white"),
         (89.5, "Referee",
          "sealed file→key map:\nCERTIFIED_CORRECT /\nFALSE / NOT_CERTIFIED", P["green_1"], "black"),
     ]
@@ -202,9 +202,9 @@ def main():
         "alarm; KAT not certified\n(adaptive: after escalation job A')",
         fc=P["red_1"], ec=P["red_strong"], fs=10.5)
     ax.text(70.0, yb_ - h / 2 - 1.2,
-            f"certify key j only if all its pair tests and the\nindependence test reach log(1/α) = "
-            f"{thr:.2f} nats  (α1 = α2 = {a1:.0e})".replace("e-0", "e−"),
-            ha="center", va="top", fontsize=11.5, color=fl.ROLE["rule S"])
+            f"certify key j only if all pair tests reach {thr:.2f} nats\n"
+            f"and independence reaches {np.log(1 / (9 * a1)):.2f} nats  (α1 = 1e−7, α2 = 9e−7)",
+            ha="center", va="top", fontsize=11.0, color=fl.ROLE["rule S"])
     ax.text(60.0, 1.6,
             f"Proved per-key false-certification bound ≤ {bound:.0e} if the data law is an i.i.d. product law "
             "(class i)\nor the true key is a weak f-maximiser (class ii); hardware laws are not shown to be "

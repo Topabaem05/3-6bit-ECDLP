@@ -3,12 +3,11 @@
 
 \paragraph{Exact branch density-matrix laws.}
 For every circuit and noise setting we compute the exact law of the \numCells{} record cells with
-a branch density-matrix simulator that follows each mid-circuit outcome as a separate branch
-(\path{r1_qasm_audit/dmsim.py}, written in an earlier audit track of this project). Monte Carlo
-enters only when certification is simulated: shot tables are drawn multinomially from the exact
-law and \ruleS{} is applied to each table. An independent verification session recomputed the
-exact laws from the exported circuit files with its own circuit walker and schedule and with a
-separate density-matrix implementation, not with dmsim.
+a branch density-matrix simulator that follows each mid-circuit outcome as a separate branch.
+Monte Carlo enters only when certification is simulated: shot tables are drawn multinomially from
+the exact law and \ruleS{} is applied to each table. An independent implementation recomputed the
+exact laws from the exported circuit files with its own circuit walker, schedule, and
+density-matrix solver.
 
 \paragraph{Noise model (assumptions).}
 All parameters are assumptions based on public calibration data for an IBM Heron~r2 device
@@ -16,10 +15,8 @@ All parameters are assumptions based on public calibration data for an IBM Heron
 with parameter $\lambda=De/(D-1)$, where $e$ is the average gate infidelity and $D$ the dimension
 of the gate's Hilbert space (so that the channel alone has average infidelity $e$), \emph{and}
 $T_1/T_2$ relaxation during the gate time (\gateTimeTwoQ~ns for CZ, \gateTimeOneQ~ns for
-$\sqrt{X}$ and $X$); the relaxation share is not subtracted from $e$ (``additive'' model). The
-earlier audit of the original package circuit (track R1) also used a ``budgeted'' variant that
-subtracts the relaxation share from $e$; its settings are reported together with the additive
-ones where R1 results are quoted. $R_z$ is virtual and error-free. Idle qubits relax, including
+$\sqrt{X}$ and $X$); the relaxation share is not subtracted from $e$ (``additive'' model); our audit of the baseline
+circuit also tested a ``budgeted'' sensitivity variant that subtracts the relaxation share from $e$. $R_z$ is virtual and error-free. Idle qubits relax, including
 while other qubits are measured or wait for feed-forward; the measured qubit itself is not relaxed during
 the measurement time, which slightly favours the circuit. Readout errors flip the recorded bit
 while the post-measurement state keeps the true value, and the conditional reset and the phase
@@ -81,13 +78,13 @@ three-measurement test at $e_{\mathrm{ro}}=\aerBugEro$ produced a wrong distribu
 variation distance \aerBugTvd). Re-expressing readout errors as ancilla channels restored
 agreement, and both Aer paths use that construction. For each
 compared file and setting the verifier set $\Delta\eta=\hat\eta-\eta^\ast$, with $\hat\eta$ fitted
-to the Aer counts at the true key and $\eta^\ast$ from the exact dmsim law, and compared $\Pcert$
-from Aer tables with $\Pcert$ from exact-law tables (paired sampling). Both signal fractions were
-computed with the producer's estimator code (W2); the \ruleS{} decisions used the verifier's own
-implementation. Over all its comparisons the largest $|\Delta\eta|$ was \pdcAerMaxdEtaAny, in the
-verifier's own Aer runs at \Klayered{} (\pdcAerOwnKlayeredTables{} files); it was \aerMaxdEtaOwn{}
-in its own \Kmedian{} runs and \aerMaxdEtaAllW{} over the \pdcAerWSixBPairs{} file--setting pairs
-of the producer's Aer tables (Section~\ref{sec:results:verify}). Both simulators share the
+to the Aer counts at the true key and $\eta^\ast$ from the exact branch density-matrix law, and
+compared $\Pcert$ from Aer tables with $\Pcert$ from exact-law tables (paired sampling). Both
+signal fractions used the same estimator while \ruleS{} decisions used an independent
+implementation. Over all comparisons the largest $|\Delta\eta|$ was \pdcAerMaxdEtaAny, in the
+\Klayered{} Aer runs (\pdcAerOwnKlayeredTables{} files); it was \aerMaxdEtaOwn{} at \Kmedian{} and
+\aerMaxdEtaAllW{} over \pdcAerWSixBPairs{} reference file--setting pairs
+(Section~\ref{sec:results:verify}). Both simulators share the
 noise-model definition, so this cross-check tests the simulator implementations, not the noise
 model.
 

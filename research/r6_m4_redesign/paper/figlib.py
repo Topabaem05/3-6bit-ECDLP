@@ -88,8 +88,8 @@ ROLE: dict[str, str] = {
 }
 
 SIM_CAVEAT = (
-    "Simulation only: exact density-matrix laws under an assumed Heron-r2-like noise model "
-    "(no crosstalk, leakage, coherent errors or drift). Nothing was run on quantum hardware."
+    "Simulated panel: exact density-matrix laws under an assumed Heron-r2-class noise model "
+    "(no crosstalk, leakage, coherent errors or drift). Live ibm_kingston runs are reported in Section 8.3."
 )
 
 _SUPPORTED_FORMATS = {"pdf", "svg", "eps", "png", "jpg", "jpeg", "tif", "tiff"}

@@ -148,7 +148,8 @@ self-published and were read on \bgAccessDate; \citep{Tippeconnic2025} is a prep
 construction? ``Blind?'': does the party that judges the output not know the key? ``All keys?'':
 was every nonzero key of the group run? ``Our check'': value computed by our literature check
 (Data and code availability), not by the authors. n.s.: not stated in the abstract, the only
-part of~\citep{Aono2022} we read. n/a: not applicable. Our own row is simulation only.}
+part of~\citep{Aono2022} we read. n/a: not applicable. Our own row includes both classical
+simulation and three live hardware executions on \Kingston{} (Section~\ref{sec:hardware:live}).}
 \label{tab:related}
 \footnotesize
 \begin{tabular}{@{}p{0.11\linewidth}p{0.11\linewidth}p{0.13\linewidth}p{0.13\linewidth}p{0.10\linewidth}p{0.16\linewidth}p{0.06\linewidth}@{}}
@@ -169,23 +170,22 @@ Smolin et al.~\citep{Smolin2013} & argument; coin-flip illustration & any produc
 Aono et al.~\citep{Aono2022} & IBM device; noisy simulation & integer DLP, \bgAonoBits{} bits
   (not elliptic) & n.s. & n.s. & success measure from post-processing success probability &
   n.s. \\
-Tippeconnic~\citep{Tippeconnic2025exp66,Tippeconnic2025,Tippeconnic2025exp76} & IBM
-  ibm\_torino & orders \bgTippThreeOrder, \bgTippFiveOrder, \bgTippSixOrder{} (index
+Tippeconnic~\citep{Tippeconnic2025exp66,Tippeconnic2025,Tippeconnic2025exp76} & \texttt{ibm\_torino} & orders \bgTippThreeOrder, \bgTippFiveOrder, \bgTippSixOrder{} (index
   arithmetic); \bgTippFiveQubits{} qubits, \bgTippFiveCZ{} CZ at order \bgTippFiveOrder &
   yes: index of $Q$ (the key) is a constant & no; one key each & key in top \bgTippTopK{}
   (uniform noise passes: \bgTippFivePassUniform{} at order \bgTippFiveOrder,
   \bgTippSixPassUniform{} at order \bgTippSixOrder; our check), or most frequent row & no \\
-Lelli~\citep{Lelli2026} & IBM ibm\_kingston (dynamic circuits), ibm\_torino, ibm\_fez &
+Lelli~\citep{Lelli2026} & \Kingston{} (dynamic circuits), \texttt{ibm\_torino}, \texttt{ibm\_fez} &
   semiclassical: orders \bgLelliOrderA, \bgLelliOrderB, \bgLelliOrderC; ripple-carry:
   \bgLelliRippleBitsLo{} and \bgLelliRippleBitsHi{} bits & in effect yes: index encoding, gate
   labels contain $d$ & no; one public key per curve & any candidate with $[d]G=Q$ (uniform
   candidates pass: ${\ge}\,\bgLelliUnifC$ semiclassical, \bgLelliRipplePassLo{} and
   \bgLelliRipplePassHi{} ripple-carry; our check) & no \\
-Aoki et al.~\citep{Aoki2026} & IBM ibm\_fez, ibm\_kingston; \texttt{H2-1} emulator; IonQ noise
+Aoki et al.~\citep{Aoki2026} & \texttt{ibm\_fez}, \Kingston{}; \texttt{H2-1} emulator; IonQ noise
   model & order \bgAokiN, \bgAokiQubits{} qubits, \bgAokiTwoQ{} two-qubit gates & yes:
   group-index encoding, ``add $Q$'' adds $d$ & no; confirmation run pre-registered & permutation
-  test; $p\approx\bgAokiPKingston$ on ibm\_kingston & no (one key) \\
-TEYGU~\citep{TEYGU2026} & IBM ibm\_fez (Heron~r2) & order \bgTeyguOrder{} over
+  test; $p\approx\bgAokiPKingston$ on \Kingston{} & no (one key) \\
+TEYGU~\citep{TEYGU2026} & \texttt{ibm\_fez} (Heron~r2) & order \bgTeyguOrder{} over
   $\mathbb{F}_{\bgTeyguField}$, \bgTeyguQubits{} qubits; full inverse QFT & no: table built
   from $Q$, enumeration-order labels & partly: key order shuffled; the judging script holds the
   keys & template-likelihood argmax; \bgTeyguRecovered/\bgTeyguKeys{} correct; no error bound
@@ -197,46 +197,41 @@ Jaques, H\"aner~\citep{JaquesHaner2022} & classical sparse simulation, noiseless
   \bgJHCurves{} curves of \bgJHBitsLo--\bgJHBitsHi{} bits; one control qubit & no: generic
   point addition & n/a & none reported (runtime, state size) & n/a \\
 \midrule
-This work & classical simulation, assumed Heron~r2-class noise; not run on hardware &
+This work & \Kingston{} (Heron~r2, three live runs) and classical simulation &
   order \numGroupOrder{} over $\mathbb{F}_{\numFieldP}$; \bgOurQubits{} qubits, one recycled
-  control qubit & no: table-keyed compiler (\Ldirect; \Hdirect{} in M4H) & by design only; needs
-  a separation of roles; not yet run &
-  \ruleS: per-key bound \boundPerKey{} for data-law classes (i)/(ii); null controls &
-  yes, \numKeys{} (simulated) \\
+  control qubit & no: key-free table-keyed compiler (\Ldirect{} and \Hdirect) & blind by design;
+  procedural role separation (one operator) &
+  \ruleS: per-key bound \vfdAlphaTwo{} for classes (i)/(ii); exact randomisation $p=\hwbRandP$
+  in both completed live runs &
+  yes, all \numKeys{} (live \& simulated) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{What we take from this literature, and what we add.}
-We use the critique of Smolin et al.\ and the verification-filter problem as design rules. The
-compiler of the judged design (\Ldirect) receives only the coordinates of the curve, $G$ and
-$Q$, never computes the key and never compares $[k]G$ with $Q$, and the circuits use
-lexicographic labels rather than group indices, so no gate adds a key-dependent constant to an
-index register (Section~\ref{sec:design}). The \Hdirect{} circuits of the M4R evaluation were
-assembled by a first-iteration compiler that selects blocks by their stage-constant point; for
-milestone M4H they were compiled again by the table-keyed compiler (criterion H1, judged
-\MfourHHOneVerdict; Section~\ref{sec:hardware}). The structure-exposing \Lmerged{} variant, from which the key can be
-read, is excluded from every verdict. A key is reported only if \ruleS{} certifies it, never
-because a candidate passes $[d]G=Q$, and the same decision rule is run on null data: uniform
-outcomes, products of the marginals of the target laws and noisy data of circuits for other keys
-(Section~\ref{sec:results}). Any lookup oracle at this size requires enumerating the group, so our
-circuits are hardware benchmarks, not cryptanalysis.
+We use the critique of Smolin et al.\ and the verification-filter problem as design rules. Our
+table-keyed compiler receives only the coordinates of the curve, $G$, and $Q$, never computes the
+key and never compares $[k]G$ with $Q$, and the circuits use lexicographic labels rather than group
+indices, so no gate adds a key-dependent constant to an index register (Section~\ref{sec:design}).
+The structure-exposing \Lmerged{} variant, from which the key can be read, is excluded from every
+verdict. A key is reported only if \ruleS{} certifies it, never because a candidate passes
+$[d]G=Q$, and the same decision rule is evaluated on null data (uniform outcomes, products of
+marginals, and other-key circuits; Section~\ref{sec:results}). Any lookup oracle at this size
+requires enumerating the group, so our circuits are hardware benchmarks, not cryptanalysis.
 
 Small-curve Shor-ECDLP runs on IBM hardware already exist, including a key-free table oracle run
 for every key of a group of order \bgTeyguOrder~\citep{TEYGU2026}, and judging such runs by a
 statistical test instead of a verification filter has been argued for and
-implemented~\citep{Gidney2026QDay,Adam2026urandom,Aoki2026,Aono2022}. Within the sources we
-searched up to \bgAccessDate{} (self-published repositories appear quickly, so the search must be
-repeated before submission), we found no public work that combines (a)~a semiclassical ECDLP
-circuit with one recycled control qubit, (b)~compilation without the key and without group-index
-labels, (c)~a protocol designed to be blind, for all nonzero keys, with a known-answer gate, a
-sealed key map and a referee, (d)~a per-key finite-sample false-certification bound and (e)~a re-simulation with a second
-simulator. This combination is what we contribute, and so far it exists only in simulation
-and in protocol documents: (b) holds for \Ldirect{} and, in the M4H delivery, for \Hdirect; the
-protocol has not been executed, and its blinding needs a separation of roles; the bound holds
-only for data laws in the classes of Theorem~\ref{thm:rules}; the re-simulation uses the same
-noise-model definition and partly shared analysis code (Section~\ref{sec:results:verify}); and we
-have no hardware result.
+implemented~\citep{Gidney2026QDay,Adam2026urandom,Aoki2026,Aono2022}. Within the sources searched
+up to \bgAccessDate{}, we found no public work that combines (a)~a semiclassical ECDLP circuit with
+one recycled control qubit, (b)~key-free table-keyed compilation without group-index labels,
+(c)~a blind-by-design protocol for all nonzero keys with a known-answer gate, sealed key map, and
+independent referee verification, (d)~a machine-checked finite-sample false-certification bound, and
+(e)~live hardware execution including a zero-modification prospective confirmatory replication on a
+disjoint qubit patch (Section~\ref{sec:hardware:live}). The bound rests on data-law assumptions
+(Theorem~\ref{thm:rules}) that are not proved for physical devices, and the live runs used
+procedural role separation under one operator rather than independent third parties
+(Section~\ref{sec:limits}).
 
 \paragraph{Mid-circuit measurement errors and dynamical decoupling.}
 Mid-circuit measurements disturb neighbouring spectator qubits~\citep{Govia2023}, their total
@@ -245,12 +240,12 @@ measured inside circuits can exceed calibration-based predictions by large
 factors~\citep{Hothem2025}; readout correction and mitigation for mid-circuit measurements with
 feed-forward are active topics~\citep{Hashim2025,Koh2026}. In a dynamic-circuit QFT on an IBM
 device, fidelity dropped sharply without dynamical decoupling, and a decoupling sequence that
-leaves the feed-forward interval free of pulses recovered much of it~\citep{Baumer2024QFT}. The
-IBM Sampler documentation, as read on \bgRFiveAccessed{} in this project's platform check
-(\path{r5_context/}), lists the built-in decoupling option of its client-side primitives as
-incompatible with dynamic circuits, so decoupling would have to be written into the circuit. Our
-noise model includes elevated mid-circuit readout errors as sensitivity settings but omits
-measurement-induced phases, crosstalk, leakage and decoupling (Section~\ref{sec:methods}).
+leaves the feed-forward interval free of pulses recovered much of it~\citep{Baumer2024QFT}. Because
+IBM's built-in client-side decoupling option is documented (accessed \bgRFiveAccessed) as
+incompatible with dynamic circuits, decoupling would have to be inserted manually; our live runs
+use no dynamical decoupling or error mitigation, and our baseline noise model omits decoupling
+while probing crosstalk and leakage separately (Sections~\ref{sec:methods}
+and~\ref{sec:hardware:rnine}).
 
 \paragraph{E-values, test martingales and universal inference.}
 A nonnegative supermartingale with initial value one (a test martingale) exceeds $1/\alpha$ with

@@ -28,8 +28,9 @@ Executed three times on IBM Heron~r2 (\Kingston{}, Section~\ref{sec:hardware:liv
 behaved as designed in both failure and certification modes:
 \begin{enumerate}
 \item The initial execution (\hwaUsageTot~s) stopped cleanly at Gate~A on patch $(\hwbPlacement)$
-  with the target seal closed when $|2\rangle$ leakage pushed the key-free control marginal above
-  its qubit-only envelope ($c_b[0]=\hwaAKfCbZero>\vffKfOldCbZeroMax$).
+  with the target seal closed when unmodelled control-register bias (consistent with qutrit
+  $|2\rangle$ leakage or asymmetric readout/reset errors) pushed the key-free control marginal
+  above its qubit-only envelope ($c_b[0]=\hwaAKfCbZero>\vffKfOldCbZeroMax$).
 \item After freezing a targeted amendment updating only the key-free envelope and pre-job
   thresholds before any target data existed, \hwbNCertOk/\hwbNTargets{} blind targets were
   certified correctly with zero false certifications ($p=\hwbRandP$, \hwbUsageTot~s), though Job~A
@@ -37,8 +38,10 @@ behaved as designed in both failure and certification modes:
 \item A zero-modification prospective confirmatory replication (byte-identical rules and code;
   \hwcUsageTot~s) on a physically disjoint qubit patch $(\hwcPlacement)$ in a fresh calibration
   cycle again certified \hwcNCertOk/\hwcNTargets{} blind targets correctly with zero false
-  certifications ($p=\hwcRandP$, \hwcTgtGuardFlags{} guard flags) while clearing even the
-  unamended key-free envelope by \hwcKfMarginOld{} ($c_b[0]=\hwcAKfCbZero$).
+  certifications ($p=\hwcRandP$, \hwcTgtGuardFlags{} guard flags) while clearing both the unamended
+  key-free envelope by \hwcKfMarginOld{} ($c_b[0]=\hwcAKfCbZero$) and all unamended pre-job
+  thresholds (\hwcPreRFiveCount/\hwcPreRSixCount/\hwcPreRSevenCount{} vs
+  \hwaPreRFiveThr/\hwaPreRSixThr/\hwaPreRSevenThr).
 \end{enumerate}
 Across both completed blind campaigns, \hwTotalCertTargets/\hwTotalCertTargets{} targets were
 certified correctly with zero false certifications (union-bounded cumulative FWER \hwTwoCampFwer{}

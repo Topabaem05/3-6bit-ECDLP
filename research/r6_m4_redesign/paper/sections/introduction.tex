@@ -94,7 +94,7 @@ protocol yields five contributions:
   pre-submission ISA audits, fail-closed analyst isolation, and hard per-job QPU caps summing to
   \vfdWorstCapSum~s ($\le\vfdHardCap$~s) protect the run. Out-of-model simulations (four-axis
   coherent, crosstalk, drift, and heterogeneity Monte Carlo, qutrit $|2\rangle$ leakage, and
-  in-measurement relaxation \texttt{SPEC+}) show that calibrated pre-job probes
+  in-measurement relaxation) show that calibrated pre-job probes
   (\texttt{R4}--\texttt{R7}) and deadzone-free guards eliminate localized readout-discriminator
   false certifications (\rtenLocRepNew/\rtenMcTot{} in four-axis MC;
   \vfdGuardsStressPost/\vfdGuardsStressTot{} in stress) while preserving positive \Hdirect{}
@@ -104,7 +104,8 @@ protocol yields five contributions:
 \item \textbf{Three live hardware executions on IBM Heron~r2, including an unmodified prospective
   confirmatory replication (Section~\ref{sec:hardware:live}).} On \Kingston{}, the initial frozen
   execution (\hwaUsageTot~s) stopped cleanly at Gate~A on qubit patch $(\hwbPlacement)$ when
-  $|2\rangle$ leakage pushed \texttt{KF} $c_b[0]=\hwaAKfCbZero$ above its qubit-only envelope
+  control-register bias (consistent with qutrit $|2\rangle$ leakage or asymmetric readout/reset
+  errors) pushed \texttt{KF} $c_b[0]=\hwaAKfCbZero$ above its qubit-only envelope
   (\vffKfOldCbZeroMax), keeping the assignment seal closed. After freezing a targeted amendment
   that adjusted only the \texttt{KF} envelope and pre-job thresholds before any target data
   existed, \hwbNCertOk/\hwbNTargets{} blind targets were certified correctly ($p=\hwbRandP$,
@@ -112,8 +113,9 @@ protocol yields five contributions:
   zero-modification prospective confirmatory replication (byte-identical statistical rules and
   protocol; \hwcUsageTot~s) on a physically disjoint qubit patch $(\hwcPlacement)$ in a fresh
   calibration cycle again certified \hwcNCertOk/\hwcNTargets{} blind targets correctly with zero
-  false certifications ($p=\hwcRandP$, \hwcTgtGuardFlags{} guard flags), clearing even the
-  unamended \texttt{KF} envelope by \hwcKfMarginOld{} ($c_b[0]=\hwcAKfCbZero$). All three runs
+  false certifications ($p=\hwcRandP$, \hwcTgtGuardFlags{} guard flags), clearing both the
+  unamended \texttt{KF} envelope by \hwcKfMarginOld{} ($c_b[0]=\hwcAKfCbZero$) and all unamended
+  pre-job thresholds. All three runs
   together consumed \hwAllCumUsage~s of the \hwAccountLimit~s free-tier allowance
   (\hwAllCumRemaining~s remaining).
 \end{enumerate}

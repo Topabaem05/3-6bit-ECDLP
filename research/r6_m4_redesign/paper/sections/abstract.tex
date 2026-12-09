@@ -28,7 +28,8 @@ $r\le\rnrFrMaxROpt$ (or $r\le\rnrFrMaxRCStar$ with verified blocks).
 
 We execute the frozen protocol three times on IBM Heron~r2 (\Kingston{}). First, the initial
 hardware execution (\hwaUsageTot~s QPU time) stopped cleanly at Gate~A on qubit patch
-$(\hwbPlacement)$ because $|2\rangle$ leakage pushed the key-free control marginal
+$(\hwbPlacement)$ because unmodelled control-register bias (consistent with qutrit $|2\rangle$
+leakage or asymmetric readout/reset errors) pushed the key-free control marginal
 $c_b[0]=\hwaAKfCbZero$ above its qubit-only envelope (\vffKfOldCbZeroMax), leaving the target
 assignment sealed. Second, after freezing a targeted amendment that updated only the key-free
 envelope and pre-job thresholds before any target data existed (\hwbUsageTot~s),
@@ -38,8 +39,9 @@ Third, a zero-modification prospective confirmatory replication (\hwcUsageTot~s;
 cumulative across all three runs out of \hwAccountLimit~s) on a physically disjoint qubit patch
 $(\hwcPlacement)$ in a fresh calibration cycle again certified \hwcNCertOk/\hwcNTargets{} blind
 targets correctly with zero false certifications ($p=\hwcRandP$, \hwcTgtGuardFlags{} guard flags)
-while clearing even the unamended key-free envelope by \hwcKfMarginOld{} ($c_b[0]=\hwcAKfCbZero$).
-Important scope limits apply: one operator maintained procedural and cryptographic role
-separation, the theorem's data-law assumptions are not proved for physical devices, and the
-circuits are dynamic-circuit benchmarks on an \numGroupOrder-element group, not cryptanalysis.
+while clearing both the unamended key-free envelope by \hwcKfMarginOld{} ($c_b[0]=\hwcAKfCbZero$)
+and every unamended pre-job threshold. Important scope limits apply: one operator maintained
+procedural and cryptographic role separation, the theorem's data-law assumptions are not proved
+for physical devices, and the circuits are dynamic-circuit benchmarks on an \numGroupOrder-element
+group, not cryptanalysis.
 \end{abstract}

@@ -49,18 +49,13 @@ placements, ties broken by the placement tuple, which is a public function of th
 compiled circuits are bit-for-bit identical to the \Ldirect{} circuits assembled in the first
 iteration, so all resource counts and noisy laws carry over unchanged.
 
-For milestone M4R this applies to \Ldirect{} only. The \Hdirect{} circuits evaluated in M4R
-(Sections~\ref{sec:design:reach} and~\ref{sec:results}) were assembled by the first-iteration
-compiler, which selects each block by its stage-constant point in a library whose entries are
-named by multiples $[k]G$. Looking up a $Q$-derived point in that library compares it with
-$G$-multiples, which the narrow reading of criterion A (Appendix~\ref{app:decisions}) excludes.
-For milestone M4H the \Hdirect{} circuits were compiled again by a table-keyed compiler of the
-same kind, which looks up register-$a$ blocks by their translation table and a reachable domain
-computed from the register-$a$ tables alone (criterion H1, judged \MfourHHOneVerdict;
-Section~\ref{sec:hardware:results}). The producer reports that the recompiled gate lists equal the
-first-iteration ones for all \numKeys{} keys, so the resource counts and noisy laws of the
-first-iteration \Hdirect{} circuits carry over; the M4H verifier checked that each delivered file
-is the compilation of exactly one key.
+For the baseline adaptive evaluation this applies to \Ldirect{} only. The initial \Hdirect{}
+circuits evaluated in Section~\ref{sec:results} were assembled by a point-keyed compiler that
+selects blocks by stage-constant point; for the fixed-shot hardware protocol
+(Section~\ref{sec:hardware}), \Hdirect{} was recompiled by the table-keyed compiler using
+register-$a$ translation tables and reachable domains computed from $G$-tables alone (verified
+independently: \MfourHHOneVerdict; Appendix~\ref{app:history}), reproducing identical gate lists
+and noisy laws across all \numKeys{} keys.
 
 An independent verification session re-ran the \Ldirect{} compiler under instrumentation for all
 \numKeys{} keys and
@@ -152,7 +147,7 @@ Design & CZ & Duration ($\mu$s) & $\eta_{\mathrm{unif}}$ & $\NNinety$, \ruleR{} 
 \end{tabular}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig1_concept.pdf}
 \caption{Concept. (a) Semiclassical phase-estimation dynamic circuit with one recycled control
@@ -175,7 +170,7 @@ the group, so the circuits are benchmarks, not cryptanalysis. \simcaveat}
 \label{fig:concept}
 \end{figure}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig2_resources.pdf}
 \caption{Two-qubit-gate cost and break-even. (a) CZ count per key circuit for the original

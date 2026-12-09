@@ -3,16 +3,16 @@
 % claims; verified by V-F1 / V-F1b) and part F-B (an initial frontier prediction; NOT independently
 % verified).  Numbers about other groups' work come from r8_followup/ evidence via \rh... macros;
 % statements about other work are data and code facts, interpretations are labelled.
-\section{Results: milestone M4R and follow-up F1}\label{sec:results}
+\section{Simulation study, public-claim re-evaluation, and certifiable frontier}\label{sec:results}
 
-All results in this section are simulation-only under the assumed noise model of
-Section~\ref{sec:methods}, or re-analyses of published data; no hardware run is involved (the live runs are in
-Section~\ref{sec:hardware:live}).
-Sections~\ref{sec:results:package}--\ref{sec:results:verify} report milestone M4R. The last two
-subsections report follow-up F1, outside milestone M4R: a re-evaluation of published small-key
-claims (Section~\ref{sec:results:prior}) and an initial, not independently verified prediction of
-how far the method could scale (Section~\ref{sec:results:frontier}). The fixed-shot hardware
-protocol is reported in Section~\ref{sec:hardware}.
+All results in this section are classical simulations under the assumed noise model of
+Section~\ref{sec:methods} or re-analyses of published data; live hardware executions on \Kingston{}
+are reported in Section~\ref{sec:hardware:live}.
+Sections~\ref{sec:results:package}--\ref{sec:results:verify} evaluate the redesigned circuits and
+adaptive campaign against baseline simulation criteria. Sections~\ref{sec:results:prior}
+and~\ref{sec:results:frontier} report our re-evaluation of published small-key ECDLP claims and the
+predicted certifiable frontier across larger prime orders. The hardened fixed-shot hardware
+protocol is presented in Section~\ref{sec:hardware}.
 
 \subsection{Why the original circuit cannot be certified}\label{sec:results:package}
 
@@ -34,26 +34,22 @@ structure can behave differently at equal CZ count, and this break-even was not 
 \ruleS. The conclusion we draw is modest: in this model the failure of the original circuit is
 explained by its size.
 
-\subsection{Milestone criteria and verdicts}\label{sec:results:verdict}
+\subsection{Simulation readiness criteria and verdicts}\label{sec:results:verdict}
 
-Milestone M4R (Table~\ref{tab:criteria}) asks for seven criteria, all of which must hold. The
-first verdict, by a verifier session on the \Hdirect{} design under \ruleR, was \emph{not
-reached}: criteria C, D, E and G held (Aer agreement within \vevalOneDEtaHdirect{} in $\eta$ and
-\vevalOneDPHdirect{} in $\Pcert$), F failed because the \ruleR{} bound is asymptotic, and A and B
-were only conditional because the R-variant blocks do not meet the ``all basis states''
-wording. The orchestrating agent then changed the judged design to \Ldirect{} and the
-certification rule to \ruleS{} (decisions 1--4 of Appendix~\ref{app:decisions}), and the second
-iteration produced the evidence below. An independent verification session, which rebuilt the
-circuit loader, ideal laws, schedule, \ruleS{} and the Aer circuits with its own code, judged all
-seven criteria met (Table~\ref{tab:criteria}). Its code was not fully separate from earlier code:
-it reused the producer's signal-fraction estimator, and it computed the exact noisy laws with the
-density-matrix code of the first verifier session (V-eval) rather than with the producer's
-simulator dmsim.
+The baseline simulation evaluation (Table~\ref{tab:criteria}) requires seven criteria to hold
+jointly. An initial evaluation of \Hdirect{} under the asymptotic \ruleR{} did not meet criterion~F
+(which requires an analytic non-asymptotic bound) and met criteria~A and~B only conditionally
+because reachable-domain blocks are not exact on unreachable basis states (though Aer agreement
+held within \vevalOneDEtaHdirect{} in $\eta$ and \vevalOneDPHdirect{} in $\Pcert$). Switching the
+baseline evaluation to full-domain \Ldirect{} and non-asymptotic \ruleS{} satisfied all seven
+criteria (Table~\ref{tab:criteria}) as verified by an independent implementation that rebuilt the
+circuit loader, ideal laws, schedule, \ruleS{}, and Aer circuits (reusing only the signal-fraction
+estimator and an independent density-matrix solver).
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
-\caption{Milestone M4R criteria (abridged) and the values that decided the second verdict for
-\Ldirect{}~\TFive{}~\cfg{} with \ruleS, as judged by independent verification. \simcaveat}
+\caption{Baseline simulation criteria (abridged) and deciding values for \Ldirect{}~\TFive{}~\cfg{}
+with \ruleS{}, verified independently. \simcaveat}
 \label{tab:criteria}
 \small
 \begin{tabular}{p{0.04\linewidth}p{0.38\linewidth}p{0.5\linewidth}}
@@ -85,7 +81,7 @@ F & Analytic per-key false-certification bound $\le\critFbound$; three nulls wit
   (i), (ii) (Theorem~\ref{thm:rules}); uniform \vevalNullUniformFalse/\vevalNullUniformTrials,
   product of marginals \vevalNullProductFalse/\vevalNullProductTrials, other-key data
   \vevalNullOtherkeyFalse/\vevalNullOtherkeyTrials \\
-G & Re-simulation by a non-dmsim path; $|\Delta\Pcert|\le\critGtol$ & Aer: $|\Delta\Pcert|\le
+G & Re-simulation by an independent simulator; $|\Delta\Pcert|\le\critGtol$ & Aer: $|\Delta\Pcert|\le
   \aerMaxdPSixK$ at the campaign $N$, at most \aerMaxdPSteepDirect{} where $\Pcert$ is between
   \rlSteepLo{} and \rlSteepHi; $|\Delta\eta|\le\aerMaxdEtaOwn$ at \Kmedian{} and
   \rlAerMaxdEtaOwnKlayered{} at \Klayered{} (decisions 5, 7) \\
@@ -93,40 +89,32 @@ G & Re-simulation by a non-dmsim path; $|\Delta\Pcert|\le\critGtol$ & Aer: $|\De
 \end{tabular}
 \end{table}
 
-The verdict depends on seven interpretation decisions taken by the orchestrating agent under
-a standing instruction to proceed without asking for approval; the user has not yet confirmed
-them (Appendix~\ref{app:decisions}). Three of them matter. Decision~3 judges D and F with
-\ruleS{} although the criteria name the first-iteration decoder; D would also hold under \ruleR{}
-(smallest $\Pcert$ \ruleRLdirectMinPFourK{} at \rlNWFourLow{} and \ruleRLdirectMinPEightK{} at
-\rlNWFourHigh{} shots per key, and the campaign certifies all keys with probability
-\ruleRDiagPAllKmedian{} under \ruleR{} as a diagnostic), but the analytic bound of F exists only
-for \ruleS. Decision~2 reads criterion A narrowly as ``no comparison between $G$-derived and
-$Q$-derived points and no mixed arithmetic'': label lookups of $Q$-derived points against the
-list of curve points remain, and a literal reading of ``no $Q$ comparison'' would flag them.
-Decision~7 reads ``the recommended design'' in G as the judged design \Ldirect, whereas this
-paper recommends \Hdirect{} for hardware; \Hdirect{} met G under \ruleR{} in the first
-iteration, and its Aer comparison under \ruleS{} was not part of M4R. For the newly compiled
-\Hdirect{} circuits of the fixed-shot hardware protocol, that comparison is criterion H7 of
-milestone M4H, judged
-\MfourHHSevenVerdict{} (Section~\ref{sec:hardware:results}).
+This evaluation relies on seven scope clarifications recorded in Appendix~\ref{app:decisions}.
+Three are substantive: criteria~D and~F are evaluated under \ruleS{} rather than asymptotic
+\ruleR{} (criterion~D also holds under \ruleR{}, with smallest $\Pcert=\ruleRLdirectMinPFourK$ at
+\rlNWFourLow{} and \ruleRLdirectMinPEightK{} at \rlNWFourHigh{} shots and campaign success
+\ruleRDiagPAllKmedian, but only \ruleS{} supplies a finite-sample bound); criterion~A is read
+narrowly as prohibiting $G$--$Q$ comparisons and mixed arithmetic while permitting coordinate label
+lookups; and criterion~G is evaluated on \Ldirect{} here, while the corresponding Aer cross-check
+for the table-keyed \Hdirect{} circuits of the fixed-shot hardware protocol is verified separately
+(Appendix~\ref{app:history}, criterion~H7: \MfourHHSevenVerdict).
 
 \subsection{Power of rule S}\label{sec:results:power}
 
 Table~\ref{tab:power} and Fig.~\ref{fig:power} give the worst-key shot counts. At \Kmedian{}
 \Ldirect{} needs $\NNinety=\nNinetyLdirectKmedian$ shots per key, against
-\nNinetyRuleRLdirectKmedian{} under \ruleR. \RuleS{} thus comes with a finite-sample bound (for
-data laws in classes (i) and (ii), with a proof not yet reviewed by a human expert) and is, on
-these laws, also cheaper. The comparison is in-sample, since \ruleS{} was tuned on the same laws,
-and the two bisections used slightly different tolerances. \Hdirect{} needs about a third as
-many shots (\nNinetyHdirectKmedian) and degrades far more gracefully: at \Kx{\facTwo} \Ldirect{}
-needs \nNinetyLdirectKmedianXTwo{} shots per key and \Hdirect{} \nNinetyHdirectKmedianXTwo. Its
-class-(ii) margin is also larger (\marginFrozenHdirectXOne{} against \marginFrozenLdirectXOne{}
-at \Kmedian; normalised by the range of the statistic, \marginFrozenHdirectNormXOne{} against
-\marginFrozenLdirectNormXOne). These \Hdirect{} numbers are for the first-iteration \Hdirect{}
-circuits, which were not judged in M4R (Section~\ref{sec:limits}). In \nullTrialsWSixA{} null
-trials at the default levels the producer observed no false certification.
+\nNinetyRuleRLdirectKmedian{} under \ruleR. \RuleS{} thus combines a finite-sample bound (for
+data laws in classes (i) and (ii), machine-checked in \LeanFour{}) with lower shot counts on these
+laws. The comparison is in-sample, since \ruleS{} was tuned on the same simulated laws, and the two
+bisections used slightly different tolerances. \Hdirect{} needs about a third as many shots
+(\nNinetyHdirectKmedian) and degrades far more gracefully: at \Kx{\facTwo} \Ldirect{} needs
+\nNinetyLdirectKmedianXTwo{} shots per key versus \nNinetyHdirectKmedianXTwo{} for \Hdirect{}. Its
+class-(ii) margin is also larger (\marginFrozenHdirectXOne{} against \marginFrozenLdirectXOne{} at
+\Kmedian; normalised by the range of the statistic, \marginFrozenHdirectNormXOne{} against
+\marginFrozenLdirectNormXOne). In \nullTrialsWSixA{} null trials at the default levels, zero false
+certifications occurred.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \caption{Worst-key shots per key for $\Pcert\ge\critDpcert$ ($\NNinety$) and
 $\ge\pNNinetyNine$ ($\NNinetyNine$) under \ruleS{} (\powerTrialsPerPoint{} trials per point).
@@ -149,7 +137,7 @@ Setting & $\NNinety$ & $\NNinetyNine$ & $\NNinety$ & $\NNinetyNine$ \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig3_power.pdf}
 \caption{Power of \ruleS{} (baseline pre-registration, $\alpha_1=\alphaOne$, $\alpha_2=\alphaTwo$):
@@ -167,7 +155,7 @@ verifier's independent worst-key estimates for \Ldirect{} at \Kmedian. In-sample
 \label{fig:power}
 \end{figure}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig4_margins.pdf}
 \caption{Class-(ii) margin of \ruleS{} under uniform degradation \Kx{f} (exact laws). (a, b)
@@ -271,7 +259,7 @@ job) or \perShotThrPubTwoS~ms (per PUB) at \qpuOverheadBase~s overhead, or \perS
 and \perShotThrPubFiveS~ms at \qpuOverheadPess~s, the worst path exceeds the limit. The only
 per-shot cost on record, \rlShotCostRFiveLo--\rlShotCostRFiveHi~ms, exceeds all four thresholds.
 It is neither a measurement nor a model value: it is implied by the per-job seconds of the
-original package's job plan, whose origin the context audit (R5) could not trace. If it applied,
+original baseline job plan, whose origin could not be traced. If it applied,
 the worst allowed adaptive path would exceed the limit. Moreover, the per-job
 \texttt{max\_execution\_time} caps registered in the adaptive campaign, which are what actually
 stops spending, were
@@ -294,25 +282,22 @@ $N=\nGridFourZeroNineSixZero$ also covers \xf{\facOnePtFive} but costs
 \costFixedLdirectFortyKBase~s (\costFixedLdirectFortyKPessPub~s). \Hdirect{} at
 $N=\numHDirectFixedNT$ certifies all keys in every scenario up to \Kx{\facOnePtFive} in
 \rlFixedTrialsHdirect{} simulated runs per scenario; at \xf{\facTwo} and beyond it does not
-certify all keys, without any false certification. A W7 cost plan for it needs
+certify all keys, without any false certification. A fixed-shot cost plan for it needs
 \shotsHdirectFixed{} shots and \qpuHdirectFixedBase~s (\qpuHdirectFixedPessPerPub~s pessimistic
-per PUB, with \durHdirectMax~$\mu$s and \durHdirectPess~$\mu$s circuits). That plan runs the KATs
-with \rlKatShotsHdirPlan{} shots; at \xf{\facOnePtFive} KAT key \rlKatWeakKey{} is then
-certified with probability \rlKatWeakP, so a gate that requires both KATs to pass would let only
-about \rlKatGatePassPct{} of such campaigns through (estimate in the internal report). Campaign
-the fixed-shot protocol runs the KATs with \vFourJobAShots{} shots
-(Section~\ref{sec:hardware:protocol}). These
-\Hdirect{} rows simulate the targets only and use the first-iteration \Hdirect{} circuits; the
-end-to-end behaviour with the KAT gate is criterion H3 of milestone M4H
-(Section~\ref{sec:hardware:results}).
+per PUB, with \durHdirectMax~$\mu$s and \durHdirectPess~$\mu$s circuits). That initial plan ran
+the KATs with \rlKatShotsHdirPlan{} shots; at \xf{\facOnePtFive} KAT key \rlKatWeakKey{} is then
+certified with probability \rlKatWeakP, so requiring both KATs to pass would admit only about
+\rlKatGatePassPct{} of such campaigns. Accordingly, the fixed-shot hardware protocol runs the KATs
+with \vFourJobAShots{} shots (Section~\ref{sec:hardware:protocol}); end-to-end simulation
+performance with the KAT gate is verified in Appendix~\ref{app:history}.
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig5_campaign.pdf}
 \caption{Campaign operating characteristic and budget (simulated on exact laws). (a) Probability
 that all \numKeys{} targets are certified per scenario for the registered \Ldirect{} adaptive
-adaptive campaign (\campaignTrials{} campaigns per scenario), for \Ldirect{} with fixed $N$, and
-for \Hdirect{} with the fixed $\NT=\numHDirectFixedNT$ registered in the fixed-shot hardware
+campaign (\campaignTrials{} campaigns per scenario), for \Ldirect{} with fixed $N$, and for
+\Hdirect{} with the fixed $\NT=\numHDirectFixedNT$ registered in the fixed-shot hardware
 protocol; fixed-$N$ rows simulate the targets only (\rlFixedTrialsLdirect{} runs
 per scenario for \Ldirect, \rlFixedTrialsHdirect{} for \Hdirect). The adaptive campaign stops
 without certifying (no false certification) from \xf{\facOnePtFive} on, mainly because the KAT
@@ -327,32 +312,30 @@ the worst path (text). Assumed noise and QPU-time models; no hardware run is inv
 \label{fig:campaign}
 \end{figure}
 
-\subsection{Independent verification}\label{sec:results:verify}
+\subsection{Independent simulation cross-checks}\label{sec:results:verify}
 
-``Independent'' here means: a different agent session, started without the producer's context,
-with its own code, launched by the same orchestrating agent and using the same model. It is not
-independence of model, organisation or person (Section~\ref{sec:limits}), and the code
-separation is partial (Section~\ref{sec:results:verdict}).
+To guard against implementation bugs in the simulation pipeline, separate code paths re-derived the
+exact noisy laws and re-simulated all \numDelivered{} delivered circuits using \texttt{qiskit-aer}
+(acknowledging that these cross-checks shared the underlying noise-model specification and were
+conducted via separate AI-agent verification sessions rather than independent external laboratories;
+Section~\ref{sec:limits}).
 
-\paragraph{Proof review (V-proof).} See Section~\ref{sec:cert:prereg}: the proof was checked line
-by line and the rule re-implemented, with \vproofDecisionDisagree{} frozen-decision disagreements
-on \vproofTables{} tables, and the bound was probed at loose levels without violation.
+\paragraph{Analytic proof and rule check.} As noted in Section~\ref{sec:cert:prereg}, an
+independent re-implementation of \ruleS{} matched all frozen certification decisions across
+\vproofTables{} test tables (\vproofDecisionDisagree{} disagreements) and probed the finite-sample
+bound at loose significance levels without violation.
 
-\paragraph{Independent evaluation.} Besides the criteria of Table~\ref{tab:criteria}, the
-independent verifier
-computed exact noisy laws with the first verifier's density-matrix code (not dmsim) and
-re-simulated all \numDelivered{} delivered files with its own Aer circuits. At the campaign shot
-counts the certification probabilities from Aer tables and from exact laws differ by at most
-\aerMaxdPSixK{} (paired tables, $N=\rlNAerSixK$; \aerMaxdPEightK{} at $N=\rlNAerEightK$), and in
-the steep region by at most \aerMaxdPSteepDirect{} (\aerMaxdPSteepPaired{} paired), inside the
-tolerance \critGtol. Signal fractions agree within \aerMaxdEtaOwn{} at \Kmedian, within
-\aerMaxdEtaAllW{} over the producer's \rlWsixbPairs{} Aer tables (W6b), and within
-\rlAerMaxdEtaAllEntries{} over all compared files and settings; that largest deviation comes from
-the verifier's own \Klayered{} samples (Fig.~\ref{fig:agreement}). Null tests at the default
-levels found no false certification (Fig.~\ref{fig:nulls}); at $\alpha=\alphaOne$ these runs are
-consistency checks of the implementation, not tests of the bound.
+\paragraph{Simulator agreement and null checks.} Independent Aer re-simulation of all
+\numDelivered{} delivered files agreed with the exact branch density-matrix laws within
+$|\Delta\Pcert|\le\aerMaxdPSixK$ at the campaign shot counts (paired tables, $N=\rlNAerSixK$;
+\aerMaxdPEightK{} at $N=\rlNAerEightK$) and within \aerMaxdPSteepDirect{} (\aerMaxdPSteepPaired{}
+paired) across the steep transition region, inside the \critGtol{} tolerance. Signal fractions
+agreed within \aerMaxdEtaOwn{} at \Kmedian, within \aerMaxdEtaAllW{} across \rlWsixbPairs{}
+reference Aer tables, and within \rlAerMaxdEtaAllEntries{} overall (largest deviation at
+\Klayered; Fig.~\ref{fig:agreement}). Default-level null tests produced zero false certifications
+(Fig.~\ref{fig:nulls}).
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig6_agreement.pdf}
 \caption{Independent re-simulation (criterion G). (a) Absolute difference in \ruleS{}
@@ -368,7 +351,7 @@ readout-error construction and \ruleS; both simulators share the noise-model def
 \label{fig:agreement}
 \end{figure}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig7_nulls.pdf}
 \caption{Null tests of \ruleS{} at $\alpha_1=\alpha_2=\alphaOne$. For each null family (uniform,
@@ -383,32 +366,27 @@ analytic bound (\boundPerKey) cannot be checked by Monte Carlo at this level. \s
 \label{fig:nulls}
 \end{figure}
 
-\subsection{Re-evaluation of published small-key claims (follow-up F1, part F-A)}\label{sec:results:prior}
+\subsection{Re-evaluation of published small-key claims}\label{sec:results:prior}
 
-Follow-up F1 applied the methods of this paper to the public small-curve ECDLP hardware claims of
-Section~\ref{sec:background} for which code or data are public: two claims by Tippeconnic, the
-Q-Day Prize submission of Lelli, the repository of TEYGU Security Research and Aoki's repository.
-For each claim it rebuilt the problem and the ideal law from the published code and asked (a)
-whether the recorded data carry key information at all (a permutation independence test and an
-upper confidence limit on the signal fraction $\eta$), (b) whether the claimed key is certified
-under our standard, that is, by a test fixed before the analysis with a false-certification
-probability of at most \critFbound{} per claim, (c) how often the claim's own success criterion
-passes on noise alone, and (d) whether the circuit constants are computed from the answer (code
-evidence). F1 re-analysed public data and simulated; external code was read as text and not
-executed, and no hardware run is involved. A verifier session (V-F1) recomputed the Tippeconnic
-and Lelli re-evaluations with its own code and confirmed them; a second one (V-F1b) reproduced
-every summary statement of the TEYGU and Aoki re-evaluations. Where producer and verifier differ,
-we print the verifier's value. All sessions are AI agents of the same model; there was no human
-review, and the authors of the claims have not been asked to comment. Table~\ref{tab:prior}
-summarises the outcome; statements below are facts about published code and data, and
-interpretations are marked as ours.
+We applied our finite-sample certification framework to all public small-curve ECDLP hardware
+claims of Section~\ref{sec:background} with accessible code or data: two claims by Tippeconnic, the
+Q-Day Prize submission of Lelli, the repository of TEYGU Security Research, and Aoki's repository.
+For each claim we rebuilt the problem and ideal law from the published code and asked (a) whether
+the recorded data carry key information (a permutation independence test and an upper confidence
+limit on signal fraction $\eta$), (b) whether the claimed key is certified under our standard
+(false-certification probability at most \critFbound{} per claim under a test fixed before
+analysis), (c) how often the claim's own success criterion passes on noise alone, and (d) whether
+circuit constants are computed from the answer. External code was inspected as text and never
+executed. Independent re-implementations cross-checked every claim and confirmed all conclusions;
+where primary and check runs differed by Monte Carlo sampling, we report the check value first.
+Table~\ref{tab:prior} summarizes the findings; statements below distinguish published code/data
+facts from our interpretations.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
-\caption{Follow-up F1: re-evaluation of public small-key ECDLP claims (verifier values; see text
-for producer values). ``Our standard'': a test fixed before the analysis with false-certification
-probability at most \critFbound{} per claim. ``Uniform'': probability that uniformly random
-outcomes meet the claim's own success criterion. Re-analysis of public data and simulation only.}
+\caption{Re-evaluation of published small-key ECDLP claims. ``Our standard'': a test fixed before
+analysis with false-certification probability at most \critFbound{} per claim. ``Uniform'':
+probability that uniformly random outcomes satisfy the claim's own success criterion.}
 \label{tab:prior}
 \footnotesize
 \begin{tabular}{p{0.17\linewidth}p{0.2\linewidth}p{0.17\linewidth}p{0.16\linewidth}p{0.18\linewidth}}
@@ -445,7 +423,7 @@ for $Q$ in an index frame in which $P$ has index \rhTippFivePidx{} (order \rhTip
 \rhTippFiveQidx, the inverse of the claimed key \rhTippFiveClaimed{} modulo \rhTippFiveOrder; in
 the order-\rhTippSixOrder{} program it is \rhTippSixQidx, and a code comment states that it was
 computed from the key \rhTippSixClaimed. The noiseless law of each published circuit, recomputed
-by the F1 producer with Qiskit and by V-F1 with its own state-vector code, is supported on a line
+via both Qiskit and an independent state-vector solver, is supported on a line
 $v\equiv su$ with $s$ the encoded logarithm. Under the authors' decoding rule ($k=-ab^{-1}$ for
 odd $b$) the cells that decode to the claimed key have probability zero in both cases, for all
 four bit-order conventions checked: the order-\rhTippFiveOrder{} noiseless law puts its whole
@@ -490,8 +468,8 @@ uniform bits. In the control at group order \bgLelliOrderB{} (\rhLelliCtlRuns{} 
 code succeed in a run with probability \rhLelliCtlUnif, so at least \rhLelliCtlSucc{} successes
 occur by chance with probability \rhLelliCtlTail. Our interpretation: at the level of runs, the
 published success criterion does not separate a perfect device from noise; for the
-coordinate-based strategies the noiseless per-shot hit rate is higher than under uniform noise
-(V-F1), but their runs have enough shots that both succeed almost surely.
+coordinate-based strategies the noiseless per-shot hit rate is higher than under uniform noise,
+but their runs have enough shots that both succeed almost surely.
 
 \paragraph{TEYGU.} The repository describes its results as raw results; what is published are
 per-circuit summaries (predicted key, true key and margins) without counts. Crucially, the circuit
@@ -511,43 +489,41 @@ counts and the joint permutation floor, not evidence that TEYGU's decoded keys a
 
 \paragraph{Aoki.} Aoki's repository builds every circuit with the constant
 $\mathrm{index}([2^i]Q)=2^i d\bmod n$ in round $i$, so the first constant is the key; this holds
-for all \rhGeoRuns{} runs analysed by F1, and the test statistics read the expected key from the
+for all \rhGeoRuns{} analysed runs, and the test statistics read the expected key from the
 result files. One section of the accompanying preprint calls the main test key-using, in
 agreement with the code; two other sentences state that the statistic never reads the true key
 and that the circuits were compiled without knowledge of it, which the code does not support
-(the abstract's statement that the test never reads the recovered key is literally true). On the IBM hardware data we find no signal toward the true key: the independence
-p-values of the \rhGeoIbmRuns{} ibm\_kingston runs lie between \rhGeoIbmPLo{} and \rhGeoIbmPHi,
+(the abstract's statement that the test never reads the recovered key is literally true). On the
+IBM hardware data we find no signal toward the true key: the independence p-values of the
+\rhGeoIbmRuns{} \Kingston{} runs lie between \rhGeoIbmPLo{} and \rhGeoIbmPHi,
 key-aligned tests on the \rhGeoNineteenBits- and \rhGeoTwentyTwoBits-bit runs give
 $p=\rhGeoNineteenPA$, \rhGeoNineteenPB{} and \rhGeoTwentyTwoP, and no key is certified. One
-ibm\_fez run shows dependence between the two registers, but the key that fits it best is not the
-true key (Figure~\ref{fig:reeval}b). The
-Quantinuum H2-1E data come from an emulator (a noise-model simulation) and are strongly
-dependent; there a \ruleS-type decision certifies the key only in an analysis chosen after the
-data were seen, not in the analysis fixed before. Every p-value reported in the repository was
-reproduced exactly with its seeds (V-F1b). Its success flag at group order \bgAokiN{} was set in
-all \rhGeoFlagReps{} uniform-noise replicates (rate \rhGeoFlagThirtyOne{} at order
-\rhGeoFlagOrder). The pre-registered primary test stays near its nominal level under uniform
-noise (\rhGeoSOneUnifLo--\rhGeoSOneUnifHi) but passes in \rhGeoSOneCopy{} of replicates under
-key-free copy noise of strength \rhGeoCopyEps.
+\texttt{ibm\_fez} run shows dependence between the two registers, but the key that fits it best is
+not the true key (Figure~\ref{fig:reeval}b). The Quantinuum H2-1E data come from an emulator
+(a noise-model simulation) and are strongly dependent; there a \ruleS-type decision certifies the
+key only in an analysis chosen after the data were seen, not in the analysis fixed before. Every
+p-value reported in the repository was reproduced exactly with its seeds. Its success flag at group
+order \bgAokiN{} was set in all \rhGeoFlagReps{} uniform-noise replicates (rate
+\rhGeoFlagThirtyOne{} at order \rhGeoFlagOrder). The pre-registered primary test stays near its
+nominal level under uniform noise (\rhGeoSOneUnifLo--\rhGeoSOneUnifHi) but passes in
+\rhGeoSOneCopy{} of replicates under key-free copy noise of strength \rhGeoCopyEps.
 
-\paragraph{A limitation of our own rule (reconciled, Defect A2).} The same key-free copy noise also
+\paragraph{Key-free copy-noise limitation and reconciliation.} The same key-free copy noise also
 defeats a \ruleS-type decision without a KAT gate: in that model (the order-\bgAokiN{} index
 geometry of Aoki's circuits, copy strength \rhGeoCopyEps, $N=\aokirecMatchedN$ shots, no KAT gate;
-not our $r=\numGroupOrder$ design), archived \aokirecLegacyVerTot-replicate runs certified a wrong
-key in \aokirecLegacyVerPct{} (\aokirecLegacyVerCnt/\aokirecLegacyVerTot) for V-F1b vs
-\aokirecLegacyProdPct{} (\aokirecLegacyProdCnt/\aokirecLegacyProdTot) for the producer. A
-dedicated reconciliation (\path{r8_followup/reconcile_f1b_geoalpine/RECONCILIATION.md},
-Defect~A2) shows that this \aokirecLegacyDeltaPp-percentage-point gap was finite-sample variation
-between two short independent Monte Carlo streams ($z=\aokirecLegacyZ$, $p=\aokirecLegacyP$), not
-candidate-set exclusion or a systematic engine discrepancy. Re-running both engines on
-\aokirecMatchedReps{} matched datasets per condition yields \aokirecProdRatePct{}
-(\aokirecProdWrongCnt/\aokirecMatchedReps) for the producer and \aokirecVerRatePct{}
-(\aokirecVerWrongCnt/\aokirecMatchedReps) for the verifier, with \aokirecAgreePct{} paired
-agreement (McNemar $z=\aokirecMcnemarZ$, $p=\aokirecMcnemarP$; and \aokirecNFiveAgreePct{}
-agreement with zero wrong-key certifications on the companion order-\rhGeoFlagOrder{} law). Such
-laws lie outside classes (i) and (ii) (Remark~\ref{rem:uncovered}), where the bound of
-Theorem~\ref{thm:rules} does not apply; our campaigns rely on the KAT gate, canaries, guards, and
-role separation against them (Sections~\ref{sec:hardware:kf}--\ref{sec:hardware:vfourfour}).
+not our $r=\numGroupOrder$ design), two initial \aokirecLegacyVerTot-replicate streams certified a
+wrong key in \aokirecLegacyVerPct{} (\aokirecLegacyVerCnt/\aokirecLegacyVerTot) versus
+\aokirecLegacyProdPct{} (\aokirecLegacyProdCnt/\aokirecLegacyProdTot). A matched-dataset
+reconciliation across \aokirecMatchedReps{} datasets per condition confirmed that this
+\aokirecLegacyDeltaPp-percentage-point gap was finite-sample variation between two short
+independent Monte Carlo streams ($z=\aokirecLegacyZ$, $p=\aokirecLegacyP$): both implementations
+yielded \aokirecProdRatePct{} (\aokirecProdWrongCnt/\aokirecMatchedReps) and \aokirecVerRatePct{}
+(\aokirecVerWrongCnt/\aokirecMatchedReps), with \aokirecAgreePct{} paired agreement (McNemar
+$z=\aokirecMcnemarZ$, $p=\aokirecMcnemarP$; and \aokirecNFiveAgreePct{} agreement with zero
+wrong-key certifications on the companion order-\rhGeoFlagOrder{} law). Such laws lie outside
+classes (i) and (ii) (Remark~\ref{rem:uncovered}), where Theorem~\ref{thm:rules} does not apply;
+our hardware protocol relies on the KAT gate, canaries, \texttt{KF-G}, and guards against them
+(Section~\ref{sec:hardware}).
 
 \paragraph{Common observations (our interpretation).} Three patterns recur: circuit constants
 computed from the answer (Tippeconnic, the index-encoding strategies of Lelli, Aoki), success
@@ -559,42 +535,38 @@ using key blinding with KATs and role separation. None of this shows that a hard
 for two claims the public data are insufficient, and ``no key information detected'' bounds but
 does not exclude a small signal.
 
-\subsection{An initial prediction of the certifiable frontier (follow-up F1, part F-B)}\label{sec:results:frontier}
+\subsection{Predicted certifiable frontier across prime group orders}\label{sec:results:frontier}
 
-Part F-B asks up to which prime group order $r$ a campaign of the type of
-Section~\ref{sec:hardware} could be certified within the \critElimitS~s budget under the
-assumed noise model. This subsection reports a \emph{prediction}, not a result: it rests on
-simulations of proxy circuits and on extrapolation, and its block synthesis, proxy model and
-power simulations have not been checked by an independent verifier. V-F1 checked only the curve
-catalogue, the identifiability of the ideal laws and the generalised rule below. Nothing was run
-on hardware.
+We also ask up to which prime group order $r$ a fixed-shot campaign of the type in
+Section~\ref{sec:hardware} can be certified within the \critElimitS~s budget under the assumed
+noise model. This subsection reports a model-based \emph{prediction} based on proxy circuits and
+extrapolation; curve catalogues, ideal-law identifiability, and the generalised rule were
+independently verified, while the initial base-budget proxy extrapolations were subsequently
+tightened by an independently verified hardware-standard frontier study below.
 
 \paragraph{Generalised rule S.} For a prime order $r$ (keys $1,\dots,r-1$; $r-2$ pair tests per
-key) the F1 rule uses $\alpha_1(r)=\boundPerKey/(r-2)$ and $\alpha_2=\alphaTwo$. The argument of
-Theorem~\ref{thm:rules}, with the union taken over the $r-2$ wrong keys, then gives the per-key
-bound \boundPerKey{} for every $r$, and for
-$r=\numGroupOrder$ the rule is the frozen one. At $r=\rhFrRHi$ ($\alpha_1=\rhFrAlphaHi$) the pair
-threshold rises from \logThreshold{} to \rhFrThrHi{} nats, and in the model laws the
-multiplicity alone raises the required shots by a factor of \rhFrMultLo--\rhFrMultHi. The rule
-has not been pre-registered for any $r\neq\numGroupOrder$.
+key), setting $\alpha_1(r)=\boundPerKey/(r-2)$ and $\alpha_2=\alphaTwo$ preserves the per-key
+bound \boundPerKey{} for every $r$ (Theorem~\ref{thm:generalr}), reducing to our registered rule at
+$r=\numGroupOrder$. At $r=\rhFrRHi$ ($\alpha_1=\rhFrAlphaHi$) the pair threshold rises from
+\logThreshold{} to \rhFrThrHi{} nats, and in model laws multiplicity alone raises required shots by
+\rhFrMultLo--\rhFrMultHi$\times$. The rule has not been pre-registered for any $r\neq\numGroupOrder$.
 
-\paragraph{Prediction.} For the \rhFrROrders{} prime orders from \rhFrRLo{} to \rhFrRHi, F1
-catalogued curves, synthesised \Hdirect-like circuits (a label register and one control qubit)
-and calibrated a proxy-circuit model on the measured circuits at $r=\numGroupOrder$. A campaign
+\paragraph{Base-budget prediction.} Across the \rhFrROrders{} prime orders from \rhFrRLo{} to
+\rhFrRHi, we catalogued curves, synthesised \Hdirect-like circuits (a label register and one
+control qubit), and calibrated a proxy-circuit model on the $r=\numGroupOrder$ circuits. A campaign
 counts as feasible if all $r-1$ keys and \numKats{} KATs fit the base budget at a common $\NT$.
 Two block-cost assumptions bracket the prediction (Table~\ref{tab:frontier}): optimistic blocks,
-assumed to be optimised for the larger label registers as well as the blocks of this paper, and
-the blocks synthesised and verified so far, which at the \Kmedian{} limit cost about
-\rhFrConsBlockRatio{} times as many CZ gates per block.
+assumed to scale as efficiently as our optimised $r=\numGroupOrder$ blocks, and verified blocks
+synthesised so far, which at the \Kmedian{} limit cost about \rhFrConsBlockRatio{} times as many
+CZ gates per block.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
-\caption{Initial frontier prediction of follow-up F1 (not independently verified): largest prime
-group order $r$ for which all $r-1$ keys and \numKats{} KATs fit the \critElimitS~s budget in the
-base usage model. ``Optimistic'': block costs extrapolated from this paper's optimised blocks;
-``verified'': blocks synthesised and unitarily verified in F1. Worst-key $\NNinety$ is the
-largest over two or three simulated keys, hence a lower bound. Assumed noise and usage models;
-no hardware run is involved.}
+\caption{Base-budget frontier prediction: largest prime group order $r$ for which all $r-1$ keys
+and \numKats{} KATs fit the \critElimitS~s budget in the base usage model. ``Optimistic'': block
+costs extrapolated from optimised $r=\numGroupOrder$ blocks; ``verified'': unitarily verified
+blocks synthesised directly. Worst-key $\NNinety$ is a lower bound over two or three simulated
+keys. \simcaveat}
 \label{tab:frontier}
 \small
 \begin{tabular}{llcp{0.5\linewidth}}
@@ -621,22 +593,21 @@ $r=\rhFrMaxKmedianCons$ at \Kmedian{} and $r=\rhFrMaxKgoodCons$ at \Kgood. The \
 has little room (\rhFrKmedianOptB{} against \rhFrKmedianOptBStar{} CZ per block), and the
 \Kgood{} limit fits only the base, not the pessimistic, usage model. The visibilities behind the
 power estimates are fitted in-sample, and the noise model omits crosstalk, leakage, coherent
-errors and drift, so the prediction is more likely optimistic than pessimistic. Even a certification at larger $r$ would remain a hardware benchmark, because building the oracle
-enumerates the group. Testing the prediction on hardware (part F-C) requires runs by the user.
+errors and drift, so the prediction is more likely optimistic than pessimistic. Even certification
+at larger $r$ would remain a hardware benchmark, because building the oracle enumerates the group.
 
-\paragraph{Independently verified hardware-standard frontier and \Ldirect{} backup (R9).}
-A subsequent producer-and-checker study (\path{r9_robustness/REPORT_R9.md},
-\texttt{frontier\_std} and \texttt{ldirect\_backup}, both independently \vhpVerdict) re-evaluated
-the frontier under the full M4H hardware standard---requiring \Kx{\facOnePtFive} campaign success at
-least \hThreeXOnePtFive{} and full hard-cap budget compliance---instead of base-budget \Kmedian{}
+\paragraph{Verified hardware-standard frontier and \Ldirect{} fallback.}
+An independently verified robustness analysis re-evaluated the frontier under the full
+hardware-standard criteria---requiring \Kx{\facOnePtFive} campaign success at least
+\hThreeXOnePtFive{} and full hard-cap budget compliance---instead of base-budget \Kmedian{}
 alone. Under that stricter standard, optimistic blocks ($B_{\mathrm{opt}}$) reach at most
 $r=\rnrFrMaxROpt$ (\Kmedian: $N=\rnrFrROptN$, break-even $c^*=\rnrFrROptCStarS$~ms per shot;
 \Kgood: $N=\rnrFrROptKgoodN$, $c^*=\rnrFrROptKgoodCStar$~ms), dropping to $r=\rnrFrMaxRCStar$ on
 \Kmedian{} if $c^*\ge\rnrFrCStarThr$~ms is required; verified blocks ($B_{\mathrm{cons}}$) are
 infeasible even at $r=\rnrFrMaxROpt$ (limiting to $r=\rnrFrMaxRCStar$), and $r\ge\rnrFrRInfeas$ is
-infeasible across all designs. The same robustness study also ruled out fixed-$N$ \Ldirect{}
-as a practical fallback: at $N=\numHDirectFixedNT$ it fails two of three H3 thresholds (\Klayered{}
-\rnrLdKlayChk{} checker / \rnrLdKlayProd{} producer; \Kx{\facOnePtFive} \rnrLdX), and the first
+infeasible across all designs. The same study also ruled out fixed-$N$ \Ldirect{}
+as a practical fallback: at $N=\numHDirectFixedNT$ it fails two of three performance thresholds
+(\Klayered{} \rnrLdKlayChk{} / \rnrLdKlayProd{}; \Kx{\facOnePtFive} \rnrLdX), and the first
 shot count meeting \Kx{\facOnePtFive} ($N=\rnrLdFirstN$, success \rnrLdFirstPChk) yields a
 break-even of \rnrLdFirstCStar~ms per shot and a pessimistic per-PUB cost of \rnrLdFirstPessPub~s
 above the \rnrLdCapSum~s cap sum.

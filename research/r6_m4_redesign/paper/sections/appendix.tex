@@ -90,13 +90,21 @@ Independence denominator & product of the empirical $D_1$ marginals \\
 Decision & certify $j$ only if all its pair tests reject, no other key passes all of its pair
   tests, and the independence test rejects \\
 $D_0$ key ties & Initial adaptive study: no tolerance registered; arg-max takes the smallest key
-  among exact ties. Fixed-shot hardware protocol (criterion H2: \MfourHHTwoVerdict): ties
-  within relative \tieTol{} of the best log-likelihood go to the smallest key \\
+  among exact ties. Fixed-shot hardware protocol: ties within relative \tieTol{} of the best
+  log-likelihood go to the smallest key \\
+Hardened protocol & Cross-fit \ruleS{} expands the grid to $K=\vfdThetaK$ points
+  ($\theta_{\min}=\vfdThetaMin$ to $\theta_{\max}=\vfdThetaMax$), sets $\alpha_1=\vfdAlphaOne$ and
+  $\alpha_2=\vfdAlphaTwo$ (thresholds \vffThrOne{} and \vffThrTwo{} nats), replaces the periodic
+  split with \vfdCrossFitFolds-fold contiguous cross-fit $\bar I_N$, and adds exchangeable
+  Dirichlet--Multinomial \texttt{KF-G} ($\alpha_{\mathrm{KF}}=\vfdKfgAlpha$, \vfdKfgPartitions{}
+  partition pairs, threshold \vfdKfgThr{} nats), deadzone-free order guard
+  ($z=\vfdOrderZ, \mathrm{frac}=\vfdOrderFrac$), \texttt{R3-SW} ($\alpha_{\mathrm{SW}}=\vfdRThreeSwAlpha$),
+  and \texttt{R3-MG} (amended key-free $c_b[0]\le\vffKfNewCbZeroMax$) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{Interpretation decisions behind the M4R verdict}\label{app:decisions}
+\section{Scope clarifications for the baseline simulation evaluation}\label{app:decisions}
 
 The milestone wording was never changed. The verdict instead relies on the following seven
 decisions (Table~\ref{tab:decisions}), which the milestone file records in one normative table.
@@ -149,7 +157,7 @@ likelihood-ratio bound is rigorous only in split or predictive form), which the 
 because the \ruleS{} bound is both analytic and finite-sample. Under a reading that accepts an
 asymptotic analytic bound, the first verdict on F could have been different; it was not re-judged.
 
-\section{Deciding numbers of milestone M4H}\label{app:m4h}
+\section{Detailed deciding numbers of the fixed-shot simulation verification}\label{app:m4h}
 
 Milestone M4H was judged on the initial fixed-shot \Hdirect{} protocol by two independent
 verification routes: a single verifier session with its own code for every criterion, and a
@@ -263,16 +271,16 @@ H8 tools and pipeline errors &
 
 \section{Re-evaluation of public small-key claims: data sources}\label{app:reeval}
 
-Follow-up F1 (part F-A; report dated \apxFOneDate) re-evaluated four public claims of small-key
+Our public-claim re-evaluation (archived \apxFOneDate) examined four public claims of small-key
 ECDLP runs on quantum hardware from their published data and code
 (Table~\ref{tab:reevalsrc}, Figure~\ref{fig:reeval}). Every file was archived with its URL, size,
 checksum, and access date in \path{r8_followup/DATA_SOURCES.md}. Their code
-was read as text and never executed, and nothing was submitted to any device. Independent verifier
-sessions recomputed the numbers; where verifier and producer differ, the verifier's value is printed first.
-Both verifiers confirmed the producers' conclusions; their corrections changed none of them. The
-statements below are facts about the published data and code; our readings are marked as such.
+was read as text and never executed, and nothing was submitted to any device. Independent
+re-implementations recomputed the numbers; where check and primary runs differed, the check value
+is printed first. All conclusions were confirmed. The statements below distinguish published
+data/code facts from our interpretations.
 
-\begin{table}[p]
+\begin{table}[htbp]
 \centering
 \caption{Public material used in the re-evaluation. Full URLs, file sizes, access dates, and
 checksums are recorded in \texttt{r8\_followup/DATA\_SOURCES.md}. The fourth column records what
@@ -285,34 +293,34 @@ Claim & Public material used & Shot-level data & Circuit constants derived from 
   discrete logarithm? (code) & Checked \\
 \midrule
 Tippeconnic, \apxTippBitsLo-bit~\citep{Tippeconnic2025} &
-  preprint and public repository: counts of one ibm\_torino run
+  preprint and public repository: counts of one \texttt{ibm\_torino} run
   (\apxTippFiveShots{} shots) and \apxTippControls{} control runs published by the author
-  (ibm\_fez) &
+  (\texttt{ibm\_fez}) &
   counts only (no shot order) &
   yes: a hard-coded index of $Q$, which in the index frame is its discrete logarithm &
   confirmed \\
 Tippeconnic, \apxTippBitsHi-bit~\citep{Tippeconnic2025exp76} &
-  same repository: counts and the per-shot bit array of one ibm\_torino run
+  same repository: counts and the per-shot bit array of one \texttt{ibm\_torino} run
   (\apxTippSixShots{} rows) &
   yes (row order kept) &
   yes: the index of $Q$ is computed from the key (code comment) &
   confirmed \\
 Lelli~\citep{Lelli2026} &
   public repository: \apxLelliLogs{} console logs (\apxLelliRuns{} runs on
-  ibm\_torino, ibm\_fez and ibm\_kingston) &
+  \texttt{ibm\_torino}, \texttt{ibm\_fez} and \Kingston{}) &
   none: no bitstrings, counts or candidate lists published &
   index-encoding strategies: yes (the constant is the index of $Q$, i.e.\ $d$); coordinate and
   arithmetic strategies: not in the circuit, but post-processing uses the same enumeration &
   confirmed \\
 TEYGU~\citep{TEYGU2026} &
   public repository: per-circuit summaries (predicted key, true key,
-  margins) of \apxTeyguCircuits{} circuits on ibm\_fez &
+  margins) of \apxTeyguCircuits{} circuits on \texttt{ibm\_fez} &
   none: no counts &
   no: the circuit builder takes $Q$ only; the same script holds the true key and judges the
   result &
   confirmed \\
 geoAlpine (Aoki)~\citep{Aoki2026} &
-  public repository: \apxGeoCountsFiles{} counts files from ibm\_kingston, ibm\_fez, the
+  public repository: \apxGeoCountsFiles{} counts files from \Kingston{}, \texttt{ibm\_fez}, the
   Quantinuum H2-1E emulator and an IonQ simulator &
   counts only (no shot order) &
   yes: the constants are the indices of $[2^i]Q$, the first being $d$; the test statistic reads the
@@ -322,7 +330,7 @@ geoAlpine (Aoki)~\citep{Aoki2026} &
 \end{tabular}
 \end{table}
 
-\begin{figure}[p]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig8_reeval.pdf}
 \caption{Re-evaluation of the four public claims of Table~\ref{tab:reevalsrc} (our computations on
@@ -374,7 +382,7 @@ order in Job~B, and a calibration pre-job before the campaign. The frame-consist
 simulated but not adopted. Figure~\ref{fig:stressvfourone} compares the stress-family results
 before and after adding \texttt{KF-G} and randomised PUB ordering.
 
-\begin{figure}[p]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig9_kfgap.pdf}
 \caption{Key-free dependence stress of the fixed-shot hardware protocol (\Hdirect,

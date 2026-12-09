@@ -54,9 +54,9 @@ def main():
 
     # ---- Panel (a): 4-axis joint_mc v4.3.2 vs v4.4 ----------------------------------------
     regimes = [
-        ("Screened_Good_H9s", "Screened\nGood (H9s)"),
-        ("Typical_H8", "Typical\n(H8)"),
-        ("Adverse", "Adverse"),
+        ("Screened_Good_H9s", "Screened\nGood"),
+        ("Typical_H8", "Typical\nDay"),
+        ("Adverse", "Adverse\nDay"),
     ]
     n_jmc = int(jmc["campaigns_per_regime"])
     p432_start, p432_succ, p44_start, p44_succ, cond44 = [], [], [], [], []
@@ -113,14 +113,14 @@ def main():
     q_l_eta = float(qlv["designs"]["L-direct"]["aggregate"]["eta_mean"])
 
     oom_rows = [
-        ("R10 Qutrit |2> H-direct (p_leak=3e-3)", q_h_raw, None, fl.ROLE["H-direct"], None,
+        ("Qutrit |2> leakage (H-direct, p=3e-3)", q_h_raw, None, fl.ROLE["H-direct"], None,
          f"{q_h_raw:.3f} raw (KF0 R4 {100*q_kf0_r4:.0f}% STOP; margin +{q_h_margin:.4f})"),
-        ("R10 4-axis H9s cond. P(succ | START)", cond44[0], None, fl.PALETTE["teal"], None,
+        ("4-axis MC screened-good cond. P(succ|START)", cond44[0], None, fl.PALETTE["teal"], None,
          f"{cond44[0]:.3f} (saves {saved_base_good:.1f}/{saved_pess_good:.1f} s QPU)"),
-        ("R9 Hetero H9s (shared-day sel.)*", h9s_p, h9s_ci, fl.PALETTE["blue_main"], None, None),
-        ("R9 Hetero H8 (random day)*", h8_p, h8_ci, fl.PALETTE["blue_secondary"], None, None),
-        (f"R9 Crosstalk plausible (f_eq={xt_plaus_feq:.2f}, x1.5)", xt_plaus_x, None, fl.PALETTE["violet"], None, None),
-        (f"R9 Crosstalk pess. (f_eq={xt_pess_feq:.2f}, x1.5)", xt_pess_x, None, fl.PALETTE["red_strong"], None,
+        ("Device heterogeneity (same-day sel.)*", h9s_p, h9s_ci, fl.PALETTE["blue_main"], None, None),
+        ("Device heterogeneity (random day)*", h8_p, h8_ci, fl.PALETTE["blue_secondary"], None, None),
+        (f"Crosstalk plausible (f_eq={xt_plaus_feq:.2f}, x1.5)", xt_plaus_x, None, fl.PALETTE["violet"], None, None),
+        (f"Crosstalk pessimistic (f_eq={xt_pess_feq:.2f}, x1.5)", xt_pess_x, None, fl.PALETTE["red_strong"], None,
          "0.000 (fail-safe STOP)"),
     ]
 
@@ -212,7 +212,7 @@ def main():
     ax_a.set_ylim(0.0, 1.33)
     ax_a.set_xlim(-0.52, 2.52)
     ax_a.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax_a.set_title("4-axis JointBranchDM: pre-hardening vs hardened protocol", fontsize=13.0, fontweight="bold", pad=10)
+    ax_a.set_title("4-axis simultaneous noise MC: pre-hardening vs hardened", fontsize=12.6, fontweight="bold", pad=10)
     ax_a.legend(loc="upper center", bbox_to_anchor=(0.50, 0.995), fontsize=9.3, ncol=1, frameon=True,
                 facecolor="white", framealpha=0.95, edgecolor=fl.PALETTE["neutral"])
     ax_a.text(0.97, 0.56, f"Hardened: 0/{4 * n_jmc:,} false certs\nacross 4 regimes; 0 R3-MG alerts",
@@ -239,24 +239,24 @@ def main():
         ax_b1.text(x_txt, i, txt, va="center", ha="left", fontsize=9.0, color=fl.PALETTE["grey_3"],
                    bbox=dict(boxstyle="square,pad=0.08", fc="white", ec="none", alpha=0.85), zorder=5)
 
-    # Clean vertical x1 / x1.5 reference lines placed in top header above bars (no bar overlap)
+    # Clean vertical x1 / x1.5 reference lines placed in top header above bars (non-overlapping)
     ax_b1.axvline(0.99, ls="--", lw=1.2, color=fl.PALETTE["grey_2"], zorder=2)
     ax_b1.axvline(0.90, ls=":", lw=1.3, color=fl.PALETTE["grey_2"], zorder=2)
-    ax_b1.text(0.89, -0.60, "x1.5\n(0.90)", ha="right", va="bottom", fontsize=8.2, color=fl.PALETTE["grey_2"],
-               linespacing=0.95, bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none", alpha=0.9), zorder=5)
-    ax_b1.text(1.01, -0.60, "x1\n(0.99)", ha="left", va="bottom", fontsize=8.2, color=fl.PALETTE["grey_2"],
-               linespacing=0.95, bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none", alpha=0.9), zorder=5)
+    ax_b1.text(0.86, -0.72, "0.90", ha="right", va="bottom", fontsize=8.4, color=fl.PALETTE["grey_2"],
+               fontweight="bold", bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none", alpha=0.9), zorder=5)
+    ax_b1.text(1.03, -0.72, "0.99", ha="left", va="bottom", fontsize=8.4, color=fl.PALETTE["grey_2"],
+               fontweight="bold", bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none", alpha=0.9), zorder=5)
 
     ax_b1.set_yticks(y_pos)
-    ax_b1.set_yticklabels([r[0] for r in oom_rows], fontsize=9.8)
+    ax_b1.set_yticklabels([r[0] for r in oom_rows], fontsize=9.6)
     ax_b1.invert_yaxis()
-    ax_b1.set_ylim(len(oom_rows) - 0.35, -1.25)
-    ax_b1.set_xlim(0.0, 2.02)
+    ax_b1.set_ylim(len(oom_rows) - 0.35, -1.20)
+    ax_b1.set_xlim(0.0, 2.08)
     ax_b1.set_xticks([0.0, 0.25, 0.50, 0.75, 1.0])
-    ax_b1.set_xlabel(f"Out-of-model success rate [L-direct qutrit margin {q_l_margin:.4f}, η={q_l_eta:.3f}; 0 false certs]",
-                     fontsize=9.8)
-    ax_b1.set_title("R9 + R10 closure: qutrit |2> leakage (p_leak=3e-3) and 4-axis physics",
-                    fontsize=12.4, fontweight="bold", pad=12)
+    ax_b1.set_xlabel("Out-of-model campaign success rate (0 false certs; L-direct qutrit margin negative)",
+                     fontsize=9.6)
+    ax_b1.set_title("Out-of-model physics: qutrit |2> leakage (p=3e-3), heterogeneity, crosstalk",
+                    fontsize=12.0, fontweight="bold", pad=12)
     fl.panel_label(ax_b1, "(b)", x=-0.42, y=1.06)
 
     # ---- Draw Panel (b) bottom: Localized fault v4.3.2 vs v4.4 ----------------------------
@@ -291,8 +291,8 @@ def main():
 
     fl.add_caveat(
         fig,
-        "Simulation only; nothing was run on hardware. *Partly confirmed tracks (device-clustered 95% CIs on H8/H9s; "
-        "Wilson 95% CIs on panel (a) and localized fault; 360k stress raw = 101,625 -> 0 post-guards).",
+        "Simulated panels (live ibm_kingston runs are reported in Section 8.3). *Device-clustered 95% CIs on heterogeneity "
+        "tracks; Wilson 95% CIs on panel (a) and localized fault (360k stress raw = 101,625 -> 0 post-guards).",
         y=0.01, x=0.02, fontsize=8.6,
     )
 

@@ -397,11 +397,10 @@ def main():
     ax.text(0.5, 1.015, eta_note, transform=ax.transAxes, ha="center", va="bottom", fontsize=11,
             color=fl.PALETTE["grey_2"])
 
-    fl.add_caveat(fig, "Re-analysis of public data and code of other groups (their code was read as text, never "
-                  "executed; we ran nothing on hardware). Null pass rates: our exact computations or Monte Carlo "
-                  "under the stated nulls.\nStatements about their work are facts about their published data and "
-                  "code. 'Not testable' means that the public material cannot show a signal, not that there was "
-                  "none.", y=0.005, x=0.012)
+    fl.add_caveat(fig, "Re-analysis of public data and code of other groups (their code was read as text and never "
+                  "executed). Null pass rates: exact computations or Monte Carlo under the stated nulls.\n"
+                  "Statements reflect published data and code. 'Not testable' means the public archive cannot "
+                  "establish a signal, not that none was present.", y=0.005, x=0.012)
     outs = fl.finalize_figure(fig, PAPER / "figures" / NAME, formats=["png", "pdf"], dpi=300)
 
     nontriv = [vv[0] for _g, _l, vv, _p, k in rows_a if k == "their" and len(vv) == 1 and 0.01 < vv[0] < 0.999]

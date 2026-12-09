@@ -113,8 +113,8 @@ def main():
     handles = [Patch(facecolor=COL[j], edgecolor="white", label=JOB_LABEL[j]) for j in COL]
     handles.append(Patch(facecolor="white", edgecolor=COL["P2"], hatch="///", label="P2 reserve above its cap"))
     ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(-0.02, -0.12), ncol=4, fontsize=11.5)
-    fl.add_caveat(fig, f"Arithmetic on baseline and hardened (uniform shots, c* = {c_star:.3f} ms/shot) "
-                  "caps; the R5 cost model behind them is an assumption. Nothing was submitted to IBM.", y=-0.1, x=0.02)
+    fl.add_caveat(fig, f"Budget arithmetic on baseline and hardened (uniform shots, c* = {c_star:.3f} ms/shot) "
+                  "caps under the assumed QPU-time model; measured live ibm_kingston QPU times are in Section 8.3.", y=-0.1, x=0.02)
     outs = fl.finalize_figure(fig, PAPER / "figures" / NAME, formats=["png", "pdf"], dpi=300)
     worst = max(tab[i]["cap_sum_s"] for i in range(len(tab)))
     worst_r = max(tab[i]["reserve_sum_s"] for i in range(len(tab)))
