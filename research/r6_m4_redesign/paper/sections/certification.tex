@@ -140,8 +140,9 @@ $N$, so $N$ must be fixed before the target data (fixing it from KAT data is all
 Post-hoc changes of the rule, and software or record-joining errors. (f) Provenance: the theorem
 is about the law of the records. It does not show that a quantum computation produced them;
 records made by anyone who knows the key can be certified. Only the protocol (blinding, KATs,
-canaries) addresses this, and its blinding part needs a separation of roles that has not been set
-up (Section~\ref{sec:limits}).
+canaries) addresses this, and its blinding part requires multi-party separation of roles; in our
+live executions (Section~\ref{sec:hardware:live}), cryptographic and procedural separation was
+maintained by one operator without independent third parties (Section~\ref{sec:limits}).
 \end{remark}
 
 \begin{lemma}[Double centring]\label{lem:centre}
@@ -299,7 +300,9 @@ are certified correctly, $p=1/\numKeys!=\thqRandAll$.
 \end{corollary}
 
 \begin{theorem}[General prime order and swap symmetry]\label{thm:generalr}
-Let $r\ge\numGroupOrder$ be prime, $\alpha_1(r)=\lcGenBeta/(r-2)$ and $\alpha_2=\lcGenBeta$. Under
+Let $r\ge\numGroupOrder$ be prime, $\alpha_1(r)=\lcGenBeta/(r-2)$, and any $\alpha_2\le\lcGenBeta$
+(taken as $\alpha_2=\lcGenBeta$ in the \LeanFour{} formalization, and as $\alpha_2=\alphaTwo$ when
+matching the registered $r=\numGroupOrder$ independence threshold). Under
 $(C_\tau)$ and (INT) the per-key false-certification probability of \ruleS{} is at most
 $\max(\alpha_2,(r-2)\alpha_1(r))=\lcGenBeta$ and that of a campaign of $r-1$ targets at most $(r-1)\lcGenBeta$.
 For $M_a=M_b$ the ideal law of Equation~\eqref{eq:ideal} satisfies $P(v,u\mid d)=P(u,v\mid d^{-1}\bmod r)$
@@ -387,7 +390,7 @@ $\lcGenRLargeMin\le r\le\lcGenRMax$. The statistic keeps the formula of the froz
 $\numCells$ replaced by $M_aM_b$, visibility vectors of length $m$ fixed before the data and
 $M_a\times M_b$ double centring; the $\theta$ grid, the split and the independence numerator are
 unchanged in form. The levels are
-\[\alpha_1(r)=\frac{\lcGenBeta}{r-2},\qquad\alpha_2=\alphaTwo.\]
+\[\alpha_1(r)=\frac{\lcGenBeta}{r-2},\qquad\alpha_2=\alphaTwo\le\lcGenBeta.\]
 Part (ii) of Theorem~\ref{thm:rules} then reads
 $\Prob(\text{\ruleS{} certifies some } j\neq d)\le(r-2)\,\alpha_1(r)=\lcGenBeta$: the union runs over
 the $r-2$ fixed tests $(j,d)$, not over all ordered pairs, and the proof is otherwise unchanged.
