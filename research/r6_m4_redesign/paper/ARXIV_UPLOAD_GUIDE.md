@@ -3,7 +3,7 @@
 ## 1. Upload File (Source Tarball)
 Upload this single verified `.tar.gz` archive at https://arxiv.org/submit:
 
-- **File**: `/Users/topamini/code/양자연구/research/r6_m4_redesign/paper/arxiv_submission.tar.gz` (`970 KB`)
+- **File**: `research/r6_m4_redesign/paper/arxiv_submission.tar.gz` (`970 KB`)
 - **Contents**: `main.tex` (with `\pdfoutput=1`), pre-built `main.bbl`, `numbers.tex`, `references.bib`, `sections/*.tex`, and all 13 referenced PDF figures (`figures/fig1_concept.pdf` through `figures/fig13_hardware.pdf`). Verified to compile cleanly from standalone unpacked archive.
 
 ## 2. Metadata (Copy & Paste into arXiv Web Form)
