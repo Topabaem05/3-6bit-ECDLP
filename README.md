@@ -2,14 +2,14 @@
 
 **Auditing Prior Hardware Claims, Blind Prospective Replication on IBM Heron r2, and Machine-Checked Lean 4 Verification**
 
-[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25010900-blue.svg)](https://doi.org/10.5281/zenodo.25010900)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25010899-blue.svg)](https://doi.org/10.5281/zenodo.25010899)
 [![License: MIT / CC BY 4.0](https://img.shields.io/badge/Preprint-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 [![Lean 4](https://img.shields.io/badge/Formal%20Verification-Lean%204%20(0%20sorry)-orange.svg)](research/r6_m4_redesign/formal_paper/)
 
 **Author:** Choi Min Wook  
 **Affiliation:** Department of Biology, Changwon National University  
 **Contact:** `20242140@gs.cwnu.ac.kr` · [Research Profile](https://topabaem05.github.io/)  
-**Preprint:** [Zenodo (DOI: 10.5281/zenodo.25010900)](https://doi.org/10.5281/zenodo.25010900) · Submitted to IACR Cryptology ePrint Archive
+**Preprint:** [Zenodo (DOI: 10.5281/zenodo.25010899)](https://doi.org/10.5281/zenodo.25010899) · Submitted to IACR Cryptology ePrint Archive
 
 ---
 
@@ -95,7 +95,7 @@ All four theorem modules build cleanly with **zero `sorry`** and standard Lean a
   year         = {2026},
   month        = dec,
   publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.25010900},
-  url          = {https://doi.org/10.5281/zenodo.25010900}
+  doi          = {10.5281/zenodo.25010899},
+  url          = {https://doi.org/10.5281/zenodo.25010899}
 }
 ```
