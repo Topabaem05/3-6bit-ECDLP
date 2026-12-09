@@ -7,7 +7,7 @@ Machine-checked formalization in **Lean 4** (`leanprover/lean4:v4.36.0`, built o
 ## Source & Attribution
 
 - **Title**: *A Pre-Registered, Blind-by-Design Certification Protocol for Small Semiclassical Shor-ECDLP Dynamic Circuits: Theory, Live Certification and Prospective Replication on IBM Heron r2, and Machine-Checked Lean 4 Formalization*
-- **Author(s)**: Choi Min Wook (`choijjs83@gmail.com`)
+- **Author(s)**: Choi Min Wook (`20242140@gs.cwnu.ac.kr`)
 - **Version**: Version 1.1 (2026-12-09), paired with frozen Amendment 2 campaign registration `v4.4.2` (`w21_campaign_v4_4_2/campaign_v4_4_2.json`, sha256 `b8f00e215b333d7e95e80e4992ade7cad3d1fd4f6d70a991a59531326310bb3f`), unmodified prospective confirmatory replication `v4.4.2-conf` (`w23_campaign_v4_4_2_conf/campaign_v4_4_2_conf.json`, sha256 `8fd1127f1f1981bef7ce648efbec23a0b82553c484068c43fa4fb4a84bda1d3e`), and live IBM Heron r2 (`ibm_kingston`) public timestamped records <https://gist.github.com/Topabaem05/39ff7f5efbad4142b7eb0d4fdc92bc90> and <https://gist.github.com/Topabaem05/e3986988522244b9f4068520be3b489b>
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (<https://creativecommons.org/licenses/by/4.0/>, legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Formalization Code License**: Apache License, Version 2.0 ([LICENSE](LICENSE))

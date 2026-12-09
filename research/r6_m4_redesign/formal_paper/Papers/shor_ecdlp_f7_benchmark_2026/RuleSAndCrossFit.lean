@@ -4,7 +4,7 @@ module
 Released under Apache 2.0 license as described in the file LICENSE.
 
 Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Choi Min Wook (choijjs83@gmail.com),
+Adapted (AI-generated Lean 4 formalization) from: Choi Min Wook (20242140@gs.cwnu.ac.kr),
 "A pre-registered, finitely certified benchmarking method for small semiclassical
 Shor-ECDLP dynamic circuits (blind by design): theory, simulation study on E(F_7),
 live certification on ibm_kingston, and a machine-checked Lean 4 formalization"

@@ -15,7 +15,7 @@ theorems are machine-checked in Lean 4 in `../formal_paper/` (formal-papers layo
 F1, R9 and R10 remain **classical simulations under assumed noise models**. Computations, analysis and
 drafting were done with AI agents (Claude, Antigravity / Gemini, Codex; zero same-model self-verification
 for the Wave 1-3 work) under the first author's direction and review; no independent external peer
-review has yet been performed. First author: Choi Min Wook (`choijjs83@gmail.com`).
+review has yet been performed. First author: Choi Min Wook (`20242140@gs.cwnu.ac.kr`).
 
 Earlier status (draft v0.6, 2026-12-08): see `CHANGELOG.md`. Campaign v4.4 (`w18_campaign_v4_4/`,
 sha256 `333e16d5...bc083a80`) was judged AUDIT SOUND (0 blockers / 0 majors) by V-eval9; the live-run
