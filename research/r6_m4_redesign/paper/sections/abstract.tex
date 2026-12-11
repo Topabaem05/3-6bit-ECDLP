@@ -1,47 +1,33 @@
-% sections/abstract.tex -- clean journal abstract (no software/commit version tags)
+% sections/abstract.tex -- crisp journal abstract (~285 words, no software/commit version tags)
 \begin{abstract}
-Self-published reports describe Shor-type circuits for small elliptic-curve discrete-logarithm
+Self-published reports describe Shor-type quantum circuits for small elliptic-curve discrete-logarithm
 (ECDLP) instances executed on superconducting processors. Re-evaluating \icReevalClaims{} such
 claims (\icReevalSources{} sources) from their public code and data under a finite-sample standard
 (per-claim false-certification probability at most \icReevalTarget) yields no certified key:
-\icReevalConstD{} encode the discrete logarithm inside oracle constants, public hardware shot data
-show no detectable register dependence, two claims omit shot-level records (including a key-free
-table oracle whose summary-only archive allows at best a joint permutation floor of
-\rhTeyguJointP), and two published success criteria have substantial null pass rates under
-uniformly random outcomes (\icTippPassUniform{}; \icLelliPassHi--\icLelliPassLo).
+\icReevalConstD{} embed the discrete logarithm inside oracle constants, public hardware shot records
+show no detectable register dependence, two omit shot-level records (including a key-free table
+oracle whose summary-only archive gives a permutation floor of \rhTeyguJointP), and two published
+criteria pass uniformly random bitstrings at high rates (\icTippPassUniform{};
+\icLelliPassHi--\icLelliPassLo).
 
-We develop a pre-registered, blind-by-design benchmarking protocol that enforces this standard
-within a free-tier QPU budget on the order-\numGroupOrder{} group of
-$E(\mathbb{F}_{\numFieldP})$. It combines (i) key-free, table-keyed compilation of verified
-point-addition blocks into one-recycled-qubit dynamic circuits (\Ldirect:
+We establish a pre-registered, blind-by-design benchmarking protocol on the order-\numGroupOrder{}
+subgroup of $E(\mathbb{F}_{\numFieldP})$ combining (i) key-free, table-keyed compilation of verified
+point-addition blocks into single-recycled-qubit dynamic circuits (\Ldirect:
 \czLdirectMin--\czLdirectMax{} CZ; reachable-domain \Hdirect: \czHdirectMin--\czHdirectMax{} CZ);
 (ii) \ruleS{}, a non-asymptotic e-value certification rule (pair betting e-processes,
-\vfdCrossFitFolds-fold contiguous cross-fit independence e-value, exchangeable full-$N$ key-free
-control test, and blocking guards) with proved per-key false-certification probability at most
-\vfdAlphaTwo{} (\vfdAlphaCampaign{} per campaign) for two explicit classes of data laws, whose
-core theorems are machine-checked in \LeanFour{} without \texttt{sorry} and using standard axioms
-only; and (iii) sealed target blinding, known-answer tests, bit-pattern canaries, pre-submission
-ISA audits, and an exact randomisation test. Out-of-model simulations (four-axis coherent,
-crosstalk, drift, and heterogeneity Monte Carlo plus three-level qutrit $|2\rangle$ leakage)
-quantify guard margins and place the hardware-standard certifiable frontier at
-$r\le\rnrFrMaxROpt$ (or $r\le\rnrFrMaxRCStar$ with verified blocks).
-
-We execute the frozen protocol three times on IBM Heron~r2 (\Kingston{}). First, the initial
-hardware execution (\hwaUsageTot~s QPU time) stopped cleanly at Gate~A on qubit patch
-$(\hwbPlacement)$ because unmodelled control-register bias (consistent with qutrit $|2\rangle$
-leakage or asymmetric readout/reset errors) pushed the key-free control marginal
-$c_b[0]=\hwaAKfCbZero$ above its qubit-only envelope (\vffKfOldCbZeroMax), leaving the target
-assignment sealed. Second, after freezing a targeted amendment that updated only the key-free
-envelope and pre-job thresholds before any target data existed (\hwbUsageTot~s),
-\hwbNCertOk/\hwbNTargets{} blind targets were certified correctly with zero false certifications
-(randomisation $p=\hwbRandP$), though Job~A still exceeded the unamended envelope by \hwbKfExcess.
-Third, a zero-modification prospective confirmatory replication (\hwcUsageTot~s; \hwAllCumUsage~s
-cumulative across all three runs out of \hwAccountLimit~s) on a physically disjoint qubit patch
-$(\hwcPlacement)$ in a fresh calibration cycle again certified \hwcNCertOk/\hwcNTargets{} blind
-targets correctly with zero false certifications ($p=\hwcRandP$, \hwcTgtGuardFlags{} guard flags)
-while clearing both the unamended key-free envelope by \hwcKfMarginOld{} ($c_b[0]=\hwcAKfCbZero$)
-and every unamended pre-job threshold. Important scope limits apply: one operator maintained
-procedural and cryptographic role separation, the theorem's data-law assumptions are not proved
-for physical devices, and the circuits are dynamic-circuit benchmarks on an \numGroupOrder-element
-group, not cryptanalysis.
+\vfdCrossFitFolds-fold cross-fit independence e-value, exchangeable key-free control test, and
+blocking guards) proving per-key false-certification probability at most \vfdAlphaTwo{}
+(\vfdAlphaCampaign{} per campaign) under two explicit data-law classes, with core theorems
+machine-checked in \LeanFour{} without \texttt{sorry} and using standard axioms only; and (iii)
+sealed target blinding, known-answer tests, canaries, pre-submission ISA audits, and out-of-model
+simulations (four-axis Monte Carlo and qutrit $|2\rangle$ leakage) placing the hardware-standard
+frontier at $r\le\rnrFrMaxROpt$ ($r\le\rnrFrMaxRCStar$ with verified blocks). Executed three times
+on IBM Heron~r2 (\Kingston{}, \hwAllCumUsage~s cumulative QPU time out of \hwAccountLimit~s), the
+protocol halted cleanly at Gate~A on unmodelled control-register bias
+($c_b[0]=\hwaAKfCbZero>\vffKfOldCbZeroMax$; \hwaUsageTot~s), certified \hwbNCertOk/\hwbNTargets{}
+blind targets after a pre-target envelope amendment ($p=\hwbRandP$; \hwbUsageTot~s), and reproduced
+\hwbNCertOk/\hwbNTargets{} certifications with zero false certifications ($p=\hwcRandP$,
+\hwcTgtGuardFlags{} guard flags, $c_b[0]=\hwcAKfCbZero$) in a zero-modification prospective
+confirmatory run on a physically disjoint patch (\hwcUsageTot~s). These circuits are dynamic-circuit
+hardware benchmarks under single-operator procedural role separation, not cryptanalysis.
 \end{abstract}

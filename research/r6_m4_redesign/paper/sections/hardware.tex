@@ -78,6 +78,15 @@ Job~B (targets) & \numKeys{} blind targets, \numKats{} KAT replicas, \texttt{KF}
 \end{tabular}
 \end{table}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig11_budget.pdf}
+\caption{Hard per-job QPU time caps (\texttt{max\_execution\_time}) across allowed execution paths
+against the \vfdHardCap~s hard budget limit and \icOpenPlanMinutes-minute (\hwAccountLimit~s) Open
+Plan allowance (budget arithmetic; observed live \Kingston{} usage was \hwObsMsPerShotLo--\hwObsMsPerShotHi~ms/shot, roughly \hwObsVsCapFactor$\times$ faster than the conservative cap).}
+\label{fig:budget}
+\end{figure}
+
 \subsection{Out-of-model robustness beyond the incoherent baseline}\label{sec:hardware:rnine}
 \label{sec:hardware:vfourfour}
 
@@ -341,6 +350,24 @@ charge time per job across all three runs (\hwAllCumUsage~s cumulative of \hwAcc
 \label{fig:hwlive}
 \end{figure}
 
+\paragraph{Empirical inter-shot independence, signal fractions, and observed QPU billing.}
+Because Theorem~\ref{thm:rules}(i) and Theorem~\ref{thm:kfg} assume i.i.d.\ shots, we audited the
+chronological shot sequences across all \hwDiagPubCount{} live \vFourTargetShots-shot PUBs
+(Gaussian i.i.d.\ standard error $1/\sqrt{N}=\hwDiagSeLag$). Across the \numKeys{} blind targets,
+the largest lag-$1$ register autocorrelation was $\max|r_1(u,v)|=\hwbMaxLagUV$ and
+$\max|r_1(v=0)|=\hwbMaxLagVZero$ in the amended run, and $\max|r_1(u,v)|=\hwcMaxLagUV$ and
+$\max|r_1(v=0)|=\hwcMaxLagVZero$ in the confirmatory replication (initial Job~A:
+$\max|r_1(v=0)|=\hwaMaxLagVZero$), all consistent with white sampling noise without detectable
+inter-shot $|2\rangle$ persistence. Chronological four-quarter $\chi^2(v=0)$ stationarity tests
+(three degrees of freedom) peaked at \hwaMaxQChiVZero{} (initial), \hwbMaxQChiVZero{} (amended), and
+\hwcMaxQChiVZero{} (confirmatory), well inside the registered block-homogeneity guard. Fitted
+cross-fit signal fractions $\hat\eta$ across the \numKeys{} blind targets spanned
+\hwbEtaCrossMin--\hwbEtaCrossMax{} in the amended run (ideal-law MLE
+\hwbEtaMleMin--\hwbEtaMleMax) and \hwcEtaCrossMin--\hwcEtaCrossMax{} in the confirmatory run
+(ideal-law MLE \hwcEtaMleMin--\hwcEtaMleMax). Actual IBM QPU billing for Jobs~A and~B was
+\hwObsMsPerShotLo--\hwObsMsPerShotHi~ms/shot, roughly \hwObsVsCapFactor$\times$ faster than the
+conservative pre-job caps (\hwCapMsPerShot~ms/shot).
+
 \paragraph{Disclosures accompanying the live hardware results.}
 \begin{enumerate}
 \item \emph{Post-hoc amendment vs prospective replication.} The second execution succeeded under a
@@ -351,11 +378,14 @@ charge time per job across all three runs (\hwAllCumUsage~s cumulative of \hwAcc
   the unamended \texttt{KF} envelope ($c_b[0]=\hwcAKfCbZero$, margin \hwcKfMarginOld), and every
   unamended pre-job threshold (\hwcPreRFiveCount/\hwcPreRSixCount/\hwcPreRSevenCount{} vs
   \hwaPreRFiveThr/\hwaPreRSixThr/\hwaPreRSevenThr).
-\item \emph{Separate confirmatory registration and cumulative FWER.} The confirmatory run was
+\item \emph{Separate confirmatory registration, cumulative FWER, and $(H_\sigma)$ caveat.} The confirmatory run was
   frozen as a separate registration (byte-identical code and rules) because the single-registration
   \icOpenPlanDays-day cap ledger rejects a second full attempt after a \hwbUsageTot~s run. Across
-  both completed campaigns, the union-bounded cumulative FWER under $(C_\tau)$ and (INT) is
-  \hwTwoCampFwer.
+  both completed campaigns, the union-bounded cumulative family-wise error rate (FWER) under $(C_\tau)$ and (INT) is
+  \hwTwoCampFwer. Because \Hdirect{} circuits vary slightly in gate count across keys
+  (\czHdirectMin--\czHdirectMax{} CZ), $(H_\sigma)$ is strictly approximate under size-dependent
+  noise; the exact randomisation $p$-value ($p=\hwbRandP$) is therefore reported alongside the
+  per-key e-value bounds rather than as a standalone replacement.
 \item \emph{Pre-job power limits.} At threshold \vffPreCporThr, \texttt{R6} has a modelled
   worst-corner false-stop rate of \vffPreCporFa{} and detects the registered conditional-phase error
   with probability \vffPreCporTprCp{} (over-rotation: \vffPreCporTprOr); \texttt{R7} at

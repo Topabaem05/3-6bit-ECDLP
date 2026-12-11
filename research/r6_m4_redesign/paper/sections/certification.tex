@@ -324,7 +324,27 @@ of its \texttt{lakefile.toml}). The package contains no \texttt{sorry} and uses 
 axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}); \path{formal_paper/README.md}
 maps every statement to its declaration. The formalization checks the deductions from the
 hypotheses as stated (in particular $(C_\tau)$, (INT), $(H_\sigma)$ and (FIX) are hypotheses, not
-theorems about devices); it does not check the physical noise model.
+theorems about devices); it does not check the physical noise model. Table~\ref{tab:leanbound}
+summarizes the boundary between statements verified inside the \LeanFour{} kernel and components
+checked externally.
+
+\begin{table}[htbp]
+\centering
+\caption{Verification boundary of the \LeanFour{} formalization (zero \texttt{sorry}; standard
+axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} only).}
+\label{tab:leanbound}
+\footnotesize
+\begin{tabular}{@{}p{0.23\linewidth}p{0.39\linewidth}p{0.34\linewidth}@{}}
+\toprule
+Module & Proved inside the \LeanFour{} kernel & Outside the \LeanFour{} kernel \\
+\midrule
+\texttt{CircuitAndLaw} & Abstract basis-level \texttt{ExactStageBlock}, Fej\'er ideal law, key-invariant single-register marginals, swap symmetry & Gate-level synthesis of the \blocksCheckedB{} compiled blocks (checked externally by \texttt{mqt.qcec}) and \Hdirect{} reachable-domain restriction \\
+\texttt{RuleSAndCrossFit} & Double centring (Lemma~\ref{lem:centre}), Ville maximal bound, cross-fit $\bar I_N$ Class-(i) and Class-(ii) false-certification bounds, prime-order Theorem~\ref{thm:generalr} over $\mathbb{R}$ & Python floating-point implementation (\texttt{lgamma}, grid search, tie-breaking) and the superseded periodic-split $E_I$ of Section~\ref{sec:results} \\
+\texttt{KFGAndBlocking} & Exchangeable full-$N$ \texttt{KF-G} alarm bound (Theorem~\ref{thm:kfg}) and blocking monotonicity (Lemma~\ref{lem:blocking}) & Physical validity of exchangeability, $(C_\tau)$, and (INT) on superconducting hardware \\
+\texttt{RandomisationTest} & Conditional randomisation validity (Theorem~\ref{thm:randomisation}), exact match count, and $p=1/\numKeys!$ threshold (Corollary~\ref{cor:randreading}) & Independence $(H_\sigma)$ under key-dependent circuit sizes (\czHdirectMin--\czHdirectMax{} CZ) and multi-party operator separation \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Choosing the statistic: a negative result and pre-registration}\label{sec:cert:prereg}
 
@@ -342,6 +362,22 @@ examined, \xf{\frozenPosMaxFactorHdirect} (Fig.~\ref{fig:margins}). At \Kx{\facF
 \negKeysFrozenLdirectXFour{} \Ldirect{} keys have negative margins (minimum
 \marginFrozenLdirectXFour) and the theorem no longer applies; there the per-shot mutual
 information is only \miMinLdirectXFour--\miMaxLdirectXFour{} nats.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig4_margins.pdf}
+\caption{Class-(ii) margin of \ruleS{} under uniform degradation \Kx{f} (exact laws). (a, b)
+Normalised margin (margin divided by the range of the statistic) of the frozen double-centred
+statistic and of the statistic $g$ first proposed in the specification, for \Ldirect{} and
+\Hdirect. For \Ldirect, $g$ turns negative at \xf{\facTwo} (\negKeysSpecGLdirectXTwo{} keys), whereas
+the frozen statistic stays positive up to \xf{\facThree}. (c) Raw margin of the frozen statistic,
+the value quoted in the text. A negative margin means the law leaves class (ii) and the bound no
+longer applies. The factor axis is categorical and the margin axes are symmetric-logarithmic
+(linear for absolute values below \rlFigFourLinthresh); the line segments between factors only
+guide the eye, so a zero crossing drawn between two factors was not computed. Hardware laws are
+not shown to lie in class (i) or (ii). \simcaveat}
+\label{fig:margins}
+\end{figure}
 
 The statistic family, visibilities, $\theta$ grid and independence test were selected in two
 recorded pre-registration rounds over \preregCandTotal{} candidates

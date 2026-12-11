@@ -155,22 +155,6 @@ verifier's independent worst-key estimates for \Ldirect{} at \Kmedian. In-sample
 \label{fig:power}
 \end{figure}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{figures/fig4_margins.pdf}
-\caption{Class-(ii) margin of \ruleS{} under uniform degradation \Kx{f} (exact laws). (a, b)
-Normalised margin (margin divided by the range of the statistic) of the frozen double-centred
-statistic and of the statistic $g$ first proposed in the specification, for \Ldirect{} and
-\Hdirect. For \Ldirect, $g$ turns negative at \xf{\facTwo} (\negKeysSpecGLdirectXTwo{} keys), whereas
-the frozen statistic stays positive up to \xf{\facThree}. (c) Raw margin of the frozen statistic,
-the value quoted in the text. A negative margin means the law leaves class (ii) and the bound no
-longer applies. The factor axis is categorical and the margin axes are symmetric-logarithmic
-(linear for absolute values below \rlFigFourLinthresh); the line segments between factors only
-guide the eye, so a zero crossing drawn between two factors was not computed. Hardware laws are
-not shown to lie in class (i) or (ii). \simcaveat}
-\label{fig:margins}
-\end{figure}
-
 \subsection{Adaptive campaign: procedure, operating characteristic and budget}\label{sec:results:campaign}
 
 \paragraph{Procedure.}
@@ -436,7 +420,7 @@ thresholds of \rhTippFiveThr{} and \rhTippSixThr{} nats (adjusted for the number
 success criterion of the claims, the claimed key among the keys decoded from the
 \bgTippTopK{} most frequent outcomes, is met on the recorded order-\rhTippFiveOrder{} data by
 every one of the \rhTippFiveKeysPass{} keys, on the order-\rhTippSixOrder{} data by
-\rhTippSixKeysPass{} of \rhTippSixOrder{} keys, and by all \rhTippControlsPass{} of the author's
+\rhTippSixKeysPass{} of \rhTippSixOrder{} keys, and by all \rhTippControlsPass{} of the authors'
 \rhTippControls{} published control runs, most of them circuits without the oracle. Uniformly
 random outcomes meet it with probability \rhTippFiveUnifPass{} and \rhTippSixUnifPass{} (the
 producer obtained \rhTippFiveUnifProdLo--\rhTippFiveUnifProdHi{} for the smaller order, depending
@@ -523,6 +507,40 @@ wrong-key certifications on the companion order-\rhGeoFlagOrder{} law). Such law
 classes (i) and (ii) (Remark~\ref{rem:uncovered}), where Theorem~\ref{thm:rules} does not apply;
 our hardware protocol relies on the KAT gate, canaries, \texttt{KF-G}, and guards against them
 (Section~\ref{sec:hardware}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig8_reeval.pdf}
+\caption{Re-evaluation of the five public claims (four sources) of Table~\ref{tab:reevalsrc} (our computations on
+their public data). (a) Probability that each claim's own success criterion passes on data without
+key information: uniform outcomes, outcomes permuted within the observed marginals, a
+key-randomisation null, or key-free common-mode copy noise ($\varepsilon=\apxGeoCopyEps$,
+\apxGeoCopyShots{} shots). Shaded: our standard, at most \critFbound{} per claim; solid line: the
+\ruleS{} per-key bound \boundPerKey, proved only for data-law classes (i) and (ii). On uniform
+outcomes the run-level criteria of Tippeconnic (claimed key among the keys decoded from the
+\apxTippTopK{} most frequent outcomes) and Lelli and the geoAlpine success flag pass with probability
+\apxLelliPassSeventeen{} to \apxLelliPassTen; Lelli's \apxLelliSmallRuns{} smallest runs pass with
+probability at least \apxLelliPassSmallRuns, and the geoAlpine flag for the smallest group always
+passes. TEYGU's all-correct outcome never occurs on uniform outcomes, and the best
+distribution-free p-value that the published summaries allow is \apxTeyguRandP{} (reflecting missing
+counts rather than wrong decoded keys). The preregistered
+geoAlpine test S1 keeps its level on uniform outcomes (\apxGeoSOneUnifLo--\apxGeoSOneUnifHi) but
+passes with probability \apxGeoSOneCopy{} under key-free copy noise. Under the same copy noise, a
+\ruleS-type test without a KAT gate certified a wrong key in archived \aokirecLegacyVerTot-rep
+independent streams at \aokirecLegacyVerPct{} (check) vs \aokirecLegacyProdPct{} (primary;
+$z=\aokirecLegacyZ$, $p=\aokirecLegacyP$), reconciled across \aokirecMatchedReps{} matched datasets
+(Defect~A2: \aokirecVerRatePct{} check vs \aokirecProdRatePct{} primary, \aokirecAgreePct{}
+paired agreement, McNemar $p=\aokirecMcnemarP$). In our reading this is why a campaign needs a KAT
+gate (Appendix~\ref{app:kfgap}). (b) Permutation p-values of tests for key information in the public
+data: Tippeconnic \apxTippBitsLo-bit \apxTippFivePerm{} and \apxTippBitsHi-bit \apxTippSixPerm{}
+(signal fraction at most \apxTippFiveEta{} and \apxTippSixEta, \apxConfLevel{} upper bounds); geoAlpine
+ibm\_kingston runs \apxGeoKingPLo--\apxGeoKingPHi{} (independence) and IBM runs
+\apxGeoBigPLo--\apxGeoBigPHi{} (true-key-aligned). The dependent ibm\_fez run does not point to the
+true key, and the Quantinuum H2-1E data are emulator output. Lelli and TEYGU published no
+shot-level data, so the public material cannot show whether a signal was present. Filled markers:
+check implementation; open markers: primary implementation; right column: check (primary). Their code was not executed.}
+\label{fig:reeval}
+\end{figure}
 
 \paragraph{Common observations (our interpretation).} Three patterns recur: circuit constants
 computed from the answer (Tippeconnic, the index-encoding strategies of Lelli, Aoki), success
